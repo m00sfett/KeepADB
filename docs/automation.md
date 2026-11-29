@@ -1,6 +1,6 @@
 # Automation interface (#998)
 
-From 1.15 automation apps such as Tasker, MacroDroid or Automate can control KeepADB with
+Since 1.16.0 (developed and beta-tested as 1.15.x) automation apps such as Tasker, MacroDroid or Automate can control KeepADB with
 broadcast intents. The interface is **off by default**. Switch it on under
 **Settings → Automation → Allow automation apps**. KeepADB then creates an **access token**, which
 you can show, copy or replace there.

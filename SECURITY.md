@@ -71,8 +71,8 @@ on and the phone moves to a network that is not trusted, KeepADB shows a notice;
 not switch Wifi-ADB off. The opt-in setting "Turn off on untrusted Wi-Fi" (#864) does, while
 Keep-Alive runs: it is a best-effort reaction to network callbacks and the one-minute heartbeat, not
 an instantaneous guarantee, and a failed write is reported rather than hidden.
-The setting "Turn off on open Wi-Fi" (#997, on for new installations since 1.15.0, off for
-existing ones until switched on) turns Wifi-ADB off, and keeps Keep-Alive from turning it back on,
+The setting "Turn off on open Wi-Fi" (#997, on for new installations since 1.16.0, the first stable release
+with it (developed and beta-tested as 1.15.x), off for existing ones until switched on) turns Wifi-ADB off, and keeps Keep-Alive from turning it back on,
 in a Wi-Fi without secure password protection (open, Enhanced Open, WEP) or behind a captive portal, trusted access
 points included. It reacts on the same best-effort basis while Keep-Alive runs; Force mode and a
 session switched on manually in KeepADB override it. Android 11 cannot report whether a Wi-Fi has a
@@ -151,7 +151,7 @@ point name in KeepADB when the notification privacy switch is on.
 
 ## Automation interface
 
-From 1.15 KeepADB has an opt-in automation interface (#998): automation apps such as Tasker,
+Since 1.16.0 (developed and beta-tested as 1.15.x) KeepADB has an opt-in automation interface (#998): automation apps such as Tasker,
 MacroDroid or Automate send explicit broadcasts to `KeepADBAutomationReceiver`, an exported
 receiver of the app. The contract is documented in [Automation interface](docs/automation.md).
 
