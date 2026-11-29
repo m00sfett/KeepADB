@@ -195,7 +195,7 @@ not kept.
 adb shell am broadcast -a de.hohnepeople.keepadb.action.STATUS -p de.hohnepeople.keepadb --es token TOKEN
 ```
 
-`am broadcast` shows no reply extras. Use the journal under Settings → Diagnostics to see what
+`am broadcast` shows no reply extras. Use the diagnostic journal (Settings → Diagnostics & Maintenance → Export diagnostics) to see what
 KeepADB did (`automation ... accepted/rejected/ignored`, never the token).
 
 **adb puts the token into the system log.** Android's adb daemon writes every `adb shell` command
