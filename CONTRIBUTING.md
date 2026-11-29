@@ -99,6 +99,15 @@ Check each point against the code of the release commit:
 5. `docs/README.md` links every file under `docs/`.
 6. Statements about external state (F-Droid metadata, merge requests, website links in
    `docs/package-id.md`) are current.
+7. No text names a version that was never released as stable as if it were public. Search
+   `README.md`, `SECURITY.md`, `docs/`, the Fastlane metadata, code comments and the website
+   texts of keepadb.roteson.de (all locales) for "since", "from" or "before" followed by a
+   candidate or beta version, and name the stable release instead, for example "since 1.16.0
+   (beta-tested as 1.15.x)". This happened with 1.13.0 (#990) and 1.15.0.
+
+Run the release readiness check and a local fdroidserver build on the final merge commit before
+tagging. Keep the documentation check, the version bump and the changelog rotation in one pull
+request, and have it reviewed independently before the merge.
 
 ## Pull requests
 
