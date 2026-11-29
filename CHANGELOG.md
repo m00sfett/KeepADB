@@ -33,6 +33,7 @@ are retrospective issue-version records and were never published as separate rel
 - Version references name `1.16.0` as the first stable release of the open Wi-Fi setting (#997) and the automation interface (#998), instead of the never publicly released `1.15.0` (`SECURITY.md`, `docs/defaults.md`, `docs/trusted-networks.md`, `docs/automation.md`, `KeepADBAutomation` Javadoc).
 - `docs/automation.md` names the real settings path for the event journal: Settings → Diagnostics & Maintenance → Export diagnostics.
 - Store note `changelogs/309.txt` (replaces 308) summarizes the changes since `1.14.1` and now leads with the changed defaults and the removed Copy button.
+- Store description: the periodic webhook refresh reads "15 min to 24 h", matching the whole-hour labels of #1035.
 
 ## [1.15.27] - Unreleased
 

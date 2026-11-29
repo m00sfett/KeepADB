@@ -9,7 +9,7 @@ Features:
 * Two home-screen widgets: KeepADB controls grows with its size; KeepADB overview shows the endpoint, Wi-Fi, Keep-Alive and webhook delivery at a glance
 * Optional Keep-Alive service across restarts and network changes
 * Endpoint discovery through Android NSD/mDNS (_adb-tls-connect._tcp), with a fallback when mDNS stops announcing the port; timing depends on network conditions
-* Optional HTTP(S) webhook, disabled by default, for verified Wifi-ADB endpoints, with opt-in periodic refresh (15 min to 23 h 59 min)
+* Optional HTTP(S) webhook, disabled by default, for verified Wifi-ADB endpoints, with opt-in periodic refresh (15 min to 24 h)
 * Optional automation interface, off by default and token-protected, plus a Tasker/Locale plugin; works with Tasker, MacroDroid, Automate and adb
 * Configurable status notification and endpoint display
 * Four optional privacy switches that hide names and addresses in the app, in notifications, and in widgets and the tile, and keep notifications off the lock screen
