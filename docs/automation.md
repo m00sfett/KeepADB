@@ -1,6 +1,6 @@
 # Automation interface (#998)
 
-From 1.15 automation apps such as Tasker, MacroDroid or Automate can control KeepADB with
+Since 1.16.0 (developed and beta-tested as 1.15.x) automation apps such as Tasker, MacroDroid or Automate can control KeepADB with
 broadcast intents. The interface is **off by default**. Switch it on under
 **Settings → Automation → Allow automation apps**. KeepADB then creates an **access token**, which
 you can show, copy or replace there.
@@ -107,7 +107,8 @@ receiver of another app that requires no permission; otherwise it answers throug
 broadcast. The edit screen asks the host to wait up to 15 seconds; KeepADB answers at once.
 (Android does not guarantee that the acknowledgement reaches the host before the completion; on
 the tested devices it always did.)
-**Actions saved with KeepADB 1.15.11 or older** have no such request: Tasker then shows the
+**Actions saved with a development build before the first beta (1.15.11 or older; no public
+release)** have no such request: Tasker then shows the
 timeout as *None* and neither waits nor sets the variables. Open each saved KeepADB action once and
 save it again, or set the timeout in Tasker yourself.
 
@@ -195,7 +196,7 @@ not kept.
 adb shell am broadcast -a de.hohnepeople.keepadb.action.STATUS -p de.hohnepeople.keepadb --es token TOKEN
 ```
 
-`am broadcast` shows no reply extras. Use the journal under Settings → Diagnostics to see what
+`am broadcast` shows no reply extras. Use the diagnostic journal (Settings → Diagnostics & Maintenance → Export diagnostics) to see what
 KeepADB did (`automation ... accepted/rejected/ignored`, never the token).
 
 **adb puts the token into the system log.** Android's adb daemon writes every `adb shell` command

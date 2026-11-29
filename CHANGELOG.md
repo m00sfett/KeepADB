@@ -17,11 +17,23 @@ project history rather than a product change.
 
 ## Release status
 
+`1.16.0` (versionCode 309, tag `v1.16.0`) is the stable release that follows `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
 `1.14.1` (versionCode 277, tag `v1.14.1`) is the stable release that follows `1.11.0`. It combines the unreleased `1.11.1` through `1.11.9`, `1.12.0` through `1.12.8`, `1.13.0` and `1.14.0` candidates below, one section each; none of them was published on its own. `1.11.0` is the stable release that follows `v1.8.38` (tag `v1.11.0`, GitHub release 2026-11-02). `1.11.0` combines the unreleased `1.9.1` through `1.9.52` and `1.10.0` through `1.10.18` candidates below, one section each (`1.9.1` was never published on its own); of these, only `v1.10.5-beta.1` and `v1.10.15-beta.2` were published, as GitHub prereleases. `v1.4.5` was the
 latest public release before `v1.8.38` was published. Sections from `1.4.6` through `1.7.3`
 record development snapshots; their dates describe implementation history, not publication proof.
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
+
+## [1.16.0] - 2026-11-29
+
+### Changed
+- **Stable release:** version `1.16.0` (versionCode 309) with the code of `1.15.27` (`v1.15.27-beta.2`). The version code is above every beta (296, 308), so beta installations update. No code or behavior change.
+
+### Documentation
+- Version references name `1.16.0` as the first stable release of the open Wi-Fi setting (#997) and the automation interface (#998), instead of the never publicly released `1.15.0` (`SECURITY.md`, `docs/defaults.md`, `docs/trusted-networks.md`, `docs/automation.md`, `KeepADBAutomation` Javadoc).
+- `docs/automation.md` names the real settings path for the event journal: Settings → Diagnostics & Maintenance → Export diagnostics.
+- Store note `changelogs/309.txt` (replaces 308) summarizes the changes since `1.14.1` and now leads with the changed defaults and the removed Copy button.
+- Store description: the periodic webhook refresh reads "15 min to 24 h", matching the whole-hour labels of #1035.
 
 ## [1.15.27] - Unreleased
 

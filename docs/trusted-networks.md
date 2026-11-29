@@ -113,7 +113,8 @@ identified, instead of only notifying:
 ## Turn off on open Wi-Fi (#997)
 
 A setting in the “Automatic behavior” section of the Protection page. It is **on for new
-installations** and **off for installations that existed before 1.15.0**, so an update changes
+installations** and **off for installations that existed before it** (an update from
+1.14.1 or older; first stable release with the setting: 1.16.0, beta-tested as 1.15.x), so an update changes
 nothing until you switch it on. While Keep-Alive runs, KeepADB turns Wifi-ADB off, and does not
 turn it back on, while the phone is on a Wi-Fi without secure password protection or behind a captive portal,
 **trusted access points included**:
@@ -249,7 +250,7 @@ and the trusted/blocked count as its summary); it opens its own page, which hold
 collapsible “Network” card held before 1.14.1, in this order: the current connection with its
 action, the **protection level** (chosen right there: “Maximum security” or “Balanced”; a previous
 setting stays visible while it is active), the **automatic behavior** (“Turn off on untrusted
-Wi-Fi”, “Turn off on open Wi-Fi” since 1.15.0, “Check Wi-Fi security of trusted access points”;
+Wi-Fi”, “Turn off on open Wi-Fi” since 1.16.0, “Check Wi-Fi security of trusted access points”;
 one help line each, “More” shows the
 full text), Force mode, the entry to the “Wi-Fi networks” list with its count, and the detection in
 the background (one line, “More” shows the full status and the current reading). Choosing a level

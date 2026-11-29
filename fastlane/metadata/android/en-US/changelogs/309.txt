@@ -1,0 +1,3 @@
+Changed defaults: Wifi-ADB turns off on open Wi-Fi (new installs). New notification channels reset old settings. Removed: notification Copy button. Force mode: any manual off ends it.
+New: Wifi-ADB timer, 15 min to 24 h, home or notification (+1 h, Off now). Automation API and Tasker/Locale plugin, off by default, with token. Settings backup (no token). Webhook header switch, copy buttons at home.
+Fixed: toggle races; address found when mDNS stops; self-pairing hides on lock screen, hardened.
