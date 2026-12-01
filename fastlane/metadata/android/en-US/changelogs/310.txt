@@ -1,1 +1,1 @@
-Maintenance: the automated test run caches its test runtime, so an intermittent download failure no longer breaks the build. No app change.
+Maintenance only, no app change: the automated test run now caches its test runtime, which makes download-related build failures rarer.
