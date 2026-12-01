@@ -1,0 +1,1 @@
+Fix: KeepADB no longer briefly restarts Wireless debugging (new port, dropped connections) when the network announcement of a running listener is missed.

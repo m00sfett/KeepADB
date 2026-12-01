@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.3] - Unreleased
+
+### Fixed
+- The recovery pulse no longer restarts a listening adbd when mDNS misses the device's own service. If no loopback scan ran since the discovery started (the regular fallback skipped it within its 60 s scan cooldown, or only probed the port of an earlier adbd session), one scan that ignores the cooldown runs right before the pulse, and the pulse waits for it. The pulse cooldown limits how often this happens; without a listener the pulse still runs as before (#1072).
+
 ## [1.16.2] - Unreleased
 
 ### Documentation
