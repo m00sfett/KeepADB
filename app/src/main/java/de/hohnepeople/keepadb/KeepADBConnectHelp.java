@@ -84,10 +84,10 @@ final class KeepADBConnectHelp {
 
         content.addView(step(context, 1, context.getString(R.string.connect_help_step_phone)));
         content.addView(step(context, 2, context.getString(R.string.connect_help_step_pair)));
-        content.addView(command(context, pairCommand(context), "adb pair",
+        content.addView(command(context, KeepADBConnectHelp::pairCommand, "adb pair",
                 R.string.connect_help_copy_pair));
         content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
-        content.addView(command(context, connectCommand(context),
+        content.addView(command(context, KeepADBConnectHelp::connectCommand,
                 KeepADBEndpointText.ADB_CONNECT_LABEL, R.string.endpoint_copy_action));
 
         ScrollView scroll = new ScrollView(context);
@@ -121,8 +121,30 @@ final class KeepADBConnectHelp {
         return view;
     }
 
-    /** A command and, at its end, a button that copies exactly that text. */
-    private static View command(Context context, String text, String clipLabel,
+    /**
+     * #1066: rebuilds the command texts of a dialog that is showing, for instance after the screen
+     * hides addresses again on its return to the front (a "Show on this screen" ends there).
+     */
+    static void refresh(AlertDialog dialog) {
+        if (dialog == null || !dialog.isShowing() || dialog.getWindow() == null) return;
+        refreshCommands(dialog.getWindow().getDecorView(), dialog.getContext());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void refreshCommands(View view, Context context) {
+        if (view instanceof TextView && view.getTag() instanceof Function) {
+            ((TextView) view).setText(((Function<Context, String>) view.getTag()).apply(context));
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                refreshCommands(group.getChildAt(i), context);
+            }
+        }
+    }
+
+    /** A command and, at its end, a button that copies exactly the text shown at that moment. */
+    private static View command(Context context, Function<Context, String> source, String clipLabel,
             int copyDescriptionRes) {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -131,7 +153,8 @@ final class KeepADBConnectHelp {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rowParams.topMargin = dp(context, 4);
         row.setLayoutParams(rowParams);
-        TextView command = commandText(context, text);
+        TextView command = commandText(context, source.apply(context));
+        command.setTag(source);
         row.addView(command, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -142,7 +165,7 @@ final class KeepADBConnectHelp {
                 android.R.attr.selectableItemBackgroundBorderless, ripple, true);
         copy.setBackgroundResource(ripple.resourceId);
         copy.setContentDescription(context.getString(copyDescriptionRes));
-        copy.setOnClickListener(v -> KeepADBClipboard.copy(context, clipLabel, text,
+        copy.setOnClickListener(v -> KeepADBClipboard.copy(context, clipLabel, command.getText(),
                 KeepADBEndpointText.isCopySensitive(context), R.string.onboarding_copy_done));
         int size = dp(context, 48);
         row.addView(copy, new LinearLayout.LayoutParams(size, size));

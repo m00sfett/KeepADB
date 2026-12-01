@@ -123,6 +123,29 @@ public class KeepADBConnectHelpTest {
                 clipboard.getPrimaryClip().getItemAt(0).getText().toString());
     }
 
+    @Test
+    public void anOpenHelpHidesTheAddressesAgainWhenTheScreenReturnsMasked() {
+        // #1066 review: "Show on this screen" ends when the screen leaves the front.
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class).setup();
+        controllers.add(controller);
+        MainActivity activity = controller.get();
+        KeepADBPrivacy.setScreenMasked(activity, false);
+        activity.findViewById(R.id.connect_help).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(allText(dialog).contains("adb pair 192.168.0.5:<pairing-port>"));
+
+        controller.pause().stop().restart().start().resume();
+
+        String shown = allText(dialog);
+        assertFalse("no unmasked address after the return", shown.contains("192.168.0.5"));
+        assertTrue(shown.contains(KeepADBConnectHelp.COMMAND_PAIR));
+        assertTrue(shown.contains(KeepADBConnectHelp.COMMAND_CONNECT));
+    }
+
     private static <T extends View> void collect(View view, Class<T> type, List<T> out) {
         if (type.isInstance(view)) out.add(type.cast(view));
         if (view instanceof ViewGroup) {

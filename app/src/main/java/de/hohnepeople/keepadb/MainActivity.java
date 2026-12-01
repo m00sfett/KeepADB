@@ -245,6 +245,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (handedOverToAssistant) return;
+        // #1066: the screen may hide addresses again; the open help must follow.
+        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             recreate();
             return;
