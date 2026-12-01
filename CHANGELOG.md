@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.2] - Unreleased
+
+### Documentation
+- `CONTRIBUTING.md` explains that device tests must turn Keep-Alive off in the app before toggling `adb_wifi_enabled` from a shell. `am force-stop` does not stop the automation while the Quick Settings tile is added, because SystemUI restarts the process and Keep-Alive re-enables Wireless debugging. Intended behavior, no code change (#1073).
+
 ## [1.16.1] - Unreleased
 
 ### Testing
