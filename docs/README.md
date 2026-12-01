@@ -4,6 +4,8 @@
 
 - [README](../README.md): installation, the one-time permission grant, use, and brief privacy
   guidance.
+- [Manufacturer restrictions](oem-setup.md): reported Xiaomi/HyperOS and OnePlus/ColorOS checks
+  that block the one-time permission grant.
 - [Trusted Wi-Fi networks](trusted-networks.md): current BSSID/SSID rules, permissions,
   background starts, boot behavior, and fail-closed decisions.
 - [New-installation defaults](defaults.md): audit of settings, their safe defaults, and behavior
