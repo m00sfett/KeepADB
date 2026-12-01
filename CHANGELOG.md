@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.5] - Unreleased
+
+### Changed
+- "Connect a computer": while the screen does not hide addresses, `adb pair` shows the device's Wi-Fi IPv4 address and `adb connect` the live endpoint; otherwise, or without a known value, the placeholders stay. A copy button next to each command copies exactly the text shown (flagged sensitive under the existing rule). New string `connect_help_copy_pair` in all languages (#1066).
+
 ## [1.16.4] - Unreleased
 
 ### Documentation
