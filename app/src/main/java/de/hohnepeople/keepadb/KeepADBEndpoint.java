@@ -95,6 +95,10 @@ final class KeepADBEndpoint {
     private long fallbackGeneration = -1;
     private boolean pulseDeferred;
     private boolean giveUpDeferred;
+    // #1072: loopback scans counted when this discovery started, and the generation whose
+    // pre-pulse scan already ran.
+    private int scansAtDiscoveryStart;
+    private long prePulseScanGeneration = -1;
 
     KeepADBEndpoint(Context context) {
         this(context, defaultNsdProbe(context), new KeepADBAndroidScheduler(), null, true);
@@ -174,6 +178,7 @@ final class KeepADBEndpoint {
         }
 
         final long generation = discoveryGeneration;
+        scansAtDiscoveryStart = KeepADBPortFallback.scansStarted();
 
         // #359: everything from here down to the overall-timeout post below can throw. Without
         // this try/finally, such an exception would leave the multicast lock acquired above held
@@ -306,6 +311,10 @@ final class KeepADBEndpoint {
         long now = scheduler.elapsedRealtimeMs();
         synchronized (KeepADBEndpoint.class) {
             if (now - lastRecoveryPulseAtMs < RECOVERY_PULSE_COOLDOWN_MS) return;
+        }
+        if (startPrePulseScan(generation)) return;
+        synchronized (KeepADBEndpoint.class) {
+            if (now - lastRecoveryPulseAtMs < RECOVERY_PULSE_COOLDOWN_MS) return;
             lastRecoveryPulseAtMs = now;
         }
         Log.w(TAG, "gen=" + generation + " found no adbd listener after " + RECOVERY_PULSE_DELAY_MS
@@ -328,6 +337,37 @@ final class KeepADBEndpoint {
                         && KeepADBService.isWifiConnected(context)
                         && KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)
                         && !KeepADB.wasLastExplicitIntentOff(context));
+    }
+
+    /**
+     * #1072: the pulse restarts adbd and drops every connection, so it must not fire while adbd
+     * is listening and only mDNS missed it. When no loopback scan ran since this discovery
+     * started (the regular fallback skipped it within the scan cooldown, or found only an
+     * earlier session's remembered port), scan once now, ignoring the cooldown, and hold the
+     * pulse until it ends; the pulse cooldown above bounds how often that happens.
+     *
+     * @return true when the scan was started and the pulse deferred
+     */
+    private boolean startPrePulseScan(long generation) {
+        synchronized (this) {
+            if (!portFallbackEnabled || prePulseScanGeneration == generation
+                    || !isCurrent(generation) || endpointDelivered.get()
+                    || KeepADBPortFallback.scansStarted() != scansAtDiscoveryStart) {
+                return false;
+            }
+            prePulseScanGeneration = generation;
+            fallbackGeneration = generation;
+            pulseDeferred = true;
+        }
+        Log.i(TAG, "gen=" + generation + " no loopback scan since discovery started;"
+                + " scanning before the recovery pulse");
+        try {
+            scheduler.runAsync(() -> runFallback(generation, true));
+        } catch (RuntimeException | OutOfMemoryError e) {
+            Log.w(TAG, "gen=" + generation + " could not start the pre-pulse scan", e);
+            finishFallback(generation, null);
+        }
+        return true;
     }
 
     static synchronized void resetForTesting() {
@@ -361,20 +401,21 @@ final class KeepADBEndpoint {
             fallbackGeneration = generation;
         }
         try {
-            scheduler.runAsync(() -> runFallback(generation));
+            scheduler.runAsync(() -> runFallback(generation, false));
         } catch (RuntimeException | OutOfMemoryError e) {
             Log.w(TAG, "gen=" + generation + " could not start the port fallback", e);
             finishFallback(generation, null);
         }
     }
 
-    private void runFallback(long generation) {
+    private void runFallback(long generation, boolean ignoreScanCooldown) {
         KeepADBPortFallback.Result result = null;
         try {
             Boolean enabled = KeepADB.isEnabledOrNull(appContext, "endpoint");
             if (enabled != null && enabled && KeepADBService.isWifiConnected(appContext)) {
                 result = KeepADBPortFallback.find(appContext,
-                        () -> !isCurrent(generation) || endpointDelivered.get());
+                        () -> !isCurrent(generation) || endpointDelivered.get(),
+                        ignoreScanCooldown);
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "gen=" + generation + " port fallback failed", e);

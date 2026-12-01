@@ -82,6 +82,7 @@ final class KeepADBPortFallback {
     private static boolean scanned;
     private static long lastScanAtMs;
     private static boolean scanning;
+    private static int scansStarted;
 
     private KeepADBPortFallback() {
     }
@@ -100,6 +101,15 @@ final class KeepADBPortFallback {
         scanned = false;
         lastScanAtMs = 0;
         scanning = false;
+        scansStarted = 0;
+    }
+
+    /**
+     * #1072: counts every loopback scan that started, so a caller can tell whether one ran since
+     * a given moment (a scan before adbd's last restart says nothing about its new port).
+     */
+    static synchronized int scansStarted() {
+        return scansStarted;
     }
 
     /** Remembers the port adbd was found on, together with the boot it belongs to. */
@@ -133,6 +143,15 @@ final class KeepADBPortFallback {
 
     /** Looks for the live endpoint without mDNS; {@code null} when none is found. */
     static Result find(Context context, BooleanSupplier cancelled) {
+        return find(context, cancelled, false);
+    }
+
+    /**
+     * @param ignoreCooldown #1072: scan even within {@link #SCAN_COOLDOWN_MS}; used right before
+     *     the recovery pulse, which costs far more than one scan. A running scan is still not
+     *     duplicated.
+     */
+    static Result find(Context context, BooleanSupplier cancelled, boolean ignoreCooldown) {
         Context app = context.getApplicationContext();
         Prober activeProber = currentProber();
         String host = activeProber.ownWifiHost(app);
@@ -147,7 +166,7 @@ final class KeepADBPortFallback {
                     "port=" + remembered);
             return new Result(host, remembered);
         }
-        if (cancelled.getAsBoolean() || !claimScan()) {
+        if (cancelled.getAsBoolean() || !claimScan(ignoreCooldown)) {
             return null;
         }
         List<Integer> found;
@@ -182,15 +201,17 @@ final class KeepADBPortFallback {
         return new Result(host, port);
     }
 
-    private static synchronized boolean claimScan() {
+    private static synchronized boolean claimScan(boolean ignoreCooldown) {
         if (scanning) return false;
         long now = clock.elapsedMs();
-        if (scanned && now >= lastScanAtMs && now - lastScanAtMs < SCAN_COOLDOWN_MS) {
+        if (!ignoreCooldown && scanned && now >= lastScanAtMs
+                && now - lastScanAtMs < SCAN_COOLDOWN_MS) {
             return false;
         }
         scanned = true;
         lastScanAtMs = now;
         scanning = true;
+        scansStarted++;
         return true;
     }
 
