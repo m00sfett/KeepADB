@@ -95,8 +95,8 @@ final class KeepADBEndpoint {
     private long fallbackGeneration = -1;
     private boolean pulseDeferred;
     private boolean giveUpDeferred;
-    // #1072: loopback scans counted when this discovery started, and the generation whose
-    // pre-pulse scan already ran.
+    // #1072: completed loopback scans counted when this discovery started, and the generation
+    // whose pre-pulse scan already ran.
     private int scansAtDiscoveryStart;
     private long prePulseScanGeneration = -1;
 
@@ -178,7 +178,7 @@ final class KeepADBEndpoint {
         }
 
         final long generation = discoveryGeneration;
-        scansAtDiscoveryStart = KeepADBPortFallback.scansStarted();
+        scansAtDiscoveryStart = KeepADBPortFallback.scansCompleted();
 
         // #359: everything from here down to the overall-timeout post below can throw. Without
         // this try/finally, such an exception would leave the multicast lock acquired above held
@@ -341,9 +341,10 @@ final class KeepADBEndpoint {
 
     /**
      * #1072: the pulse restarts adbd and drops every connection, so it must not fire while adbd
-     * is listening and only mDNS missed it. When no loopback scan ran since this discovery
-     * started (the regular fallback skipped it within the scan cooldown, or found only an
-     * earlier session's remembered port), scan once now, ignoring the cooldown, and hold the
+     * is listening and only mDNS missed it. When no loopback scan completed since this discovery
+     * started (the regular fallback skipped it within the scan cooldown, a scan was cut short,
+     * or only an earlier session's remembered port was probed), scan once now, ignoring the
+     * cooldown and waiting for a scan that is still running, and hold the
      * pulse until it ends; the pulse cooldown above bounds how often that happens.
      *
      * @return true when the scan was started and the pulse deferred
@@ -352,14 +353,14 @@ final class KeepADBEndpoint {
         synchronized (this) {
             if (!portFallbackEnabled || prePulseScanGeneration == generation
                     || !isCurrent(generation) || endpointDelivered.get()
-                    || KeepADBPortFallback.scansStarted() != scansAtDiscoveryStart) {
+                    || KeepADBPortFallback.scansCompleted() != scansAtDiscoveryStart) {
                 return false;
             }
             prePulseScanGeneration = generation;
             fallbackGeneration = generation;
             pulseDeferred = true;
         }
-        Log.i(TAG, "gen=" + generation + " no loopback scan since discovery started;"
+        Log.i(TAG, "gen=" + generation + " no completed loopback scan since discovery started;"
                 + " scanning before the recovery pulse");
         try {
             scheduler.runAsync(() -> runFallback(generation, true));

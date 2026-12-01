@@ -82,7 +82,9 @@ final class KeepADBPortFallback {
     private static boolean scanned;
     private static long lastScanAtMs;
     private static boolean scanning;
-    private static int scansStarted;
+    private static int scansCompleted;
+    // #1072: how long a pre-pulse scan waits for a scan that is already running.
+    static long busyWaitMs = 5_000L;
 
     private KeepADBPortFallback() {
     }
@@ -101,15 +103,17 @@ final class KeepADBPortFallback {
         scanned = false;
         lastScanAtMs = 0;
         scanning = false;
-        scansStarted = 0;
+        scansCompleted = 0;
+        busyWaitMs = 5_000L;
     }
 
     /**
-     * #1072: counts every loopback scan that started, so a caller can tell whether one ran since
-     * a given moment (a scan before adbd's last restart says nothing about its new port).
+     * #1072: counts loopback scans that ran to the end without being cancelled, so a caller can
+     * tell whether one covered the time since a given moment (a scan before adbd's last restart,
+     * or one cut short, says nothing about its current port).
      */
-    static synchronized int scansStarted() {
-        return scansStarted;
+    static synchronized int scansCompleted() {
+        return scansCompleted;
     }
 
     /** Remembers the port adbd was found on, together with the boot it belongs to. */
@@ -148,8 +152,8 @@ final class KeepADBPortFallback {
 
     /**
      * @param ignoreCooldown #1072: scan even within {@link #SCAN_COOLDOWN_MS}; used right before
-     *     the recovery pulse, which costs far more than one scan. A running scan is still not
-     *     duplicated.
+     *     the recovery pulse, which costs far more than one scan. Such a scan waits up to
+     *     {@link #busyWaitMs} for a running one to end instead of giving up.
      */
     static Result find(Context context, BooleanSupplier cancelled, boolean ignoreCooldown) {
         Context app = context.getApplicationContext();
@@ -184,6 +188,7 @@ final class KeepADBPortFallback {
         if (cancelled.getAsBoolean()) {
             return null;
         }
+        markScanCompleted();
         if (found.size() != 1) {
             KeepADBDiagnostics.event(app, "endpoint_fallback", "loopback_scan",
                     found.isEmpty() ? "none" : "ambiguous", "candidates=" + found.size());
@@ -202,6 +207,19 @@ final class KeepADBPortFallback {
     }
 
     private static synchronized boolean claimScan(boolean ignoreCooldown) {
+        if (ignoreCooldown) {
+            // A real wait on another thread's scan, so real time, not the replaceable clock.
+            long deadline = System.nanoTime() + busyWaitMs * 1_000_000L;
+            try {
+                long left;
+                while (scanning && (left = (deadline - System.nanoTime()) / 1_000_000L) > 0) {
+                    KeepADBPortFallback.class.wait(left);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
         if (scanning) return false;
         long now = clock.elapsedMs();
         if (!ignoreCooldown && scanned && now >= lastScanAtMs
@@ -211,12 +229,16 @@ final class KeepADBPortFallback {
         scanned = true;
         lastScanAtMs = now;
         scanning = true;
-        scansStarted++;
         return true;
+    }
+
+    private static synchronized void markScanCompleted() {
+        scansCompleted++;
     }
 
     private static synchronized void releaseScan() {
         scanning = false;
+        KeepADBPortFallback.class.notifyAll();
     }
 
     private static synchronized Prober currentProber() {
