@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">Відкрити налаштування</string>
     <string name="notification_action_disable">Вимкнути Wifi-ADB</string>
     <string name="endpoint_copy_action">Скопіювати команду adb connect</string>
+    <string name="connect_help_copy_pair">Скопіювати команду adb pair</string>
     <string name="status_permission_missing">Немає системного дозволу</string>
     <string name="tile_state_off">Вимкнено</string>
     <string name="tile_state_disconnected">Не підключено</string>

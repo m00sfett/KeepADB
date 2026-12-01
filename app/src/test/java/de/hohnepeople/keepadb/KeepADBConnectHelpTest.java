@@ -71,6 +71,64 @@ public class KeepADBConnectHelpTest {
         shadowOf((android.app.Application) context).checkActivities(false);
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
         KeepADB.resetForTesting(context);
+        KeepADBConnectHelp.wifiHostSource = KeepADBEndpoint::getWifiIpAddress;
+        KeepADBEndpointCoordinator.resetForTesting();
+    }
+
+    // ---- #1066: real values when known and not hidden, and a copy button per command ---------------
+
+    @Test
+    public void commandsCarryTheKnownAddressesWhileTheAppDoesNotHideThem() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+
+        assertEquals("adb pair 192.168.0.5:<pairing-port>", KeepADBConnectHelp.pairCommand(context));
+        assertEquals("adb connect 192.168.0.5:41007", KeepADBConnectHelp.connectCommand(context));
+    }
+
+    @Test
+    public void hiddenAddressesAndUnknownValuesKeepThePlaceholders() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+
+        assertEquals(KeepADBConnectHelp.COMMAND_PAIR, KeepADBConnectHelp.pairCommand(context));
+        assertEquals(KeepADBConnectHelp.COMMAND_CONNECT, KeepADBConnectHelp.connectCommand(context));
+
+        KeepADBPreferences.setAppPrivacyEnabled(context, false);
+        KeepADBConnectHelp.wifiHostSource = c -> null;
+        KeepADBEndpointCoordinator.resetForTesting();
+        assertEquals(KeepADBConnectHelp.COMMAND_PAIR, KeepADBConnectHelp.pairCommand(context));
+        assertEquals(KeepADBConnectHelp.COMMAND_CONNECT, KeepADBConnectHelp.connectCommand(context));
+    }
+
+    @Test
+    public void eachCopyButtonCopiesExactlyTheCommandItShows() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        List<android.widget.ImageButton> buttons = new ArrayList<>();
+        collect(KeepADBConnectHelp.buildContent(context), android.widget.ImageButton.class, buttons);
+        assertEquals(2, buttons.size());
+        android.content.ClipboardManager clipboard =
+                context.getSystemService(android.content.ClipboardManager.class);
+
+        buttons.get(0).performClick();
+        assertEquals("adb pair 192.168.0.5:<pairing-port>",
+                clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+        assertEquals(context.getString(R.string.connect_help_copy_pair),
+                buttons.get(0).getContentDescription());
+
+        buttons.get(1).performClick();
+        assertEquals("adb connect 192.168.0.5:41007",
+                clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+    }
+
+    private static <T extends View> void collect(View view, Class<T> type, List<T> out) {
+        if (type.isInstance(view)) out.add(type.cast(view));
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) collect(group.getChildAt(i), type, out);
+        }
     }
 
     // ---- From the home screen ------------------------------------------------------------------------

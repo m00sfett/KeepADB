@@ -190,6 +190,7 @@
     <string name="back">Zurück</string>
     <string name="notification_action_disable">Wifi-ADB ausschalten</string>
     <string name="endpoint_copy_action">adb-connect-Befehl kopieren</string>
+    <string name="connect_help_copy_pair">adb-pair-Befehl kopieren</string>
     <string name="settings_section_version">Version</string>
     <string name="settings_version_value">App-Version: %1$s</string>
     <string name="settings_version_code_value">Versionscode: %1$d</string>

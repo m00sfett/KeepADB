@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">打开设置</string>
     <string name="notification_action_disable">关闭 Wifi-ADB</string>
     <string name="endpoint_copy_action">复制 adb connect 命令</string>
+    <string name="connect_help_copy_pair">复制 adb pair 命令</string>
     <string name="status_permission_missing">缺少系统权限</string>
     <string name="tile_state_off">关闭</string>
     <string name="tile_state_disconnected">未连接</string>
