@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.6] - Unreleased
+
+### Documentation
+- README: Android 12/12L forget “Always allow on this network” on every reboot (AOSP `AdbKeyStore` bug, fixed in Android 13), so Android asks once after each boot. No app can answer that dialog. An earlier request (before the first unlock, or right at unlock) was tested on a CUBOT P60 and brings nothing: SystemUI closes a dialog shown behind the keyguard, and the dialog after the unlock comes no sooner. Documentation only (#1074).
+
 ## [1.16.5] - Unreleased
 
 ### Changed

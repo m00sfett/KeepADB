@@ -1,0 +1,1 @@
+Documentation: Android 12 asks once after every restart whether to allow Wifi-ADB on your network; this is an Android bug that no app can avoid.
