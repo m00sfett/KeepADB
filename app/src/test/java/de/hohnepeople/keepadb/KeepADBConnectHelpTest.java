@@ -146,6 +146,32 @@ public class KeepADBConnectHelpTest {
         assertTrue(shown.contains(KeepADBConnectHelp.COMMAND_CONNECT));
     }
 
+    @Test
+    public void anOpenHelpFollowsAReplacedOrLostEndpoint() throws Exception {
+        // #1066 review round 2: endpoint callbacks while the help stays open.
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        MainActivity activity = openHome();
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        activity.findViewById(R.id.connect_help).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:41007"));
+        java.lang.reflect.Field field =
+                KeepADBEndpointCoordinator.class.getDeclaredField("endpointListener");
+        field.setAccessible(true);
+        KeepADBEndpointCoordinator.EndpointListener listener =
+                (KeepADBEndpointCoordinator.EndpointListener) field.get(null);
+
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 42222, 2L);
+        listener.onEndpoint("192.168.0.5", 42222);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:42222"));
+
+        KeepADBEndpointCoordinator.seedEndpointForTesting(null, 0, 0L);
+        listener.onUnavailable();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(allText(dialog).contains(KeepADBConnectHelp.COMMAND_CONNECT));
+    }
+
     private static <T extends View> void collect(View view, Class<T> type, List<T> out) {
         if (type.isInstance(view)) out.add(type.cast(view));
         if (view instanceof ViewGroup) {
@@ -184,7 +210,8 @@ public class KeepADBConnectHelpTest {
         TextView connect = textView(dialog, "adb connect <ip>:<port>");
         assertEquals(Typeface.MONOSPACE, pair.getTypeface());
         assertEquals(Typeface.MONOSPACE, connect.getTypeface());
-        assertTrue(pair.isTextSelectable());
+        assertFalse("copy only through the button, which flags sensitive clips (#1066)",
+                pair.isTextSelectable());
     }
 
     @Test

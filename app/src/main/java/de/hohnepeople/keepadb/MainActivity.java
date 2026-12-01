@@ -426,10 +426,12 @@ public class MainActivity extends Activity {
 
     private void postEndpointAvailable(long listenerGeneration, String host, int port) {
         endpointSection.postAvailable(listenerGeneration, host, port);
+        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     private void postEndpointUnavailable(long listenerGeneration) {
         endpointSection.postUnavailable(listenerGeneration);
+        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     /** #538: the verified transports below the endpoint, computed off the main thread. */

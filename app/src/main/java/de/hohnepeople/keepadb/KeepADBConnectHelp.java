@@ -178,7 +178,8 @@ final class KeepADBConnectHelp {
         view.setTypeface(Typeface.MONOSPACE);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         view.setTextColor(context.getColor(R.color.text_yellow));
-        view.setTextIsSelectable(true);
+        // #1066 review: no text selection. Its system Copy would bypass the sensitive-clip flag;
+        // the copy button next to the command is the one way to copy it.
         // A command reads left to right in every language, also in a right-to-left layout.
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
         return view;
