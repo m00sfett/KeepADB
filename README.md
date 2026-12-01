@@ -79,6 +79,11 @@ This Android permission applies to the installed app and survives a reboot. It m
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the
 background and guides you through all three options in the setup assistant while the permission is missing.
 
+Some manufacturer builds block the grant even over `adb`. Reported cases: Xiaomi, Redmi and POCO
+need the extra developer option **“USB debugging (Security settings)”**; some OnePlus and OPPO
+builds reject it with a `GRANT_RUNTIME_PERMISSIONS` exception. These are operating-system
+restrictions, not KeepADB bugs; see [docs/oem-setup.md](docs/oem-setup.md).
+
 ## Use KeepADB
 
 - **App:** turn Wifi-ADB on or off and view its current state.
