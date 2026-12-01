@@ -13,11 +13,12 @@ likely blocks the others as well.
 
 - **Reported:** “USB debugging” alone is not enough. Developer options also have
   **“USB debugging (Security settings)”**, which allows granting permissions and simulating input
-  over ADB. Without it, the grant fails with a `SecurityException`, for example
-  `Neither user 2000 nor current process has android.permission.GRANT_RUNTIME_PERMISSIONS`.
+  over ADB. Without it, the grant is reported to fail with a permission denial.
 - **Reported:** turning that switch on can require a signed-in Mi account.
-- **Reported exception:** at least one HyperOS 2 user still got the error with every switch on.
-  No reliable fix is known for that case.
+- **Reported separately:** a HyperOS 2 user got
+  `Neither user 2000 nor current process has android.permission.GRANT_RUNTIME_PERMISSIONS` with
+  “USB debugging”, “Install via USB” and “USB debugging (Security settings)” all on. The discussion
+  does not document how that case ended.
 
 ## OnePlus and OPPO (OxygenOS, ColorOS)
 
