@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.1] - Unreleased
+
+### Testing
+- CI caches Robolectric's `android-all` runtime jars (`~/.m2/repository/org/robolectric`), keyed on the Robolectric version and the SDK levels the tests request. An intermittent download failure no longer turns the whole test run red once the cache is warm (#1063). No app change.
+
 ## [1.16.0] - 2026-11-29
 
 ### Changed
