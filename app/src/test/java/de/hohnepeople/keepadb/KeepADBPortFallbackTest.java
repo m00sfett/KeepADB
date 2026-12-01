@@ -150,6 +150,49 @@ public class KeepADBPortFallbackTest {
     }
 
     @Test
+    public void onlyACompletedScanIsReportedAndTheCooldownCanBeIgnored() {
+        int[] completed = {0};
+        assertNull(KeepADBPortFallback.find(context, () -> false));
+        assertNull(KeepADBPortFallback.find(context, () -> false, true, () -> completed[0]++));
+        assertEquals(2, prober.scans);
+        assertEquals(1, completed[0]);
+
+        boolean[] cancelled = {false};
+        prober.onScan = () -> cancelled[0] = true;
+        assertNull(KeepADBPortFallback.find(context, () -> cancelled[0], true,
+                () -> completed[0]++));
+        assertEquals("a scan cut short is not reported", 1, completed[0]);
+    }
+
+    @Test
+    public void scanIgnoringTheCooldownWaitsForARunningScan() throws Exception {
+        java.util.concurrent.CountDownLatch inScan = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        prober.onScan = () -> {
+            if (prober.scans == 1) {
+                inScan.countDown();
+                try {
+                    release.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        };
+        Thread first = new Thread(() -> KeepADBPortFallback.find(context, () -> false));
+        first.start();
+        assertTrue(inScan.await(5, java.util.concurrent.TimeUnit.SECONDS));
+        Thread second = new Thread(() -> KeepADBPortFallback.find(context, () -> false, true, null));
+        second.start();
+        Thread.sleep(100);
+        assertEquals("the second scan waits instead of overlapping", 1, prober.scans);
+
+        release.countDown();
+        first.join(5_000);
+        second.join(5_000);
+        assertEquals("then it scans itself", 2, prober.scans);
+    }
+
+    @Test
     public void cancelledSearchDoesNotScan() {
         assertNull(KeepADBPortFallback.find(context, () -> true));
         assertEquals(0, prober.scans);
@@ -246,6 +289,105 @@ public class KeepADBPortFallbackTest {
         scheduler.advanceTo(11_800);
         ShadowLooper.idleMainLooper();
         assertEquals(List.of("unavailable"), listener.events);
+    }
+
+    @Test
+    public void scanWithinTheCooldownRunsBeforeThePulseAndFindsTheListener() {
+        // #1072: a scan for an earlier adbd session just ran, so the regular fallback skips its
+        // scan; adbd is listening on a new port that mDNS does not report.
+        assertNull(KeepADBPortFallback.find(context, () -> false));
+        KeepADBFakeSettingsGateway gateway = enableWifiAdb();
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(scheduler);
+        prober.scanResult = List.of(45678);
+        RecordingListener listener = new RecordingListener();
+        KeepADBEndpoint endpoint = new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(),
+                scheduler, null, true);
+
+        endpoint.discover(listener, true);
+        scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
+        assertEquals("the regular fallback stays within the scan cooldown", 1, prober.scans);
+        scheduler.advanceTo(20_000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals("the pre-pulse scan ignores the cooldown", 2, prober.scans);
+        assertEquals(List.of(HOST + ":45678"), listener.events);
+        assertTrue("no pulse while adbd is listening", gateway.writes.isEmpty());
+    }
+
+    @Test
+    public void cancelledScanOfAnEarlierDiscoveryDoesNotSkipThePrePulseScan() {
+        // #1072 review: a replaced discovery's scan claims the cooldown after this discovery
+        // started, then is cut short; it never covered adbd's current port.
+        KeepADBFakeSettingsGateway gateway = enableWifiAdb();
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(scheduler);
+        RecordingListener listener = new RecordingListener();
+        KeepADBEndpoint endpoint = new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(),
+                scheduler, null, true);
+
+        endpoint.discover(listener, true);
+        boolean[] cancelled = {false};
+        prober.onScan = () -> cancelled[0] = true;
+        assertNull(KeepADBPortFallback.find(context, () -> cancelled[0]));
+        prober.onScan = null;
+        prober.scanResult = List.of(45678);
+        scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
+        assertEquals("the regular fallback stays within the scan cooldown", 1, prober.scans);
+        scheduler.advanceTo(20_000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(2, prober.scans);
+        assertEquals(List.of(HOST + ":45678"), listener.events);
+        assertTrue("no pulse while adbd is listening", gateway.writes.isEmpty());
+    }
+
+    @Test
+    public void anotherCallersCompletedScanDoesNotStandInForThisDiscovery() {
+        // #1072 review round 2: only this discovery's own completed scan may let the pulse go.
+        KeepADBFakeSettingsGateway gateway = enableWifiAdb();
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(scheduler);
+        RecordingListener listener = new RecordingListener();
+        KeepADBEndpoint endpoint = new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(),
+                scheduler, null, true);
+
+        endpoint.discover(listener, true);
+        assertNull("a replaced search's scan, completed for adbd's previous port",
+                KeepADBPortFallback.find(context, () -> false));
+        prober.scanResult = List.of(45678);
+        scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
+        assertEquals("the regular fallback stays within the scan cooldown", 1, prober.scans);
+        scheduler.advanceTo(20_000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(2, prober.scans);
+        assertEquals(List.of(HOST + ":45678"), listener.events);
+        assertTrue("no pulse while adbd is listening", gateway.writes.isEmpty());
+    }
+
+    @Test
+    public void pulseStillRunsWhenThePrePulseScanFindsNothing() {
+        assertNull(KeepADBPortFallback.find(context, () -> false));
+        KeepADBFakeSettingsGateway gateway = enableWifiAdb();
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(scheduler);
+        RecordingListener listener = new RecordingListener();
+        KeepADBEndpoint endpoint = new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(),
+                scheduler, null, true);
+
+        endpoint.discover(listener, true);
+        scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
+        scheduler.advanceTo(6_000);
+        assertTrue("the pulse waits for the pre-pulse scan's result", gateway.writes.isEmpty());
+        // The scan ended without a result and re-posted the pulse; the fake runs one pass per step.
+        scheduler.advanceBy(0);
+        scheduler.advanceBy(1_000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals("exactly one extra scan before the pulse", 2, prober.scans);
+        assertEquals("without a listener the pulse still recovers adbd",
+                Arrays.asList(false, true), gateway.writes);
     }
 
     @Test
