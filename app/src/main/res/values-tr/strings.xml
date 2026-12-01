@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">Ayarları aç</string>
     <string name="notification_action_disable">Wifi-ADB\'yi kapat</string>
     <string name="endpoint_copy_action">adb connect komutunu kopyala</string>
+    <string name="connect_help_copy_pair">adb pair komutunu kopyala</string>
     <string name="status_permission_missing">Sistem izni eksik</string>
     <string name="tile_state_off">Kapalı</string>
     <string name="tile_state_disconnected">Bağlı değil</string>

@@ -200,6 +200,8 @@ public class OnboardingActivity extends Activity {
     protected void onResume() {
         super.onResume();
         KeepADBWarningState.observe(this);
+        // #1066: the screen may hide addresses again; the open help must follow.
+        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             recreate();
             return;

@@ -10,10 +10,12 @@ import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.function.Function;
 
 /**
  * #952: "Connect a computer", the short help for the step Android requires before a new computer can
@@ -24,6 +26,11 @@ import android.widget.Toast;
  * code, so the help never claims a pairing state: it says what to do, in three steps. The commands
  * are technical text and stay as they are in every language; Android's own screens keep Android's
  * names in quotation marks, KeepADB's switch is called "Wifi-ADB".
+ *
+ * <p>#1066: while the screen does not hide addresses, the commands carry the real values KeepADB
+ * knows (the Wi-Fi IPv4 address in {@code adb pair}, the live endpoint in {@code adb connect});
+ * otherwise, or without a value, the placeholders. A copy button next to each command copies
+ * exactly the text shown.
  */
 final class KeepADBConnectHelp {
     /** Step 2: run once on each computer; the code is entered at its prompt. Not translated. */
@@ -31,7 +38,25 @@ final class KeepADBConnectHelp {
     /** Step 3: the endpoint KeepADB shows (the tap on the address copies this command). Not translated. */
     static final String COMMAND_CONNECT = "adb connect <ip>:<port>";
 
+    /** #1066: the device's Wi-Fi IPv4 address; replaceable in tests. */
+    static Function<Context, String> wifiHostSource = KeepADBEndpoint::getWifiIpAddress;
+
     private KeepADBConnectHelp() {}
+
+    /** The pair command as shown: the Wi-Fi IPv4 address only when known and not hidden. */
+    static String pairCommand(Context context) {
+        String host = KeepADBPrivacy.isAppMasked(context) ? null : wifiHostSource.apply(context);
+        if (host == null || host.isEmpty() || host.contains(":")) return COMMAND_PAIR;
+        return "adb pair " + host + ":<pairing-port>";
+    }
+
+    /** The connect command as shown: the live endpoint only when known and not hidden. */
+    static String connectCommand(Context context) {
+        if (KeepADBPrivacy.isAppMasked(context)) return COMMAND_CONNECT;
+        KeepADBEndpointCoordinator.Snapshot endpoint = KeepADBEndpointCoordinator.snapshot();
+        if (endpoint.host == null || endpoint.port <= 0) return COMMAND_CONNECT;
+        return KeepADBEndpointText.adbConnectCommand(endpoint.host, endpoint.port);
+    }
 
     /**
      * Shows the help as a dialog: its three steps scroll, so the content also fits at a large font
@@ -59,9 +84,11 @@ final class KeepADBConnectHelp {
 
         content.addView(step(context, 1, context.getString(R.string.connect_help_step_phone)));
         content.addView(step(context, 2, context.getString(R.string.connect_help_step_pair)));
-        content.addView(command(context, COMMAND_PAIR));
+        content.addView(command(context, KeepADBConnectHelp::pairCommand, "adb pair",
+                R.string.connect_help_copy_pair));
         content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
-        content.addView(command(context, COMMAND_CONNECT));
+        content.addView(command(context, KeepADBConnectHelp::connectCommand,
+                KeepADBEndpointText.ADB_CONNECT_LABEL, R.string.endpoint_copy_action));
 
         ScrollView scroll = new ScrollView(context);
         scroll.addView(content, new ViewGroup.LayoutParams(
@@ -94,19 +121,67 @@ final class KeepADBConnectHelp {
         return view;
     }
 
-    private static TextView command(Context context, String text) {
+    /**
+     * #1066: rebuilds the command texts of a dialog that is showing, for instance after the screen
+     * hides addresses again on its return to the front (a "Show on this screen" ends there).
+     */
+    static void refresh(AlertDialog dialog) {
+        if (dialog == null || !dialog.isShowing() || dialog.getWindow() == null) return;
+        refreshCommands(dialog.getWindow().getDecorView(), dialog.getContext());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void refreshCommands(View view, Context context) {
+        if (view instanceof TextView && view.getTag() instanceof Function) {
+            ((TextView) view).setText(((Function<Context, String>) view.getTag()).apply(context));
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                refreshCommands(group.getChildAt(i), context);
+            }
+        }
+    }
+
+    /** A command and, at its end, a button that copies exactly the text shown at that moment. */
+    private static View command(Context context, Function<Context, String> source, String clipLabel,
+            int copyDescriptionRes) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowParams.topMargin = dp(context, 4);
+        row.setLayoutParams(rowParams);
+        TextView command = commandText(context, source.apply(context));
+        command.setTag(source);
+        row.addView(command, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageButton copy = new ImageButton(context);
+        copy.setImageResource(R.drawable.ic_copy);
+        TypedValue ripple = new TypedValue();
+        context.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless, ripple, true);
+        copy.setBackgroundResource(ripple.resourceId);
+        copy.setContentDescription(context.getString(copyDescriptionRes));
+        copy.setOnClickListener(v -> KeepADBClipboard.copy(context, clipLabel, command.getText(),
+                KeepADBEndpointText.isCopySensitive(context), R.string.onboarding_copy_done));
+        int size = dp(context, 48);
+        row.addView(copy, new LinearLayout.LayoutParams(size, size));
+        return row;
+    }
+
+    private static TextView commandText(Context context, String text) {
         TextView view = new TextView(context);
         view.setText(text);
         view.setTypeface(Typeface.MONOSPACE);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         view.setTextColor(context.getColor(R.color.text_yellow));
-        view.setTextIsSelectable(true);
+        // #1066 review: no text selection. Its system Copy would bypass the sensitive-clip flag;
+        // the copy button next to the command is the one way to copy it.
         // A command reads left to right in every language, also in a right-to-left layout.
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(context, 4);
-        view.setLayoutParams(params);
         return view;
     }
 

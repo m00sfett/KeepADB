@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">فتح الإعدادات</string>
     <string name="notification_action_disable">إيقاف Wifi-ADB</string>
     <string name="endpoint_copy_action">نسخ أمر adb connect</string>
+    <string name="connect_help_copy_pair">نسخ أمر adb pair</string>
     <string name="status_permission_missing">إذن النظام مفقود</string>
     <string name="tile_state_off">متوقف</string>
     <string name="tile_state_disconnected">غير متصل</string>

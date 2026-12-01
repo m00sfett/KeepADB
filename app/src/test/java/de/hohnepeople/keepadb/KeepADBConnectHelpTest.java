@@ -71,6 +71,113 @@ public class KeepADBConnectHelpTest {
         shadowOf((android.app.Application) context).checkActivities(false);
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
         KeepADB.resetForTesting(context);
+        KeepADBConnectHelp.wifiHostSource = KeepADBEndpoint::getWifiIpAddress;
+        KeepADBEndpointCoordinator.resetForTesting();
+    }
+
+    // ---- #1066: real values when known and not hidden, and a copy button per command ---------------
+
+    @Test
+    public void commandsCarryTheKnownAddressesWhileTheAppDoesNotHideThem() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+
+        assertEquals("adb pair 192.168.0.5:<pairing-port>", KeepADBConnectHelp.pairCommand(context));
+        assertEquals("adb connect 192.168.0.5:41007", KeepADBConnectHelp.connectCommand(context));
+    }
+
+    @Test
+    public void hiddenAddressesAndUnknownValuesKeepThePlaceholders() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+
+        assertEquals(KeepADBConnectHelp.COMMAND_PAIR, KeepADBConnectHelp.pairCommand(context));
+        assertEquals(KeepADBConnectHelp.COMMAND_CONNECT, KeepADBConnectHelp.connectCommand(context));
+
+        KeepADBPreferences.setAppPrivacyEnabled(context, false);
+        KeepADBConnectHelp.wifiHostSource = c -> null;
+        KeepADBEndpointCoordinator.resetForTesting();
+        assertEquals(KeepADBConnectHelp.COMMAND_PAIR, KeepADBConnectHelp.pairCommand(context));
+        assertEquals(KeepADBConnectHelp.COMMAND_CONNECT, KeepADBConnectHelp.connectCommand(context));
+    }
+
+    @Test
+    public void eachCopyButtonCopiesExactlyTheCommandItShows() {
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        List<android.widget.ImageButton> buttons = new ArrayList<>();
+        collect(KeepADBConnectHelp.buildContent(context), android.widget.ImageButton.class, buttons);
+        assertEquals(2, buttons.size());
+        android.content.ClipboardManager clipboard =
+                context.getSystemService(android.content.ClipboardManager.class);
+
+        buttons.get(0).performClick();
+        assertEquals("adb pair 192.168.0.5:<pairing-port>",
+                clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+        assertEquals(context.getString(R.string.connect_help_copy_pair),
+                buttons.get(0).getContentDescription());
+
+        buttons.get(1).performClick();
+        assertEquals("adb connect 192.168.0.5:41007",
+                clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+    }
+
+    @Test
+    public void anOpenHelpHidesTheAddressesAgainWhenTheScreenReturnsMasked() {
+        // #1066 review: "Show on this screen" ends when the screen leaves the front.
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class).setup();
+        controllers.add(controller);
+        MainActivity activity = controller.get();
+        KeepADBPrivacy.setScreenMasked(activity, false);
+        activity.findViewById(R.id.connect_help).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(allText(dialog).contains("adb pair 192.168.0.5:<pairing-port>"));
+
+        controller.pause().stop().restart().start().resume();
+
+        String shown = allText(dialog);
+        assertFalse("no unmasked address after the return", shown.contains("192.168.0.5"));
+        assertTrue(shown.contains(KeepADBConnectHelp.COMMAND_PAIR));
+        assertTrue(shown.contains(KeepADBConnectHelp.COMMAND_CONNECT));
+    }
+
+    @Test
+    public void anOpenHelpFollowsAReplacedOrLostEndpoint() throws Exception {
+        // #1066 review round 2: endpoint callbacks while the help stays open.
+        KeepADBConnectHelp.wifiHostSource = c -> "192.168.0.5";
+        MainActivity activity = openHome();
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        activity.findViewById(R.id.connect_help).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:41007"));
+        java.lang.reflect.Field field =
+                KeepADBEndpointCoordinator.class.getDeclaredField("endpointListener");
+        field.setAccessible(true);
+        KeepADBEndpointCoordinator.EndpointListener listener =
+                (KeepADBEndpointCoordinator.EndpointListener) field.get(null);
+
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 42222, 2L);
+        listener.onEndpoint("192.168.0.5", 42222);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:42222"));
+
+        KeepADBEndpointCoordinator.seedEndpointForTesting(null, 0, 0L);
+        listener.onUnavailable();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(allText(dialog).contains(KeepADBConnectHelp.COMMAND_CONNECT));
+    }
+
+    private static <T extends View> void collect(View view, Class<T> type, List<T> out) {
+        if (type.isInstance(view)) out.add(type.cast(view));
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) collect(group.getChildAt(i), type, out);
+        }
     }
 
     // ---- From the home screen ------------------------------------------------------------------------
@@ -103,7 +210,8 @@ public class KeepADBConnectHelpTest {
         TextView connect = textView(dialog, "adb connect <ip>:<port>");
         assertEquals(Typeface.MONOSPACE, pair.getTypeface());
         assertEquals(Typeface.MONOSPACE, connect.getTypeface());
-        assertTrue(pair.isTextSelectable());
+        assertFalse("copy only through the button, which flags sensitive clips (#1066)",
+                pair.isTextSelectable());
     }
 
     @Test

@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">Ouvrir les paramètres</string>
     <string name="notification_action_disable">Désactiver Wifi-ADB</string>
     <string name="endpoint_copy_action">Copier la commande adb connect</string>
+    <string name="connect_help_copy_pair">Copier la commande adb pair</string>
     <string name="status_permission_missing">Autorisation système manquante</string>
     <string name="tile_state_off">Désactivé</string>
     <string name="tile_state_disconnected">Déconnecté</string>

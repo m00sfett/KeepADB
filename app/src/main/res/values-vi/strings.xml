@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">Mở cài đặt</string>
     <string name="notification_action_disable">Tắt Wifi-ADB</string>
     <string name="endpoint_copy_action">Sao chép lệnh adb connect</string>
+    <string name="connect_help_copy_pair">Sao chép lệnh adb pair</string>
     <string name="status_permission_missing">Thiếu quyền hệ thống</string>
     <string name="tile_state_off">Tắt</string>
     <string name="tile_state_disconnected">Đã ngắt kết nối</string>

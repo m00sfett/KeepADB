@@ -1,0 +1,1 @@
+“Connect a computer” fills in your phone’s address in the adb pair and adb connect commands (unless addresses are hidden) and adds a copy button to each.

@@ -183,6 +183,7 @@
     <string name="location_permission_settings_button">Instellingen openen</string>
     <string name="notification_action_disable">Wifi-ADB uitschakelen</string>
     <string name="endpoint_copy_action">adb connect-opdracht kopiëren</string>
+    <string name="connect_help_copy_pair">adb pair-opdracht kopiëren</string>
     <string name="status_permission_missing">Systeemtoestemming ontbreekt</string>
     <string name="tile_state_off">Uit</string>
     <string name="tile_state_disconnected">Niet verbonden</string>
