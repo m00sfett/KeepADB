@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.4] - Unreleased
+
+### Documentation
+- New `docs/oem-setup.md` and a short README note on manufacturer checks that block the one-time `WRITE_SECURE_SETTINGS` grant: Xiaomi/Redmi/POCO need “USB debugging (Security settings)”, some OnePlus/OPPO builds reject the grant with a `GRANT_RUNTIME_PERMISSIONS` exception. Written as user reports with sources, without claimed workarounds beyond what is reported (#1067).
+
 ## [1.16.3] - Unreleased
 
 ### Fixed
