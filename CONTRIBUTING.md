@@ -43,6 +43,9 @@ KeepADB Quick Settings tile is added, SystemUI binds the tile service again, the
 and with Keep-Alive still on the service starts and switches “Wireless debugging” back on. This is
 intended. Every service start goes through `KeepADBService.shouldRun()`, which requires Keep-Alive
 or an active timer, so with Keep-Alive off the tile binding cannot start it (#1073).
+One exception: if the process dies during **Restart Wifi-ADB**, the next process start finishes
+that restart's "on" within one minute (`KeepADBRestart.RESUME_WINDOW_MS`). Wait a minute after a
+restart before you start measuring.
 
 ## Runtime and test dependencies
 
