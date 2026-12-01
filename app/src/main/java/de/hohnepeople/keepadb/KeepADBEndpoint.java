@@ -95,9 +95,9 @@ final class KeepADBEndpoint {
     private long fallbackGeneration = -1;
     private boolean pulseDeferred;
     private boolean giveUpDeferred;
-    // #1072: completed loopback scans counted when this discovery started, and the generation
+    // #1072: the generation in which this endpoint's own loopback scan completed, and the one
     // whose pre-pulse scan already ran.
-    private int scansAtDiscoveryStart;
+    private long scanCompletedGeneration = -1;
     private long prePulseScanGeneration = -1;
 
     KeepADBEndpoint(Context context) {
@@ -178,7 +178,6 @@ final class KeepADBEndpoint {
         }
 
         final long generation = discoveryGeneration;
-        scansAtDiscoveryStart = KeepADBPortFallback.scansCompleted();
 
         // #359: everything from here down to the overall-timeout post below can throw. Without
         // this try/finally, such an exception would leave the multicast lock acquired above held
@@ -341,10 +340,10 @@ final class KeepADBEndpoint {
 
     /**
      * #1072: the pulse restarts adbd and drops every connection, so it must not fire while adbd
-     * is listening and only mDNS missed it. When no loopback scan completed since this discovery
-     * started (the regular fallback skipped it within the scan cooldown, a scan was cut short,
-     * or only an earlier session's remembered port was probed), scan once now, ignoring the
-     * cooldown and waiting for a scan that is still running, and hold the
+     * is listening and only mDNS missed it. Unless this discovery's own loopback scan completed
+     * (the regular fallback skipped it within the scan cooldown, was cut short, or only probed
+     * an earlier session's remembered port), scan once now, ignoring the cooldown and waiting
+     * for a scan that is still running, and hold the
      * pulse until it ends; the pulse cooldown above bounds how often that happens.
      *
      * @return true when the scan was started and the pulse deferred
@@ -353,14 +352,14 @@ final class KeepADBEndpoint {
         synchronized (this) {
             if (!portFallbackEnabled || prePulseScanGeneration == generation
                     || !isCurrent(generation) || endpointDelivered.get()
-                    || KeepADBPortFallback.scansCompleted() != scansAtDiscoveryStart) {
+                    || scanCompletedGeneration == generation) {
                 return false;
             }
             prePulseScanGeneration = generation;
             fallbackGeneration = generation;
             pulseDeferred = true;
         }
-        Log.i(TAG, "gen=" + generation + " no completed loopback scan since discovery started;"
+        Log.i(TAG, "gen=" + generation + " no completed loopback scan in this discovery;"
                 + " scanning before the recovery pulse");
         try {
             scheduler.runAsync(() -> runFallback(generation, true));
@@ -416,12 +415,17 @@ final class KeepADBEndpoint {
             if (enabled != null && enabled && KeepADBService.isWifiConnected(appContext)) {
                 result = KeepADBPortFallback.find(appContext,
                         () -> !isCurrent(generation) || endpointDelivered.get(),
-                        ignoreScanCooldown);
+                        ignoreScanCooldown, () -> markScanCompleted(generation));
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "gen=" + generation + " port fallback failed", e);
         }
         finishFallback(generation, result);
+    }
+
+    /** #1072: credits a completed scan only to a discovery that is still current (atomic). */
+    private synchronized void markScanCompleted(long generation) {
+        if (isCurrent(generation)) scanCompletedGeneration = generation;
     }
 
     private void finishFallback(long generation, KeepADBPortFallback.Result result) {

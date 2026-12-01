@@ -82,7 +82,6 @@ final class KeepADBPortFallback {
     private static boolean scanned;
     private static long lastScanAtMs;
     private static boolean scanning;
-    private static int scansCompleted;
     // #1072: how long a pre-pulse scan waits for a scan that is already running.
     static long busyWaitMs = 5_000L;
 
@@ -103,18 +102,10 @@ final class KeepADBPortFallback {
         scanned = false;
         lastScanAtMs = 0;
         scanning = false;
-        scansCompleted = 0;
         busyWaitMs = 5_000L;
     }
 
-    /**
-     * #1072: counts loopback scans that ran to the end without being cancelled, so a caller can
-     * tell whether one covered the time since a given moment (a scan before adbd's last restart,
-     * or one cut short, says nothing about its current port).
-     */
-    static synchronized int scansCompleted() {
-        return scansCompleted;
-    }
+
 
     /** Remembers the port adbd was found on, together with the boot it belongs to. */
     static void remember(Context context, int port) {
@@ -147,15 +138,19 @@ final class KeepADBPortFallback {
 
     /** Looks for the live endpoint without mDNS; {@code null} when none is found. */
     static Result find(Context context, BooleanSupplier cancelled) {
-        return find(context, cancelled, false);
+        return find(context, cancelled, false, null);
     }
 
     /**
      * @param ignoreCooldown #1072: scan even within {@link #SCAN_COOLDOWN_MS}; used right before
      *     the recovery pulse, which costs far more than one scan. Such a scan waits up to
      *     {@link #busyWaitMs} for a running one to end instead of giving up.
+     * @param onScanCompleted #1072: runs after this call's own loopback scan ended without being
+     *     cancelled, before the result is judged; may be {@code null}. The caller checks there
+     *     that the scan still belongs to its current search.
      */
-    static Result find(Context context, BooleanSupplier cancelled, boolean ignoreCooldown) {
+    static Result find(Context context, BooleanSupplier cancelled, boolean ignoreCooldown,
+            Runnable onScanCompleted) {
         Context app = context.getApplicationContext();
         Prober activeProber = currentProber();
         String host = activeProber.ownWifiHost(app);
@@ -188,7 +183,7 @@ final class KeepADBPortFallback {
         if (cancelled.getAsBoolean()) {
             return null;
         }
-        markScanCompleted();
+        if (onScanCompleted != null) onScanCompleted.run();
         if (found.size() != 1) {
             KeepADBDiagnostics.event(app, "endpoint_fallback", "loopback_scan",
                     found.isEmpty() ? "none" : "ambiguous", "candidates=" + found.size());
@@ -230,10 +225,6 @@ final class KeepADBPortFallback {
         lastScanAtMs = now;
         scanning = true;
         return true;
-    }
-
-    private static synchronized void markScanCompleted() {
-        scansCompleted++;
     }
 
     private static synchronized void releaseScan() {

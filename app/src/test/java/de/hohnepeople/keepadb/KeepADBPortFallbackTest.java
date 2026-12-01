@@ -150,16 +150,18 @@ public class KeepADBPortFallbackTest {
     }
 
     @Test
-    public void onlyCompletedScansCountAndTheCooldownCanBeIgnored() {
+    public void onlyACompletedScanIsReportedAndTheCooldownCanBeIgnored() {
+        int[] completed = {0};
         assertNull(KeepADBPortFallback.find(context, () -> false));
-        assertNull(KeepADBPortFallback.find(context, () -> false, true));
+        assertNull(KeepADBPortFallback.find(context, () -> false, true, () -> completed[0]++));
         assertEquals(2, prober.scans);
-        assertEquals(2, KeepADBPortFallback.scansCompleted());
+        assertEquals(1, completed[0]);
 
         boolean[] cancelled = {false};
         prober.onScan = () -> cancelled[0] = true;
-        assertNull(KeepADBPortFallback.find(context, () -> cancelled[0], true));
-        assertEquals("a scan cut short does not count", 2, KeepADBPortFallback.scansCompleted());
+        assertNull(KeepADBPortFallback.find(context, () -> cancelled[0], true,
+                () -> completed[0]++));
+        assertEquals("a scan cut short is not reported", 1, completed[0]);
     }
 
     @Test
@@ -179,7 +181,7 @@ public class KeepADBPortFallbackTest {
         Thread first = new Thread(() -> KeepADBPortFallback.find(context, () -> false));
         first.start();
         assertTrue(inScan.await(5, java.util.concurrent.TimeUnit.SECONDS));
-        Thread second = new Thread(() -> KeepADBPortFallback.find(context, () -> false, true));
+        Thread second = new Thread(() -> KeepADBPortFallback.find(context, () -> false, true, null));
         second.start();
         Thread.sleep(100);
         assertEquals("the second scan waits instead of overlapping", 1, prober.scans);
@@ -188,7 +190,6 @@ public class KeepADBPortFallbackTest {
         first.join(5_000);
         second.join(5_000);
         assertEquals("then it scans itself", 2, prober.scans);
-        assertEquals(2, KeepADBPortFallback.scansCompleted());
     }
 
     @Test
@@ -330,6 +331,30 @@ public class KeepADBPortFallbackTest {
         prober.onScan = () -> cancelled[0] = true;
         assertNull(KeepADBPortFallback.find(context, () -> cancelled[0]));
         prober.onScan = null;
+        prober.scanResult = List.of(45678);
+        scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
+        assertEquals("the regular fallback stays within the scan cooldown", 1, prober.scans);
+        scheduler.advanceTo(20_000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(2, prober.scans);
+        assertEquals(List.of(HOST + ":45678"), listener.events);
+        assertTrue("no pulse while adbd is listening", gateway.writes.isEmpty());
+    }
+
+    @Test
+    public void anotherCallersCompletedScanDoesNotStandInForThisDiscovery() {
+        // #1072 review round 2: only this discovery's own completed scan may let the pulse go.
+        KeepADBFakeSettingsGateway gateway = enableWifiAdb();
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(scheduler);
+        RecordingListener listener = new RecordingListener();
+        KeepADBEndpoint endpoint = new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(),
+                scheduler, null, true);
+
+        endpoint.discover(listener, true);
+        assertNull("a replaced search's scan, completed for adbd's previous port",
+                KeepADBPortFallback.find(context, () -> false));
         prober.scanResult = List.of(45678);
         scheduler.advanceTo(KeepADBEndpoint.FALLBACK_DELAY_MS);
         assertEquals("the regular fallback stays within the scan cooldown", 1, prober.scans);
