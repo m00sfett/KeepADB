@@ -34,6 +34,21 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # #1063: Robolectric downloads its android-all runtime jars into ~/.m2 during the test
+      # run; a failed download turned whole CI runs red. Cache them, keyed on the Robolectric
+      # version and the set of SDK levels the tests request, so the key follows both by itself.
+      - name: Compute Robolectric cache key
+        id: robolectric
+        run: |
+          key=$( { grep -h 'org.robolectric:robolectric' app/build.gradle; grep -rhoE 'sdk *= *[0-9]+' app/src/test | sort -u; } | sha256sum | cut -c1-16)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Robolectric runtime jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-${{ steps.robolectric.outputs.key }}
+
       - name: Install Android SDK packages
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
