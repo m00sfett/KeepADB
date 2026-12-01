@@ -1,0 +1,24 @@
+// #1075: separate spike APK that checks Android Keystore signing for the fixed-port key (#1069).
+// Not shipped; included only with -PkeystoreTest (see settings.gradle).
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'de.hohnepeople.keepadb.keystoretest'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'de.hohnepeople.keepadb.keystoretest'
+        minSdk 30
+        targetSdk 35
+        versionCode 1
+        versionName '1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

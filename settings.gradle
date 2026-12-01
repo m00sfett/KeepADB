@@ -13,3 +13,8 @@ dependencyResolutionManagement {
 }
 rootProject.name = "KeepADB"
 include ":app"
+// #1075: Keystore spike APK, never part of the regular build, CI, release or F-Droid.
+// Build with: ./bin/gradlew -PkeystoreTest :keystoretest:assembleDebug
+if (providers.gradleProperty('keystoreTest').isPresent()) {
+    include ':keystoretest'
+}
