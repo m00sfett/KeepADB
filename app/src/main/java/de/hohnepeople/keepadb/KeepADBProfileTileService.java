@@ -8,6 +8,7 @@ import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,10 @@ import java.util.List;
  *       {@link #unlockAndRun} first, like the main tile (#586), and the continuation is dropped
  *       when a newer explicit decision was made meanwhile (#1022). A profile with a force mode
  *       then opens the force dialog with its warnings; it never starts the mode itself.</li>
+ *   <li>A profile with the fixed TCP port (#1068 b) requests it after the switch-on through
+ *       {@link KeepADBProfiles#requestFixedPort}. The tile never asks for a confirmation: without a
+ *       valid one, or while the port may not open, the profile stays on without it and a toast
+ *       says why.</li>
  * </ul>
  */
 public abstract class KeepADBProfileTileService extends TileService {
@@ -124,6 +129,8 @@ public abstract class KeepADBProfileTileService extends TileService {
         // when it was debounced (#1068 review): a failed or superseded activation changes nothing.
         KeepADBProfiles.activate(this, slot, result -> {
             if (result == KeepADB.ToggleResult.APPLIED) {
+                String skipped = KeepADBProfiles.requestFixedPort(this, profile);
+                if (skipped != null) showFixedPortSkipped(skipped);
                 if (profile.force != null) openProfileScreen(true);
             } else if (result != KeepADB.ToggleResult.SUPERSEDED) {
                 KeepADBToggleGate.showToggleErrorToast(this, result);
@@ -131,6 +138,20 @@ public abstract class KeepADBProfileTileService extends TileService {
             updateTile();
         });
         updateTile();
+    }
+
+    /** Seam for tests: tells why the profile went on without the fixed port. */
+    void showFixedPortSkipped(String reason) {
+        String why;
+        if (KeepADBProfiles.REASON_NOT_CONFIRMED.equals(reason)) {
+            why = getString(R.string.profile_fixed_port_reason_unconfirmed);
+        } else if (KeepADBFixedPort.REASON_NOT_ENABLED.equals(reason)) {
+            why = getString(R.string.profile_fixed_port_reason_off);
+        } else {
+            why = getString(KeepADBFixedPortSection.reasonText(reason));
+        }
+        Toast.makeText(this, getString(R.string.profile_fixed_port_skipped_toast, why),
+                Toast.LENGTH_LONG).show();
     }
 
     /** Opens the profile screen; with {@code confirmForce} it shows the force dialog there. */
