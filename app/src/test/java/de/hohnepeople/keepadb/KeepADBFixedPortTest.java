@@ -63,6 +63,8 @@ public class KeepADBFixedPortTest {
         boolean keyDeleted;
         /** What the key-less re-check answers; {@code null} = a key exists. */
         FixedPortResult recheck;
+        volatile Thread recheckThread;
+        final java.util.concurrent.CountDownLatch rechecked = new java.util.concurrent.CountDownLatch(1);
 
         @Override
         public FixedPortResult activate(Context app, int port, java.util.function.BooleanSupplier allowed) {
@@ -85,6 +87,8 @@ public class KeepADBFixedPortTest {
         @Override
         public FixedPortResult recheckWithoutKey(Context app, int port) {
             calls.add("recheck:" + port);
+            recheckThread = Thread.currentThread();
+            rechecked.countDown();
             return recheck;
         }
 
@@ -476,6 +480,19 @@ public class KeepADBFixedPortTest {
         assertTrue(KeepADBFixedPort.isTeardownFailed(context));
         assertEquals("only the probe seam, never teardown or activate",
                 Collections.singletonList("recheck:5555"), engine.calls);
+    }
+
+    @Test
+    public void keylessRecheck_runsTheEngineOffTheMainThread() throws Exception {
+        failTeardown();
+        KeepADBFixedPort.setForTesting(engine, null); // the real single-thread executor
+        engine.recheck = FixedPortResult.teardownFailed(5555, FixedPortResult.Reason.NEEDS_REPAIR);
+        KeepADBFixedPort.recheckWithoutKey(context, "service_heartbeat");
+        assertTrue(engine.rechecked.await(5, java.util.concurrent.TimeUnit.SECONDS));
+        assertNotNull(engine.recheckThread);
+        assertFalse("not on the caller (main) thread",
+                engine.recheckThread == Thread.currentThread());
+        assertFalse(engine.recheckThread == android.os.Looper.getMainLooper().getThread());
     }
 
     @Test

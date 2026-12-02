@@ -36,7 +36,8 @@ final class AndroidFixedPortKeyStore implements FixedPortKeyStore {
         PrivateKey key = (PrivateKey) store.getKey(ALIAS, null);
         Certificate certificate = store.getCertificate(ALIAS);
         if (key == null || certificate == null) {
-            return null;
+            // The alias exists: "no key" would be wrong (#1089 re-checks only on a confirmed absence).
+            throw new GeneralSecurityException("fixed-port key exists but cannot be read");
         }
         // Only the public key is taken from the Keystore's certificate; the TLS certificate is
         // built by AdbIdentity.

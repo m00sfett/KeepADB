@@ -41,9 +41,11 @@ public class FixedPortEngineTest {
     /** The fixed-port key lifecycle with a software key; Robolectric has no AndroidKeyStore. */
     static final class SoftwareKeys implements FixedPortKeyStore {
         AdbIdentity stored;
+        java.security.GeneralSecurityException loadFailure;
 
         @Override
-        public AdbIdentity load() {
+        public AdbIdentity load() throws java.security.GeneralSecurityException {
+            if (loadFailure != null) throw loadFailure;
             return stored;
         }
 
@@ -412,6 +414,14 @@ public class FixedPortEngineTest {
         keys.create();
         assertNull("a key exists: the re-check leaves it to the teardown",
                 engine.recheckWithoutKey(freePort(LOOPBACK), null));
+
+        keys.stored = null;
+        keys.loadFailure = new java.security.GeneralSecurityException("keystore unreadable");
+        assertNull("unreadable is not absent: no probe",
+                engine.recheckWithoutKey(freePort(LOOPBACK), null));
+        assertEquals("teardown keeps treating it as no key (as before)",
+                FixedPortResult.Status.TEARDOWN_OK,
+                engine.teardown(freePort(LOOPBACK), null).status);
     }
 
     // ------------------------------------------------------------ helpers

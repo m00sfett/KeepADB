@@ -185,11 +185,16 @@ public final class FixedPortEngine {
     /**
      * #1089: the key-less part of {@link #teardown}, for a periodic re-check. Probes only: no
      * AUTH, no ADB command, so no system dialog. Returns {@code null} while a key exists, since
-     * closing the port is then {@link #teardown}'s job and must not be retried blindly.
+     * closing the port is then {@link #teardown}'s job and must not be retried blindly, and also
+     * while the Keystore cannot say whether one exists.
      */
     public FixedPortResult recheckWithoutKey(int port, String lanIpv4) {
         requireValidPort(port);
-        if (loadKey() != null) return null;
+        try {
+            if (keys.load() != null) return null;
+        } catch (GeneralSecurityException | RuntimeException e) {
+            return null; // unreadable is not absent: only a confirmed missing key allows the probe
+        }
         return probeOnly(port, hosts(lanIpv4));
     }
 
