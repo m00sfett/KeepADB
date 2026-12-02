@@ -1,0 +1,1 @@
+Warning card titles now wrap at word boundaries on narrow screens.

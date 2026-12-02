@@ -18,7 +18,9 @@ import android.widget.TextView;
  * <p>Its four children come in this order: icon, title ({@link TextView}), action, close (and, optionally, the explanation, see below). The
  * title takes what is left and may use two lines next to the action. When it would need more
  * (large font, long translation) the action moves to its own line below the title, start-aligned
- * with it, instead of squeezing or clipping the title. That is decided in {@link #onMeasure}
+ * with it, instead of squeezing or clipping the title, and also when the room next to the action
+ * would break a word in two (#1090; the title additionally hyphenates when even the full width is
+ * too narrow for a long word). That is decided in {@link #onMeasure}
  * from the measured line count of the title: the title is measured once next to the action and,
  * only if {@link #stackAction} says so, once more with the full width. Nothing is posted and no
  * layout is requested from inside the pass, so there is no layout loop.
@@ -64,6 +66,32 @@ public class KeepADBWarningRow extends ViewGroup {
      */
     static boolean stackAction(int titleLinesNextToAction, boolean actionShown) {
         return actionShown && titleLinesNextToAction > MAX_INLINE_TITLE_LINES;
+    }
+
+    /**
+     * #1090: whether a line of {@code text} ends where the locale's line-break rules allow no
+     * break, i.e. inside a word because the room is too narrow for it. CJK and Thai break between
+     * characters without spaces; {@link java.text.BreakIterator} knows those boundaries.
+     * {@code lineEnds} are the end offsets of the lines; the last one is the end of the text and
+     * never counts. Pure, for the same reason as {@link #stackAction}.
+     */
+    static boolean breaksWord(CharSequence text, int[] lineEnds, java.util.Locale locale) {
+        java.text.BreakIterator lines = java.text.BreakIterator.getLineInstance(locale);
+        lines.setText(text.toString());
+        for (int i = 0; i < lineEnds.length - 1; i++) {
+            int end = lineEnds[i];
+            if (end <= 0 || end >= text.length()) continue;
+            if (!lines.isBoundary(end)) return true;
+        }
+        return false;
+    }
+
+    private static boolean titleBreaksWord(TextView title) {
+        android.text.Layout layout = title.getLayout();
+        if (layout == null) return false;
+        int[] ends = new int[layout.getLineCount()];
+        for (int i = 0; i < ends.length; i++) ends[i] = layout.getLineEnd(i);
+        return breaksWord(layout.getText(), ends, title.getTextLocale());
     }
 
     /** Whether the last measure pass put the action below the title. */
@@ -186,7 +214,8 @@ public class KeepADBWarningRow extends ViewGroup {
         int actionWidth = actionShown ? outerWidth(action) : 0;
 
         measureTitle(title, available - iconWidth - closeWidth - actionWidth);
-        stacked = stackAction(title.getLineCount(), actionShown);
+        // #1090: also when the narrow room next to the action would split a word.
+        stacked = stackAction(title.getLineCount(), actionShown) || (actionShown && titleBreaksWord(title));
         if (stacked) measureTitle(title, available - iconWidth - closeWidth);
 
         int detailsHeight = 0;

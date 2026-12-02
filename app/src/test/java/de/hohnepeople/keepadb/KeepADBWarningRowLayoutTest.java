@@ -41,6 +41,28 @@ public class KeepADBWarningRowLayoutTest {
         assertFalse("without an action there is nothing to move", KeepADBWarningRow.stackAction(5, false));
     }
 
+    /** #1090: a line that ends inside a word (the "Keep-Aliv / e ist einge / schränkt" case). */
+    @Test
+    public void aBreakInsideAWordIsDetected() {
+        java.util.Locale de = java.util.Locale.GERMAN;
+        String text = "Keep-Alive ist eingeschränkt";
+        assertTrue(KeepADBWarningRow.breaksWord(text, new int[] {9, 20, text.length()}, de));
+        assertFalse("after a space", KeepADBWarningRow.breaksWord(text, new int[] {11, text.length()}, de));
+        assertFalse("after a hyphen", KeepADBWarningRow.breaksWord(text, new int[] {5, text.length()}, de));
+        assertFalse("one line", KeepADBWarningRow.breaksWord(text, new int[] {text.length()}, de));
+    }
+
+    /** #1090 review: CJK wraps between characters without spaces; that is a valid break. */
+    @Test
+    public void aCjkBreakBetweenCharactersIsNotAWordBreak() {
+        String text = "固定ポートが開いている可能性があります";
+        assertFalse(KeepADBWarningRow.breaksWord(text, new int[] {6, text.length()},
+                java.util.Locale.JAPANESE));
+        String zh = "保活功能受限";
+        assertFalse(KeepADBWarningRow.breaksWord(zh, new int[] {3, zh.length()},
+                java.util.Locale.CHINESE));
+    }
+
     @Test
     public void aShortTitleKeepsTheActionOnTheSameLineBesideTheClose() {
         Rows rows = new Rows(dp(100));
