@@ -172,7 +172,7 @@ issue, because they require a deployment on the production `phone-register-serve
 
 Until then, the app builds all events completely but only sends the methods from
 `KeepADBRegisterPayload.SERVER_SUPPORTED_METHODS` and holds the others back, logged,
-instead of producing foreseeable 400s against the running registration. After the server
+instead of producing foreseeable HTTP 400 responses from the running registration. After the server
 deployment, exactly this constant is to be extended.
 
 The production caller is already in place: `KeepADBRegisterClient.performUpdateTransaction` reports

@@ -70,7 +70,8 @@
 ## Measurement reports and historical material
 
 Dated records under `archive/` are historical evidence, not current instructions. They were
-translated into English on 2026-12-02; git history keeps the original wording.
+translated into English on 2026-12-02; git history keeps the original wording. The technical
+`CHANGELOG.md` is maintained in English.
 
 - [Trusted-networks measurement summary](trusted-networks-measurement.md): specific results and
   remaining measurement limits.
