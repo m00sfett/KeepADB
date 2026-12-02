@@ -69,19 +69,19 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     /**
-     * #1090: whether a line of {@code text} ends inside a word (no space or hyphen at the break),
-     * i.e. the room is too narrow for its longest word. {@code lineEnds} are the end offsets of
-     * the lines; the last one is the end of the text and never counts. Pure, for the same reason
-     * as {@link #stackAction}.
+     * #1090: whether a line of {@code text} ends where the locale's line-break rules allow no
+     * break, i.e. inside a word because the room is too narrow for it. CJK and Thai break between
+     * characters without spaces; {@link java.text.BreakIterator} knows those boundaries.
+     * {@code lineEnds} are the end offsets of the lines; the last one is the end of the text and
+     * never counts. Pure, for the same reason as {@link #stackAction}.
      */
-    static boolean breaksWord(CharSequence text, int[] lineEnds) {
+    static boolean breaksWord(CharSequence text, int[] lineEnds, java.util.Locale locale) {
+        java.text.BreakIterator lines = java.text.BreakIterator.getLineInstance(locale);
+        lines.setText(text.toString());
         for (int i = 0; i < lineEnds.length - 1; i++) {
             int end = lineEnds[i];
             if (end <= 0 || end >= text.length()) continue;
-            char before = text.charAt(end - 1);
-            if (!Character.isWhitespace(before) && before != '-' && !Character.isWhitespace(text.charAt(end))) {
-                return true;
-            }
+            if (!lines.isBoundary(end)) return true;
         }
         return false;
     }
@@ -91,7 +91,7 @@ public class KeepADBWarningRow extends ViewGroup {
         if (layout == null) return false;
         int[] ends = new int[layout.getLineCount()];
         for (int i = 0; i < ends.length; i++) ends[i] = layout.getLineEnd(i);
-        return breaksWord(layout.getText(), ends);
+        return breaksWord(layout.getText(), ends, title.getTextLocale());
     }
 
     /** Whether the last measure pass put the action below the title. */
