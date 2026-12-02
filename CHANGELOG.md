@@ -24,6 +24,16 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.12] - Unreleased
+
+### Added
+- Fixed TCP port on the endpoint surfaces, Phase 2b of #1069: while the fixed port is active and verified, the home screen, the notification, the widgets (4x2 status line, overview), the Quick Settings tile and the "Connect a computer" dialog (`adb connect <ip>:<fixed port>`) show the fixed port as the primary endpoint, marked "TCP (unencrypted)" (a status label only, owner decision 2026-12-02). While it is not active every surface is unchanged.
+- Webhook: while the fixed port is active, the WLAN event gains `fixed_endpoint` and `fixed_transport: "tcp-unencrypted"` right after `endpoint`; `endpoint` stays the TLS Wifi-ADB endpoint and `contract_version` stays 2 (additive fields, existing receivers keep working). The event id covers the fixed endpoint; without it the event is byte for byte unchanged. A change of the active state reports the endpoint again.
+- Home warning card for a failed fixed-port teardown ("the port may stay open until the phone restarts or USB debugging is turned off and on again"), closable like the other cards, not mutable, counted as a security warning, leading to the fixed-port settings.
+
+### Documentation
+- New `docs/fixed-port.md` with the trade-offs (unencrypted TCP vs. TLS 1.3, stored dedicated key, 7-day pairing expiry, OEM loopback caveats, Android 12 reboot dialog); README, SECURITY.md and `docs/trusted-networks.md` no longer claim TLS for every ADB session; webhook contract updated.
+
 ## [1.16.11] - Unreleased
 
 ### Added
