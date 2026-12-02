@@ -205,6 +205,18 @@ public class FixedPortClientTest {
         assertFalse(FixedPortClient.rejectedByPeer(new SocketException("Connection reset")));
     }
 
+    @Test(timeout = 20_000)
+    public void probeTellsOpenFromRefused() throws Exception {
+        try (ServerSocket open = new ServerSocket(0, 1, LOOPBACK)) {
+            assertEquals(FixedPortClient.Probe.OPEN, client.probe(LOOPBACK, open.getLocalPort()));
+        }
+        int closed;
+        try (ServerSocket gone = new ServerSocket(0, 1, LOOPBACK)) {
+            closed = gone.getLocalPort();
+        }
+        assertEquals(FixedPortClient.Probe.REFUSED, client.probe(LOOPBACK, closed));
+    }
+
     private static void awaitService(ScriptedAdbServer adbd) throws InterruptedException {
         for (int i = 0; i < 100 && adbd.services.isEmpty(); i++) {
             Thread.sleep(20);

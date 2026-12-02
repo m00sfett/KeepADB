@@ -122,43 +122,44 @@ public final class FixedPortEngine {
 
     /**
      * Sends {@code usb:} on the fixed port over plain TCP, which works even while Wifi-ADB is
-     * off, and waits until the port is closed. A port that is closed already counts as success.
+     * off. Success needs proof: every address must refuse connections to the port. A timeout or
+     * any other unclear answer leaves the port possibly open and fails the teardown.
      */
     public FixedPortResult teardown(int port, String lanIpv4) {
         requireValidPort(port);
         List<InetAddress> hosts = hosts(lanIpv4);
         AdbIdentity key = loadKey();
         if (key == null) {
-            for (InetAddress host : hosts) {
-                if (client.accepts(host, port)) {
-                    return FixedPortResult.teardownFailed(port,
-                            FixedPortResult.Reason.NEEDS_REPAIR);
-                }
+            FixedPortClient.Probe probe = probeAll(port, hosts);
+            if (probe == FixedPortClient.Probe.REFUSED) {
+                return FixedPortResult.teardownOk(port);
             }
-            return FixedPortResult.teardownOk(port);
+            return FixedPortResult.teardownFailed(port, probe == FixedPortClient.Probe.OPEN
+                    ? FixedPortResult.Reason.NEEDS_REPAIR : FixedPortResult.Reason.NOT_REACHABLE);
         }
-        boolean unreachable = false;
+        boolean sent = false;
         for (InetAddress host : hosts) {
             try {
                 client.sendPlain(host, port, key, FixedPortClient.Service.USB);
+                sent = true;
+                break;
             } catch (ConnectException e) {
-                continue; // closed on this address
+                // Refused here; the closing check below proves it for every address.
             } catch (FixedPortClient.UnauthorizedException e) {
                 // Every further attempt could raise a system dialog: stop here.
                 return FixedPortResult.teardownFailed(port, FixedPortResult.Reason.NEEDS_REPAIR);
             } catch (FixedPortClient.RefusedException e) {
                 return FixedPortResult.teardownFailed(port, FixedPortResult.Reason.REFUSED);
             } catch (IOException e) {
-                unreachable = true;
-                continue;
+                // Unclear on this address; try the next one.
             }
-            return awaitClosed(port, host)
-                    ? FixedPortResult.teardownOk(port)
-                    : FixedPortResult.teardownFailed(port, FixedPortResult.Reason.STILL_OPEN);
         }
-        return unreachable
-                ? FixedPortResult.teardownFailed(port, FixedPortResult.Reason.NOT_REACHABLE)
-                : FixedPortResult.teardownOk(port);
+        FixedPortClient.Probe probe = sent ? awaitClosed(port, hosts) : probeAll(port, hosts);
+        if (probe == FixedPortClient.Probe.REFUSED) {
+            return FixedPortResult.teardownOk(port);
+        }
+        return FixedPortResult.teardownFailed(port, probe == FixedPortClient.Probe.OPEN
+                ? FixedPortResult.Reason.STILL_OPEN : FixedPortResult.Reason.NOT_REACHABLE);
     }
 
     /** Polls until the restarted adbd takes the key on the fixed port, or time runs out. */
@@ -183,14 +184,32 @@ public final class FixedPortEngine {
         }
     }
 
-    private boolean awaitClosed(int port, InetAddress host) {
+    /** Polls until every address refuses the port; returns the last combined probe. */
+    private FixedPortClient.Probe awaitClosed(int port, List<InetAddress> hosts) {
         long end = System.nanoTime() + settleTimeoutMs * 1_000_000L;
-        while (client.accepts(host, port)) {
+        FixedPortClient.Probe probe = probeAll(port, hosts);
+        while (probe != FixedPortClient.Probe.REFUSED) {
             if (System.nanoTime() >= end || !pause()) {
-                return false;
+                return probe;
+            }
+            probe = probeAll(port, hosts);
+        }
+        return probe;
+    }
+
+    /** OPEN if any address accepts, else UNKNOWN if any is unclear, else REFUSED. */
+    private FixedPortClient.Probe probeAll(int port, List<InetAddress> hosts) {
+        FixedPortClient.Probe combined = FixedPortClient.Probe.REFUSED;
+        for (InetAddress host : hosts) {
+            FixedPortClient.Probe probe = client.probe(host, port);
+            if (probe == FixedPortClient.Probe.OPEN) {
+                return probe;
+            }
+            if (probe == FixedPortClient.Probe.UNKNOWN) {
+                combined = probe;
             }
         }
-        return true;
+        return combined;
     }
 
     /** Sleeps one poll interval; {@code false} if interrupted. */

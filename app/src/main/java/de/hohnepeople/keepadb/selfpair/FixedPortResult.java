@@ -9,13 +9,12 @@ package de.hohnepeople.keepadb.selfpair;
  * {@link #portMayBeOpen()} is true for it. The caller keeps the fixed-port state and clears it
  * only after a teardown that ends in {@link Status#TEARDOWN_OK}.
  */
-
 public final class FixedPortResult {
     public enum Status {
         /** {@code tcpip:<port>} was sent and the port accepted this app's key afterwards. */
         ACTIVE,
         ACTIVATION_FAILED,
-        /** {@code usb:} was sent and the port no longer accepts connections, or it was closed. */
+        /** Every address refuses connections to the port, after {@code usb:} or before. */
         TEARDOWN_OK,
         /** The port may stay open until a reboot or a USB reset. */
         TEARDOWN_FAILED
@@ -27,7 +26,7 @@ public final class FixedPortResult {
         NEEDS_REPAIR,
         /** No TLS port of Wifi-ADB is known, so there is no channel to send {@code tcpip:}. */
         NO_TLS_PORT,
-        /** Neither loopback nor the LAN address could be reached. */
+        /** No address could be reached, or one gave no clear answer whether the port is closed. */
         NOT_REACHABLE,
         /** adbd answered the service with an error. */
         REFUSED,

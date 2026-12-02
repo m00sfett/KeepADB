@@ -22,11 +22,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /** #1069: activation, verification and teardown of the fixed port against scripted adbds. */
 public class FixedPortEngineTest {
     private static final InetAddress LOOPBACK = address("127.0.0.1");
+    private static final InetAddress LAN = address("127.0.0.2");
     private static AdbIdentity key;
 
     private final SoftwareKeys keys = new SoftwareKeys();
     private final FixedPortEngine engine = new FixedPortEngine(keys,
             new FixedPortClient(ScriptedAdbServer.PASS_THROUGH, 1_000, 1_500), 1_500, 50);
+    /** As {@link #engine}, but the LAN address 127.0.0.2 never answers clearly (a timeout). */
+    private final FixedPortEngine unclearLan = new FixedPortEngine(keys,
+            new FixedPortClient(ScriptedAdbServer.PASS_THROUGH, 1_000, 1_500) {
+                @Override
+                Probe probe(InetAddress host, int port) {
+                    return host.equals(LAN) ? Probe.UNKNOWN : super.probe(host, port);
+                }
+            }, 600, 50);
     private final List<ScriptedAdbServer> servers = new CopyOnWriteArrayList<>();
 
     /** The fixed-port key lifecycle with a software key; Robolectric has no AndroidKeyStore. */
@@ -295,6 +304,27 @@ public class FixedPortEngineTest {
         keys.create();
         assertEquals(FixedPortResult.Status.TEARDOWN_OK,
                 engine.teardown(freePort(LOOPBACK), null).status);
+    }
+
+    /** Loopback refuses, but a LAN timeout proves nothing: the port may still be open there. */
+    @Test(timeout = 30_000)
+    public void unclearAddressFailsTeardownWithoutAKey() throws Exception {
+        FixedPortResult result = unclearLan.teardown(freePort(LOOPBACK), "127.0.0.2");
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, result.status);
+        assertEquals(FixedPortResult.Reason.NOT_REACHABLE, result.reason);
+        assertTrue(result.portMayBeOpen());
+    }
+
+    @Test(timeout = 30_000)
+    public void unclearAddressFailsTheClosingCheck() throws Exception {
+        keys.create();
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        plain.closeAfterService = true;
+        FixedPortResult result = unclearLan.teardown(plain.port(), "127.0.0.2");
+        assertEquals(Collections.singletonList("usb:\0"), plain.services);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, result.status);
+        assertEquals(FixedPortResult.Reason.NOT_REACHABLE, result.reason);
+        assertTrue(result.portMayBeOpen());
     }
 
     @Test(timeout = 30_000)

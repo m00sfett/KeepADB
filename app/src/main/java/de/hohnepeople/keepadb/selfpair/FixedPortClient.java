@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -31,7 +32,7 @@ import java.security.Signature;
  * service request is out, a dropped or silent connection therefore counts as sent; the caller
  * verifies the effect on the port.
  */
-final class FixedPortClient {
+class FixedPortClient {
     static final int A_AUTH = 0x48545541;
     static final int AUTH_TOKEN = 1;
     static final int AUTH_SIGNATURE = 2;
@@ -56,6 +57,15 @@ final class FixedPortClient {
         static Service tcpip(int port) {
             return new Service("tcpip:" + FixedPortEngine.requireValidPort(port));
         }
+    }
+
+    /** What a bare TCP connect to a port shows. */
+    enum Probe {
+        OPEN,
+        /** The peer actively refused the connection: the only proof that the port is closed. */
+        REFUSED,
+        /** Timeout or another transport error: the port may still be open. */
+        UNKNOWN
     }
 
     /** adbd did not accept the key: the pairing is gone and needs to be renewed. */
@@ -139,12 +149,14 @@ final class FixedPortClient {
         }
     }
 
-    /** Whether anything accepts a TCP connection on the port; sends nothing. */
-    boolean accepts(InetAddress host, int port) {
+    /** A bare TCP connect; sends nothing. */
+    Probe probe(InetAddress host, int port) {
         try (Socket socket = connect(host, port)) {
-            return true;
+            return Probe.OPEN;
+        } catch (ConnectException e) {
+            return Probe.REFUSED;
         } catch (IOException e) {
-            return false;
+            return Probe.UNKNOWN;
         }
     }
 
