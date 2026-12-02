@@ -219,6 +219,8 @@ public class KeepADBDefaultsAuditTest {
             "fixed_port_last_status", "fixed_port_last_reason", "fixed_port_boot",
             // #1068 b: counts the global fixed-port confirmations (never reset, not in the backup)
             "fixed_port_risk_confirmation_id",
+            // #1068 b: bumped by every settings import, invalidates profile fixed-port consents
+            "profile_fixed_port_consent_generation",
             // #1068: which profile switch was activated last (run-time state, not in the backup)
             "profile_active")));
 

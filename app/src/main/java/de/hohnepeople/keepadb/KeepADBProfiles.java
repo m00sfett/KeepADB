@@ -34,8 +34,8 @@ import java.util.function.Consumer;
  * <p>Part b of #1068: the option "fixed TCP port" ({@link #FIELD_FIXED_PORT}, exported) needs the
  * global risk confirmation and a paired key ({@link #isFixedPortAvailable}) plus a one-time
  * confirmation of this profile ({@link #FIELD_FIXED_PORT_CONFIRMED}, never exported or imported).
- * That confirmation names the port and the global confirmation it was given under, so a new port
- * or a revoked global confirmation invalidates it. The tile never asks for it; see
+ * That confirmation names the port, the global confirmation and the consent generation it was
+ * given under, so a new port, a revoked global confirmation or a settings import invalidates it. The tile never asks for it; see
  * {@link #requestFixedPort}.
  */
 final class KeepADBProfiles {
@@ -48,10 +48,15 @@ final class KeepADBProfiles {
     static final String FIELD_FORCE = "force";
     static final String FIELD_WEBHOOK = "webhook";
     static final String FIELD_FIXED_PORT = "fixed_port";
-    /** "port:confirmation id" of the one-time profile confirmation. Not in the backup. */
+    /** "port:confirmation id:generation" of the one-time profile confirmation. Not in the backup. */
     static final String FIELD_FIXED_PORT_CONFIRMED = "fixed_port_confirmed";
     /** The fixed-port option is on but this profile's confirmation is missing or outdated. */
     static final String REASON_NOT_CONFIRMED = "PROFILE_NOT_CONFIRMED";
+    /**
+     * Bumped by every settings import (never reset, not in the backup): a confirmation given in an
+     * editor before an import, even one not saved yet, no longer matches afterwards.
+     */
+    static final String KEY_CONSENT_GENERATION = "profile_fixed_port_consent_generation";
     /** The stored value of "no timer" / "no force mode". */
     static final String NONE = "none";
     /** Longest name the screen accepts; the tile has little room. */
@@ -185,10 +190,14 @@ final class KeepADBProfiles {
                 && KeepADBPreferences.isFixedPortPaired(context);
     }
 
-    /** What a valid profile confirmation holds right now: the port and the global confirmation. */
+    /**
+     * What a valid profile confirmation holds right now: the port, the global confirmation and the
+     * consent generation.
+     */
     static String confirmationToken(Context context) {
         return KeepADBPreferences.getFixedPort(context) + ":"
-                + KeepADBPreferences.fixedPortRiskConfirmationId(context);
+                + KeepADBPreferences.fixedPortRiskConfirmationId(context) + ":"
+                + KeepADBPreferences.prefs(context).getInt(KEY_CONSENT_GENERATION, 0);
     }
 
     /** Whether {@code slot} holds a confirmation for today's port and global confirmation. */
@@ -225,9 +234,22 @@ final class KeepADBProfiles {
         }
         if (KeepADBFixedPort.isActive(app)) return null;
         String reason = KeepADBFixedPort.notAllowedReason(app);
-        // Records a refusal itself, so Settings shows the same reason.
-        KeepADBFixedPort.requestActivation(app);
+        String token = KeepADBPreferences.prefs(app)
+                .getString(key(profile.slot, FIELD_FIXED_PORT_CONFIRMED), null);
+        // Records a refusal itself, so Settings shows the same reason. The guard runs again right
+        // before every tcpip: (#1068 b review): an import or a saved "off" meanwhile stops it.
+        KeepADBFixedPort.requestActivation(app,
+                () -> stillConfirmed(app, profile.slot, token));
         return reason;
+    }
+
+    /** The option is still on and the stored confirmation is still the one captured at "on". */
+    static boolean stillConfirmed(Context app, int slot, String token) {
+        Profile profile = load(app, slot);
+        return profile != null && profile.fixedPort && token != null
+                && isFixedPortConfirmed(app, slot)
+                && token.equals(KeepADBPreferences.prefs(app)
+                        .getString(key(slot, FIELD_FIXED_PORT_CONFIRMED), null));
     }
 
     /** The slot activated last, 0 if none. Says nothing about Wifi-ADB; see {@link #isActive}. */

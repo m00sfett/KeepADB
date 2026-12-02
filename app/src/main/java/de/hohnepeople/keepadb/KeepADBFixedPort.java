@@ -68,6 +68,8 @@ final class KeepADBFixedPort {
     static final String REASON_LOCKED = "DEVICE_LOCKED";
     /** The feature is off, unconfirmed or unpaired (e.g. switched off during an activation). */
     static final String REASON_NOT_ENABLED = "NOT_ENABLED";
+    /** The caller's own guard said no (#1068 b); shown like the engine's last-moment refusal. */
+    private static final String GUARD_REFUSED = FixedPortResult.Reason.NOT_ALLOWED.name();
     /** The watcher service could not be started or did not reach the foreground in time. */
     static final String REASON_NO_WATCHER = "NO_WATCHER";
     /** The "may be open" marker could not be saved. */
@@ -343,9 +345,18 @@ final class KeepADBFixedPort {
      * is recorded either way.
      */
     static void requestActivation(Context context) {
+        requestActivation(context, null);
+    }
+
+    /**
+     * {@link #requestActivation(Context)} with a caller's own condition (a profile's confirmation,
+     * #1068 b), checked with the policy and again right before every {@code tcpip:}; null for none.
+     */
+    static void requestActivation(Context context, BooleanSupplier guard) {
         Context app = context.getApplicationContext();
         if (isActive(app)) return;
         String reason = notAllowedReason(app);
+        if (reason == null && guard != null && !guard.getAsBoolean()) reason = GUARD_REFUSED;
         if (reason != null) {
             recordSkipped(app, reason);
             afterChange(app);
@@ -360,7 +371,7 @@ final class KeepADBFixedPort {
         }
         executor.execute(() -> {
             try {
-                activateNow(app);
+                activateNow(app, guard);
             } finally {
                 activating = false;
                 afterChange(app);
@@ -536,9 +547,10 @@ final class KeepADBFixedPort {
     // ---- Work on the executor --------------------------------------------------------------
 
     /** On the executor; the caller ends the activation and syncs the watcher afterwards. */
-    private static void activateNow(Context app) {
+    private static void activateNow(Context app, BooleanSupplier guard) {
         if (isActive(app)) return;
         String reason = notAllowedReason(app);
+        if (reason == null && guard != null && !guard.getAsBoolean()) reason = GUARD_REFUSED;
         if (reason != null) {
             recordSkipped(app, reason);
             return;
@@ -553,7 +565,8 @@ final class KeepADBFixedPort {
             recordSkipped(app, REASON_PERSISTENCE);
             return;
         }
-        FixedPortResult result = engine.activate(app, port, () -> notAllowedReason(app) == null);
+        FixedPortResult result = engine.activate(app, port, () -> notAllowedReason(app) == null
+                && (guard == null || guard.getAsBoolean()));
         record(app, result, wasOpen);
         if (result.reason == FixedPortResult.Reason.NOT_ALLOWED) {
             String why = notAllowedReason(app);

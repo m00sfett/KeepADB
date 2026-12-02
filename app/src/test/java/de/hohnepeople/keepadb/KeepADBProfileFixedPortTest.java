@@ -223,6 +223,74 @@ public class KeepADBProfileFixedPortTest {
         assertFalse(visible(again, R.id.profile_fixed_port_confirm));
     }
 
+    /** Opens the dialog of a saved profile with the option off and types {@code port}. */
+    private AlertDialog openDialogAndType(ProfileActivity activity, String port) {
+        activity.findViewById(R.id.profile_fixed_port).performClick();
+        AlertDialog dialog = activity.getFixedPortDialog();
+        firstEditText(dialog.getWindow().getDecorView()).setText(port);
+        return dialog;
+    }
+
+    @Test
+    public void aPortChangedWhileTheDialogIsOpen_rejectsTheConfirmation() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, false));
+        ProfileActivity activity = openScreen(1);
+        AlertDialog dialog = openDialogAndType(activity, "5555");
+        assertTrue(KeepADBPreferences.setFixedPort(context, "5556"));
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        activity.findViewById(R.id.profile_save).performClick();
+
+        assertFalse("the typed 5555 never confirms 5556",
+                KeepADBProfiles.isFixedPortConfirmed(context, 1));
+    }
+
+    @Test
+    public void aGlobalRevokeAndReconfirmWhileTheDialogIsOpen_rejectsTheConfirmation() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, false));
+        ProfileActivity activity = openScreen(1);
+        AlertDialog dialog = openDialogAndType(activity, "5555");
+        KeepADBPreferences.setFixedPortConfirmations(context, false, false);
+        KeepADBPreferences.setFixedPortConfirmations(context, true, true);
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        activity.findViewById(R.id.profile_save).performClick();
+
+        assertFalse(KeepADBProfiles.isFixedPortConfirmed(context, 1));
+    }
+
+    @Test
+    public void anUnsavedConfirmation_doesNotSurviveAnImport() throws Exception {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, false));
+        String file = KeepADBSettingsBackup.export(context, false, 1_000L, "test");
+        org.robolectric.android.controller.ActivityController<ProfileActivity> controller =
+                Robolectric.buildActivity(ProfileActivity.class,
+                        ProfileActivity.intent(context, 1, false)).setup();
+        AlertDialog dialog = openDialogAndType(controller.get(), "5555");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(((CheckBox) controller.get().findViewById(R.id.profile_fixed_port)).isChecked());
+
+        // Not saved; an import elsewhere, then the user returns to a recreated screen.
+        KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file));
+        controller.pause().stop();
+        controller.recreate();
+        ProfileActivity recreated = controller.get();
+        assertTrue("the option itself is kept",
+                ((CheckBox) recreated.findViewById(R.id.profile_fixed_port)).isChecked());
+        recreated.findViewById(R.id.profile_save).performClick();
+
+        assertTrue(KeepADBProfiles.load(context, 1).fixedPort);
+        assertFalse("Save does not restore the consent",
+                KeepADBProfiles.isFixedPortConfirmed(context, 1));
+        assertTrue(visible(recreated, R.id.profile_fixed_port_confirm));
+    }
+
     @Test
     public void cancellingTheConfirmation_turnsTheOptionOffAgain() {
         setUpGlobal();
@@ -319,6 +387,52 @@ public class KeepADBProfileFixedPortTest {
         assertEquals(context.getString(R.string.profile_fixed_port_skipped_toast,
                         context.getString(R.string.fixed_port_reason_network)),
                 ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
+    public void anImportDuringDiscovery_stopsTheProfilesTcpip() throws Exception {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        String file = KeepADBSettingsBackup.export(context, false, 1_000L, "test");
+        engine.duringDiscovery = () -> {
+            try {
+                KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file));
+            } catch (KeepADBSettingsBackup.ImportException e) {
+                throw new AssertionError(e);
+            }
+        };
+
+        clickTile(1);
+
+        assertTrue("the activation was under way", engine.calls.contains("activate:5555"));
+        assertFalse("the profile guard refused right before tcpip:",
+                engine.calls.contains("tcpip:5555"));
+        assertFalse(KeepADBFixedPort.isActive(context));
+    }
+
+    @Test
+    public void theOptionSavedOffDuringDiscovery_stopsTheProfilesTcpip() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        engine.duringDiscovery = () -> KeepADBProfiles.save(context,
+                profile(1, KeepADBTimer.Duration.HOUR_1, false));
+
+        clickTile(1);
+
+        assertTrue(engine.calls.contains("activate:5555"));
+        assertFalse(engine.calls.contains("tcpip:5555"));
+        assertFalse(KeepADBFixedPort.isActive(context));
+    }
+
+    @Test
+    public void aSettingsActivation_isNotAffectedByTheProfileGuard() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, null, false));
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP).isSuccess());
+        KeepADBFixedPort.requestActivation(context);
+        assertTrue(engine.calls.contains("tcpip:5555"));
     }
 
     @Test

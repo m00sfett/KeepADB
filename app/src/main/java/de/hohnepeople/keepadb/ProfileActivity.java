@@ -239,7 +239,7 @@ public class ProfileActivity extends Activity {
 
     /**
      * Whether this profile's fixed port counts as confirmed: stored and valid, or done here for
-     * today's port and global confirmation.
+     * today's port, global confirmation and consent generation (an import bumps the latter).
      */
     private boolean isFixedPortConfirmedHere() {
         return isPendingConfirmationValid() || KeepADBProfiles.isFixedPortConfirmed(this, slot);
@@ -296,6 +296,7 @@ public class ProfileActivity extends Activity {
         String label = KeepADBProfiles.normalizeLabel(
                 name.getText() == null ? null : name.getText().toString());
         if (label == null) label = KeepADBProfileTileService.defaultName(this, slot);
+        String tokenAtOpen = KeepADBProfiles.confirmationToken(this);
         int padding = KeepADBUiKit.dp(this, 20);
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
         content.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -316,8 +317,12 @@ public class ProfileActivity extends Activity {
                 .setTitle(getString(R.string.profile_fixed_port_confirm_title, label))
                 .setView(scroll)
                 .setPositiveButton(R.string.profile_fixed_port_confirm, (d, which) -> {
-                    if (String.valueOf(port).equals(typed.getText().toString().trim())) {
-                        fixedPortConfirmedPending = KeepADBProfiles.confirmationToken(this);
+                    // Only for exactly what the dialog showed: a port, global confirmation or
+                    // import changed meanwhile rejects it (#1068 b review).
+                    if (String.valueOf(port).equals(typed.getText().toString().trim())
+                            && KeepADBProfiles.isFixedPortAvailable(this)
+                            && tokenAtOpen.equals(KeepADBProfiles.confirmationToken(this))) {
+                        fixedPortConfirmedPending = tokenAtOpen;
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)

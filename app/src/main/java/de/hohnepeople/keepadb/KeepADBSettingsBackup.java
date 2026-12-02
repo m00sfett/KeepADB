@@ -549,6 +549,9 @@ final class KeepADBSettingsBackup {
         for (int slot = 1; slot <= KeepADBProfiles.SLOTS; slot++) {
             editor.remove(KeepADBProfiles.key(slot, KeepADBProfiles.FIELD_FIXED_PORT_CONFIRMED));
         }
+        // ...nor one given in an open profile screen and not saved yet (#1068 b review).
+        editor.putInt(KeepADBProfiles.KEY_CONSENT_GENERATION,
+                prefs.getInt(KeepADBProfiles.KEY_CONSENT_GENERATION, 0) + 1);
         // A new destination never starts reporting on its own; the user switches it on.
         if (urlChanged) editor.putBoolean(KEY_WEBHOOK_ENABLED, false);
         // The imported values are explicit choices: keep the one-time migrations from rewriting them.
