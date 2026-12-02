@@ -24,6 +24,15 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.11] - Unreleased
+
+### Added
+- Opt-in fixed TCP port, Phase 2a of #1069: an advanced, default-off "Fixed TCP port" card in Settings with a strictly validated port (1024-65535, default 5555). Switching it on needs a global risk confirmation with the approved warning and three required boxes (traffic unencrypted, key stays on the device, port only in trusted Wi-Fi unless "All Wi-Fi networks" is confirmed separately), then a guided one-time pairing of the Keystore key through Android's "Pair device with pairing code" dialog and a notification reply (`KeepADBFixedPortPairService`, which pairs the persistent key and sends no command; the ephemeral grant flow is unchanged). Activation runs off the main thread, only on a user action, never from the lock screen and never by itself after a reboot, and only while Wifi-ADB is on in a trusted Wi-Fi ("All Wi-Fi networks" only with its own confirmation; open Wi-Fi and captive portals always block it, the force mode does not count). A failed activation keeps the TLS Wifi-ADB running, records the reason and offers "Re-pair" when the pairing is no longer accepted. "Delete key & disable" closes the port (best effort), deletes the key, forgets the pairing and the confirmations and tells the user to remove the paired-devices entry.
+- Teardown (`usb:`) of the fixed port whenever Wifi-ADB is switched off through KeepADB (app, tile, widget, shortcut, notification, automation, Wifi-ADB timer, the untrusted/open-network policy), when Wi-Fi is lost, when the network stops allowing the port (network callbacks and the minute heartbeat), and when the user switches the feature off. While the port may be open the Keep-Alive service runs to watch the network. "Port may be open" is cleared only by a successful teardown or a reboot; a failed teardown keeps it, posts a warning notification and is not retried automatically.
+
+### Security
+- None of the new fixed-port keys is in the settings backup, so an import never restores a fixed-port confirmation; the key itself stays in the Android Keystore only.
+
 ## [1.16.10] - Unreleased
 
 ### Added
