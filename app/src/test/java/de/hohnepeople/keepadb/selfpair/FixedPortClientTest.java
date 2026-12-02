@@ -169,6 +169,14 @@ public class FixedPortClientTest {
         }
     }
 
+    @Test(timeout = 20_000, expected = FixedPortClient.RefusedException.class)
+    public void oversizedStatusIsRefusedUnread() throws Exception {
+        try (ScriptedAdbServer adbd = ScriptedAdbServer.plain(LOOPBACK, 0,
+                ScriptedAdbServer.Auth.ACCEPT, key.publicKey, ScriptedAdbServer.Reply.OVERSIZED)) {
+            client.sendPlain(LOOPBACK, adbd.port(), key, FixedPortClient.Service.USB);
+        }
+    }
+
     private static void awaitService(ScriptedAdbServer adbd) throws InterruptedException {
         for (int i = 0; i < 100 && adbd.services.isEmpty(); i++) {
             Thread.sleep(20);

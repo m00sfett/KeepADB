@@ -201,7 +201,9 @@ final class FixedPortClient {
                 AdbGrantClient.nulTerminated(service.name));
         AdbGrantClient.Message message;
         try {
-            message = AdbGrantClient.read(in);
+            message = AdbGrantClient.read(in, MAX_STATUS_BYTES);
+        } catch (AdbGrantClient.OversizedException e) {
+            throw new RefusedException("oversized reply to " + service.name);
         } catch (IOException e) {
             return; // adbd restarts for both services and may drop the connection at once
         }
@@ -214,15 +216,16 @@ final class FixedPortClient {
         ByteArrayOutputStream status = new ByteArrayOutputStream();
         try {
             for (int packets = 0; packets < MAX_STATUS_PACKETS; packets++) {
-                message = AdbGrantClient.read(in);
+                message = AdbGrantClient.read(in, MAX_STATUS_BYTES - status.size());
                 if (message.command != AdbGrantClient.A_WRTE) {
                     break;
                 }
-                status.write(message.data, 0,
-                        Math.min(message.data.length, MAX_STATUS_BYTES - status.size()));
+                status.write(message.data, 0, message.data.length);
                 AdbGrantClient.write(out, AdbGrantClient.A_OKAY, LOCAL_ID, message.arg0,
                         new byte[0]);
             }
+        } catch (AdbGrantClient.OversizedException e) {
+            throw new RefusedException("status of " + service.name + " too long");
         } catch (IOException e) {
             // The restart dropped the connection: expected.
         }

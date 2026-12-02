@@ -144,6 +144,11 @@ final class AdbGrantClient {
     }
 
     static Message read(InputStream in) throws IOException {
+        return read(in, MAX_ACCEPTED_PAYLOAD);
+    }
+
+    /** As {@link #read(InputStream)}, but refuses a payload over {@code maxData} unread. */
+    static Message read(InputStream in, int maxData) throws IOException {
         ByteBuffer header = ByteBuffer.wrap(Bytes.readFully(in, 24))
                 .order(ByteOrder.LITTLE_ENDIAN);
         int command = header.getInt();
@@ -155,7 +160,17 @@ final class AdbGrantClient {
         if (magic != ~command || length < 0 || length > MAX_ACCEPTED_PAYLOAD) {
             throw new IOException("malformed adb message");
         }
+        if (length > maxData) {
+            throw new OversizedException(length);
+        }
         return new Message(command, arg0, Bytes.readFully(in, length));
+    }
+
+    /** A payload longer than the caller's budget; its body was not read. */
+    static final class OversizedException extends IOException {
+        OversizedException(int length) {
+            super("adb payload of " + length + " bytes over budget");
+        }
     }
 
     static final class Message {
