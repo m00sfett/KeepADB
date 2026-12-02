@@ -136,6 +136,8 @@ final class KeepADBSettingsBackup {
         for (KeepADBForceMode.Span span : KeepADBForceMode.Span.values()) spans.add(span.token);
         spans.add(KeepADBProfiles.NONE);
         rules.add(new Rule(slot + KeepADBProfiles.FIELD_FORCE, Type.STRING, spans.toArray(new String[0])));
+        // #1068 b: only the option; its confirmation (FIELD_FIXED_PORT_CONFIRMED) is never exported.
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_FIXED_PORT, Type.BOOLEAN));
         rules.add(new Rule(Pattern.quote(KEY_WEBHOOK_URL), Type.STRING));
         rules.add(new Rule(Pattern.quote(KEY_TRUSTED_MODE), Type.STRING,
                 KeepADBTrustedNetwork.MODE_ALL_WIFI, KeepADBTrustedNetwork.MODE_ALLOWLIST));
@@ -543,6 +545,10 @@ final class KeepADBSettingsBackup {
         }
         // #1068: the profile definitions were replaced, so none of them was activated as it reads now.
         editor.remove(KeepADBProfiles.KEY_ACTIVE);
+        // #1068 b: an import never restores a fixed-port confirmation, also not one per profile.
+        for (int slot = 1; slot <= KeepADBProfiles.SLOTS; slot++) {
+            editor.remove(KeepADBProfiles.key(slot, KeepADBProfiles.FIELD_FIXED_PORT_CONFIRMED));
+        }
         // A new destination never starts reporting on its own; the user switches it on.
         if (urlChanged) editor.putBoolean(KEY_WEBHOOK_ENABLED, false);
         // The imported values are explicit choices: keep the one-time migrations from rewriting them.
