@@ -45,6 +45,9 @@ What sets KeepADB apart:
 - **Keep-Alive and recovery:** the optional service turns Wifi-ADB back on after a reboot or a
   network interruption, honors the user's last saved intent, and backs off when Android does not
   confirm the change.
+  On Android 12 and 12L the system forgets “Always allow on this network” on every reboot (an AOSP
+  bug fixed in Android 13), so after each boot Android asks once more and Wifi-ADB stays off until
+  you tap Allow. No app can answer that dialog; Android 13 and later remember the network.
 - **Network protection:** automatic recovery runs only where the selected rule allows it (trusted
   access points by default on new installations), with an optional switch-off on untrusted Wi-Fi
   and, by default on new installations, on open Wi-Fi and behind captive portals.
