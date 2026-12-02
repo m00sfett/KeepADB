@@ -28,6 +28,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 - The first page of the full setup assistant offers **Import settings** before the steps start (#1093; single-step flows are unaffected). It reuses the Settings backup's picker, validation, confirmation and apply path (#1001) through `KeepADBSettingsBackupController`, which gains an import-only constructor and a package-visible `startImport()`; no second format, no storage permission. After a confirmed import the first page is rebuilt and every later step reads the stored values, so the imported ones are the baseline and "Next" writes nothing over them. Canceling the picker or the confirmation, or a rejected file, changes nothing and does not mark the assistant closed. The page states that only the supported settings in the file are restored and that an import never turns on Wifi-ADB, Keep-Alive or webhook sync and never grants the system permission (new string `onboarding_import_hint`, all locales). Covered by `OnboardingSettingsImportTest`.
+- The settings import's file read no longer keeps a closed screen alive: the worker thread holds only a `Read` job, `destroy()` detaches it, and a recreated screen resumes the one in-flight read of the same file instead of starting a second (#1093 review; also applies to the Settings card).
 
 ## [1.16.16] - Unreleased
 

@@ -112,6 +112,9 @@ public class OnboardingSettingsImportTest {
         String file = exportedFile();
         resetPrefs(); // the reinstall
         OnboardingActivity assistant = start(OnboardingActivity.autoStartIntent(context));
+        android.provider.Settings.Global.putInt(context.getContentResolver(), "adb_wifi_enabled", 0);
+        int permissionBefore = context.checkSelfPermission(
+                android.Manifest.permission.WRITE_SECURE_SETTINGS);
         pickFile(assistant, file);
 
         AlertDialog confirm = awaitDialog();
@@ -129,6 +132,10 @@ public class OnboardingSettingsImportTest {
         assertTrue(KeepADBNetworkBlocklist.isSsidBlocked(context, "Airport"));
         assertFalse("an import never turns Keep-Alive on",
                 KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals("an import never turns Wifi-ADB on", 0, android.provider.Settings.Global.getInt(
+                context.getContentResolver(), "adb_wifi_enabled", -1));
+        assertEquals("an import grants no system permission", permissionBefore,
+                context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS));
         assertFalse("an import never starts reporting",
                 KeepADBPreferences.isRegisterWebhookEnabled(context));
         assertEquals("the assistant is still open and not marked closed", 0,
@@ -187,6 +194,53 @@ public class OnboardingSettingsImportTest {
         assertFalse(assistant.isFinishing());
     }
 
+    @Test
+    public void aClosedScreenGetsNoCallbackFromAStalledRead() throws Exception {
+        String file = exportedFile();
+        resetPrefs();
+        BlockingStream stream = new BlockingStream(file);
+        ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
+                OnboardingActivity.class, OnboardingActivity.autoStartIntent(context)).setup();
+        controllers.add(controller);
+        try {
+            pickStream(controller.get(), stream);
+            stream.awaitEntered(1);
+            controller.pause().stop().destroy();
+            stream.release();
+            Thread.sleep(200); // the worker finishes and finds nobody to tell
+            shadowOf(Looper.getMainLooper()).idle();
+            assertNull("no dialog for a destroyed screen", ShadowAlertDialog.getLatestAlertDialog());
+        } finally {
+            stream.release();
+        }
+    }
+
+    @Test
+    public void aRecreatedScreenWaitsForTheStalledReadInsteadOfStartingAnother() throws Exception {
+        String file = exportedFile();
+        resetPrefs();
+        BlockingStream stream = new BlockingStream(file);
+        ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
+                OnboardingActivity.class, OnboardingActivity.autoStartIntent(context)).setup();
+        controllers.add(controller);
+        try {
+            OnboardingActivity first = controller.get();
+            pickStream(first, stream);
+            stream.awaitEntered(1);
+            controller.recreate(); // rotation: the pending file is handed to the new screen
+            OnboardingActivity second = controller.get();
+            assertTrue(first != second);
+            Thread.sleep(200);
+            assertEquals("the restored screen starts no second read", 1, stream.entered());
+
+            stream.release();
+            AlertDialog confirm = awaitDialog();
+            assertTrue("the answer goes to the new screen", hostOf(confirm) == second);
+        } finally {
+            stream.release();
+        }
+    }
+
     // ---- Helpers ---------------------------------------------------------------------------------
 
     /** A file of a device that is not on the new-installation defaults. */
@@ -199,10 +253,48 @@ public class OnboardingSettingsImportTest {
     }
 
     private void pickFile(OnboardingActivity assistant, String content) {
-        shadowOf(context.getContentResolver()).registerInputStream(FILE,
-                new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
+        pickStream(assistant, new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private void pickStream(OnboardingActivity assistant, java.io.InputStream stream) {
+        shadowOf(context.getContentResolver()).registerInputStream(FILE, stream);
         assistant.onActivityResult(KeepADBSettingsBackupController.REQUEST_IMPORT,
                 Activity.RESULT_OK, new Intent().setData(FILE));
+    }
+
+    /** A provider that stalls: reads block until {@link #release}; counts how many reads arrived. */
+    private static final class BlockingStream extends ByteArrayInputStream {
+        private final java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+        private final java.util.concurrent.atomic.AtomicInteger entered =
+                new java.util.concurrent.atomic.AtomicInteger();
+
+        BlockingStream(String content) {
+            super(content.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @Override
+        public synchronized int read(byte[] b, int off, int len) {
+            entered.incrementAndGet();
+            try {
+                gate.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return super.read(b, off, len);
+        }
+
+        int entered() {
+            return entered.get();
+        }
+
+        void release() {
+            gate.countDown();
+        }
+
+        void awaitEntered(int count) throws InterruptedException {
+            for (int i = 0; i < 500 && entered.get() < count; i++) Thread.sleep(10);
+            assertEquals(count, entered.get());
+        }
     }
 
     /** The file is read on a worker thread and shown on the main one: let both run. */
@@ -220,6 +312,14 @@ public class OnboardingSettingsImportTest {
             }
         }
         throw new AssertionError("no dialog after the file was picked");
+    }
+
+    private static Context hostOf(AlertDialog dialog) {
+        Context c = dialog.getContext();
+        while (c instanceof android.content.ContextWrapper && !(c instanceof Activity)) {
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return c;
     }
 
     private String title(AlertDialog dialog) {

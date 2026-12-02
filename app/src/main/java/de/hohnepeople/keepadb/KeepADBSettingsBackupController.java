@@ -31,6 +31,10 @@ final class KeepADBSettingsBackupController {
     private static final String STATE_INCLUDE_WEBHOOK = "settings_backup_include_webhook";
     private static final String STATE_PENDING_IMPORT = "settings_backup_pending_import";
 
+    private static final Object LOCK = new Object();
+    /** The one file read that may be running; guarded by {@link #LOCK}. */
+    private static Read inFlight;
+
     private final Activity activity;
     private final Runnable onChange;
     /** Re-seeds what the screen holds as unsaved input (the webhook URL field) from the imported values. */
@@ -77,6 +81,9 @@ final class KeepADBSettingsBackupController {
     }
 
     void destroy() {
+        synchronized (LOCK) {
+            if (inFlight != null) inFlight.release(this);
+        }
         if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
         activeDialog = null;
     }
@@ -186,7 +193,20 @@ final class KeepADBSettingsBackupController {
         // re-reads it instead of losing the import.
         pendingImport = uri;
         final int generation = ++readGeneration;
+        final Read job;
+        synchronized (LOCK) {
+            // A recreated screen resumes the read its predecessor abandoned instead of starting a
+            // second one on the same (possibly stalled) provider.
+            if (inFlight != null && inFlight.uri.equals(uri) && inFlight.attach(this, generation)) {
+                return;
+            }
+            job = new Read(uri);
+            job.attach(this, generation);
+            inFlight = job;
+        }
         Context app = activity.getApplicationContext();
+        // The thread holds only the job and the application context, never this controller or the
+        // Activity: destroy() detaches the job, so a stalled read cannot keep a closed screen alive.
         new Thread(() -> {
             KeepADBSettingsBackup.Snapshot snapshot = null;
             KeepADBSettingsBackup.Error error = null;
@@ -195,21 +215,66 @@ final class KeepADBSettingsBackupController {
             } catch (KeepADBSettingsBackup.ImportException e) {
                 error = e.error;
             }
-            final KeepADBSettingsBackup.Snapshot parsed = snapshot;
-            final KeepADBSettingsBackup.Error failure = error;
-            activity.runOnUiThread(() -> {
-                if (activity.isFinishing() || activity.isDestroyed()) return;
-                if (generation != readGeneration) return; // superseded by a later pick
-                if (parsed != null) {
-                    confirmImport(uri, parsed);
-                } else {
-                    pendingImport = null;
-                    KeepADBDiagnostics.event(app, "user_action", "settings_backup", "import",
-                            "rejected_" + failure.name().toLowerCase(Locale.ROOT));
-                    showError(failure);
-                }
-            });
+            job.finish(snapshot, error);
         }, "keepadb-settings-import").start();
+    }
+
+    /** Runs on the UI thread once a read this controller still owns has finished. */
+    private void onRead(Uri uri, int generation, KeepADBSettingsBackup.Snapshot parsed,
+                        KeepADBSettingsBackup.Error failure) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        if (generation != readGeneration) return; // superseded by a later pick
+        if (parsed != null) {
+            confirmImport(uri, parsed);
+        } else {
+            pendingImport = null;
+            KeepADBDiagnostics.event(activity.getApplicationContext(), "user_action",
+                    "settings_backup", "import",
+                    "rejected_" + failure.name().toLowerCase(Locale.ROOT));
+            showError(failure);
+        }
+    }
+
+    /**
+     * One file read on a worker thread. At most one is in flight ({@link #inFlight}); it reports to
+     * the controller that owns it, and to nobody once that controller was destroyed.
+     */
+    private static final class Read {
+        final Uri uri;
+        private KeepADBSettingsBackupController owner;
+        private int generation;
+        private boolean finished;
+
+        Read(Uri uri) {
+            this.uri = uri;
+        }
+
+        /** Takes the result over unless the read is done or a live controller owns it. */
+        boolean attach(KeepADBSettingsBackupController controller, int newGeneration) {
+            if (finished || (owner != null && owner != controller)) return false;
+            owner = controller;
+            generation = newGeneration;
+            return true;
+        }
+
+        void release(KeepADBSettingsBackupController controller) {
+            if (owner == controller) owner = null;
+        }
+
+        void finish(KeepADBSettingsBackup.Snapshot snapshot, KeepADBSettingsBackup.Error error) {
+            final KeepADBSettingsBackupController target;
+            final int targetGeneration;
+            synchronized (LOCK) {
+                finished = true;
+                if (inFlight == this) inFlight = null;
+                target = owner;
+                targetGeneration = generation;
+                owner = null;
+            }
+            if (target == null) return; // abandoned: nobody to show it to
+            target.activity.runOnUiThread(
+                    () -> target.onRead(uri, targetGeneration, snapshot, error));
+        }
     }
 
     /** Reads at most {@link KeepADBSettingsBackup#MAX_FILE_BYTES} plus one byte, as UTF-8. */
