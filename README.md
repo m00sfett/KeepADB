@@ -19,7 +19,7 @@ KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Re
 ## Highlights
 
 - **Webhook Sync with opt-in periodic refresh:** Send verified endpoints via HTTP(S) and optionally re-send active endpoints on a configurable schedule (15 min to 24 hours, based on work by `@inaciopestana`) so external registers that expire idle entries stay current.
-- **Setup without a PC (Android 11+ self-pairing):** Grant the one-time `WRITE_SECURE_SETTINGS` permission directly on your phone — no computer and no USB cable required. KeepADB pairs locally over loopback TLS 1.3 + SPAKE2 using Android's pairing dialog code and discards its ephemeral key afterwards.
+- **Setup without a PC (Android 11+ self-pairing):** Grant the one-time `WRITE_SECURE_SETTINGS` permission directly on your phone — no computer and no USB cable required. KeepADB pairs locally over loopback TLS 1.3 + SPAKE2 using Android's pairing dialog code and discards its ephemeral key afterwards. (The opt-in [fixed TCP port](docs/fixed-port.md) uses a separate, stored key.)
 - **Browser WebUSB & classic USB `adb` fallbacks:** If self-pairing cannot be used, open [`https://keepadb.roteson.de/setup`](https://keepadb.roteson.de/setup) in Chrome or Edge to grant the permission over USB right from your browser (nothing leaves the browser), or use the proven manual `adb` command (with a one-tap **Share command** action in the setup assistant).
 - **Control from anywhere:** Main screen switch, Quick Settings tile, **launcher shortcuts** (long-press the app icon for Toggle Wifi-ADB, Wi-Fi networks, and Settings), and two adaptive home-screen widgets (**KeepADB controls** and **KeepADB overview**).
 - **Network Protection & Force mode:** Keep-Alive recovers Wifi-ADB only where your protection level permits (**Maximum security** by BSSID or **Balanced** by Wi-Fi name), optionally turns off on untrusted Wi-Fi, turns off on open Wi-Fi and behind captive portals (on by default for new installations), checks for security-tier downgrades on Android 12+, and offers timed or unlimited **Force mode**.
@@ -193,7 +193,17 @@ select a destination in Android. The [security policy](SECURITY.md) and
 [documentation index](docs/README.md) explain webhook, network-trust, and lock-screen behavior.
 
 Android still requires its own TLS pairing before a new ADB client can connect over Wifi-ADB.
-KeepADB does not replace or bypass that pairing.
+KeepADB does not replace or bypass that pairing. The opt-in fixed TCP port is the one exception
+to TLS: a client still needs a paired key, but the connection on that port is unencrypted TCP.
+
+### Fixed TCP port (advanced)
+
+Off by default. Under **Settings → Fixed TCP port (advanced)** KeepADB can open a fixed port
+(default 5555) for scripts and VPNs that cannot find the changing Wifi-ADB port. In short:
+classic unencrypted TCP instead of TLS 1.3, a dedicated ADB key stored in the Android Keystore
+(never in backups), Android ends the pairing after 7 days without a reconnect, some manufacturers
+block the loopback path, and Android 12 can ask once after a reboot. While it is active, every
+endpoint surface marks it “TCP (unencrypted)”. Details: [fixed TCP port](docs/fixed-port.md).
 
 ## Contributing
 

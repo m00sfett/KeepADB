@@ -1,0 +1,51 @@
+# Fixed TCP port (advanced, opt-in)
+
+Since 1.16.11 (#1069), KeepADB can switch `adbd` to a fixed TCP port (default 5555,
+configurable from 1024 to 65535) in addition to Wifi-ADB. This helps scripts and VPN setups
+where mDNS does not reach the computer and the changing port of “Wireless debugging” cannot be
+found. It is off by default. A user who never turns it on sees no change and has no ADB key
+stored on the phone.
+
+## What it trades away
+
+- **Unencrypted TCP instead of TLS 1.3.** Wifi-ADB normally runs over TLS 1.3 after Android's
+  pairing. The fixed port is classic ADB over plain TCP on every interface of the phone. The ADB
+  key still stops strangers from sending commands, but anyone on the same network can read the
+  traffic. Use it only on networks you trust; by default it is opened only in trusted Wi-Fi
+  networks, and “All Wi-Fi networks” needs its own confirmation. Open Wi-Fi and captive portals
+  never allow it.
+- **A persistent, dedicated key.** Opening the port needs an ADB key that Android has paired.
+  KeepADB creates a separate RSA-2048 key in the Android Keystore for this feature only. The key
+  for the one-time self-pairing setup stays separate and is still discarded right after use. The
+  fixed-port key is never part of the settings backup and is excluded from Android backup and
+  device transfer. “Delete key & disable” closes the port (best effort), deletes the key and turns
+  the feature off; also remove the entry “KeepADB-fixed-port” under paired devices in the
+  developer options.
+- **Android ends the pairing after 7 days without a reconnect** (the default; the developer
+  options can change it). The port can then no longer be opened or closed by KeepADB, and the app
+  asks you to pair again.
+
+## How it behaves
+
+- The port opens only on your action, while the phone is unlocked and Wifi-ADB is on. After a
+  reboot it stays closed until you activate it again.
+- While the fixed port is active and verified, the home screen, the notification, the widgets,
+  the “Connect a computer” dialog and the webhook show the fixed endpoint as primary, marked
+  “TCP (unencrypted)”. The webhook adds it as separate fields
+  ([webhook contract](webhook-register.md)).
+- Whenever Wifi-ADB goes off through KeepADB, the timer ends, the phone leaves a network that
+  allows the port, or you turn the feature off, KeepADB closes the port again. Switching off
+  “Wireless debugging” alone does not close it.
+- If closing fails (for example because Android revoked the pairing), KeepADB does not retry on
+  its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
+  warning notification and a home-screen card instead: the port may stay open until the phone
+  restarts or USB debugging is turned off and on again.
+
+## Device caveats
+
+- KeepADB first reaches `adbd` over the loopback address and falls back to the phone's own Wi-Fi
+  address. Some manufacturers block one of these paths; see
+  [manufacturer restrictions](oem-setup.md).
+- Android 12 and 12L forget “Always allow on this network” on every reboot, so activating the
+  port after a reboot can need one tap on Android's dialog there. Android 13 and later are not
+  affected.

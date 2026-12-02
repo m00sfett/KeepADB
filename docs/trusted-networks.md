@@ -70,7 +70,9 @@ Trust decisions are only as strong as the identifiers they compare.
   depends on the saved network, the credentials and platform behavior. With WPA2/WPA3-Personal,
   anyone who knows the shared password can run an access point the phone cannot tell apart from the
   real one. KeepADB does not and will not collect Wi-Fi passwords.
-- **ADB has its own protection.** Android authenticates paired hosts and encrypts the ADB connection with TLS. Imitating an access point identifier does not by itself give anyone an ADB
+- **ADB has its own protection.** Android authenticates paired hosts and encrypts the Wifi-ADB connection with TLS. The opt-in
+  [fixed TCP port](fixed-port.md) is the exception: it still needs a paired key, but its traffic is
+  not encrypted, so it opens only in trusted networks unless “All Wi-Fi networks” is confirmed. Imitating an access point identifier does not by itself give anyone an ADB
   shell; a host still has to be paired.
 - **Trust gates automatic actions; shutdown is opt-in.** A trusted network allows automatic
   enabling and recovery. If Wifi-ADB is already on when the phone moves to an untrusted
