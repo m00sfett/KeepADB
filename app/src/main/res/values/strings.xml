@@ -894,5 +894,4 @@ You can end it at any time from the home screen or the notification.</string>
     <!-- #1069 Phase 2b: the fixed TCP port on the endpoint surfaces. -->
     <string name="fixed_port_status_label">TCP (unencrypted)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (unencrypted)</string>
-    <string name="home_warning_fixed_port_text">KeepADB could not close the unencrypted fixed port %1$d. It may stay open until the phone restarts or USB debugging is turned off and on again.</string>
 </resources>

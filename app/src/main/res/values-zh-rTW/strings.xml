@@ -873,5 +873,4 @@
     <string name="fixed_port_reason_not_allowed">開啟連接埠前條件已改變，因此連接埠保持關閉。</string>
     <string name="fixed_port_status_label">TCP（未加密）</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP（未加密）</string>
-    <string name="home_warning_fixed_port_text">KeepADB 無法關閉未加密的固定連接埠 %1$d。在手機重新啟動或關閉後重新開啟 USB 偵錯之前，它可能一直開啟。</string>
 </resources>

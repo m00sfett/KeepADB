@@ -876,5 +876,4 @@
     <string name="fixed_port_reason_not_allowed">Умови змінилися до відкриття порту, тому він залишився закритим.</string>
     <string name="fixed_port_status_label">TCP (без шифрування)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (без шифрування)</string>
-    <string name="home_warning_fixed_port_text">KeepADB не зміг закрити незашифрований фіксований порт %1$d. Він може залишатися відкритим до перезапуску телефона або до вимкнення й повторного ввімкнення налагодження USB.</string>
 </resources>

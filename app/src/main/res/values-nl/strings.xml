@@ -874,5 +874,4 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_reason_not_allowed">De omstandigheden veranderden voordat de poort openging, dus hij bleef dicht.</string>
     <string name="fixed_port_status_label">TCP (onversleuteld)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (onversleuteld)</string>
-    <string name="home_warning_fixed_port_text">KeepADB kon de onversleutelde vaste poort %1$d niet sluiten. Hij kan open blijven tot de telefoon opnieuw opstart of USB-foutopsporing uit en weer aan wordt gezet.</string>
 </resources>

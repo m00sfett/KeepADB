@@ -873,5 +873,4 @@
     <string name="fixed_port_reason_not_allowed">포트를 열기 전에 조건이 바뀌어 포트가 닫힌 상태로 남았습니다.</string>
     <string name="fixed_port_status_label">TCP(암호화 안 됨)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP(암호화 안 됨)</string>
-    <string name="home_warning_fixed_port_text">KeepADB가 암호화되지 않은 고정 포트 %1$d을(를) 닫지 못했습니다. 휴대전화를 다시 시작하거나 USB 디버깅을 껐다가 다시 켤 때까지 열려 있을 수 있습니다.</string>
 </resources>

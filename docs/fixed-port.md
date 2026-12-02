@@ -39,7 +39,7 @@ stored on the phone.
 - If closing fails (for example because Android revoked the pairing), KeepADB does not retry on
   its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
   warning notification and a home-screen card instead: the port may stay open until the phone
-  restarts or USB debugging is turned off and on again.
+  restarts.
 
 ## Device caveats
 

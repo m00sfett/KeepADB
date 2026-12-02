@@ -875,5 +875,4 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_reason_not_allowed">Le condizioni sono cambiate prima dell\'apertura, quindi la porta è rimasta chiusa.</string>
     <string name="fixed_port_status_label">TCP (non crittografato)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (non crittografato)</string>
-    <string name="home_warning_fixed_port_text">KeepADB non è riuscito a chiudere la porta fissa non crittografata %1$d. Può restare aperta fino al riavvio del telefono o finché il debug USB non viene disattivato e riattivato.</string>
 </resources>

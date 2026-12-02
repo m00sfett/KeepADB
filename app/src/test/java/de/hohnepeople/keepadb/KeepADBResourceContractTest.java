@@ -620,7 +620,6 @@ public class KeepADBResourceContractTest {
         result.put("fixed_port_status_not_active", new Object[] {stringWitness});
         result.put("fixed_port_teardown_failed_text", new Object[] {5555});
         result.put("endpoint_fixed_port_format", new Object[] {stringWitness});
-        result.put("home_warning_fixed_port_text", new Object[] {5555});
         result.put("warnings_closed", new Object[] {stringWitness});
         result.put("onboarding_step_counter", new Object[] {integerWitness, integerWitness});
         result.put("onboarding_pane_title", new Object[] {integerWitness, integerWitness, stringWitness});

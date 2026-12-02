@@ -874,5 +874,4 @@
     <string name="fixed_port_reason_not_allowed">पोर्ट खुलने से पहले स्थितियाँ बदल गईं, इसलिए वह बंद रहा।</string>
     <string name="fixed_port_status_label">TCP (बिना एन्क्रिप्शन)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (बिना एन्क्रिप्शन)</string>
-    <string name="home_warning_fixed_port_text">KeepADB बिना एन्क्रिप्शन वाला फ़िक्स्ड पोर्ट %1$d बंद नहीं कर सका। फ़ोन के रीस्टार्ट होने या USB डीबगिंग को बंद करके फिर से चालू करने तक यह खुला रह सकता है।</string>
 </resources>

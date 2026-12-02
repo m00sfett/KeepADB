@@ -197,7 +197,7 @@ final class HomeWarningsController {
                 () -> activity.startActivity(KeepADBHomeWarnings.systemIntent(activity)));
         bind(warningFixedPort, KeepADBWarningState.Card.FIXED_PORT,
                 R.string.fixed_port_teardown_failed_title,
-                activity.getString(R.string.home_warning_fixed_port_text,
+                activity.getString(R.string.fixed_port_teardown_failed_text,
                         KeepADBFixedPort.activePort(activity)),
                 R.string.home_warning_action_review,
                 () -> activity.startActivity(KeepADBWarningState.reviewIntent(activity,

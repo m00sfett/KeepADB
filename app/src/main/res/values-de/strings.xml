@@ -874,5 +874,4 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_reason_not_allowed">Die Bedingungen haben sich vor dem Öffnen geändert, deshalb blieb der Port geschlossen.</string>
     <string name="fixed_port_status_label">TCP (unverschlüsselt)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (unverschlüsselt)</string>
-    <string name="home_warning_fixed_port_text">KeepADB konnte den unverschlüsselten festen Port %1$d nicht schließen. Er kann offen bleiben, bis das Telefon neu startet oder USB-Debugging aus- und wieder eingeschaltet wird.</string>
 </resources>

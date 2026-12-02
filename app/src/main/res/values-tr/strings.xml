@@ -874,5 +874,4 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_reason_not_allowed">Koşullar bağlantı noktası açılmadan önce değişti, bu yüzden kapalı kaldı.</string>
     <string name="fixed_port_status_label">TCP (şifresiz)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (şifresiz)</string>
-    <string name="home_warning_fixed_port_text">KeepADB şifresiz sabit %1$d numaralı bağlantı noktasını kapatamadı. Telefon yeniden başlayana veya USB hata ayıklama kapatılıp yeniden açılana kadar açık kalabilir.</string>
 </resources>
