@@ -904,4 +904,17 @@
     <string name="profile_not_set_up">未設定</string>
     <string name="settings_profiles_title">プロファイルスイッチ</string>
     <string name="settings_profiles_summary">設定済み: %1$d / %2$d</string>
+    <string name="profile_fixed_port_help">プロファイルをオンにするたびに、設定で指定した暗号化されていない固定 TCP ポート %1$d も開きます。Wifi-ADB がオフになると閉じ、再起動後に自動で開くことはありません。</string>
+    <string name="profile_fixed_port_option">固定 TCP ポートを開く</string>
+    <string name="profile_fixed_port_unavailable">設定 → 固定 TCP ポートでリスクを確認し、鍵をペア設定すると使えます。</string>
+    <string name="profile_fixed_port_open_settings">固定 TCP ポートの設定を開く</string>
+    <string name="profile_fixed_port_confirmed">このプロファイルで確認済み（ポート %1$d）。</string>
+    <string name="profile_fixed_port_unconfirmed">このプロファイルでは未確認です。確認するまで、タイルは固定ポートなしで Wifi-ADB をオンにします。</string>
+    <string name="profile_fixed_port_confirm">このプロファイルで確認</string>
+    <string name="profile_fixed_port_confirm_title">「%1$s」の固定 TCP ポート</string>
+    <string name="profile_fixed_port_confirm_prompt">このプロファイルで確認するには、ポート番号 %1$d を入力してください。プロファイルをオンにするときに再び尋ねることはありません。</string>
+    <string name="profile_fixed_port_no_timer_warning">このプロファイルにはタイマーがありません。暗号化されていない固定ポートは、プロファイルをオフにするか Wifi-ADB がオフになるまで開いたままです。</string>
+    <string name="profile_fixed_port_skipped_toast">固定ポートなしでプロファイルをオンにしました。%1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">先にプロファイル画面で固定ポートを確認してください。</string>
+    <string name="profile_fixed_port_reason_off">固定 TCP ポートは設定でオフになっています。</string>
 </resources>

@@ -905,4 +905,17 @@
     <string name="profile_not_set_up">सेट अप नहीं</string>
     <string name="settings_profiles_title">प्रोफ़ाइल स्विच</string>
     <string name="settings_profiles_summary">सेट अप: %1$d / %2$d</string>
+    <string name="profile_fixed_port_help">हर बार प्रोफ़ाइल चालू करने पर सेटिंग्स का बिना एन्क्रिप्शन वाला फ़िक्स्ड TCP पोर्ट %1$d भी खुलता है। Wifi-ADB बंद होने पर यह बंद हो जाता है और रीस्टार्ट के बाद कभी अपने आप नहीं खुलता।</string>
+    <string name="profile_fixed_port_option">फ़िक्स्ड TCP पोर्ट खोलें</string>
+    <string name="profile_fixed_port_unavailable">सेटिंग्स → फ़िक्स्ड TCP पोर्ट में जोखिमों की पुष्टि करने और कुंजी पेयर करने के बाद उपलब्ध।</string>
+    <string name="profile_fixed_port_open_settings">फ़िक्स्ड TCP पोर्ट सेटिंग खोलें</string>
+    <string name="profile_fixed_port_confirmed">इस प्रोफ़ाइल के लिए पुष्टि हो गई (पोर्ट %1$d)।</string>
+    <string name="profile_fixed_port_unconfirmed">इस प्रोफ़ाइल के लिए पुष्टि नहीं हुई। जब तक आप पुष्टि नहीं करते, टाइल फ़िक्स्ड पोर्ट के बिना Wifi-ADB चालू करती है।</string>
+    <string name="profile_fixed_port_confirm">इस प्रोफ़ाइल के लिए पुष्टि करें</string>
+    <string name="profile_fixed_port_confirm_title">“%1$s” के लिए फ़िक्स्ड TCP पोर्ट</string>
+    <string name="profile_fixed_port_confirm_prompt">इस प्रोफ़ाइल के लिए पुष्टि करने हेतु पोर्ट नंबर %1$d टाइप करें। प्रोफ़ाइल चालू करते समय दोबारा नहीं पूछा जाएगा।</string>
+    <string name="profile_fixed_port_no_timer_warning">इस प्रोफ़ाइल में टाइमर नहीं है: बिना एन्क्रिप्शन वाला फ़िक्स्ड पोर्ट तब तक खुला रहता है जब तक आप प्रोफ़ाइल बंद न करें या Wifi-ADB बंद न हो।</string>
+    <string name="profile_fixed_port_skipped_toast">प्रोफ़ाइल फ़िक्स्ड पोर्ट के बिना चालू हुई। %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">पहले प्रोफ़ाइल स्क्रीन में फ़िक्स्ड पोर्ट की पुष्टि करें।</string>
+    <string name="profile_fixed_port_reason_off">फ़िक्स्ड TCP पोर्ट सेटिंग्स में बंद है।</string>
 </resources>

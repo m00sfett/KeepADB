@@ -909,4 +909,17 @@
     <string name="profile_not_set_up">غير مُعد</string>
     <string name="settings_profiles_title">مفاتيح الملفات الشخصية</string>
     <string name="settings_profiles_summary">تم إعداد %1$d من %2$d</string>
+    <string name="profile_fixed_port_help">يفتح أيضًا منفذ TCP الثابت غير المشفر %1$d من الإعدادات في كل مرة تشغّل فيها الملف الشخصي. يُغلق عند إيقاف Wifi-ADB ولا يُفتح من تلقاء نفسه أبدًا بعد إعادة التشغيل.</string>
+    <string name="profile_fixed_port_option">فتح منفذ TCP الثابت</string>
+    <string name="profile_fixed_port_unavailable">متاح بعد تأكيد المخاطر وإقران المفتاح في الإعدادات ← منفذ TCP ثابت.</string>
+    <string name="profile_fixed_port_open_settings">فتح إعدادات منفذ TCP الثابت</string>
+    <string name="profile_fixed_port_confirmed">تم التأكيد لهذا الملف الشخصي (المنفذ %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">لم يتم التأكيد لهذا الملف الشخصي. إلى أن تؤكد، تشغّل البلاطة Wifi-ADB دون المنفذ الثابت.</string>
+    <string name="profile_fixed_port_confirm">تأكيد لهذا الملف الشخصي</string>
+    <string name="profile_fixed_port_confirm_title">منفذ TCP ثابت لـ «%1$s»</string>
+    <string name="profile_fixed_port_confirm_prompt">اكتب رقم المنفذ %1$d لتأكيده لهذا الملف الشخصي. لن يُطلب ذلك مرة أخرى عند تشغيل الملف الشخصي.</string>
+    <string name="profile_fixed_port_no_timer_warning">لا يحتوي هذا الملف الشخصي على مؤقت: يبقى المنفذ الثابت غير المشفر مفتوحًا حتى توقف الملف الشخصي أو يتوقف Wifi-ADB.</string>
+    <string name="profile_fixed_port_skipped_toast">تم تشغيل الملف الشخصي دون المنفذ الثابت. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">أكّد المنفذ الثابت أولًا في شاشة الملف الشخصي.</string>
+    <string name="profile_fixed_port_reason_off">منفذ TCP الثابت متوقف في الإعدادات.</string>
 </resources>

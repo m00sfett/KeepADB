@@ -238,6 +238,99 @@
                 android:layout_marginTop="4dp"
                 android:orientation="vertical" />
 
+            <!-- #1068 b: the fixed TCP port option; ProfileActivity shows only what applies. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="sans-serif-condensed"
+                android:text="@string/fixed_port_title"
+                android:textColor="@color/title_yellow"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/profile_fixed_port_help"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/night_muted"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/profile_fixed_port"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/profile_fixed_port_option"
+                android:textColor="@color/text_yellow"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/profile_fixed_port_unavailable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif"
+                android:text="@string/profile_fixed_port_unavailable"
+                android:textColor="@color/night_muted"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/profile_fixed_port_settings"
+                style="@style/Widget.KeepADB.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/profile_fixed_port_open_settings" />
+
+            <TextView
+                android:id="@+id/profile_fixed_port_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/night_text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/profile_fixed_port_confirm"
+                style="@style/Widget.KeepADB.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/profile_fixed_port_confirm" />
+
+            <LinearLayout
+                android:id="@+id/profile_fixed_port_no_timer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/profile_fixed_port_no_timer_warning"
+                    android:textColor="@color/link_red"
+                    android:textSize="13sp" />
+
+                <ImageButton
+                    android:id="@+id/profile_fixed_port_no_timer_dismiss"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_close" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

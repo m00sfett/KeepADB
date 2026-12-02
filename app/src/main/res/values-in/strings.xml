@@ -904,4 +904,17 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="profile_not_set_up">Belum disiapkan</string>
     <string name="settings_profiles_title">Sakelar profil</string>
     <string name="settings_profiles_summary">%1$d dari %2$d disiapkan</string>
+    <string name="profile_fixed_port_help">Setiap kali Anda mengaktifkan profil, port TCP tetap tanpa enkripsi %1$d dari Pengaturan juga dibuka. Port ditutup saat Wifi-ADB nonaktif dan tidak pernah terbuka sendiri setelah perangkat dimulai ulang.</string>
+    <string name="profile_fixed_port_option">Buka port TCP tetap</string>
+    <string name="profile_fixed_port_unavailable">Tersedia setelah Anda mengonfirmasi risikonya dan menyambungkan kunci di Pengaturan → Port TCP tetap.</string>
+    <string name="profile_fixed_port_open_settings">Buka pengaturan port TCP tetap</string>
+    <string name="profile_fixed_port_confirmed">Dikonfirmasi untuk profil ini (port %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Belum dikonfirmasi untuk profil ini. Sampai Anda mengonfirmasi, kartu mengaktifkan Wifi-ADB tanpa port tetap.</string>
+    <string name="profile_fixed_port_confirm">Konfirmasi untuk profil ini</string>
+    <string name="profile_fixed_port_confirm_title">Port TCP tetap untuk “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Ketik nomor port %1$d untuk mengonfirmasinya bagi profil ini. Saat profil diaktifkan, Anda tidak akan ditanya lagi.</string>
+    <string name="profile_fixed_port_no_timer_warning">Profil ini tidak punya timer: port tetap tanpa enkripsi tetap terbuka sampai Anda menonaktifkan profil atau Wifi-ADB nonaktif.</string>
+    <string name="profile_fixed_port_skipped_toast">Profil aktif tanpa port tetap. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Konfirmasi dulu port tetap di layar profil.</string>
+    <string name="profile_fixed_port_reason_off">Port TCP tetap nonaktif di Pengaturan.</string>
 </resources>

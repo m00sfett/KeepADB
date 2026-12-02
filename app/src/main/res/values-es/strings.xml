@@ -906,4 +906,17 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="profile_not_set_up">Sin configurar</string>
     <string name="settings_profiles_title">Interruptores de perfil</string>
     <string name="settings_profiles_summary">%1$d de %2$d configurados</string>
+    <string name="profile_fixed_port_help">Cada vez que activas el perfil, abre además el puerto TCP fijo sin cifrar %1$d de Ajustes. Se cierra cuando Wifi-ADB se desactiva y nunca vuelve a abrirse solo tras un reinicio.</string>
+    <string name="profile_fixed_port_option">Abrir el puerto TCP fijo</string>
+    <string name="profile_fixed_port_unavailable">Disponible cuando confirmes los riesgos y vincules la clave en Ajustes → Puerto TCP fijo.</string>
+    <string name="profile_fixed_port_open_settings">Abrir ajustes del puerto TCP fijo</string>
+    <string name="profile_fixed_port_confirmed">Confirmado para este perfil (puerto %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">No confirmado para este perfil. Hasta que lo confirmes, el mosaico activa Wifi-ADB sin el puerto fijo.</string>
+    <string name="profile_fixed_port_confirm">Confirmar para este perfil</string>
+    <string name="profile_fixed_port_confirm_title">Puerto TCP fijo para “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Escribe el número de puerto %1$d para confirmarlo en este perfil. Al activar el perfil no se volverá a preguntar.</string>
+    <string name="profile_fixed_port_no_timer_warning">Este perfil no tiene temporizador: el puerto fijo sin cifrar sigue abierto hasta que desactives el perfil o Wifi-ADB se desactive.</string>
+    <string name="profile_fixed_port_skipped_toast">Perfil activado sin el puerto fijo. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Confirma primero el puerto fijo en la pantalla del perfil.</string>
+    <string name="profile_fixed_port_reason_off">El puerto TCP fijo está desactivado en Ajustes.</string>
 </resources>

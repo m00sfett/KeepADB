@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.text.InputFilter;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -24,11 +25,19 @@ import android.widget.Toast;
  * up. A tile whose profile includes a force mode opens it with {@link #EXTRA_CONFIRM_FORCE}: the
  * force dialog then shows with the profile's duration preselected, and only its confirm button
  * starts the mode (#763).
+ *
+ * <p>#1068 b: the fixed TCP port option is enabled only while {@link
+ * KeepADBProfiles#isFixedPortAvailable}; otherwise a hint leads to its Settings card. Turning it on
+ * shows the approved warning and asks for the port number once for this profile. That confirmation
+ * is stored with Save, like every other choice here.
  */
 public class ProfileActivity extends Activity {
     static final String EXTRA_SLOT = "slot";
     static final String EXTRA_CONFIRM_FORCE = "confirm_force";
     private static final String STATE_SELECTION = "profile_selection";
+    private static final String STATE_FIXED_PORT = "profile_fixed_port";
+    private static final String STATE_FIXED_PORT_PENDING = "profile_fixed_port_pending";
+    private static final String STATE_NO_TIMER_DISMISSED = "profile_fixed_port_no_timer_dismissed";
 
     private int slot;
     private EditText name;
@@ -37,6 +46,11 @@ public class ProfileActivity extends Activity {
     private RadioGroup force;
     private RadioGroup webhook;
     private KeepADBForceDialog forceDialog;
+    private CheckBox fixedPort;
+    /** The confirmation given in this screen (its token); stored with the next Save. */
+    private String fixedPortConfirmedPending;
+    private boolean noTimerWarningDismissed;
+    private AlertDialog fixedPortDialog;
 
     static Intent intent(Context context, int slot, boolean confirmForce) {
         return new Intent(context, ProfileActivity.class)
@@ -89,7 +103,10 @@ public class ProfileActivity extends Activity {
         // A new profile suggests the default duration; "no timer" is a deliberate choice.
         KeepADBTimer.Duration suggested = stored == null ? KeepADBTimer.Duration.DEFAULT : stored.timer;
         addChoices(timer, timerLabels, suggested == null ? 0 : suggested.ordinal() + 1);
-        timer.setOnCheckedChangeListener((group, id) -> renderTimerWarning());
+        timer.setOnCheckedChangeListener((group, id) -> {
+            renderTimerWarning();
+            renderFixedPort();
+        });
 
         KeepADBForceMode.Span[] spans = KeepADBForceMode.Span.values();
         String[] forceLabels = new String[spans.length + 1];
@@ -98,8 +115,28 @@ public class ProfileActivity extends Activity {
         addChoices(force, forceLabels,
                 stored == null || stored.force == null ? 0 : stored.force.ordinal() + 1);
 
+        fixedPort = findViewById(R.id.profile_fixed_port);
+        fixedPort.setSaveEnabled(false); // Restored below with the rest of the selection.
+        fixedPort.setChecked(stored != null && stored.fixedPort);
+        fixedPort.setOnClickListener(v -> onFixedPortClicked());
+        findViewById(R.id.profile_fixed_port_confirm).setOnClickListener(
+                v -> showFixedPortConfirmation(false));
+        findViewById(R.id.profile_fixed_port_settings).setOnClickListener(v -> startActivity(
+                new Intent(this, SettingsActivity.class)
+                        .putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true)));
+        View dismiss = findViewById(R.id.profile_fixed_port_no_timer_dismiss);
+        dismiss.setContentDescription(getString(R.string.warnings_close,
+                getString(R.string.fixed_port_title)));
+        dismiss.setOnClickListener(v -> {
+            noTimerWarningDismissed = true;
+            renderFixedPort();
+            v.announceForAccessibility(getString(R.string.warnings_closed,
+                    getString(R.string.fixed_port_title)));
+        });
+
         if (savedInstanceState != null) restoreSelection(savedInstanceState);
         renderTimerWarning();
+        renderFixedPort();
         renderButtons();
 
         findViewById(R.id.profile_save).setOnClickListener(v -> save());
@@ -122,15 +159,32 @@ public class ProfileActivity extends Activity {
         forceDialog.saveState(outState);
         outState.putIntArray(STATE_SELECTION, new int[] {checkedIndex(keepAlive),
                 checkedIndex(timer), checkedIndex(force), checkedIndex(webhook)});
+        outState.putBoolean(STATE_FIXED_PORT, fixedPort.isChecked());
+        outState.putString(STATE_FIXED_PORT_PENDING, fixedPortConfirmedPending);
+        outState.putBoolean(STATE_NO_TIMER_DISMISSED, noTimerWarningDismissed);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // The global confirmation or the pairing may have changed in Settings meanwhile.
+        if (fixedPort != null) renderFixedPort();
     }
 
     @Override
     protected void onDestroy() {
         if (forceDialog != null) forceDialog.dismiss();
+        if (fixedPortDialog != null) {
+            fixedPortDialog.setOnDismissListener(null);
+            fixedPortDialog.dismiss();
+        }
         super.onDestroy();
     }
 
     private void restoreSelection(Bundle state) {
+        fixedPort.setChecked(state.getBoolean(STATE_FIXED_PORT, fixedPort.isChecked()));
+        fixedPortConfirmedPending = state.getString(STATE_FIXED_PORT_PENDING);
+        noTimerWarningDismissed = state.getBoolean(STATE_NO_TIMER_DISMISSED, false);
         int[] selection = state.getIntArray(STATE_SELECTION);
         if (selection == null || selection.length != 4) return;
         RadioGroup[] groups = {keepAlive, timer, force, webhook};
@@ -183,6 +237,119 @@ public class ProfileActivity extends Activity {
                 checkedIndex(timer) == 0 ? View.VISIBLE : View.GONE);
     }
 
+    /**
+     * Whether this profile's fixed port counts as confirmed: stored and valid, or done here for
+     * today's port and global confirmation.
+     */
+    private boolean isFixedPortConfirmedHere() {
+        return isPendingConfirmationValid() || KeepADBProfiles.isFixedPortConfirmed(this, slot);
+    }
+
+    private boolean isPendingConfirmationValid() {
+        return KeepADBProfiles.isFixedPortAvailable(this)
+                && KeepADBProfiles.confirmationToken(this).equals(fixedPortConfirmedPending);
+    }
+
+    /**
+     * The fixed-port block: the option (it can always be turned off), the hint while it is not
+     * available, the confirmation state, and the dismissable warning while it has no timer.
+     */
+    void renderFixedPort() {
+        boolean available = KeepADBProfiles.isFixedPortAvailable(this);
+        boolean checked = fixedPort.isChecked();
+        boolean confirmed = isFixedPortConfirmedHere();
+        int port = KeepADBPreferences.getFixedPort(this);
+        ((TextView) findViewById(R.id.profile_fixed_port_help)).setText(
+                getString(R.string.profile_fixed_port_help, port));
+        fixedPort.setEnabled(available || checked);
+        int hint = available ? View.GONE : View.VISIBLE;
+        findViewById(R.id.profile_fixed_port_unavailable).setVisibility(hint);
+        findViewById(R.id.profile_fixed_port_settings).setVisibility(hint);
+        TextView status = findViewById(R.id.profile_fixed_port_status);
+        status.setVisibility(checked && available ? View.VISIBLE : View.GONE);
+        status.setText(confirmed ? getString(R.string.profile_fixed_port_confirmed, port)
+                : getString(R.string.profile_fixed_port_unconfirmed));
+        findViewById(R.id.profile_fixed_port_confirm).setVisibility(
+                checked && available && !confirmed ? View.VISIBLE : View.GONE);
+        findViewById(R.id.profile_fixed_port_no_timer).setVisibility(
+                checked && checkedIndex(timer) == 0 && !noTimerWarningDismissed
+                        ? View.VISIBLE : View.GONE);
+    }
+
+    private void onFixedPortClicked() {
+        if (!fixedPort.isChecked()) {
+            fixedPortConfirmedPending = null;
+        } else if (!KeepADBProfiles.isFixedPortAvailable(this)) {
+            fixedPort.setChecked(false);
+        } else if (!isFixedPortConfirmedHere()) {
+            showFixedPortConfirmation(true);
+        }
+        renderFixedPort();
+    }
+
+    /**
+     * The one-time confirmation of this profile: the approved warning, the profile's name, and the
+     * port number typed by the user. With {@code fromOption} a dismissal turns the option off again.
+     */
+    void showFixedPortConfirmation(boolean fromOption) {
+        int port = KeepADBPreferences.getFixedPort(this);
+        String label = KeepADBProfiles.normalizeLabel(
+                name.getText() == null ? null : name.getText().toString());
+        if (label == null) label = KeepADBProfileTileService.defaultName(this, slot);
+        int padding = KeepADBUiKit.dp(this, 20);
+        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
+        content.setOrientation(android.widget.LinearLayout.VERTICAL);
+        content.setPadding(padding, padding / 2, padding, 0);
+        TextView text = new TextView(this);
+        text.setText(getString(R.string.fixed_port_warning) + "\n\n"
+                + getString(R.string.profile_fixed_port_confirm_prompt, port));
+        content.addView(text);
+        EditText typed = new EditText(this);
+        typed.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        typed.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        typed.setContentDescription(getString(R.string.profile_fixed_port_confirm_prompt, port));
+        typed.setMinHeight(KeepADBUiKit.dp(this, 48));
+        content.addView(typed);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(content);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.profile_fixed_port_confirm_title, label))
+                .setView(scroll)
+                .setPositiveButton(R.string.profile_fixed_port_confirm, (d, which) -> {
+                    if (String.valueOf(port).equals(typed.getText().toString().trim())) {
+                        fixedPortConfirmedPending = KeepADBProfiles.confirmationToken(this);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnDismissListener(d -> {
+            if (fixedPortDialog == d) fixedPortDialog = null;
+            if (fromOption && !isFixedPortConfirmedHere()) fixedPort.setChecked(false);
+            renderFixedPort();
+        });
+        typed.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                android.widget.Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                if (confirm != null) confirm.setEnabled(String.valueOf(port).equals(s.toString().trim()));
+            }
+        });
+        fixedPortDialog = dialog;
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+    }
+
+    /** Tests: the open fixed-port confirmation, or null. */
+    AlertDialog getFixedPortDialog() {
+        return fixedPortDialog;
+    }
+
     /** "Add tile" and "Remove" only for a profile that exists. */
     private void renderButtons() {
         int visibility = KeepADBProfiles.load(this, slot) != null ? View.VISIBLE : View.GONE;
@@ -201,7 +368,7 @@ public class ProfileActivity extends Activity {
                 KeepADBProfiles.Choice.values()[checkedIndex(keepAlive)],
                 timerIndex == 0 ? null : KeepADBTimer.Duration.values()[timerIndex - 1],
                 forceIndex == 0 ? null : KeepADBForceMode.Span.values()[forceIndex - 1],
-                KeepADBProfiles.Choice.values()[checkedIndex(webhook)]);
+                KeepADBProfiles.Choice.values()[checkedIndex(webhook)], fixedPort.isChecked());
     }
 
     private void save() {
@@ -217,9 +384,14 @@ public class ProfileActivity extends Activity {
             Toast.makeText(this, R.string.toggle_failed_toast, Toast.LENGTH_LONG).show();
             return;
         }
+        if (profile.fixedPort && isPendingConfirmationValid()
+                && KeepADBProfiles.confirmFixedPort(this, slot)) {
+            fixedPortConfirmedPending = null;
+        }
         KeepADBProfileTileService.refreshListening();
         Toast.makeText(this, R.string.profile_saved_toast, Toast.LENGTH_SHORT).show();
         renderButtons();
+        renderFixedPort();
     }
 
     private void delete() {

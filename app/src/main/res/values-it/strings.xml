@@ -906,4 +906,17 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="profile_not_set_up">Non configurato</string>
     <string name="settings_profiles_title">Interruttori profilo</string>
     <string name="settings_profiles_summary">%1$d di %2$d configurati</string>
+    <string name="profile_fixed_port_help">A ogni attivazione del profilo apre anche la porta TCP fissa non crittografata %1$d impostata in Impostazioni. Si chiude quando Wifi-ADB si spegne e dopo un riavvio non si riapre mai da sola.</string>
+    <string name="profile_fixed_port_option">Apri la porta TCP fissa</string>
+    <string name="profile_fixed_port_unavailable">Disponibile dopo aver confermato i rischi e accoppiato la chiave in Impostazioni → Porta TCP fissa.</string>
+    <string name="profile_fixed_port_open_settings">Apri le impostazioni della porta TCP fissa</string>
+    <string name="profile_fixed_port_confirmed">Confermata per questo profilo (porta %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Non confermata per questo profilo. Finché non confermi, il riquadro attiva Wifi-ADB senza la porta fissa.</string>
+    <string name="profile_fixed_port_confirm">Conferma per questo profilo</string>
+    <string name="profile_fixed_port_confirm_title">Porta TCP fissa per “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Digita il numero di porta %1$d per confermarla per questo profilo. Attivando il profilo non verrà chiesto di nuovo.</string>
+    <string name="profile_fixed_port_no_timer_warning">Questo profilo non ha un timer: la porta fissa non crittografata resta aperta finché non disattivi il profilo o Wifi-ADB si spegne.</string>
+    <string name="profile_fixed_port_skipped_toast">Profilo attivo senza la porta fissa. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Conferma prima la porta fissa nella schermata del profilo.</string>
+    <string name="profile_fixed_port_reason_off">La porta TCP fissa è disattivata in Impostazioni.</string>
 </resources>

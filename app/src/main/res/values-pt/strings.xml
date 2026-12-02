@@ -906,4 +906,17 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="profile_not_set_up">Não configurado</string>
     <string name="settings_profiles_title">Interruptores de perfil</string>
     <string name="settings_profiles_summary">%1$d de %2$d configurados</string>
+    <string name="profile_fixed_port_help">Sempre que ativar o perfil, abre também a porta TCP fixa não encriptada %1$d definida em Configurações. Fecha quando o Wifi-ADB é desativado e nunca volta a abrir sozinha após um reinício.</string>
+    <string name="profile_fixed_port_option">Abrir a porta TCP fixa</string>
+    <string name="profile_fixed_port_unavailable">Disponível depois de confirmar os riscos e emparelhar a chave em Configurações → Porta TCP fixa.</string>
+    <string name="profile_fixed_port_open_settings">Abrir definições da porta TCP fixa</string>
+    <string name="profile_fixed_port_confirmed">Confirmada para este perfil (porta %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Não confirmada para este perfil. Até confirmar, o mosaico ativa o Wifi-ADB sem a porta fixa.</string>
+    <string name="profile_fixed_port_confirm">Confirmar para este perfil</string>
+    <string name="profile_fixed_port_confirm_title">Porta TCP fixa para “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Escreva o número da porta %1$d para a confirmar para este perfil. Ao ativar o perfil, não voltará a ser perguntado.</string>
+    <string name="profile_fixed_port_no_timer_warning">Este perfil não tem temporizador: a porta fixa não encriptada fica aberta até desativar o perfil ou o Wifi-ADB ser desativado.</string>
+    <string name="profile_fixed_port_skipped_toast">Perfil ativo sem a porta fixa. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Confirme primeiro a porta fixa no ecrã do perfil.</string>
+    <string name="profile_fixed_port_reason_off">A porta TCP fixa está desativada em Configurações.</string>
 </resources>

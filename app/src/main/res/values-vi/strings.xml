@@ -904,4 +904,17 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="profile_not_set_up">Chưa thiết lập</string>
     <string name="settings_profiles_title">Công tắc hồ sơ</string>
     <string name="settings_profiles_summary">Đã thiết lập %1$d/%2$d</string>
+    <string name="profile_fixed_port_help">Mỗi lần bạn bật hồ sơ, cũng mở cổng TCP cố định không mã hóa %1$d trong Cài đặt. Cổng đóng lại khi Wifi-ADB tắt và không bao giờ tự mở lại sau khi khởi động lại.</string>
+    <string name="profile_fixed_port_option">Mở cổng TCP cố định</string>
+    <string name="profile_fixed_port_unavailable">Dùng được sau khi bạn xác nhận rủi ro và ghép nối khóa trong Cài đặt → Cổng TCP cố định.</string>
+    <string name="profile_fixed_port_open_settings">Mở cài đặt cổng TCP cố định</string>
+    <string name="profile_fixed_port_confirmed">Đã xác nhận cho hồ sơ này (cổng %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Chưa xác nhận cho hồ sơ này. Cho đến khi bạn xác nhận, ô sẽ bật Wifi-ADB mà không có cổng cố định.</string>
+    <string name="profile_fixed_port_confirm">Xác nhận cho hồ sơ này</string>
+    <string name="profile_fixed_port_confirm_title">Cổng TCP cố định cho “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Nhập số cổng %1$d để xác nhận cho hồ sơ này. Khi bật hồ sơ sẽ không hỏi lại.</string>
+    <string name="profile_fixed_port_no_timer_warning">Hồ sơ này không có hẹn giờ: cổng cố định không mã hóa vẫn mở cho đến khi bạn tắt hồ sơ hoặc Wifi-ADB tắt.</string>
+    <string name="profile_fixed_port_skipped_toast">Đã bật hồ sơ mà không có cổng cố định. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Hãy xác nhận cổng cố định trong màn hình hồ sơ trước.</string>
+    <string name="profile_fixed_port_reason_off">Cổng TCP cố định đang tắt trong Cài đặt.</string>
 </resources>

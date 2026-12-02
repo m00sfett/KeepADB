@@ -925,4 +925,17 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="profile_not_set_up">Not set up</string>
     <string name="settings_profiles_title">Profile switches</string>
     <string name="settings_profiles_summary">%1$d of %2$d set up</string>
+    <string name="profile_fixed_port_help">Also opens the unencrypted fixed TCP port %1$d from Settings each time you switch the profile on. It closes when Wifi-ADB goes off and never reopens by itself after a restart.</string>
+    <string name="profile_fixed_port_option">Open the fixed TCP port</string>
+    <string name="profile_fixed_port_unavailable">Available after you confirm the risks and pair the key under Settings → Fixed TCP port.</string>
+    <string name="profile_fixed_port_open_settings">Open fixed TCP port settings</string>
+    <string name="profile_fixed_port_confirmed">Confirmed for this profile (port %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Not confirmed for this profile. Until you confirm it, the tile turns Wifi-ADB on without the fixed port.</string>
+    <string name="profile_fixed_port_confirm">Confirm for this profile</string>
+    <string name="profile_fixed_port_confirm_title">Fixed TCP port for “%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Type the port number %1$d to confirm it for this profile. Switching the profile on will not ask again.</string>
+    <string name="profile_fixed_port_no_timer_warning">This profile has no timer: the unencrypted fixed port stays open until you switch the profile off or Wifi-ADB goes off.</string>
+    <string name="profile_fixed_port_skipped_toast">Profile on without the fixed port. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Confirm the fixed port in the profile screen first.</string>
+    <string name="profile_fixed_port_reason_off">The fixed TCP port is off in Settings.</string>
 </resources>
