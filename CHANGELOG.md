@@ -24,6 +24,15 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.16] - Unreleased
+
+### Added
+- Profile switches, part b of #1068: the fixed TCP port (#1069) as a profile option (`profile_<slot>_fixed_port`). The profile screen enables it only while the global risk confirmation exists and the fixed-port key is paired (`KeepADBProfiles.isFixedPortAvailable`); otherwise it is disabled with a hint and a button to the Settings fixed-port card. Turning it on shows the approved fixed-port warning with the profile's name and asks for the port number to be typed; the confirmation is stored with Save as `profile_<slot>_fixed_port_confirmed` = `<port>:<global confirmation id>`. The new never-reset counter `fixed_port_risk_confirmation_id` grows with every global confirmation, so a port change or a revoked global confirmation (also after a new one) invalidates every profile confirmation; turning the option off forgets it. A profile with the fixed port and no timer shows a dismissable, non-blocking warning.
+- The profile tile never asks for a confirmation. After the switch-on was applied it calls `KeepADBProfiles.requestFixedPort`, which goes through `KeepADBFixedPort.requestActivation` (watcher first, every policy check, the guard before `tcpip:`) only with a valid profile confirmation. Otherwise, or while the port may not open (feature off, locked, network, Wifi-ADB), the profile stays on without the fixed port and a toast gives the reason. The lock-screen unlock gate of the tile (#586) and the fixed-port lock precondition both stay. The explicit profile off closes the port through the existing teardown on every Wifi-ADB off. No automatic return after a reboot.
+
+### Security
+- The settings backup carries the profile's fixed-port option but never a confirmation: `profile_<slot>_fixed_port_confirmed` has no backup rule, and an import removes any stored one, so after an import the option shows as needing confirmation (owner decision 2026-12-02).
+
 ## [1.16.15] - Unreleased
 
 ### Fixed
