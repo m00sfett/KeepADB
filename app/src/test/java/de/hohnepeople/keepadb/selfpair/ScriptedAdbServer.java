@@ -63,8 +63,11 @@ final class ScriptedAdbServer implements AutoCloseable {
     };
     private static final byte[] SHA1_DIGEST_INFO = Bytes.hex("3021300906052b0e03021a05000414");
 
-    /** How the server answers the client's key. */
-    enum Auth { ACCEPT, REJECT }
+    /**
+     * How the server answers the client's key. In TLS mode GARBAGE sends a malformed ServerHello
+     * after STLS and SILENT sends nothing, both before the client's key is ever presented.
+     */
+    enum Auth { ACCEPT, REJECT, GARBAGE, SILENT }
 
     /** How the server answers a service request. */
     enum Reply {
@@ -148,7 +151,18 @@ final class ScriptedAdbServer implements AutoCloseable {
                 return;
             }
             if (auth == Auth.REJECT) {
-                return; // adbd ends the handshake for an unknown key
+                return; // adbd ends the connection for an unknown key
+            }
+            if (auth == Auth.GARBAGE || auth == Auth.SILENT) {
+                if (auth == Auth.GARBAGE) {
+                    // A handshake record holding a ServerHello with an empty body.
+                    out.write(new byte[] {0x16, 0x03, 0x03, 0x00, 0x04, 0x02, 0x00, 0x00, 0x00});
+                    out.flush();
+                }
+                while (in.read() >= 0) {
+                    // wait for the client to give up
+                }
+                return;
             }
         } else if (!authenticate(in, out)) {
             return;

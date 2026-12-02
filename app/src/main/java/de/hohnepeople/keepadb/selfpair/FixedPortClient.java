@@ -4,7 +4,6 @@ import android.system.ErrnoException;
 import android.system.OsConstants;
 
 import java.io.ByteArrayOutputStream;
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
@@ -13,7 +12,6 @@ import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
@@ -110,20 +108,19 @@ class FixedPortClient {
                     AdbGrantClient.A_STLS_VERSION, 0, new byte[0]);
             TlsChannel channel;
             try {
+                // Any failure in here comes before our Certificate, CertificateVerify and
+                // Finished went out, so the peer has not judged our key yet: not a rejection.
                 channel = tls.handshake(socket, identity);
             } catch (GeneralSecurityException e) {
-                throw new UnauthorizedException("TLS handshake rejected: " + e);
-            } catch (IOException e) {
-                throw rejectedByPeer(e) ? new UnauthorizedException("TLS handshake rejected: " + e)
-                        : e;
+                throw new IOException("TLS handshake failed: " + e, e);
             }
             try (TlsChannel open = channel) {
                 AdbGrantClient.Message reply;
                 try {
                     reply = AdbGrantClient.read(open.input());
                 } catch (IOException e) {
-                    // adbd checks the client key after the handshake and then closes or alerts.
-                    throw rejectedByPeer(e)
+                    // adbd checks the client key after our Finished and then alerts or closes.
+                    throw rejectedAfterHandshake(e, deadline.expired())
                             ? new UnauthorizedException("adbd ended the connection: " + e) : e;
                 }
                 if (reply.command != AdbGrantClient.A_CNXN) {
@@ -179,13 +176,11 @@ class FixedPortClient {
     }
 
     /**
-     * Whether a failure on an established TLS connection is the peer's answer (a TLS alert, a
-     * malformed reply, or an orderly close) rather than a transport problem such as a timeout,
-     * a reset or the deadline closing the socket.
+     * Whether a failure after our final handshake flight is the peer's answer to our key (a TLS
+     * alert, an orderly close or a reset) rather than our own timeout or deadline.
      */
-    static boolean rejectedByPeer(IOException e) {
-        return e instanceof EOFException || !(e instanceof SocketException
-                || e instanceof InterruptedIOException);
+    static boolean rejectedAfterHandshake(IOException e, boolean deadlineExpired) {
+        return !deadlineExpired && !(e instanceof InterruptedIOException);
     }
 
     private Socket connect(InetAddress host, int port) throws IOException {

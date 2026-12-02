@@ -11,6 +11,8 @@ import org.junit.Test;
 
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -198,11 +200,82 @@ public class FixedPortClientTest {
     }
 
     @Test
-    public void onlyPeerAnswersCountAsRejection() {
-        assertTrue(FixedPortClient.rejectedByPeer(new EOFException("closed")));
-        assertTrue(FixedPortClient.rejectedByPeer(new IOException("TLS alert 42 from peer")));
-        assertFalse(FixedPortClient.rejectedByPeer(new SocketTimeoutException()));
-        assertFalse(FixedPortClient.rejectedByPeer(new SocketException("Connection reset")));
+    public void onlyPeerAnswersAfterTheHandshakeCountAsRejection() {
+        assertTrue(FixedPortClient.rejectedAfterHandshake(new EOFException("closed"), false));
+        assertTrue(FixedPortClient.rejectedAfterHandshake(
+                new IOException("TLS alert 42 from peer"), false));
+        assertTrue(FixedPortClient.rejectedAfterHandshake(
+                new SocketException("Connection reset"), false));
+        assertFalse(FixedPortClient.rejectedAfterHandshake(new SocketTimeoutException(), false));
+        assertFalse(FixedPortClient.rejectedAfterHandshake(
+                new SocketException("Socket closed"), true));
+    }
+
+    @Test(timeout = 20_000)
+    public void malformedServerHelloIsNotUnauthorized() throws Exception {
+        assertTransportFailure(Tls13Channel.FACTORY, ScriptedAdbServer.Auth.GARBAGE);
+    }
+
+    @Test(timeout = 20_000)
+    public void handshakeTimeoutIsNotUnauthorized() throws Exception {
+        assertTransportFailure(Tls13Channel.FACTORY, ScriptedAdbServer.Auth.SILENT);
+    }
+
+    @Test(timeout = 20_000)
+    public void localSigningFailureIsNotUnauthorized() throws Exception {
+        assertTransportFailure((socket, identity) -> {
+            throw new java.security.SignatureException("Keystore refused to sign");
+        }, ScriptedAdbServer.Auth.ACCEPT);
+    }
+
+    @Test(timeout = 20_000, expected = FixedPortClient.UnauthorizedException.class)
+    public void peerAlertAfterTheClientFinishedIsUnauthorized() throws Exception {
+        TlsChannel.Factory alerting = (socket, identity) -> new TlsChannel() {
+            @Override
+            public InputStream input() {
+                return new InputStream() {
+                    @Override
+                    public int read() throws IOException {
+                        throw new IOException("TLS alert 42 from peer");
+                    }
+                };
+            }
+
+            @Override
+            public OutputStream output() {
+                return OutputStream.nullOutputStream();
+            }
+
+            @Override
+            public byte[] exportKeyingMaterial(String label, int length) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void close() throws IOException {
+                socket.close();
+            }
+        };
+        try (ScriptedAdbServer adbd = ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.SILENT, ScriptedAdbServer.Reply.RESTART, s -> { })) {
+            new FixedPortClient(alerting, 1_000, 5_000).sendOverTls(LOOPBACK, adbd.port(), key,
+                    FixedPortClient.Service.tcpip(5555));
+        }
+    }
+
+    /** After STLS the client fails, but not with UnauthorizedException. */
+    private static void assertTransportFailure(TlsChannel.Factory factory,
+            ScriptedAdbServer.Auth auth) throws Exception {
+        FixedPortClient quick = new FixedPortClient(factory, 1_000, 500);
+        try (ScriptedAdbServer adbd = ScriptedAdbServer.tls(LOOPBACK, auth,
+                ScriptedAdbServer.Reply.RESTART, s -> { })) {
+            quick.sendOverTls(LOOPBACK, adbd.port(), key, FixedPortClient.Service.tcpip(5555));
+            fail("expected a failure");
+        } catch (FixedPortClient.UnauthorizedException e) {
+            fail("not a rejection of the key: " + e);
+        } catch (IOException expected) {
+            // fine
+        }
     }
 
     @Test(timeout = 20_000)

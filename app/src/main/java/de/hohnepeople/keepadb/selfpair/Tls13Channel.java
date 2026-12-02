@@ -196,6 +196,8 @@ final class Tls13Channel implements TlsChannel {
         flight.write(finished, 0, finished.length);
         writeProtected(TYPE_HANDSHAKE, flight.toByteArray(), 0, flight.size());
 
+        // Last step: the TlsChannel.Factory contract says the handshake returns only after the
+        // client's final flight was written.
         switchReadKeys(serverApplicationSecret);
         writeCipher = new Tls13RecordCipher(clientApplicationSecret);
         handshakeComplete = true;
