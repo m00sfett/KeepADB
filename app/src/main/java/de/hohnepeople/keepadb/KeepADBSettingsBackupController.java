@@ -43,11 +43,26 @@ final class KeepADBSettingsBackupController {
     private int readGeneration;
 
     KeepADBSettingsBackupController(Activity activity, Runnable onChange, Runnable onImported) {
+        this(activity, onChange, onImported, true);
+    }
+
+    /**
+     * #1093: the import half only, for the first page of the setup assistant, which brings its own
+     * button and calls {@link #startImport}. It runs the same picker, validation, confirmation and
+     * apply path as the Settings card.
+     */
+    KeepADBSettingsBackupController(Activity activity, Runnable onImported) {
+        this(activity, () -> {}, onImported, false);
+    }
+
+    private KeepADBSettingsBackupController(Activity activity, Runnable onChange,
+                                            Runnable onImported, boolean bindSettingsCard) {
         this.activity = activity;
         this.onChange = onChange;
         this.onImported = onImported;
+        if (!bindSettingsCard) return;
         activity.findViewById(R.id.settings_backup_export).setOnClickListener(v -> showExportDialog());
-        activity.findViewById(R.id.settings_backup_import).setOnClickListener(v -> pickImportFile());
+        activity.findViewById(R.id.settings_backup_import).setOnClickListener(v -> startImport());
     }
 
     void saveState(Bundle outState) {
@@ -151,7 +166,8 @@ final class KeepADBSettingsBackupController {
 
     // --- Import ---------------------------------------------------------------------------------
 
-    private void pickImportFile() {
+    /** Opens the document picker; nothing is read or changed until the user confirms a valid file. */
+    void startImport() {
         // A new pick supersedes every earlier attempt: its read publishes nothing, and its
         // confirmation (possibly still open behind the picker) is closed and can no longer apply.
         readGeneration++;

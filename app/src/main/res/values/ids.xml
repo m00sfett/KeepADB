@@ -9,4 +9,7 @@
     <item name="onboarding_privacy_toggle" type="id" />
     <!-- #952: the "Connect a computer" link on the last page of the assistant. -->
     <item name="onboarding_connect_help" type="id" />
+    <!-- #1093: the optional settings import on the intro page of the assistant. -->
+    <item name="onboarding_import_settings" type="id" />
+    <item name="onboarding_import_hint" type="id" />
 </resources>

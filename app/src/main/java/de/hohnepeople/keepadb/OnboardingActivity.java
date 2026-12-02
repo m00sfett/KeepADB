@@ -66,6 +66,9 @@ public class OnboardingActivity extends Activity {
     /** #958: whether the privacy switches of the intro are open; survives a rotation. */
     private boolean privacyExpanded;
     private OnboardingPrivacyRow privacyRow;
+    private boolean upgradeNoticeShown;
+    /** #1093: the Settings backup's import path, offered on the intro of the full assistant. */
+    private KeepADBSettingsBackupController backupController;
     private android.app.AlertDialog activeConnectHelpDialog;
     private boolean followingEndpoint;
 
@@ -176,7 +179,11 @@ public class OnboardingActivity extends Activity {
         nextButton.setOnClickListener(v -> goForward());
         arrangeBottomBar();
 
+        // An import rewrites the settings behind the assistant: every page is built again from the
+        // stored values, so the imported ones are the baseline and a step commits only a change.
+        backupController = new KeepADBSettingsBackupController(this, () -> showPage(PAGE_INTRO));
         if (savedInstanceState != null) {
+            backupController.restore(savedInstanceState);
             page = savedInstanceState.getInt(STATE_PAGE, PAGE_INTRO);
             privacyExpanded = savedInstanceState.getBoolean(STATE_PRIVACY_EXPANDED);
             for (OnboardingStep step : steps) step.restoreState(savedInstanceState);
@@ -252,6 +259,7 @@ public class OnboardingActivity extends Activity {
     protected void onDestroy() {
         if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
         activeConnectHelpDialog = null;
+        backupController.destroy();
         for (OnboardingStep step : steps) step.onDestroy();
         super.onDestroy();
     }
@@ -267,8 +275,16 @@ public class OnboardingActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (!backupController.onActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        backupController.saveState(outState);
         outState.putInt(STATE_PAGE, page);
         outState.putBoolean(STATE_PRIVACY_EXPANDED, privacyExpanded);
         outState.putBoolean(STATE_CONNECT_HELP,
@@ -409,7 +425,9 @@ public class OnboardingActivity extends Activity {
         pageQuestion.setText(existing
                 ? getString(R.string.onboarding_intro_body_existing)
                 : getString(R.string.onboarding_intro_body_new));
-        if (KeepADBOnboarding.consumeUpgradeNotice(this)) {
+        // Kept across a re-render (#1093): an import rebuilds this page, and the notice is consumed once.
+        if (upgradeNoticeShown || KeepADBOnboarding.consumeUpgradeNotice(this)) {
+            upgradeNoticeShown = true;
             TextView notice = new TextView(this);
             notice.setId(R.id.onboarding_upgrade_notice);
             notice.setText(R.string.onboarding_upgrade_notice);
@@ -432,11 +450,44 @@ public class OnboardingActivity extends Activity {
         if (existing && !marked.isEmpty()) {
             pageContent.addView(adviceRow(getString(R.string.onboarding_intro_less_secure)));
         }
+        pageContent.addView(importRow());
         backButton.setVisibility(View.GONE);
         secondaryButton.setVisibility(View.VISIBLE);
         secondaryButton.setText(R.string.onboarding_later);
         nextButton.setText(R.string.onboarding_start);
         applyBarOrder();
+    }
+
+    /** #1093: the optional "Import settings" action and what it restores; the intro only. */
+    private View importRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        button.setId(R.id.onboarding_import_settings);
+        button.setText(R.string.settings_backup_import);
+        button.setAllCaps(false);
+        button.setMinHeight(dp(48));
+        button.setPadding(0, 0, dp(16), 0);
+        button.setTextColor(getColor(R.color.text_yellow));
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
+                android.graphics.Typeface.BOLD));
+        button.setOnClickListener(v -> backupController.startImport());
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttonParams.gravity = Gravity.START;
+        row.addView(button, buttonParams);
+        TextView hint = new TextView(this);
+        hint.setId(R.id.onboarding_import_hint);
+        hint.setText(R.string.onboarding_import_hint);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        hint.setTextColor(getColor(R.color.night_muted));
+        row.addView(hint);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(8);
+        row.setLayoutParams(params);
+        return row;
     }
 
     private void addPrivacyRow() {
