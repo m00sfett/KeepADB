@@ -258,6 +258,7 @@ public class MainActivity extends Activity {
             return;
         }
         KeepADBPrivacyToggle.update(this);
+        KeepADBFixedPort.recheckWithoutKey(this, "app_resume"); // #1089
         if (adbContentObserver == null) {
             adbContentObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
                 @Override

@@ -155,12 +155,7 @@ public final class FixedPortEngine {
         List<InetAddress> hosts = hosts(lanIpv4);
         AdbIdentity key = loadKey();
         if (key == null) {
-            FixedPortClient.Probe probe = probeAll(port, hosts);
-            if (probe == FixedPortClient.Probe.REFUSED) {
-                return FixedPortResult.teardownOk(port);
-            }
-            return FixedPortResult.teardownFailed(port, probe == FixedPortClient.Probe.OPEN
-                    ? FixedPortResult.Reason.NEEDS_REPAIR : FixedPortResult.Reason.NOT_REACHABLE);
+            return probeOnly(port, hosts);
         }
         boolean sent = false;
         for (InetAddress host : hosts) {
@@ -185,6 +180,32 @@ public final class FixedPortEngine {
         }
         return FixedPortResult.teardownFailed(port, probe == FixedPortClient.Probe.OPEN
                 ? FixedPortResult.Reason.STILL_OPEN : FixedPortResult.Reason.NOT_REACHABLE);
+    }
+
+    /**
+     * #1089: the key-less part of {@link #teardown}, for a periodic re-check. Probes only: no
+     * AUTH, no ADB command, so no system dialog. Returns {@code null} while a key exists, since
+     * closing the port is then {@link #teardown}'s job and must not be retried blindly, and also
+     * while the Keystore cannot say whether one exists.
+     */
+    public FixedPortResult recheckWithoutKey(int port, String lanIpv4) {
+        requireValidPort(port);
+        try {
+            if (keys.load() != null) return null;
+        } catch (GeneralSecurityException | RuntimeException e) {
+            return null; // unreadable is not absent: only a confirmed missing key allows the probe
+        }
+        return probeOnly(port, hosts(lanIpv4));
+    }
+
+    /** TEARDOWN_OK only if every address refuses; an answering port needs a new pairing. */
+    private FixedPortResult probeOnly(int port, List<InetAddress> hosts) {
+        FixedPortClient.Probe probe = probeAll(port, hosts);
+        if (probe == FixedPortClient.Probe.REFUSED) {
+            return FixedPortResult.teardownOk(port);
+        }
+        return FixedPortResult.teardownFailed(port, probe == FixedPortClient.Probe.OPEN
+                ? FixedPortResult.Reason.NEEDS_REPAIR : FixedPortResult.Reason.NOT_REACHABLE);
     }
 
     /** Polls until the restarted adbd takes the key on the fixed port, or time runs out. */

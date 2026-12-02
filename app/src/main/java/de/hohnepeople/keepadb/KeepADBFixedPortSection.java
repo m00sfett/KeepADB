@@ -66,6 +66,7 @@ final class KeepADBFixedPortSection {
 
     void onResume() {
         KeepADBFixedPort.setListener(listener);
+        KeepADBFixedPort.recheckWithoutKey(activity, "app_resume"); // #1089
         refresh();
     }
 

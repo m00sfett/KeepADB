@@ -41,9 +41,11 @@ public class FixedPortEngineTest {
     /** The fixed-port key lifecycle with a software key; Robolectric has no AndroidKeyStore. */
     static final class SoftwareKeys implements FixedPortKeyStore {
         AdbIdentity stored;
+        java.security.GeneralSecurityException loadFailure;
 
         @Override
-        public AdbIdentity load() {
+        public AdbIdentity load() throws java.security.GeneralSecurityException {
+            if (loadFailure != null) throw loadFailure;
             return stored;
         }
 
@@ -395,6 +397,31 @@ public class FixedPortEngineTest {
         plain.close();
         assertEquals(FixedPortResult.Status.TEARDOWN_OK,
                 engine.teardown(plain.port(), null).status);
+    }
+
+    @Test(timeout = 30_000)
+    public void recheckWithoutAKeyOnlyProbes_andSkipsWhileAKeyExists() throws Exception {
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        FixedPortResult open = engine.recheckWithoutKey(plain.port(), null);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
+        assertTrue("no AUTH, no service", plain.authTypes.isEmpty() && plain.services.isEmpty());
+        plain.close();
+        assertEquals(FixedPortResult.Status.TEARDOWN_OK,
+                engine.recheckWithoutKey(plain.port(), null).status);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED,
+                unclearLan.recheckWithoutKey(freePort(LOOPBACK), "127.0.0.2").status);
+
+        keys.create();
+        assertNull("a key exists: the re-check leaves it to the teardown",
+                engine.recheckWithoutKey(freePort(LOOPBACK), null));
+
+        keys.stored = null;
+        keys.loadFailure = new java.security.GeneralSecurityException("keystore unreadable");
+        assertNull("unreadable is not absent: no probe",
+                engine.recheckWithoutKey(freePort(LOOPBACK), null));
+        assertEquals("teardown keeps treating it as no key (as before)",
+                FixedPortResult.Status.TEARDOWN_OK,
+                engine.teardown(freePort(LOOPBACK), null).status);
     }
 
     // ------------------------------------------------------------ helpers

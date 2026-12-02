@@ -51,7 +51,8 @@ import java.util.function.Supplier;
  *       the user switches the feature off. "May be open" is cleared only after
  *       {@link FixedPortResult.Status#TEARDOWN_OK} (or a reboot, which closes the port). A failed
  *       teardown keeps it set, posts a warning and is not retried automatically, since every
- *       attempt with a revoked key may raise Android's "Allow USB debugging?" dialog.</li>
+ *       attempt with a revoked key may raise Android's "Allow USB debugging?" dialog. Without a
+ *       key the heartbeat only probes the port ({@link #recheckWithoutKey}, #1089).</li>
  * </ul>
  *
  * Engine calls block, so they run on one background thread, in order: a teardown queued after an
@@ -83,6 +84,9 @@ final class KeepADBFixedPort {
 
         FixedPortResult teardown(Context app, int port);
 
+        /** Probe only, never any traffic with a key; {@code null} while a key exists (#1089). */
+        FixedPortResult recheckWithoutKey(Context app, int port);
+
         void deleteKey() throws GeneralSecurityException;
     }
 
@@ -105,6 +109,11 @@ final class KeepADBFixedPort {
         @Override
         public FixedPortResult teardown(Context app, int port) {
             return engine().teardown(port, lanIpv4(app));
+        }
+
+        @Override
+        public FixedPortResult recheckWithoutKey(Context app, int port) {
+            return engine().recheckWithoutKey(port, lanIpv4(app));
         }
 
         @Override
@@ -503,6 +512,25 @@ final class KeepADBFixedPort {
         KeepADBDiagnostics.event(app, SOURCE, trigger, "teardown_requested",
                 "reason=" + reason.toLowerCase(Locale.ROOT));
         requestTeardown(app, trigger);
+    }
+
+    /**
+     * #1089, from the service heartbeat: after a failed teardown with no key left (deleted or
+     * never re-created), the warning would stay until a reboot even if the port was closed by
+     * other means. Probes the port (no AUTH, no ADB command) and clears the state only on
+     * TEARDOWN_OK; with a key this does nothing, as the no-blind-retry rule above applies.
+     */
+    static void recheckWithoutKey(Context context, String trigger) {
+        Context app = context.getApplicationContext();
+        if (!isTeardownFailed(app)) return;
+        executor.execute(() -> {
+            if (!isTeardownFailed(app)) return;
+            FixedPortResult result = engine.recheckWithoutKey(app, activePort(app));
+            if (result == null || result.status != FixedPortResult.Status.TEARDOWN_OK) return;
+            record(app, result, true);
+            KeepADBDiagnostics.event(app, SOURCE, trigger, "recheck_closed", String.valueOf(result));
+            afterChange(app);
+        });
     }
 
     // ---- Work on the executor --------------------------------------------------------------

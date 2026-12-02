@@ -452,6 +452,7 @@ public class KeepADBService extends Service {
         if (!foregroundReady) return;
         // #1069: also catches Wifi-ADB switched off outside KeepADB and a missed network change.
         KeepADBFixedPort.evaluate(this, "service_heartbeat");
+        KeepADBFixedPort.recheckWithoutKey(this, "service_heartbeat");
         // #763: the minute tick finishes an expired force mode (state cleared, notice delivered).
         // The trust gate never waits for this: it reads the pure deadline itself.
         KeepADBForceMode.finishIfExpired(this);
