@@ -904,4 +904,17 @@
     <string name="profile_not_set_up">未设置</string>
     <string name="settings_profiles_title">配置开关</string>
     <string name="settings_profiles_summary">已设置 %1$d 个，共 %2$d 个</string>
+    <string name="profile_fixed_port_help">每次开启该配置时，还会打开设置中指定的未加密固定 TCP 端口 %1$d。Wifi-ADB 关闭时它会关闭，重启后绝不会自行重新打开。</string>
+    <string name="profile_fixed_port_option">打开固定 TCP 端口</string>
+    <string name="profile_fixed_port_unavailable">在“设置 → 固定 TCP 端口”中确认风险并配对密钥后即可使用。</string>
+    <string name="profile_fixed_port_open_settings">打开固定 TCP 端口设置</string>
+    <string name="profile_fixed_port_confirmed">已为此配置确认（端口 %1$d）。</string>
+    <string name="profile_fixed_port_unconfirmed">尚未为此配置确认。在你确认之前，磁贴开启 Wifi-ADB 时不会打开固定端口。</string>
+    <string name="profile_fixed_port_confirm">为此配置确认</string>
+    <string name="profile_fixed_port_confirm_title">“%1$s”的固定 TCP 端口</string>
+    <string name="profile_fixed_port_confirm_prompt">输入端口号 %1$d 以为此配置确认。之后开启该配置时不会再次询问。</string>
+    <string name="profile_fixed_port_no_timer_warning">此配置没有计时器：未加密的固定端口会一直打开，直到你关闭该配置或 Wifi-ADB 关闭。</string>
+    <string name="profile_fixed_port_skipped_toast">已开启配置，但未打开固定端口。%1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">请先在配置页面中确认固定端口。</string>
+    <string name="profile_fixed_port_reason_off">固定 TCP 端口已在设置中关闭。</string>
 </resources>

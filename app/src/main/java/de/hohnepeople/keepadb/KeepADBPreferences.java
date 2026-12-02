@@ -92,6 +92,11 @@ final class KeepADBPreferences {
     static final String KEY_FIXED_PORT_LAST_REASON = "fixed_port_last_reason";
     /** Boot count when the port may have been opened; a reboot closes it. */
     static final String KEY_FIXED_PORT_BOOT = "fixed_port_boot";
+    /**
+     * #1068 b: counts the global risk confirmations and is never reset, so a profile confirmation
+     * given under an earlier one stays invalid after a revoke and a new confirmation.
+     */
+    static final String KEY_FIXED_PORT_RISK_CONFIRMATION_ID = "fixed_port_risk_confirmation_id";
 
     private KeepADBPreferences() {}
 
@@ -132,8 +137,18 @@ final class KeepADBPreferences {
     /** The global risk confirmation, with the separate "All Wi-Fi networks" answer. */
     static void setFixedPortConfirmations(Context context, boolean risk, boolean allWifi) {
         if (context == null) return;
-        prefs(context).edit().putBoolean(KEY_FIXED_PORT_RISK_CONFIRMED, risk)
-                .putBoolean(KEY_FIXED_PORT_ALL_WIFI_CONFIRMED, risk && allWifi).apply();
+        SharedPreferences prefs = prefs(context);
+        SharedPreferences.Editor editor = prefs.edit().putBoolean(KEY_FIXED_PORT_RISK_CONFIRMED, risk)
+                .putBoolean(KEY_FIXED_PORT_ALL_WIFI_CONFIRMED, risk && allWifi);
+        if (risk) {
+            editor.putInt(KEY_FIXED_PORT_RISK_CONFIRMATION_ID, fixedPortRiskConfirmationId(context) + 1);
+        }
+        editor.apply();
+    }
+
+    /** #1068 b: which global risk confirmation is the current one; see the key. */
+    static int fixedPortRiskConfirmationId(Context context) {
+        return context == null ? 0 : prefs(context).getInt(KEY_FIXED_PORT_RISK_CONFIRMATION_ID, 0);
     }
 
     static boolean isFixedPortPaired(Context context) {

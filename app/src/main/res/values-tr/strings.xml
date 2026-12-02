@@ -905,4 +905,17 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="profile_not_set_up">Ayarlanmadı</string>
     <string name="settings_profiles_title">Profil anahtarları</string>
     <string name="settings_profiles_summary">%1$d / %2$d ayarlandı</string>
+    <string name="profile_fixed_port_help">Profili her açtığınızda Ayarlar’daki şifrelenmemiş sabit TCP bağlantı noktası %1$d de açılır. Wifi-ADB kapandığında kapanır ve yeniden başlatmadan sonra asla kendiliğinden açılmaz.</string>
+    <string name="profile_fixed_port_option">Sabit TCP bağlantı noktasını aç</string>
+    <string name="profile_fixed_port_unavailable">Ayarlar → Sabit TCP bağlantı noktası bölümünde riskleri onaylayıp anahtarı eşledikten sonra kullanılabilir.</string>
+    <string name="profile_fixed_port_open_settings">Sabit TCP bağlantı noktası ayarlarını aç</string>
+    <string name="profile_fixed_port_confirmed">Bu profil için onaylandı (bağlantı noktası %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Bu profil için onaylanmadı. Siz onaylayana kadar karo Wifi-ADB’yi sabit bağlantı noktası olmadan açar.</string>
+    <string name="profile_fixed_port_confirm">Bu profil için onayla</string>
+    <string name="profile_fixed_port_confirm_title">“%1$s” için sabit TCP bağlantı noktası</string>
+    <string name="profile_fixed_port_confirm_prompt">Bu profil için onaylamak üzere bağlantı noktası numarası %1$d değerini yazın. Profili açarken bir daha sorulmaz.</string>
+    <string name="profile_fixed_port_no_timer_warning">Bu profilin zamanlayıcısı yok: şifrelenmemiş sabit bağlantı noktası, profili kapatana veya Wifi-ADB kapanana kadar açık kalır.</string>
+    <string name="profile_fixed_port_skipped_toast">Profil sabit bağlantı noktası olmadan açıldı. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Önce profil ekranında sabit bağlantı noktasını onaylayın.</string>
+    <string name="profile_fixed_port_reason_off">Sabit TCP bağlantı noktası Ayarlar’da kapalı.</string>
 </resources>

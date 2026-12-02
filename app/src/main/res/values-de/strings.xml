@@ -905,4 +905,17 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="profile_not_set_up">Nicht eingerichtet</string>
     <string name="settings_profiles_title">Profilschalter</string>
     <string name="settings_profiles_summary">%1$d von %2$d eingerichtet</string>
+    <string name="profile_fixed_port_help">Öffnet bei jedem Einschalten des Profils zusätzlich den unverschlüsselten festen TCP-Port %1$d aus den Einstellungen. Er schließt sich, wenn Wifi-ADB ausgeht, und öffnet sich nach einem Neustart nie von selbst.</string>
+    <string name="profile_fixed_port_option">Festen TCP-Port öffnen</string>
+    <string name="profile_fixed_port_unavailable">Verfügbar, sobald du unter Einstellungen → Fester TCP-Port die Risiken bestätigt und den Schlüssel gekoppelt hast.</string>
+    <string name="profile_fixed_port_open_settings">Einstellungen zum festen TCP-Port öffnen</string>
+    <string name="profile_fixed_port_confirmed">Für dieses Profil bestätigt (Port %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Für dieses Profil nicht bestätigt. Bis du bestätigst, schaltet die Kachel Wifi-ADB ohne den festen Port ein.</string>
+    <string name="profile_fixed_port_confirm">Für dieses Profil bestätigen</string>
+    <string name="profile_fixed_port_confirm_title">Fester TCP-Port für „%1$s“</string>
+    <string name="profile_fixed_port_confirm_prompt">Gib die Portnummer %1$d ein, um sie für dieses Profil zu bestätigen. Beim Einschalten des Profils wird nicht noch einmal gefragt.</string>
+    <string name="profile_fixed_port_no_timer_warning">Dieses Profil hat keinen Timer: Der unverschlüsselte feste Port bleibt offen, bis du das Profil ausschaltest oder Wifi-ADB ausgeht.</string>
+    <string name="profile_fixed_port_skipped_toast">Profil an, ohne festen Port. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Bestätige den festen Port zuerst im Profil.</string>
+    <string name="profile_fixed_port_reason_off">Der feste TCP-Port ist in den Einstellungen aus.</string>
 </resources>

@@ -905,4 +905,17 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="profile_not_set_up">Niet ingesteld</string>
     <string name="settings_profiles_title">Profielschakelaars</string>
     <string name="settings_profiles_summary">%1$d van %2$d ingesteld</string>
+    <string name="profile_fixed_port_help">Opent bij elke keer dat je het profiel aanzet ook de onversleutelde vaste TCP-poort %1$d uit Instellingen. Hij sluit wanneer Wifi-ADB uitgaat en gaat na een herstart nooit vanzelf weer open.</string>
+    <string name="profile_fixed_port_option">Vaste TCP-poort openen</string>
+    <string name="profile_fixed_port_unavailable">Beschikbaar zodra je onder Instellingen → Vaste TCP-poort de risico’s hebt bevestigd en de sleutel hebt gekoppeld.</string>
+    <string name="profile_fixed_port_open_settings">Instellingen voor vaste TCP-poort openen</string>
+    <string name="profile_fixed_port_confirmed">Bevestigd voor dit profiel (poort %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Niet bevestigd voor dit profiel. Tot je bevestigt, zet de tegel Wifi-ADB aan zonder de vaste poort.</string>
+    <string name="profile_fixed_port_confirm">Bevestigen voor dit profiel</string>
+    <string name="profile_fixed_port_confirm_title">Vaste TCP-poort voor ‘%1$s’</string>
+    <string name="profile_fixed_port_confirm_prompt">Typ het poortnummer %1$d om het voor dit profiel te bevestigen. Bij het aanzetten van het profiel wordt het niet opnieuw gevraagd.</string>
+    <string name="profile_fixed_port_no_timer_warning">Dit profiel heeft geen timer: de onversleutelde vaste poort blijft open tot je het profiel uitzet of Wifi-ADB uitgaat.</string>
+    <string name="profile_fixed_port_skipped_toast">Profiel aan zonder de vaste poort. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Bevestig eerst de vaste poort in het profielscherm.</string>
+    <string name="profile_fixed_port_reason_off">De vaste TCP-poort staat uit in Instellingen.</string>
 </resources>

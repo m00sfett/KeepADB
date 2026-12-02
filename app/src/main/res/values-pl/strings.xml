@@ -907,4 +907,17 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="profile_not_set_up">Nieskonfigurowany</string>
     <string name="settings_profiles_title">Przełączniki profili</string>
     <string name="settings_profiles_summary">Skonfigurowano %1$d z %2$d</string>
+    <string name="profile_fixed_port_help">Przy każdym włączeniu profilu otwiera też nieszyfrowany stały port TCP %1$d z Ustawień. Zamyka się, gdy Wifi-ADB się wyłącza, i nigdy nie otwiera się sam po ponownym uruchomieniu.</string>
+    <string name="profile_fixed_port_option">Otwórz stały port TCP</string>
+    <string name="profile_fixed_port_unavailable">Dostępne po potwierdzeniu ryzyka i sparowaniu klucza w Ustawienia → Stały port TCP.</string>
+    <string name="profile_fixed_port_open_settings">Otwórz ustawienia stałego portu TCP</string>
+    <string name="profile_fixed_port_confirmed">Potwierdzone dla tego profilu (port %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Niepotwierdzone dla tego profilu. Dopóki nie potwierdzisz, kafelek włącza Wifi-ADB bez stałego portu.</string>
+    <string name="profile_fixed_port_confirm">Potwierdź dla tego profilu</string>
+    <string name="profile_fixed_port_confirm_title">Stały port TCP dla „%1$s”</string>
+    <string name="profile_fixed_port_confirm_prompt">Wpisz numer portu %1$d, aby potwierdzić go dla tego profilu. Przy włączaniu profilu pytanie się nie powtórzy.</string>
+    <string name="profile_fixed_port_no_timer_warning">Ten profil nie ma timera: nieszyfrowany stały port pozostaje otwarty, dopóki nie wyłączysz profilu lub Wifi-ADB się nie wyłączy.</string>
+    <string name="profile_fixed_port_skipped_toast">Profil włączony bez stałego portu. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Najpierw potwierdź stały port na ekranie profilu.</string>
+    <string name="profile_fixed_port_reason_off">Stały port TCP jest wyłączony w Ustawieniach.</string>
 </resources>

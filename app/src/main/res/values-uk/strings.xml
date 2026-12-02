@@ -907,4 +907,17 @@
     <string name="profile_not_set_up">Не налаштовано</string>
     <string name="settings_profiles_title">Перемикачі профілів</string>
     <string name="settings_profiles_summary">Налаштовано: %1$d з %2$d</string>
+    <string name="profile_fixed_port_help">Під час кожного вмикання профілю також відкриває незашифрований фіксований TCP-порт %1$d із налаштувань. Він закривається, коли Wifi-ADB вимикається, і ніколи не відкривається сам після перезапуску.</string>
+    <string name="profile_fixed_port_option">Відкривати фіксований TCP-порт</string>
+    <string name="profile_fixed_port_unavailable">Доступно після того, як ви підтвердите ризики й підключите ключ у розділі Налаштування → Фіксований TCP-порт.</string>
+    <string name="profile_fixed_port_open_settings">Відкрити налаштування фіксованого TCP-порту</string>
+    <string name="profile_fixed_port_confirmed">Підтверджено для цього профілю (порт %1$d).</string>
+    <string name="profile_fixed_port_unconfirmed">Не підтверджено для цього профілю. Доки ви не підтвердите, плитка вмикає Wifi-ADB без фіксованого порту.</string>
+    <string name="profile_fixed_port_confirm">Підтвердити для цього профілю</string>
+    <string name="profile_fixed_port_confirm_title">Фіксований TCP-порт для «%1$s»</string>
+    <string name="profile_fixed_port_confirm_prompt">Введіть номер порту %1$d, щоб підтвердити його для цього профілю. Під час вмикання профілю запитання більше не з’явиться.</string>
+    <string name="profile_fixed_port_no_timer_warning">У цього профілю немає таймера: незашифрований фіксований порт лишається відкритим, доки ви не вимкнете профіль або не вимкнеться Wifi-ADB.</string>
+    <string name="profile_fixed_port_skipped_toast">Профіль увімкнено без фіксованого порту. %1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">Спершу підтвердьте фіксований порт на екрані профілю.</string>
+    <string name="profile_fixed_port_reason_off">Фіксований TCP-порт вимкнено в налаштуваннях.</string>
 </resources>

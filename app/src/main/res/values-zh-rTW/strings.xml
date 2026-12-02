@@ -904,4 +904,17 @@
     <string name="profile_not_set_up">尚未設定</string>
     <string name="settings_profiles_title">設定檔開關</string>
     <string name="settings_profiles_summary">已設定 %1$d 個，共 %2$d 個</string>
+    <string name="profile_fixed_port_help">每次開啟這個設定檔時，也會開啟設定中指定的未加密固定 TCP 連接埠 %1$d。Wifi-ADB 關閉時它會關閉，重新啟動後絕不會自行重新開啟。</string>
+    <string name="profile_fixed_port_option">開啟固定 TCP 連接埠</string>
+    <string name="profile_fixed_port_unavailable">在「設定 → 固定 TCP 連接埠」中確認風險並配對金鑰後即可使用。</string>
+    <string name="profile_fixed_port_open_settings">開啟固定 TCP 連接埠設定</string>
+    <string name="profile_fixed_port_confirmed">已為這個設定檔確認（連接埠 %1$d）。</string>
+    <string name="profile_fixed_port_unconfirmed">尚未為這個設定檔確認。在你確認之前，圖塊開啟 Wifi-ADB 時不會開啟固定連接埠。</string>
+    <string name="profile_fixed_port_confirm">為這個設定檔確認</string>
+    <string name="profile_fixed_port_confirm_title">「%1$s」的固定 TCP 連接埠</string>
+    <string name="profile_fixed_port_confirm_prompt">輸入連接埠號碼 %1$d 以為這個設定檔確認。之後開啟這個設定檔時不會再次詢問。</string>
+    <string name="profile_fixed_port_no_timer_warning">這個設定檔沒有計時器：未加密的固定連接埠會一直開啟，直到你關閉這個設定檔或 Wifi-ADB 關閉。</string>
+    <string name="profile_fixed_port_skipped_toast">已開啟設定檔，但未開啟固定連接埠。%1$s</string>
+    <string name="profile_fixed_port_reason_unconfirmed">請先在設定檔頁面中確認固定連接埠。</string>
+    <string name="profile_fixed_port_reason_off">固定 TCP 連接埠已在設定中關閉。</string>
 </resources>

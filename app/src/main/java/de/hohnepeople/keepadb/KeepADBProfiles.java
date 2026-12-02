@@ -29,7 +29,14 @@ import java.util.function.Consumer;
  *
  * <p>Storage: plain keys {@code profile_<slot>_<field>} in {@code keepadb_prefs}; the settings
  * backup exports them ({@link KeepADBSettingsBackup}), they hold no secret. The active slot is
- * run-time state and not exported. Part b of #1068 (fixed TCP port per profile) adds a field here.
+ * run-time state and not exported.
+ *
+ * <p>Part b of #1068: the option "fixed TCP port" ({@link #FIELD_FIXED_PORT}, exported) needs the
+ * global risk confirmation and a paired key ({@link #isFixedPortAvailable}) plus a one-time
+ * confirmation of this profile ({@link #FIELD_FIXED_PORT_CONFIRMED}, never exported or imported).
+ * That confirmation names the port, the global confirmation and the consent generation it was
+ * given under, so a new port, a revoked global confirmation or a settings import invalidates it. The tile never asks for it; see
+ * {@link #requestFixedPort}.
  */
 final class KeepADBProfiles {
     static final int SLOTS = 3;
@@ -40,6 +47,16 @@ final class KeepADBProfiles {
     static final String FIELD_TIMER = "timer";
     static final String FIELD_FORCE = "force";
     static final String FIELD_WEBHOOK = "webhook";
+    static final String FIELD_FIXED_PORT = "fixed_port";
+    /** "port:confirmation id:generation" of the one-time profile confirmation. Not in the backup. */
+    static final String FIELD_FIXED_PORT_CONFIRMED = "fixed_port_confirmed";
+    /** The fixed-port option is on but this profile's confirmation is missing or outdated. */
+    static final String REASON_NOT_CONFIRMED = "PROFILE_NOT_CONFIRMED";
+    /**
+     * Bumped by every settings import (never reset, not in the backup): a confirmation given in an
+     * editor before an import, even one not saved yet, no longer matches afterwards.
+     */
+    static final String KEY_CONSENT_GENERATION = "profile_fixed_port_consent_generation";
     /** The stored value of "no timer" / "no force mode". */
     static final String NONE = "none";
     /** Longest name the screen accepts; the tile has little room. */
@@ -73,15 +90,23 @@ final class KeepADBProfiles {
         /** Null: no force mode, a running one is ended. */
         final KeepADBForceMode.Span force;
         final Choice webhook;
+        /** Also open the fixed TCP port on "on" (#1068 b). */
+        final boolean fixedPort;
 
         Profile(int slot, String label, Choice keepAlive, KeepADBTimer.Duration timer,
                 KeepADBForceMode.Span force, Choice webhook) {
+            this(slot, label, keepAlive, timer, force, webhook, false);
+        }
+
+        Profile(int slot, String label, Choice keepAlive, KeepADBTimer.Duration timer,
+                KeepADBForceMode.Span force, Choice webhook, boolean fixedPort) {
             this.slot = slot;
             this.label = label;
             this.keepAlive = keepAlive;
             this.timer = timer;
             this.force = force;
             this.webhook = webhook;
+            this.fixedPort = fixedPort;
         }
     }
 
@@ -116,7 +141,8 @@ final class KeepADBProfiles {
                 Choice.fromToken(prefs.getString(key(slot, FIELD_KEEP_ALIVE), null)),
                 NONE.equals(timer) ? null : KeepADBTimer.Duration.fromToken(timer),
                 KeepADBForceMode.Span.fromToken(prefs.getString(key(slot, FIELD_FORCE), NONE)),
-                Choice.fromToken(prefs.getString(key(slot, FIELD_WEBHOOK), null)));
+                Choice.fromToken(prefs.getString(key(slot, FIELD_WEBHOOK), null)),
+                prefs.getBoolean(key(slot, FIELD_FIXED_PORT), false));
     }
 
     static int configuredCount(Context context) {
@@ -131,13 +157,16 @@ final class KeepADBProfiles {
         String label = profile == null ? null : normalizeLabel(profile.label);
         if (context == null || label == null || !isValidSlot(profile.slot)) return false;
         int slot = profile.slot;
-        return KeepADBPreferences.prefs(context).edit()
+        SharedPreferences.Editor editor = KeepADBPreferences.prefs(context).edit()
                 .putString(key(slot, FIELD_LABEL), label)
                 .putString(key(slot, FIELD_KEEP_ALIVE), profile.keepAlive.token)
                 .putString(key(slot, FIELD_TIMER), profile.timer == null ? NONE : profile.timer.token)
                 .putString(key(slot, FIELD_FORCE), profile.force == null ? NONE : profile.force.token)
                 .putString(key(slot, FIELD_WEBHOOK), profile.webhook.token)
-                .commit();
+                .putBoolean(key(slot, FIELD_FIXED_PORT), profile.fixedPort);
+        // Turning the option off forgets the confirmation: turning it on again asks again.
+        if (!profile.fixedPort) editor.remove(key(slot, FIELD_FIXED_PORT_CONFIRMED));
+        return editor.commit();
     }
 
     /** Removes the profile; Wifi-ADB and every setting stay as they are. */
@@ -146,11 +175,81 @@ final class KeepADBProfiles {
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
         SharedPreferences.Editor editor = prefs.edit();
         for (String field : new String[] {FIELD_LABEL, FIELD_KEEP_ALIVE, FIELD_TIMER, FIELD_FORCE,
-                FIELD_WEBHOOK}) {
+                FIELD_WEBHOOK, FIELD_FIXED_PORT, FIELD_FIXED_PORT_CONFIRMED}) {
             editor.remove(key(slot, field));
         }
         if (prefs.getInt(KEY_ACTIVE, 0) == slot) editor.remove(KEY_ACTIVE);
         editor.commit();
+    }
+
+    // ---- Fixed TCP port (#1068 b) ---------------------------------------------------------------
+
+    /** The option can be chosen: the global risk confirmation exists and the key is paired. */
+    static boolean isFixedPortAvailable(Context context) {
+        return KeepADBPreferences.isFixedPortRiskConfirmed(context)
+                && KeepADBPreferences.isFixedPortPaired(context);
+    }
+
+    /**
+     * What a valid profile confirmation holds right now: the port, the global confirmation and the
+     * consent generation.
+     */
+    static String confirmationToken(Context context) {
+        return KeepADBPreferences.getFixedPort(context) + ":"
+                + KeepADBPreferences.fixedPortRiskConfirmationId(context) + ":"
+                + KeepADBPreferences.prefs(context).getInt(KEY_CONSENT_GENERATION, 0);
+    }
+
+    /** Whether {@code slot} holds a confirmation for today's port and global confirmation. */
+    static boolean isFixedPortConfirmed(Context context, int slot) {
+        if (context == null || !isValidSlot(slot) || !isFixedPortAvailable(context)) return false;
+        return confirmationToken(context).equals(KeepADBPreferences.prefs(context)
+                .getString(key(slot, FIELD_FIXED_PORT_CONFIRMED), null));
+    }
+
+    /** Stores the one-time confirmation of {@code slot}; only while the option is available. */
+    static boolean confirmFixedPort(Context context, int slot) {
+        if (context == null || !isValidSlot(slot) || !isFixedPortAvailable(context)) return false;
+        return KeepADBPreferences.prefs(context).edit()
+                .putString(key(slot, FIELD_FIXED_PORT_CONFIRMED), confirmationToken(context))
+                .commit();
+    }
+
+    /**
+     * After the profile went on: asks for the fixed port through the user-action path of
+     * {@link KeepADBFixedPort#requestActivation} (watcher first, every policy check, the guard
+     * before {@code tcpip:}). Never asks the user anything. Must run on the main thread of the
+     * user's tap.
+     *
+     * @return null when the fixed port was requested (or is not part of the profile); otherwise
+     *     why it was not: {@link #REASON_NOT_CONFIRMED} or {@link KeepADBFixedPort#notAllowedReason}.
+     */
+    static String requestFixedPort(Context context, Profile profile) {
+        if (profile == null || !profile.fixedPort) return null;
+        Context app = context.getApplicationContext();
+        if (!isFixedPortConfirmed(app, profile.slot)) {
+            KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "fixed_port_skipped",
+                    "slot=" + profile.slot + " reason=not_confirmed");
+            return REASON_NOT_CONFIRMED;
+        }
+        if (KeepADBFixedPort.isActive(app)) return null;
+        String reason = KeepADBFixedPort.notAllowedReason(app);
+        String token = KeepADBPreferences.prefs(app)
+                .getString(key(profile.slot, FIELD_FIXED_PORT_CONFIRMED), null);
+        // Records a refusal itself, so Settings shows the same reason. The guard runs again right
+        // before every tcpip: (#1068 b review): an import or a saved "off" meanwhile stops it.
+        KeepADBFixedPort.requestActivation(app,
+                () -> stillConfirmed(app, profile.slot, token));
+        return reason;
+    }
+
+    /** The option is still on and the stored confirmation is still the one captured at "on". */
+    static boolean stillConfirmed(Context app, int slot, String token) {
+        Profile profile = load(app, slot);
+        return profile != null && profile.fixedPort && token != null
+                && isFixedPortConfirmed(app, slot)
+                && token.equals(KeepADBPreferences.prefs(app)
+                        .getString(key(slot, FIELD_FIXED_PORT_CONFIRMED), null));
     }
 
     /** The slot activated last, 0 if none. Says nothing about Wifi-ADB; see {@link #isActive}. */
