@@ -33,7 +33,9 @@ public final class FixedPortResult {
         /** {@code tcpip:} went out but the port did not accept the key in time; it may be open. */
         NOT_VERIFIED,
         /** {@code usb:} went out but the port still accepts connections. */
-        STILL_OPEN
+        STILL_OPEN,
+        /** The caller withdrew its authorization before {@code tcpip:} went out; nothing was sent. */
+        NOT_ALLOWED
     }
 
     public final Status status;
@@ -46,19 +48,20 @@ public final class FixedPortResult {
         this.port = port;
     }
 
-    static FixedPortResult active(int port) {
+    // The factories are public so the app's coordinator (#1069 Phase 2) can be tested with fakes.
+    public static FixedPortResult active(int port) {
         return new FixedPortResult(Status.ACTIVE, Reason.NONE, port);
     }
 
-    static FixedPortResult activationFailed(int port, Reason reason) {
+    public static FixedPortResult activationFailed(int port, Reason reason) {
         return new FixedPortResult(Status.ACTIVATION_FAILED, reason, port);
     }
 
-    static FixedPortResult teardownOk(int port) {
+    public static FixedPortResult teardownOk(int port) {
         return new FixedPortResult(Status.TEARDOWN_OK, Reason.NONE, port);
     }
 
-    static FixedPortResult teardownFailed(int port, Reason reason) {
+    public static FixedPortResult teardownFailed(int port, Reason reason) {
         return new FixedPortResult(Status.TEARDOWN_FAILED, reason, port);
     }
 

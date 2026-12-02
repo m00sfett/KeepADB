@@ -144,6 +144,11 @@ public class KeepADBDefaultsAuditTest {
             // #998: the automation interface, an exported entry point, is an opt-in
             new Setting("automation_enabled", Kind.SECURITY, false, true,
                     c -> KeepADBPreferences.isAutomationEnabled(c)),
+            // #1069: the unencrypted fixed TCP port is an opt-in behind a risk confirmation
+            new Setting("fixed_port_enabled", Kind.SECURITY, false, true,
+                    c -> KeepADBPreferences.isFixedPortEnabled(c)),
+            new Setting("fixed_port_port", Kind.CONVENIENCE, 5555, 6000,
+                    c -> KeepADBPreferences.getFixedPort(c)),
             // Data leaving the device or the lock screen
             new Setting("register_webhook_enabled", Kind.SECURITY, false, true,
                     c -> KeepADBPreferences.isRegisterWebhookEnabled(c)),
@@ -206,7 +211,12 @@ public class KeepADBDefaultsAuditTest {
             // by that migration, never written any more)
             "privacy_split_initialized", "notification_details_enabled",
             // #998: the automation token (generated on the first enable) and the rejection counter
-            "automation_token", "automation_rejected_count", "automation_last_rejected_at")));
+            "automation_token", "automation_rejected_count", "automation_last_rejected_at",
+            // #1069: the fixed-port confirmations and pairing marker (user data, never in the
+            // backup) and the fixed-port run-time state KeepADBFixedPort keeps for the engine
+            "fixed_port_risk_confirmed", "fixed_port_all_wifi_confirmed", "fixed_port_paired", "fixed_port_cleanup_required",
+            "fixed_port_may_be_open", "fixed_port_active_port", "fixed_port_teardown_failed",
+            "fixed_port_last_status", "fixed_port_last_reason", "fixed_port_boot")));
 
     /** What {@link KeepADBApplication#onCreate} leaves behind on a new installation (#904, #997). */
     private static final Set<String> FIRST_START_KEYS = new TreeSet<>(Arrays.asList(

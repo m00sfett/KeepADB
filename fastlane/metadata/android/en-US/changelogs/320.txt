@@ -1,0 +1,1 @@
+Advanced, off by default: optional fixed TCP port for ADB with risk confirmation, one-time key pairing and automatic close.

@@ -764,6 +764,12 @@ final class KeepADB {
                 // preference write only, safe under this lock.
                 KeepADBManualToggle.onWriteApplied(appContext, source, on, actualConfirmed && !actual);
             }
+            if (!on) {
+                // #1069: tcpip:<port> outlives adb_wifi_enabled=0, so every accepted off from any
+                // surface (and the timer's) closes the fixed port too. Only queues work on the
+                // fixed-port executor; it never calls back into this class under our lock.
+                KeepADBFixedPort.requestTeardown(appContext, source);
+            }
             surfaces.refreshAll(appContext);
             return ToggleResult.APPLIED;
         } catch (SecurityException e) {
@@ -818,6 +824,8 @@ final class KeepADB {
                     "reason=security_exception");
             return ToggleResult.SECURITY_EXCEPTION;
         }
+        // #1069: the network policy's off closes the fixed port as well; only queues work.
+        KeepADBFixedPort.requestTeardown(appContext, source);
         Boolean actualOrNull = isEnabledOrNull(appContext, source);
         KeepADBDiagnostics.event(appContext, "policy_off", source,
                 Boolean.FALSE.equals(actualOrNull) ? "success" : "state_mismatch",

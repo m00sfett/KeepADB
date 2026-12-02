@@ -133,6 +133,12 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- #1069: the one-time pairing of the fixed-port key, same shape as the self-pairing. -->
+        <service
+            android:name=".KeepADBFixedPortPairService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
         <service
             android:name=".KeepADBService"
             android:exported="false"

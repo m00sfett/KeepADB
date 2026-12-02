@@ -233,6 +233,8 @@
 
         <include layout="@layout/view_settings_automation" />
 
+        <include layout="@layout/view_settings_fixed_port" />
+
         <include layout="@layout/view_settings_backup" />
 
         <include layout="@layout/view_settings_diagnostics" />
