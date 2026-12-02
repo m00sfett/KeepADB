@@ -172,6 +172,37 @@ public class KeepADBConnectHelpTest {
         assertTrue(allText(dialog).contains(KeepADBConnectHelp.COMMAND_CONNECT));
     }
 
+    @Test
+    public void theAssistantsOpenHelpFollowsAReplacedOrLostEndpoint() throws Exception {
+        // #1081: like the home screen, while the help is open in front.
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 41007, 1L);
+        ActivityController<OnboardingActivity> controller =
+                Robolectric.buildActivity(OnboardingActivity.class, OnboardingActivity.fullIntent(context))
+                        .setup();
+        controllers.add(controller);
+        OnboardingActivity assistant = controller.get();
+        int pages = OnboardingActivity.buildSteps().size();
+        for (int i = 0; i <= pages; i++) assistant.findViewById(R.id.onboarding_next).performClick();
+        assistant.findViewById(R.id.onboarding_connect_help).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:41007"));
+        java.lang.reflect.Field field =
+                KeepADBEndpointCoordinator.class.getDeclaredField("endpointListener");
+        field.setAccessible(true);
+        KeepADBEndpointCoordinator.EndpointListener listener =
+                (KeepADBEndpointCoordinator.EndpointListener) field.get(null);
+        assertNotNull("the open help listens for endpoint changes", listener);
+
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.168.0.5", 42222, 2L);
+        listener.onEndpoint("192.168.0.5", 42222);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(allText(dialog).contains("adb connect 192.168.0.5:42222"));
+
+        dialog.dismiss();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertNull("the slot is given back with the dialog", field.get(null));
+    }
+
     private static <T extends View> void collect(View view, Class<T> type, List<T> out) {
         if (type.isInstance(view)) out.add(type.cast(view));
         if (view instanceof ViewGroup) {

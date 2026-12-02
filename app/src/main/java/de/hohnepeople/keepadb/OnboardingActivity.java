@@ -67,6 +67,7 @@ public class OnboardingActivity extends Activity {
     private boolean privacyExpanded;
     private OnboardingPrivacyRow privacyRow;
     private android.app.AlertDialog activeConnectHelpDialog;
+    private boolean followingEndpoint;
 
     private TextView headerTitle;
     private TextView headerCounter;
@@ -193,7 +194,43 @@ public class OnboardingActivity extends Activity {
         activeConnectHelpDialog = help;
         help.setOnDismissListener(d -> {
             if (activeConnectHelpDialog == d) activeConnectHelpDialog = null;
+            stopFollowingEndpoint();
         });
+        followEndpoint();
+    }
+
+    /**
+     * #1081: while the help is open in front, a replaced or lost endpoint updates its connect
+     * command, as on the home screen. The coordinator has one listener slot; the home screen takes
+     * it on its own resume and gives it back on pause.
+     */
+    private void followEndpoint() {
+        if (activeConnectHelpDialog == null || followingEndpoint) return;
+        followingEndpoint = true;
+        KeepADBEndpointCoordinator.setEndpointListener(
+                new KeepADBEndpointCoordinator.EndpointListener() {
+                    @Override
+                    public void onEndpoint(String host, int port) {
+                        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
+                    }
+
+                    @Override
+                    public void onUnavailable() {
+                        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
+                    }
+                });
+    }
+
+    private void stopFollowingEndpoint() {
+        if (!followingEndpoint) return;
+        followingEndpoint = false;
+        KeepADBEndpointCoordinator.clearEndpointListener();
+    }
+
+    @Override
+    protected void onPause() {
+        stopFollowingEndpoint();
+        super.onPause();
     }
 
     @Override
@@ -202,6 +239,7 @@ public class OnboardingActivity extends Activity {
         KeepADBWarningState.observe(this);
         // #1066: the screen may hide addresses again; the open help must follow.
         KeepADBConnectHelp.refresh(activeConnectHelpDialog);
+        followEndpoint();
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             recreate();
             return;
