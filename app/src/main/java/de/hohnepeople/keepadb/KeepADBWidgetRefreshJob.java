@@ -69,19 +69,24 @@ public class KeepADBWidgetRefreshJob extends JobService {
             JobScheduler scheduler = app.getSystemService(JobScheduler.class);
             if (scheduler == null || scheduler.getPendingJob(JOB_ID) != null) return;
             // #913: either kind of widget (control or overview) needs the setting watched.
-            if (KeepADBWidget.anyPlaced(app)) schedule(app);
+            // #1068: so does an active profile switch.
+            if (KeepADBWidget.anyPlaced(app) || KeepADBProfiles.activeSlot(app) != 0) schedule(app);
         } catch (RuntimeException ignored) {
             // Starting the process must never fail on this; the widget stays as it was.
         }
     }
 
     static void cancel(Context context) {
+        // #1068: an active profile switch still needs the setting watched.
+        if (KeepADBProfiles.activeSlot(context) != 0) return;
         JobScheduler scheduler = context.getApplicationContext().getSystemService(JobScheduler.class);
         if (scheduler != null) scheduler.cancel(JOB_ID);
     }
 
     @Override
     public boolean onStartJob(JobParameters params) {
+        // #1068: an off made anywhere ends the active profile switch (a preference write only).
+        KeepADBProfiles.reconcile(this);
         // Read-only: the widgets are drawn from the projection, nothing is sent or discovered.
         KeepADBWidget.refreshAllState(this);
         // The trigger fires once; watch again for the next change.

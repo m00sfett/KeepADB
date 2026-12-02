@@ -209,8 +209,115 @@ public class KeepADBProfilesTest {
     public void anOffInAndroidsSettingsReadsAsInactive() {
         KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
         assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
-        gateway.write(context, false); // Not through KeepADB at all.
+        gateway.write(context, false); // Not through KeepADB at all, and no read in between.
+
+        // The main tile starts a new session: the old profile must not come back with it.
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE).isSuccess());
+        afterReenableGap();
+        assertTrue(gateway.isEnabled(context));
         assertFalse(KeepADBProfiles.isActive(context, 1));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void processStartAndTheSettingJobEndAProfileWhoseWifiAdbIsOff() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.write(context, false);
+        assertTrue(KeepADBProfiles.reconcile(context)); // KeepADBApplication#onCreate
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+
+        gateway.write(context, true);
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.write(context, false);
+        KeepADBWidgetRefreshJob job = Robolectric.buildService(KeepADBWidgetRefreshJob.class)
+                .create().get();
+        assertFalse(job.onStartJob(null));
+        assertEquals("the content-triggered job reconciles without Keep-Alive",
+                0, KeepADBProfiles.activeSlot(context));
+    }
+
+    // ---- Debounced activation (review round 1) -----------------------------------------------
+
+    /** Wifi-ADB was switched off by hand just now, so the next "on" waits in the re-enable gap. */
+    private void offJustNow() {
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP).isSuccess());
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
+        gateway.writes.clear();
+    }
+
+    private static void afterReenableGap() {
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(
+                java.time.Duration.ofMillis(KeepADB.MANUAL_REENABLE_GAP_MS + 1));
+    }
+
+    private List<KeepADB.ToggleResult> activateScheduled() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON, null, null));
+        offJustNow();
+        List<KeepADB.ToggleResult> settled = new ArrayList<>();
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBProfiles.activate(context, 1, settled::add));
+        assertFalse("nothing of the bundle before the write", KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertTrue(settled.isEmpty());
+        return settled;
+    }
+
+    @Test
+    public void aDebouncedActivationAppliesTheBundleOnlyAfterItsWrite() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.APPLIED), settled);
+        assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void aDebouncedActivationWhoseWriteIsRejectedAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        gateway.setWriteSuccess(false);
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.WRITE_REJECTED), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void aDebouncedActivationWhoseWriteThrowsAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        gateway.setWriteThrowsSecurityException(true);
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SECURITY_EXCEPTION), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void aSupersededDebouncedActivationAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_NOTIFICATION).isSuccess());
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SUPERSEDED), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void aRejectedActivationWithoutTimerKeepsTheRunningTimer() {
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test"));
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        gateway.setWriteSuccess(false);
+
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED, KeepADBProfiles.activate(context, 1));
+
+        assertTrue("the timer and its deadline survive", KeepADBTimer.isActive(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+
+        gateway.setWriteSuccess(true);
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        assertFalse("a profile without timer means no limit", KeepADBTimer.isActive(context));
     }
 
     // ---- Tile -----------------------------------------------------------------------------------
@@ -361,6 +468,43 @@ public class KeepADBProfilesTest {
         assertNull(KeepADBProfiles.load(context, 2));
         assertEquals(KeepADBForceMode.Span.DAYS_7, KeepADBProfiles.load(context, 3).force);
         assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void anImportReplacingTheActiveDefinitionEndsTheActiveProfile() throws Exception {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.OFF, null, null));
+        String file = KeepADBSettingsBackup.export(context, false, 1_000L, "test");
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+
+        KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file));
+
+        assertTrue("Wifi-ADB stays on", gateway.isEnabled(context));
+        assertEquals(KeepADBProfiles.Choice.OFF, KeepADBProfiles.load(context, 1).keepAlive);
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void nameRuleIsSharedByTheScreenAndTheImport() {
+        assertEquals("Desk", KeepADBProfiles.normalizeLabel("  Desk "));
+        assertNull(KeepADBProfiles.normalizeLabel("   "));
+        String tooLong = "x".repeat(KeepADBProfiles.MAX_LABEL_LENGTH + 1);
+        assertNull(KeepADBProfiles.normalizeLabel(tooLong));
+        assertFalse(KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, tooLong,
+                KeepADBProfiles.Choice.UNCHANGED, null, null, KeepADBProfiles.Choice.UNCHANGED)));
+        for (String bad : new String[] {"   ", " Desk", tooLong}) {
+            String file = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":"
+                    + "{\"privacy_mode_enabled\":true,\"profile_1_label\":\"" + bad + "\"}}";
+            try {
+                KeepADBSettingsBackup.parse(file);
+                fail("an invalid name must be rejected: '" + bad + "'");
+            } catch (KeepADBSettingsBackup.ImportException e) {
+                assertEquals(KeepADBSettingsBackup.Error.INVALID_VALUE, e.error);
+            }
+        }
+        assertFalse("nothing was applied", KeepADBPreferences.isAppPrivacyEnabled(context));
     }
 
     @Test

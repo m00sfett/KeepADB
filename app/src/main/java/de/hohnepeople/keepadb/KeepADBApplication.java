@@ -55,6 +55,8 @@ public class KeepADBApplication extends Application {
         KeepADBSelfPairCleanup.setObserver(KeepADBSelfPairService::onBackgroundCleanup);
         KeepADBSelfPairCleanup.reconcileAtStart(this);
         registerActivityLifecycleCallbacks(KeepADBPrivacy.LIFECYCLE);
+        // #1068: a profile marked active while Wifi-ADB went off before this process started.
+        KeepADBProfiles.reconcile(this);
         KeepADBWidgetRefreshJob.scheduleIfWidgetPlaced(this);
     }
 

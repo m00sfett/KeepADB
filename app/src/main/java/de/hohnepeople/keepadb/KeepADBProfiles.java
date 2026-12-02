@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.function.Consumer;
+
 /**
  * #1068: up to {@link #SLOTS} profile switches. A profile is a name and a bundle of KeepADB's own
  * options; its Quick Settings tile ({@link KeepADBProfileTileService}) switches Wifi-ADB on with
@@ -93,12 +95,22 @@ final class KeepADBProfiles {
         return "profile_" + slot + "_" + field;
     }
 
-    /** The profile of {@code slot}, or null while it is not set up (no name). */
+    /**
+     * The one name rule of the screen and the settings import: trimmed, not empty, at most
+     * {@link #MAX_LABEL_LENGTH} characters. Returns the trimmed name, or null if it is not valid.
+     */
+    static String normalizeLabel(String raw) {
+        if (raw == null) return null;
+        String label = raw.trim();
+        return label.isEmpty() || label.length() > MAX_LABEL_LENGTH ? null : label;
+    }
+
+    /** The profile of {@code slot}, or null while it is not set up (no valid name). */
     static Profile load(Context context, int slot) {
         if (context == null || !isValidSlot(slot)) return null;
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
-        String label = prefs.getString(key(slot, FIELD_LABEL), null);
-        if (label == null || label.trim().isEmpty()) return null;
+        String label = normalizeLabel(prefs.getString(key(slot, FIELD_LABEL), null));
+        if (label == null) return null;
         String timer = prefs.getString(key(slot, FIELD_TIMER), NONE);
         return new Profile(slot, label,
                 Choice.fromToken(prefs.getString(key(slot, FIELD_KEEP_ALIVE), null)),
@@ -116,13 +128,11 @@ final class KeepADBProfiles {
     }
 
     static boolean save(Context context, Profile profile) {
-        if (context == null || profile == null || !isValidSlot(profile.slot)
-                || profile.label == null || profile.label.trim().isEmpty()) {
-            return false;
-        }
+        String label = profile == null ? null : normalizeLabel(profile.label);
+        if (context == null || label == null || !isValidSlot(profile.slot)) return false;
         int slot = profile.slot;
         return KeepADBPreferences.prefs(context).edit()
-                .putString(key(slot, FIELD_LABEL), profile.label.trim())
+                .putString(key(slot, FIELD_LABEL), label)
                 .putString(key(slot, FIELD_KEEP_ALIVE), profile.keepAlive.token)
                 .putString(key(slot, FIELD_TIMER), profile.timer == null ? NONE : profile.timer.token)
                 .putString(key(slot, FIELD_FORCE), profile.force == null ? NONE : profile.force.token)
@@ -148,11 +158,29 @@ final class KeepADBProfiles {
         return context == null ? 0 : KeepADBPreferences.prefs(context).getInt(KEY_ACTIVE, 0);
     }
 
-    /** Whether the profile of {@code slot} is set up, was activated last and Wifi-ADB is on. */
+    /**
+     * Whether the profile of {@code slot} is set up, was activated last and Wifi-ADB is on. A
+     * confirmed off found here ends the profile for good ({@link #reconcile}).
+     */
     static boolean isActive(Context context, int slot) {
         if (activeSlot(context) != slot || load(context, slot) == null) return false;
-        return Boolean.TRUE.equals(KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_PROFILE))
-                || KeepADB.isManualEnablePending();
+        return !reconcile(context);
+    }
+
+    /**
+     * Ends the active profile when Wifi-ADB reads as confirmed off and no "on" is waiting, so a
+     * later "on" from another path cannot revive it. Called on every read, at process start and by
+     * the content-triggered job while a profile is active (also without Keep-Alive).
+     *
+     * @return true when no profile is active afterwards because Wifi-ADB is off.
+     */
+    static boolean reconcile(Context context) {
+        if (context == null || activeSlot(context) == 0) return false;
+        Boolean on = KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_PROFILE);
+        if (Boolean.TRUE.equals(on) || KeepADB.isManualEnablePending()) return false;
+        if (on == null) return true; // Unknown: shown inactive, but not forgotten on a failed read.
+        onWifiAdbOff(context);
+        return true;
     }
 
     /**
@@ -166,25 +194,54 @@ final class KeepADBProfiles {
     }
 
     /**
-     * Switches Wifi-ADB on with the profile's bundle (see the class comment). The caller handles
+     * Switches Wifi-ADB on with the profile's bundle (see the class comment). The bundle, the
+     * active marker and {@code settled} with {@link KeepADB.ToggleResult#APPLIED} follow only after
+     * the write of exactly this activation went through, also when it was debounced; a rejected,
+     * failed or superseded write applies nothing and reports its result instead. The caller handles
      * the unlock gate and the force-mode confirmation. Must not be called under the {@link KeepADB}
      * monitor.
      *
-     * @return the result of the switch-on; null when the slot is not set up.
+     * @param settled told the final result once (may be null); on the main thread for a debounced
+     *     write, at once otherwise
+     * @return the immediate result of the switch-on; null when the slot is not set up.
      */
-    static KeepADB.ToggleResult activate(Context context, int slot) {
+    static KeepADB.ToggleResult activate(Context context, int slot,
+            Consumer<KeepADB.ToggleResult> settled) {
         Profile profile = load(context, slot);
         if (profile == null) return null;
         Context app = context.getApplicationContext();
         KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "activate",
                 "slot=" + slot);
+        Consumer<KeepADB.ToggleResult> onResult = result -> {
+            if (result == KeepADB.ToggleResult.APPLIED) {
+                applyBundle(app, profile);
+            } else {
+                KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "not_applied",
+                        "slot=" + slot + " result=" + result);
+                refresh(app);
+            }
+            if (settled != null) settled.accept(result);
+        };
         KeepADB.ToggleResult result = profile.timer != null
-                ? KeepADBTimer.start(app, profile.timer, KeepADB.SOURCE_PROFILE)
-                : KeepADB.setEnabled(app, true, KeepADB.SOURCE_PROFILE);
-        if (result == null) result = KeepADB.ToggleResult.WRITE_REJECTED; // timer state not stored
-        if (!result.isSuccess()) {
-            refresh(app);
-            return result;
+                ? KeepADBTimer.start(app, profile.timer, KeepADB.SOURCE_PROFILE, onResult)
+                : KeepADB.setEnabled(app, true, KeepADB.SOURCE_PROFILE, null, onResult);
+        if (result == null) {
+            // The timer state could not be stored: nothing was switched and no result follows.
+            result = KeepADB.ToggleResult.WRITE_REJECTED;
+            onResult.accept(result);
+        }
+        return result;
+    }
+
+    /** {@link #activate(Context, int, Consumer)} without a listener. */
+    static KeepADB.ToggleResult activate(Context context, int slot) {
+        return activate(context, slot, null);
+    }
+
+    private static void applyBundle(Context app, Profile profile) {
+        if (profile.timer == null) {
+            // Held back until now (KeepADBManualToggle): "on" without a timer means no limit.
+            KeepADBTimer.onManualToggle(app, true, KeepADB.SOURCE_PROFILE);
         }
         if (profile.keepAlive != Choice.UNCHANGED) {
             boolean on = profile.keepAlive == Choice.ON;
@@ -199,9 +256,10 @@ final class KeepADBProfiles {
         if (profile.force == null) {
             KeepADBForceMode.endNow(app, "profile");
         }
-        KeepADBPreferences.prefs(app).edit().putInt(KEY_ACTIVE, slot).apply();
+        KeepADBPreferences.prefs(app).edit().putInt(KEY_ACTIVE, profile.slot).apply();
+        // Watches adb_wifi_enabled while the profile is active, also without Keep-Alive.
+        KeepADBWidgetRefreshJob.schedule(app);
         refresh(app);
-        return result;
     }
 
     /** The explicit off: Wifi-ADB off, which also stops the timer and the force mode. */

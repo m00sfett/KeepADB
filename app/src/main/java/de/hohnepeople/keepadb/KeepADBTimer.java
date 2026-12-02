@@ -231,6 +231,16 @@ final class KeepADBTimer {
      * @return the result of the switch-on, or null when the state could not be stored.
      */
     static KeepADB.ToggleResult start(Context context, Duration duration, String origin) {
+        return start(context, duration, origin, null);
+    }
+
+    /**
+     * #1068: {@link #start(Context, Duration, String)} whose switch-on reports its final result to
+     * {@code settled} (see {@link KeepADB#setEnabled(Context, boolean, String, KeepADB.EnableGuard,
+     * java.util.function.Consumer)}). Not called when the state could not be stored (null result).
+     */
+    static KeepADB.ToggleResult start(Context context, Duration duration, String origin,
+            java.util.function.Consumer<KeepADB.ToggleResult> settled) {
         if (context == null || duration == null) return null;
         Context app = context.getApplicationContext();
         KeepADBDeadline.Clock now = clock;
@@ -257,7 +267,7 @@ final class KeepADBTimer {
         KeepADB.ToggleResult result;
         IN_START_WRITE.set(Boolean.TRUE);
         try {
-            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER);
+            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, null, settled);
         } finally {
             IN_START_WRITE.remove();
         }

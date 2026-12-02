@@ -59,7 +59,10 @@ final class KeepADBManualToggle {
         KeepADBRestart.onManualDecision(appContext);
         // Review #1000 (maintainer decision): "Allow" on the trust prompt answers a question about
         // the network, not about the limit; a running timer keeps running.
-        if (!KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)) {
+        // #1068: a profile's "on" ends a running timer only once its write went through
+        // (KeepADBProfiles), so a rejected activation keeps the timer and its deadline.
+        if (!KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)
+                && !(on && KeepADB.SOURCE_PROFILE.equals(source))) {
             KeepADBTimer.onManualToggle(appContext, on, source);
         }
         // #1008: after the timer branch, which may finish an expired timer and post its notice.

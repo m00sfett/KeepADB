@@ -190,10 +190,11 @@ public class ProfileActivity extends Activity {
         findViewById(R.id.profile_delete).setVisibility(visibility);
     }
 
-    /** The profile as the screen shows it; null without a name. */
+    /** The profile as the screen shows it; null without a valid name. */
     KeepADBProfiles.Profile current() {
-        String label = name.getText() == null ? "" : name.getText().toString().trim();
-        if (label.isEmpty()) return null;
+        String label = KeepADBProfiles.normalizeLabel(
+                name.getText() == null ? null : name.getText().toString());
+        if (label == null) return null;
         int timerIndex = checkedIndex(timer);
         int forceIndex = checkedIndex(force);
         return new KeepADBProfiles.Profile(slot, label,

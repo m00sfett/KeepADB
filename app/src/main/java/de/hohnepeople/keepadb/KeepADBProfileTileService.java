@@ -115,17 +115,21 @@ public abstract class KeepADBProfileTileService extends TileService {
 
     private void activate() {
         int slot = slot();
-        KeepADB.ToggleResult result = KeepADBProfiles.activate(this, slot);
-        if (result == null) {
+        KeepADBProfiles.Profile profile = KeepADBProfiles.load(this, slot);
+        if (profile == null) {
             openProfileScreen(false); // Removed while the unlock prompt was showing.
             return;
         }
-        if (!result.isSuccess()) {
-            KeepADBToggleGate.showToggleErrorToast(this, result);
-        } else {
-            KeepADBProfiles.Profile profile = KeepADBProfiles.load(this, slot);
-            if (profile != null && profile.force != null) openProfileScreen(true);
-        }
+        // The bundle and the force confirmation follow only once the write went through, also
+        // when it was debounced (#1068 review): a failed or superseded activation changes nothing.
+        KeepADBProfiles.activate(this, slot, result -> {
+            if (result == KeepADB.ToggleResult.APPLIED) {
+                if (profile.force != null) openProfileScreen(true);
+            } else if (result != KeepADB.ToggleResult.SUPERSEDED) {
+                KeepADBToggleGate.showToggleErrorToast(this, result);
+            }
+            updateTile();
+        });
         updateTile();
     }
 

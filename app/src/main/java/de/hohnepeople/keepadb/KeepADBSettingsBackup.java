@@ -67,6 +67,8 @@ final class KeepADBSettingsBackup {
     private static final Pattern SSID_FIELD = Pattern.compile("trusted_ssid_(\\d{1,9})_ssid");
     private static final Pattern BLOCKED_FIELD =
             Pattern.compile("blocked_bssid_(?:ssid|name)_(.+)");
+    private static final Pattern PROFILE_LABEL = Pattern.compile(
+            "profile_[1-" + KeepADBProfiles.SLOTS + "]_" + KeepADBProfiles.FIELD_LABEL);
     private static final Pattern ID_LIST = Pattern.compile("(\\d{1,9}(,\\d{1,9})*)?");
 
     enum Type { BOOLEAN, INT, STRING, STRING_SET }
@@ -399,6 +401,10 @@ final class KeepADBSettingsBackup {
         if (KEY_TRUSTED_IDS.equals(key) || KEY_SSID_IDS.equals(key)) {
             return ID_LIST.matcher(value).matches();
         }
+        if (PROFILE_LABEL.matcher(key).matches()) {
+            // #1068: the rule of the profile screen; a name it would not save is rejected.
+            return value.equals(KeepADBProfiles.normalizeLabel(value));
+        }
         return !value.isEmpty();
     }
 
@@ -535,6 +541,8 @@ final class KeepADBSettingsBackup {
                 editor.putString(entry.getKey(), (String) value);
             }
         }
+        // #1068: the profile definitions were replaced, so none of them was activated as it reads now.
+        editor.remove(KeepADBProfiles.KEY_ACTIVE);
         // A new destination never starts reporting on its own; the user switches it on.
         if (urlChanged) editor.putBoolean(KEY_WEBHOOK_ENABLED, false);
         // The imported values are explicit choices: keep the one-time migrations from rewriting them.

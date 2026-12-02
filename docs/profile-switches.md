@@ -26,7 +26,8 @@ and 12, open Quick Settings, tap the edit (pencil) button and drag "Profile 1", 
 
 - **On:** a tap on an inactive profile turns Wifi-ADB on exactly like the main tile. With a timer,
   the switch-on is the timer's start. Only after the switch-on worked are Keep-Alive and Webhook
-  Sync set. A profile without force mode ends a running force mode.
+  Sync set; a profile without timer or force mode then ends a running timer or force mode. If the
+  switch-on fails or is overtaken by another tap, nothing of the profile is applied.
 - **Force mode:** a profile never starts it by itself. After the switch-on, the force dialog opens
   with its warnings and the profile's duration preselected; only its confirm button starts it.
 - **Off:** a tap on the active profile turns Wifi-ADB off. That also stops the timer and the force
@@ -48,8 +49,9 @@ and 12, open Quick Settings, tap the edit (pencil) button and drag "Profile 1", 
 ## Settings backup
 
 Profiles are part of the [settings backup](settings-backup.md) (`profile_<1-3>_*` keys). They
-hold no secret. Which profile is active is run-time state and is not exported; an import never
-turns anything on.
+hold no secret. Names must follow the screen's rule (not empty, at most 30 characters), otherwise
+the file is rejected. Which profile is active is run-time state: it is not exported, and an import
+ends it. An import never turns anything on.
 
 ## Planned
 
