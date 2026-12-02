@@ -24,6 +24,10 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.9] - Unreleased
+
+### Testing
+- Added the `keystoretest/` spike module from #1075 as a reference for #1069: a separate APK that checks Android Keystore RSA signing (ADB auth `NONEwithRSA` over the SHA-1 DigestInfo, TLS PSS without `setParameter`, self-built client certificate) and key survival across reboots. Gradle includes it only with `-PkeystoreTest`; regular builds, CI, releases and F-Droid are unchanged. `CONTRIBUTING.md` explains how to build and remove it.
 ## [1.16.8] - Unreleased
 
 ### Documentation
