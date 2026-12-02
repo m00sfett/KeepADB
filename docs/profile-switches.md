@@ -28,8 +28,8 @@ Choosing "No timer" shows a warning: Wifi-ADB then stays on until it is turned o
   the port number. Save stores this confirmation for this profile; switching the profile on never
   asks again.
 - The confirmation holds the port and the global confirmation it was given under. A new port, a
-  removed global confirmation ("Delete key & disable") or turning the option off makes it invalid,
-  also after a new global confirmation; the screen then shows "Not confirmed for this profile" with
+  removed global confirmation ("Delete key & disable"), a settings import (also for a confirmation
+  not saved yet) or turning the option off makes it invalid, also after a new global confirmation; the screen then shows "Not confirmed for this profile" with
   a confirm button.
 - Without a timer the screen shows an extra warning that the unencrypted port stays open until the
   profile or Wifi-ADB goes off. It can be closed and does not block Save.
@@ -46,7 +46,8 @@ and 12, open Quick Settings, tap the edit (pencil) button and drag "Profile 1", 
   switch-on fails or is overtaken by another tap, nothing of the profile is applied.
 - **Fixed TCP port:** after the switch-on the tile requests the port through the same user-action
   path as Settings ("Activate"): the watch service first, every condition of the fixed port, the
-  last check right before `tcpip:`. The tile never asks for a confirmation. Without a valid profile
+  last check right before `tcpip:`, which also checks that the profile's option and confirmation
+  are still the same. The tile never asks for a confirmation. Without a valid profile
   confirmation, or while the port may not open (feature off, locked, network, Wifi-ADB), the profile
   stays on without the port and a short message says why. After a reboot it stays closed.
 - **Force mode:** a profile never starts it by itself. After the switch-on, the force dialog opens
