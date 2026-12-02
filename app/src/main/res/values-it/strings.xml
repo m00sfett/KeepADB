@@ -482,6 +482,7 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="onboarding_intro_title_existing">Nuove impostazioni di sicurezza</string>
     <string name="onboarding_intro_body_existing">KeepADB riunisce ora le impostazioni principali in un’unica procedura guidata. I tuoi valori attuali vengono mantenuti e preselezionati. Avanti non cambia nulla. Ciò che è meno sicuro del consigliato è contrassegnato.</string>
     <string name="onboarding_intro_less_secure">Alcune impostazioni sono meno sicure di quanto consigliato.</string>
+    <string name="onboarding_import_hint">Ripristina un file di impostazioni esportato in precedenza. Vengono ripristinate solo le impostazioni supportate presenti nel file. Un’importazione non attiva mai Wifi-ADB, Keep-Alive né la sincronizzazione Webhook e non concede l’autorizzazione di sistema.</string>
     <string name="onboarding_privacy_summary_off">Privacy: niente nascosto</string>
     <string name="onboarding_privacy_summary_on">Privacy: %1$d su %2$d attivi</string>
     <string name="onboarding_privacy_change">Modifica</string>

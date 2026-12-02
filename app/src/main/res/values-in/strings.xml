@@ -482,6 +482,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="onboarding_intro_title_existing">Pengaturan keamanan baru</string>
     <string name="onboarding_intro_body_existing">KeepADB kini menyatukan pengaturan utamanya dalam satu asisten. Nilai Anda saat ini dipertahankan dan sudah dipilih. Lanjut tidak mengubah apa pun. Yang kurang aman dari yang disarankan diberi tanda.</string>
     <string name="onboarding_intro_less_secure">Beberapa pengaturan kurang aman dari yang disarankan.</string>
+    <string name="onboarding_import_hint">Pulihkan file pengaturan yang pernah Anda ekspor. Hanya pengaturan yang didukung dalam file yang dipulihkan. Impor tidak pernah menyalakan Wifi-ADB, Keep-Alive, atau sinkronisasi Webhook dan tidak memberikan izin sistem.</string>
     <string name="onboarding_privacy_summary_off">Privasi: tidak ada yang disembunyikan</string>
     <string name="onboarding_privacy_summary_on">Privasi: %1$d dari %2$d aktif</string>
     <string name="onboarding_privacy_change">Ubah</string>
