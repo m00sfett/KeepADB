@@ -1,0 +1,234 @@
+package de.hohnepeople.keepadb.selfpair;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.PrivateKey;
+import java.security.Signature;
+
+/**
+ * The hard-crippled ADB client of the fixed TCP port (#1069). It can open exactly two adbd
+ * services, {@code tcpip:<port>} and {@code usb:}, through {@link Service}, whose only instances
+ * come from its two factories. There is no way to build any other service string, and this
+ * client never reads more than adbd's short status line.
+ *
+ * <p>Two transports: TLS over Wifi-ADB's port with the paired key (as {@link AdbGrantClient}),
+ * and classic plain-TCP ADB with {@code A_AUTH} token signing on the fixed port, which also works
+ * while Wifi-ADB is off. If adbd rejects the signature the client gives up: it never offers its
+ * public key ({@code AUTH RSAPUBLICKEY}), because that raises Android's "Allow USB debugging?"
+ * dialog on every attempt.
+ *
+ * <p>Both services restart adbd, which drops every connection, this one included. Once the
+ * service request is out, a dropped or silent connection therefore counts as sent; the caller
+ * verifies the effect on the port.
+ */
+final class FixedPortClient {
+    static final int A_AUTH = 0x48545541;
+    static final int AUTH_TOKEN = 1;
+    static final int AUTH_SIGNATURE = 2;
+    /** ADB's token length; any other token is not signed. */
+    static final int TOKEN_SIZE = 20;
+    /** DER prefix of DigestInfo for SHA-1 (RFC 8017, section 9.2, note 1). */
+    private static final byte[] SHA1_DIGEST_INFO = Bytes.hex("3021300906052b0e03021a05000414");
+    private static final int LOCAL_ID = 1;
+    private static final int MAX_STATUS_PACKETS = 8;
+    private static final int MAX_STATUS_BYTES = 1024;
+
+    /** One of the two services this client can open. */
+    static final class Service {
+        static final Service USB = new Service("usb:");
+
+        final String name;
+
+        private Service(String name) {
+            this.name = name;
+        }
+
+        static Service tcpip(int port) {
+            return new Service("tcpip:" + FixedPortEngine.requireValidPort(port));
+        }
+    }
+
+    /** adbd did not accept the key: the pairing is gone and needs to be renewed. */
+    static final class UnauthorizedException extends IOException {
+        UnauthorizedException(String message) {
+            super(message);
+        }
+    }
+
+    /** adbd answered the service with an error instead of restarting. */
+    static final class RefusedException extends IOException {
+        RefusedException(String message) {
+            super(message);
+        }
+    }
+
+    private final TlsChannel.Factory tls;
+    private final int connectTimeoutMs;
+    private final int operationTimeoutMs;
+
+    FixedPortClient(TlsChannel.Factory tls, int connectTimeoutMs, int operationTimeoutMs) {
+        this.tls = tls;
+        this.connectTimeoutMs = connectTimeoutMs;
+        this.operationTimeoutMs = operationTimeoutMs;
+    }
+
+    /** Opens {@code service} through Wifi-ADB's TLS port with the paired key. */
+    void sendOverTls(InetAddress host, int tlsPort, AdbIdentity identity, Service service)
+            throws IOException {
+        try (Socket socket = connect(host, tlsPort);
+                Deadline deadline = Deadline.closeAfter(socket, operationTimeoutMs)) {
+            AdbGrantClient.write(socket.getOutputStream(), AdbGrantClient.A_CNXN,
+                    AdbGrantClient.A_VERSION, AdbGrantClient.MAX_DATA,
+                    AdbGrantClient.nulTerminated("host::"));
+            if (AdbGrantClient.read(socket.getInputStream()).command != AdbGrantClient.A_STLS) {
+                throw new IOException("adbd did not offer TLS");
+            }
+            AdbGrantClient.write(socket.getOutputStream(), AdbGrantClient.A_STLS,
+                    AdbGrantClient.A_STLS_VERSION, 0, new byte[0]);
+            TlsChannel channel;
+            try {
+                channel = tls.handshake(socket, identity);
+                if (AdbGrantClient.read(channel.input()).command != AdbGrantClient.A_CNXN) {
+                    channel.close();
+                    throw new UnauthorizedException("adbd did not accept the connection");
+                }
+            } catch (IOException | GeneralSecurityException e) {
+                if (e instanceof UnauthorizedException) {
+                    throw (UnauthorizedException) e;
+                }
+                // adbd ends the handshake when it does not know the client certificate's key.
+                throw new UnauthorizedException("TLS with the paired key failed: " + e);
+            }
+            try (TlsChannel open = channel) {
+                openService(open.input(), open.output(), service);
+            }
+        }
+    }
+
+    /** Opens {@code service} through a classic plain-TCP ADB port with token signing. */
+    void sendPlain(InetAddress host, int port, AdbIdentity identity, Service service)
+            throws IOException {
+        try (Socket socket = connect(host, port);
+                Deadline deadline = Deadline.closeAfter(socket, operationTimeoutMs)) {
+            authenticatePlain(socket.getInputStream(), socket.getOutputStream(), identity);
+            openService(socket.getInputStream(), socket.getOutputStream(), service);
+        }
+    }
+
+    /** Logs in on a plain-TCP ADB port and disconnects: proves the port takes this key. */
+    void verifyPlain(InetAddress host, int port, AdbIdentity identity) throws IOException {
+        try (Socket socket = connect(host, port);
+                Deadline deadline = Deadline.closeAfter(socket, operationTimeoutMs)) {
+            authenticatePlain(socket.getInputStream(), socket.getOutputStream(), identity);
+        }
+    }
+
+    /** Whether anything accepts a TCP connection on the port; sends nothing. */
+    boolean accepts(InetAddress host, int port) {
+        try (Socket socket = connect(host, port)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private Socket connect(InetAddress host, int port) throws IOException {
+        Socket socket = new Socket();
+        try {
+            socket.connect(new InetSocketAddress(host, port), connectTimeoutMs);
+            socket.setSoTimeout(operationTimeoutMs);
+            socket.setTcpNoDelay(true);
+            return socket;
+        } catch (IOException e) {
+            socket.close();
+            throw e;
+        }
+    }
+
+    private static void authenticatePlain(InputStream in, OutputStream out, AdbIdentity identity)
+            throws IOException {
+        AdbGrantClient.write(out, AdbGrantClient.A_CNXN, AdbGrantClient.A_VERSION,
+                AdbGrantClient.MAX_DATA, AdbGrantClient.nulTerminated("host::"));
+        AdbGrantClient.Message reply = AdbGrantClient.read(in);
+        if (reply.command == AdbGrantClient.A_CNXN) {
+            return; // adbd without authentication (ro.adb.secure=0)
+        }
+        if (reply.command != A_AUTH || reply.arg0 != AUTH_TOKEN) {
+            throw new IOException("not a plain ADB port");
+        }
+        byte[] signature;
+        try {
+            signature = authSignature(identity.privateKey, reply.data);
+        } catch (GeneralSecurityException e) {
+            throw new UnauthorizedException("cannot sign the token: " + e);
+        }
+        AdbGrantClient.write(out, A_AUTH, AUTH_SIGNATURE, 0, signature);
+        reply = AdbGrantClient.read(in);
+        if (reply.command == AdbGrantClient.A_CNXN) {
+            return;
+        }
+        if (reply.command == A_AUTH) {
+            // A new token means the key was rejected. Never answer with the public key.
+            throw new UnauthorizedException("adbd rejected the key");
+        }
+        throw new IOException("unexpected reply to the token signature");
+    }
+
+    /**
+     * The {@code A_AUTH} signature: PKCS#1 v1.5 over {@code DigestInfo(SHA-1) || token} with no
+     * further hashing, which is OpenSSL's {@code RSA_sign(NID_sha1, token)} that adbd verifies.
+     */
+    static byte[] authSignature(PrivateKey key, byte[] token) throws GeneralSecurityException {
+        if (token.length != TOKEN_SIZE) {
+            throw new GeneralSecurityException("unexpected token length " + token.length);
+        }
+        Signature signer = Signature.getInstance("NONEwithRSA");
+        signer.initSign(key);
+        signer.update(Bytes.concat(SHA1_DIGEST_INFO, token));
+        return signer.sign();
+    }
+
+    private static void openService(InputStream in, OutputStream out, Service service)
+            throws IOException {
+        AdbGrantClient.write(out, AdbGrantClient.A_OPEN, LOCAL_ID, 0,
+                AdbGrantClient.nulTerminated(service.name));
+        AdbGrantClient.Message message;
+        try {
+            message = AdbGrantClient.read(in);
+        } catch (IOException e) {
+            return; // adbd restarts for both services and may drop the connection at once
+        }
+        if (message.command == AdbGrantClient.A_CLSE) {
+            throw new RefusedException("adbd refused " + service.name);
+        }
+        if (message.command != AdbGrantClient.A_OKAY) {
+            throw new IOException("unexpected adb message");
+        }
+        ByteArrayOutputStream status = new ByteArrayOutputStream();
+        try {
+            for (int packets = 0; packets < MAX_STATUS_PACKETS; packets++) {
+                message = AdbGrantClient.read(in);
+                if (message.command != AdbGrantClient.A_WRTE) {
+                    break;
+                }
+                status.write(message.data, 0,
+                        Math.min(message.data.length, MAX_STATUS_BYTES - status.size()));
+                AdbGrantClient.write(out, AdbGrantClient.A_OKAY, LOCAL_ID, message.arg0,
+                        new byte[0]);
+            }
+        } catch (IOException e) {
+            // The restart dropped the connection: expected.
+        }
+        String text = new String(status.toByteArray(), StandardCharsets.UTF_8).trim();
+        if (!text.isEmpty() && !text.startsWith("restarting")) {
+            throw new RefusedException("adbd answered " + service.name + ": " + text);
+        }
+    }
+}

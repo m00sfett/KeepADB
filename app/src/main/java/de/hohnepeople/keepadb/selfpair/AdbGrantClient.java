@@ -18,15 +18,15 @@ import java.security.GeneralSecurityException;
  * disconnects. There is no other command path.
  */
 final class AdbGrantClient {
-    private static final int A_CNXN = 0x4e584e43;
-    private static final int A_STLS = 0x534c5453;
-    private static final int A_OPEN = 0x4e45504f;
-    private static final int A_OKAY = 0x59414b4f;
-    private static final int A_WRTE = 0x45545257;
-    private static final int A_CLSE = 0x45534c43;
-    private static final int A_VERSION = 0x01000000;
-    private static final int A_STLS_VERSION = 0x01000000;
-    private static final int MAX_DATA = 4096;
+    static final int A_CNXN = 0x4e584e43;
+    static final int A_STLS = 0x534c5453;
+    static final int A_OPEN = 0x4e45504f;
+    static final int A_OKAY = 0x59414b4f;
+    static final int A_WRTE = 0x45545257;
+    static final int A_CLSE = 0x45534c43;
+    static final int A_VERSION = 0x01000000;
+    static final int A_STLS_VERSION = 0x01000000;
+    static final int MAX_DATA = 4096;
     /** Upper bound for a payload we accept; adbd's banner and any error text are far smaller. */
     private static final int MAX_ACCEPTED_PAYLOAD = 256 * 1024;
     private static final int MAX_OUTPUT = 64 * 1024;
@@ -126,11 +126,11 @@ final class AdbGrantClient {
         return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
     }
 
-    private static byte[] nulTerminated(String text) {
+    static byte[] nulTerminated(String text) {
         return Bytes.concat(text.getBytes(StandardCharsets.UTF_8), new byte[1]);
     }
 
-    private static void write(OutputStream out, int command, int arg0, int arg1, byte[] data)
+    static void write(OutputStream out, int command, int arg0, int arg1, byte[] data)
             throws IOException {
         int checksum = 0;
         for (byte b : data) {
@@ -143,7 +143,7 @@ final class AdbGrantClient {
         out.flush();
     }
 
-    private static Message read(InputStream in) throws IOException {
+    static Message read(InputStream in) throws IOException {
         ByteBuffer header = ByteBuffer.wrap(Bytes.readFully(in, 24))
                 .order(ByteOrder.LITTLE_ENDIAN);
         int command = header.getInt();
@@ -158,7 +158,7 @@ final class AdbGrantClient {
         return new Message(command, arg0, Bytes.readFully(in, length));
     }
 
-    private static final class Message {
+    static final class Message {
         final int command;
         final int arg0;
         final byte[] data;
