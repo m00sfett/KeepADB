@@ -32,21 +32,36 @@ final class AdbIdentity {
     final PrivateKey privateKey;
     final RSAPublicKey publicKey;
     final X509Certificate certificate;
+    /**
+     * Whether the private key lives in the Android Keystore (#1069). Such a key rejects explicit
+     * PSS parameters, so the TLS client signs with the Keystore's defaults instead.
+     */
+    final boolean keystoreBacked;
 
-    private AdbIdentity(KeyPair pair, X509Certificate certificate) {
+    private AdbIdentity(KeyPair pair, X509Certificate certificate, boolean keystoreBacked) {
         this.privateKey = pair.getPrivate();
         this.publicKey = (RSAPublicKey) pair.getPublic();
         this.certificate = certificate;
+        this.keystoreBacked = keystoreBacked;
     }
 
     static AdbIdentity create() throws GeneralSecurityException {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(new RSAKeyGenParameterSpec(2048, RSAKeyGenParameterSpec.F4));
-        KeyPair pair = generator.generateKeyPair();
+        return fromKeyPair(generator.generateKeyPair(), false);
+    }
+
+    /**
+     * An identity around an existing RSA key pair, such as the fixed-port key in the Android
+     * Keystore (#1069). The certificate is always built here and signed with SHA256withRSA: the
+     * Keystore's own certificate is PSS-signed on some devices and is therefore never used.
+     */
+    static AdbIdentity fromKeyPair(KeyPair pair, boolean keystoreBacked)
+            throws GeneralSecurityException {
         byte[] der = selfSignedCertificate(pair);
         X509Certificate certificate = (X509Certificate) CertificateFactory.getInstance("X.509")
                 .generateCertificate(new ByteArrayInputStream(der));
-        return new AdbIdentity(pair, certificate);
+        return new AdbIdentity(pair, certificate, keystoreBacked);
     }
 
     /**

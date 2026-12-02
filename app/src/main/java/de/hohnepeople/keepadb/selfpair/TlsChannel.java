@@ -20,7 +20,12 @@ interface TlsChannel extends Closeable {
     /** RFC 8446 section 7.5 exporter with an empty context. */
     byte[] exportKeyingMaterial(String label, int length) throws GeneralSecurityException;
 
-    /** Runs the TLS handshake over an already connected socket and takes ownership of it. */
+    /**
+     * Runs the TLS handshake over an already connected socket and takes ownership of it.
+     * Returns only after the client's final flight (Certificate, CertificateVerify, Finished) was
+     * written, so a failure thrown here happened before the server could judge the client key;
+     * the fixed-port client (#1069) reads a failure after the return as that judgement.
+     */
     interface Factory {
         TlsChannel handshake(Socket socket, AdbIdentity identity)
                 throws IOException, GeneralSecurityException;

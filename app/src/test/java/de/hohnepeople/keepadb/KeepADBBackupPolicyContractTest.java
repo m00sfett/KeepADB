@@ -119,6 +119,30 @@ public class KeepADBBackupPolicyContractTest {
         assertEquals("keepadb_diagnostics_journal.log", KeepADBDiagnosticJournal.FILE_NAME);
     }
 
+    /**
+     * #1069: the fixed-port ADB key lives only in the Android Keystore, which is neither part of
+     * Android's backup and device transfer nor of KeepADB's settings export (that export reads
+     * SharedPreferences only). Pins that the fixed-port code never writes key material anywhere
+     * else, so the exclusions above can never be needed for it.
+     */
+    @Test
+    public void fixedPortKeyLivesOnlyInTheAndroidKeystore() throws IOException {
+        String dir = "app/src/main/java/de/hohnepeople/keepadb/selfpair/";
+        String store = read(dir + "AndroidFixedPortKeyStore.java");
+        assertTrue(store.contains("\"AndroidKeyStore\""));
+        for (String file : new String[] {"AndroidFixedPortKeyStore.java", "FixedPortKeyStore.java",
+                "FixedPortEngine.java", "FixedPortClient.java", "FixedPortResult.java"}) {
+            // Code only: the Javadoc explains what the key never touches.
+            String source = read(dir + file).replaceAll("(?s)/\\*.*?\\*/", "")
+                    .replaceAll("//[^\n]*", "");
+            for (String forbidden : new String[] {"SharedPreferences", "java.io.File",
+                    "FileOutputStream", "openFileOutput", "getEncoded", "Base64", "KeyStore.store",
+                    "setKeyEntry"}) {
+                assertFalse(file + " must not use " + forbidden, source.contains(forbidden));
+            }
+        }
+    }
+
     private static String namedPrefsFile(String source) {
         Matcher matcher = PREFS_NAME_VALUE.matcher(source);
         if (!matcher.find()) {
