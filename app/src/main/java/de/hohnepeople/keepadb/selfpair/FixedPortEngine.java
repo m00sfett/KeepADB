@@ -121,9 +121,13 @@ public final class FixedPortEngine {
                             FixedPortResult.Reason.NOT_ALLOWED);
                 }
                 try {
-                    client.sendOverTls(host, tlsPort, key, FixedPortClient.Service.tcpip(port));
+                    client.sendOverTls(host, tlsPort, key, FixedPortClient.Service.tcpip(port),
+                            allowed);
                     sent = true;
                     break hostLoop;
+                } catch (FixedPortClient.NotAllowedException e) {
+                    return FixedPortResult.activationFailed(port,
+                            FixedPortResult.Reason.NOT_ALLOWED);
                 } catch (FixedPortClient.UnauthorizedException e) {
                     // A TLS rejection raises no system dialog, so the other candidates may still
                     // be tried; it could also be a stale port taken over by something else.

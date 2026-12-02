@@ -180,6 +180,24 @@ public class FixedPortEngineTest {
         assertEquals(Collections.emptyList(), tls.services);
     }
 
+    /** #1069 review round 2: withdrawn during the handshake, after the engine's own check. */
+    @Test(timeout = 30_000)
+    public void aGoAheadWithdrawnDuringTheHandshakeWritesNoOpen() throws Exception {
+        keys.create();
+        int target = freePort(LOOPBACK);
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                service -> startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.ACCEPT)));
+        int[] asked = {0};
+        // The engine's check before connecting passes; the client's check after it fails.
+        FixedPortResult result = engine.activate(target, Collections.singletonList(tls.port()),
+                null, () -> asked[0]++ == 0);
+        assertEquals(FixedPortResult.Reason.NOT_ALLOWED, result.reason);
+        assertFalse(result.portMayBeOpen());
+        assertEquals("checked before connecting and after authentication", 2, asked[0]);
+        assertEquals("no A_OPEN tcpip: was written", Collections.emptyList(), tls.services);
+    }
+
     @Test(timeout = 30_000)
     public void verificationWaitsForTheRestartedAdbd() throws Exception {
         keys.create();

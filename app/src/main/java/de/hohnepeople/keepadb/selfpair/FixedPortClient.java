@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
 import java.security.Signature;
+import java.util.function.BooleanSupplier;
 
 /**
  * The hard-crippled ADB client of the fixed TCP port (#1069). It can open exactly two adbd
@@ -93,9 +94,26 @@ class FixedPortClient {
         this.operationTimeoutMs = operationTimeoutMs;
     }
 
+    /** The caller withdrew its go-ahead after authentication; nothing was sent. */
+    static final class NotAllowedException extends IOException {
+        NotAllowedException() {
+            super("go-ahead withdrawn before the service request");
+        }
+    }
+
     /** Opens {@code service} through Wifi-ADB's TLS port with the paired key. */
     void sendOverTls(InetAddress host, int tlsPort, AdbIdentity identity, Service service)
             throws IOException {
+        sendOverTls(host, tlsPort, identity, service, () -> true);
+    }
+
+    /**
+     * As above; {@code allowed} is asked once more after the handshake and authentication, which
+     * can take seconds, immediately before the service request is written (#1069 review). A
+     * withdrawn go-ahead closes the connection without sending it.
+     */
+    void sendOverTls(InetAddress host, int tlsPort, AdbIdentity identity, Service service,
+            BooleanSupplier allowed) throws IOException {
         try (Socket socket = connect(host, tlsPort);
                 Deadline deadline = Deadline.closeAfter(socket, operationTimeoutMs)) {
             AdbGrantClient.write(socket.getOutputStream(), AdbGrantClient.A_CNXN,
@@ -125,6 +143,9 @@ class FixedPortClient {
                 }
                 if (reply.command != AdbGrantClient.A_CNXN) {
                     throw new UnauthorizedException("adbd did not accept the connection");
+                }
+                if (!allowed.getAsBoolean()) {
+                    throw new NotAllowedException();
                 }
                 openService(open.input(), open.output(), service);
             }
