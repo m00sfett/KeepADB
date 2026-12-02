@@ -146,11 +146,16 @@ final class KeepADB {
      * Unlike a tap it never exempts the current Wi-Fi from the network protection.
      */
     static final String SOURCE_AUTOMATION = "automation";
+    /**
+     * #1068: a profile switch tile ({@link KeepADBProfiles}). A direct tap like the main tile,
+     * with exactly its semantics (no gate, the same untrusted-network exemption, #864).
+     */
+    static final String SOURCE_PROFILE = "profile";
 
     private static final Set<String> MANUAL_SOURCES = Collections.unmodifiableSet(new HashSet<>(
             Arrays.asList(SOURCE_APP, SOURCE_TILE, SOURCE_WIDGET, SOURCE_NOTIFICATION,
                     SOURCE_SHORTCUT, SOURCE_NETWORK_TRUST_PROMPT, SOURCE_SELF_PAIRING,
-                    SOURCE_TIMER, SOURCE_AUTOMATION)));
+                    SOURCE_TIMER, SOURCE_AUTOMATION, SOURCE_PROFILE)));
 
     /** True for the sources that represent a direct user action rather than an automatic one. */
     static boolean isManualSource(String source) {
@@ -769,6 +774,8 @@ final class KeepADB {
                 // surface (and the timer's) closes the fixed port too. Only queues work on the
                 // fixed-port executor; it never calls back into this class under our lock.
                 KeepADBFixedPort.requestTeardown(appContext, source);
+                // #1068: Wifi-ADB is off, so no profile is active any more. A preference write.
+                KeepADBProfiles.onWifiAdbOff(appContext);
             }
             surfaces.refreshAll(appContext);
             return ToggleResult.APPLIED;
@@ -826,6 +833,7 @@ final class KeepADB {
         }
         // #1069: the network policy's off closes the fixed port as well; only queues work.
         KeepADBFixedPort.requestTeardown(appContext, source);
+        KeepADBProfiles.onWifiAdbOff(appContext); // #1068: a preference write only.
         Boolean actualOrNull = isEnabledOrNull(appContext, source);
         KeepADBDiagnostics.event(appContext, "policy_off", source,
                 Boolean.FALSE.equals(actualOrNull) ? "success" : "state_mismatch",

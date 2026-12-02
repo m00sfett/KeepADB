@@ -528,6 +528,8 @@ public class KeepADBService extends Service {
                         KeepADBFixedPort.requestTeardown(KeepADBService.this, "observed_off");
                         // #864: the session ended, so does a manual exemption from the shutdown.
                         KeepADBUntrustedShutdown.onSessionEnded(KeepADBService.this);
+                        // #1068: also an off in Android's settings ends the active profile.
+                        KeepADBProfiles.onWifiAdbOff(KeepADBService.this);
                     }
                     if (Boolean.TRUE.equals(adbEnabledOrNull)) {
                         // #496: the readback now reflects "on" -- e.g. the user confirmed
