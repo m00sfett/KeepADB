@@ -482,6 +482,7 @@
     <string name="onboarding_intro_title_existing">إعدادات أمان جديدة</string>
     <string name="onboarding_intro_body_existing">يجمع KeepADB الآن إعداداته الرئيسية في معالج واحد. قيمك الحالية محفوظة ومحددة مسبقًا. زر «التالي» لا يغيّر شيئًا. ما هو أقل أمانًا من الموصى به مُعلَّم.</string>
     <string name="onboarding_intro_less_secure">بعض الإعدادات أقل أمانًا من الموصى به.</string>
+    <string name="onboarding_import_hint">استعد ملف إعدادات صدّرته سابقًا. تُستعاد فقط الإعدادات المدعومة الموجودة في الملف. لا يشغّل الاستيراد Wifi-ADB أو Keep-Alive أو مزامنة Webhook أبدًا، ولا يمنح إذن النظام.</string>
     <string name="onboarding_privacy_summary_off">الخصوصية: لا شيء مخفي</string>
     <string name="onboarding_privacy_summary_on">الخصوصية: %1$d من %2$d قيد التشغيل</string>
     <string name="onboarding_privacy_change">تغيير</string>

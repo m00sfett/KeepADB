@@ -482,6 +482,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="onboarding_intro_title_existing">Cài đặt bảo mật mới</string>
     <string name="onboarding_intro_body_existing">KeepADB nay gom các cài đặt chính vào một trình hướng dẫn. Giá trị hiện tại của bạn được giữ nguyên và chọn sẵn. Nhấn Tiếp không thay đổi gì. Mục kém an toàn hơn khuyến nghị sẽ được đánh dấu.</string>
     <string name="onboarding_intro_less_secure">Một số cài đặt kém an toàn hơn mức khuyến nghị.</string>
+    <string name="onboarding_import_hint">Khôi phục tệp cài đặt bạn đã xuất trước đó. Chỉ các cài đặt được hỗ trợ trong tệp mới được khôi phục. Việc nhập không bao giờ bật Wifi-ADB, Keep-Alive hay đồng bộ Webhook và không cấp quyền hệ thống.</string>
     <string name="onboarding_privacy_summary_off">Quyền riêng tư: không ẩn gì</string>
     <string name="onboarding_privacy_summary_on">Quyền riêng tư: bật %1$d trên %2$d</string>
     <string name="onboarding_privacy_change">Thay đổi</string>

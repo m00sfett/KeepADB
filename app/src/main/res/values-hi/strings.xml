@@ -482,6 +482,7 @@
     <string name="onboarding_intro_title_existing">नई सुरक्षा सेटिंग</string>
     <string name="onboarding_intro_body_existing">KeepADB अब अपनी मुख्य सेटिंग एक सहायक में एक साथ लाता है। आपके मौजूदा मान बने रहते हैं और पहले से चुने हुए हैं। “आगे” कुछ नहीं बदलता। जो सेटिंग अनुशंसित से कम सुरक्षित है, उस पर निशान है।</string>
     <string name="onboarding_intro_less_secure">कुछ सेटिंग सुझाए गए स्तर से कम सुरक्षित हैं।</string>
+    <string name="onboarding_import_hint">पहले एक्सपोर्ट की गई सेटिंग्स फ़ाइल वापस लाएँ। फ़ाइल की केवल समर्थित सेटिंग्स ही बहाल की जाती हैं। इम्पोर्ट कभी Wifi-ADB, Keep-Alive या Webhook सिंक चालू नहीं करता और सिस्टम अनुमति नहीं देता।</string>
     <string name="onboarding_privacy_summary_off">गोपनीयता: कुछ भी छिपा नहीं</string>
     <string name="onboarding_privacy_summary_on">गोपनीयता: %1$d/%2$d चालू</string>
     <string name="onboarding_privacy_change">बदलें</string>

@@ -60,7 +60,7 @@
   the feedback page through the shared `openWebLink` method.
 - [KeepADBSettingsBackupController](../app/src/main/java/de/hohnepeople/keepadb/KeepADBSettingsBackupController.java):
   owns the settings backup card (#1001): the export and import dialogs and the document-picker
-  results. The activity delegates restore, state saving, destruction and `onActivityResult`; the
+  results; the setup assistant's first page reuses its import half (#1093). The activity delegates restore, state saving, destruction and `onActivityResult`; the
   file format and validation live in `KeepADBSettingsBackup`.
 - [Build configuration](../app/build.gradle), [local gate](../bin/verify),
   [CI](../.github/workflows/ci.yml), and

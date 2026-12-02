@@ -482,6 +482,7 @@
     <string name="onboarding_intro_title_existing">Нові налаштування безпеки</string>
     <string name="onboarding_intro_body_existing">KeepADB тепер збирає основні налаштування в одному помічнику. Ваші поточні значення збережено й вибрано наперед. «Далі» нічого не змінює. Те, що менш безпечне, ніж рекомендовано, позначено.</string>
     <string name="onboarding_intro_less_secure">Деякі налаштування менш безпечні, ніж рекомендовано.</string>
+    <string name="onboarding_import_hint">Відновіть файл налаштувань, експортований раніше. Відновлюються лише підтримувані налаштування з файлу. Імпорт ніколи не вмикає Wifi-ADB, Keep-Alive і синхронізацію Webhook та не надає системний дозвіл.</string>
     <string name="onboarding_privacy_summary_off">Конфіденційність: нічого не приховано</string>
     <string name="onboarding_privacy_summary_on">Конфіденційність: увімкнено %1$d з %2$d</string>
     <string name="onboarding_privacy_change">Змінити</string>

@@ -482,6 +482,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="onboarding_intro_title_existing">Yeni güvenlik ayarları</string>
     <string name="onboarding_intro_body_existing">KeepADB artık ana ayarlarını tek bir sihirbazda topluyor. Mevcut değerleriniz korunur ve önceden seçilidir. İleri hiçbir şeyi değiştirmez. Önerilenden daha az güvenli olanlar işaretlidir.</string>
     <string name="onboarding_intro_less_secure">Bazı ayarlar önerilenden daha az güvenli.</string>
+    <string name="onboarding_import_hint">Daha önce dışa aktardığın bir ayar dosyasını geri yükle. Dosyadaki yalnızca desteklenen ayarlar geri yüklenir. İçe aktarma Wifi-ADB, Keep-Alive veya Webhook eşitlemesini asla açmaz ve sistem iznini vermez.</string>
     <string name="onboarding_privacy_summary_off">Gizlilik: hiçbir şey gizli değil</string>
     <string name="onboarding_privacy_summary_on">Gizlilik: %1$d / %2$d açık</string>
     <string name="onboarding_privacy_change">Değiştir</string>

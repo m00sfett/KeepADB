@@ -482,6 +482,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="onboarding_intro_title_existing">Nieuwe beveiligingsinstellingen</string>
     <string name="onboarding_intro_body_existing">KeepADB bundelt de belangrijkste instellingen nu in één assistent. Je huidige waarden blijven behouden en zijn voorgeselecteerd. Volgende wijzigt niets. Wat minder veilig is dan aanbevolen, is gemarkeerd.</string>
     <string name="onboarding_intro_less_secure">Sommige instellingen zijn minder veilig dan aanbevolen.</string>
+    <string name="onboarding_import_hint">Zet een eerder geëxporteerd instellingenbestand terug. Alleen de ondersteunde instellingen uit het bestand worden teruggezet. Een import zet Wifi-ADB, Keep-Alive of Webhook-synchronisatie nooit aan en verleent de systeemmachtiging niet.</string>
     <string name="onboarding_privacy_summary_off">Privacy: niets verborgen</string>
     <string name="onboarding_privacy_summary_on">Privacy: %1$d van %2$d aan</string>
     <string name="onboarding_privacy_change">Wijzigen</string>

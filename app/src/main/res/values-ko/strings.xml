@@ -482,6 +482,7 @@
     <string name="onboarding_intro_title_existing">새 보안 설정</string>
     <string name="onboarding_intro_body_existing">이제 KeepADB가 주요 설정을 하나의 도우미에 모았습니다. 현재 값은 그대로 유지되고 미리 선택되어 있습니다. 다음을 눌러도 아무것도 바뀌지 않습니다. 권장보다 보안이 낮은 항목에는 표시가 있습니다.</string>
     <string name="onboarding_intro_less_secure">일부 설정이 권장 수준보다 보안이 낮습니다.</string>
+    <string name="onboarding_import_hint">이전에 내보낸 설정 파일을 복원합니다. 파일에서 지원되는 설정만 복원됩니다. 가져오기로 Wifi-ADB, Keep-Alive, Webhook 동기화가 켜지지 않으며 시스템 권한도 부여되지 않습니다.</string>
     <string name="onboarding_privacy_summary_off">개인정보 보호: 숨김 없음</string>
     <string name="onboarding_privacy_summary_on">개인정보 보호: %1$d/%2$d 켜짐</string>
     <string name="onboarding_privacy_change">변경</string>
