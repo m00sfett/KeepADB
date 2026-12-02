@@ -100,6 +100,14 @@
                     android:visibility="gone" />
 
                 <include
+                    android:id="@+id/warning_fixed_port"
+                    layout="@layout/view_home_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone" />
+
+                <include
                     android:id="@+id/warning_less_secure"
                     layout="@layout/view_home_warning"
                     android:layout_width="match_parent"

@@ -13,6 +13,8 @@ import android.content.Intent;
  * <ul>
  *   <li><b>W1</b> the system permission is missing; it stands above everything and silences W4
  *       and W5, because without it the rest is secondary.</li>
+ *   <li><b>W6</b> (#1069) a teardown of the fixed TCP port failed, so the unencrypted port may
+ *       still be open; it shows until a teardown succeeds or the phone restarts.</li>
  *   <li><b>W3</b> a setting that reads "less secure" is left as it is (the force mode has its own
  *       card and is not counted here).</li>
  *   <li><b>W4</b> Keep-Alive is on, but the network cannot be read, so nothing switches on by
@@ -65,6 +67,10 @@ final class KeepADBHomeWarnings {
         Context app = context.getApplicationContext();
         if (!KeepADB.hasPermission(app) || KeepADB.isEnabledOrNull(app, "get_state") == null) {
             result.add(KeepADBWarningState.Reason.SYSTEM_PERMISSION);
+        }
+        // #1069: the fixed TCP port may still be open after a failed teardown.
+        if (KeepADBFixedPort.isTeardownFailed(app)) {
+            result.add(KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED);
         }
         for (KeepADBOnboarding.LessSecure reason : KeepADBOnboarding.lessSecure(context)) {
             result.add(KeepADBWarningState.Reason.valueOf(reason.name()));
