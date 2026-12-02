@@ -45,20 +45,28 @@ final class AndroidFixedPortKeyStore implements FixedPortKeyStore {
         delete();
         KeyPairGenerator generator =
                 KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA, PROVIDER);
-        generator.initialize(new KeyGenParameterSpec.Builder(ALIAS,
-                KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
-                .setKeySize(2048)
-                .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256)
-                .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1,
-                        KeyProperties.SIGNATURE_PADDING_RSA_PSS)
-                .setUserAuthenticationRequired(false)
-                .build());
+        generator.initialize(keySpec());
         generator.generateKeyPair();
         AdbIdentity identity = load();
         if (identity == null) {
             throw new GeneralSecurityException("generated key is not in the Keystore");
         }
         return identity;
+    }
+
+    /**
+     * NONE digest with PKCS#1 padding for {@code A_AUTH}, SHA-256 with PSS for the TLS
+     * CertificateVerify and SHA-256 with PKCS#1 for the certificate.
+     */
+    static KeyGenParameterSpec keySpec() {
+        return new KeyGenParameterSpec.Builder(ALIAS,
+                KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+                .setKeySize(2048)
+                .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256)
+                .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1,
+                        KeyProperties.SIGNATURE_PADDING_RSA_PSS)
+                .setUserAuthenticationRequired(false)
+                .build();
     }
 
     @Override
