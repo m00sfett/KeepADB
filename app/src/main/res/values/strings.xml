@@ -895,4 +895,34 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="fixed_port_status_label">TCP (unencrypted)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (unencrypted)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profile 1</string>
+    <string name="profile_tile_label_2">Profile 2</string>
+    <string name="profile_tile_label_3">Profile 3</string>
+    <string name="profile_tile_set_up">Tap to set up</string>
+    <string name="profile_title">Profile switch %1$d</string>
+    <string name="profile_intro">A profile switch is an extra Quick Settings tile. One tap turns Wifi-ADB on and applies the options below, a second tap turns it off. Only one profile is active at a time: the one you tapped last.</string>
+    <string name="profile_name_title">Name</string>
+    <string name="profile_name_help">Shown on the tile. Keep it short.</string>
+    <string name="profile_name_missing">Enter a name first.</string>
+    <string name="profile_choice_unchanged">Leave unchanged</string>
+    <string name="profile_choice_on">Turn on</string>
+    <string name="profile_choice_off">Turn off</string>
+    <string name="profile_keep_alive_help">Keep-Alive turns Wifi-ADB back on when it drops, but only on networks your protection level allows.</string>
+    <string name="profile_timer_help">Turns Wifi-ADB off again after this time. Suggested: %1$s.</string>
+    <string name="profile_timer_none">No timer</string>
+    <string name="profile_timer_none_warning">Without a timer, Wifi-ADB stays on until you turn it off. Paired computers can connect the whole time.</string>
+    <string name="profile_force_help">Force mode turns Wifi-ADB back on in every network, including unknown and blocked ones. Each time you switch the profile on, KeepADB shows the force mode warnings first; nothing starts until you confirm.</string>
+    <string name="profile_force_off">Off (ends a running force mode)</string>
+    <string name="profile_webhook_help">Reports address and port to your webhook. Turning it on needs a saved webhook URL in Settings.</string>
+    <string name="profile_off_title">Switching off</string>
+    <string name="profile_off_help">A tap on the active profile turns Wifi-ADB off and stops the timer and force mode. Keep-Alive and webhook sync stay as they are. Turning Wifi-ADB off anywhere else ends the profile too.</string>
+    <string name="profile_protection_help">A profile turns Wifi-ADB on like the main tile. It never changes your protection level or your trusted and blocked networks. On a locked phone it asks for an unlock first.</string>
+    <string name="profile_add_tile">Add tile to Quick Settings</string>
+    <string name="profile_add_tile_manual">Open Quick Settings, tap the edit (pencil) button and drag “%1$s” into your tiles.</string>
+    <string name="profile_delete">Remove profile</string>
+    <string name="profile_saved_toast">Profile saved</string>
+    <string name="profile_not_set_up">Not set up</string>
+    <string name="settings_profiles_title">Profile switches</string>
+    <string name="settings_profiles_summary">%1$d of %2$d set up</string>
 </resources>

@@ -875,4 +875,34 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_status_label">TCP (unverschlüsselt)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (unverschlüsselt)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profil 1</string>
+    <string name="profile_tile_label_2">Profil 2</string>
+    <string name="profile_tile_label_3">Profil 3</string>
+    <string name="profile_tile_set_up">Zum Einrichten tippen</string>
+    <string name="profile_title">Profilschalter %1$d</string>
+    <string name="profile_intro">Ein Profilschalter ist eine zusätzliche Kachel in den Schnelleinstellungen. Ein Tipp schaltet Wifi-ADB ein und übernimmt die Optionen unten, ein zweiter Tipp schaltet es aus. Es ist immer nur ein Profil aktiv: das zuletzt angetippte.</string>
+    <string name="profile_name_title">Profilname</string>
+    <string name="profile_name_help">Steht auf der Kachel. Kurz halten.</string>
+    <string name="profile_name_missing">Gib zuerst einen Namen ein.</string>
+    <string name="profile_choice_unchanged">Nicht ändern</string>
+    <string name="profile_choice_on">Einschalten</string>
+    <string name="profile_choice_off">Ausschalten</string>
+    <string name="profile_keep_alive_help">Keep-Alive schaltet Wifi-ADB wieder ein, wenn es abbricht, aber nur in Netzwerken, die deine Schutzstufe erlaubt.</string>
+    <string name="profile_timer_help">Schaltet Wifi-ADB nach dieser Zeit wieder aus. Vorschlag: %1$s.</string>
+    <string name="profile_timer_none">Kein Timer</string>
+    <string name="profile_timer_none_warning">Ohne Timer bleibt Wifi-ADB an, bis du es ausschaltest. Gekoppelte Computer können sich die ganze Zeit verbinden.</string>
+    <string name="profile_force_help">Der Force-Modus schaltet Wifi-ADB in jedem Netzwerk wieder ein, auch in fremden und blockierten. Jedes Mal, wenn du das Profil einschaltest, zeigt KeepADB zuerst die Warnungen des Force-Modus; ohne deine Bestätigung startet nichts.</string>
+    <string name="profile_force_off">Aus (beendet einen laufenden Force-Modus)</string>
+    <string name="profile_webhook_help">Meldet Adresse und Port an deinen Webhook. Einschalten setzt eine gespeicherte Webhook-URL in den Einstellungen voraus.</string>
+    <string name="profile_off_title">Ausschalten</string>
+    <string name="profile_off_help">Ein Tipp auf das aktive Profil schaltet Wifi-ADB aus und beendet Timer und Force-Modus. Keep-Alive und Webhook-Synchronisierung bleiben, wie sie sind. Wird Wifi-ADB anderswo ausgeschaltet, endet das Profil ebenfalls.</string>
+    <string name="profile_protection_help">Ein Profil schaltet Wifi-ADB wie die Hauptkachel ein. Es ändert nie deine Schutzstufe, deine vertrauten oder blockierten Netzwerke. Auf einem gesperrten Telefon fragt es zuerst nach dem Entsperren.</string>
+    <string name="profile_add_tile">Kachel zu den Schnelleinstellungen hinzufügen</string>
+    <string name="profile_add_tile_manual">Öffne die Schnelleinstellungen, tippe auf Bearbeiten (Stift) und ziehe „%1$s“ zu deinen Kacheln.</string>
+    <string name="profile_delete">Profil entfernen</string>
+    <string name="profile_saved_toast">Profil gespeichert</string>
+    <string name="profile_not_set_up">Nicht eingerichtet</string>
+    <string name="settings_profiles_title">Profilschalter</string>
+    <string name="settings_profiles_summary">%1$d von %2$d eingerichtet</string>
 </resources>

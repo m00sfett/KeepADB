@@ -43,6 +43,7 @@ public class KeepADBToggleSourceContractTest {
         EXPECTED_SOURCES.add("timer");
         EXPECTED_SOURCES.add("timer_expiry");
         EXPECTED_SOURCES.add("automation");
+        EXPECTED_SOURCES.add("profile");
     }
 
     @Test
@@ -61,6 +62,8 @@ public class KeepADBToggleSourceContractTest {
         assertFalse(KeepADB.isManualSource(KeepADB.SOURCE_TIMER_EXPIRY));
         // #998: an automation request is the user's decision too (token-authorized).
         assertTrue(KeepADB.isManualSource(KeepADB.SOURCE_AUTOMATION));
+        // #1068: a profile tile is a direct tap, like the main tile.
+        assertTrue(KeepADB.isManualSource(KeepADB.SOURCE_PROFILE));
 
         assertFalse(KeepADB.isManualSource("keep_alive_check"));
         assertFalse(KeepADB.isManualSource("content_observer"));
@@ -147,6 +150,9 @@ public class KeepADBToggleSourceContractTest {
         }
         if ("SOURCE_AUTOMATION".equals(constantName)) {
             return KeepADB.SOURCE_AUTOMATION;
+        }
+        if ("SOURCE_PROFILE".equals(constantName)) {
+            return KeepADB.SOURCE_PROFILE;
         }
         throw new IllegalStateException("Unmapped KeepADB source constant: " + constantName);
     }

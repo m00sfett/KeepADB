@@ -879,4 +879,34 @@
     <string name="fixed_port_status_label">TCP (غير مشفّر)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (غير مشفّر)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">الملف الشخصي 1</string>
+    <string name="profile_tile_label_2">الملف الشخصي 2</string>
+    <string name="profile_tile_label_3">الملف الشخصي 3</string>
+    <string name="profile_tile_set_up">انقر للإعداد</string>
+    <string name="profile_title">مفتاح الملف الشخصي %1$d</string>
+    <string name="profile_intro">مفتاح الملف الشخصي بلاطة إضافية في الإعدادات السريعة. نقرة واحدة تشغّل Wifi-ADB وتطبّق الخيارات أدناه، ونقرة ثانية توقفه. يكون ملف شخصي واحد فقط نشطًا في كل مرة: آخر ملف نقرت عليه.</string>
+    <string name="profile_name_title">الاسم</string>
+    <string name="profile_name_help">يظهر على البلاطة. اجعله قصيرًا.</string>
+    <string name="profile_name_missing">أدخل اسمًا أولًا.</string>
+    <string name="profile_choice_unchanged">دون تغيير</string>
+    <string name="profile_choice_on">تشغيل</string>
+    <string name="profile_choice_off">إيقاف</string>
+    <string name="profile_keep_alive_help">يعيد Keep-Alive تشغيل Wifi-ADB عند انقطاعه، ولكن فقط في الشبكات التي يسمح بها مستوى الحماية لديك.</string>
+    <string name="profile_timer_help">يوقف Wifi-ADB مجددًا بعد هذه المدة. المقترح: %1$s.</string>
+    <string name="profile_timer_none">بلا مؤقت</string>
+    <string name="profile_timer_none_warning">بدون مؤقت يبقى Wifi-ADB قيد التشغيل حتى توقفه بنفسك. يمكن لأجهزة الكمبيوتر المقترنة الاتصال طوال هذه المدة.</string>
+    <string name="profile_force_help">يعيد الوضع الإجباري تشغيل Wifi-ADB في كل شبكة، بما في ذلك الشبكات غير المعروفة والمحظورة. في كل مرة تشغّل فيها الملف الشخصي يعرض KeepADB تحذيرات الوضع الإجباري أولًا، ولا يبدأ شيء قبل تأكيدك.</string>
+    <string name="profile_force_off">متوقف (ينهي وضعًا إجباريًا قيد التشغيل)</string>
+    <string name="profile_webhook_help">يُبلغ الـ Webhook الخاص بك بالعنوان والمنفذ. يتطلب التشغيل عنوان URL محفوظًا للـ Webhook في الإعدادات.</string>
+    <string name="profile_off_title">الإيقاف</string>
+    <string name="profile_off_help">النقر على الملف الشخصي النشط يوقف Wifi-ADB ويوقف المؤقت والوضع الإجباري. يبقى Keep-Alive ومزامنة الـ Webhook كما هما. إيقاف Wifi-ADB من أي مكان آخر ينهي الملف الشخصي أيضًا.</string>
+    <string name="profile_protection_help">يشغّل الملف الشخصي Wifi-ADB مثل البلاطة الرئيسية. لا يغيّر أبدًا مستوى الحماية ولا شبكاتك الموثوقة أو المحظورة. على هاتف مقفل يطلب فتح القفل أولًا.</string>
+    <string name="profile_add_tile">إضافة البلاطة إلى الإعدادات السريعة</string>
+    <string name="profile_add_tile_manual">افتح الإعدادات السريعة، وانقر على زر التعديل (القلم)، ثم اسحب «%1$s» إلى بلاطاتك.</string>
+    <string name="profile_delete">إزالة الملف الشخصي</string>
+    <string name="profile_saved_toast">تم حفظ الملف الشخصي</string>
+    <string name="profile_not_set_up">غير مُعد</string>
+    <string name="settings_profiles_title">مفاتيح الملفات الشخصية</string>
+    <string name="settings_profiles_summary">تم إعداد %1$d من %2$d</string>
 </resources>

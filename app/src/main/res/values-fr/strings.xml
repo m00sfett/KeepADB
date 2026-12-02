@@ -876,4 +876,34 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_status_label">TCP (non chiffré)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (non chiffré)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profil 1</string>
+    <string name="profile_tile_label_2">Profil 2</string>
+    <string name="profile_tile_label_3">Profil 3</string>
+    <string name="profile_tile_set_up">Toucher pour configurer</string>
+    <string name="profile_title">Interrupteur de profil %1$d</string>
+    <string name="profile_intro">Un interrupteur de profil est une vignette supplémentaire des réglages rapides. Un appui active Wifi-ADB et applique les options ci-dessous, un second appui le désactive. Un seul profil est actif à la fois : le dernier touché.</string>
+    <string name="profile_name_title">Nom</string>
+    <string name="profile_name_help">Affiché sur la vignette. Restez bref.</string>
+    <string name="profile_name_missing">Saisissez d’abord un nom.</string>
+    <string name="profile_choice_unchanged">Ne pas modifier</string>
+    <string name="profile_choice_on">Activer</string>
+    <string name="profile_choice_off">Désactiver</string>
+    <string name="profile_keep_alive_help">Keep-Alive réactive Wifi-ADB lorsqu’il se coupe, mais seulement dans les réseaux autorisés par votre niveau de protection.</string>
+    <string name="profile_timer_help">Désactive Wifi-ADB après cette durée. Suggestion : %1$s.</string>
+    <string name="profile_timer_none">Sans minuteur</string>
+    <string name="profile_timer_none_warning">Sans minuteur, Wifi-ADB reste activé jusqu’à ce que vous le désactiviez. Les ordinateurs associés peuvent se connecter pendant tout ce temps.</string>
+    <string name="profile_force_help">Le mode forcé réactive Wifi-ADB dans tous les réseaux, y compris inconnus et bloqués. À chaque activation du profil, KeepADB affiche d’abord les avertissements du mode forcé ; rien ne démarre sans votre confirmation.</string>
+    <string name="profile_force_off">Désactivé (met fin à un mode forcé en cours)</string>
+    <string name="profile_webhook_help">Transmet l’adresse et le port à votre webhook. L’activation nécessite une URL de webhook enregistrée dans les paramètres.</string>
+    <string name="profile_off_title">Désactivation</string>
+    <string name="profile_off_help">Un appui sur le profil actif désactive Wifi-ADB et arrête le minuteur et le mode forcé. Keep-Alive et la synchronisation webhook restent inchangés. Si Wifi-ADB est désactivé ailleurs, le profil prend fin aussi.</string>
+    <string name="profile_protection_help">Un profil active Wifi-ADB comme la vignette principale. Il ne modifie jamais votre niveau de protection ni vos réseaux approuvés ou bloqués. Sur un téléphone verrouillé, il demande d’abord le déverrouillage.</string>
+    <string name="profile_add_tile">Ajouter la vignette aux réglages rapides</string>
+    <string name="profile_add_tile_manual">Ouvrez les réglages rapides, appuyez sur Modifier (crayon) et faites glisser « %1$s » parmi vos vignettes.</string>
+    <string name="profile_delete">Supprimer le profil</string>
+    <string name="profile_saved_toast">Profil enregistré</string>
+    <string name="profile_not_set_up">Non configuré</string>
+    <string name="settings_profiles_title">Interrupteurs de profil</string>
+    <string name="settings_profiles_summary">%1$d sur %2$d configurés</string>
 </resources>

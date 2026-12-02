@@ -231,6 +231,16 @@ final class KeepADBTimer {
      * @return the result of the switch-on, or null when the state could not be stored.
      */
     static KeepADB.ToggleResult start(Context context, Duration duration, String origin) {
+        return start(context, duration, origin, null);
+    }
+
+    /**
+     * #1068: {@link #start(Context, Duration, String)} whose switch-on reports its final result to
+     * {@code settled} (see {@link KeepADB#setEnabled(Context, boolean, String, KeepADB.EnableGuard,
+     * java.util.function.Consumer)}). Not called when the state could not be stored (null result).
+     */
+    static KeepADB.ToggleResult start(Context context, Duration duration, String origin,
+            java.util.function.Consumer<KeepADB.ToggleResult> settled) {
         if (context == null || duration == null) return null;
         Context app = context.getApplicationContext();
         KeepADBDeadline.Clock now = clock;
@@ -257,7 +267,7 @@ final class KeepADBTimer {
         KeepADB.ToggleResult result;
         IN_START_WRITE.set(Boolean.TRUE);
         try {
-            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER);
+            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, null, settled);
         } finally {
             IN_START_WRITE.remove();
         }
@@ -417,6 +427,30 @@ final class KeepADBTimer {
         scheduleExpiryAlarm(app);
         KeepADBDiagnostics.event(app, "timer", source, "ended",
                 on ? "manual_on_without_timer" : "manual_off");
+        refreshSurfaces(app, false);
+    }
+
+    /**
+     * #1068: a profile without timer went on (its write was applied): the timer it replaces is
+     * retired without its end. Unlike {@link #onManualToggle} this never performs an expiry that
+     * is due but not yet processed, which would record an "off" intent and switch the fresh "on"
+     * off again; it also leaves no outstanding off and no notice. Must not be called under the
+     * {@link KeepADB} monitor (it refreshes surfaces).
+     */
+    static void retireAfterManualOn(Context context, String source) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        boolean retired;
+        synchronized (LOCK) {
+            SharedPreferences preferences = prefs(app);
+            if (preferences.getString(KEY_STATE, null) == null) return;
+            retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
+                    .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
+        }
+        if (!retired) return;
+        KeepADBTimerNotice.cancelExpired(app);
+        scheduleExpiryAlarm(app);
+        KeepADBDiagnostics.event(app, "timer", source, "ended", "manual_on_without_timer");
         refreshSurfaces(app, false);
     }
 

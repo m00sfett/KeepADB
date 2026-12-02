@@ -876,4 +876,34 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="fixed_port_status_label">TCP (sem criptografia)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (sem criptografia)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Perfil 1</string>
+    <string name="profile_tile_label_2">Perfil 2</string>
+    <string name="profile_tile_label_3">Perfil 3</string>
+    <string name="profile_tile_set_up">Toque para configurar</string>
+    <string name="profile_title">Interruptor de perfil %1$d</string>
+    <string name="profile_intro">Um interruptor de perfil é um mosaico extra das definições rápidas. Um toque ativa o Wifi-ADB e aplica as opções abaixo; um segundo toque desativa-o. Só um perfil está ativo de cada vez: o último em que tocou.</string>
+    <string name="profile_name_title">Nome</string>
+    <string name="profile_name_help">Aparece no mosaico. Mantenha-o curto.</string>
+    <string name="profile_name_missing">Introduza primeiro um nome.</string>
+    <string name="profile_choice_unchanged">Não alterar</string>
+    <string name="profile_choice_on">Ativar</string>
+    <string name="profile_choice_off">Desativar</string>
+    <string name="profile_keep_alive_help">O Keep-Alive volta a ativar o Wifi-ADB quando cai, mas só nas redes que o seu nível de proteção permite.</string>
+    <string name="profile_timer_help">Desativa novamente o Wifi-ADB após este tempo. Sugestão: %1$s.</string>
+    <string name="profile_timer_none">Sem temporizador</string>
+    <string name="profile_timer_none_warning">Sem temporizador, o Wifi-ADB fica ativo até o desativar. Os computadores emparelhados podem ligar-se durante todo esse tempo.</string>
+    <string name="profile_force_help">O modo forçado volta a ativar o Wifi-ADB em qualquer rede, incluindo desconhecidas e bloqueadas. Sempre que ativar o perfil, o KeepADB mostra primeiro os avisos do modo forçado; nada começa sem a sua confirmação.</string>
+    <string name="profile_force_off">Desativado (termina um modo forçado em curso)</string>
+    <string name="profile_webhook_help">Comunica o endereço e a porta ao seu webhook. Para o ativar é preciso um URL de webhook guardado nas Definições.</string>
+    <string name="profile_off_title">Desativação</string>
+    <string name="profile_off_help">Um toque no perfil ativo desativa o Wifi-ADB e para o temporizador e o modo forçado. O Keep-Alive e a sincronização do webhook ficam como estão. Se o Wifi-ADB for desativado noutro lado, o perfil também termina.</string>
+    <string name="profile_protection_help">Um perfil ativa o Wifi-ADB tal como o mosaico principal. Nunca altera o seu nível de proteção nem as suas redes de confiança ou bloqueadas. Com o telemóvel bloqueado, pede primeiro o desbloqueio.</string>
+    <string name="profile_add_tile">Adicionar mosaico às definições rápidas</string>
+    <string name="profile_add_tile_manual">Abra as definições rápidas, toque no botão de editar (lápis) e arraste “%1$s” para os seus mosaicos.</string>
+    <string name="profile_delete">Remover perfil</string>
+    <string name="profile_saved_toast">Perfil guardado</string>
+    <string name="profile_not_set_up">Não configurado</string>
+    <string name="settings_profiles_title">Interruptores de perfil</string>
+    <string name="settings_profiles_summary">%1$d de %2$d configurados</string>
 </resources>

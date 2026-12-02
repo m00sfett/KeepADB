@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Reads and writes Android's "Wireless debugging" switch (Settings.Global.adb_wifi_enabled).
@@ -85,14 +86,17 @@ final class KeepADB {
         final boolean manual;
         /** #1013: its direction. */
         final boolean on;
+        /** #1068: told the final result of this intent, or null. */
+        final Consumer<ToggleResult> settled;
 
         PendingToggle(Runnable runnable, boolean baselineLastDesiredOn, long baselineToken,
-                boolean manual, boolean on) {
+                boolean manual, boolean on, Consumer<ToggleResult> settled) {
             this.runnable = runnable;
             this.baselineLastDesiredOn = baselineLastDesiredOn;
             this.baselineToken = baselineToken;
             this.manual = manual;
             this.on = on;
+            this.settled = settled;
         }
     }
 
@@ -146,11 +150,16 @@ final class KeepADB {
      * Unlike a tap it never exempts the current Wi-Fi from the network protection.
      */
     static final String SOURCE_AUTOMATION = "automation";
+    /**
+     * #1068: a profile switch tile ({@link KeepADBProfiles}). A direct tap like the main tile,
+     * with exactly its semantics (no gate, the same untrusted-network exemption, #864).
+     */
+    static final String SOURCE_PROFILE = "profile";
 
     private static final Set<String> MANUAL_SOURCES = Collections.unmodifiableSet(new HashSet<>(
             Arrays.asList(SOURCE_APP, SOURCE_TILE, SOURCE_WIDGET, SOURCE_NOTIFICATION,
                     SOURCE_SHORTCUT, SOURCE_NETWORK_TRUST_PROMPT, SOURCE_SELF_PAIRING,
-                    SOURCE_TIMER, SOURCE_AUTOMATION)));
+                    SOURCE_TIMER, SOURCE_AUTOMATION, SOURCE_PROFILE)));
 
     /** True for the sources that represent a direct user action rather than an automatic one. */
     static boolean isManualSource(String source) {
@@ -544,6 +553,25 @@ final class KeepADB {
      * ToggleResult#isPermissionFailure()} is a reason to point the user at the permission grant.
      */
     static ToggleResult setEnabled(Context ctx, boolean on, String source, EnableGuard guard) {
+        return setEnabled(ctx, on, source, guard, null);
+    }
+
+    /**
+     * #1068: {@link #setEnabled(Context, boolean, String, EnableGuard)} that also tells
+     * {@code settled} the final result of exactly this intent: at once for every result but
+     * {@link ToggleResult#SCHEDULED}, otherwise once the debounced write ran ({@link
+     * ToggleResult#APPLIED} or its failure) or a newer intent replaced it ({@link
+     * ToggleResult#SUPERSEDED}). Never called under this class's lock.
+     */
+    static ToggleResult setEnabled(Context ctx, boolean on, String source, EnableGuard guard,
+            Consumer<ToggleResult> settled) {
+        ToggleResult result = setEnabledInternal(ctx, on, source, guard, settled);
+        if (settled != null && result != ToggleResult.SCHEDULED) settled.accept(result);
+        return result;
+    }
+
+    private static ToggleResult setEnabledInternal(Context ctx, boolean on, String source,
+            EnableGuard guard, Consumer<ToggleResult> settled) {
         Context appContext = ctx.getApplicationContext();
         if (isManualSource(source) && !SOURCE_SELF_PAIRING.equals(source)) {
             // #962: the user decided about Wifi-ADB; a pending self-pairing cleanup is void.
@@ -558,6 +586,11 @@ final class KeepADB {
         // the caller.
         Boolean observedOrNull = isEnabledOrNull(appContext, source);
         boolean observed = observedOrNull != null && observedOrNull;
+        if (on && Boolean.FALSE.equals(observedOrNull)) {
+            // #1068: a new session starts; an earlier profile is not revived by it (a preference
+            // write, before our lock). An activating profile marks itself after its write.
+            KeepADBProfiles.onWifiAdbOff(appContext);
+        }
         String eventName = diagnosticEventName(source);
         if (!hasPermission(appContext)) {
             KeepADBDiagnostics.event(appContext, eventName, source, "failed",
@@ -618,13 +651,21 @@ final class KeepADB {
             KeepADBPreferences.setLastDesiredOn(appContext, on);
             if (pendingToggle != null) {
                 scheduler.removeCallbacks(pendingToggle.runnable);
+                Consumer<ToggleResult> replaced = pendingToggle.settled;
+                if (replaced != null) {
+                    // #1068: outside our lock; the replaced intent will never be written.
+                    scheduler.postDelayed(() -> replaced.accept(ToggleResult.SUPERSEDED), 0);
+                }
                 pendingToggle = null;
             }
             if (!decision.isImmediate()) {
-                Runnable apply = () -> applyNow(appContext, on, source, token, networkGeneration,
-                        guard, previousLastDesiredOn);
+                Runnable apply = () -> {
+                    ToggleResult delayed = applyNow(appContext, on, source, token,
+                            networkGeneration, guard, previousLastDesiredOn);
+                    if (settled != null) settled.accept(delayed); // applyNow released the lock
+                };
                 pendingToggle = new PendingToggle(apply, previousLastDesiredOn, token,
-                        isManualSource(source), on);
+                        isManualSource(source), on, settled);
                 scheduler.postDelayed(apply, delayMs);
             }
         }
@@ -769,6 +810,8 @@ final class KeepADB {
                 // surface (and the timer's) closes the fixed port too. Only queues work on the
                 // fixed-port executor; it never calls back into this class under our lock.
                 KeepADBFixedPort.requestTeardown(appContext, source);
+                // #1068: Wifi-ADB is off, so no profile is active any more. A preference write.
+                KeepADBProfiles.onWifiAdbOff(appContext);
             }
             surfaces.refreshAll(appContext);
             return ToggleResult.APPLIED;
@@ -826,6 +869,7 @@ final class KeepADB {
         }
         // #1069: the network policy's off closes the fixed port as well; only queues work.
         KeepADBFixedPort.requestTeardown(appContext, source);
+        KeepADBProfiles.onWifiAdbOff(appContext); // #1068: a preference write only.
         Boolean actualOrNull = isEnabledOrNull(appContext, source);
         KeepADBDiagnostics.event(appContext, "policy_off", source,
                 Boolean.FALSE.equals(actualOrNull) ? "success" : "state_mismatch",

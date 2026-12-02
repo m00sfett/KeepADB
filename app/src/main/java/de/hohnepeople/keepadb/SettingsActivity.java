@@ -92,6 +92,8 @@ public class SettingsActivity extends Activity {
     private AlertDialog activeLanguageSelectionDialog;
     /** #1047: the default-duration choice, dismissed with the activity so it cannot leak. */
     private AlertDialog activeTimerDefaultDialog;
+    /** #1068: the choice of the profile switch to set up, dismissed with the activity. */
+    private AlertDialog activeProfilesDialog;
 
     static final String WEBSITE_URL = "https://keepadb.roteson.de";
 
@@ -199,6 +201,7 @@ public class SettingsActivity extends Activity {
                 new Intent(this, WarningsActivity.class).putExtra(WarningsActivity.EXTRA_MUTES, true)));
         findViewById(R.id.settings_protection_row).setOnClickListener(v ->
                 startActivity(ProtectionActivity.intent(this)));
+        findViewById(R.id.settings_profiles_row).setOnClickListener(v -> showProfileChoice());
 
         diagnosticsController = new KeepADBDiagnosticsController(this, this::openWebLink);
         findViewById(R.id.settings_reset_app).setOnClickListener(v -> showResetAppDialog());
@@ -363,6 +366,8 @@ public class SettingsActivity extends Activity {
             activeLanguageSelectionDialog = null;
         }
 
+        if (isShowing(activeProfilesDialog)) activeProfilesDialog.dismiss();
+        activeProfilesDialog = null;
         if (activeTimerDefaultDialog != null) {
             if (activeTimerDefaultDialog.isShowing()) {
                 activeTimerDefaultDialog.dismiss();
@@ -577,6 +582,31 @@ public class SettingsActivity extends Activity {
 
         // #959: the one Protection row; the page itself is drawn by ProtectionActivity.
         protectionSummary.setText(KeepADBProtectionSummary.text(this));
+        ((TextView) findViewById(R.id.settings_profiles_summary)).setText(getString(
+                R.string.settings_profiles_summary, KeepADBProfiles.configuredCount(this),
+                KeepADBProfiles.SLOTS));
+    }
+
+    /** #1068: one entry per profile switch; each opens its own screen. */
+    private void showProfileChoice() {
+        String[] entries = new String[KeepADBProfiles.SLOTS];
+        for (int slot = 1; slot <= KeepADBProfiles.SLOTS; slot++) {
+            KeepADBProfiles.Profile profile = KeepADBProfiles.load(this, slot);
+            entries[slot - 1] = KeepADBProfileTileService.defaultName(this, slot) + " – "
+                    + (profile != null ? profile.label : getString(R.string.profile_not_set_up));
+        }
+        if (isShowing(activeProfilesDialog)) activeProfilesDialog.dismiss();
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_profiles_title)
+                .setItems(entries, (d, which) ->
+                        startActivity(ProfileActivity.intent(this, which + 1, false)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        activeProfilesDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeProfilesDialog == d) activeProfilesDialog = null;
+        });
+        dialog.show();
     }
 
     private void bindVersionInfo() {

@@ -24,6 +24,18 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.14] - Unreleased
+
+### Added
+- Profile switches, part a of #1068: up to three user-configured profiles, each with its own Quick Settings tile (static slots `KeepADBProfileTileService$Slot1..3`, protected by `BIND_QUICK_SETTINGS_TILE`). A profile has a name and a bundle of KeepADB's own options: Keep-Alive on/off/unchanged, an optional Wifi-ADB timer (a new profile suggests the default duration, "No timer" shows an explicit warning), an optional force mode and Webhook Sync on/off/unchanged. A tap on an inactive profile turns Wifi-ADB on through the manual toggle path exactly like the main tile (new manual source `profile`; no network gate, the same untrusted-network exemption, Keep-Alive re-enables only where the protection level allows); with a timer the switch-on is the timer's start. The bundle (Keep-Alive, Webhook Sync, ending a running force mode or timer when the profile has none, the active marker and the force confirmation) is applied only after the write of exactly this activation went through, also when it was debounced (`KeepADB.setEnabled` and `KeepADBTimer.start` overloads that report the final result of the intent); a rejected, failed or superseded activation changes nothing and keeps a running timer. A tap on the active profile is the explicit off (Wifi-ADB off, which ends timer and force mode; no snapshot or restore). Only one profile is active at a time, the one activated last; it becomes inactive when Wifi-ADB goes off by any path: KeepADB's own off writes, the network-policy off, any "on" request that finds Wifi-ADB off (a new session), every read that finds it confirmed off, process start, and the content-triggered `KeepADBWidgetRefreshJob`, which now also runs while a profile is active (independent of Keep-Alive).
+- Enabling a profile on a locked device goes through `unlockAndRun` like the main tile (#586); the continuation is dropped after a newer explicit decision (#1022). The off stays immediate.
+- A tile whose profile is not set up opens the new profile screen (`ProfileActivity`) instead of acting. The screen explains every option and offers "Add tile to Quick Settings" (`StatusBarManager.requestAddTileService` on Android 13+, short manual instructions below). Settings gains a "Profile switches" row.
+- Profiles are part of the settings backup (`profile_<1-3>_label|keep_alive|timer|force|webhook`, strictly validated; names follow the screen's rule: trimmed, not empty, at most 30 characters, otherwise the file is rejected). The active profile is run-time state, is not exported and is cleared in the import's commit.
+
+### Security
+- A profile never starts the force mode by itself: a profile with a force duration opens the force dialog with its warnings, preselected with that duration, after the switch-on; `KeepADBForceDialog` stays the only caller of `KeepADBForceMode.activate` (#763 contract unchanged).
+- The protection level, trusted and blocked networks are not part of a profile: no existing setting maps to a per-tap change without bypassing the trust model.
+
 ## [1.16.13] - Unreleased
 
 ### Fixed

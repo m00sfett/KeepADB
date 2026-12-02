@@ -877,4 +877,34 @@
     <string name="fixed_port_status_label">TCP (без шифрования)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (без шифрования)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Профиль 1</string>
+    <string name="profile_tile_label_2">Профиль 2</string>
+    <string name="profile_tile_label_3">Профиль 3</string>
+    <string name="profile_tile_set_up">Нажмите, чтобы настроить</string>
+    <string name="profile_title">Переключатель профиля %1$d</string>
+    <string name="profile_intro">Переключатель профиля — это дополнительная плитка быстрых настроек. Одно нажатие включает Wifi-ADB и применяет параметры ниже, второе — выключает. Одновременно активен только один профиль: тот, который вы нажали последним.</string>
+    <string name="profile_name_title">Название</string>
+    <string name="profile_name_help">Отображается на плитке. Лучше коротко.</string>
+    <string name="profile_name_missing">Сначала введите название.</string>
+    <string name="profile_choice_unchanged">Не менять</string>
+    <string name="profile_choice_on">Включить</string>
+    <string name="profile_choice_off">Выключить</string>
+    <string name="profile_keep_alive_help">Keep-Alive снова включает Wifi-ADB при обрыве, но только в сетях, которые разрешает ваш уровень защиты.</string>
+    <string name="profile_timer_help">Снова выключает Wifi-ADB по истечении этого времени. Рекомендуется: %1$s.</string>
+    <string name="profile_timer_none">Без таймера</string>
+    <string name="profile_timer_none_warning">Без таймера Wifi-ADB остаётся включённым, пока вы его не выключите. Сопряжённые компьютеры всё это время могут подключаться.</string>
+    <string name="profile_force_help">Принудительный режим снова включает Wifi-ADB в любой сети, в том числе в неизвестных и заблокированных. При каждом включении профиля KeepADB сначала показывает предупреждения принудительного режима; без вашего подтверждения ничего не запускается.</string>
+    <string name="profile_force_off">Выкл. (завершает работающий принудительный режим)</string>
+    <string name="profile_webhook_help">Сообщает адрес и порт вашему вебхуку. Для включения нужен сохранённый URL вебхука в настройках.</string>
+    <string name="profile_off_title">Выключение</string>
+    <string name="profile_off_help">Нажатие на активный профиль выключает Wifi-ADB и останавливает таймер и принудительный режим. Keep-Alive и синхронизация вебхука остаются без изменений. Если Wifi-ADB выключить в другом месте, профиль тоже завершается.</string>
+    <string name="profile_protection_help">Профиль включает Wifi-ADB так же, как основная плитка. Он никогда не меняет уровень защиты, доверенные и заблокированные сети. На заблокированном телефоне сначала требуется разблокировка.</string>
+    <string name="profile_add_tile">Добавить плитку в быстрые настройки</string>
+    <string name="profile_add_tile_manual">Откройте быстрые настройки, нажмите кнопку изменения (карандаш) и перетащите «%1$s» к своим плиткам.</string>
+    <string name="profile_delete">Удалить профиль</string>
+    <string name="profile_saved_toast">Профиль сохранён</string>
+    <string name="profile_not_set_up">Не настроен</string>
+    <string name="settings_profiles_title">Переключатели профилей</string>
+    <string name="settings_profiles_summary">Настроено: %1$d из %2$d</string>
 </resources>

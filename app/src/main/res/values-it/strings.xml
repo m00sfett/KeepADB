@@ -876,4 +876,34 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_status_label">TCP (non crittografato)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (non crittografato)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profilo 1</string>
+    <string name="profile_tile_label_2">Profilo 2</string>
+    <string name="profile_tile_label_3">Profilo 3</string>
+    <string name="profile_tile_set_up">Tocca per configurare</string>
+    <string name="profile_title">Interruttore profilo %1$d</string>
+    <string name="profile_intro">Un interruttore profilo è un riquadro aggiuntivo delle impostazioni rapide. Un tocco attiva Wifi-ADB e applica le opzioni qui sotto, un secondo tocco lo disattiva. È attivo un solo profilo alla volta: l’ultimo che hai toccato.</string>
+    <string name="profile_name_title">Nome</string>
+    <string name="profile_name_help">Compare sul riquadro. Meglio breve.</string>
+    <string name="profile_name_missing">Inserisci prima un nome.</string>
+    <string name="profile_choice_unchanged">Non modificare</string>
+    <string name="profile_choice_on">Attiva</string>
+    <string name="profile_choice_off">Disattiva</string>
+    <string name="profile_keep_alive_help">Keep-Alive riattiva Wifi-ADB quando cade, ma solo nelle reti consentite dal tuo livello di protezione.</string>
+    <string name="profile_timer_help">Disattiva di nuovo Wifi-ADB dopo questo tempo. Consigliato: %1$s.</string>
+    <string name="profile_timer_none">Nessun timer</string>
+    <string name="profile_timer_none_warning">Senza timer, Wifi-ADB resta attivo finché non lo disattivi. I computer associati possono connettersi per tutto il tempo.</string>
+    <string name="profile_force_help">La modalità forzata riattiva Wifi-ADB in ogni rete, anche in quelle sconosciute e bloccate. Ogni volta che attivi il profilo, KeepADB mostra prima gli avvisi della modalità forzata; non parte nulla finché non confermi.</string>
+    <string name="profile_force_off">Disattivata (termina una modalità forzata in corso)</string>
+    <string name="profile_webhook_help">Comunica indirizzo e porta al tuo webhook. Per attivarlo serve un URL webhook salvato nelle Impostazioni.</string>
+    <string name="profile_off_title">Disattivazione</string>
+    <string name="profile_off_help">Un tocco sul profilo attivo disattiva Wifi-ADB e ferma timer e modalità forzata. Keep-Alive e la sincronizzazione webhook restano come sono. Se Wifi-ADB viene disattivato altrove, anche il profilo termina.</string>
+    <string name="profile_protection_help">Un profilo attiva Wifi-ADB come il riquadro principale. Non cambia mai il tuo livello di protezione né le tue reti affidabili o bloccate. Con il telefono bloccato chiede prima lo sblocco.</string>
+    <string name="profile_add_tile">Aggiungi riquadro alle impostazioni rapide</string>
+    <string name="profile_add_tile_manual">Apri le impostazioni rapide, tocca Modifica (matita) e trascina «%1$s» tra i tuoi riquadri.</string>
+    <string name="profile_delete">Rimuovi profilo</string>
+    <string name="profile_saved_toast">Profilo salvato</string>
+    <string name="profile_not_set_up">Non configurato</string>
+    <string name="settings_profiles_title">Interruttori profilo</string>
+    <string name="settings_profiles_summary">%1$d di %2$d configurati</string>
 </resources>

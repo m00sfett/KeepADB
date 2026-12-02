@@ -874,4 +874,34 @@
     <string name="fixed_port_status_label">TCP（暗号化なし）</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP（暗号化なし）</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">プロファイル 1</string>
+    <string name="profile_tile_label_2">プロファイル 2</string>
+    <string name="profile_tile_label_3">プロファイル 3</string>
+    <string name="profile_tile_set_up">タップして設定</string>
+    <string name="profile_title">プロファイルスイッチ %1$d</string>
+    <string name="profile_intro">プロファイルスイッチはクイック設定に追加するタイルです。1 回タップすると Wifi-ADB をオンにして下のオプションを適用し、もう一度タップするとオフにします。有効なプロファイルは常に 1 つだけで、最後にタップしたものです。</string>
+    <string name="profile_name_title">名前</string>
+    <string name="profile_name_help">タイルに表示されます。短くしてください。</string>
+    <string name="profile_name_missing">先に名前を入力してください。</string>
+    <string name="profile_choice_unchanged">変更しない</string>
+    <string name="profile_choice_on">オンにする</string>
+    <string name="profile_choice_off">オフにする</string>
+    <string name="profile_keep_alive_help">Keep-Alive は Wifi-ADB が切れたときに再びオンにしますが、保護レベルで許可されたネットワークに限ります。</string>
+    <string name="profile_timer_help">この時間が経つと Wifi-ADB を再びオフにします。おすすめ: %1$s。</string>
+    <string name="profile_timer_none">タイマーなし</string>
+    <string name="profile_timer_none_warning">タイマーがないと、Wifi-ADB はオフにするまでオンのままです。その間ずっと、ペア設定済みのコンピュータが接続できます。</string>
+    <string name="profile_force_help">強制モードは、不明なネットワークやブロックしたネットワークを含むすべてのネットワークで Wifi-ADB を再びオンにします。プロファイルをオンにするたびに KeepADB はまず強制モードの警告を表示し、確認するまで何も開始しません。</string>
+    <string name="profile_force_off">オフ（実行中の強制モードを終了）</string>
+    <string name="profile_webhook_help">アドレスとポートを Webhook に送信します。オンにするには、設定に Webhook URL が保存されている必要があります。</string>
+    <string name="profile_off_title">オフにするとき</string>
+    <string name="profile_off_help">有効なプロファイルをタップすると Wifi-ADB をオフにし、タイマーと強制モードを停止します。Keep-Alive と Webhook 同期はそのままです。ほかの場所で Wifi-ADB をオフにしても、プロファイルは終了します。</string>
+    <string name="profile_protection_help">プロファイルはメインのタイルと同じように Wifi-ADB をオンにします。保護レベルや信頼済みネットワーク、ブロックしたネットワークは変更しません。ロック中のスマートフォンでは、まずロック解除を求めます。</string>
+    <string name="profile_add_tile">クイック設定にタイルを追加</string>
+    <string name="profile_add_tile_manual">クイック設定を開き、編集（鉛筆）ボタンをタップして「%1$s」をタイルの中にドラッグしてください。</string>
+    <string name="profile_delete">プロファイルを削除</string>
+    <string name="profile_saved_toast">プロファイルを保存しました</string>
+    <string name="profile_not_set_up">未設定</string>
+    <string name="settings_profiles_title">プロファイルスイッチ</string>
+    <string name="settings_profiles_summary">設定済み: %1$d / %2$d</string>
 </resources>

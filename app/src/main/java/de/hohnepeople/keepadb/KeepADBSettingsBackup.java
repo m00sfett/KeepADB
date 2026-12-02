@@ -25,11 +25,12 @@ import java.util.regex.Pattern;
  *
  * <p><b>What is in the file.</b> Only the keys of {@link #RULES}: the protection level with the
  * trusted and blocked networks, the network rules, the privacy switches, the notification and
- * display options, the preselected timer duration and the webhook options, plus the webhook URL
- * unless the user leaves it out.
+ * display options, the preselected timer duration, the profile switches (#1068) and the webhook
+ * options, plus the webhook URL unless the user leaves it out.
  * Everything else is deliberately absent: the Keep-Alive switch itself (an import must never lead
  * to Wifi-ADB being turned on), the webhook on/off state (an import never starts reporting),
- * run-time state such as force mode and a running timer, histories, diagnostics and bookkeeping, the app language
+ * run-time state such as force mode, a running timer and the active profile, histories,
+ * diagnostics and bookkeeping, the app language
  * (Android keeps it per app) and the widgets (their IDs do not survive a reinstall). A secret such
  * as an automation token can never be exported: no rule matches it, and the export reads the rules,
  * never the whole preference file.
@@ -66,6 +67,8 @@ final class KeepADBSettingsBackup {
     private static final Pattern SSID_FIELD = Pattern.compile("trusted_ssid_(\\d{1,9})_ssid");
     private static final Pattern BLOCKED_FIELD =
             Pattern.compile("blocked_bssid_(?:ssid|name)_(.+)");
+    private static final Pattern PROFILE_LABEL = Pattern.compile(
+            "profile_[1-" + KeepADBProfiles.SLOTS + "]_" + KeepADBProfiles.FIELD_LABEL);
     private static final Pattern ID_LIST = Pattern.compile("(\\d{1,9}(,\\d{1,9})*)?");
 
     enum Type { BOOLEAN, INT, STRING, STRING_SET }
@@ -118,6 +121,21 @@ final class KeepADBSettingsBackup {
         }
         rules.add(new Rule(Pattern.quote(KeepADBPreferences.KEY_TIMER_DEFAULT_DURATION), Type.STRING,
                 durations.toArray(new String[0])));
+        // #1068: the profile switches (no secret in them); which one is active is run-time state.
+        String slot = "profile_[1-" + KeepADBProfiles.SLOTS + "]_";
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_LABEL, Type.STRING));
+        List<String> choices = new ArrayList<>();
+        for (KeepADBProfiles.Choice choice : KeepADBProfiles.Choice.values()) choices.add(choice.token);
+        rules.add(new Rule(slot + "(" + KeepADBProfiles.FIELD_KEEP_ALIVE + "|"
+                + KeepADBProfiles.FIELD_WEBHOOK + ")", Type.STRING, choices.toArray(new String[0])));
+        List<String> profileTimers = new ArrayList<>(durations);
+        profileTimers.add(KeepADBProfiles.NONE);
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_TIMER, Type.STRING,
+                profileTimers.toArray(new String[0])));
+        List<String> spans = new ArrayList<>();
+        for (KeepADBForceMode.Span span : KeepADBForceMode.Span.values()) spans.add(span.token);
+        spans.add(KeepADBProfiles.NONE);
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_FORCE, Type.STRING, spans.toArray(new String[0])));
         rules.add(new Rule(Pattern.quote(KEY_WEBHOOK_URL), Type.STRING));
         rules.add(new Rule(Pattern.quote(KEY_TRUSTED_MODE), Type.STRING,
                 KeepADBTrustedNetwork.MODE_ALL_WIFI, KeepADBTrustedNetwork.MODE_ALLOWLIST));
@@ -383,6 +401,10 @@ final class KeepADBSettingsBackup {
         if (KEY_TRUSTED_IDS.equals(key) || KEY_SSID_IDS.equals(key)) {
             return ID_LIST.matcher(value).matches();
         }
+        if (PROFILE_LABEL.matcher(key).matches()) {
+            // #1068: the rule of the profile screen; a name it would not save is rejected.
+            return value.equals(KeepADBProfiles.normalizeLabel(value));
+        }
         return !value.isEmpty();
     }
 
@@ -519,6 +541,8 @@ final class KeepADBSettingsBackup {
                 editor.putString(entry.getKey(), (String) value);
             }
         }
+        // #1068: the profile definitions were replaced, so none of them was activated as it reads now.
+        editor.remove(KeepADBProfiles.KEY_ACTIVE);
         // A new destination never starts reporting on its own; the user switches it on.
         if (urlChanged) editor.putBoolean(KEY_WEBHOOK_ENABLED, false);
         // The imported values are explicit choices: keep the one-time migrations from rewriting them.

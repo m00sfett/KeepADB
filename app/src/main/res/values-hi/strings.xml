@@ -875,4 +875,34 @@
     <string name="fixed_port_status_label">TCP (बिना एन्क्रिप्शन)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (बिना एन्क्रिप्शन)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">प्रोफ़ाइल 1</string>
+    <string name="profile_tile_label_2">प्रोफ़ाइल 2</string>
+    <string name="profile_tile_label_3">प्रोफ़ाइल 3</string>
+    <string name="profile_tile_set_up">सेट अप करने के लिए टैप करें</string>
+    <string name="profile_title">प्रोफ़ाइल स्विच %1$d</string>
+    <string name="profile_intro">प्रोफ़ाइल स्विच त्वरित सेटिंग में एक अतिरिक्त टाइल है। एक टैप Wifi-ADB चालू करता है और नीचे दिए विकल्प लागू करता है, दूसरा टैप उसे बंद करता है। एक समय में केवल एक प्रोफ़ाइल सक्रिय रहती है: जिस पर आपने आख़िर में टैप किया।</string>
+    <string name="profile_name_title">नाम</string>
+    <string name="profile_name_help">टाइल पर दिखता है। छोटा रखें।</string>
+    <string name="profile_name_missing">पहले एक नाम डालें।</string>
+    <string name="profile_choice_unchanged">न बदलें</string>
+    <string name="profile_choice_on">चालू करें</string>
+    <string name="profile_choice_off">बंद करें</string>
+    <string name="profile_keep_alive_help">Keep-Alive कनेक्शन टूटने पर Wifi-ADB को फिर से चालू करता है, लेकिन केवल उन नेटवर्क में जिन्हें आपका सुरक्षा स्तर अनुमति देता है।</string>
+    <string name="profile_timer_help">इस समय के बाद Wifi-ADB को फिर से बंद करता है। सुझाव: %1$s।</string>
+    <string name="profile_timer_none">कोई टाइमर नहीं</string>
+    <string name="profile_timer_none_warning">टाइमर के बिना Wifi-ADB तब तक चालू रहता है जब तक आप उसे बंद न करें। इस पूरे समय पेयर किए गए कंप्यूटर कनेक्ट हो सकते हैं।</string>
+    <string name="profile_force_help">फ़ोर्स मोड हर नेटवर्क में Wifi-ADB को फिर से चालू करता है, अनजान और ब्लॉक किए गए नेटवर्क में भी। हर बार प्रोफ़ाइल चालू करने पर KeepADB पहले फ़ोर्स मोड की चेतावनियाँ दिखाता है; आपकी पुष्टि के बिना कुछ शुरू नहीं होता।</string>
+    <string name="profile_force_off">बंद (चल रहे फ़ोर्स मोड को समाप्त करता है)</string>
+    <string name="profile_webhook_help">आपके वेबहुक को पता और पोर्ट भेजता है। चालू करने के लिए सेटिंग में सहेजा गया वेबहुक URL ज़रूरी है।</string>
+    <string name="profile_off_title">बंद करना</string>
+    <string name="profile_off_help">सक्रिय प्रोफ़ाइल पर टैप करने से Wifi-ADB बंद होता है और टाइमर व फ़ोर्स मोड रुकते हैं। Keep-Alive और वेबहुक सिंक जैसे हैं वैसे ही रहते हैं। कहीं और से Wifi-ADB बंद करने पर भी प्रोफ़ाइल समाप्त हो जाती है।</string>
+    <string name="profile_protection_help">प्रोफ़ाइल मुख्य टाइल की तरह Wifi-ADB चालू करती है। यह कभी आपका सुरक्षा स्तर या आपके भरोसेमंद और ब्लॉक किए गए नेटवर्क नहीं बदलती। लॉक फ़ोन पर यह पहले अनलॉक करने को कहती है।</string>
+    <string name="profile_add_tile">टाइल को त्वरित सेटिंग में जोड़ें</string>
+    <string name="profile_add_tile_manual">त्वरित सेटिंग खोलें, संपादित करें (पेंसिल) बटन पर टैप करें और “%1$s” को अपनी टाइलों में खींचें।</string>
+    <string name="profile_delete">प्रोफ़ाइल हटाएँ</string>
+    <string name="profile_saved_toast">प्रोफ़ाइल सहेजी गई</string>
+    <string name="profile_not_set_up">सेट अप नहीं</string>
+    <string name="settings_profiles_title">प्रोफ़ाइल स्विच</string>
+    <string name="settings_profiles_summary">सेट अप: %1$d / %2$d</string>
 </resources>

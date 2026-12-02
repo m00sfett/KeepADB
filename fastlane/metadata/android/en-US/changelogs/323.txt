@@ -1,0 +1,1 @@
+Profile switches: up to three Quick Settings tiles that turn Wifi-ADB on with your own set of Keep-Alive, timer, force mode and webhook options.

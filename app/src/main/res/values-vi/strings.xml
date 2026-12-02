@@ -874,4 +874,34 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="fixed_port_status_label">TCP (không mã hóa)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (không mã hóa)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Hồ sơ 1</string>
+    <string name="profile_tile_label_2">Hồ sơ 2</string>
+    <string name="profile_tile_label_3">Hồ sơ 3</string>
+    <string name="profile_tile_set_up">Nhấn để thiết lập</string>
+    <string name="profile_title">Công tắc hồ sơ %1$d</string>
+    <string name="profile_intro">Công tắc hồ sơ là một ô bổ sung trong Cài đặt nhanh. Nhấn một lần để bật Wifi-ADB và áp dụng các tùy chọn bên dưới, nhấn lần nữa để tắt. Mỗi lúc chỉ có một hồ sơ hoạt động: hồ sơ bạn nhấn sau cùng.</string>
+    <string name="profile_name_title">Tên</string>
+    <string name="profile_name_help">Hiển thị trên ô. Nên ngắn gọn.</string>
+    <string name="profile_name_missing">Hãy nhập tên trước.</string>
+    <string name="profile_choice_unchanged">Giữ nguyên</string>
+    <string name="profile_choice_on">Bật</string>
+    <string name="profile_choice_off">Tắt</string>
+    <string name="profile_keep_alive_help">Keep-Alive bật lại Wifi-ADB khi bị ngắt, nhưng chỉ ở những mạng mà mức bảo vệ của bạn cho phép.</string>
+    <string name="profile_timer_help">Tắt lại Wifi-ADB sau khoảng thời gian này. Đề xuất: %1$s.</string>
+    <string name="profile_timer_none">Không hẹn giờ</string>
+    <string name="profile_timer_none_warning">Không có hẹn giờ, Wifi-ADB vẫn bật cho đến khi bạn tắt. Các máy tính đã ghép nối có thể kết nối suốt thời gian đó.</string>
+    <string name="profile_force_help">Chế độ cưỡng chế bật lại Wifi-ADB ở mọi mạng, kể cả mạng lạ và mạng bị chặn. Mỗi lần bạn bật hồ sơ, KeepADB sẽ hiện các cảnh báo của chế độ cưỡng chế trước; không có gì bắt đầu cho đến khi bạn xác nhận.</string>
+    <string name="profile_force_off">Tắt (kết thúc chế độ cưỡng chế đang chạy)</string>
+    <string name="profile_webhook_help">Báo địa chỉ và cổng cho webhook của bạn. Để bật cần có URL webhook đã lưu trong Cài đặt.</string>
+    <string name="profile_off_title">Khi tắt</string>
+    <string name="profile_off_help">Nhấn vào hồ sơ đang hoạt động sẽ tắt Wifi-ADB và dừng hẹn giờ cùng chế độ cưỡng chế. Keep-Alive và đồng bộ webhook giữ nguyên. Tắt Wifi-ADB ở nơi khác cũng kết thúc hồ sơ.</string>
+    <string name="profile_protection_help">Hồ sơ bật Wifi-ADB giống như ô chính. Hồ sơ không bao giờ thay đổi mức bảo vệ hay các mạng tin cậy và bị chặn của bạn. Trên điện thoại đang khóa, hồ sơ sẽ yêu cầu mở khóa trước.</string>
+    <string name="profile_add_tile">Thêm ô vào Cài đặt nhanh</string>
+    <string name="profile_add_tile_manual">Mở Cài đặt nhanh, nhấn nút chỉnh sửa (bút chì) và kéo “%1$s” vào các ô của bạn.</string>
+    <string name="profile_delete">Xóa hồ sơ</string>
+    <string name="profile_saved_toast">Đã lưu hồ sơ</string>
+    <string name="profile_not_set_up">Chưa thiết lập</string>
+    <string name="settings_profiles_title">Công tắc hồ sơ</string>
+    <string name="settings_profiles_summary">Đã thiết lập %1$d/%2$d</string>
 </resources>

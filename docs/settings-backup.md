@@ -18,6 +18,7 @@ the user chooses the file, KeepADB needs no storage permission and never uploads
 | Privacy | `privacy_mode_enabled`, `notification_privacy_enabled`, `widget_privacy_enabled`, `lockscreen_privacy_enabled` |
 | Notification and display | `hide_notification_enabled`, `keep_display_on_enabled` |
 | Wifi-ADB timer | `timer_default_duration` (the preselected duration, #1000) |
+| Profile switches | `profile_<1-3>_label`, `_keep_alive`, `_timer`, `_force`, `_webhook` (#1068) |
 | Webhook options | `register_webhook_periodic_enabled`, `register_webhook_periodic_interval` |
 | Webhook URL (optional) | `register_webhook_url`, left out when the user picks "Without webhook URL" |
 
@@ -31,7 +32,7 @@ up in the file.
   `adb shell pm grant`; no file can grant it.
 - **The Keep-Alive switch** and the **webhook on/off state**: an import must not lead to Wifi-ADB
   being turned on or to reports being sent. The user switches both on again.
-- **Run-time state**: Force mode, a running Wifi-ADB timer, the last on/off intent, manual exemptions, prompt and report
+- **Run-time state**: Force mode, a running Wifi-ADB timer, the active profile switch, the last on/off intent, manual exemptions, prompt and report
   histories, diagnostics, webhook bookkeeping and the setup assistant's progress.
 - **The automation interface** (#998): neither its on/off switch nor the access token. An import
   must never open the entry point for other apps, and the token never leaves the device; switch it

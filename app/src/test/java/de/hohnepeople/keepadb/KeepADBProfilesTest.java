@@ -1,0 +1,544 @@
+package de.hohnepeople.keepadb;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/**
+ * #1068: the profile switches at their real call path: the bundle applied on "on", the explicit
+ * off, one active profile, the lock-screen gate of the tile, a tile that is not set up, that a
+ * profile neither starts the force mode nor touches the protection settings, and the settings
+ * backup round trip.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class KeepADBProfilesTest {
+
+    @Rule
+    public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
+
+    private final Context context = RuntimeEnvironment.getApplication();
+    private KeepADBFakeSettingsGateway gateway;
+    private KeepADBForceTestSupport.TestClock clock;
+    private final List<String> notices = new ArrayList<>();
+
+    /** Holds the unlock callback back and records which screen the tile would open. */
+    public static class TestTile extends KeepADBProfileTileService {
+        int slot = 1;
+        final List<Runnable> pendingUnlock = new ArrayList<>();
+        final List<Boolean> openedScreens = new ArrayList<>();
+
+        @Override
+        int slot() {
+            return slot;
+        }
+
+        @Override
+        void requestUnlockAndRun(Runnable afterUnlock) {
+            pendingUnlock.add(afterUnlock);
+        }
+
+        @Override
+        void openProfileScreen(boolean confirmForce) {
+            openedScreens.add(confirmForce);
+        }
+    }
+
+    @Before
+    public void setUp() {
+        shadowOf((Application) context).grantPermissions(
+                android.Manifest.permission.WRITE_SECURE_SETTINGS,
+                android.Manifest.permission.POST_NOTIFICATIONS);
+        resetState();
+        clock = new KeepADBForceTestSupport.TestClock();
+        KeepADBTimer.setNoticeSink((app, reason) -> notices.add(String.valueOf(reason)));
+        KeepADBTimer.setClockForTesting(clock);
+        KeepADBForceMode.setClockForTesting(clock);
+        gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADB.recordExplicitIntent(context, false);
+    }
+
+    @After
+    public void tearDown() {
+        setDeviceLocked(false);
+        resetState();
+    }
+
+    private void resetState() {
+        prefs().edit().clear().commit();
+        context.getSharedPreferences("keepadb_diagnostics", Context.MODE_PRIVATE).edit().clear().commit();
+        KeepADBTimer.resetForTesting();
+        KeepADBForceMode.resetForTesting();
+        KeepADBEndpointCoordinator.resetForTesting();
+        KeepADB.resetForTesting(context);
+        KeepADB.setSurfaceRefresherForTesting(new KeepADBFakeSurfaceRefresher());
+    }
+
+    private SharedPreferences prefs() {
+        return context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE);
+    }
+
+    private static KeepADBProfiles.Profile profile(int slot, KeepADBProfiles.Choice keepAlive,
+            KeepADBTimer.Duration timer, KeepADBForceMode.Span force) {
+        return new KeepADBProfiles.Profile(slot, "P" + slot, keepAlive, timer, force,
+                KeepADBProfiles.Choice.UNCHANGED);
+    }
+
+    private TestTile tile(int slot) {
+        TestTile tile = Robolectric.buildService(TestTile.class).create().get();
+        tile.slot = slot;
+        tile.onStartListening();
+        return tile;
+    }
+
+    private void setDeviceLocked(boolean locked) {
+        KeyguardManager keyguardManager = context.getSystemService(KeyguardManager.class);
+        shadowOf(keyguardManager).setIsKeyguardSecure(locked);
+        shadowOf(keyguardManager).setIsDeviceLocked(locked);
+    }
+
+    // ---- On / off -------------------------------------------------------------------------------
+
+    @Test
+    public void onSwitchesWifiAdbOnAndAppliesTheBundle() {
+        assertTrue(KeepADBProfiles.save(context,
+                profile(1, KeepADBProfiles.Choice.ON, KeepADBTimer.Duration.MINUTES_30, null)));
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+        } finally {
+            tile.onStopListening();
+        }
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue("the timer of the profile runs", KeepADBTimer.isActive(context));
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+        assertTrue(tile.openedScreens.isEmpty());
+    }
+
+    @Test
+    public void keepAliveOffAndUnchangedAreRespected() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADB.recordExplicitIntent(context, false);
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        KeepADBProfiles.save(context, profile(2, KeepADBProfiles.Choice.OFF, null, null));
+
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertFalse("no timer", KeepADBTimer.isActive(context));
+
+        assertTrue(KeepADBProfiles.activate(context, 2).isSuccess());
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+    }
+
+    @Test
+    public void offIsExplicitAndStopsTimerAndForceMode() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON,
+                KeepADBTimer.Duration.HOUR_1, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        gateway.writes.clear();
+
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+        } finally {
+            tile.onStopListening();
+        }
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertFalse(KeepADBTimer.isActive(context));
+        assertFalse(KeepADBForceMode.isActive(context));
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertTrue("Keep-Alive stays as it is", KeepADBPreferences.isKeepAliveEnabled(context));
+    }
+
+    @Test
+    public void onlyTheProfileActivatedLastIsActive() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        KeepADBProfiles.save(context, profile(2, KeepADBProfiles.Choice.UNCHANGED, null, null));
+
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertTrue(KeepADBProfiles.activate(context, 2).isSuccess());
+
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+        assertTrue(KeepADBProfiles.isActive(context, 2));
+        assertTrue(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void anOffByAnyOtherPathEndsTheProfile() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+
+        // Wifi-ADB on again from the main tile: the profile stays inactive.
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE).isSuccess());
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(
+                java.time.Duration.ofMillis(KeepADB.MANUAL_REENABLE_GAP_MS + 1));
+        assertTrue(gateway.isEnabled(context));
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void anOffInAndroidsSettingsReadsAsInactive() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.write(context, false); // Not through KeepADB at all, and no read in between.
+
+        // The main tile starts a new session: the old profile must not come back with it.
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE).isSuccess());
+        afterReenableGap();
+        assertTrue(gateway.isEnabled(context));
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void processStartAndTheSettingJobEndAProfileWhoseWifiAdbIsOff() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.write(context, false);
+        assertTrue(KeepADBProfiles.reconcile(context)); // KeepADBApplication#onCreate
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+
+        gateway.write(context, true);
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.write(context, false);
+        KeepADBWidgetRefreshJob job = Robolectric.buildService(KeepADBWidgetRefreshJob.class)
+                .create().get();
+        assertFalse(job.onStartJob(null));
+        assertEquals("the content-triggered job reconciles without Keep-Alive",
+                0, KeepADBProfiles.activeSlot(context));
+    }
+
+    // ---- Debounced activation (review round 1) -----------------------------------------------
+
+    /** Wifi-ADB was switched off by hand just now, so the next "on" waits in the re-enable gap. */
+    private void offJustNow() {
+        assertTrue(KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP).isSuccess());
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
+        gateway.writes.clear();
+    }
+
+    private static void afterReenableGap() {
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(
+                java.time.Duration.ofMillis(KeepADB.MANUAL_REENABLE_GAP_MS + 1));
+    }
+
+    private List<KeepADB.ToggleResult> activateScheduled() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON, null, null));
+        offJustNow();
+        List<KeepADB.ToggleResult> settled = new ArrayList<>();
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBProfiles.activate(context, 1, settled::add));
+        assertFalse("nothing of the bundle before the write", KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertTrue(settled.isEmpty());
+        return settled;
+    }
+
+    @Test
+    public void aDebouncedActivationAppliesTheBundleOnlyAfterItsWrite() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.APPLIED), settled);
+        assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void aDebouncedActivationWhoseWriteIsRejectedAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        gateway.setWriteSuccess(false);
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.WRITE_REJECTED), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void aDebouncedActivationWhoseWriteThrowsAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        gateway.setWriteThrowsSecurityException(true);
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SECURITY_EXCEPTION), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void aSupersededDebouncedActivationAppliesNothing() {
+        List<KeepADB.ToggleResult> settled = activateScheduled();
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_NOTIFICATION).isSuccess());
+        afterReenableGap();
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SUPERSEDED), settled);
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void anExpiredButUnprocessedTimerDoesNotSwitchTheProfileOff() {
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test"));
+        clock.advance(16L * 60L * 1000L); // Due, but no driver has processed the expiry yet.
+        assertTrue(KeepADBTimer.isExpiryPending(context));
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5));
+
+        assertTrue("Wifi-ADB stays on", gateway.isEnabled(context));
+        assertFalse(gateway.writes.contains(false));
+        assertFalse(KeepADBTimer.isExpiryPending(context));
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertTrue("no expiry notice", notices.isEmpty());
+        assertFalse(KeepADBTimer.finishIfExpired(context));
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void aRejectedActivationWithoutTimerKeepsTheRunningTimer() {
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test"));
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        gateway.setWriteSuccess(false);
+
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED, KeepADBProfiles.activate(context, 1));
+
+        assertTrue("the timer and its deadline survive", KeepADBTimer.isActive(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+
+        gateway.setWriteSuccess(true);
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        assertFalse("a profile without timer means no limit", KeepADBTimer.isActive(context));
+    }
+
+    // ---- Tile -----------------------------------------------------------------------------------
+
+    @Test
+    public void aTileThatIsNotSetUpOpensTheScreenAndWritesNothing() {
+        TestTile tile = tile(2);
+        try {
+            tile.onClick();
+        } finally {
+            tile.onStopListening();
+        }
+        assertEquals(Collections.singletonList(false), tile.openedScreens);
+        assertTrue(gateway.writes.isEmpty());
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void lockedEnableWaitsForTheUnlock() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON, null, null));
+        setDeviceLocked(true);
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+            assertTrue("no write before the unlock", gateway.writes.isEmpty());
+            assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+            assertEquals(1, tile.pendingUnlock.size());
+
+            setDeviceLocked(false);
+            tile.pendingUnlock.get(0).run();
+            assertEquals(Collections.singletonList(true), gateway.writes);
+            assertTrue(KeepADBProfiles.isActive(context, 1));
+        } finally {
+            tile.onStopListening();
+        }
+    }
+
+    @Test
+    public void lockedOffIsImmediate() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        gateway.writes.clear();
+        setDeviceLocked(true);
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+            assertTrue(tile.pendingUnlock.isEmpty());
+            assertEquals(Collections.singletonList(false), gateway.writes);
+        } finally {
+            tile.onStopListening();
+        }
+    }
+
+    @Test
+    public void unlockContinuationSkipsAfterANewerExplicitDecision() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        setDeviceLocked(true);
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+            assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_NOTIFICATION).isSuccess());
+            gateway.writes.clear();
+
+            setDeviceLocked(false);
+            tile.pendingUnlock.get(0).run();
+            assertTrue(gateway.writes.isEmpty());
+            assertEquals(0, KeepADBProfiles.activeSlot(context));
+        } finally {
+            tile.onStopListening();
+        }
+    }
+
+    // ---- Protection -----------------------------------------------------------------------------
+
+    @Test
+    public void aProfileNeverStartsTheForceModeItself() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null,
+                KeepADBForceMode.Span.HOURS_24));
+        TestTile tile = tile(1);
+        try {
+            tile.onClick();
+        } finally {
+            tile.onStopListening();
+        }
+        assertTrue(gateway.isEnabled(context));
+        assertFalse("only the force dialog starts it (#763)", KeepADBForceMode.isActive(context));
+        assertEquals("the tile asks for the confirmation instead",
+                Collections.singletonList(true), tile.openedScreens);
+    }
+
+    @Test
+    public void aProfileWithoutForceModeEndsARunningOne() {
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertFalse(KeepADBForceMode.isActive(context));
+    }
+
+    @Test
+    public void aProfileLeavesTheProtectionSettingsAlone() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBNetworkBlocklist.blockBssid(context, "11:22:33:44:55:66", "Cafe", null);
+        Map<String, Object> before = protectionKeys();
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, "All", KeepADBProfiles.Choice.ON,
+                null, null, KeepADBProfiles.Choice.ON));
+
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+
+        assertEquals(before, protectionKeys());
+        assertTrue("same manual path as the main tile", KeepADB.isManualSource(KeepADB.SOURCE_PROFILE));
+        assertTrue(KeepADBDiagnostics.export(context).contains("source=profile"));
+    }
+
+    private Map<String, Object> protectionKeys() {
+        Map<String, Object> out = new HashMap<>();
+        for (Map.Entry<String, ?> e : prefs().getAll().entrySet()) {
+            String key = e.getKey();
+            if (key.startsWith("trusted_") || key.startsWith("blocked_")
+                    || key.contains("shutdown_enabled")) {
+                out.put(key, e.getValue());
+            }
+        }
+        return out;
+    }
+
+    // ---- Backup ---------------------------------------------------------------------------------
+
+    @Test
+    public void profilesSurviveTheSettingsBackupButTheActiveOneDoesNot() throws Exception {
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, "Desk", KeepADBProfiles.Choice.ON,
+                KeepADBTimer.Duration.HOURS_2, null, KeepADBProfiles.Choice.OFF));
+        KeepADBProfiles.save(context, profile(3, KeepADBProfiles.Choice.OFF, null,
+                KeepADBForceMode.Span.DAYS_7));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        String file = KeepADBSettingsBackup.export(context, false, 1_000L, "test");
+        assertFalse(file.contains(KeepADBProfiles.KEY_ACTIVE));
+
+        prefs().edit().clear().commit();
+        KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file));
+
+        KeepADBProfiles.Profile desk = KeepADBProfiles.load(context, 1);
+        assertNotNull(desk);
+        assertEquals("Desk", desk.label);
+        assertEquals(KeepADBProfiles.Choice.ON, desk.keepAlive);
+        assertEquals(KeepADBTimer.Duration.HOURS_2, desk.timer);
+        assertNull(desk.force);
+        assertEquals(KeepADBProfiles.Choice.OFF, desk.webhook);
+        assertNull(KeepADBProfiles.load(context, 2));
+        assertEquals(KeepADBForceMode.Span.DAYS_7, KeepADBProfiles.load(context, 3).force);
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void anImportReplacingTheActiveDefinitionEndsTheActiveProfile() throws Exception {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.OFF, null, null));
+        String file = KeepADBSettingsBackup.export(context, false, 1_000L, "test");
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON, null, null));
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+        assertTrue(KeepADBProfiles.isActive(context, 1));
+
+        KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file));
+
+        assertTrue("Wifi-ADB stays on", gateway.isEnabled(context));
+        assertEquals(KeepADBProfiles.Choice.OFF, KeepADBProfiles.load(context, 1).keepAlive);
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertFalse(KeepADBProfiles.isActive(context, 1));
+    }
+
+    @Test
+    public void nameRuleIsSharedByTheScreenAndTheImport() {
+        assertEquals("Desk", KeepADBProfiles.normalizeLabel("  Desk "));
+        assertNull(KeepADBProfiles.normalizeLabel("   "));
+        String tooLong = "x".repeat(KeepADBProfiles.MAX_LABEL_LENGTH + 1);
+        assertNull(KeepADBProfiles.normalizeLabel(tooLong));
+        assertFalse(KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, tooLong,
+                KeepADBProfiles.Choice.UNCHANGED, null, null, KeepADBProfiles.Choice.UNCHANGED)));
+        for (String bad : new String[] {"   ", " Desk", tooLong}) {
+            String file = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":"
+                    + "{\"privacy_mode_enabled\":true,\"profile_1_label\":\"" + bad + "\"}}";
+            try {
+                KeepADBSettingsBackup.parse(file);
+                fail("an invalid name must be rejected: '" + bad + "'");
+            } catch (KeepADBSettingsBackup.ImportException e) {
+                assertEquals(KeepADBSettingsBackup.Error.INVALID_VALUE, e.error);
+            }
+        }
+        assertFalse("nothing was applied", KeepADBPreferences.isAppPrivacyEnabled(context));
+    }
+
+    @Test
+    public void anInvalidProfileValueRejectsTheFile() {
+        String file = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":"
+                + "{\"profile_1_label\":\"X\",\"profile_1_force\":\"forever\"}}";
+        try {
+            KeepADBSettingsBackup.parse(file);
+            fail("an unknown force span must be rejected");
+        } catch (KeepADBSettingsBackup.ImportException e) {
+            assertEquals(KeepADBSettingsBackup.Error.INVALID_VALUE, e.error);
+        }
+    }
+}
