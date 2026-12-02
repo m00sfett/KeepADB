@@ -33,7 +33,9 @@ public final class FixedPortResult {
         /** {@code tcpip:} went out but the port did not accept the key in time; it may be open. */
         NOT_VERIFIED,
         /** {@code usb:} went out but the port still accepts connections. */
-        STILL_OPEN
+        STILL_OPEN,
+        /** The caller withdrew its authorization before {@code tcpip:} went out; nothing was sent. */
+        NOT_ALLOWED
     }
 
     public final Status status;

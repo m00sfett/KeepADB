@@ -162,6 +162,24 @@ public class FixedPortEngineTest {
         assertTrue(result.portMayBeOpen());
     }
 
+    /** #1069 review: a withdrawn authorization stops before the next tcpip: attempt. */
+    @Test(timeout = 30_000)
+    public void aWithdrawnAuthorizationSendsNothing() throws Exception {
+        keys.create();
+        int target = freePort(LOOPBACK);
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                service -> startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.ACCEPT)));
+        int[] asked = {0};
+        // Allowed for the first (dead) candidate, withdrawn before the live one.
+        FixedPortResult result = engine.activate(target,
+                Arrays.asList(freePort(LOOPBACK), tls.port()), null, () -> asked[0]++ == 0);
+        assertEquals(FixedPortResult.Reason.NOT_ALLOWED, result.reason);
+        assertFalse(result.portMayBeOpen());
+        assertEquals(2, asked[0]);
+        assertEquals(Collections.emptyList(), tls.services);
+    }
+
     @Test(timeout = 30_000)
     public void verificationWaitsForTheRestartedAdbd() throws Exception {
         keys.create();

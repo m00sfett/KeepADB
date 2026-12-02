@@ -8,6 +8,7 @@ import java.net.UnknownHostException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
 /**
@@ -90,6 +91,17 @@ public final class FixedPortEngine {
      * {@code lanIpv4} is the device's own Wi-Fi address or {@code null}.
      */
     public FixedPortResult activate(int port, List<Integer> tlsPorts, String lanIpv4) {
+        return activate(port, tlsPorts, lanIpv4, () -> true);
+    }
+
+    /**
+     * As above, but {@code allowed} is asked right before every {@code tcpip:} attempt (#1069
+     * review): the caller's authorization (lock state, network policy, feature switch) may have
+     * gone stale during discovery. A {@code false} ends the activation as
+     * {@link FixedPortResult.Reason#NOT_ALLOWED} without sending anything further.
+     */
+    public FixedPortResult activate(int port, List<Integer> tlsPorts, String lanIpv4,
+            BooleanSupplier allowed) {
         requireValidPort(port);
         AdbIdentity key = loadKey();
         if (key == null) {
@@ -104,6 +116,10 @@ public final class FixedPortEngine {
         hostLoop:
         for (InetAddress host : hosts) {
             for (int tlsPort : tlsPorts) {
+                if (!allowed.getAsBoolean()) {
+                    return FixedPortResult.activationFailed(port,
+                            FixedPortResult.Reason.NOT_ALLOWED);
+                }
                 try {
                     client.sendOverTls(host, tlsPort, key, FixedPortClient.Service.tcpip(port));
                     sent = true;
