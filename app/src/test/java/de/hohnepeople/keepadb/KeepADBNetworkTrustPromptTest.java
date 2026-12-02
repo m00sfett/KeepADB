@@ -332,7 +332,7 @@ public class KeepADBNetworkTrustPromptTest {
 
     /**
      * #643 (AK1): with ACCESS_BACKGROUND_LOCATION the identity is readable after a background
-     * start (measurement "Nachtrag 5", API 30 to 36.1), so the real call path -- {@link
+     * start (measurement "Addendum 5", API 30 to 36.1), so the real call path -- {@link
      * KeepADBNetworkTrustPrompt#onBlockedByUntrustedNetwork} and {@link
      * KeepADBTrustedNetwork#getBlockReason} -- must see an ordinary unlisted network: the
      * allow/block prompt and UNTRUSTED_NETWORK, never the identity-unavailable fallback.
@@ -602,7 +602,7 @@ public class KeepADBNetworkTrustPromptTest {
 
     /**
      * #628: measured for #626 (see {@code docs/archive/trusted-networks-measurements-2026-09.md},
-     * "Nachtrag 3") --
+     * "Addendum 3") --
      * on API 33, when both permission and location service are fine and the identity is still
      * unavailable, the actual cause is a Keep-Alive service that was started from the background
      * and never received a While-in-Use location grant for its foreground-service record. Neither

@@ -1,0 +1,1 @@
+Project documentation cleaned up: outdated material archived, all documents now in English. No change to the app itself.

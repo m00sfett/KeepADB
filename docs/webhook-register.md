@@ -3,7 +3,7 @@
 This page describes only what the KeepADB app code configures and sends locally. It does not
 establish an external receiver's current state, a server route, a database effect, or any fields
 permanently stored by a receiver. An earlier server inspection is kept as a historical, unverified
-design in [issue 539](design/issue-539-multi-transport-register-contract.md).
+design in [issue 539](archive/issue-539-multi-transport-register-contract.md).
 
 ## Setup and enabling or disabling
 
