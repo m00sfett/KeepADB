@@ -868,4 +868,8 @@
     <string name="fixed_port_channel_name">फ़िक्स्ड TCP पोर्ट की चेतावनियाँ</string>
     <string name="fixed_port_teardown_failed_title">फ़िक्स्ड पोर्ट अब भी खुला हो सकता है</string>
     <string name="fixed_port_teardown_failed_text">KeepADB बिना एन्क्रिप्शन वाला पोर्ट %1$d बंद नहीं कर सका। फ़ोन के रीस्टार्ट होने तक यह खुला रह सकता है। इसे बंद करने के लिए फ़ोन रीस्टार्ट करें।</string>
+    <string name="fixed_port_status_cleanup_required">ADB कुंजी हटाई नहीं जा सकी। फिर कोशिश करने के लिए “कुंजी हटाएँ और बंद करें” पर टैप करें।</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB अपनी निगरानी सेवा शुरू नहीं कर सका, इसलिए उसने पोर्ट नहीं खोला। KeepADB खुला रखकर फिर कोशिश करें।</string>
+    <string name="fixed_port_reason_persistence">KeepADB पोर्ट की स्थिति सेव नहीं कर सका, इसलिए उसने पोर्ट नहीं खोला।</string>
+    <string name="fixed_port_reason_not_allowed">पोर्ट खुलने से पहले स्थितियाँ बदल गईं, इसलिए वह बंद रहा।</string>
 </resources>

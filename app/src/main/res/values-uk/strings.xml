@@ -870,4 +870,8 @@
     <string name="fixed_port_channel_name">Попередження фіксованого TCP-порту</string>
     <string name="fixed_port_teardown_failed_title">Фіксований порт, можливо, ще відкритий</string>
     <string name="fixed_port_teardown_failed_text">KeepADB не зміг закрити незашифрований порт %1$d. Він може залишатися відкритим до перезапуску телефона. Перезапустіть телефон, щоб закрити його.</string>
+    <string name="fixed_port_status_cleanup_required">Не вдалося видалити ключ ADB. Торкніться «Видалити ключ і вимкнути», щоб спробувати ще раз.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB не зміг запустити службу спостереження, тому не відкрив порт. Спробуйте ще раз, коли KeepADB відкрито.</string>
+    <string name="fixed_port_reason_persistence">KeepADB не зміг зберегти стан порту, тому не відкрив його.</string>
+    <string name="fixed_port_reason_not_allowed">Умови змінилися до відкриття порту, тому він залишився закритим.</string>
 </resources>

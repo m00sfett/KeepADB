@@ -870,4 +870,8 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_channel_name">Ostrzeżenia stałego portu TCP</string>
     <string name="fixed_port_teardown_failed_title">Stały port może być nadal otwarty</string>
     <string name="fixed_port_teardown_failed_text">KeepADB nie mógł zamknąć nieszyfrowanego portu %1$d. Może pozostać otwarty do ponownego uruchomienia telefonu. Uruchom telefon ponownie, aby go zamknąć.</string>
+    <string name="fixed_port_status_cleanup_required">Nie udało się usunąć klucza ADB. Kliknij „Usuń klucz i wyłącz”, aby spróbować ponownie.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB nie mógł uruchomić usługi nadzoru, więc nie otworzył portu. Spróbuj ponownie przy otwartym KeepADB.</string>
+    <string name="fixed_port_reason_persistence">KeepADB nie mógł zapisać stanu portu, więc go nie otworzył.</string>
+    <string name="fixed_port_reason_not_allowed">Warunki zmieniły się przed otwarciem portu, więc pozostał zamknięty.</string>
 </resources>

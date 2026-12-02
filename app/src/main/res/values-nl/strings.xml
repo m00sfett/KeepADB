@@ -868,4 +868,8 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_channel_name">Waarschuwingen vaste TCP-poort</string>
     <string name="fixed_port_teardown_failed_title">Vaste poort is misschien nog open</string>
     <string name="fixed_port_teardown_failed_text">KeepADB kon de onversleutelde poort %1$d niet sluiten. Hij kan open blijven tot de telefoon opnieuw opstart. Start de telefoon opnieuw op om hem te sluiten.</string>
+    <string name="fixed_port_status_cleanup_required">De ADB-sleutel kon niet worden verwijderd. Tik op “Sleutel verwijderen en uitschakelen” om het opnieuw te proberen.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB kon zijn bewakingsdienst niet starten en heeft de poort daarom niet geopend. Probeer het opnieuw terwijl KeepADB open is.</string>
+    <string name="fixed_port_reason_persistence">KeepADB kon de status van de poort niet opslaan en heeft de poort daarom niet geopend.</string>
+    <string name="fixed_port_reason_not_allowed">De omstandigheden veranderden voordat de poort openging, dus hij bleef dicht.</string>
 </resources>

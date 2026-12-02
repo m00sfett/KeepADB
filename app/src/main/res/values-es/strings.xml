@@ -869,4 +869,8 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="fixed_port_channel_name">Avisos del puerto TCP fijo</string>
     <string name="fixed_port_teardown_failed_title">Puede que el puerto fijo siga abierto</string>
     <string name="fixed_port_teardown_failed_text">KeepADB no pudo cerrar el puerto sin cifrar %1$d. Puede seguir abierto hasta que se reinicie el teléfono. Reinicia el teléfono para cerrarlo.</string>
+    <string name="fixed_port_status_cleanup_required">No se pudo eliminar la clave ADB. Toca “Eliminar clave y desactivar” para intentarlo de nuevo.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB no pudo iniciar su servicio de vigilancia, así que no abrió el puerto. Inténtalo de nuevo con KeepADB abierto.</string>
+    <string name="fixed_port_reason_persistence">KeepADB no pudo guardar el estado del puerto, así que no lo abrió.</string>
+    <string name="fixed_port_reason_not_allowed">Las condiciones cambiaron antes de abrir el puerto, así que siguió cerrado.</string>
 </resources>

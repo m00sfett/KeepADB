@@ -868,4 +868,8 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_channel_name">Warnungen zum festen TCP-Port</string>
     <string name="fixed_port_teardown_failed_title">Fester Port ist eventuell noch offen</string>
     <string name="fixed_port_teardown_failed_text">KeepADB konnte den unverschlüsselten Port %1$d nicht schließen. Er kann bis zum Neustart des Telefons offen bleiben. Starte das Telefon neu, um ihn zu schließen.</string>
+    <string name="fixed_port_status_cleanup_required">Der ADB-Schlüssel konnte nicht gelöscht werden. Tippe auf „Schlüssel löschen &amp; ausschalten“, um es erneut zu versuchen.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB konnte seinen Überwachungsdienst nicht starten und hat den Port deshalb nicht geöffnet. Versuche es erneut, während KeepADB geöffnet ist.</string>
+    <string name="fixed_port_reason_persistence">KeepADB konnte den Port-Zustand nicht speichern und hat den Port deshalb nicht geöffnet.</string>
+    <string name="fixed_port_reason_not_allowed">Die Bedingungen haben sich vor dem Öffnen geändert, deshalb blieb der Port geschlossen.</string>
 </resources>

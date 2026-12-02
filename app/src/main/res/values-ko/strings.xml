@@ -867,4 +867,8 @@
     <string name="fixed_port_channel_name">고정 TCP 포트 경고</string>
     <string name="fixed_port_teardown_failed_title">고정 포트가 아직 열려 있을 수 있음</string>
     <string name="fixed_port_teardown_failed_text">KeepADB가 암호화되지 않은 포트 %1$d을(를) 닫지 못했습니다. 휴대전화를 다시 시작할 때까지 열려 있을 수 있습니다. 닫으려면 휴대전화를 다시 시작하세요.</string>
+    <string name="fixed_port_status_cleanup_required">ADB 키를 삭제하지 못했습니다. 다시 시도하려면 “키 삭제 및 사용 중지”를 탭하세요.</string>
+    <string name="fixed_port_reason_no_watcher">KeepADB가 감시 서비스를 시작하지 못해 포트를 열지 않았습니다. KeepADB를 연 상태에서 다시 시도하세요.</string>
+    <string name="fixed_port_reason_persistence">KeepADB가 포트 상태를 저장하지 못해 포트를 열지 않았습니다.</string>
+    <string name="fixed_port_reason_not_allowed">포트를 열기 전에 조건이 바뀌어 포트가 닫힌 상태로 남았습니다.</string>
 </resources>
