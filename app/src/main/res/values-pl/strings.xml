@@ -877,4 +877,34 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_status_label">TCP (nieszyfrowane)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (nieszyfrowane)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profil 1</string>
+    <string name="profile_tile_label_2">Profil 2</string>
+    <string name="profile_tile_label_3">Profil 3</string>
+    <string name="profile_tile_set_up">Dotknij, aby skonfigurować</string>
+    <string name="profile_title">Przełącznik profilu %1$d</string>
+    <string name="profile_intro">Przełącznik profilu to dodatkowy kafelek szybkich ustawień. Jedno dotknięcie włącza Wifi-ADB i stosuje poniższe opcje, drugie je wyłącza. Aktywny jest zawsze tylko jeden profil: ten dotknięty jako ostatni.</string>
+    <string name="profile_name_title">Nazwa</string>
+    <string name="profile_name_help">Widoczna na kafelku. Najlepiej krótka.</string>
+    <string name="profile_name_missing">Najpierw wpisz nazwę.</string>
+    <string name="profile_choice_unchanged">Bez zmian</string>
+    <string name="profile_choice_on">Włącz</string>
+    <string name="profile_choice_off">Wyłącz</string>
+    <string name="profile_keep_alive_help">Keep-Alive ponownie włącza Wifi-ADB, gdy się rozłączy, ale tylko w sieciach dozwolonych przez poziom ochrony.</string>
+    <string name="profile_timer_help">Po tym czasie ponownie wyłącza Wifi-ADB. Propozycja: %1$s.</string>
+    <string name="profile_timer_none">Bez timera</string>
+    <string name="profile_timer_none_warning">Bez timera Wifi-ADB pozostaje włączone, dopóki go nie wyłączysz. Sparowane komputery mogą się łączyć przez cały ten czas.</string>
+    <string name="profile_force_help">Tryb wymuszony ponownie włącza Wifi-ADB w każdej sieci, także w nieznanych i zablokowanych. Za każdym razem, gdy włączasz profil, KeepADB najpierw pokazuje ostrzeżenia trybu wymuszonego; bez Twojego potwierdzenia nic się nie uruchomi.</string>
+    <string name="profile_force_off">Wyłączony (kończy trwający tryb wymuszony)</string>
+    <string name="profile_webhook_help">Przekazuje adres i port do Twojego webhooka. Włączenie wymaga zapisanego adresu URL webhooka w Ustawieniach.</string>
+    <string name="profile_off_title">Wyłączanie</string>
+    <string name="profile_off_help">Dotknięcie aktywnego profilu wyłącza Wifi-ADB oraz zatrzymuje timer i tryb wymuszony. Keep-Alive i synchronizacja webhooka pozostają bez zmian. Wyłączenie Wifi-ADB w innym miejscu również kończy profil.</string>
+    <string name="profile_protection_help">Profil włącza Wifi-ADB tak jak główny kafelek. Nigdy nie zmienia poziomu ochrony ani zaufanych i zablokowanych sieci. Na zablokowanym telefonie najpierw prosi o odblokowanie.</string>
+    <string name="profile_add_tile">Dodaj kafelek do szybkich ustawień</string>
+    <string name="profile_add_tile_manual">Otwórz szybkie ustawienia, dotknij przycisku edycji (ołówek) i przeciągnij „%1$s” do swoich kafelków.</string>
+    <string name="profile_delete">Usuń profil</string>
+    <string name="profile_saved_toast">Profil zapisany</string>
+    <string name="profile_not_set_up">Nieskonfigurowany</string>
+    <string name="settings_profiles_title">Przełączniki profili</string>
+    <string name="settings_profiles_summary">Skonfigurowano %1$d z %2$d</string>
 </resources>

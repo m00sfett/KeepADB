@@ -874,4 +874,34 @@
     <string name="fixed_port_status_label">TCP（未加密）</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP（未加密）</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">設定檔 1</string>
+    <string name="profile_tile_label_2">設定檔 2</string>
+    <string name="profile_tile_label_3">設定檔 3</string>
+    <string name="profile_tile_set_up">輕觸以設定</string>
+    <string name="profile_title">設定檔開關 %1$d</string>
+    <string name="profile_intro">設定檔開關是快速設定中額外的一個圖塊。輕觸一次即開啟 Wifi-ADB 並套用下方選項，再輕觸一次則關閉。同一時間只有一個設定檔處於啟用狀態：也就是你最後輕觸的那一個。</string>
+    <string name="profile_name_title">名稱</string>
+    <string name="profile_name_help">顯示在圖塊上，請盡量簡短。</string>
+    <string name="profile_name_missing">請先輸入名稱。</string>
+    <string name="profile_choice_unchanged">保持不變</string>
+    <string name="profile_choice_on">開啟</string>
+    <string name="profile_choice_off">關閉</string>
+    <string name="profile_keep_alive_help">Keep-Alive 會在 Wifi-ADB 中斷時重新開啟，但僅限於你的保護等級允許的網路。</string>
+    <string name="profile_timer_help">在這段時間後再次關閉 Wifi-ADB。建議：%1$s。</string>
+    <string name="profile_timer_none">不使用計時器</string>
+    <string name="profile_timer_none_warning">不使用計時器時，Wifi-ADB 會一直開啟，直到你將其關閉。這段期間已配對的電腦都能連線。</string>
+    <string name="profile_force_help">強制模式會在所有網路中重新開啟 Wifi-ADB，包括未知和已封鎖的網路。每次開啟這個設定檔時，KeepADB 都會先顯示強制模式的警告；未經你確認，不會啟動任何內容。</string>
+    <string name="profile_force_off">關閉（結束執行中的強制模式）</string>
+    <string name="profile_webhook_help">將位址和連接埠回報給你的 Webhook。開啟前需要在設定中儲存 Webhook URL。</string>
+    <string name="profile_off_title">關閉時</string>
+    <string name="profile_off_help">輕觸啟用中的設定檔會關閉 Wifi-ADB，並停止計時器和強制模式。Keep-Alive 和 Webhook 同步維持不變。在其他地方關閉 Wifi-ADB 也會結束這個設定檔。</string>
+    <string name="profile_protection_help">設定檔會像主圖塊一樣開啟 Wifi-ADB。它絕不會變更你的保護等級，也不會變更信任的網路和已封鎖的網路。手機鎖定時，會先要求解鎖。</string>
+    <string name="profile_add_tile">將圖塊新增至快速設定</string>
+    <string name="profile_add_tile_manual">開啟快速設定，輕觸編輯（鉛筆）按鈕，然後將「%1$s」拖曳到你的圖塊中。</string>
+    <string name="profile_delete">移除設定檔</string>
+    <string name="profile_saved_toast">設定檔已儲存</string>
+    <string name="profile_not_set_up">尚未設定</string>
+    <string name="settings_profiles_title">設定檔開關</string>
+    <string name="settings_profiles_summary">已設定 %1$d 個，共 %2$d 個</string>
 </resources>

@@ -116,6 +116,9 @@ public class PrivacyToggleTitleBarsTest {
                 // #999: the plugin edit screen lists the requests and the calling app's name; it
                 // shows no network name or address either.
                 if (file.getFileName().toString().equals("activity_plugin_edit.xml")) continue;
+                // #1068: the profile screen lists a name and option choices; it shows no network name
+                // or address either.
+                if (file.getFileName().toString().equals("activity_profile.xml")) continue;
                 if (xml.contains("@color/banner_red") && xml.contains("@+id/header_bar")) {
                     redBars++;
                     assertTrue(file.getFileName() + " has a red header bar and needs the eye",

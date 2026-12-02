@@ -875,4 +875,34 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_status_label">TCP (onversleuteld)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (onversleuteld)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profiel 1</string>
+    <string name="profile_tile_label_2">Profiel 2</string>
+    <string name="profile_tile_label_3">Profiel 3</string>
+    <string name="profile_tile_set_up">Tik om in te stellen</string>
+    <string name="profile_title">Profielschakelaar %1$d</string>
+    <string name="profile_intro">Een profielschakelaar is een extra tegel in de snelle instellingen. Eén tik zet Wifi-ADB aan en past de opties hieronder toe, een tweede tik zet het uit. Er is altijd maar één profiel actief: het profiel waarop je het laatst tikte.</string>
+    <string name="profile_name_title">Naam</string>
+    <string name="profile_name_help">Staat op de tegel. Houd het kort.</string>
+    <string name="profile_name_missing">Vul eerst een naam in.</string>
+    <string name="profile_choice_unchanged">Niet wijzigen</string>
+    <string name="profile_choice_on">Aanzetten</string>
+    <string name="profile_choice_off">Uitzetten</string>
+    <string name="profile_keep_alive_help">Keep-Alive zet Wifi-ADB weer aan als het wegvalt, maar alleen in netwerken die je beveiligingsniveau toestaat.</string>
+    <string name="profile_timer_help">Zet Wifi-ADB na deze tijd weer uit. Voorstel: %1$s.</string>
+    <string name="profile_timer_none">Geen timer</string>
+    <string name="profile_timer_none_warning">Zonder timer blijft Wifi-ADB aan tot je het uitzet. Gekoppelde computers kunnen al die tijd verbinden.</string>
+    <string name="profile_force_help">De geforceerde modus zet Wifi-ADB in elk netwerk weer aan, ook in onbekende en geblokkeerde. Telkens als je het profiel aanzet, toont KeepADB eerst de waarschuwingen van de geforceerde modus; zonder jouw bevestiging start er niets.</string>
+    <string name="profile_force_off">Uit (beëindigt een lopende geforceerde modus)</string>
+    <string name="profile_webhook_help">Meldt adres en poort aan je webhook. Aanzetten vereist een opgeslagen webhook-URL in de instellingen.</string>
+    <string name="profile_off_title">Uitzetten</string>
+    <string name="profile_off_help">Een tik op het actieve profiel zet Wifi-ADB uit en stopt de timer en de geforceerde modus. Keep-Alive en webhooksynchronisatie blijven zoals ze zijn. Wordt Wifi-ADB ergens anders uitgezet, dan eindigt het profiel ook.</string>
+    <string name="profile_protection_help">Een profiel zet Wifi-ADB aan zoals de hoofdtegel. Het wijzigt nooit je beveiligingsniveau of je vertrouwde en geblokkeerde netwerken. Op een vergrendelde telefoon vraagt het eerst om te ontgrendelen.</string>
+    <string name="profile_add_tile">Tegel toevoegen aan snelle instellingen</string>
+    <string name="profile_add_tile_manual">Open de snelle instellingen, tik op bewerken (potlood) en sleep ‘%1$s’ naar je tegels.</string>
+    <string name="profile_delete">Profiel verwijderen</string>
+    <string name="profile_saved_toast">Profiel opgeslagen</string>
+    <string name="profile_not_set_up">Niet ingesteld</string>
+    <string name="settings_profiles_title">Profielschakelaars</string>
+    <string name="settings_profiles_summary">%1$d van %2$d ingesteld</string>
 </resources>

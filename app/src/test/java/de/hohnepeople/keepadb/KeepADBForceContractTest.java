@@ -158,9 +158,10 @@ public class KeepADBForceContractTest {
         // this app and changes that widget's own display settings, see KeepADBWidgetConfigActivity).
         // #998 added the automation receiver deliberately (opt-in, token; KeepADBAutomationTest).
         // #999 added the plugin edit activities and receivers (KeepADBTaskerPluginTest).
+        // #1068 added the three profile tiles, bindable by the system only like the main tile.
         assertEquals("exported components: the launcher activity, the quick settings tile, the"
-                + " widget's configure activity, the automation receiver and the four plugin"
-                + " components", 8,
+                + " three profile tiles, the widget's configure activity, the automation receiver"
+                + " and the four plugin components", 11,
                 countOccurrences(manifest, "android:exported=\"true\""));
         int configureStart = manifest.indexOf("android:name=\".KeepADBWidgetConfigActivity\"");
         assertTrue(configureStart >= 0);

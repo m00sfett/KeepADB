@@ -622,6 +622,10 @@ public class KeepADBResourceContractTest {
         result.put("endpoint_fixed_port_format", new Object[] {stringWitness});
         result.put("endpoint_fixed_port_short_format", new Object[] {stringWitness});
         result.put("warnings_closed", new Object[] {stringWitness});
+        result.put("profile_title", new Object[] {1});
+        result.put("profile_timer_help", new Object[] {stringWitness});
+        result.put("profile_add_tile_manual", new Object[] {stringWitness});
+        result.put("settings_profiles_summary", new Object[] {1, 3});
         result.put("onboarding_step_counter", new Object[] {integerWitness, integerWitness});
         result.put("onboarding_pane_title", new Object[] {integerWitness, integerWitness, stringWitness});
         result.put("onboarding_intro_title_new", new Object[] {integerWitness});

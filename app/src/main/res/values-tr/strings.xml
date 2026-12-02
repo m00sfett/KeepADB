@@ -875,4 +875,34 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_status_label">TCP (şifresiz)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (şifresiz)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profil 1</string>
+    <string name="profile_tile_label_2">Profil 2</string>
+    <string name="profile_tile_label_3">Profil 3</string>
+    <string name="profile_tile_set_up">Ayarlamak için dokunun</string>
+    <string name="profile_title">Profil anahtarı %1$d</string>
+    <string name="profile_intro">Profil anahtarı, Hızlı Ayarlar’da ek bir karodur. Bir dokunuş Wifi-ADB’yi açar ve aşağıdaki seçenekleri uygular, ikinci dokunuş kapatır. Aynı anda yalnızca bir profil etkindir: en son dokunduğunuz.</string>
+    <string name="profile_name_title">Ad</string>
+    <string name="profile_name_help">Karo üzerinde görünür. Kısa tutun.</string>
+    <string name="profile_name_missing">Önce bir ad girin.</string>
+    <string name="profile_choice_unchanged">Değiştirme</string>
+    <string name="profile_choice_on">Aç</string>
+    <string name="profile_choice_off">Kapat</string>
+    <string name="profile_keep_alive_help">Keep-Alive, Wifi-ADB kesildiğinde onu yeniden açar; ancak yalnızca koruma düzeyinizin izin verdiği ağlarda.</string>
+    <string name="profile_timer_help">Bu sürenin sonunda Wifi-ADB’yi yeniden kapatır. Önerilen: %1$s.</string>
+    <string name="profile_timer_none">Zamanlayıcı yok</string>
+    <string name="profile_timer_none_warning">Zamanlayıcı olmadan Wifi-ADB siz kapatana kadar açık kalır. Eşlenmiş bilgisayarlar bu süre boyunca bağlanabilir.</string>
+    <string name="profile_force_help">Zorunlu mod, Wifi-ADB’yi bilinmeyen ve engellenmiş ağlar dahil her ağda yeniden açar. Profili her açtığınızda KeepADB önce zorunlu modun uyarılarını gösterir; siz onaylamadan hiçbir şey başlamaz.</string>
+    <string name="profile_force_off">Kapalı (çalışan zorunlu modu bitirir)</string>
+    <string name="profile_webhook_help">Adresi ve bağlantı noktasını webhook’unuza bildirir. Açmak için Ayarlar’da kayıtlı bir webhook URL’si gerekir.</string>
+    <string name="profile_off_title">Kapatma</string>
+    <string name="profile_off_help">Etkin profile dokunmak Wifi-ADB’yi kapatır, zamanlayıcıyı ve zorunlu modu durdurur. Keep-Alive ve webhook senkronizasyonu olduğu gibi kalır. Wifi-ADB başka bir yerden kapatılırsa profil de sona erer.</string>
+    <string name="profile_protection_help">Profil, Wifi-ADB’yi ana karo gibi açar. Koruma düzeyinizi, güvenilir veya engellenmiş ağlarınızı asla değiştirmez. Kilitli bir telefonda önce kilidin açılmasını ister.</string>
+    <string name="profile_add_tile">Karoyu Hızlı Ayarlar’a ekle</string>
+    <string name="profile_add_tile_manual">Hızlı Ayarlar’ı açın, düzenle (kalem) düğmesine dokunun ve “%1$s” karosunu karolarınızın arasına sürükleyin.</string>
+    <string name="profile_delete">Profili kaldır</string>
+    <string name="profile_saved_toast">Profil kaydedildi</string>
+    <string name="profile_not_set_up">Ayarlanmadı</string>
+    <string name="settings_profiles_title">Profil anahtarları</string>
+    <string name="settings_profiles_summary">%1$d / %2$d ayarlandı</string>
 </resources>

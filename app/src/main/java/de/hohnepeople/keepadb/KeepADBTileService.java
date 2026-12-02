@@ -249,8 +249,10 @@ public class KeepADBTileService extends TileService {
         }
     }
 
-    /** Refreshes the only tile instance whose QS tile is valid at this moment. */
+    /** Refreshes the only tile instance whose QS tile is valid at this moment, and the profile tiles. */
     static void refreshListeningTile() {
+        // #1068: the profile tiles follow the same signals.
+        KeepADBProfileTileService.refreshListening();
         synchronized (LISTENING_INSTANCE_LOCK) {
             KeepADBTileService instance = listeningInstance;
             if (instance == null || !instance.listening) return;

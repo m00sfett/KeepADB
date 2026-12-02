@@ -874,4 +874,34 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="fixed_port_status_label">TCP (tanpa enkripsi)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (tanpa enkripsi)</string>
     <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
+    <!-- #1068: profile switches. -->
+    <string name="profile_tile_label_1">Profil 1</string>
+    <string name="profile_tile_label_2">Profil 2</string>
+    <string name="profile_tile_label_3">Profil 3</string>
+    <string name="profile_tile_set_up">Ketuk untuk menyiapkan</string>
+    <string name="profile_title">Sakelar profil %1$d</string>
+    <string name="profile_intro">Sakelar profil adalah kartu tambahan di Pengaturan Cepat. Satu ketukan mengaktifkan Wifi-ADB dan menerapkan opsi di bawah, ketukan kedua menonaktifkannya. Hanya satu profil yang aktif pada satu waktu: yang terakhir Anda ketuk.</string>
+    <string name="profile_name_title">Nama</string>
+    <string name="profile_name_help">Ditampilkan di kartu. Buat singkat.</string>
+    <string name="profile_name_missing">Masukkan nama terlebih dahulu.</string>
+    <string name="profile_choice_unchanged">Jangan ubah</string>
+    <string name="profile_choice_on">Aktifkan</string>
+    <string name="profile_choice_off">Nonaktifkan</string>
+    <string name="profile_keep_alive_help">Keep-Alive mengaktifkan kembali Wifi-ADB saat terputus, tetapi hanya di jaringan yang diizinkan oleh tingkat perlindungan Anda.</string>
+    <string name="profile_timer_help">Menonaktifkan Wifi-ADB lagi setelah waktu ini. Saran: %1$s.</string>
+    <string name="profile_timer_none">Tanpa timer</string>
+    <string name="profile_timer_none_warning">Tanpa timer, Wifi-ADB tetap aktif sampai Anda menonaktifkannya. Komputer yang disandingkan dapat terhubung selama itu.</string>
+    <string name="profile_force_help">Mode paksa mengaktifkan kembali Wifi-ADB di setiap jaringan, termasuk yang tidak dikenal dan diblokir. Setiap kali Anda mengaktifkan profil, KeepADB terlebih dahulu menampilkan peringatan mode paksa; tidak ada yang dimulai sebelum Anda mengonfirmasi.</string>
+    <string name="profile_force_off">Nonaktif (mengakhiri mode paksa yang berjalan)</string>
+    <string name="profile_webhook_help">Melaporkan alamat dan port ke webhook Anda. Mengaktifkannya memerlukan URL webhook yang tersimpan di Setelan.</string>
+    <string name="profile_off_title">Menonaktifkan</string>
+    <string name="profile_off_help">Ketukan pada profil aktif menonaktifkan Wifi-ADB serta menghentikan timer dan mode paksa. Keep-Alive dan sinkronisasi webhook tetap seperti semula. Menonaktifkan Wifi-ADB di tempat lain juga mengakhiri profil.</string>
+    <string name="profile_protection_help">Profil mengaktifkan Wifi-ADB seperti kartu utama. Profil tidak pernah mengubah tingkat perlindungan atau jaringan dipercaya dan diblokir Anda. Di ponsel yang terkunci, profil meminta pembukaan kunci terlebih dahulu.</string>
+    <string name="profile_add_tile">Tambahkan kartu ke Pengaturan Cepat</string>
+    <string name="profile_add_tile_manual">Buka Pengaturan Cepat, ketuk tombol edit (pensil), lalu seret “%1$s” ke kartu Anda.</string>
+    <string name="profile_delete">Hapus profil</string>
+    <string name="profile_saved_toast">Profil disimpan</string>
+    <string name="profile_not_set_up">Belum disiapkan</string>
+    <string name="settings_profiles_title">Sakelar profil</string>
+    <string name="settings_profiles_summary">%1$d dari %2$d disiapkan</string>
 </resources>

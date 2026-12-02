@@ -87,6 +87,8 @@
             android:theme="@style/Theme.KeepADB.Trampoline" />
 
         <activity android:name=".WarningsActivity" android:exported="false" />
+        <!-- #1068: the screen of one profile switch, from Settings and from a profile tile. -->
+        <activity android:name=".ProfileActivity" android:exported="false" />
 
         <activity
             android:name=".SettingsActivity"
@@ -156,6 +158,41 @@
             android:exported="true"
             android:icon="@drawable/ic_keepadb"
             android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- #1068: the three profile switch tiles (slots 1-3). Only the system can bind them; a
+             tile whose profile is not set up opens ProfileActivity instead of acting. -->
+        <service
+            android:name=".KeepADBProfileTileService$Slot1"
+            android:exported="true"
+            android:icon="@drawable/ic_keepadb"
+            android:label="@string/profile_tile_label_1"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".KeepADBProfileTileService$Slot2"
+            android:exported="true"
+            android:icon="@drawable/ic_keepadb"
+            android:label="@string/profile_tile_label_2"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".KeepADBProfileTileService$Slot3"
+            android:exported="true"
+            android:icon="@drawable/ic_keepadb"
+            android:label="@string/profile_tile_label_3"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
