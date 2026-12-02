@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.8] - Unreleased
+
+### Documentation
+- Repository cleanup: outdated material moves to `docs/archive/` instead of being deleted (`res/img/screenshots_v1.4.4/` to `docs/archive/screenshots-v1.4.4/`, the P60 fresh Wi-Fi device test, the #523 language/hard-code report and the #539 multi-transport design note). All German documents, archived ones included, are translated into English per the language policy; `docs/trusted-networks-measurement.md` stays in place. Links, the `docs/README.md` index and code comments that cite the measurement archive ("Addendum 3/5") follow.
+
 ## [1.16.7] - Unreleased
 
 ### Fixed
@@ -3674,7 +3679,7 @@ patch step per merged package (versionCode 125 + 4 = 129, 1.8.28 + 4 = 1.8.32). 
 
 ### Documentation
 - Added the multi-transport register contract in
-  `docs/design/issue-539-multi-transport-register-contract.md`, including schema, versioning,
+  `docs/archive/issue-539-multi-transport-register-contract.md` (moved there in 1.16.8), including schema, versioning,
   stale/TTL behaviour, the primary/compatibility projection, the remaining server-side gap and
   the migration/rollback path. It documents how this design differs from the discarded #416
   approach (#539).

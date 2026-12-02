@@ -614,7 +614,7 @@ final class KeepADBNetworkTrustPrompt {
      *
      * <p>#628: if permission and location are both fine, the remaining cause is the one measured
      * for #626 (see {@code docs/archive/trusted-networks-measurements-2026-09.md},
-     * "Nachtrag 3"): on API 33 the
+     * "Addendum 3"): on API 33 the
      * Keep-Alive service was started from the background (boot, a sticky restart after the
      * service originally started from the background, or a background {@code sync()}) and never
      * received a While-in-Use location grant for its foreground-service record -- Android ties
@@ -635,7 +635,7 @@ final class KeepADBNetworkTrustPrompt {
      *
      * <p>#643: the permanent alternative is the background location grant ({@code
      * ACCESS_BACKGROUND_LOCATION}, "Allow all the time"): with it the identity is readable after a
-     * background start too (measurement "Nachtrag 5", API 30 to 36.1), so this notification only
+     * background start too (measurement "Addendum 5", API 30 to 36.1), so this notification only
      * appears without it. The tap target for the "permission and location fine" case is the
      * assistant's permissions step at the background-detection row (#759 phase 2): it re-promotes
      * the service at once and leads to "Allow all the time". The notification text names that

@@ -26,7 +26,7 @@ import org.junit.Test;
  *
  * <p>#626 also found that C2's protection is conditional on the service having been started
  * while the app was in the foreground at least once (see
- * {@code docs/archive/trusted-networks-measurements-2026-09.md}, "Nachtrag 3"): without
+ * {@code docs/archive/trusted-networks-measurements-2026-09.md}, "Addendum 3"): without
  * ACCESS_BACKGROUND_LOCATION, a background-originated service record
  * cannot rely on the declared location type alone for while-in-use access. A missing while-in-use
  * location permission also prevents access; the optional background grant with the required

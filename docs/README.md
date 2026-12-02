@@ -69,18 +69,18 @@
 
 ## Measurement reports and historical material
 
-These dated source records are kept in their original language; they are historical evidence, not
-current instructions. The technical `CHANGELOG.md` is maintained in English.
+Dated records under `archive/` are historical evidence, not current instructions. They were
+translated into English on 2026-12-02; git history keeps the original wording.
 
 - [Trusted-networks measurement summary](trusted-networks-measurement.md): specific results and
   remaining measurement limits.
 - [Measurement archive](archive/trusted-networks-measurements-2026-09.md): earlier notes and
-  follow-ups, preserved in the original language. Historical findings are not additional product
-  rules.
-- [Fresh Wi-Fi on the P60 hotspot](fresh-wifi-device-test.md): one historical device test, not a
-  general guarantee for other manufacturers; preserved in the original language.
-- [Design note on multiple webhook transports](design/issue-539-multi-transport-register-contract.md):
-  historical contract draft, preserved in the original language; the webhook contract linked above
-  is authoritative for the current app sender.
-- [Language and hard-code check dated 2026-09-20](release/issue-523-language-hardcode-gate-2026-09-20.md):
-  dated audit report in the original language, not current release instructions.
+  follow-ups. Historical findings are not additional product rules.
+- [Fresh Wi-Fi on the P60 hotspot](archive/fresh-wifi-device-test.md): one historical device test,
+  not a general guarantee for other manufacturers.
+- [Design note on multiple webhook transports](archive/issue-539-multi-transport-register-contract.md):
+  historical contract draft; the webhook contract linked above is authoritative for the current
+  app sender.
+- [Language and hard-code check dated 2026-09-20](archive/issue-523-language-hardcode-gate-2026-09-20.md):
+  dated audit report, not current release instructions.
+- [Screenshots of version 1.4.4](archive/screenshots-v1.4.4/): outdated UI, kept for history.

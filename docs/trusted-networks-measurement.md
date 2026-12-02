@@ -1,42 +1,40 @@
-# Messzusammenfassung: vertrauenswürdige WLANs
+# Measurement summary: trusted Wi-Fi networks
 
-Stand der Zusammenfassung: 2026-10-01. Die Messungen darunter sind historische Ergebnisse und
-gelten nur für die genannten Builds und Geräte. Sie sind keine Garantie für alle Android-
-Hersteller.
+Date of this summary: 2026-10-01. The measurements below are historical results and apply only to
+the named builds and devices. They are no guarantee for all Android manufacturers.
 
-## Was gemessen wurde
+## What was measured
 
-- Auf AOSP-Emulatoren mit Android API 30–36.1 blieb bei einem Hintergrundstart ohne
-  ACCESS_BACKGROUND_LOCATION der Foreground-Service aktiv. Android maskierte die WLAN-Identität;
-  im Freigabelistenmodus blockierte KeepADB daher die automatische Wiederherstellung. Ab API 34
-  wurde der Standorttyp des Dienstes beim Hintergrundstart abgelehnt und der Dienst fiel auf den
-  Typ für verbundene Geräte zurück.
-- Mit ACCESS_BACKGROUND_LOCATION war die WLAN-Identität bei den geprüften AOSP-Emulator-
-  Hintergrundstarts lesbar. API 34 und neuer akzeptierten in diesen Läufen den Standorttyp.
-- Ein echter Neustart des Samsung Galaxy S20 FE mit Android 13 und zusätzlicher
-  ACCESS_BACKGROUND_LOCATION ließ KeepADB nach dem Boot-Start die WLAN-Identität lesen und den
-  WLAN-ADB-Endpunkt wiederherstellen. Der System-Boot-Empfang traf in diesem Lauf etwa zweieinhalb
-  Minuten nach dem Neustart ein.
-- Ein Vordergrundstart mit präzisem Standortzugriff lieferte auf dem getesteten S20 FE die
-  WLAN-Identität bei späterer Hintergrundarbeit und Display-Aus. Das deckt den gemessenen
-  Vordergrund-Ursprung des Dienstes ab.
+- On AOSP emulators running Android API 30–36.1, the foreground service stayed active after a
+  background start without ACCESS_BACKGROUND_LOCATION. Android masked the Wi-Fi identity; in
+  allowlist mode KeepADB therefore blocked the automatic restore. From API 34 on, the service's
+  location type was rejected on a background start and the service fell back to the connected-
+  device type.
+- With ACCESS_BACKGROUND_LOCATION, the Wi-Fi identity was readable in the checked AOSP emulator
+  background starts. API 34 and newer accepted the location type in these runs.
+- A real reboot of the Samsung Galaxy S20 FE running Android 13 with additional
+  ACCESS_BACKGROUND_LOCATION let KeepADB read the Wi-Fi identity after the boot start and restore
+  the Wifi-ADB endpoint. In this run the system boot receiver fired about two and a half minutes
+  after the reboot.
+- A foreground start with precise location access delivered the Wi-Fi identity on the tested S20 FE
+  during later background work and with the display off. This covers the measured foreground origin
+  of the service.
 
-Die Protokolle dokumentieren weitere Vergleichsläufe und Korrekturen. Sie sind im
-[Messarchiv](archive/trusted-networks-measurements-2026-09.md) erhalten.
+The logs document further comparison runs and corrections. They are preserved in the
+[measurement archive](archive/trusted-networks-measurements-2026-09.md).
 
-## Offene Grenzen
+## Open limits
 
-- Es gibt keine breite Matrix über Hersteller, Android-Anpassungen und WLAN-Treiber.
-- Der S20-FE-Lauf ohne ACCESS_BACKGROUND_LOCATION war durch eine installierte
-  Schnelleinstellungskachel beeinflusst und belegt daher keinen unabhängigen Gegenfall.
-- Das Hinzufügen einer BSSID über die normale Einstellungsoberfläche wurde nicht für jede
-  Messvariante Ende-zu-Ende geprüft; einzelne Messwerte stammten aus einem temporären Prüfpfad.
-- Ein akzeptierter Schreibversuch für Wifi-ADB ist nicht in jedem Emulator ein Beleg,
-  dass Android die Funktion tatsächlich eingeschaltet hat. Android kann weiterhin eine eigene
-  Bestätigung verlangen.
-- Die Boot-Zeit und die Reaktion nach der ersten Geräteentsperrung können je nach Android-Version
-  und Hersteller abweichen.
+- There is no broad matrix across manufacturers, Android customizations and Wi-Fi drivers.
+- The S20 FE run without ACCESS_BACKGROUND_LOCATION was influenced by an installed Quick Settings
+  tile and therefore does not prove an independent counter-case.
+- Adding a BSSID through the normal settings UI was not verified end to end for every measurement
+  variant; some measured values came from a temporary test path.
+- An accepted write attempt for Wifi-ADB is not, in every emulator, proof that Android actually
+  turned the feature on. Android may still require its own confirmation.
+- Boot time and the reaction after the first device unlock can differ depending on the Android
+  version and manufacturer.
 
-Die aktuelle Berechtigungs- und Fail-Closed-Regel steht unter
-[Vertrauenswürdige WLANs](trusted-networks.md). Dieses Dokument beschreibt Messbelege und
-Messlücken, nicht eine Zusage für ungeprüfte Geräte.
+The current permission and fail-closed rule is described under
+[Trusted networks](trusted-networks.md). This document describes measurement evidence and
+measurement gaps, not a commitment for untested devices.
