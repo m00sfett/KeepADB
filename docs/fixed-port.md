@@ -29,6 +29,11 @@ stored on the phone.
 
 - The port opens only on your action, while the phone is unlocked and Wifi-ADB is on. After a
   reboot it stays closed until you activate it again.
+- Since 1.16.16 a [profile switch](profile-switches.md) can include the fixed port. It needs the
+  global confirmation and the pairing here, plus a one-time confirmation per profile (typing the
+  port number). The profile tile then requests the port through the same path as “Activate” and
+  never asks itself; a new port or a removed global confirmation makes the profile confirmations
+  invalid, and the settings backup never restores them.
 - While the fixed port is active and verified, the home screen, the notification, the widgets,
   the “Connect a computer” dialog and the webhook show the fixed endpoint as primary, marked
   “TCP (unencrypted)”. Narrow places such as the Quick Settings tile and small widgets show the
