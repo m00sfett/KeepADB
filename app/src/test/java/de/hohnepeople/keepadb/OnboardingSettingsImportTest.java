@@ -216,6 +216,40 @@ public class OnboardingSettingsImportTest {
     }
 
     @Test
+    public void aSupersededStalledReadDoesNotKeepTheScreenAlive() throws Exception {
+        String file = exportedFile();
+        resetPrefs();
+        Uri other = Uri.parse("content://de.hohnepeople.keepadb.test/other.json");
+        BlockingStream first = new BlockingStream(file);
+        BlockingStream second = new BlockingStream(file);
+        ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
+                OnboardingActivity.class, OnboardingActivity.autoStartIntent(context)).setup();
+        controllers.add(controller);
+        try {
+            pickStream(controller.get(), FILE, first);
+            first.awaitEntered(1);
+            KeepADBSettingsBackupController.Read readA = KeepADBSettingsBackupController.inFlight;
+            assertTrue(readA.hasOwner());
+            pickStream(controller.get(), other, second); // a different file while A stalls
+            second.awaitEntered(1);
+            KeepADBSettingsBackupController.Read readB = KeepADBSettingsBackupController.inFlight;
+            assertFalse("the superseded read lets go of the screen at once", readA.hasOwner());
+            assertTrue(readB.hasOwner());
+
+            controller.pause().stop().destroy();
+            assertFalse("a destroyed screen owns no read", readB.hasOwner());
+            first.release();
+            second.release();
+            Thread.sleep(200);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertNull(ShadowAlertDialog.getLatestAlertDialog());
+        } finally {
+            first.release();
+            second.release();
+        }
+    }
+
+    @Test
     public void aRecreatedScreenWaitsForTheStalledReadInsteadOfStartingAnother() throws Exception {
         String file = exportedFile();
         resetPrefs();
@@ -257,9 +291,13 @@ public class OnboardingSettingsImportTest {
     }
 
     private void pickStream(OnboardingActivity assistant, java.io.InputStream stream) {
-        shadowOf(context.getContentResolver()).registerInputStream(FILE, stream);
+        pickStream(assistant, FILE, stream);
+    }
+
+    private void pickStream(OnboardingActivity assistant, Uri uri, java.io.InputStream stream) {
+        shadowOf(context.getContentResolver()).registerInputStream(uri, stream);
         assistant.onActivityResult(KeepADBSettingsBackupController.REQUEST_IMPORT,
-                Activity.RESULT_OK, new Intent().setData(FILE));
+                Activity.RESULT_OK, new Intent().setData(uri));
     }
 
     /** A provider that stalls: reads block until {@link #release}; counts how many reads arrived. */

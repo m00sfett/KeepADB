@@ -33,7 +33,7 @@ final class KeepADBSettingsBackupController {
 
     private static final Object LOCK = new Object();
     /** The one file read that may be running; guarded by {@link #LOCK}. */
-    private static Read inFlight;
+    static Read inFlight; // package-visible for the tests
 
     private final Activity activity;
     private final Runnable onChange;
@@ -197,8 +197,9 @@ final class KeepADBSettingsBackupController {
         synchronized (LOCK) {
             // A recreated screen resumes the read its predecessor abandoned instead of starting a
             // second one on the same (possibly stalled) provider.
-            if (inFlight != null && inFlight.uri.equals(uri) && inFlight.attach(this, generation)) {
-                return;
+            if (inFlight != null) {
+                if (inFlight.uri.equals(uri) && inFlight.attach(this, generation)) return;
+                inFlight.release(this); // superseded: it must not keep this screen alive
             }
             job = new Read(uri);
             job.attach(this, generation);
@@ -239,9 +240,14 @@ final class KeepADBSettingsBackupController {
      * One file read on a worker thread. At most one is in flight ({@link #inFlight}); it reports to
      * the controller that owns it, and to nobody once that controller was destroyed.
      */
-    private static final class Read {
+    static final class Read {
         final Uri uri;
         private KeepADBSettingsBackupController owner;
+
+        synchronized boolean hasOwner() {
+            return owner != null;
+        }
+
         private int generation;
         private boolean finished;
 
