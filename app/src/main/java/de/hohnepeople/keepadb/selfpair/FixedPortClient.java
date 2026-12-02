@@ -239,7 +239,7 @@ class FixedPortClient {
         return signer.sign();
     }
 
-    private static void openService(InputStream in, OutputStream out, Service service)
+    static void openService(InputStream in, OutputStream out, Service service)
             throws IOException {
         AdbGrantClient.write(out, AdbGrantClient.A_OPEN, LOCAL_ID, 0,
                 AdbGrantClient.nulTerminated(service.name));

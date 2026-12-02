@@ -78,9 +78,7 @@ final class ScriptedAdbServer implements AutoCloseable {
         /** CLSE without OKAY. */
         REFUSE,
         /** The connection drops right after the request. */
-        DROP,
-        /** OKAY, then a status packet far over the client's budget. */
-        OVERSIZED
+        DROP
     }
 
     private final ServerSocket listener;
@@ -188,10 +186,6 @@ final class ScriptedAdbServer implements AutoCloseable {
                 write(out, A_CLSE, 0, open.arg0, new byte[0]);
                 break;
             case DROP:
-                break;
-            case OVERSIZED:
-                write(out, A_OKAY, 7, open.arg0, new byte[0]);
-                write(out, A_WRTE, 7, open.arg0, new byte[16 * 1024]);
                 break;
         }
         onService.accept(service);

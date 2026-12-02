@@ -9,6 +9,7 @@ import static org.junit.Assert.fail;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -176,12 +177,46 @@ public class FixedPortClientTest {
         }
     }
 
-    @Test(timeout = 20_000, expected = FixedPortClient.RefusedException.class)
-    public void oversizedStatusIsRefusedUnread() throws Exception {
-        try (ScriptedAdbServer adbd = ScriptedAdbServer.plain(LOOPBACK, 0,
-                ScriptedAdbServer.Auth.ACCEPT, key.publicKey, ScriptedAdbServer.Reply.OVERSIZED)) {
-            client.sendPlain(LOOPBACK, adbd.port(), key, FixedPortClient.Service.USB);
-        }
+    @Test(expected = FixedPortClient.RefusedException.class)
+    public void oversizedStatusIsRefusedWithoutReadingItsBody() throws Exception {
+        ByteArrayOutputStream reply = new ByteArrayOutputStream();
+        ScriptedAdbServer.write(reply, ScriptedAdbServer.A_OKAY, 7, 1, new byte[0]);
+        writeHeader(reply, ScriptedAdbServer.A_WRTE, 16 * 1024);
+        FixedPortClient.openService(headersOnly(reply.toByteArray()),
+                OutputStream.nullOutputStream(), FixedPortClient.Service.USB);
+    }
+
+    @Test(expected = FixedPortClient.RefusedException.class)
+    public void twoStatusPacketsOverTheBudgetAreRefused() throws Exception {
+        ByteArrayOutputStream reply = new ByteArrayOutputStream();
+        ScriptedAdbServer.write(reply, ScriptedAdbServer.A_OKAY, 7, 1, new byte[0]);
+        ScriptedAdbServer.write(reply, ScriptedAdbServer.A_WRTE, 7, 1, new byte[600]);
+        writeHeader(reply, ScriptedAdbServer.A_WRTE, 600); // 1200 bytes > 1024 in total
+        FixedPortClient.openService(headersOnly(reply.toByteArray()),
+                OutputStream.nullOutputStream(), FixedPortClient.Service.USB);
+    }
+
+    /** An ADB header announcing {@code length} bytes, without the body. */
+    private static void writeHeader(ByteArrayOutputStream out, int command, int length) {
+        java.nio.ByteBuffer header = java.nio.ByteBuffer.allocate(24)
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        header.putInt(command).putInt(7).putInt(1).putInt(length).putInt(0).putInt(~command);
+        out.write(header.array(), 0, 24);
+    }
+
+    /** Supplies {@code bytes} and fails the test on any read beyond them. */
+    private static InputStream headersOnly(byte[] bytes) {
+        return new InputStream() {
+            private int position;
+
+            @Override
+            public int read() {
+                if (position >= bytes.length) {
+                    throw new AssertionError("read past the last header: body was read");
+                }
+                return bytes[position++] & 0xff;
+            }
+        };
     }
 
     /** A stalled TLS port is a transport problem, not a rejected key. */
