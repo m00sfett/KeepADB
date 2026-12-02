@@ -1,0 +1,1 @@
+Groundwork only, no visible change: first internal parts of an optional fixed ADB port.

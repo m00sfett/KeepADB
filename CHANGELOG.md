@@ -24,6 +24,14 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.10] - Unreleased
+
+### Added
+- Core engine for the opt-in fixed TCP port, Phase 1 of #1069; no UI, setting or visible change yet. A dedicated RSA-2048 key in the Android Keystore under one fixed alias (never in SharedPreferences, files, Android backup or the settings export); the ephemeral self-pairing key stays memory-only. A hard-crippled ADB client that can only open the adbd services `tcpip:<port>` and `usb:`, over TLS with the paired key or over classic plain-TCP ADB with `A_AUTH` token signing (`NONEwithRSA` over `DigestInfo(SHA-1) || token`); a rejected key ends the attempt and the public key is never offered, so Android's "Allow USB debugging?" dialog is not raised. Strict port validation (1024-65535, default 5555), loopback first with fallback to the LAN IPv4 address, the dropped connection after the adbd restart treated as normal, an active check that the fixed port accepts the key before it counts as active, a `usb:` teardown that waits until the port is closed, and a result model (active, activation failed with reason, teardown ok, teardown failed with the port possibly still open). A failure never turns Wifi-ADB off.
+
+### Changed
+- The TLS 1.3 client signs its CertificateVerify for a Keystore key without explicit PSS parameters: the Keystore rejects `setParameter` and already signs with salt length 32 (device result of #1075). Software keys keep the explicit parameters.
+
 ## [1.16.9] - Unreleased
 
 ### Testing
