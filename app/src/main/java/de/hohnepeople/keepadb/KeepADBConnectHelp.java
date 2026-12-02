@@ -55,7 +55,14 @@ final class KeepADBConnectHelp {
         if (KeepADBPrivacy.isAppMasked(context)) return COMMAND_CONNECT;
         KeepADBEndpointCoordinator.Snapshot endpoint = KeepADBEndpointCoordinator.snapshot();
         if (endpoint.host == null || endpoint.port <= 0) return COMMAND_CONNECT;
-        return KeepADBEndpointText.adbConnectCommand(endpoint.host, endpoint.port);
+        return KeepADBEndpointText.adbConnectCommand(endpoint.host,
+                KeepADBFixedPortSurfaces.shownPort(context, endpoint.port));
+    }
+
+    /** #1069: "TCP (unencrypted)" below the command while the fixed port is active, else empty. */
+    static String transportLabel(Context context) {
+        return KeepADBFixedPortSurfaces.isActive(context)
+                ? context.getString(R.string.fixed_port_status_label) : "";
     }
 
     /**
@@ -89,6 +96,7 @@ final class KeepADBConnectHelp {
         content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
         content.addView(command(context, KeepADBConnectHelp::connectCommand,
                 KeepADBEndpointText.ADB_CONNECT_LABEL, R.string.endpoint_copy_action));
+        content.addView(label(context));
 
         ScrollView scroll = new ScrollView(context);
         scroll.addView(content, new ViewGroup.LayoutParams(
@@ -133,7 +141,10 @@ final class KeepADBConnectHelp {
     @SuppressWarnings("unchecked")
     private static void refreshCommands(View view, Context context) {
         if (view instanceof TextView && view.getTag() instanceof Function) {
-            ((TextView) view).setText(((Function<Context, String>) view.getTag()).apply(context));
+            String text = ((Function<Context, String>) view.getTag()).apply(context);
+            ((TextView) view).setText(text);
+            // #1069: only the transport label can be empty; it then takes no space.
+            view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
@@ -170,6 +181,19 @@ final class KeepADBConnectHelp {
         int size = dp(context, 48);
         row.addView(copy, new LinearLayout.LayoutParams(size, size));
         return row;
+    }
+
+    /** #1069: the transport label, refreshed with the commands (see {@link #refreshCommands}). */
+    private static TextView label(Context context) {
+        Function<Context, String> source = KeepADBConnectHelp::transportLabel;
+        TextView view = new TextView(context);
+        String text = source.apply(context);
+        view.setText(text);
+        view.setTag(source);
+        view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setTextColor(context.getColor(R.color.night_muted));
+        return view;
     }
 
     private static TextView commandText(Context context, String text) {

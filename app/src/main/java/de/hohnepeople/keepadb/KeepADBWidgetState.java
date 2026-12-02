@@ -151,8 +151,13 @@ final class KeepADBWidgetState {
     final EndpointAvailability endpoint;
     /** Null while details are hidden or there is no endpoint. */
     final String endpointHost;
-    /** 0 while details are hidden or there is no endpoint. */
+    /**
+     * 0 while details are hidden or there is no endpoint. #1069: the fixed port while it is active
+     * (see {@link #fixedPort}); the delivery claim keeps comparing the Wifi-ADB endpoint.
+     */
     final int endpointPort;
+    /** #1069: the fixed TCP port is active and verified; a state, so shown with details hidden. */
+    final boolean fixedPort;
     /** Epoch millis of the last reachability confirmation; 0 without endpoint. Not an identity. */
     final long endpointVerifiedAtMs;
     /** True when the global switch or the per-widget option withholds the connection details. */
@@ -170,7 +175,8 @@ final class KeepADBWidgetState {
             KeepAlive keepAlive, Reason keepAliveReason, boolean keepAliveSetting,
             EndpointAvailability endpoint,
             String endpointHost, int endpointPort, long endpointVerifiedAtMs,
-            boolean detailsHidden, boolean wifiConnected, String wifiName, Webhook webhook) {
+            boolean fixedPort, boolean detailsHidden, boolean wifiConnected, String wifiName,
+            Webhook webhook) {
         this.systemState = systemState;
         this.adb = adb;
         this.adbFailure = adbFailure;
@@ -181,6 +187,7 @@ final class KeepADBWidgetState {
         this.endpointHost = endpointHost;
         this.endpointPort = endpointPort;
         this.endpointVerifiedAtMs = endpointVerifiedAtMs;
+        this.fixedPort = fixedPort;
         this.detailsHidden = detailsHidden;
         this.wifiConnected = wifiConnected;
         this.wifiName = wifiName;
@@ -282,9 +289,9 @@ final class KeepADBWidgetState {
         return new KeepADBWidgetState(system, adb, adbFailure, keepAlive, keepAliveReason,
                 KeepADBPreferences.isKeepAliveEnabled(app), availability,
                 endpointKnown && !hidden ? snapshot.host : null,
-                endpointKnown && !hidden ? snapshot.port : 0,
+                endpointKnown && !hidden ? KeepADBFixedPortSurfaces.shownPort(app, snapshot.port) : 0,
                 endpointKnown ? snapshot.verifiedAtMs : 0L,
-                hidden, wifiConnected, wifiName, webhook);
+                endpointKnown && KeepADBFixedPortSurfaces.isActive(app), hidden, wifiConnected, wifiName, webhook);
     }
 
     /** A readable network name, or null for an empty one or Android's placeholder in any form. */

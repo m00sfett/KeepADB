@@ -298,7 +298,8 @@ final class KeepADBWidgetContent {
         String lead;
         boolean data = true;
         if (endpointShown(p)) {
-            lead = KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort);
+            lead = KeepADBFixedPortSurfaces.withLabel(ctx,
+                    KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort), p.fixedPort);
         } else if (p.detailsHidden && connected(p)) {
             lead = ctx.getString(R.string.widget_status_details_hidden);
         } else {

@@ -125,7 +125,9 @@ final class KeepADBOverviewContent {
             if (p.endpointHost != null && p.endpointPort > 0) {
                 // #965: the wide card names "Port <port> @ <ip>", the compact one the port only.
                 return new Row(label,
-                        KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort),
+                        KeepADBFixedPortSurfaces.withLabel(ctx,
+                                KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort),
+                                p.fixedPort),
                         ctx.getString(R.string.endpoint_port_only, p.endpointPort),
                         KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
             }

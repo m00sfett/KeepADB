@@ -305,9 +305,11 @@ final class KeepADBNotification {
         // #597/#904: the port/IP endpoint string follows the notification privacy switch, the same
         // one the trust-prompt notification uses. While it is on, only the status is
         // shown; while it is off (the default) the text reads "Port <port> @ <ip>".
+        // #1069: while the fixed port is active it is the endpoint shown, with its status label.
         CharSequence content = KeepADBPreferences.isNotificationPrivacyEnabled(context)
-                ? context.getString(R.string.notification_text_active_hidden)
-                : styledEndpointText(context, host, port);
+                ? KeepADBFixedPortSurfaces.withLabel(context,
+                        context.getString(R.string.notification_text_active_hidden))
+                : styledEndpointText(context, host, KeepADBFixedPortSurfaces.shownPort(context, port));
         Intent intent = new Intent(context, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 context,
@@ -496,7 +498,8 @@ final class KeepADBNotification {
 
     private static CharSequence styledEndpointText(Context context, String host, int port) {
         // The app privacy switch does not apply here: this notification has its own (#904).
-        String content = KeepADBEndpointText.display(context, host, port);
+        String content = KeepADBFixedPortSurfaces.withLabel(context,
+                KeepADBEndpointText.display(context, host, port));
         SpannableString styled = new SpannableString(content);
         int portStart = content.indexOf(String.valueOf(port));
         if (portStart >= 0) {
