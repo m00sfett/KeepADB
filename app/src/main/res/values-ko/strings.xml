@@ -873,4 +873,5 @@
     <string name="fixed_port_reason_not_allowed">포트를 열기 전에 조건이 바뀌어 포트가 닫힌 상태로 남았습니다.</string>
     <string name="fixed_port_status_label">TCP(암호화 안 됨)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP(암호화 안 됨)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>

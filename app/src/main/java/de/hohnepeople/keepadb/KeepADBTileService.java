@@ -167,18 +167,7 @@ public class KeepADBTileService extends TileService {
                 break;
             case ENABLED_CONNECTED:
                 tile.setState(Tile.STATE_ACTIVE);
-                String host = projection.endpointHost;
-                int port = projection.endpointPort;
-                // #904: with the widget privacy switch on, the projection carries no host and no
-                // port and the tile shows the state only. The switch covers widgets and the tile;
-                // the app switch does not apply here.
-                if (host != null && port > 0) {
-                    // #965: the narrow subtitle names the port only ("Port 34697"); the address
-                    // is the part that does not change and does not fit.
-                    tile.setSubtitle(getString(R.string.endpoint_port_only, port));
-                } else {
-                    tile.setSubtitle(getString(R.string.tile_state_connected));
-                }
+                tile.setSubtitle(connectedSubtitle(this, projection));
                 tile.setIcon(Icon.createWithResource(this, R.drawable.ic_keepadb));
                 break;
         }
@@ -187,7 +176,34 @@ public class KeepADBTileService extends TileService {
         if (projection.adb == KeepADBWidgetState.Adb.PENDING) {
             tile.setSubtitle(getString(R.string.state_pending));
         }
+        // #1069: the subtitle has room for the short marker only; TalkBack hears the full label.
+        tile.setContentDescription(state == KeepADB.State.ENABLED_CONNECTED
+                && projection.adb != KeepADBWidgetState.Adb.PENDING
+                ? connectedDescription(this, projection) : null);
         tile.updateTile();
+    }
+
+    /**
+     * The subtitle while connected. #904: with the widget privacy switch on, the projection carries
+     * no host and no port and the tile shows the state only (the app switch does not apply here).
+     * #965: the narrow subtitle names the port only ("Port 34697"). #1069: the fixed port adds the
+     * short marker ("Port 5555 · TCP").
+     */
+    static String connectedSubtitle(Context context, KeepADBWidgetState projection) {
+        String text = projection.endpointHost != null && projection.endpointPort > 0
+                ? context.getString(R.string.endpoint_port_only, projection.endpointPort)
+                : context.getString(R.string.tile_state_connected);
+        return projection.fixedPort.shortLabel(context, text);
+    }
+
+    /** #1069: the spoken form; null (the system default) unless the fixed port is active. */
+    static String connectedDescription(Context context, KeepADBWidgetState projection) {
+        if (!projection.fixedPort.active) return null;
+        String subtitle = projection.endpointHost != null && projection.endpointPort > 0
+                ? context.getString(R.string.endpoint_port_only, projection.endpointPort)
+                : context.getString(R.string.tile_state_connected);
+        return context.getString(R.string.tile_label) + ", "
+                + projection.fixedPort.label(context, subtitle);
     }
 
     /**

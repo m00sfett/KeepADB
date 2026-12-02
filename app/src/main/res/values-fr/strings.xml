@@ -875,4 +875,5 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_reason_not_allowed">Les conditions ont changé avant l\'ouverture du port ; il est resté fermé.</string>
     <string name="fixed_port_status_label">TCP (non chiffré)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (non chiffré)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>

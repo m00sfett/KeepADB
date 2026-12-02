@@ -5,11 +5,15 @@ import android.os.Handler;
 import android.os.Looper;
 
 /**
- * #1069 Phase 2b: what the endpoint surfaces (home screen, notification, widgets, connect dialog,
- * webhook) show of the fixed TCP port. While {@link KeepADBFixedPort#isActive} (active and
- * verified) they show the fixed port as the primary endpoint with the status label
+ * #1069 Phase 2b: what the endpoint surfaces (home screen, notification, widgets, Quick Settings
+ * tile, connect dialog, webhook) show of the fixed TCP port. While {@link KeepADBFixedPort#isActive}
+ * (active and verified) they show the fixed port as the primary endpoint with the status label
  * "TCP (unencrypted)" (owner decision 2026-12-02: a label only, no extra warning card). Otherwise
  * every method returns its input unchanged, so the surfaces stay exactly as before.
+ *
+ * <p>A render takes one {@link Snapshot} and derives both the port and the label from it, so a
+ * teardown finishing in the middle can never pair the fixed port with no label or the Wifi-ADB
+ * port with the label (Sol review of PR #1088, finding 4).
  *
  * <p>The fixed port listens on every interface, so the host stays the one the surface already
  * knows (the discovered Wifi-ADB endpoint); only the port is replaced.
@@ -24,36 +28,58 @@ final class KeepADBFixedPortSurfaces {
 
     private KeepADBFixedPortSurfaces() {}
 
-    static boolean isActive(Context context) {
-        return context != null && KeepADBFixedPort.isActive(context);
-    }
+    /** The fixed-port state of one render: immutable, read in one step. */
+    static final class Snapshot {
+        static final Snapshot INACTIVE = new Snapshot(false, 0);
 
-    /** The port a surface shows: the fixed port while it is active, else {@code port}. */
-    static int shownPort(Context context, int port) {
-        return isActive(context) ? KeepADBFixedPort.activePort(context) : port;
-    }
+        final boolean active;
+        /** The fixed port while {@link #active}, else 0. */
+        final int port;
 
-    /** "{@code text} · TCP (unencrypted)" while the fixed port is active, else {@code text}. */
-    static String withLabel(Context context, String text) {
-        return withLabel(context, text, isActive(context));
-    }
+        Snapshot(boolean active, int port) {
+            this.active = active;
+            this.port = active ? port : 0;
+        }
 
-    /** For a projection that already read the state (widgets). */
-    static String withLabel(Context context, String text, boolean active) {
-        return active ? context.getString(R.string.endpoint_fixed_port_format, text) : text;
+        /** The port to show: the fixed port while active, else {@code tlsPort}. */
+        int port(int tlsPort) {
+            return active ? port : tlsPort;
+        }
+
+        /** "{@code text} · TCP (unencrypted)" while active, else {@code text}. */
+        String label(Context context, String text) {
+            return active ? context.getString(R.string.endpoint_fixed_port_format, text) : text;
+        }
+
+        /** "{@code text} · TCP" for the narrow places (tile, small widgets), else {@code text}. */
+        String shortLabel(Context context, String text) {
+            return active ? context.getString(R.string.endpoint_fixed_port_short_format, text) : text;
+        }
+
+        /**
+         * The webhook's {@code fixed_endpoint}: the host of the verified Wifi-ADB {@code endpoint}
+         * with the fixed port, or null while not active (the event then stays as before).
+         */
+        String fixedEndpoint(String endpoint) {
+            if (!active || endpoint == null) return null;
+            int colon = endpoint.lastIndexOf(':');
+            if (colon <= 0) return null;
+            String host = endpoint.substring(0, colon);
+            if (host.startsWith("[") && host.endsWith("]")) host = host.substring(1, host.length() - 1);
+            return KeepADBEndpoint.formatEndpoint(host, port);
+        }
     }
 
     /**
-     * The webhook's {@code fixed_endpoint}: the host of the verified Wifi-ADB {@code endpoint} with
-     * the fixed port, or null while the fixed port is not active (the event then stays as before).
+     * Reads active state and port under the monitor {@link KeepADBFixedPort} records results with,
+     * so no state change lands between the two reads.
      */
-    static String fixedEndpoint(Context context, String endpoint) {
-        if (endpoint == null || !isActive(context)) return null;
-        int colon = endpoint.lastIndexOf(':');
-        if (colon <= 0) return null;
-        String host = endpoint.substring(0, colon);
-        if (host.startsWith("[") && host.endsWith("]")) host = host.substring(1, host.length() - 1);
-        return KeepADBEndpoint.formatEndpoint(host, KeepADBFixedPort.activePort(context));
+    static Snapshot snapshot(Context context) {
+        if (context == null) return Snapshot.INACTIVE;
+        synchronized (KeepADBFixedPort.class) {
+            if (!KeepADBFixedPort.isActive(context)) return Snapshot.INACTIVE;
+            return new Snapshot(true, KeepADBFixedPort.activePort(context));
+        }
     }
 
     /**
@@ -63,12 +89,13 @@ final class KeepADBFixedPortSurfaces {
      */
     static void onStateChanged(Context context) {
         Context app = context.getApplicationContext();
-        boolean active = isActive(app);
+        boolean active = snapshot(app).active;
         Boolean before = lastActive;
         lastActive = active;
         MAIN.post(() -> {
             KeepADBEndpointCoordinator.refresh(app);
             KeepADBWidget.refreshAll(app);
+            KeepADBTileService.requestRefresh(app);
             if (before == null || before != active) KeepADBRegisterClient.requestResyncAsync(app);
         });
     }

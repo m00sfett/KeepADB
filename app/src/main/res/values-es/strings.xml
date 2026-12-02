@@ -875,4 +875,5 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="fixed_port_reason_not_allowed">Las condiciones cambiaron antes de abrir el puerto, así que siguió cerrado.</string>
     <string name="fixed_port_status_label">TCP (sin cifrar)</string>
     <string name="endpoint_fixed_port_format">%1$s · TCP (sin cifrar)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>
