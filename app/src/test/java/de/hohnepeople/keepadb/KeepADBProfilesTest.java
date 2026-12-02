@@ -44,6 +44,8 @@ public class KeepADBProfilesTest {
 
     private final Context context = RuntimeEnvironment.getApplication();
     private KeepADBFakeSettingsGateway gateway;
+    private KeepADBForceTestSupport.TestClock clock;
+    private final List<String> notices = new ArrayList<>();
 
     /** Holds the unlock callback back and records which screen the tile would open. */
     public static class TestTile extends KeepADBProfileTileService {
@@ -73,7 +75,8 @@ public class KeepADBProfilesTest {
                 android.Manifest.permission.WRITE_SECURE_SETTINGS,
                 android.Manifest.permission.POST_NOTIFICATIONS);
         resetState();
-        KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+        clock = new KeepADBForceTestSupport.TestClock();
+        KeepADBTimer.setNoticeSink((app, reason) -> notices.add(String.valueOf(reason)));
         KeepADBTimer.setClockForTesting(clock);
         KeepADBForceMode.setClockForTesting(clock);
         gateway = new KeepADBFakeSettingsGateway(false);
@@ -301,6 +304,26 @@ public class KeepADBProfilesTest {
         assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
         assertEquals(0, KeepADBProfiles.activeSlot(context));
         assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void anExpiredButUnprocessedTimerDoesNotSwitchTheProfileOff() {
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test"));
+        clock.advance(16L * 60L * 1000L); // Due, but no driver has processed the expiry yet.
+        assertTrue(KeepADBTimer.isExpiryPending(context));
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5));
+
+        assertTrue("Wifi-ADB stays on", gateway.isEnabled(context));
+        assertFalse(gateway.writes.contains(false));
+        assertFalse(KeepADBTimer.isExpiryPending(context));
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertTrue("no expiry notice", notices.isEmpty());
+        assertFalse(KeepADBTimer.finishIfExpired(context));
+        assertTrue(KeepADBProfiles.isActive(context, 1));
     }
 
     @Test

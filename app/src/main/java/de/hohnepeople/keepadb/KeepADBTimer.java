@@ -431,6 +431,30 @@ final class KeepADBTimer {
     }
 
     /**
+     * #1068: a profile without timer went on (its write was applied): the timer it replaces is
+     * retired without its end. Unlike {@link #onManualToggle} this never performs an expiry that
+     * is due but not yet processed, which would record an "off" intent and switch the fresh "on"
+     * off again; it also leaves no outstanding off and no notice. Must not be called under the
+     * {@link KeepADB} monitor (it refreshes surfaces).
+     */
+    static void retireAfterManualOn(Context context, String source) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        boolean retired;
+        synchronized (LOCK) {
+            SharedPreferences preferences = prefs(app);
+            if (preferences.getString(KEY_STATE, null) == null) return;
+            retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
+                    .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
+        }
+        if (!retired) return;
+        KeepADBTimerNotice.cancelExpired(app);
+        scheduleExpiryAlarm(app);
+        KeepADBDiagnostics.event(app, "timer", source, "ended", "manual_on_without_timer");
+        refreshSurfaces(app, false);
+    }
+
+    /**
      * Performs the end if the time is up: clears the state, turns Wifi-ADB off as an explicit "off"
      * intent and delivers the one-time notice. Rebinds a running timer to a new boot or after a
      * clock set backward, like the force mode. Safe from every driver, any number of times: the
