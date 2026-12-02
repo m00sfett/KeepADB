@@ -442,22 +442,78 @@ public class KeepADBFixedPortTest {
     }
 
     @Test
-    public void aPairingThatEndsAfterDelete_isRejectedAndLeavesNoKey() {
+    public void aPairingFromBeforeTheDelete_isNotEvenStarted() {
         setUpReady();
-        KeepADBPreferences.setFixedPortPaired(context, false);
         long generation = KeepADBFixedPort.pairingGeneration();
         KeepADBFixedPort.deleteKeyAndDisable(context, null);
         engine.calls.clear();
-
+        boolean[] ran = {false};
         boolean[] accepted = {true};
-        KeepADBFixedPort.pair(context, generation,
-                () -> new SelfPairSession.Result(null, "AA:BB"), (result, ok) -> accepted[0] = ok);
+        KeepADBFixedPort.pair(context, generation, () -> {
+            ran[0] = true;
+            return new SelfPairSession.Result(null, "AA:BB");
+        }, (result, ok) -> accepted[0] = ok);
+        assertFalse(ran[0]);
+        assertFalse(accepted[0]);
+        assertFalse(KeepADBPreferences.isFixedPortPaired(context));
+        assertEquals(Collections.emptyList(), engine.calls);
+    }
 
+    @Test
+    public void aPairingThatEndsAfterADeleteDuringIt_isRejectedAndLeavesNoKey() {
+        setUpReady();
+        KeepADBPreferences.setFixedPortPaired(context, false);
+        boolean[] accepted = {true};
+        KeepADBFixedPort.pair(context, KeepADBFixedPort.pairingGeneration(), () -> {
+            // The user deletes while the attempt runs; it still ends "paired".
+            KeepADBFixedPort.deleteKeyAndDisable(context, null);
+            return new SelfPairSession.Result(null, "AA:BB");
+        }, (result, ok) -> accepted[0] = ok);
         assertFalse(accepted[0]);
         assertFalse("a stale result never restores the paired marker",
                 KeepADBPreferences.isFixedPortPaired(context));
-        assertEquals("the stale attempt's key is deleted again",
-                Collections.singletonList("deleteKey"), engine.calls);
+        assertEquals("the deletion, then the stale attempt's own key",
+                java.util.Arrays.asList("deleteKey", "deleteKey"), engine.calls);
+    }
+
+    /**
+     * #1069 review round 2: the deletion barrier goes up with the request. A re-pair asked for
+     * while the teardown before the deletion is still queued neither starts nor completes, and the
+     * deletion never removes a key paired after it.
+     */
+    @Test
+    public void aRePairDuringAPendingDeletion_waitsAndIsNeverDeletedByIt() {
+        activate();
+        List<Runnable> coordinator = new ArrayList<>();
+        KeepADBFixedPort.setForTesting(engine, coordinator::add, Runnable::run);
+
+        KeepADBFixedPort.deleteKeyAndDisable(context, null);
+        assertTrue(KeepADBFixedPort.isDeletionPending());
+        assertEquals("teardown and deletion are still queued", Collections.emptyList(), engine.calls);
+
+        KeepADBPreferences.setFixedPortEnabled(context, true); // the user switches on again
+        boolean[] ran = {false};
+        boolean[] accepted = {true};
+        KeepADBFixedPort.pair(context, KeepADBFixedPort.pairingGeneration(), () -> {
+            ran[0] = true;
+            return new SelfPairSession.Result(null, "AA:BB");
+        }, (result, ok) -> accepted[0] = ok);
+        assertFalse("no pairing passes a pending deletion", ran[0]);
+        assertFalse(accepted[0]);
+        assertEquals(KeepADBFixedPort.REASON_NOT_ENABLED, KeepADBFixedPort.notAllowedReason(context));
+
+        while (!coordinator.isEmpty()) coordinator.remove(0).run();
+        assertFalse(KeepADBFixedPort.isDeletionPending());
+        assertEquals(java.util.Arrays.asList("teardown:5555", "deleteKey"), engine.calls);
+
+        // After the deletion, a new pairing goes through, and nothing deletes its key.
+        KeepADBPreferences.setFixedPortEnabled(context, true);
+        KeepADBFixedPort.pair(context, KeepADBFixedPort.pairingGeneration(),
+                () -> new SelfPairSession.Result(null, "CC:DD"), (result, ok) -> accepted[0] = ok);
+        while (!coordinator.isEmpty()) coordinator.remove(0).run();
+        assertTrue(accepted[0]);
+        assertTrue(KeepADBPreferences.isFixedPortPaired(context));
+        assertEquals(java.util.Arrays.asList("teardown:5555", "deleteKey"), engine.calls);
     }
 
     @Test

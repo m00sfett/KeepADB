@@ -153,6 +153,11 @@ final class KeepADBFixedPortSection {
 
     /** The switch was tapped on: a valid port, then the confirmation once, then pairing. */
     void requestEnable() {
+        if (KeepADBFixedPort.isDeletionPending()) {
+            // A requested deletion comes first; enabling again waits until it is done.
+            Toast.makeText(activity, R.string.fixed_port_status_working, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!KeepADBPreferences.setFixedPort(activity, portField.getText().toString().trim())) {
             portField.setError(activity.getString(R.string.fixed_port_port_invalid));
             return;
@@ -177,6 +182,10 @@ final class KeepADBFixedPortSection {
     }
 
     private void startPairing() {
+        if (KeepADBFixedPort.isDeletionPending()) {
+            Toast.makeText(activity, R.string.fixed_port_status_working, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!KeepADBService.isWifiConnected(activity)) {
             Toast.makeText(activity, R.string.selfpair_need_wifi, Toast.LENGTH_LONG).show();
             return;

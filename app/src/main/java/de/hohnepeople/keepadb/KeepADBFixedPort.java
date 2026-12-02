@@ -28,6 +28,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -147,6 +148,12 @@ final class KeepADBFixedPort {
     private static volatile Executor keyExecutor = Executors.newSingleThreadExecutor();
     /** Bumped when the user deletes the key or switches off: older pairings are stale. */
     private static final AtomicLong PAIRING_GENERATION = new AtomicLong();
+    /**
+     * Deletions requested and not yet done. Set when the user asks, before the teardown that has
+     * to come first: while any is pending no pairing starts or is accepted, so a deletion can
+     * never remove a key paired after its request (#1069 review round 2).
+     */
+    private static final AtomicInteger PENDING_DELETIONS = new AtomicInteger();
     /** An activation is between the user action and its result; the watcher stays meanwhile. */
     private static volatile boolean activating;
     /** Tests: makes the "may be open" marker commit fail. */
@@ -157,11 +164,22 @@ final class KeepADBFixedPort {
 
     /** Tests: a fake engine and executor; {@code null} restores the real ones. */
     static void setForTesting(Engine testEngine, Executor testExecutor) {
+        setForTesting(testEngine, testExecutor, testExecutor);
+    }
+
+    /** Tests: separate coordinator and key executors, to interleave their work. */
+    static void setForTesting(Engine testEngine, Executor testExecutor, Executor testKeyExecutor) {
         engine = testEngine == null ? REAL_ENGINE : testEngine;
         executor = testExecutor == null ? Executors.newSingleThreadExecutor() : testExecutor;
-        keyExecutor = testExecutor == null ? Executors.newSingleThreadExecutor() : testExecutor;
+        keyExecutor = testKeyExecutor == null ? Executors.newSingleThreadExecutor() : testKeyExecutor;
         activating = false;
         failMarkerCommitForTesting = false;
+        PENDING_DELETIONS.set(0);
+    }
+
+    /** A "Delete key &amp; disable" is under way; pairing and enabling wait for it. */
+    static boolean isDeletionPending() {
+        return PENDING_DELETIONS.get() > 0;
     }
 
     /** Tests: a fake watcher; {@code null} restores the Keep-Alive service. */
@@ -301,7 +319,7 @@ final class KeepADBFixedPort {
     static String notAllowedReason(Context app) {
         if (!KeepADBPreferences.isFixedPortEnabled(app)
                 || !KeepADBPreferences.isFixedPortRiskConfirmed(app)
-                || !KeepADBPreferences.isFixedPortPaired(app)) {
+                || !KeepADBPreferences.isFixedPortPaired(app) || isDeletionPending()) {
             return REASON_NOT_ENABLED;
         }
         if (KeepADBToggleGate.isDeviceLockedForEnable(app)) return REASON_LOCKED;
@@ -359,18 +377,24 @@ final class KeepADBFixedPort {
      */
     static void deleteKeyAndDisable(Context context, Runnable onDone) {
         Context app = context.getApplicationContext();
+        // The barrier goes up with the request, before the teardown that has to come first.
+        PENDING_DELETIONS.incrementAndGet();
         KeepADBPreferences.setFixedPortEnabled(app, false);
         cancelPairing(app);
         executor.execute(() -> {
-            teardownNow(app, "delete_key", true);
-            FutureTask<Boolean> delete = new FutureTask<>(() -> deleteKeyNow(app));
-            keyExecutor.execute(delete);
             try {
-                delete.get();
-            } catch (ExecutionException e) {
-                Log.w(TAG, "fixed-port key deletion failed", e);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                teardownNow(app, "delete_key", true);
+                FutureTask<Boolean> delete = new FutureTask<>(() -> deleteKeyNow(app));
+                keyExecutor.execute(delete);
+                try {
+                    delete.get();
+                } catch (ExecutionException e) {
+                    Log.w(TAG, "fixed-port key deletion failed", e);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            } finally {
+                PENDING_DELETIONS.decrementAndGet();
             }
             afterChange(app);
             if (onDone != null) MAIN.post(onDone);
@@ -413,7 +437,18 @@ final class KeepADBFixedPort {
     static void pair(Context context, long generation, Supplier<SelfPairSession.Result> attempt,
             PairingCallback done) {
         Context app = context.getApplicationContext();
+        SelfPairSession.Result refused =
+                new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        if (isDeletionPending()) {
+            // Refused before any key exists: the pending deletion must stay the newer action.
+            done.done(refused, false);
+            return;
+        }
         keyExecutor.execute(() -> {
+            if (isDeletionPending() || generation != PAIRING_GENERATION.get()) {
+                done.done(refused, false);
+                return;
+            }
             SelfPairSession.Result result;
             try {
                 result = attempt.get();
@@ -429,7 +464,7 @@ final class KeepADBFixedPort {
     static boolean acceptPairing(Context app, long generation, SelfPairSession.Result result) {
         if (result.failure != null) return false;
         synchronized (KeepADBFixedPort.class) {
-            if (generation == PAIRING_GENERATION.get()
+            if (generation == PAIRING_GENERATION.get() && !isDeletionPending()
                     && KeepADBPreferences.isFixedPortEnabled(app)) {
                 prefs(app).edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_PAIRED, true)
                         .remove(KeepADBPreferences.KEY_FIXED_PORT_CLEANUP_REQUIRED)
