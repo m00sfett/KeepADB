@@ -47,6 +47,12 @@ One exception: if the process dies during **Restart Wifi-ADB**, the next process
 that restart's "on" within one minute (`KeepADBRestart.RESUME_WINDOW_MS`). Wait a minute after a
 restart before you start measuring.
 
+The `keystoretest/` module is a separate spike APK (#1075) that checks Android Keystore signing for
+the fixed-port key planned in #1069 on a real device. It is never part of the regular build, CI, a
+release or F-Droid; Gradle includes it only on request:
+`./bin/gradlew -PkeystoreTest :keystoretest:assembleDebug`. Uninstall it after the test, because it
+leaves test keys in the device's Keystore.
+
 ## Runtime and test dependencies
 
 **The shipped app has no third-party runtime dependencies.** The only third-party libraries in
