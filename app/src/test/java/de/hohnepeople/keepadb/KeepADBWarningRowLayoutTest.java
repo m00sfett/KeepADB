@@ -41,6 +41,16 @@ public class KeepADBWarningRowLayoutTest {
         assertFalse("without an action there is nothing to move", KeepADBWarningRow.stackAction(5, false));
     }
 
+    /** #1090: a line that ends inside a word (the "Keep-Aliv / e ist einge / schränkt" case). */
+    @Test
+    public void aBreakInsideAWordIsDetected() {
+        String text = "Keep-Alive ist eingeschränkt";
+        assertTrue(KeepADBWarningRow.breaksWord(text, new int[] {9, 20, text.length()}));
+        assertFalse("after a space", KeepADBWarningRow.breaksWord(text, new int[] {11, text.length()}));
+        assertFalse("after a hyphen", KeepADBWarningRow.breaksWord(text, new int[] {5, text.length()}));
+        assertFalse("one line", KeepADBWarningRow.breaksWord(text, new int[] {text.length()}));
+    }
+
     @Test
     public void aShortTitleKeepsTheActionOnTheSameLineBesideTheClose() {
         Rows rows = new Rows(dp(100));
