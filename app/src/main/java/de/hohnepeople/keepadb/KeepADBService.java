@@ -60,8 +60,10 @@ public class KeepADBService extends Service {
         // wasLastExplicitIntentOff(), which needs no Settings.Global read at all, instead of a
         // guessed true/false deciding whether the foreground service keeps running.
         Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(context, "service_should_run");
-        return KeepADBPreferences.isKeepAliveEffective(context)
-                && (Boolean.TRUE.equals(adbEnabledOrNull) || !KeepADB.wasLastExplicitIntentOff(context));
+        // #1069: while the fixed port may be open, the service watches the network to close it.
+        return (KeepADBPreferences.isKeepAliveEffective(context)
+                && (Boolean.TRUE.equals(adbEnabledOrNull) || !KeepADB.wasLastExplicitIntentOff(context)))
+                || KeepADBFixedPort.needsWatch(context);
     }
 
     static void sync(Context context) {
@@ -405,6 +407,8 @@ public class KeepADBService extends Service {
         KeepADBWarningState.observe(this);
         KeepADBPreferences.setServiceLastHeartbeatNow(this);
         if (!foregroundReady) return;
+        // #1069: also catches Wifi-ADB switched off outside KeepADB and a missed network change.
+        KeepADBFixedPort.evaluate(this, "service_heartbeat");
         // #763: the minute tick finishes an expired force mode (state cleared, notice delivered).
         // The trust gate never waits for this: it reads the pure deadline itself.
         KeepADBForceMode.finishIfExpired(this);
@@ -622,6 +626,8 @@ public class KeepADBService extends Service {
                     }
                     // #864: a manual exemption from the untrusted-network shutdown ends with Wi-Fi.
                     KeepADBUntrustedShutdown.onSessionEnded(KeepADBService.this);
+                    // #1069: leaving the Wi-Fi leaves the trusted network: close the fixed port.
+                    KeepADBFixedPort.requestTeardown(KeepADBService.this, "wifi_lost");
                     // #310: unconditional, and ahead of the foregroundReady gate -- a pending
                     // automatic enable can outlive foreground promotion state, and losing the
                     // network invalidates it either way.
@@ -755,6 +761,8 @@ public class KeepADBService extends Service {
         if (!foregroundReady) return;
         // #864: the optional shutdown policy re-derives every condition itself.
         KeepADBUntrustedShutdown.evaluate(this, "network_callback");
+        // #1069: the fixed port closes once the network no longer allows it.
+        KeepADBFixedPort.evaluate(this, "network_callback");
         // #582: an unreadable value skips this check the same way a confirmed "off" already did --
         // there is nothing to warn about on a state that is not positively known to be "on".
         if (!Boolean.TRUE.equals(KeepADB.isEnabledOrNull(this, "network_callback"))) return;

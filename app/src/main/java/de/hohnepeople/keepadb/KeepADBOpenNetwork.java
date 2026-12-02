@@ -44,6 +44,11 @@ final class KeepADBOpenNetwork {
         if (context == null || !KeepADBPreferences.isOpenNetworkShutdownEnabled(context)) {
             return Reason.NONE;
         }
+        return currentRegardlessOfSetting(context);
+    }
+
+    /** #1069: the same reading while the rule is off; the fixed port never opens on such a Wi-Fi. */
+    static Reason currentRegardlessOfSetting(Context context) {
         Probe probe = probeForTesting;
         boolean captive = probe != null ? probe.captivePortal(context) : isCaptivePortal(context);
         Integer tier = probe != null ? probe.securityTier(context)

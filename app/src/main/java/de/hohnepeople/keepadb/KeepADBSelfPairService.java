@@ -119,7 +119,7 @@ public final class KeepADBSelfPairService extends Service {
     private static final String ACTION_CODE = "de.hohnepeople.keepadb.selfpair.CODE";
     private static final String ACTION_CANCEL = "de.hohnepeople.keepadb.selfpair.CANCEL";
     private static final String EXTRA_CODE = "code";
-    private static final String CHANNEL_ID = "keepadb_selfpair";
+    static final String CHANNEL_ID = "keepadb_selfpair";
     private static final String TOKEN_SCHEME = "keepadb-selfpair:";
     private static final String GROUP = "keepadb_selfpair";
     private static final int NOTIFICATION_ID = 962;

@@ -708,7 +708,11 @@ final class KeepADBTrustedNetwork {
         return evaluateTrustLists(context);
     }
 
-    private static Decision evaluateTrustLists(Context context) {
+    /**
+     * The trust lists and the policy alone, without the force mode and the open-network rule.
+     * #1069: the fixed port asks this, since the force mode is not a trust decision.
+     */
+    static Decision evaluateTrustLists(Context context) {
         // #860: with the security check on, the identity is read here too (Codex review).
         if (!isAllowlistMode(context) && KeepADBNetworkBlocklist.isEmpty(context)
                 && !isSecurityCheckEnabled(context)) {

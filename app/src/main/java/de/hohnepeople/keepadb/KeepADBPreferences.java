@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import de.hohnepeople.keepadb.selfpair.FixedPortEngine;
+
 /** Manages persistent preferences such as keep-alive auto-reconnect and webhook sync. */
 final class KeepADBPreferences {
     private static final String PREFS_NAME = "keepadb_prefs";
@@ -68,7 +70,78 @@ final class KeepADBPreferences {
     static final String KEY_UPGRADE_NOTICE_SHOWN = "upgrade_notice_1_10_shown";
     static final String KEY_ONBOARDING_EXISTING_INSTALL = "onboarding_existing_install";
 
+    // #1069: the opt-in fixed TCP port. None of these keys is in the settings backup (no rule in
+    // KeepADBSettingsBackup): an import never restores a fixed-port confirmation, and the key
+    // itself lives in the Android Keystore only. The user's choices are the first four keys; the
+    // rest is the run-time state the engine leaves to its caller (see KeepADBFixedPort).
+    static final String KEY_FIXED_PORT_ENABLED = "fixed_port_enabled";
+    static final String KEY_FIXED_PORT_PORT = "fixed_port_port";
+    static final String KEY_FIXED_PORT_RISK_CONFIRMED = "fixed_port_risk_confirmed";
+    /** The separate confirmation for "All Wi-Fi networks" (#1069, section 1). */
+    static final String KEY_FIXED_PORT_ALL_WIFI_CONFIRMED = "fixed_port_all_wifi_confirmed";
+    /** Set after a successful pairing of the Keystore key, cleared when the key is deleted. */
+    static final String KEY_FIXED_PORT_PAIRED = "fixed_port_paired";
+    static final String KEY_FIXED_PORT_MAY_BE_OPEN = "fixed_port_may_be_open";
+    /** The port of the last {@code tcpip:} attempt; the teardown targets this one. */
+    static final String KEY_FIXED_PORT_ACTIVE_PORT = "fixed_port_active_port";
+    /** Sticky after a failed teardown: automatic triggers then do not retry. */
+    static final String KEY_FIXED_PORT_TEARDOWN_FAILED = "fixed_port_teardown_failed";
+    static final String KEY_FIXED_PORT_LAST_STATUS = "fixed_port_last_status";
+    static final String KEY_FIXED_PORT_LAST_REASON = "fixed_port_last_reason";
+    /** Boot count when the port may have been opened; a reboot closes it. */
+    static final String KEY_FIXED_PORT_BOOT = "fixed_port_boot";
+
     private KeepADBPreferences() {}
+
+    /** #1069: whether the user switched the fixed TCP port on; off by default. */
+    static boolean isFixedPortEnabled(Context context) {
+        return context != null && prefs(context).getBoolean(KEY_FIXED_PORT_ENABLED, false);
+    }
+
+    static void setFixedPortEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        prefs(context).edit().putBoolean(KEY_FIXED_PORT_ENABLED, enabled).apply();
+    }
+
+    /** #1069: the chosen fixed port; an invalid stored value reads as the default 5555. */
+    static int getFixedPort(Context context) {
+        int port = context == null ? FixedPortEngine.DEFAULT_PORT
+                : prefs(context).getInt(KEY_FIXED_PORT_PORT, FixedPortEngine.DEFAULT_PORT);
+        return FixedPortEngine.isValidPort(port) ? port : FixedPortEngine.DEFAULT_PORT;
+    }
+
+    /** Stores {@code text} if {@link FixedPortEngine#parsePort} accepts it; returns whether it did. */
+    static boolean setFixedPort(Context context, String text) {
+        int port = FixedPortEngine.parsePort(text);
+        if (context == null || port < 0) return false;
+        prefs(context).edit().putInt(KEY_FIXED_PORT_PORT, port).apply();
+        return true;
+    }
+
+    static boolean isFixedPortRiskConfirmed(Context context) {
+        return context != null && prefs(context).getBoolean(KEY_FIXED_PORT_RISK_CONFIRMED, false);
+    }
+
+    static boolean isFixedPortAllWifiConfirmed(Context context) {
+        return context != null
+                && prefs(context).getBoolean(KEY_FIXED_PORT_ALL_WIFI_CONFIRMED, false);
+    }
+
+    /** The global risk confirmation, with the separate "All Wi-Fi networks" answer. */
+    static void setFixedPortConfirmations(Context context, boolean risk, boolean allWifi) {
+        if (context == null) return;
+        prefs(context).edit().putBoolean(KEY_FIXED_PORT_RISK_CONFIRMED, risk)
+                .putBoolean(KEY_FIXED_PORT_ALL_WIFI_CONFIRMED, risk && allWifi).apply();
+    }
+
+    static boolean isFixedPortPaired(Context context) {
+        return context != null && prefs(context).getBoolean(KEY_FIXED_PORT_PAIRED, false);
+    }
+
+    static void setFixedPortPaired(Context context, boolean paired) {
+        if (context == null) return;
+        prefs(context).edit().putBoolean(KEY_FIXED_PORT_PAIRED, paired).apply();
+    }
 
 
     /**
