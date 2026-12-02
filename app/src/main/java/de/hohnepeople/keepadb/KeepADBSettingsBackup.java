@@ -25,11 +25,12 @@ import java.util.regex.Pattern;
  *
  * <p><b>What is in the file.</b> Only the keys of {@link #RULES}: the protection level with the
  * trusted and blocked networks, the network rules, the privacy switches, the notification and
- * display options, the preselected timer duration and the webhook options, plus the webhook URL
- * unless the user leaves it out.
+ * display options, the preselected timer duration, the profile switches (#1068) and the webhook
+ * options, plus the webhook URL unless the user leaves it out.
  * Everything else is deliberately absent: the Keep-Alive switch itself (an import must never lead
  * to Wifi-ADB being turned on), the webhook on/off state (an import never starts reporting),
- * run-time state such as force mode and a running timer, histories, diagnostics and bookkeeping, the app language
+ * run-time state such as force mode, a running timer and the active profile, histories,
+ * diagnostics and bookkeeping, the app language
  * (Android keeps it per app) and the widgets (their IDs do not survive a reinstall). A secret such
  * as an automation token can never be exported: no rule matches it, and the export reads the rules,
  * never the whole preference file.
@@ -118,6 +119,21 @@ final class KeepADBSettingsBackup {
         }
         rules.add(new Rule(Pattern.quote(KeepADBPreferences.KEY_TIMER_DEFAULT_DURATION), Type.STRING,
                 durations.toArray(new String[0])));
+        // #1068: the profile switches (no secret in them); which one is active is run-time state.
+        String slot = "profile_[1-" + KeepADBProfiles.SLOTS + "]_";
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_LABEL, Type.STRING));
+        List<String> choices = new ArrayList<>();
+        for (KeepADBProfiles.Choice choice : KeepADBProfiles.Choice.values()) choices.add(choice.token);
+        rules.add(new Rule(slot + "(" + KeepADBProfiles.FIELD_KEEP_ALIVE + "|"
+                + KeepADBProfiles.FIELD_WEBHOOK + ")", Type.STRING, choices.toArray(new String[0])));
+        List<String> profileTimers = new ArrayList<>(durations);
+        profileTimers.add(KeepADBProfiles.NONE);
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_TIMER, Type.STRING,
+                profileTimers.toArray(new String[0])));
+        List<String> spans = new ArrayList<>();
+        for (KeepADBForceMode.Span span : KeepADBForceMode.Span.values()) spans.add(span.token);
+        spans.add(KeepADBProfiles.NONE);
+        rules.add(new Rule(slot + KeepADBProfiles.FIELD_FORCE, Type.STRING, spans.toArray(new String[0])));
         rules.add(new Rule(Pattern.quote(KEY_WEBHOOK_URL), Type.STRING));
         rules.add(new Rule(Pattern.quote(KEY_TRUSTED_MODE), Type.STRING,
                 KeepADBTrustedNetwork.MODE_ALL_WIFI, KeepADBTrustedNetwork.MODE_ALLOWLIST));
