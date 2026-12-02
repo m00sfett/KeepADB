@@ -921,4 +921,5 @@
     <string name="profile_fixed_port_skipped_toast">Профиль включён без фиксированного порта. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Сначала подтвердите фиксированный порт на экране профиля.</string>
     <string name="profile_fixed_port_reason_off">Фиксированный TCP-порт выключен в настройках.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive не удалось запустить в фоне. Исключите KeepADB из оптимизации батареи или откройте приложение.</string>
 </resources>

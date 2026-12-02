@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.18] - Unreleased
+
+### Fixed
+- Android 14+: a Quick Settings tile tap now starts the Keep-Alive watcher again (#1099). Android refused the foreground-service start from the tile (`ForegroundServiceStartNotAllowedException`) unless KeepADB was exempt from battery optimization, so Keep-Alive only ran once the app was opened. When the watcher should run, no instance is in the foreground and KeepADB is not exempt, the main tile (enable) and the profile tile (activate) now collapse the panel into the new invisible `KeepADBServiceStartActivity`, which syncs the service from the foreground and finishes. On a locked device the tile starts that activity instead of `unlockAndRun`, because Android 14 ignores a collapse from the unlock continuation; the activity is not shown over the lock screen, asks for the unlock itself if it is resumed early (#586), and only then enables or activates, dropping the action when a newer explicit decision was made (#1022). This also fixes the profile's force confirmation not appearing after an unlock from the tile. With the exemption, or below Android 14, the panel behaves as before. Any other refused background start (widget, automation) logs `background_start_not_allowed` and shows a toast that names the exemption (new string `keep_alive_background_start_refused_toast`, all locales); no toast while an instance already runs.
+
 ## [1.16.17] - Unreleased
 
 ### Added

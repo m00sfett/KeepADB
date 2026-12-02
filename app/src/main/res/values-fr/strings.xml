@@ -920,4 +920,5 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="profile_fixed_port_skipped_toast">Profil activé sans le port fixe. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirmez d’abord le port fixe dans l’écran du profil.</string>
     <string name="profile_fixed_port_reason_off">Le port TCP fixe est désactivé dans Paramètres.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive n\'a pas pu démarrer en arrière-plan. Exemptez KeepADB de l\'optimisation de la batterie ou ouvrez l\'application.</string>
 </resources>

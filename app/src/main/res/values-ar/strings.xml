@@ -923,4 +923,5 @@
     <string name="profile_fixed_port_skipped_toast">تم تشغيل الملف الشخصي دون المنفذ الثابت. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">أكّد المنفذ الثابت أولًا في شاشة الملف الشخصي.</string>
     <string name="profile_fixed_port_reason_off">منفذ TCP الثابت متوقف في الإعدادات.</string>
+    <string name="keep_alive_background_start_refused_toast">تعذّر بدء Keep-Alive في الخلفية. استثنِ KeepADB من تحسين البطارية أو افتح التطبيق.</string>
 </resources>

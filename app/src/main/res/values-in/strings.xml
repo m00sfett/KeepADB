@@ -918,4 +918,5 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="profile_fixed_port_skipped_toast">Profil aktif tanpa port tetap. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Konfirmasi dulu port tetap di layar profil.</string>
     <string name="profile_fixed_port_reason_off">Port TCP tetap nonaktif di Pengaturan.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive tidak dapat dimulai di latar belakang. Kecualikan KeepADB dari pengoptimalan baterai atau buka aplikasi.</string>
 </resources>

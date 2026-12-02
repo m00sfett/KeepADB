@@ -920,4 +920,5 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="profile_fixed_port_skipped_toast">Perfil activado sin el puerto fijo. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirma primero el puerto fijo en la pantalla del perfil.</string>
     <string name="profile_fixed_port_reason_off">El puerto TCP fijo está desactivado en Ajustes.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive no pudo iniciarse en segundo plano. Excluye KeepADB de la optimización de batería o abre la app.</string>
 </resources>

@@ -919,4 +919,5 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="profile_fixed_port_skipped_toast">Profil an, ohne festen Port. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Bestätige den festen Port zuerst im Profil.</string>
     <string name="profile_fixed_port_reason_off">Der feste TCP-Port ist in den Einstellungen aus.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive konnte im Hintergrund nicht starten. Nimm KeepADB von der Akkuoptimierung aus oder öffne die App.</string>
 </resources>

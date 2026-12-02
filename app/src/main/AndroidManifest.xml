@@ -86,6 +86,15 @@
             android:taskAffinity=""
             android:theme="@style/Theme.KeepADB.Trampoline" />
 
+        <!-- #1099: a tile tap on Android 14+ collapses into it to start the watcher in the
+             foreground. Same shape as the shortcut activities. -->
+        <activity
+            android:name=".KeepADBServiceStartActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.KeepADB.Trampoline" />
+
         <activity android:name=".WarningsActivity" android:exported="false" />
         <!-- #1068: the screen of one profile switch, from Settings and from a profile tile. -->
         <activity android:name=".ProfileActivity" android:exported="false" />

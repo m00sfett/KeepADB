@@ -918,4 +918,5 @@
     <string name="profile_fixed_port_skipped_toast">已开启配置，但未打开固定端口。%1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">请先在配置页面中确认固定端口。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP 端口已在设置中关闭。</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive 无法在后台启动。请将 KeepADB 从电池优化中排除，或打开应用。</string>
 </resources>

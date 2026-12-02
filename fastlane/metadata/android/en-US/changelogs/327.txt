@@ -1,0 +1,1 @@
+Android 14+: tapping a Quick Settings tile starts Keep-Alive again. Without the battery optimization exemption the panel briefly closes to do so.

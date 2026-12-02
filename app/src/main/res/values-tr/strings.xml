@@ -919,4 +919,5 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="profile_fixed_port_skipped_toast">Profil sabit bağlantı noktası olmadan açıldı. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Önce profil ekranında sabit bağlantı noktasını onaylayın.</string>
     <string name="profile_fixed_port_reason_off">Sabit TCP bağlantı noktası Ayarlar’da kapalı.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive arka planda başlatılamadı. KeepADB\'yi pil optimizasyonundan muaf tutun veya uygulamayı açın.</string>
 </resources>

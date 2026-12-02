@@ -89,6 +89,12 @@ public abstract class KeepADBProfileTileService extends TileService {
             KeepADBDiagnostics.event(this, "user_action", KeepADB.SOURCE_PROFILE, "unlock_required",
                     "slot=" + slot);
             long intentGenerationAtTap = KeepADB.explicitIntentGeneration();
+            // #1099: on Android 14+ a collapse from the unlock continuation is ignored, so the
+            // activity itself waits for the unlock and activates from the foreground.
+            if (KeepADBServiceStartActivity.launchProfileAfterUnlock(this, slot,
+                    intentGenerationAtTap)) {
+                return;
+            }
             requestUnlockAndRun(() -> activateAfterUnlock(intentGenerationAtTap));
             return;
         }
@@ -137,21 +143,27 @@ public abstract class KeepADBProfileTileService extends TileService {
             }
             updateTile();
         });
+        // #1099: still inside the tap, where a collapse to an activity is allowed.
+        KeepADBServiceStartActivity.launchFromTile(this);
         updateTile();
     }
 
     /** Seam for tests: tells why the profile went on without the fixed port. */
     void showFixedPortSkipped(String reason) {
+        Toast.makeText(this, fixedPortSkippedText(this, reason), Toast.LENGTH_LONG).show();
+    }
+
+    /** The toast text of {@link #showFixedPortSkipped}; shared with the #1099 trampoline. */
+    static String fixedPortSkippedText(Context context, String reason) {
         String why;
         if (KeepADBProfiles.REASON_NOT_CONFIRMED.equals(reason)) {
-            why = getString(R.string.profile_fixed_port_reason_unconfirmed);
+            why = context.getString(R.string.profile_fixed_port_reason_unconfirmed);
         } else if (KeepADBFixedPort.REASON_NOT_ENABLED.equals(reason)) {
-            why = getString(R.string.profile_fixed_port_reason_off);
+            why = context.getString(R.string.profile_fixed_port_reason_off);
         } else {
-            why = getString(KeepADBFixedPortSection.reasonText(reason));
+            why = context.getString(KeepADBFixedPortSection.reasonText(reason));
         }
-        Toast.makeText(this, getString(R.string.profile_fixed_port_skipped_toast, why),
-                Toast.LENGTH_LONG).show();
+        return context.getString(R.string.profile_fixed_port_skipped_toast, why);
     }
 
     /** Opens the profile screen; with {@code confirmForce} it shows the force dialog there. */

@@ -918,4 +918,5 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="profile_fixed_port_skipped_toast">Đã bật hồ sơ mà không có cổng cố định. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Hãy xác nhận cổng cố định trong màn hình hồ sơ trước.</string>
     <string name="profile_fixed_port_reason_off">Cổng TCP cố định đang tắt trong Cài đặt.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive không thể khởi động ở chế độ nền. Hãy miễn KeepADB khỏi tối ưu hóa pin hoặc mở ứng dụng.</string>
 </resources>
