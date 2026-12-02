@@ -3,7 +3,13 @@ package de.hohnepeople.keepadb.selfpair;
 /**
  * Outcome of switching the fixed TCP port on or off (#1069). A failed activation never turns
  * Wifi-ADB off: the engine only talks to adbd and leaves the TLS server as it was.
+ *
+ * <p>A result describes one call only. An activation failure says nothing about a port that an
+ * earlier call opened, and {@link Reason#NOT_VERIFIED} means {@code tcpip:} may have gone out, so
+ * {@link #portMayBeOpen()} is true for it. The caller keeps the fixed-port state and clears it
+ * only after a teardown that ends in {@link Status#TEARDOWN_OK}.
  */
+
 public final class FixedPortResult {
     public enum Status {
         /** {@code tcpip:<port>} was sent and the port accepted this app's key afterwards. */

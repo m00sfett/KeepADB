@@ -17,6 +17,10 @@ import java.util.regex.Pattern;
  *
  * <p>Every connection goes to {@code 127.0.0.1} first and then to the device's LAN IPv4 address,
  * for OEMs that block loopback. Each call blocks; run it off the main thread.
+ *
+ * <p>The engine is stateless. A failed activation says nothing about a port that an earlier call
+ * opened: the caller owns the fixed-port state, runs {@link #teardown} to leave it, and clears its
+ * state only on {@link FixedPortResult.Status#TEARDOWN_OK}.
  */
 public final class FixedPortEngine {
     public static final int DEFAULT_PORT = 5555;
