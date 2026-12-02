@@ -19,6 +19,9 @@ import java.security.cert.Certificate;
  * <p>The parameters are the ones verified on a device in #1075: PKCS#1 v1.5 with no digest for the
  * classic ADB {@code A_AUTH} signature, PSS with SHA-256 for the TLS 1.3 CertificateVerify, and
  * PKCS#1 v1.5 with SHA-256 for the self-signed certificate.
+ *
+ * <p>Robolectric has no AndroidKeyStore: create, load and delete are verified on a device, not in
+ * unit tests, which only pin {@link #keySpec()}.
  */
 final class AndroidFixedPortKeyStore implements FixedPortKeyStore {
     static final String ALIAS = "keepadb-fixed-port";
