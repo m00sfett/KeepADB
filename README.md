@@ -21,7 +21,7 @@ KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Re
 - **Webhook Sync with opt-in periodic refresh:** Send verified endpoints via HTTP(S) and optionally re-send active endpoints on a configurable schedule (15 min to 24 hours, based on work by `@inaciopestana`) so external registers that expire idle entries stay current.
 - **Setup without a PC (Android 11+ self-pairing):** Grant the one-time `WRITE_SECURE_SETTINGS` permission directly on your phone — no computer and no USB cable required. KeepADB pairs locally over loopback TLS 1.3 + SPAKE2 using Android's pairing dialog code and discards its ephemeral key afterwards. (The opt-in [fixed TCP port](docs/fixed-port.md) uses a separate, stored key.)
 - **Browser WebUSB & classic USB `adb` fallbacks:** If self-pairing cannot be used, open [`https://keepadb.roteson.de/setup`](https://keepadb.roteson.de/setup) in Chrome or Edge to grant the permission over USB right from your browser (nothing leaves the browser), or use the proven manual `adb` command (with a one-tap **Share command** action in the setup assistant).
-- **Control from anywhere:** Main screen switch, Quick Settings tile, **launcher shortcuts** (long-press the app icon for Toggle Wifi-ADB, Wi-Fi networks, and Settings), and two adaptive home-screen widgets (**KeepADB controls** and **KeepADB overview**).
+- **Control from anywhere:** Main screen switch, Quick Settings tile, up to three **profile switch** tiles, **launcher shortcuts** (long-press the app icon for Toggle Wifi-ADB, Wi-Fi networks, and Settings), and two adaptive home-screen widgets (**KeepADB controls** and **KeepADB overview**).
 - **Network Protection & Force mode:** Keep-Alive recovers Wifi-ADB only where your protection level permits (**Maximum security** by BSSID or **Balanced** by Wi-Fi name), optionally turns off on untrusted Wi-Fi, turns off on open Wi-Fi and behind captive portals (on by default for new installations), checks for security-tier downgrades on Android 12+, and offers timed or unlimited **Force mode**.
 - **Zero bloat & four privacy switches:** No runtime dependencies, no ads, no analytics, and independent switches to mask names and addresses in the app, notifications, lock screen, and widgets/tile.
 
@@ -93,6 +93,9 @@ restrictions, not KeepADB bugs; see [docs/oem-setup.md](docs/oem-setup.md).
 - **Widget:** toggle the state from the home screen.
 - **Quick Settings:** add the KeepADB tile to the active tiles and toggle from the Quick Settings
   panel.
+- **Profile switches:** up to three extra Quick Settings tiles (Settings → Profile switches). Each
+  turns Wifi-ADB on with its own set of options (Keep-Alive, timer, force mode, Webhook Sync) and
+  off again with a second tap. See [docs/profile-switches.md](docs/profile-switches.md).
 - **Wifi-ADB timer:** the "Timer" button below the home switch (15 min to 24 h, or the
   "Wifi-ADB with timer" launcher shortcut) turns Wifi-ADB on and off again when the time is up.
   While it runs, the notification counts down and offers "Off now" and "+1 h"; on the home screen

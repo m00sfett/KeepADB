@@ -18,6 +18,8 @@
   sharing.
 - [Wifi-ADB timer](timed-wifi-adb.md): switching Wifi-ADB on for a limited time, the end as a
   manual off, reboots and clock changes.
+- [Profile switches](profile-switches.md): up to three Quick Settings tiles that turn Wifi-ADB
+  on with a set of options, the off behavior and the lock-screen and network rules.
 - [Settings backup](settings-backup.md): exporting and importing settings to a user-chosen file,
   what the file contains, and how the import validates it.
 - [Automation interface](automation.md): the opt-in broadcast interface for Tasker, MacroDroid
