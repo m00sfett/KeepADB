@@ -85,16 +85,20 @@ public abstract class KeepADBProfileTileService extends TileService {
             updateTile();
             return;
         }
-        if (isDeviceLockedForEnable()) {
+        long intentGenerationAtTap = KeepADB.explicitIntentGeneration();
+        boolean locked = isDeviceLockedForEnable();
+        if (locked) {
             KeepADBDiagnostics.event(this, "user_action", KeepADB.SOURCE_PROFILE, "unlock_required",
                     "slot=" + slot);
-            long intentGenerationAtTap = KeepADB.explicitIntentGeneration();
-            // #1099: on Android 14+ a collapse from the unlock continuation is ignored, so the
-            // activity itself waits for the unlock and activates from the foreground.
-            if (KeepADBServiceStartActivity.launchProfileAfterUnlock(this, slot,
-                    intentGenerationAtTap)) {
-                return;
-            }
+        }
+        // #1099: on Android 14+ the activity activates the profile from the foreground, waiting for
+        // the unlock when locked. Activating here would start the watcher from the background, which
+        // a Keep-Alive change inside the profile can still trigger after the tap.
+        if (KeepADBServiceStartActivity.launchProfile(this, slot, intentGenerationAtTap)) {
+            updateTile();
+            return;
+        }
+        if (locked) {
             requestUnlockAndRun(() -> activateAfterUnlock(intentGenerationAtTap));
             return;
         }

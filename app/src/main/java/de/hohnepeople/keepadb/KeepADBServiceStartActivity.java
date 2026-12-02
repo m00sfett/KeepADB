@@ -6,7 +6,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.service.quicksettings.TileService;
 import android.widget.Toast;
 
@@ -33,8 +34,15 @@ public class KeepADBServiceStartActivity extends Activity {
 
     /** Long enough for the activity to come up before a refused background start would hint. */
     private static final long HINT_SUPPRESS_MS = 5_000L;
+    /** Re-checks a keyguard request whose callback did not come (already unlocked by then). */
+    private static final long UNLOCK_RECHECK_MS = 1_500L;
 
-    private boolean handled;
+    /** Set once the action ran or the activity gave up; nothing acts after that. */
+    private boolean done;
+    /** Set once the keyguard request was made; the activity waits for its callback. */
+    private boolean requested;
+    private boolean unlockDone;
+    private boolean resumed;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -42,39 +50,64 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // A recreated instance must never act a second time.
-        if (savedInstanceState != null) handled = true;
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        // Never finish here: a pending keyguard callback or an async profile write still needs
+        // this activity alive. Every path that sets done finishes the activity itself.
+        if (done) return;
+        String action = getIntent().getStringExtra(EXTRA_ACTION);
+        if (!requested && needsUnlock(action)) {
+            // Ask for the unlock (#586) like the shortcuts do, and act only after it succeeded. A
+            // second resume while the prompt is up must not finish the activity (#1099 review).
+            requested = true;
+            requestUnlock(() -> onUnlockResult(true), () -> onUnlockResult(false));
+            // The system may finish the unlock before the keyguard request reports back; then no
+            // callback comes, so look at the device state again shortly after.
+            new Handler(Looper.getMainLooper()).postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+            return;
+        }
+        if (requested && !unlockDone) return;
+        run();
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (handled) {
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    private boolean needsUnlock(String action) {
+        return (ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action))
+                && KeepADBToggleGate.isDeviceLockedForEnable(this);
+    }
+
+    private void recheckUnlocked() {
+        if (!unlockDone && !done && !KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            onUnlockResult(true);
+        }
+    }
+
+    /** Keyguard answer: acts only once the activity is resumed, so the start counts as foreground. */
+    private void onUnlockResult(boolean succeeded) {
+        unlockDone = true;
+        if (!succeeded && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            KeepADBDiagnostics.event(this, "user_action", "tile", "skipped",
+                    "trampoline unlock_failed");
+            done = true;
             finish();
             return;
         }
-        handled = true;
+        if (resumed) run();
+    }
+
+    private void run() {
+        if (done) return;
+        done = true;
         Intent intent = getIntent();
         String action = intent.getStringExtra(EXTRA_ACTION);
         long generation = intent.getLongExtra(EXTRA_GENERATION, 0L);
         KeepADBDiagnostics.event(this, "service_start", "tile", "trampoline", String.valueOf(action));
-        if ((ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action))
-                && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-            // The system may resume it while the keyguard still settles; ask for the unlock
-            // (#586) like the shortcuts do, and act only after it succeeded.
-            requestUnlock(() -> act(intent, action, generation), () -> {
-                if (KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-                    KeepADBDiagnostics.event(this, "user_action", "tile", "skipped",
-                            "trampoline unlock_failed");
-                    finish();
-                    return;
-                }
-                act(intent, action, generation);
-            });
-            return;
-        }
         act(intent, action, generation);
     }
 
@@ -168,8 +201,8 @@ public class KeepADBServiceStartActivity extends Activity {
                 .putExtra(EXTRA_GENERATION, generation));
     }
 
-    /** Locked profile tile: the activation runs here after the unlock. */
-    static boolean launchProfileAfterUnlock(TileService tile, int slot, long generation) {
+    /** Profile tile: the activation runs here, after the unlock when the device is locked. */
+    static boolean launchProfile(TileService tile, int slot, long generation) {
         if (!backgroundStartRefused(tile)) return false;
         return launch(tile, new Intent().putExtra(EXTRA_ACTION, ACTION_PROFILE)
                 .putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_GENERATION, generation));
@@ -177,7 +210,11 @@ public class KeepADBServiceStartActivity extends Activity {
 
     private static boolean launch(TileService tile, Intent extras) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false;
+        // A distinct action per request keeps a pending PendingIntent of another tile or slot from
+        // being updated by this one (PendingIntent identity ignores extras).
         Intent intent = new Intent(tile, KeepADBServiceStartActivity.class)
+                .setAction("de.hohnepeople.keepadb.START_" + extras.getStringExtra(EXTRA_ACTION)
+                        + "_" + extras.getIntExtra(EXTRA_SLOT, 0))
                 .putExtras(extras)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
