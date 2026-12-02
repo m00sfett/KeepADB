@@ -51,9 +51,17 @@ final class KeepADBOpenNetwork {
     static Reason currentRegardlessOfSetting(Context context) {
         Probe probe = probeForTesting;
         boolean captive = probe != null ? probe.captivePortal(context) : isCaptivePortal(context);
-        Integer tier = probe != null ? probe.securityTier(context)
+        return of(currentSecurityTier(context), captive);
+    }
+
+    /**
+     * #1069: the security tier of the current Wi-Fi ({@link KeepADBNetworkSecurity}), or null when
+     * it cannot be read. Android 11 (API 30) never reports it, so it is always null there.
+     */
+    static Integer currentSecurityTier(Context context) {
+        Probe probe = probeForTesting;
+        return probe != null ? probe.securityTier(context)
                 : KeepADBNetworkIdentity.current(context).securityTier;
-        return of(tier, captive);
     }
 
     /** The pure rule: a captive portal first, then a readable open tier. */

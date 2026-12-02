@@ -66,6 +66,39 @@ public class KeepADBService extends Service {
                 || KeepADBFixedPort.needsWatch(context);
     }
 
+    /** #1069: whether a service instance is in the foreground; guarded by itself. */
+    private static final Object FOREGROUND_LOCK = new Object();
+    private static boolean foregroundRunning;
+
+    private static void setForegroundRunning(boolean running) {
+        synchronized (FOREGROUND_LOCK) {
+            foregroundRunning = running;
+            FOREGROUND_LOCK.notifyAll();
+        }
+    }
+
+    /**
+     * #1069: waits up to {@code timeoutMs} until the service runs in the foreground, so the fixed
+     * port is never opened without its watcher. Off the main thread only: the promotion itself
+     * happens there.
+     */
+    static boolean awaitForeground(long timeoutMs) {
+        long end = SystemClock.elapsedRealtime() + timeoutMs;
+        synchronized (FOREGROUND_LOCK) {
+            while (!foregroundRunning) {
+                long left = end - SystemClock.elapsedRealtime();
+                if (left <= 0) return false;
+                try {
+                    FOREGROUND_LOCK.wait(left);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
     static void sync(Context context) {
         KeepADBWarningState.observe(context);
         boolean shouldRun = shouldRun(context);
@@ -96,6 +129,13 @@ public class KeepADBService extends Service {
     }
 
     static void stop(Context context) {
+        if (KeepADBFixedPort.needsWatch(context)) {
+            // #1069: the fixed port may be open; the watcher stays until its teardown settled,
+            // which syncs the service again.
+            KeepADBDiagnostics.event(context, "service_stop", "state_change", "deferred",
+                    "fixed_port_may_be_open");
+            return;
+        }
         KeepADBPeriodicReport.cancel(context);
         Intent intent = new Intent(context, KeepADBService.class);
         context.stopService(intent);
@@ -327,6 +367,7 @@ public class KeepADBService extends Service {
             return START_NOT_STICKY;
         }
         foregroundReady = true;
+        setForegroundRunning(true);
         KeepADBDiagnostics.event(this, "service_start_command", "lifecycle", "ready", "foreground=true");
         if (!shouldRun(this)) {
             Log.i(TAG, "onStartCommand: service should not run; stopping foreground mode");
@@ -348,6 +389,7 @@ public class KeepADBService extends Service {
 
     private void failForegroundStart(int startId, RuntimeException cause) {
         foregroundReady = false;
+        setForegroundRunning(false);
         stopHeartbeatTicker();
         unregisterAdbObserver();
         unregisterNetworkCallback();
@@ -372,6 +414,7 @@ public class KeepADBService extends Service {
         KeepADBDiagnostics.event(this, "service_destroy", "lifecycle", "started", "foregroundReady=" + foregroundReady);
         Log.w(TAG, "onDestroy: service stopping");
         foregroundReady = false;
+        setForegroundRunning(false);
         stopHeartbeatTicker();
         // #864: no shutdown confirmation may outlive the observation it belongs to.
         KeepADBUntrustedShutdown.onObservationStopped();
@@ -480,6 +523,9 @@ public class KeepADBService extends Service {
                     KeepADBDiagnostics.event(KeepADBService.this, "state_observed", "content_observer",
                             "changed", "adbWifi=" + adbEnabledOrNull);
                     if (Boolean.FALSE.equals(adbEnabledOrNull)) {
+                        // #1069: tcpip:<port> outlives this off, also one made in Android's
+                        // settings: close the fixed port before any recovery or stop below.
+                        KeepADBFixedPort.requestTeardown(KeepADBService.this, "observed_off");
                         // #864: the session ended, so does a manual exemption from the shutdown.
                         KeepADBUntrustedShutdown.onSessionEnded(KeepADBService.this);
                     }

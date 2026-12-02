@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -16,6 +17,7 @@ import android.provider.Settings;
 import androidx.test.core.app.ApplicationProvider;
 
 import de.hohnepeople.keepadb.selfpair.FixedPortResult;
+import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -55,11 +57,20 @@ public class KeepADBFixedPortTest {
         final Deque<FixedPortResult> activations = new ArrayDeque<>();
         final Deque<FixedPortResult> teardowns = new ArrayDeque<>();
         final List<String> calls = new ArrayList<>();
+        /** Runs where discovery would run, before the engine asks for its last go-ahead. */
+        Runnable duringDiscovery;
+        RuntimeException deleteFailure;
         boolean keyDeleted;
 
         @Override
-        public FixedPortResult activate(Context app, int port) {
+        public FixedPortResult activate(Context app, int port, java.util.function.BooleanSupplier allowed) {
             calls.add("activate:" + port);
+            if (duringDiscovery != null) duringDiscovery.run();
+            // As the real engine: the go-ahead is asked right before tcpip: goes out.
+            if (!allowed.getAsBoolean()) {
+                return FixedPortResult.activationFailed(port, FixedPortResult.Reason.NOT_ALLOWED);
+            }
+            calls.add("tcpip:" + port);
             return activations.isEmpty() ? FixedPortResult.active(port) : activations.poll();
         }
 
@@ -72,9 +83,47 @@ public class KeepADBFixedPortTest {
         @Override
         public void deleteKey() {
             calls.add("deleteKey");
+            if (deleteFailure != null) throw deleteFailure;
             keyDeleted = true;
         }
     }
+
+    /** A watcher that starts and runs unless told otherwise. */
+    static final class FakeWatcher implements KeepADBFixedPort.Watcher {
+        boolean startAccepted = true;
+        boolean running = true;
+        int starts;
+
+        @Override
+        public boolean start(Context app) {
+            starts++;
+            return startAccepted;
+        }
+
+        @Override
+        public boolean awaitRunning(long timeoutMs) {
+            return running;
+        }
+    }
+
+    /** A Wi-Fi with WPA2/3 personal security and no captive portal. */
+    static final KeepADBOpenNetwork.Probe PROTECTED = probe(KeepADBNetworkSecurity.TIER_PERSONAL, false);
+
+    static KeepADBOpenNetwork.Probe probe(Integer tier, boolean captive) {
+        return new KeepADBOpenNetwork.Probe() {
+            @Override
+            public Integer securityTier(Context c) {
+                return tier;
+            }
+
+            @Override
+            public boolean captivePortal(Context c) {
+                return captive;
+            }
+        };
+    }
+
+    private FakeWatcher watcher;
 
     @Before
     public void setUp() {
@@ -88,18 +137,10 @@ public class KeepADBFixedPortTest {
         KeepADB.setGatewayForTesting(gateway);
         engine = new FakeEngine();
         KeepADBFixedPort.setForTesting(engine, Runnable::run);
+        watcher = new FakeWatcher();
+        KeepADBFixedPort.setWatcherForTesting(watcher);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
-        KeepADBOpenNetwork.setProbeForTesting(new KeepADBOpenNetwork.Probe() {
-            @Override
-            public Integer securityTier(Context c) {
-                return null;
-            }
-
-            @Override
-            public boolean captivePortal(Context c) {
-                return false;
-            }
-        });
+        KeepADBOpenNetwork.setProbeForTesting(PROTECTED);
         // "All Wi-Fi networks" needs no readable identity, which Robolectric cannot provide.
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
         Settings.Global.putInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, 3);
@@ -108,6 +149,7 @@ public class KeepADBFixedPortTest {
     @After
     public void tearDown() {
         KeepADBFixedPort.setForTesting(null, null);
+        KeepADBFixedPort.setWatcherForTesting(null);
         KeepADBOpenNetwork.setProbeForTesting(null);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(null);
         KeepADB.resetForTesting();
@@ -124,6 +166,7 @@ public class KeepADBFixedPortTest {
     private void activate() {
         setUpReady();
         KeepADBFixedPort.requestActivation(context);
+        assertTrue(engine.calls.contains("tcpip:5555"));
         assertTrue(KeepADBFixedPort.isActive(context));
         engine.calls.clear();
     }
@@ -176,22 +219,94 @@ public class KeepADBFixedPortTest {
     }
 
     @Test
-    public void anOpenWifi_blocksTheFixedPortEvenWithTheOpenNetworkRuleOff() {
+    public void anOpenSecurityTier_blocksTheFixedPortEvenWithTheOpenNetworkRuleOff() {
         setUpReady();
-        KeepADBOpenNetwork.setProbeForTesting(new KeepADBOpenNetwork.Probe() {
-            @Override
-            public Integer securityTier(Context c) {
-                return null;
-            }
-
-            @Override
-            public boolean captivePortal(Context c) {
-                return true;
-            }
-        });
+        KeepADBOpenNetwork.setProbeForTesting(probe(KeepADBNetworkSecurity.TIER_OPEN, false));
         assertFalse(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
         KeepADBFixedPort.requestActivation(context);
         assertEquals(Collections.emptyList(), engine.calls);
+        assertEquals(KeepADBFixedPort.REASON_NETWORK, KeepADBFixedPort.lastReason(context));
+    }
+
+    @Test
+    public void aCaptivePortal_blocksTheFixedPort() {
+        setUpReady();
+        KeepADBOpenNetwork.setProbeForTesting(probe(KeepADBNetworkSecurity.TIER_PERSONAL, true));
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(Collections.emptyList(), engine.calls);
+    }
+
+    @Test
+    public void unknownSecurity_blocksAllWifiNetworks() {
+        setUpReady();
+        for (Integer tier : new Integer[] {null, KeepADBNetworkSecurity.TIER_UNKNOWN}) {
+            KeepADBOpenNetwork.setProbeForTesting(probe(tier, false));
+            KeepADBFixedPort.requestActivation(context);
+            assertEquals(String.valueOf(tier), Collections.emptyList(), engine.calls);
+            assertEquals(KeepADBFixedPort.REASON_NETWORK, KeepADBFixedPort.lastReason(context));
+        }
+    }
+
+    // ---- Watcher, persistence and the last go-ahead -----------------------------------------
+
+    @Test
+    public void aRefusedWatcherStart_abortsBeforeAnythingIsSent() {
+        setUpReady();
+        watcher.startAccepted = false;
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(Collections.emptyList(), engine.calls);
+        assertEquals(KeepADBFixedPort.REASON_NO_WATCHER, KeepADBFixedPort.lastReason(context));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+        assertFalse(KeepADBFixedPort.needsWatch(context));
+    }
+
+    @Test
+    public void aWatcherThatNeverRuns_abortsBeforeAnythingIsSent() {
+        setUpReady();
+        watcher.running = false;
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(1, watcher.starts);
+        assertEquals(Collections.emptyList(), engine.calls);
+        assertEquals(KeepADBFixedPort.REASON_NO_WATCHER, KeepADBFixedPort.lastReason(context));
+    }
+
+    @Test
+    public void aFailedMarkerCommit_abortsWithAPersistenceError() {
+        setUpReady();
+        KeepADBFixedPort.failMarkerCommitForTesting = true;
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(Collections.emptyList(), engine.calls);
+        assertEquals(KeepADBFixedPort.REASON_PERSISTENCE, KeepADBFixedPort.lastReason(context));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+    }
+
+    @Test
+    public void lockingDuringDiscovery_sendsNoTcpip() {
+        setUpReady();
+        engine.duringDiscovery = () -> shadowOf(context.getSystemService(KeyguardManager.class))
+                .setIsDeviceLocked(true);
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(Collections.singletonList("activate:5555"), engine.calls);
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+        assertEquals(KeepADBFixedPort.REASON_LOCKED, KeepADBFixedPort.lastReason(context));
+    }
+
+    @Test
+    public void wifiAdbOffDuringDiscovery_sendsNoTcpip() {
+        setUpReady();
+        engine.duringDiscovery = () -> gateway.write(context, false);
+        KeepADBFixedPort.requestActivation(context);
+        assertFalse(engine.calls.contains("tcpip:5555"));
+        assertEquals(KeepADBFixedPort.REASON_WIFI_ADB_OFF, KeepADBFixedPort.lastReason(context));
+    }
+
+    @Test
+    public void disablingDuringDiscovery_sendsNoTcpip() {
+        setUpReady();
+        engine.duringDiscovery = () -> KeepADBPreferences.setFixedPortEnabled(context, false);
+        KeepADBFixedPort.requestActivation(context);
+        assertFalse(engine.calls.contains("tcpip:5555"));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
     }
 
     @Test
@@ -209,7 +324,8 @@ public class KeepADBFixedPortTest {
         setUpReady();
         KeepADBPreferences.setFixedPort(context, "6000");
         KeepADBFixedPort.requestActivation(context);
-        assertEquals(Collections.singletonList("activate:6000"), engine.calls);
+        assertEquals(java.util.Arrays.asList("activate:6000", "tcpip:6000"), engine.calls);
+        assertEquals("the watcher was started during the user action", 1, watcher.starts);
         assertTrue(KeepADBFixedPort.isActive(context));
         assertEquals(6000, KeepADBFixedPort.activePort(context));
         assertTrue("the service watches the network while the port may be open",
@@ -278,13 +394,6 @@ public class KeepADBFixedPortTest {
     }
 
     @Test
-    public void wifiLost_tearsDown() {
-        activate();
-        KeepADBFixedPort.requestTeardown(context, "wifi_lost");
-        assertEquals(Collections.singletonList("teardown:5555"), engine.calls);
-    }
-
-    @Test
     public void disablingTheFeature_tearsDown() {
         activate();
         KeepADBFixedPort.disable(context);
@@ -314,6 +423,52 @@ public class KeepADBFixedPortTest {
         assertEquals(2, engine.calls.size());
         assertFalse(KeepADBFixedPort.portMayBeOpen(context));
         assertNull(shadowOf(manager).getNotification(KeepADBFixedPort.NOTIFICATION_ID));
+    }
+
+    @Test
+    public void aFailedKeyDeletion_keepsACleanupStateUntilARetrySucceeds() {
+        activate();
+        engine.deleteFailure = new IllegalStateException("keystore busy");
+        KeepADBFixedPort.deleteKeyAndDisable(context, null);
+        assertTrue(KeepADBFixedPort.isCleanupRequired(context));
+        assertTrue("the metadata stays until the key is gone",
+                KeepADBPreferences.isFixedPortPaired(context));
+        assertFalse(KeepADBPreferences.isFixedPortEnabled(context));
+
+        engine.deleteFailure = null;
+        KeepADBFixedPort.deleteKeyAndDisable(context, null);
+        assertFalse(KeepADBFixedPort.isCleanupRequired(context));
+        assertFalse(KeepADBPreferences.isFixedPortPaired(context));
+    }
+
+    @Test
+    public void aPairingThatEndsAfterDelete_isRejectedAndLeavesNoKey() {
+        setUpReady();
+        KeepADBPreferences.setFixedPortPaired(context, false);
+        long generation = KeepADBFixedPort.pairingGeneration();
+        KeepADBFixedPort.deleteKeyAndDisable(context, null);
+        engine.calls.clear();
+
+        boolean[] accepted = {true};
+        KeepADBFixedPort.pair(context, generation,
+                () -> new SelfPairSession.Result(null, "AA:BB"), (result, ok) -> accepted[0] = ok);
+
+        assertFalse(accepted[0]);
+        assertFalse("a stale result never restores the paired marker",
+                KeepADBPreferences.isFixedPortPaired(context));
+        assertEquals("the stale attempt's key is deleted again",
+                Collections.singletonList("deleteKey"), engine.calls);
+    }
+
+    @Test
+    public void aCurrentPairing_isAccepted() {
+        KeepADBPreferences.setFixedPortEnabled(context, true);
+        boolean[] accepted = {false};
+        KeepADBFixedPort.pair(context, KeepADBFixedPort.pairingGeneration(),
+                () -> new SelfPairSession.Result(null, "AA:BB"), (result, ok) -> accepted[0] = ok);
+        assertTrue(accepted[0]);
+        assertTrue(KeepADBPreferences.isFixedPortPaired(context));
+        assertFalse(engine.calls.contains("deleteKey"));
     }
 
     @Test

@@ -81,6 +81,8 @@ final class KeepADBPreferences {
     static final String KEY_FIXED_PORT_ALL_WIFI_CONFIRMED = "fixed_port_all_wifi_confirmed";
     /** Set after a successful pairing of the Keystore key, cleared when the key is deleted. */
     static final String KEY_FIXED_PORT_PAIRED = "fixed_port_paired";
+    /** Deleting the key failed; the paired marker stays until a retry deletes it. */
+    static final String KEY_FIXED_PORT_CLEANUP_REQUIRED = "fixed_port_cleanup_required";
     static final String KEY_FIXED_PORT_MAY_BE_OPEN = "fixed_port_may_be_open";
     /** The port of the last {@code tcpip:} attempt; the teardown targets this one. */
     static final String KEY_FIXED_PORT_ACTIVE_PORT = "fixed_port_active_port";

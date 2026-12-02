@@ -37,11 +37,17 @@ import java.util.List;
 public class KeepADBFixedPortSettingsTest {
     private final Context context = ApplicationProvider.getApplicationContext();
     private final KeepADBFixedPortTest.FakeEngine engine = new KeepADBFixedPortTest.FakeEngine();
+    /** The warning as the owner approved it in #1069; the resource must keep these words. */
+    private static final String APPROVED_WARNING = "Warning: the fixed port runs without encryption"
+            + " and is reachable from the network. The ADB key blocks commands from strangers, but"
+            + " not reading the traffic on the same network. Enable only if you know exactly what"
+            + " you are doing.";
 
     @Before
     public void setUp() {
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
         KeepADBFixedPort.setForTesting(engine, Runnable::run);
+        KeepADBFixedPort.setWatcherForTesting(new KeepADBFixedPortTest.FakeWatcher());
         // No Wi-Fi: the pairing step after the confirmation stops at its toast.
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
     }
@@ -49,6 +55,7 @@ public class KeepADBFixedPortSettingsTest {
     @After
     public void tearDown() {
         KeepADBFixedPort.setForTesting(null, null);
+        KeepADBFixedPort.setWatcherForTesting(null);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(null);
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
     }
@@ -85,8 +92,8 @@ public class KeepADBFixedPortSettingsTest {
         AlertDialog dialog = activity.getFixedPortDialogForTesting();
         assertNotNull(dialog);
         View content = dialog.getWindow().getDecorView();
-        assertTrue("the approved warning is shown verbatim",
-                containsText(content, context.getString(R.string.fixed_port_warning)));
+        assertEquals(APPROVED_WARNING, context.getString(R.string.fixed_port_warning));
+        assertTrue("the approved warning is shown verbatim", containsText(content, APPROVED_WARNING));
         List<CheckBox> boxes = checkBoxes(content, new ArrayList<>());
         // Three required boxes, plus the optional "All Wi-Fi networks" one outside allowlist mode.
         assertTrue(boxes.size() >= 3);

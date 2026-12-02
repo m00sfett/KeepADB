@@ -19,9 +19,6 @@ import android.util.Log;
 
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 
 /**
  * #1069: the guided one-time pairing of the fixed-port key. As in the self-pairing of #962 the
@@ -29,6 +26,11 @@ import java.util.concurrent.RejectedExecutionException;
  * notification reply (the dialog must stay open, so the app cannot be in front). The session pairs
  * the persistent Keystore key instead of an ephemeral one and sends no command; the grant flow of
  * {@link KeepADBSelfPairService} is not involved. A successful pairing activates the fixed port.
+ *
+ * <p>Each run belongs to one pairing generation of {@link KeepADBFixedPort}. "Delete key &amp;
+ * disable" or switching the feature off starts a new generation and cancels the run: replies and
+ * results of the old one are rejected, and the attempt itself runs on the coordinator's key thread,
+ * so it can never overlap the deletion.
  */
 public final class KeepADBFixedPortPairService extends Service {
     /** The part of {@link SelfPairSession} this service uses; a seam for tests. */
@@ -76,12 +78,13 @@ public final class KeepADBFixedPortPairService extends Service {
     };
 
     private static PairingFactory pairingFactory = REAL_PAIRING;
-    private static ExecutorService executorForTesting;
+    /** Whether an instance holds a run; main thread only. */
+    private static boolean running;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable idleTimeout = this::finish;
-    private ExecutorService worker;
     private Pairing pairing;
+    private long generation;
     private boolean working;
 
     static void start(Context context) {
@@ -89,16 +92,21 @@ public final class KeepADBFixedPortPairService extends Service {
                 .setAction(ACTION_START));
     }
 
-    /** Tests: a fake session and a controlled executor; {@code null} restores the real ones. */
-    static void setSeamsForTesting(PairingFactory factory, ExecutorService executor) {
-        pairingFactory = factory == null ? REAL_PAIRING : factory;
-        executorForTesting = executor;
+    /** Ends a run, if there is one, with its notification; a running attempt is cancelled. */
+    static void cancel(Context context) {
+        if (!running) return;
+        try {
+            context.startService(new Intent(context, KeepADBFixedPortPairService.class)
+                    .setAction(ACTION_CANCEL));
+        } catch (RuntimeException e) {
+            // The run still ends: its generation is stale, so every reply and result is rejected.
+            Log.w(TAG, "cannot cancel the fixed-port pairing", e);
+        }
     }
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        worker = executorForTesting != null ? executorForTesting : Executors.newSingleThreadExecutor();
+    /** Tests: a fake session; {@code null} restores the real one. */
+    static void setSeamsForTesting(PairingFactory factory) {
+        pairingFactory = factory == null ? REAL_PAIRING : factory;
     }
 
     @Override
@@ -130,6 +138,8 @@ public final class KeepADBFixedPortPairService extends Service {
                 notification(R.string.fixed_port_pair_waiting, true),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         if (pairing == null) {
+            generation = KeepADBFixedPort.pairingGeneration();
+            running = true;
             pairing = pairingFactory.create(this);
             pairing.start();
         }
@@ -139,6 +149,10 @@ public final class KeepADBFixedPortPairService extends Service {
 
     void onCode(String code) {
         if (working || pairing == null) return;
+        if (generation != KeepADBFixedPort.pairingGeneration()) {
+            finish(); // the key was deleted or the feature switched off meanwhile
+            return;
+        }
         if (!SelfPairSession.isCode(code)) {
             show(R.string.selfpair_status_wrong_code, true);
             return;
@@ -146,30 +160,19 @@ public final class KeepADBFixedPortPairService extends Service {
         working = true;
         main.removeCallbacks(idleTimeout);
         show(R.string.fixed_port_pair_working, false);
-        Pairing running = pairing;
-        try {
-            worker.execute(() -> {
-                SelfPairSession.Result result;
-                try {
-                    result = running.pair(code);
-                } catch (RuntimeException e) {
-                    Log.w(TAG, "fixed-port pairing failed unexpectedly", e);
-                    result = new SelfPairSession.Result(SelfPairSession.Failure.PAIRING_FAILED, null);
-                }
-                SelfPairSession.Result finished = result;
-                main.post(() -> onResult(finished));
-            });
-        } catch (RejectedExecutionException e) {
-            working = false;
-            finish();
-        }
+        Pairing attempt = pairing;
+        KeepADBFixedPort.pair(this, generation, () -> attempt.pair(code),
+                (result, accepted) -> main.post(() -> onResult(result, accepted)));
     }
 
-    private void onResult(SelfPairSession.Result result) {
+    private void onResult(SelfPairSession.Result result, boolean accepted) {
         working = false;
-        if (pairing == null) return; // the service ended meanwhile
-        if (result.failure == null) {
-            KeepADBFixedPort.onPaired(this);
+        if (pairing == null || generation != KeepADBFixedPort.pairingGeneration()) {
+            finish(); // cancelled or stale: the coordinator already took the key away again
+            return;
+        }
+        if (accepted) {
+            KeepADBFixedPort.requestActivation(this);
             // The pairing entry stays listed under Android's paired devices; say which one it is.
             String text = getString(R.string.fixed_port_pair_done, result.fingerprint);
             release();
@@ -179,6 +182,7 @@ public final class KeepADBFixedPortPairService extends Service {
             stopForeground(STOP_FOREGROUND_DETACH);
             KeepADBLockScreen.post(this, getSystemService(NotificationManager.class),
                     NOTIFICATION_ID, done);
+            running = false;
             stopSelf();
             return;
         }
@@ -249,8 +253,14 @@ public final class KeepADBFixedPortPairService extends Service {
     }
 
     private void finish() {
-        if (working) return; // the attempt reports back and ends the run then
+        if (working) {
+            // Cancel the attempt; its result comes back and ends the run then.
+            if (pairing != null) pairing.stop();
+            pairing = null;
+            return;
+        }
         release();
+        running = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
@@ -258,7 +268,7 @@ public final class KeepADBFixedPortPairService extends Service {
     @Override
     public void onDestroy() {
         release();
-        worker.shutdownNow();
+        running = false;
         super.onDestroy();
     }
 }

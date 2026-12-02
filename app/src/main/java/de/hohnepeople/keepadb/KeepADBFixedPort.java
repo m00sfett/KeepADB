@@ -18,13 +18,19 @@ import android.util.Log;
 import de.hohnepeople.keepadb.selfpair.FixedPortEngine;
 import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 import de.hohnepeople.keepadb.selfpair.LoopbackAdbScan;
+import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * #1069 Phase 2: the opt-in fixed TCP port around {@link FixedPortEngine}. The engine is stateless;
@@ -34,8 +40,11 @@ import java.util.concurrent.Executors;
  * <ul>
  *   <li><b>Activation</b> only on a user action ({@link #requestActivation}), never on its own and
  *       never after a reboot (owner decision 2026-12-02), not while the device is locked (#586),
- *       and only while Wifi-ADB is on in a Wi-Fi that {@link #networkAllows} the port. A failed
- *       activation keeps the TLS Wifi-ADB running and records why.</li>
+ *       and only while Wifi-ADB is on in a Wi-Fi that {@link #networkAllows} the port. The
+ *       watcher service is started during the user action and must run in the foreground, and the
+ *       "may be open" marker must be on disk, before anything is sent; every condition is checked
+ *       again right before each {@code tcpip:} attempt. A failed activation keeps the TLS Wifi-ADB
+ *       running and records why.</li>
  *   <li><b>Teardown</b> ({@code usb:}) whenever Wifi-ADB goes off through KeepADB (every surface,
  *       the timer, the network policy), Wi-Fi is lost, the network stops allowing the port, or
  *       the user switches the feature off. "May be open" is cleared only after
@@ -55,12 +64,21 @@ final class KeepADBFixedPort {
     static final String REASON_WIFI_ADB_OFF = "WIFI_ADB_OFF";
     static final String REASON_NETWORK = "NETWORK_NOT_ALLOWED";
     static final String REASON_LOCKED = "DEVICE_LOCKED";
+    /** The feature is off, unconfirmed or unpaired (e.g. switched off during an activation). */
+    static final String REASON_NOT_ENABLED = "NOT_ENABLED";
+    /** The watcher service could not be started or did not reach the foreground in time. */
+    static final String REASON_NO_WATCHER = "NO_WATCHER";
+    /** The "may be open" marker could not be saved. */
+    static final String REASON_PERSISTENCE = "PERSISTENCE";
+    /** How long an activation waits for the watcher to run in the foreground. */
+    static final long WATCHER_TIMEOUT_MS = 5_000;
 
     private static final String TAG = "KeepADBFixedPort";
 
     /** The parts of the engine this class uses; a seam for tests. Calls block. */
     interface Engine {
-        FixedPortResult activate(Context app, int port);
+        /** {@code allowed} is asked right before every {@code tcpip:} attempt. */
+        FixedPortResult activate(Context app, int port, BooleanSupplier allowed);
 
         FixedPortResult teardown(Context app, int port);
 
@@ -76,8 +94,11 @@ final class KeepADBFixedPort {
         }
 
         @Override
-        public FixedPortResult activate(Context app, int port) {
-            return engine().activate(port, tlsPorts(), lanIpv4(app));
+        public FixedPortResult activate(Context app, int port, BooleanSupplier allowed) {
+            if (!allowed.getAsBoolean()) {
+                return FixedPortResult.activationFailed(port, FixedPortResult.Reason.NOT_ALLOWED);
+            }
+            return engine().activate(port, tlsPorts(), lanIpv4(app), allowed);
         }
 
         @Override
@@ -91,9 +112,45 @@ final class KeepADBFixedPort {
         }
     };
 
+    /** The foreground watcher (the Keep-Alive service); a seam for tests. */
+    interface Watcher {
+        /** Requests the start; must be called during the user action. False if refused. */
+        boolean start(Context app);
+
+        /** Blocks until the watcher runs in the foreground, or the time is up. */
+        boolean awaitRunning(long timeoutMs);
+    }
+
+    private static final Watcher REAL_WATCHER = new Watcher() {
+        @Override
+        public boolean start(Context app) {
+            return KeepADBService.start(app);
+        }
+
+        @Override
+        public boolean awaitRunning(long timeoutMs) {
+            return KeepADBService.awaitForeground(timeoutMs);
+        }
+    };
+
+    /** The outcome of a pairing attempt run by {@link #pair}. */
+    interface PairingCallback {
+        /** On the key thread; {@code accepted} is false for a failed or a stale attempt. */
+        void done(SelfPairSession.Result result, boolean accepted);
+    }
+
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static volatile Engine engine = REAL_ENGINE;
+    private static volatile Watcher watcher = REAL_WATCHER;
     private static volatile Executor executor = Executors.newSingleThreadExecutor();
+    /** Key creation (pairing) and deletion run here, one at a time (#1069 review). */
+    private static volatile Executor keyExecutor = Executors.newSingleThreadExecutor();
+    /** Bumped when the user deletes the key or switches off: older pairings are stale. */
+    private static final AtomicLong PAIRING_GENERATION = new AtomicLong();
+    /** An activation is between the user action and its result; the watcher stays meanwhile. */
+    private static volatile boolean activating;
+    /** Tests: makes the "may be open" marker commit fail. */
+    static volatile boolean failMarkerCommitForTesting;
     private static volatile Runnable listener;
 
     private KeepADBFixedPort() {}
@@ -102,6 +159,18 @@ final class KeepADBFixedPort {
     static void setForTesting(Engine testEngine, Executor testExecutor) {
         engine = testEngine == null ? REAL_ENGINE : testEngine;
         executor = testExecutor == null ? Executors.newSingleThreadExecutor() : testExecutor;
+        keyExecutor = testExecutor == null ? Executors.newSingleThreadExecutor() : testExecutor;
+        activating = false;
+        failMarkerCommitForTesting = false;
+    }
+
+    /** Tests: a fake watcher; {@code null} restores the Keep-Alive service. */
+    static void setWatcherForTesting(Watcher testWatcher) {
+        watcher = testWatcher == null ? REAL_WATCHER : testWatcher;
+    }
+
+    static long pairingGeneration() {
+        return PAIRING_GENERATION.get();
     }
 
     /** {@code observer} runs on the main thread after every state change; one at a time. */
@@ -133,9 +202,18 @@ final class KeepADBFixedPort {
                 KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, false);
     }
 
-    /** While the port may be open and a teardown can still be tried, the service watches. */
+    /**
+     * While the port may be open and a teardown can still be tried, or an activation is under
+     * way, the service watches.
+     */
     static boolean needsWatch(Context context) {
-        return portMayBeOpen(context) && !isTeardownFailed(context);
+        return activating || (portMayBeOpen(context) && !isTeardownFailed(context));
+    }
+
+    /** Deleting the key failed: the key may still exist; "Delete key & disable" tries again. */
+    static boolean isCleanupRequired(Context context) {
+        return context != null && prefs(context).getBoolean(
+                KeepADBPreferences.KEY_FIXED_PORT_CLEANUP_REQUIRED, false);
     }
 
     static String lastStatus(Context context) {
@@ -193,43 +271,81 @@ final class KeepADBFixedPort {
     }
 
     /**
-     * A trusted access point or name, or "All Wi-Fi networks" with its own fixed-port
-     * confirmation. An open Wi-Fi or a captive portal never allows it, even while the
-     * open-network rule is off, and the force mode does not count: it is not a trust decision.
-     * An unreadable network fails closed.
+     * A trusted access point; a trusted name or "All Wi-Fi networks" (with its own fixed-port
+     * confirmation) only on a Wi-Fi whose password protection is known. An open Wi-Fi or a
+     * captive portal never allows it, even while the open-network rule is off, and the force mode
+     * does not count: it is not a trust decision. Unknown security fails closed except at an
+     * explicitly trusted access point. Android 11 (API 30) never reports the security, so there
+     * only trusted access points allow the fixed port. An unreadable network fails closed.
      */
     static boolean networkAllows(Context app) {
         if (KeepADBOpenNetwork.currentRegardlessOfSetting(app) != KeepADBOpenNetwork.Reason.NONE) {
             return false;
         }
+        Integer tier = KeepADBOpenNetwork.currentSecurityTier(app);
+        boolean knownProtected = tier != null && tier != KeepADBNetworkSecurity.TIER_UNKNOWN
+                && tier != KeepADBNetworkSecurity.TIER_OPEN;
         switch (KeepADBTrustedNetwork.evaluateTrustLists(app)) {
             case TRUSTED_ACCESS_POINT:
-            case TRUSTED_NAME:
                 return true;
+            case TRUSTED_NAME:
+                return knownProtected;
             case LEGACY_ALL_WIFI:
-                return KeepADBPreferences.isFixedPortAllWifiConfirmed(app);
+                return knownProtected && KeepADBPreferences.isFixedPortAllWifiConfirmed(app);
             default:
                 return false;
         }
     }
 
+    /** Everything an activation needs right now, or the first reason it may not happen. */
+    static String notAllowedReason(Context app) {
+        if (!KeepADBPreferences.isFixedPortEnabled(app)
+                || !KeepADBPreferences.isFixedPortRiskConfirmed(app)
+                || !KeepADBPreferences.isFixedPortPaired(app)) {
+            return REASON_NOT_ENABLED;
+        }
+        if (KeepADBToggleGate.isDeviceLockedForEnable(app)) return REASON_LOCKED;
+        return blockReason(app);
+    }
+
     // ---- User actions ----------------------------------------------------------------------
 
-    /** Activates the port off the main thread if everything allows it; the result is recorded. */
+    /**
+     * A user action on the main thread: starts the watcher while the app may still start a
+     * foreground service, then activates off the main thread if everything allows it. The result
+     * is recorded either way.
+     */
     static void requestActivation(Context context) {
         Context app = context.getApplicationContext();
-        if (KeepADBToggleGate.isDeviceLockedForEnable(app)) {
-            recordSkipped(app, REASON_LOCKED);
+        if (isActive(app)) return;
+        String reason = notAllowedReason(app);
+        if (reason != null) {
+            recordSkipped(app, reason);
             afterChange(app);
             return;
         }
-        executor.execute(() -> activateNow(app));
+        activating = true;
+        if (!watcher.start(app)) {
+            activating = false;
+            recordSkipped(app, REASON_NO_WATCHER);
+            afterChange(app);
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                activateNow(app);
+            } finally {
+                activating = false;
+                afterChange(app);
+            }
+        });
     }
 
     /** The user switched the feature off: close the port, also after an earlier failed teardown. */
     static void disable(Context context) {
         Context app = context.getApplicationContext();
         KeepADBPreferences.setFixedPortEnabled(app, false);
+        cancelPairing(app);
         executor.execute(() -> {
             teardownNow(app, "user_disable", true);
             afterChange(app);
@@ -244,28 +360,88 @@ final class KeepADBFixedPort {
     static void deleteKeyAndDisable(Context context, Runnable onDone) {
         Context app = context.getApplicationContext();
         KeepADBPreferences.setFixedPortEnabled(app, false);
+        cancelPairing(app);
         executor.execute(() -> {
             teardownNow(app, "delete_key", true);
+            FutureTask<Boolean> delete = new FutureTask<>(() -> deleteKeyNow(app));
+            keyExecutor.execute(delete);
             try {
-                engine.deleteKey();
-            } catch (GeneralSecurityException | RuntimeException e) {
-                Log.w(TAG, "cannot delete the fixed-port key", e);
+                delete.get();
+            } catch (ExecutionException e) {
+                Log.w(TAG, "fixed-port key deletion failed", e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
-            forgetPairing(app);
             afterChange(app);
             if (onDone != null) MAIN.post(onDone);
         });
     }
 
-    /** Called by the pairing service once the key is paired; activates right away. */
-    static void onPaired(Context context) {
-        Context app = context.getApplicationContext();
-        KeepADBPreferences.setFixedPortPaired(app, true);
-        synchronized (KeepADBFixedPort.class) {
-            prefs(app).edit().remove(KeepADBPreferences.KEY_FIXED_PORT_LAST_STATUS)
-                    .remove(KeepADBPreferences.KEY_FIXED_PORT_LAST_REASON).commit();
+    /**
+     * Makes every running or later pairing of an older generation stale and ends the pairing
+     * service with its notification.
+     */
+    private static void cancelPairing(Context app) {
+        PAIRING_GENERATION.incrementAndGet();
+        KeepADBFixedPortPairService.cancel(app);
+        NotificationManager manager = app.getSystemService(NotificationManager.class);
+        if (manager != null) manager.cancel(KeepADBFixedPortPairService.NOTIFICATION_ID);
+    }
+
+    /** On the key thread: deletes the key; the metadata goes only once that is confirmed. */
+    private static boolean deleteKeyNow(Context app) {
+        try {
+            engine.deleteKey();
+        } catch (GeneralSecurityException | RuntimeException e) {
+            Log.w(TAG, "cannot delete the fixed-port key", e);
+            synchronized (KeepADBFixedPort.class) {
+                prefs(app).edit()
+                        .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_CLEANUP_REQUIRED, true)
+                        .commit();
+            }
+            return false;
         }
-        requestActivation(app);
+        forgetPairing(app);
+        return true;
+    }
+
+    /**
+     * Runs one pairing attempt of generation {@code generation} on the key thread, so it can
+     * never overlap a deletion. A successful attempt that went stale meanwhile (the key was
+     * deleted, or the feature switched off) deletes its new key again and is not accepted.
+     */
+    static void pair(Context context, long generation, Supplier<SelfPairSession.Result> attempt,
+            PairingCallback done) {
+        Context app = context.getApplicationContext();
+        keyExecutor.execute(() -> {
+            SelfPairSession.Result result;
+            try {
+                result = attempt.get();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "fixed-port pairing failed unexpectedly", e);
+                result = new SelfPairSession.Result(SelfPairSession.Failure.PAIRING_FAILED, null);
+            }
+            done.done(result, acceptPairing(app, generation, result));
+        });
+    }
+
+    /** On the key thread. Package-private for tests. */
+    static boolean acceptPairing(Context app, long generation, SelfPairSession.Result result) {
+        if (result.failure != null) return false;
+        synchronized (KeepADBFixedPort.class) {
+            if (generation == PAIRING_GENERATION.get()
+                    && KeepADBPreferences.isFixedPortEnabled(app)) {
+                prefs(app).edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_PAIRED, true)
+                        .remove(KeepADBPreferences.KEY_FIXED_PORT_CLEANUP_REQUIRED)
+                        .remove(KeepADBPreferences.KEY_FIXED_PORT_LAST_STATUS)
+                        .remove(KeepADBPreferences.KEY_FIXED_PORT_LAST_REASON)
+                        .commit();
+                return true;
+            }
+        }
+        // Stale: never restore the paired marker, and take the new key away again.
+        deleteKeyNow(app);
+        return false;
     }
 
     // ---- Automatic triggers ----------------------------------------------------------------
@@ -296,23 +472,30 @@ final class KeepADBFixedPort {
 
     // ---- Work on the executor --------------------------------------------------------------
 
-    static void activateNow(Context app) {
-        if (!KeepADBPreferences.isFixedPortEnabled(app)
-                || !KeepADBPreferences.isFixedPortRiskConfirmed(app)
-                || !KeepADBPreferences.isFixedPortPaired(app) || isActive(app)) {
+    /** On the executor; the caller ends the activation and syncs the watcher afterwards. */
+    private static void activateNow(Context app) {
+        if (isActive(app)) return;
+        String reason = notAllowedReason(app);
+        if (reason != null) {
+            recordSkipped(app, reason);
             return;
         }
-        String blocked = blockReason(app);
-        if (blocked != null) {
-            recordSkipped(app, blocked);
-            afterChange(app);
+        if (!watcher.awaitRunning(WATCHER_TIMEOUT_MS)) {
+            recordSkipped(app, REASON_NO_WATCHER);
             return;
         }
         int port = KeepADBPreferences.getFixedPort(app);
-        boolean wasOpen = beginActivation(app, port);
-        FixedPortResult result = engine.activate(app, port);
+        Boolean wasOpen = beginActivation(app, port);
+        if (wasOpen == null) {
+            recordSkipped(app, REASON_PERSISTENCE);
+            return;
+        }
+        FixedPortResult result = engine.activate(app, port, () -> notAllowedReason(app) == null);
         record(app, result, wasOpen);
-        afterChange(app);
+        if (result.reason == FixedPortResult.Reason.NOT_ALLOWED) {
+            String why = notAllowedReason(app);
+            if (why != null) recordSkipped(app, why);
+        }
         if (result.status == FixedPortResult.Status.ACTIVE) {
             // The activation waits up to 15 s for adbd; the network may have changed meanwhile.
             evaluate(app, "after_activation");
@@ -328,15 +511,21 @@ final class KeepADBFixedPort {
 
     /**
      * Marks the port possibly open before {@code tcpip:} can go out, so a process death in the
-     * middle still leaves a teardown to do. Returns whether it was possibly open before.
+     * middle still leaves a teardown to do. Returns whether it was possibly open before, or
+     * {@code null} when the marker did not reach the disk: then nothing may be sent.
      */
-    private static synchronized boolean beginActivation(Context app, int port) {
+    private static synchronized Boolean beginActivation(Context app, int port) {
         SharedPreferences prefs = prefs(app);
         boolean wasOpen = prefs.getBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, false);
-        prefs.edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+        boolean saved = prefs.edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
                 .putInt(KeepADBPreferences.KEY_FIXED_PORT_ACTIVE_PORT, port)
                 .putInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, bootCount(app))
-                .commit();
+                .commit() && !failMarkerCommitForTesting;
+        if (!saved) {
+            // commit() changes the in-memory values even when the disk write fails: undo that.
+            prefs.edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, wasOpen).commit();
+            return null;
+        }
         return wasOpen;
     }
 
@@ -388,6 +577,7 @@ final class KeepADBFixedPort {
     private static synchronized void forgetPairing(Context app) {
         SharedPreferences.Editor editor = prefs(app).edit()
                 .remove(KeepADBPreferences.KEY_FIXED_PORT_PAIRED)
+                .remove(KeepADBPreferences.KEY_FIXED_PORT_CLEANUP_REQUIRED)
                 .remove(KeepADBPreferences.KEY_FIXED_PORT_RISK_CONFIRMED)
                 .remove(KeepADBPreferences.KEY_FIXED_PORT_ALL_WIFI_CONFIRMED);
         if (!isTeardownFailed(app)) {

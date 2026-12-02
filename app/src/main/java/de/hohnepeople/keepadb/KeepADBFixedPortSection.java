@@ -96,7 +96,8 @@ final class KeepADBFixedPortSection {
         activate.setVisibility(enabled && paired && !active ? View.VISIBLE : View.GONE);
         pair.setVisibility(enabled && (!paired || needsRepair) ? View.VISIBLE : View.GONE);
         pair.setText(paired ? R.string.fixed_port_repair : R.string.fixed_port_pair);
-        int deleteVisibility = enabled || paired || mayBeOpen ? View.VISIBLE : View.GONE;
+        int deleteVisibility = enabled || paired || mayBeOpen
+                || KeepADBFixedPort.isCleanupRequired(activity) ? View.VISIBLE : View.GONE;
         delete.setVisibility(deleteVisibility);
         deleteHint.setVisibility(deleteVisibility);
     }
@@ -105,6 +106,9 @@ final class KeepADBFixedPortSection {
         if (KeepADBFixedPort.isTeardownFailed(activity)) {
             return activity.getString(R.string.fixed_port_teardown_failed_text,
                     KeepADBFixedPort.activePort(activity));
+        }
+        if (KeepADBFixedPort.isCleanupRequired(activity)) {
+            return activity.getString(R.string.fixed_port_status_cleanup_required);
         }
         if (active) {
             return activity.getString(R.string.fixed_port_status_active,
@@ -135,6 +139,13 @@ final class KeepADBFixedPortSection {
                 return R.string.fixed_port_reason_network;
             case KeepADBFixedPort.REASON_LOCKED:
                 return R.string.fixed_port_reason_locked;
+            case KeepADBFixedPort.REASON_NO_WATCHER:
+                return R.string.fixed_port_reason_no_watcher;
+            case KeepADBFixedPort.REASON_PERSISTENCE:
+                return R.string.fixed_port_reason_persistence;
+            case "NOT_ALLOWED":
+            case KeepADBFixedPort.REASON_NOT_ENABLED:
+                return R.string.fixed_port_reason_not_allowed;
             default:
                 return R.string.fixed_port_reason_unreachable;
         }
