@@ -108,6 +108,19 @@ still running when the screen is recreated (rotation) is read again by the new s
 supersedes an earlier one: its read shows nothing and its confirmation closes and can no longer
 apply. A changed refresh interval replaces a pending refresh alarm, as the interval picker does. The diagnostics journal records export and import outcomes without file contents.
 
-Code evidence: `KeepADBSettingsBackupTest` (round trip, secrets absent, webhook handling,
+## Import from the setup assistant (#1093)
+
+The first page of the full setup assistant (not a single step) offers **Import settings** before
+the steps start, for a fresh installation. It runs the same picker, validation, confirmation and
+apply path as the Settings card (`KeepADBSettingsBackupController`, import half only); there is no
+second format and no storage permission. The page says that only the supported settings in the
+file are restored and that an import never turns on Wifi-ADB, Keep-Alive or webhook sync and never
+grants the system permission. After a confirmed import the first page is built again and every
+later step reads the stored values, so the imported ones are the baseline and "Next" without a
+change writes nothing over them. Canceling the picker or the confirmation, or a rejected file,
+changes nothing and does not mark the assistant closed.
+
+Code evidence: `OnboardingSettingsImportTest` (handoff to the picker, intro only, imported values
+kept through the steps, invalid file and cancel change nothing), `KeepADBSettingsBackupTest` (round trip, secrets absent, webhook handling,
 replace-not-merge, unknown keys, foreign/old/malformed/inconsistent/oversized files, nothing
 written on rejection).
