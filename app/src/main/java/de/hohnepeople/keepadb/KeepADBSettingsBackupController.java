@@ -199,7 +199,9 @@ final class KeepADBSettingsBackupController {
             // second one on the same (possibly stalled) provider.
             if (inFlight != null) {
                 if (inFlight.uri.equals(uri) && inFlight.attach(this, generation)) return;
-                inFlight.release(this); // superseded: it must not keep this screen alive
+                // Superseded: whoever owns it (this screen or another one, e.g. Settings while the
+                // assistant imports) must not be kept alive by it.
+                inFlight.detach();
             }
             job = new Read(uri);
             job.attach(this, generation);
@@ -265,6 +267,11 @@ final class KeepADBSettingsBackupController {
 
         void release(KeepADBSettingsBackupController controller) {
             if (owner == controller) owner = null;
+        }
+
+        /** Drops the owner, whichever controller it is; a detached read never posts. */
+        void detach() {
+            owner = null;
         }
 
         void finish(KeepADBSettingsBackup.Snapshot snapshot, KeepADBSettingsBackup.Error error) {

@@ -249,6 +249,34 @@ public class OnboardingSettingsImportTest {
         }
     }
 
+    /** #1095 review: a read owned by another screen is detached too when it is superseded. */
+    @Test
+    public void aSupersededReadOfAnotherScreenLetsGoOfThatScreen() throws Exception {
+        String file = exportedFile();
+        resetPrefs();
+        Uri other = Uri.parse("content://de.hohnepeople.keepadb.test/other.json");
+        BlockingStream first = new BlockingStream(file);
+        BlockingStream second = new BlockingStream(file);
+        ActivityController<OnboardingActivity> a = Robolectric.buildActivity(
+                OnboardingActivity.class, OnboardingActivity.autoStartIntent(context)).setup();
+        ActivityController<OnboardingActivity> b = Robolectric.buildActivity(
+                OnboardingActivity.class, OnboardingActivity.autoStartIntent(context)).setup();
+        controllers.add(a);
+        controllers.add(b);
+        try {
+            pickStream(a.get(), FILE, first);
+            first.awaitEntered(1);
+            KeepADBSettingsBackupController.Read readA = KeepADBSettingsBackupController.inFlight;
+            assertTrue(readA.hasOwner());
+            pickStream(b.get(), other, second); // another screen picks while A's read stalls
+            second.awaitEntered(1);
+            assertFalse("the other screen's superseded read lets go of it", readA.hasOwner());
+        } finally {
+            first.release();
+            second.release();
+        }
+    }
+
     @Test
     public void aRecreatedScreenWaitsForTheStalledReadInsteadOfStartingAnother() throws Exception {
         String file = exportedFile();
