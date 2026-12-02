@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.15] - Unreleased
+
+### Fixed
+- The fixed-port teardown warning no longer stays until the next reboot when the port is closed by other means after the key is gone (#1089, seen on the CUBOT P60 after "Delete key & disable" and `adb usb`). While a failed teardown is recorded and no fixed-port key exists, the minute service heartbeat calls `KeepADBFixedPort.recheckWithoutKey` on the fixed-port executor, which uses the new `FixedPortEngine.recheckWithoutKey` (the engine's key-less probe, shared with `teardown`). Only `TEARDOWN_OK` (ECONNREFUSED on every address) clears "may be open", the warning card and the notification; an open or unclear port keeps everything. It never sends AUTH or any ADB command, and does nothing while a key exists (the no-blind-retry rule for revoked keys stays). Without Keep-Alive and without a running service there is no heartbeat, so the state then still clears at the next reboot.
+
 ## [1.16.14] - Unreleased
 
 ### Added
