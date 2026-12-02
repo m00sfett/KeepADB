@@ -81,16 +81,16 @@ public class KeepADBFixedPortSurfacesTest {
 
     @Test
     public void inactive_everySurfaceKeepsTheWifiAdbEndpoint() {
-        assertEquals(TLS_PORT, KeepADBFixedPortSurfaces.shownPort(context, TLS_PORT));
-        assertEquals("Port 41234 @ 192.168.1.50", KeepADBFixedPortSurfaces.withLabel(context,
+        assertEquals(TLS_PORT, snap().port(TLS_PORT));
+        assertEquals("Port 41234 @ 192.168.1.50", snap().label(context,
                 KeepADBEndpointText.display(context, HOST, TLS_PORT)));
         assertEquals("adb connect 192.168.1.50:41234", KeepADBConnectHelp.connectCommand(context));
-        assertEquals("", KeepADBConnectHelp.transportLabel(context));
-        assertNull(KeepADBFixedPortSurfaces.fixedEndpoint(context, HOST + ":" + TLS_PORT));
+        assertEquals("", KeepADBConnectHelp.transportLabel(context, snap()));
+        assertNull(snap().fixedEndpoint(HOST + ":" + TLS_PORT));
         assertFalse(notificationText().contains(LABEL));
         assertTrue(notificationText().contains("41234"));
         KeepADBWidgetState projection = KeepADBWidgetState.project(context, false);
-        assertFalse(projection.fixedPort);
+        assertFalse(projection.fixedPort.active);
         assertEquals(TLS_PORT, projection.endpointPort);
         assertEquals("Port 41234 @ 192.168.1.50",
                 KeepADBWidgetContent.details(context, projection).lead);
@@ -100,13 +100,13 @@ public class KeepADBFixedPortSurfacesTest {
     public void aFailedActivation_orAFailedTeardown_isNotActive() {
         KeepADBFixedPort.record(context, FixedPortResult.activationFailed(5555,
                 FixedPortResult.Reason.NEEDS_REPAIR), false);
-        assertFalse(KeepADBFixedPortSurfaces.isActive(context));
+        assertFalse(snap().active);
         activate(5555);
         KeepADBFixedPort.record(context, FixedPortResult.teardownFailed(5555,
                 FixedPortResult.Reason.NEEDS_REPAIR), true);
         assertFalse("a port that may be open is not a verified endpoint",
-                KeepADBFixedPortSurfaces.isActive(context));
-        assertEquals(TLS_PORT, KeepADBFixedPortSurfaces.shownPort(context, TLS_PORT));
+                snap().active);
+        assertEquals(TLS_PORT, snap().port(TLS_PORT));
     }
 
     // ---- Active: the fixed endpoint with its label -------------------------------------------
@@ -114,17 +114,17 @@ public class KeepADBFixedPortSurfacesTest {
     @Test
     public void active_everySurfaceShowsTheFixedEndpointWithTheLabel() {
         activate(5555);
-        assertEquals(5555, KeepADBFixedPortSurfaces.shownPort(context, TLS_PORT));
+        assertEquals(5555, snap().port(TLS_PORT));
         assertEquals("Port 5555 @ 192.168.1.50 · " + LABEL,
-                KeepADBFixedPortSurfaces.withLabel(context,
+                snap().label(context,
                         KeepADBEndpointText.display(context, HOST, 5555)));
         assertEquals("adb connect 192.168.1.50:5555", KeepADBConnectHelp.connectCommand(context));
-        assertEquals(LABEL, KeepADBConnectHelp.transportLabel(context));
+        assertEquals(LABEL, KeepADBConnectHelp.transportLabel(context, snap()));
         String notification = notificationText();
         assertTrue(notification, notification.contains("Port 5555 @ 192.168.1.50"));
         assertTrue(notification, notification.contains(LABEL));
         KeepADBWidgetState projection = KeepADBWidgetState.project(context, false);
-        assertTrue(projection.fixedPort);
+        assertTrue(projection.fixedPort.active);
         assertEquals(5555, projection.endpointPort);
         assertEquals("Port 5555 @ 192.168.1.50 · " + LABEL,
                 KeepADBWidgetContent.details(context, projection).lead);
@@ -152,7 +152,7 @@ public class KeepADBFixedPortSurfacesTest {
     @Test
     public void webhook_whileActive_addsTheFixedEndpointAndItsTransportAfterTheEndpoint() {
         activate(5555);
-        String fixed = KeepADBFixedPortSurfaces.fixedEndpoint(context, HOST + ":" + TLS_PORT);
+        String fixed = snap().fixedEndpoint(HOST + ":" + TLS_PORT);
         assertEquals("192.168.1.50:5555", fixed);
         KeepADBRegisterPayload.Event event = KeepADBRegisterPayload.wlanEvent(
                 HOST + ":" + TLS_PORT, fixed, 1_700_000_000_000L);
@@ -173,8 +173,8 @@ public class KeepADBFixedPortSurfacesTest {
     public void webhook_fixedEndpointKeepsAnIpv6HostBracketed() {
         activate(5555);
         assertEquals("[fe80::1]:5555",
-                KeepADBFixedPortSurfaces.fixedEndpoint(context, "[fe80::1]:41234"));
-        assertNull(KeepADBFixedPortSurfaces.fixedEndpoint(context, null));
+                snap().fixedEndpoint("[fe80::1]:41234"));
+        assertNull(snap().fixedEndpoint(null));
     }
 
     // ---- Teardown-failure card --------------------------------------------------------------
@@ -203,14 +203,64 @@ public class KeepADBFixedPortSurfacesTest {
     }
 
     @Test
-    public void teardownFailureCard_closesLikeTheOtherCards() {
+    public void teardownFailureCard_cannotBeDismissedWhileThePortMayBeOpen() {
         activate(5555);
         KeepADBFixedPort.record(context, FixedPortResult.teardownFailed(5555,
                 FixedPortResult.Reason.NEEDS_REPAIR), true);
         KeepADBWarningState.Snapshot shown = KeepADBWarningState.observe(context);
-        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.FIXED_PORT, shown));
-        assertFalse(KeepADBWarningState.observe(context).visible
-                .contains(KeepADBWarningState.Card.FIXED_PORT));
+        assertFalse(KeepADBWarningState.dismissible(KeepADBWarningState.Card.FIXED_PORT));
+        assertFalse(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.FIXED_PORT, shown));
+        assertTrue("still shown, also on the next refresh", KeepADBWarningState.observe(context)
+                .visible.contains(KeepADBWarningState.Card.FIXED_PORT));
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        assertFalse("gone once the condition clears", KeepADBWarningState.observe(context)
+                .visible.contains(KeepADBWarningState.Card.FIXED_PORT));
+    }
+
+    // ---- One snapshot per render ------------------------------------------------------------
+
+    @Test
+    public void snapshot_isImmutable_portAndLabelNeverDisagree() {
+        activate(5555);
+        KeepADBFixedPortSurfaces.Snapshot render = snap();
+        // A teardown finishes after the render took its snapshot.
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        assertEquals(5555, render.port(TLS_PORT));
+        assertTrue(render.label(context, "x").contains(LABEL));
+        KeepADBFixedPortSurfaces.Snapshot next = snap();
+        assertEquals(TLS_PORT, next.port(TLS_PORT));
+        assertEquals("x", next.label(context, "x"));
+    }
+
+    /**
+     * Deterministic interleaving: a teardown result recorded while a snapshot is being read waits
+     * for it (both use the {@link KeepADBFixedPort} monitor), so the snapshot is either entirely
+     * before or entirely after the change, never half of each.
+     */
+    @Test
+    public void snapshot_aConcurrentRecordWaitsUntilTheSnapshotIsComplete() throws Exception {
+        activate(5555);
+        Thread teardown = new Thread(() -> KeepADBFixedPort.record(context,
+                FixedPortResult.teardownOk(5555), true));
+        KeepADBFixedPortSurfaces.Snapshot during;
+        synchronized (KeepADBFixedPort.class) {
+            teardown.start();
+            long deadline = System.currentTimeMillis() + 5_000L;
+            while (teardown.getState() != Thread.State.BLOCKED
+                    && System.currentTimeMillis() < deadline) {
+                Thread.sleep(5L);
+            }
+            assertEquals("the record waits for the monitor", Thread.State.BLOCKED, teardown.getState());
+            during = snap();
+        }
+        teardown.join(5_000L);
+        assertTrue(during.active);
+        assertEquals(5555, during.port(TLS_PORT));
+        assertFalse(snap().active);
+    }
+
+    private KeepADBFixedPortSurfaces.Snapshot snap() {
+        return KeepADBFixedPortSurfaces.snapshot(context);
     }
 
     private String notificationText() {

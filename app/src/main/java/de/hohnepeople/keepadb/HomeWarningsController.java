@@ -251,6 +251,13 @@ final class HomeWarningsController {
     private void bindDismiss(View card, KeepADBWarningState.Card kind, int title) {
         View close = card.findViewById(kind == KeepADBWarningState.Card.FORCE
                 ? R.id.force_warning_dismiss : R.id.home_warning_dismiss);
+        // #1069: a card that cannot be closed shows no close button (the shared layout has one).
+        boolean dismissible = KeepADBWarningState.dismissible(kind);
+        close.setVisibility(dismissible ? View.VISIBLE : View.GONE);
+        if (!dismissible) {
+            close.setOnClickListener(null);
+            return;
+        }
         close.setContentDescription(activity.getString(R.string.warnings_close, activity.getString(title)));
         KeepADBWarningState.Snapshot shown = warningSnapshot;
         close.setOnClickListener(v -> {

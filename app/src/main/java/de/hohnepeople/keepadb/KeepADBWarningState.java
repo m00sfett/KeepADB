@@ -204,6 +204,8 @@ final class KeepADBWarningState {
                 if (card == Card.FORCE && !episode.equals(state.optString("force_dismissed_episode"))) {
                     acknowledged.clear();
                 }
+                // #1069: the port may still be open; this card stays until the condition clears.
+                if (card == Card.FIXED_PORT) acknowledged.clear();
                 put(state, key + "_observed", signature(current));
                 put(state, key + "_dismissed", signature(acknowledged));
                 Set<Reason> eligible = EnumSet.copyOf(current);
@@ -227,6 +229,7 @@ final class KeepADBWarningState {
         }
     }
     static boolean dismiss(Context context, Card card, Snapshot shown) {
+        if (!dismissible(card)) return false;
         synchronized (LOCK) {
             Snapshot current = observe(context);
             JSONObject state = read(prefs(context));
@@ -239,6 +242,11 @@ final class KeepADBWarningState {
             return save(prefs(context), state);
         }
     }
+    /** #1069: every card but the failed fixed-port teardown, which shows while the port may be open. */
+    static boolean dismissible(Card card) {
+        return card != Card.FIXED_PORT;
+    }
+
     static boolean undo(Context context, Card card, Snapshot shown) {
         synchronized (LOCK) {
             Snapshot current = observe(context);
