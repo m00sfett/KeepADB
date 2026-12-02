@@ -1,0 +1,1 @@
+Fix: “Connect a computer” in the setup assistant updates the adb connect command when the address changes.
