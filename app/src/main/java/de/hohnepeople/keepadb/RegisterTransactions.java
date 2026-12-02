@@ -109,7 +109,7 @@ final class RegisterTransactions {
         // a POST whose transaction went stale, or whose process died, is still withdrawn later.
         String markerBefore = WebhookReportPrefs.getWebhookDispatchedUrl(context);
         WebhookReportPrefs.setWebhookDispatchedUrl(context, targetUrl);
-        TransportResult post = RegisterTransport.postEndpoint(targetUrl, targetEndpoint);
+        TransportResult post = RegisterTransport.postEndpoint(context, targetUrl, targetEndpoint);
         // #923 (review): only an HTTP answer proves this request registered nothing; an I/O error
         // can come after the body was delivered, so the marker stays as evidence then. A definite
         // rejection restores the marker this POST found (an earlier, unsettled one stays).

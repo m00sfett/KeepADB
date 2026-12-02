@@ -305,7 +305,7 @@ public class PendingCleanupRetryRepositoryContractTest {
         String transactions = withoutComments(read(SOURCE_DIRECTORY + TRANSACTIONS));
         String update = bodyOf(transactions, "private static void performUpdateTransaction(");
 
-        int post = update.indexOf("RegisterTransport.postEndpoint(targetUrl, targetEndpoint)");
+        int post = update.indexOf("RegisterTransport.postEndpoint(context, targetUrl, targetEndpoint)");
         assertTrue(post > 0);
         int recheck = update.indexOf("if (!KeepADBRegisterClient.isCurrent(opGen)) {", post);
         int secondary = update.indexOf(
