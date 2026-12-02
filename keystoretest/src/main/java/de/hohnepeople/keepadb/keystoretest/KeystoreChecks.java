@@ -24,6 +24,13 @@ import javax.crypto.Cipher;
 /**
  * #1075: answers the Keystore questions for the fixed-port key of #1069. Every line goes to
  * logcat with tag {@link #TAG} as {@code Qn PASS|FAIL|INFO ...}. No key material is logged.
+ *
+ * <p>Kept as the original spike, not as a reference implementation. Two facts from the device run
+ * on the P60 (recorded in #1075) are NOT what this code does: {@code setParameter(PSSParameterSpec)}
+ * throws UnsupportedOperationException on a Keystore key, and signing without it yields PSS with
+ * salt 32; the Keystore's own certificate is PSS-signed there, so #1069 must build and sign its own
+ * client certificate (TBS from AdbIdentity, SHA256withRSA). The PSS and certificate checks below
+ * only show that the provider signs; follow #1075, not this code, for those two paths.
  */
 final class KeystoreChecks {
     static final String TAG = "KSTEST";
