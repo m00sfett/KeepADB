@@ -31,14 +31,15 @@ stored on the phone.
   reboot it stays closed until you activate it again.
 - While the fixed port is active and verified, the home screen, the notification, the widgets,
   the “Connect a computer” dialog and the webhook show the fixed endpoint as primary, marked
-  “TCP (unencrypted)”. The webhook adds it as separate fields
+  “TCP (unencrypted)”. Narrow places such as the Quick Settings tile and small widgets show the
+  short marker “Port 5555 · TCP” and give screen readers the full label. The webhook adds it as separate fields
   ([webhook contract](webhook-register.md)).
 - Whenever Wifi-ADB goes off through KeepADB, the timer ends, the phone leaves a network that
   allows the port, or you turn the feature off, KeepADB closes the port again. Switching off
   “Wireless debugging” alone does not close it.
 - If closing fails (for example because Android revoked the pairing), KeepADB does not retry on
   its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
-  warning notification and a home-screen card instead: the port may stay open until the phone
+  warning notification and a home-screen card that cannot be closed while the port may be open: the port may stay open until the phone
   restarts.
 
 ## Device caveats

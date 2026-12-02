@@ -59,7 +59,8 @@ is not active, the event is byte for byte the one above.
 {"contract_version":2,"method":"wlan-adb","active":true,"endpoint":"192.0.2.10:41234","fixed_endpoint":"192.0.2.10:5555","fixed_transport":"tcp-unencrypted","source":"keepadb-app","observed_at":"2026-12-02T12:34:56Z","event_id":"keepadb-v2-wlan-adb-<truncated-digest>"}
 ~~~
 
-When the fixed port becomes active or is closed, the app reports the endpoint again, even if the
+When the fixed port becomes active or is closed, the app reports the endpoint again (after a
+report that is still in flight, if there is one), even if the
 Wifi-ADB port did not change. A receiver that wants to use the fixed endpoint should check
 **fixed_transport** and treat the connection as unencrypted.
 
