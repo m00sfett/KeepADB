@@ -918,4 +918,5 @@
     <string name="profile_fixed_port_skipped_toast">고정 포트 없이 프로필을 켰습니다. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">먼저 프로필 화면에서 고정 포트를 확인하세요.</string>
     <string name="profile_fixed_port_reason_off">고정 TCP 포트가 설정에서 꺼져 있습니다.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive를 백그라운드에서 시작할 수 없습니다. KeepADB를 배터리 최적화에서 제외하거나 앱을 여세요.</string>
 </resources>

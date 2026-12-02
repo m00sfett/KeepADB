@@ -919,4 +919,5 @@
     <string name="profile_fixed_port_skipped_toast">प्रोफ़ाइल फ़िक्स्ड पोर्ट के बिना चालू हुई। %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">पहले प्रोफ़ाइल स्क्रीन में फ़िक्स्ड पोर्ट की पुष्टि करें।</string>
     <string name="profile_fixed_port_reason_off">फ़िक्स्ड TCP पोर्ट सेटिंग्स में बंद है।</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive बैकग्राउंड में शुरू नहीं हो सका। KeepADB को बैटरी ऑप्टिमाइज़ेशन से छूट दें या ऐप खोलें।</string>
 </resources>

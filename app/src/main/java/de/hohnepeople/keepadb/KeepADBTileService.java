@@ -87,6 +87,10 @@ public class KeepADBTileService extends TileService {
             KeepADBDiagnostics.event(this, "user_action", "tile", "unlock_required",
                     "device_locked");
             long intentGenerationAtTap = KeepADB.explicitIntentGeneration();
+            // #1099: see KeepADBServiceStartActivity; it waits for the unlock itself.
+            if (KeepADBServiceStartActivity.launchEnableAfterUnlock(this, intentGenerationAtTap)) {
+                return;
+            }
             requestUnlockAndRun(() -> enableAfterUnlock(intentGenerationAtTap));
             return;
         }
@@ -126,7 +130,9 @@ public class KeepADBTileService extends TileService {
         if (!result.isSuccess()) {
             KeepADBToggleGate.showToggleErrorToast(this, result);
         }
-        KeepADBService.sync(this);
+        if (!want || !KeepADBServiceStartActivity.launchFromTile(this)) {
+            KeepADBService.sync(this);
+        }
         updateTile();
         KeepADBWidget.refreshAll(this);
         KeepADBEndpointCoordinator.refresh(this);

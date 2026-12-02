@@ -12,6 +12,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -115,6 +116,20 @@ public class KeepADBService extends Service {
         }
     }
 
+    /** #1099: whether a service instance is in the foreground right now. */
+    static boolean isForegroundRunning() {
+        synchronized (FOREGROUND_LOCK) {
+            return foregroundRunning;
+        }
+    }
+
+    /** #1099: until then a refused background start shows no hint; a tile trampoline follows. */
+    private static volatile long backgroundHintSuppressedUntil;
+
+    static void suppressBackgroundStartHint(long forMs) {
+        backgroundHintSuppressedUntil = SystemClock.elapsedRealtime() + forMs;
+    }
+
     static boolean start(Context context) {
         Intent intent = new Intent(context, KeepADBService.class);
         try {
@@ -122,6 +137,23 @@ public class KeepADBService extends Service {
             KeepADBDiagnostics.event(context, "service_start", "system", "requested", "foreground=true");
             return true;
         } catch (RuntimeException e) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    && e instanceof android.app.ForegroundServiceStartNotAllowedException) {
+                // #1099: Android 12+ refuses a start from the background unless KeepADB is exempt
+                // from battery optimization. Harmless while an instance already runs in the foreground.
+                Log.w(TAG, "Background start of the KeepADB foreground service refused", e);
+                KeepADBDiagnostics.event(context, "service_start", "system", "failed",
+                        "background_start_not_allowed");
+                // Checked when posted: a tile trampoline launched later in the same tap suppresses it.
+                Context app = context.getApplicationContext();
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (isForegroundRunning()
+                            || SystemClock.elapsedRealtime() < backgroundHintSuppressedUntil) return;
+                    android.widget.Toast.makeText(app, R.string.keep_alive_background_start_refused_toast,
+                            android.widget.Toast.LENGTH_LONG).show();
+                });
+                return false;
+            }
             Log.e(TAG, "Failed to request KeepADB foreground service start", e);
             KeepADBDiagnostics.event(context, "service_start", "system", "failed", "runtime_exception");
             return false;

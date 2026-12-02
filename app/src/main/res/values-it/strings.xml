@@ -920,4 +920,5 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="profile_fixed_port_skipped_toast">Profilo attivo senza la porta fissa. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Conferma prima la porta fissa nella schermata del profilo.</string>
     <string name="profile_fixed_port_reason_off">La porta TCP fissa è disattivata in Impostazioni.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive non è riuscito ad avviarsi in background. Escludi KeepADB dall\'ottimizzazione della batteria o apri l\'app.</string>
 </resources>

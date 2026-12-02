@@ -921,4 +921,5 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="profile_fixed_port_skipped_toast">Profil włączony bez stałego portu. %1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">Najpierw potwierdź stały port na ekranie profilu.</string>
     <string name="profile_fixed_port_reason_off">Stały port TCP jest wyłączony w Ustawieniach.</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive nie mógł uruchomić się w tle. Wyłącz optymalizację baterii dla KeepADB lub otwórz aplikację.</string>
 </resources>

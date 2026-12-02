@@ -918,4 +918,5 @@
     <string name="profile_fixed_port_skipped_toast">已開啟設定檔，但未開啟固定連接埠。%1$s</string>
     <string name="profile_fixed_port_reason_unconfirmed">請先在設定檔頁面中確認固定連接埠。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP 連接埠已在設定中關閉。</string>
+    <string name="keep_alive_background_start_refused_toast">Keep-Alive 無法在背景啟動。請將 KeepADB 排除在電池最佳化之外，或開啟應用程式。</string>
 </resources>
