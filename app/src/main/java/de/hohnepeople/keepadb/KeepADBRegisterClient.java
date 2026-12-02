@@ -52,6 +52,11 @@ final class KeepADBRegisterClient {
 
     private static volatile String lastRegisteredUrl = null;
     private static volatile String lastRegisteredEndpoint = null;
+    /**
+     * #1069: the {@code fixed_endpoint} the last successful report carried (null: none). In
+     * memory only; after a process restart an active fixed port is reported once more.
+     */
+    private static volatile String lastRegisteredFixed = null;
     private static volatile boolean stateInitialized = false;
     private static volatile long currentOpGeneration = 0;
     private static volatile boolean wlanUpdateInFlight = false;
@@ -114,10 +119,13 @@ final class KeepADBRegisterClient {
             return;
         }
         final String endpoint = KeepADBEndpoint.formatEndpoint(host, port);
+        // #1069: a fixed-port change is a new report even with an unchanged Wifi-ADB endpoint.
+        final String fixed = KeepADBFixedPortSurfaces.snapshot(appContext).fixedEndpoint(endpoint);
         final long opGen;
         synchronized (KeepADBRegisterClient.class) {
             ensureStateInitializedLocked(appContext);
-            if (targetUrl.equals(lastRegisteredUrl) && endpoint.equals(lastRegisteredEndpoint)) {
+            if (targetUrl.equals(lastRegisteredUrl) && endpoint.equals(lastRegisteredEndpoint)
+                    && java.util.Objects.equals(fixed, lastRegisteredFixed)) {
                 return;
             }
             // #866: the same report is already queued, running, waiting for its retry or was given
@@ -592,6 +600,7 @@ final class KeepADBRegisterClient {
         if (url.equals(lastRegisteredUrl)) {
             lastRegisteredUrl = null;
             lastRegisteredEndpoint = null;
+            lastRegisteredFixed = null;
         }
     }
 
@@ -599,12 +608,34 @@ final class KeepADBRegisterClient {
         assert Thread.holdsLock(KeepADBRegisterClient.class);
         lastRegisteredUrl = null;
         lastRegisteredEndpoint = null;
+        lastRegisteredFixed = null;
     }
 
     static void commitRegistrationLocked(String url, String endpoint) {
+        commitRegistrationLocked(url, endpoint, null);
+    }
+
+    static void commitRegistrationLocked(String url, String endpoint, String fixedEndpoint) {
         assert Thread.holdsLock(KeepADBRegisterClient.class);
         lastRegisteredUrl = url;
         lastRegisteredEndpoint = endpoint;
+        lastRegisteredFixed = fixedEndpoint;
+    }
+
+    /**
+     * #1069: after a successful report, called outside the monitor. When the fixed-port state
+     * changed while the POST was in flight (its resync was dropped then), the newer revision is
+     * reported through the usual debounced resync.
+     */
+    static void resyncIfFixedPortChanged(Context context) {
+        String endpoint;
+        String sent;
+        synchronized (KeepADBRegisterClient.class) {
+            endpoint = lastRegisteredEndpoint;
+            sent = lastRegisteredFixed;
+        }
+        String current = KeepADBFixedPortSurfaces.snapshot(context).fixedEndpoint(endpoint);
+        if (!java.util.Objects.equals(current, sent)) requestResyncAsync(context);
     }
 
     static void endUpdateLocked() {
@@ -650,6 +681,7 @@ final class KeepADBRegisterClient {
         RegisterTransactions.setEndpointProbeForTesting(null);
         lastRegisteredUrl = null;
         lastRegisteredEndpoint = null;
+        lastRegisteredFixed = null;
         stateInitialized = false;
         currentOpGeneration = 0;
         lastReportOpGeneration = 0;

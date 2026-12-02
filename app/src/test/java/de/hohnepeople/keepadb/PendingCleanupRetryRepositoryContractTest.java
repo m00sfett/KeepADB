@@ -305,7 +305,7 @@ public class PendingCleanupRetryRepositoryContractTest {
         String transactions = withoutComments(read(SOURCE_DIRECTORY + TRANSACTIONS));
         String update = bodyOf(transactions, "private static void performUpdateTransaction(");
 
-        int post = update.indexOf("RegisterTransport.postEndpoint(context, targetUrl, targetEndpoint)");
+        int post = update.indexOf("RegisterTransport.postEndpoint(targetUrl, targetEndpoint, sentFixed)");
         assertTrue(post > 0);
         int recheck = update.indexOf("if (!KeepADBRegisterClient.isCurrent(opGen)) {", post);
         int secondary = update.indexOf(
@@ -325,7 +325,7 @@ public class PendingCleanupRetryRepositoryContractTest {
         int drop = update.indexOf("PendingCleanupCoordinator.removeForResource(context, targetUrl)",
                 commit);
         int stateMove = update.indexOf(
-                "KeepADBRegisterClient.commitRegistrationLocked(targetUrl, targetEndpoint);", commit);
+                "KeepADBRegisterClient.commitRegistrationLocked(targetUrl, targetEndpoint,", commit);
         int snapshot = update.indexOf("WebhookReportPrefs.setWebhookReportSnapshot(", commit);
         assertTrue("the cleanup to remember is persisted in the commit block", remember > commit);
         assertTrue("before the obsolete cleanups of the new URL are dropped", drop > remember);

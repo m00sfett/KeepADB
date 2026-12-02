@@ -41,14 +41,13 @@ final class RegisterTransport {
      * HTTP response class; processing and storage by an external receiver are not observed here.
      */
     static TransportResult postEndpoint(String targetUrl, String endpoint) {
-        return postEndpoint(null, targetUrl, endpoint);
+        return postEndpoint(targetUrl, endpoint, null);
     }
 
     /** #1069: with the fixed endpoint while the fixed TCP port is active (see the payload). */
-    static TransportResult postEndpoint(Context context, String targetUrl, String endpoint) {
+    static TransportResult postEndpoint(String targetUrl, String endpoint, String fixedEndpoint) {
         KeepADBRegisterPayload.Event event = KeepADBRegisterPayload.wlanEvent(endpoint,
-                KeepADBFixedPortSurfaces.fixedEndpoint(context, endpoint),
-                System.currentTimeMillis());
+                fixedEndpoint, System.currentTimeMillis());
         return sendJsonPost(targetUrl, event.json, endpoint);
     }
 

@@ -109,7 +109,9 @@ final class RegisterTransactions {
         // a POST whose transaction went stale, or whose process died, is still withdrawn later.
         String markerBefore = WebhookReportPrefs.getWebhookDispatchedUrl(context);
         WebhookReportPrefs.setWebhookDispatchedUrl(context, targetUrl);
-        TransportResult post = RegisterTransport.postEndpoint(context, targetUrl, targetEndpoint);
+        // #1069: the fixed-port revision this POST carries; committed with it on success.
+        String sentFixed = KeepADBFixedPortSurfaces.snapshot(context).fixedEndpoint(targetEndpoint);
+        TransportResult post = RegisterTransport.postEndpoint(targetUrl, targetEndpoint, sentFixed);
         // #923 (review): only an HTTP answer proves this request registered nothing; an I/O error
         // can come after the body was delivered, so the marker stays as evidence then. A definite
         // rejection restores the marker this POST found (an earlier, unsettled one stays).
@@ -133,6 +135,7 @@ final class RegisterTransactions {
             // sender allowlist currently holds these candidates back; WLAN success accounting and
             // the stored report snapshot remain owned by this transaction.
             RegisterTransport.reportAdditionalVerifiedTransports(context, targetUrl);
+            boolean committed = false;
             synchronized (KeepADBRegisterClient.class) {
                 if (KeepADBRegisterClient.isCurrent(opGen)) {
                     // Persist pending cleanup before changing the local report snapshot, so a
@@ -152,7 +155,8 @@ final class RegisterTransactions {
                     // A successful WLAN report supersedes any pending unavailable retry for the
                     // previous local report.
                     KeepADBRegisterClient.unavailableLocked().reset();
-                    KeepADBRegisterClient.commitRegistrationLocked(targetUrl, targetEndpoint);
+                    KeepADBRegisterClient.commitRegistrationLocked(targetUrl, targetEndpoint,
+                            sentFixed);
                     // #317: one editor transaction; four separate apply() calls could be torn apart
                     // by a crash and leave a URL without its endpoint.
                     WebhookReportPrefs.setWebhookReportSnapshot(context, targetUrl, targetEndpoint,
@@ -160,8 +164,14 @@ final class RegisterTransactions {
                     // #923: the snapshot (which also clears the dispatch marker) now accounts
                     // for this registration.
                     RegisterStateNotifier.notifyChanged(context);
-                    return;
+                    committed = true;
                 }
+            }
+            if (committed) {
+                // #1069 (Sol review of PR #1088): a fixed-port change while this POST was in
+                // flight dropped its resync; report the newer revision now.
+                KeepADBRegisterClient.resyncIfFixedPortChanged(context);
+                return;
             }
             // #923: superseded during the secondary transports.
             PendingCleanupCoordinator.rememberPossibleRegistration(context, targetUrl, false);
