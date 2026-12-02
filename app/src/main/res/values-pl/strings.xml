@@ -874,4 +874,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_reason_no_watcher">KeepADB nie mógł uruchomić usługi nadzoru, więc nie otworzył portu. Spróbuj ponownie przy otwartym KeepADB.</string>
     <string name="fixed_port_reason_persistence">KeepADB nie mógł zapisać stanu portu, więc go nie otworzył.</string>
     <string name="fixed_port_reason_not_allowed">Warunki zmieniły się przed otwarciem portu, więc pozostał zamknięty.</string>
+    <string name="fixed_port_status_label">TCP (nieszyfrowane)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (nieszyfrowane)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>

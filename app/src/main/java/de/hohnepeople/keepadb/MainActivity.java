@@ -240,6 +240,12 @@ public class MainActivity extends Activity {
     }
 
     private android.database.ContentObserver adbContentObserver;
+    /** #1069: one instance, so {@link KeepADBFixedPort#clearListener} removes only this one. */
+    private final Runnable fixedPortListener = () -> {
+        endpointSection.render();
+        refresh();
+        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
+    };
 
     @Override
     protected void onResume() {
@@ -305,6 +311,8 @@ public class MainActivity extends Activity {
         // #1000: the same for the timer, plus the redraw of its time left.
         KeepADBTimer.finishIfExpired(this);
         KeepADBTimer.setStateListener(this::refresh);
+        // #1069: the fixed port's label and its teardown warning follow its state.
+        KeepADBFixedPort.setListener(fixedPortListener);
         timerSection.resume();
         refresh();
         KeepADBEndpointCoordinator.refresh(this);
@@ -321,6 +329,7 @@ public class MainActivity extends Activity {
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         KeepADBForceMode.clearStateListener();
         KeepADBTimer.clearStateListener();
+        KeepADBFixedPort.clearListener(fixedPortListener);
         timerSection.pause();
         // #538: the endpoint callbacks and an in-flight transport snapshot no longer draw.
         endpointSection.pause();

@@ -150,7 +150,7 @@ final class KeepADBRegisterPayload {
                 // A transport without a confirmed host:port is not a reachable route.
                 continue;
             }
-            events.add(activeEvent(entry.type, endpoint, entry.verifiedAtMs));
+            events.add(activeEvent(entry.type, endpoint, null, entry.verifiedAtMs));
         }
         return Collections.unmodifiableList(events);
     }
@@ -159,7 +159,19 @@ final class KeepADBRegisterPayload {
      * Builds the WLAN event from the confirmed host:port value supplied by the register client.
      */
     static Event wlanEvent(String endpoint, long verifiedAtMs) {
-        return activeEvent(Type.WLAN_LAN, emptyToNull(endpoint), verifiedAtMs);
+        return wlanEvent(endpoint, null, verifiedAtMs);
+    }
+
+    /**
+     * #1069: the WLAN event with the fixed TCP port. {@code endpoint} stays the verified Wifi-ADB
+     * endpoint, so a receiver that knows only that field keeps working; while the fixed port is
+     * active, {@code fixed_endpoint} and {@code fixed_transport} ({@code "tcp-unencrypted"}) are
+     * added after it. A null {@code fixedEndpoint} gives exactly the event of
+     * {@link #wlanEvent(String, long)}.
+     */
+    static Event wlanEvent(String endpoint, String fixedEndpoint, long verifiedAtMs) {
+        return activeEvent(Type.WLAN_LAN, emptyToNull(endpoint), emptyToNull(fixedEndpoint),
+                verifiedAtMs);
     }
 
     /**
@@ -180,15 +192,21 @@ final class KeepADBRegisterPayload {
         return new Event(method, eventId, json, serverSupports(method));
     }
 
-    private static Event activeEvent(Type type, String endpoint, long verifiedAtMs) {
+    private static Event activeEvent(Type type, String endpoint, String fixedEndpoint,
+            long verifiedAtMs) {
         String method = type.method;
-        String eventId = eventIdFor(method, endpoint, true);
+        String eventId = eventIdFor(method, endpoint, fixedEndpoint, true);
         StringBuilder json = new StringBuilder(160);
         json.append("{\"contract_version\":").append(CONTRACT_VERSION)
                 .append(",\"method\":").append(quote(method))
                 .append(",\"active\":true");
         if (endpoint != null) {
             json.append(",\"endpoint\":").append(quote(endpoint));
+        }
+        if (fixedEndpoint != null) {
+            json.append(",\"fixed_endpoint\":").append(quote(fixedEndpoint))
+                    .append(",\"fixed_transport\":")
+                    .append(quote(KeepADBFixedPortSurfaces.WEBHOOK_TRANSPORT));
         }
         json.append(",\"source\":").append(quote(SOURCE))
                 .append(",\"observed_at\":").append(quote(isoUtc(verifiedAtMs)))
@@ -202,7 +220,13 @@ final class KeepADBRegisterPayload {
      * Repeating the same reported state therefore produces the same identifier.
      */
     static String eventIdFor(String method, String endpoint, boolean active) {
-        String state = method + "|" + (endpoint == null ? "" : endpoint) + "|" + active;
+        return eventIdFor(method, endpoint, null, active);
+    }
+
+    /** #1069: a fixed endpoint is part of the state; without one the identifier is unchanged. */
+    static String eventIdFor(String method, String endpoint, String fixedEndpoint, boolean active) {
+        String state = method + "|" + (endpoint == null ? "" : endpoint) + "|" + active
+                + (fixedEndpoint == null ? "" : "|" + fixedEndpoint);
         return "keepadb-v" + CONTRACT_VERSION + "-" + method + "-" + shortDigest(state);
     }
 

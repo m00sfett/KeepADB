@@ -56,7 +56,8 @@ final class HomeEndpointSection {
         transportOverviewPanel = activity.findViewById(R.id.transport_overview_panel);
         copyEndpoint = v -> {
             if (lastHost != null) {
-                KeepADBEndpointText.copyAdbConnect(activity, lastHost, lastPort, "app");
+                KeepADBEndpointText.copyAdbConnect(activity, lastHost,
+                        KeepADBFixedPortSurfaces.snapshot(activity).port(lastPort), "app");
             }
         };
     }
@@ -133,8 +134,10 @@ final class HomeEndpointSection {
             clearCopy();
             return;
         }
-        endpoint.setText(KeepADBEndpointText.display(activity,
-                KeepADBPrivacy.maskHostForDisplay(activity, lastHost), lastPort));
+        // #1069: while the fixed port is active it is the endpoint shown, with its status label.
+        KeepADBFixedPortSurfaces.Snapshot fixedPort = KeepADBFixedPortSurfaces.snapshot(activity);
+        endpoint.setText(fixedPort.label(activity, KeepADBEndpointText.display(activity,
+                KeepADBPrivacy.maskHostForDisplay(activity, lastHost), fixedPort.port(lastPort))));
         // #957: the address is what people came for: primary color and larger.
         endpoint.setTextColor(activity.getColor(R.color.night_text));
         endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);

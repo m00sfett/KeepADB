@@ -22,6 +22,8 @@
   what the file contains, and how the import validates it.
 - [Automation interface](automation.md): the opt-in broadcast interface for Tasker, MacroDroid
   and Automate, its token, the request and reply contract and examples.
+- [Fixed TCP port](fixed-port.md): the opt-in fixed port, its trade-offs (unencrypted TCP, a
+  stored key, pairing expiry) and how KeepADB opens and closes it.
 - [Application ID](package-id.md): why `de.hohnepeople.keepadb` remains after the website move.
 - [Security policy](../SECURITY.md): threat model and private vulnerability reporting.
 

@@ -41,6 +41,29 @@ Example with placeholder values; the endpoint is shown only to illustrate the ho
 {"contract_version":2,"method":"wlan-adb","active":true,"endpoint":"192.0.2.10:5555","source":"keepadb-app","observed_at":"2026-10-01T12:34:56Z","event_id":"keepadb-v2-wlan-adb-<truncated-digest>"}
 ~~~
 
+### Fixed TCP port fields (#1069)
+
+While the opt-in [fixed TCP port](fixed-port.md) is active and verified, the Wi-Fi event gains two
+fields right after **endpoint**. Nothing else changes: **endpoint** stays the verified Wifi-ADB
+endpoint with Android's TLS port, and **contract_version** stays 2, because the fields are
+additive and a receiver that ignores unknown fields keeps working unchanged. While the fixed port
+is not active, the event is byte for byte the one above.
+
+- **fixed_endpoint**: the same host with the fixed port, the endpoint KeepADB shows as primary
+- **fixed_transport**: always `tcp-unencrypted`, an explicit marker that this endpoint is classic
+  ADB over plain TCP without TLS
+- **event_id** then also covers the fixed endpoint, so a receiver that deduplicates by event id
+  sees the change
+
+~~~json
+{"contract_version":2,"method":"wlan-adb","active":true,"endpoint":"192.0.2.10:41234","fixed_endpoint":"192.0.2.10:5555","fixed_transport":"tcp-unencrypted","source":"keepadb-app","observed_at":"2026-12-02T12:34:56Z","event_id":"keepadb-v2-wlan-adb-<truncated-digest>"}
+~~~
+
+When the fixed port becomes active or is closed, the app reports the endpoint again (after a
+report that is still in flight, if there is one), even if the
+Wifi-ADB port did not change. A receiver that wants to use the fixed endpoint should check
+**fixed_transport** and treat the connection as unencrypted.
+
 The sender does not include an SSID, BSSID, pairing code, or access token in this
 message body. The verified endpoint may still contain a private LAN or VPN address.
 

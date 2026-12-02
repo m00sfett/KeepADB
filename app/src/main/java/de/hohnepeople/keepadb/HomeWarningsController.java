@@ -44,6 +44,7 @@ final class HomeWarningsController {
     /** Whether the screen is in front; focus moves only then (after returning from the list). */
     private final BooleanSupplier surfaceActive;
     private final View warningSystem;
+    private final View warningFixedPort;
     private final View warningLessSecure;
     private final View warningPaused;
     private final View warningLimited;
@@ -77,6 +78,7 @@ final class HomeWarningsController {
         this.refresh = refresh;
         this.surfaceActive = surfaceActive;
         warningSystem = activity.findViewById(R.id.warning_system);
+        warningFixedPort = activity.findViewById(R.id.warning_fixed_port);
         warningLessSecure = activity.findViewById(R.id.warning_less_secure);
         warningPaused = activity.findViewById(R.id.warning_paused);
         warningLimited = activity.findViewById(R.id.warning_limited);
@@ -193,6 +195,13 @@ final class HomeWarningsController {
                 R.string.home_warning_system_title, activity.getString(R.string.home_warning_system_text),
                 R.string.home_warning_action_guide,
                 () -> activity.startActivity(KeepADBHomeWarnings.systemIntent(activity)));
+        bind(warningFixedPort, KeepADBWarningState.Card.FIXED_PORT,
+                R.string.fixed_port_teardown_failed_title,
+                activity.getString(R.string.fixed_port_teardown_failed_text,
+                        KeepADBFixedPort.activePort(activity)),
+                R.string.home_warning_action_review,
+                () -> activity.startActivity(KeepADBWarningState.reviewIntent(activity,
+                        KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED)));
         bind(warningLessSecure, KeepADBWarningState.Card.LESS_SECURE,
                 R.string.home_warning_less_secure_title,
                 reasonText(KeepADBWarningState.Card.LESS_SECURE),
@@ -213,6 +222,8 @@ final class HomeWarningsController {
                 ? View.VISIBLE : View.GONE);
         bindExpansion(forceWarningPanel, KeepADBWarningState.Card.FORCE);
         bindDismiss(warningSystem, KeepADBWarningState.Card.SYSTEM, R.string.home_warning_system_title);
+        bindDismiss(warningFixedPort, KeepADBWarningState.Card.FIXED_PORT,
+                R.string.fixed_port_teardown_failed_title);
         bindDismiss(warningLessSecure, KeepADBWarningState.Card.LESS_SECURE, R.string.home_warning_less_secure_title);
         bindDismiss(warningPaused, KeepADBWarningState.Card.PAUSED, R.string.home_warning_paused_title);
         bindDismiss(warningLimited, KeepADBWarningState.Card.LIMITED, R.string.home_warning_limited_title);
@@ -240,6 +251,13 @@ final class HomeWarningsController {
     private void bindDismiss(View card, KeepADBWarningState.Card kind, int title) {
         View close = card.findViewById(kind == KeepADBWarningState.Card.FORCE
                 ? R.id.force_warning_dismiss : R.id.home_warning_dismiss);
+        // #1069: a card that cannot be closed shows no close button (the shared layout has one).
+        boolean dismissible = KeepADBWarningState.dismissible(kind);
+        close.setVisibility(dismissible ? View.VISIBLE : View.GONE);
+        if (!dismissible) {
+            close.setOnClickListener(null);
+            return;
+        }
         close.setContentDescription(activity.getString(R.string.warnings_close, activity.getString(title)));
         KeepADBWarningState.Snapshot shown = warningSnapshot;
         close.setOnClickListener(v -> {
@@ -278,6 +296,7 @@ final class HomeWarningsController {
         switch (card) {
             case SYSTEM: return warningSystem;
             case FORCE: return forceWarningPanel;
+            case FIXED_PORT: return warningFixedPort;
             case LESS_SECURE: return warningLessSecure;
             case PAUSED: return warningPaused;
             default: return warningLimited;
@@ -288,6 +307,7 @@ final class HomeWarningsController {
         switch (card) {
             case SYSTEM: return R.string.home_warning_system_title;
             case FORCE: return R.string.force_card_title;
+            case FIXED_PORT: return R.string.fixed_port_teardown_failed_title;
             case LESS_SECURE: return R.string.home_warning_less_secure_title;
             case PAUSED: return R.string.home_warning_paused_title;
             default: return R.string.home_warning_limited_title;

@@ -20,11 +20,14 @@ final class KeepADBWarningState {
     static final String KEY = "warnings_v1_state";
     static final String FORCE_EPISODE = "warnings_force_episode";
     static final String FORCE_FINGERPRINT = "warnings_force_fingerprint";
-    enum Card { SYSTEM, FORCE, LESS_SECURE, PAUSED, LIMITED }
+    enum Card { SYSTEM, FORCE, FIXED_PORT, LESS_SECURE, PAUSED, LIMITED }
     enum Reason {
         SYSTEM_PERMISSION("system_permission", Card.SYSTEM, true, false,
                 R.string.home_warning_system_title),
         FORCE_MODE("force_mode", Card.FORCE, true, false, R.string.force_card_title),
+        // #1069: a failed teardown of the fixed TCP port; not mutable, like the other critical ones.
+        FIXED_PORT_TEARDOWN_FAILED("fixed_port_teardown_failed", Card.FIXED_PORT, true, false,
+                R.string.fixed_port_teardown_failed_title),
         PROTECTION_ALL_WIFI("protection_all_wifi", Card.LESS_SECURE, true, true,
                 R.string.network_mode_option_all_wifi),
         // #904: never active any more (details in notifications are the default now). The id stays
@@ -201,6 +204,8 @@ final class KeepADBWarningState {
                 if (card == Card.FORCE && !episode.equals(state.optString("force_dismissed_episode"))) {
                     acknowledged.clear();
                 }
+                // #1069: the port may still be open; this card stays until the condition clears.
+                if (card == Card.FIXED_PORT) acknowledged.clear();
                 put(state, key + "_observed", signature(current));
                 put(state, key + "_dismissed", signature(acknowledged));
                 Set<Reason> eligible = EnumSet.copyOf(current);
@@ -224,6 +229,7 @@ final class KeepADBWarningState {
         }
     }
     static boolean dismiss(Context context, Card card, Snapshot shown) {
+        if (!dismissible(card)) return false;
         synchronized (LOCK) {
             Snapshot current = observe(context);
             JSONObject state = read(prefs(context));
@@ -236,6 +242,11 @@ final class KeepADBWarningState {
             return save(prefs(context), state);
         }
     }
+    /** #1069: every card but the failed fixed-port teardown, which shows while the port may be open. */
+    static boolean dismissible(Card card) {
+        return card != Card.FIXED_PORT;
+    }
+
     static boolean undo(Context context, Card card, Snapshot shown) {
         synchronized (LOCK) {
             Snapshot current = observe(context);
@@ -304,6 +315,8 @@ final class KeepADBWarningState {
             case SYSTEM_PERMISSION: return KeepADBHomeWarnings.systemIntent(context);
             // #959: the force row and the protection level are on the Protection page.
             case FORCE_MODE: return ProtectionActivity.forceIntent(context);
+            case FIXED_PORT_TEARDOWN_FAILED:
+                return settings.putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true);
             case PROTECTION_ALL_WIFI: return ProtectionActivity.levelIntent(context);
             case NOTIFICATION_DETAILS: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_DETAILS, true);
             case WEBHOOK_CLEARTEXT: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true);

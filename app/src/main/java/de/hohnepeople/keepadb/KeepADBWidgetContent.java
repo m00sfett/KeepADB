@@ -183,7 +183,7 @@ final class KeepADBWidgetContent {
         String fullName = ctx.getString(R.string.toggle_label);
         return build(ctx, KeepADBWidgetConfig.Action.ADB, ctx.getString(R.string.widget_action_adb),
                 ctx.getString(R.string.widget_label_adb_short), fullName, state, shortState,
-                portOf(ctx, p), style, click, icon, portNumber(p));
+                portOf(ctx, p), style, click, icon, portNumber(p), p.fixedPort);
     }
 
     /**
@@ -192,8 +192,12 @@ final class KeepADBWidgetContent {
      * null.
      */
     private static String portOf(Context ctx, KeepADBWidgetState p) {
-        if (endpointShown(p)) return ctx.getString(R.string.endpoint_port_only, p.endpointPort);
-        if (p.detailsHidden && connected(p)) return "•••••";
+        // #1069: the fixed port carries the short marker ("Port 5555 · TCP"); the full label is in
+        // the description.
+        if (endpointShown(p)) {
+            return p.fixedPort.shortLabel(ctx, ctx.getString(R.string.endpoint_port_only, p.endpointPort));
+        }
+        if (p.detailsHidden && connected(p)) return p.fixedPort.shortLabel(ctx, "•••••");
         return null;
     }
 
@@ -244,7 +248,7 @@ final class KeepADBWidgetContent {
         String name = ctx.getString(R.string.widget_action_keep_alive);
         return build(ctx, KeepADBWidgetConfig.Action.KEEP_ALIVE, name, name,
                 ctx.getString(R.string.settings_section_keep_alive), state, state, null, style,
-                Click.TOGGLE_KEEP_ALIVE, icon, 0);
+                Click.TOGGLE_KEEP_ALIVE, icon, 0, KeepADBFixedPortSurfaces.Snapshot.INACTIVE);
     }
 
     private static Tile syncTile(Context ctx, KeepADBWidgetState p) {
@@ -276,17 +280,20 @@ final class KeepADBWidgetContent {
         String name = ctx.getString(R.string.widget_action_sync);
         return build(ctx, KeepADBWidgetConfig.Action.WEBHOOK_SYNC, name, name,
                 ctx.getString(R.string.widget_action_sync_description), state, state, null, style,
-                click, icon, 0);
+                click, icon, 0, KeepADBFixedPortSurfaces.Snapshot.INACTIVE);
     }
 
     private static Tile build(Context ctx, KeepADBWidgetConfig.Action action, String label,
             String shortLabel, String fullName, String state, String shortState, String port,
-            Style style, Click click, int iconRes, int portNumber) {
+            Style style, Click click, int iconRes, int portNumber,
+            KeepADBFixedPortSurfaces.Snapshot fixedPort) {
         String description = ctx.getString(R.string.widget_description_format, fullName, state);
         if (portNumber > 0) {
             description = ctx.getString(R.string.widget_description_port_format, description,
                     portNumber);
         }
+        // #1069: TalkBack always hears the full "TCP (unencrypted)", whatever size is drawn.
+        if (port != null) description = fixedPort.label(ctx, description);
         return new Tile(action, label, shortLabel, state, shortState, port, description, style,
                 click, iconRes);
     }
@@ -298,7 +305,8 @@ final class KeepADBWidgetContent {
         String lead;
         boolean data = true;
         if (endpointShown(p)) {
-            lead = KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort);
+            lead = p.fixedPort.label(ctx,
+                    KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort));
         } else if (p.detailsHidden && connected(p)) {
             lead = ctx.getString(R.string.widget_status_details_hidden);
         } else {

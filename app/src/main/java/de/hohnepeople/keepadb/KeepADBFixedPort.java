@@ -630,6 +630,7 @@ final class KeepADBFixedPort {
             Log.w(TAG, "cannot sync the service", e);
         }
         updateWarning(app);
+        KeepADBFixedPortSurfaces.onStateChanged(app);
         Runnable observer = listener;
         if (observer != null) MAIN.post(observer);
     }

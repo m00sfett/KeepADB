@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -52,10 +53,20 @@ final class KeepADBConnectHelp {
 
     /** The connect command as shown: the live endpoint only when known and not hidden. */
     static String connectCommand(Context context) {
+        return connectCommand(context, KeepADBFixedPortSurfaces.snapshot(context));
+    }
+
+    /** #1069: with the fixed port while {@code fixedPort} is active. */
+    static String connectCommand(Context context, KeepADBFixedPortSurfaces.Snapshot fixedPort) {
         if (KeepADBPrivacy.isAppMasked(context)) return COMMAND_CONNECT;
         KeepADBEndpointCoordinator.Snapshot endpoint = KeepADBEndpointCoordinator.snapshot();
         if (endpoint.host == null || endpoint.port <= 0) return COMMAND_CONNECT;
-        return KeepADBEndpointText.adbConnectCommand(endpoint.host, endpoint.port);
+        return KeepADBEndpointText.adbConnectCommand(endpoint.host, fixedPort.port(endpoint.port));
+    }
+
+    /** #1069: "TCP (unencrypted)" below the command while the fixed port is active, else empty. */
+    static String transportLabel(Context context, KeepADBFixedPortSurfaces.Snapshot fixedPort) {
+        return fixedPort.active ? context.getString(R.string.fixed_port_status_label) : "";
     }
 
     /**
@@ -87,8 +98,7 @@ final class KeepADBConnectHelp {
         content.addView(command(context, KeepADBConnectHelp::pairCommand, "adb pair",
                 R.string.connect_help_copy_pair));
         content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
-        content.addView(command(context, KeepADBConnectHelp::connectCommand,
-                KeepADBEndpointText.ADB_CONNECT_LABEL, R.string.endpoint_copy_action));
+        content.addView(connectBlock(context));
 
         ScrollView scroll = new ScrollView(context);
         scroll.addView(content, new ViewGroup.LayoutParams(
@@ -135,6 +145,9 @@ final class KeepADBConnectHelp {
         if (view instanceof TextView && view.getTag() instanceof Function) {
             ((TextView) view).setText(((Function<Context, String>) view.getTag()).apply(context));
         }
+        if (view.getTag() instanceof Consumer) {
+            ((Consumer<Context>) view.getTag()).accept(context);
+        }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
@@ -153,7 +166,8 @@ final class KeepADBConnectHelp {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rowParams.topMargin = dp(context, 4);
         row.setLayoutParams(rowParams);
-        TextView command = commandText(context, source.apply(context));
+        // A null source: the caller draws the text itself (see connectBlock).
+        TextView command = commandText(context, source == null ? "" : source.apply(context));
         command.setTag(source);
         row.addView(command, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -170,6 +184,33 @@ final class KeepADBConnectHelp {
         int size = dp(context, 48);
         row.addView(copy, new LinearLayout.LayoutParams(size, size));
         return row;
+    }
+
+    /**
+     * #1069: the connect command and, below it, the transport label. One fixed-port snapshot per
+     * draw sets both, so the command and its label never describe different states.
+     */
+    private static View connectBlock(Context context) {
+        LinearLayout block = new LinearLayout(context);
+        block.setOrientation(LinearLayout.VERTICAL);
+        View row = command(context, null, KeepADBEndpointText.ADB_CONNECT_LABEL,
+                R.string.endpoint_copy_action);
+        TextView command = (TextView) ((ViewGroup) row).getChildAt(0);
+        TextView label = new TextView(context);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        label.setTextColor(context.getColor(R.color.night_muted));
+        block.addView(row);
+        block.addView(label);
+        Consumer<Context> draw = ctx -> {
+            KeepADBFixedPortSurfaces.Snapshot fixedPort = KeepADBFixedPortSurfaces.snapshot(ctx);
+            command.setText(connectCommand(ctx, fixedPort));
+            String text = transportLabel(ctx, fixedPort);
+            label.setText(text);
+            label.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        };
+        draw.accept(context);
+        block.setTag(draw);
+        return block;
     }
 
     private static TextView commandText(Context context, String text) {

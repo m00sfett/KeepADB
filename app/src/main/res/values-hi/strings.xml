@@ -872,4 +872,7 @@
     <string name="fixed_port_reason_no_watcher">KeepADB अपनी निगरानी सेवा शुरू नहीं कर सका, इसलिए उसने पोर्ट नहीं खोला। KeepADB खुला रखकर फिर कोशिश करें।</string>
     <string name="fixed_port_reason_persistence">KeepADB पोर्ट की स्थिति सेव नहीं कर सका, इसलिए उसने पोर्ट नहीं खोला।</string>
     <string name="fixed_port_reason_not_allowed">पोर्ट खुलने से पहले स्थितियाँ बदल गईं, इसलिए वह बंद रहा।</string>
+    <string name="fixed_port_status_label">TCP (बिना एन्क्रिप्शन)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (बिना एन्क्रिप्शन)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>

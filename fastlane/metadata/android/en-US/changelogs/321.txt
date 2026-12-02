@@ -1,0 +1,1 @@
+Advanced fixed TCP port: when active, the app, notification, widgets and webhook show it, marked TCP (unencrypted).

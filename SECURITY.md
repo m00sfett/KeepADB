@@ -3,7 +3,8 @@
 ## Threat model
 
 KeepADB is intended to keep Wifi-ADB (Android's “Wireless debugging”) available. This lets `adbd` listen on a
-dynamic port on the local network. That is the app's purpose and its central security trade-off:
+dynamic port on the local network. The opt-in [fixed TCP port](docs/fixed-port.md) (off by
+default) additionally opens a fixed, unencrypted classic ADB port; it is described separately. That is the app's purpose and its central security trade-off:
 KeepADB primarily limits **when automatic recovery happens**. It neither bypasses Android's TLS
 pairing nor approves pairing requests for you.
 
@@ -224,7 +225,9 @@ Automate and Locale as visible packages for it (`<queries>`). Two risks are spec
 Anyone who can read the token (an app the user gave it to, someone with access to the unlocked
 Settings page, or anyone with a backup or shared copy of a plugin action) can switch Wifi-ADB on
 within these limits. Android's TLS pairing still protects
-the debugging session itself.
+the debugging session itself over Wifi-ADB. While the opt-in [fixed TCP port](docs/fixed-port.md)
+is active, a session on that port is plain TCP: the ADB key still blocks unknown hosts, but the
+traffic is not encrypted.
 
 ## Notifications, webhook, and local data
 

@@ -874,4 +874,7 @@
     <string name="fixed_port_reason_no_watcher">KeepADB не смог запустить службу наблюдения, поэтому не открыл порт. Повторите попытку при открытом KeepADB.</string>
     <string name="fixed_port_reason_persistence">KeepADB не смог сохранить состояние порта, поэтому не открыл его.</string>
     <string name="fixed_port_reason_not_allowed">Условия изменились до открытия порта, поэтому он остался закрытым.</string>
+    <string name="fixed_port_status_label">TCP (без шифрования)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (без шифрования)</string>
+    <string name="endpoint_fixed_port_short_format">%1$s · TCP</string>
 </resources>

@@ -124,15 +124,19 @@ final class KeepADBOverviewContent {
         if (p.systemState == KeepADB.State.ENABLED_CONNECTED) {
             if (p.endpointHost != null && p.endpointPort > 0) {
                 // #965: the wide card names "Port <port> @ <ip>", the compact one the port only.
+                // #1069: the fixed port with its full label, the compact shape with the marker.
                 return new Row(label,
-                        KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort),
-                        ctx.getString(R.string.endpoint_port_only, p.endpointPort),
+                        p.fixedPort.label(ctx,
+                                KeepADBEndpointText.display(ctx, p.endpointHost, p.endpointPort)),
+                        p.fixedPort.shortLabel(ctx,
+                                ctx.getString(R.string.endpoint_port_only, p.endpointPort)),
                         KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
             }
             String value = p.detailsHidden
                     ? withDetail(ctx.getString(R.string.tile_state_connected), HIDDEN)
                     : ctx.getString(R.string.tile_state_connected);
-            return new Row(label, value, KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
+            return new Row(label, p.fixedPort.label(ctx, value), p.fixedPort.shortLabel(ctx, value),
+                    KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
         }
         if (p.systemState == KeepADB.State.ENABLED_DISCONNECTED) {
             if (p.endpoint == KeepADBWidgetState.EndpointAvailability.SEARCHING) {
