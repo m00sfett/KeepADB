@@ -1,5 +1,8 @@
 package de.hohnepeople.keepadb.selfpair;
 
+import android.system.ErrnoException;
+import android.system.OsConstants;
+
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -62,7 +65,7 @@ class FixedPortClient {
     /** What a bare TCP connect to a port shows. */
     enum Probe {
         OPEN,
-        /** The peer actively refused the connection: the only proof that the port is closed. */
+        /** A confirmed ECONNREFUSED: the only proof that the port is closed. */
         REFUSED,
         /** Timeout or another transport error: the port may still be open. */
         UNKNOWN
@@ -153,11 +156,26 @@ class FixedPortClient {
     Probe probe(InetAddress host, int port) {
         try (Socket socket = connect(host, port)) {
             return Probe.OPEN;
-        } catch (ConnectException e) {
-            return Probe.REFUSED;
         } catch (IOException e) {
-            return Probe.UNKNOWN;
+            return classifyConnectFailure(e);
         }
+    }
+
+    /**
+     * REFUSED only for a confirmed ECONNREFUSED. Android wraps other errors such as ENETUNREACH or
+     * EACCES in a ConnectException too, so the errno decides; without one (plain JVM) only the
+     * JDK's "Connection refused" wording counts.
+     */
+    static Probe classifyConnectFailure(IOException e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ErrnoException) {
+                return ((ErrnoException) cause).errno == OsConstants.ECONNREFUSED
+                        ? Probe.REFUSED : Probe.UNKNOWN;
+            }
+        }
+        String message = e.getMessage();
+        return e instanceof ConnectException && message != null
+                && message.contains("Connection refused") ? Probe.REFUSED : Probe.UNKNOWN;
     }
 
     /**
