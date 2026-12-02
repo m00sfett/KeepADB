@@ -397,6 +397,23 @@ public class FixedPortEngineTest {
                 engine.teardown(plain.port(), null).status);
     }
 
+    @Test(timeout = 30_000)
+    public void recheckWithoutAKeyOnlyProbes_andSkipsWhileAKeyExists() throws Exception {
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        FixedPortResult open = engine.recheckWithoutKey(plain.port(), null);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
+        assertTrue("no AUTH, no service", plain.authTypes.isEmpty() && plain.services.isEmpty());
+        plain.close();
+        assertEquals(FixedPortResult.Status.TEARDOWN_OK,
+                engine.recheckWithoutKey(plain.port(), null).status);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED,
+                unclearLan.recheckWithoutKey(freePort(LOOPBACK), "127.0.0.2").status);
+
+        keys.create();
+        assertNull("a key exists: the re-check leaves it to the teardown",
+                engine.recheckWithoutKey(freePort(LOOPBACK), null));
+    }
+
     // ------------------------------------------------------------ helpers
 
     private ScriptedAdbServer start(ScriptedAdbServer server) {
