@@ -46,19 +46,20 @@ public final class FixedPortResult {
         this.port = port;
     }
 
-    static FixedPortResult active(int port) {
+    // The factories are public so the app's coordinator (#1069 Phase 2) can be tested with fakes.
+    public static FixedPortResult active(int port) {
         return new FixedPortResult(Status.ACTIVE, Reason.NONE, port);
     }
 
-    static FixedPortResult activationFailed(int port, Reason reason) {
+    public static FixedPortResult activationFailed(int port, Reason reason) {
         return new FixedPortResult(Status.ACTIVATION_FAILED, reason, port);
     }
 
-    static FixedPortResult teardownOk(int port) {
+    public static FixedPortResult teardownOk(int port) {
         return new FixedPortResult(Status.TEARDOWN_OK, Reason.NONE, port);
     }
 
-    static FixedPortResult teardownFailed(int port, Reason reason) {
+    public static FixedPortResult teardownFailed(int port, Reason reason) {
         return new FixedPortResult(Status.TEARDOWN_FAILED, reason, port);
     }
 

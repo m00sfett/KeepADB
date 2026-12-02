@@ -56,6 +56,11 @@ public final class FixedPortEngine {
                 SETTLE_TIMEOUT_MS, POLL_INTERVAL_MS);
     }
 
+    /** Removes the fixed-port key from the Android Keystore; does nothing if there is none. */
+    public static void deleteKey() throws GeneralSecurityException {
+        new AndroidFixedPortKeyStore().delete();
+    }
+
     public static boolean isValidPort(int port) {
         return port >= MIN_PORT && port <= MAX_PORT;
     }

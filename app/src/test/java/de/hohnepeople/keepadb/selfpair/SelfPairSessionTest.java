@@ -55,6 +55,24 @@ public class SelfPairSessionTest {
     }
 
     /**
+     * #1069: the fixed-port pairing creates its persistent key only when a pairing can happen at
+     * all; a wrong code or a missing dialog leaves the Keystore untouched.
+     */
+    @Test
+    public void fixedPortPairing_createsNoKeyWithoutCodeOrDialog() {
+        Context context = ApplicationProvider.getApplicationContext();
+        SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
+                "de.hohnepeople.keepadb", visible -> {});
+        FixedPortEngineTest.SoftwareKeys keys = new FixedPortEngineTest.SoftwareKeys();
+        assertEquals(SelfPairSession.Failure.WRONG_CODE,
+                session.pairFixedPortKey("12345", keys).failure);
+        assertEquals(SelfPairSession.Failure.NO_PAIRING_DIALOG,
+                session.pairFixedPortKey("123456", keys).failure);
+        assertNull(keys.stored);
+        assertNull(session.pairedFingerprint());
+    }
+
+    /**
      * #1039: a local listener announced after the real dialog answers the TLS handshake with a
      * fatal alert. The genuine candidate behind it must still get its connection.
      */
