@@ -134,4 +134,30 @@ public class KeepADBFixedPortSettingsTest {
         assertFalse(KeepADBPreferences.isFixedPortRiskConfirmed(context));
         assertFalse(KeepADBPreferences.isFixedPortEnabled(context));
     }
+
+    @Test
+    public void resumingAScreen_rechecksAFailedTeardownWithoutAKey() {
+        engine.recheck = de.hohnepeople.keepadb.selfpair.FixedPortResult.teardownOk(5555);
+        KeepADBFixedPort.record(context, de.hohnepeople.keepadb.selfpair.FixedPortResult
+                .teardownFailed(5555, de.hohnepeople.keepadb.selfpair.FixedPortResult.Reason
+                        .NEEDS_REPAIR), true);
+        assertTrue(KeepADBFixedPort.isTeardownFailed(context));
+
+        Robolectric.buildActivity(SettingsActivity.class).setup();
+        assertEquals(java.util.Collections.singletonList("recheck:5555"), engine.calls);
+        assertFalse("a closed port clears the warning state", KeepADBFixedPort.portMayBeOpen(context));
+
+        engine.calls.clear();
+        Robolectric.buildActivity(MainActivity.class, new android.content.Intent()
+                .putExtra(MainActivity.EXTRA_SKIP_ASSISTANT_ONCE, true)).setup();
+        assertTrue("nothing failed any more: no re-check", engine.calls.isEmpty());
+        KeepADBFixedPort.record(context, de.hohnepeople.keepadb.selfpair.FixedPortResult
+                .teardownFailed(5555, de.hohnepeople.keepadb.selfpair.FixedPortResult.Reason
+                        .NEEDS_REPAIR), true);
+        engine.recheck = null; // a key exists
+        Robolectric.buildActivity(MainActivity.class, new android.content.Intent()
+                .putExtra(MainActivity.EXTRA_SKIP_ASSISTANT_ONCE, true)).setup();
+        assertEquals(java.util.Collections.singletonList("recheck:5555"), engine.calls);
+        assertTrue("with a key the state stays", KeepADBFixedPort.isTeardownFailed(context));
+    }
 }
