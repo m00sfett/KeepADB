@@ -871,4 +871,7 @@
     <string name="fixed_port_reason_no_watcher">KeepADB 无法启动其监视服务，因此没有打开端口。请在 KeepADB 打开时重试。</string>
     <string name="fixed_port_reason_persistence">KeepADB 无法保存端口状态，因此没有打开端口。</string>
     <string name="fixed_port_reason_not_allowed">打开端口前条件已改变，因此端口保持关闭。</string>
+    <string name="fixed_port_status_label">TCP（未加密）</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP（未加密）</string>
+    <string name="home_warning_fixed_port_text">KeepADB 无法关闭未加密的固定端口 %1$d。在手机重启或关闭后重新开启 USB 调试之前，它可能一直打开。</string>
 </resources>

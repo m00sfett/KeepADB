@@ -873,4 +873,7 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="fixed_port_reason_no_watcher">O KeepADB não conseguiu iniciar o serviço de monitoramento, então não abriu a porta. Tente de novo com o KeepADB aberto.</string>
     <string name="fixed_port_reason_persistence">O KeepADB não conseguiu salvar o estado da porta, então não a abriu.</string>
     <string name="fixed_port_reason_not_allowed">As condições mudaram antes de a porta ser aberta, então ela continuou fechada.</string>
+    <string name="fixed_port_status_label">TCP (sem criptografia)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (sem criptografia)</string>
+    <string name="home_warning_fixed_port_text">O KeepADB não conseguiu fechar a porta fixa sem criptografia %1$d. Ela pode ficar aberta até o telefone reiniciar ou a depuração USB ser desativada e ativada de novo.</string>
 </resources>

@@ -876,4 +876,7 @@
     <string name="fixed_port_reason_no_watcher">تعذّر على KeepADB تشغيل خدمة المراقبة، لذلك لم يفتح المنفذ. حاول مرة أخرى وKeepADB مفتوح.</string>
     <string name="fixed_port_reason_persistence">تعذّر على KeepADB حفظ حالة المنفذ، لذلك لم يفتحه.</string>
     <string name="fixed_port_reason_not_allowed">تغيّرت الشروط قبل فتح المنفذ، لذلك بقي مغلقًا.</string>
+    <string name="fixed_port_status_label">TCP (غير مشفّر)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (غير مشفّر)</string>
+    <string name="home_warning_fixed_port_text">تعذّر على KeepADB إغلاق المنفذ الثابت غير المشفر %1$d. قد يبقى مفتوحًا حتى إعادة تشغيل الهاتف أو إيقاف تصحيح أخطاء USB ثم تشغيله مرة أخرى.</string>
 </resources>

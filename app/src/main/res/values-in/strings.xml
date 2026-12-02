@@ -871,4 +871,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB tidak dapat memulai layanan pemantauannya, jadi port tidak dibuka. Coba lagi saat KeepADB terbuka.</string>
     <string name="fixed_port_reason_persistence">KeepADB tidak dapat menyimpan status port, jadi port tidak dibuka.</string>
     <string name="fixed_port_reason_not_allowed">Kondisinya berubah sebelum port dibuka, jadi port tetap tertutup.</string>
+    <string name="fixed_port_status_label">TCP (tanpa enkripsi)</string>
+    <string name="endpoint_fixed_port_format">%1$s · TCP (tanpa enkripsi)</string>
+    <string name="home_warning_fixed_port_text">KeepADB tidak dapat menutup port tetap tanpa enkripsi %1$d. Port itu mungkin tetap terbuka sampai ponsel dimulai ulang atau debugging USB dimatikan lalu dinyalakan lagi.</string>
 </resources>
