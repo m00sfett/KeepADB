@@ -384,9 +384,15 @@ final class Tls13Channel implements TlsChannel {
                 new byte[] {(byte) context.length}, context, vector24(entry)));
     }
 
-    private static byte[] clientCertificateVerify(AdbIdentity identity, byte[] transcriptHash)
+    static byte[] clientCertificateVerify(AdbIdentity identity, byte[] transcriptHash)
             throws GeneralSecurityException {
-        Signature signer = pss("SHA-256", 32);
+        Signature signer;
+        if (identity.keystoreBacked) {
+            // The Keystore throws on setParameter and signs PSS with salt 32 by default (#1075).
+            signer = Signature.getInstance("SHA256withRSA/PSS");
+        } else {
+            signer = pss("SHA-256", 32);
+        }
         signer.initSign(identity.privateKey);
         signer.update(signedContent("TLS 1.3, client CertificateVerify", transcriptHash));
         return handshakeMessage(HS_CERTIFICATE_VERIFY, Bytes.concat(
