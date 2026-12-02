@@ -9,12 +9,17 @@ import static org.junit.Assert.fail;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.io.EOFException;
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.math.BigInteger;
 import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -175,6 +180,29 @@ public class FixedPortClientTest {
                 ScriptedAdbServer.Auth.ACCEPT, key.publicKey, ScriptedAdbServer.Reply.OVERSIZED)) {
             client.sendPlain(LOOPBACK, adbd.port(), key, FixedPortClient.Service.USB);
         }
+    }
+
+    /** A stalled TLS port is a transport problem, not a rejected key. */
+    @Test(timeout = 20_000)
+    public void stalledTlsPortIsNotUnauthorized() throws Exception {
+        FixedPortClient quick = new FixedPortClient(ScriptedAdbServer.PASS_THROUGH, 1_000, 300);
+        try (ServerSocket silent = new ServerSocket(0, 1, LOOPBACK)) {
+            quick.sendOverTls(LOOPBACK, silent.getLocalPort(), key,
+                    FixedPortClient.Service.tcpip(5555));
+            fail("expected a timeout");
+        } catch (FixedPortClient.UnauthorizedException e) {
+            fail("a timeout is not a rejection");
+        } catch (IOException expected) {
+            // fine
+        }
+    }
+
+    @Test
+    public void onlyPeerAnswersCountAsRejection() {
+        assertTrue(FixedPortClient.rejectedByPeer(new EOFException("closed")));
+        assertTrue(FixedPortClient.rejectedByPeer(new IOException("TLS alert 42 from peer")));
+        assertFalse(FixedPortClient.rejectedByPeer(new SocketTimeoutException()));
+        assertFalse(FixedPortClient.rejectedByPeer(new SocketException("Connection reset")));
     }
 
     private static void awaitService(ScriptedAdbServer adbd) throws InterruptedException {

@@ -26,7 +26,7 @@ public class FixedPortEngineTest {
 
     private final SoftwareKeys keys = new SoftwareKeys();
     private final FixedPortEngine engine = new FixedPortEngine(keys,
-            new FixedPortClient(ScriptedAdbServer.PASS_THROUGH, 1_000, 3_000), 1_500, 50);
+            new FixedPortClient(ScriptedAdbServer.PASS_THROUGH, 1_000, 1_500), 1_500, 50);
     private final List<ScriptedAdbServer> servers = new CopyOnWriteArrayList<>();
 
     /** The fixed-port key lifecycle with a software key; Robolectric has no AndroidKeyStore. */
@@ -224,6 +224,25 @@ public class FixedPortEngineTest {
         FixedPortResult result = engine.activate(5555, Collections.singletonList(tls.port()),
                 null);
         assertEquals(FixedPortResult.Reason.REFUSED, result.reason);
+    }
+
+    /** Stale or broken candidates, a rejecting one included, do not end the search. */
+    @Test(timeout = 30_000)
+    public void stalledAndRejectingCandidatesAreSkipped() throws Exception {
+        keys.create();
+        int target = freePort(LOOPBACK);
+        try (ServerSocket silent = new ServerSocket(0, 1, LOOPBACK)) {
+            ScriptedAdbServer rejecting = start(ScriptedAdbServer.tls(LOOPBACK,
+                    ScriptedAdbServer.Auth.REJECT, ScriptedAdbServer.Reply.RESTART,
+                    service -> { }));
+            ScriptedAdbServer working = start(ScriptedAdbServer.tls(LOOPBACK,
+                    ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                    service -> startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.ACCEPT)));
+            FixedPortResult result = engine.activate(target, Arrays.asList(
+                    silent.getLocalPort(), rejecting.port(), working.port()), null);
+            assertEquals(FixedPortResult.Status.ACTIVE, result.status);
+            assertEquals(1, working.services.size());
+        }
     }
 
     /** OEMs such as HyperOS block loopback: the same ports on the LAN address must work. */

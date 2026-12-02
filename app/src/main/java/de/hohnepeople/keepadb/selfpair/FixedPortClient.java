@@ -1,12 +1,15 @@
 package de.hohnepeople.keepadb.selfpair;
 
 import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
@@ -95,18 +98,24 @@ final class FixedPortClient {
             TlsChannel channel;
             try {
                 channel = tls.handshake(socket, identity);
-                if (AdbGrantClient.read(channel.input()).command != AdbGrantClient.A_CNXN) {
-                    channel.close();
-                    throw new UnauthorizedException("adbd did not accept the connection");
-                }
-            } catch (IOException | GeneralSecurityException e) {
-                if (e instanceof UnauthorizedException) {
-                    throw (UnauthorizedException) e;
-                }
-                // adbd ends the handshake when it does not know the client certificate's key.
-                throw new UnauthorizedException("TLS with the paired key failed: " + e);
+            } catch (GeneralSecurityException e) {
+                throw new UnauthorizedException("TLS handshake rejected: " + e);
+            } catch (IOException e) {
+                throw rejectedByPeer(e) ? new UnauthorizedException("TLS handshake rejected: " + e)
+                        : e;
             }
             try (TlsChannel open = channel) {
+                AdbGrantClient.Message reply;
+                try {
+                    reply = AdbGrantClient.read(open.input());
+                } catch (IOException e) {
+                    // adbd checks the client key after the handshake and then closes or alerts.
+                    throw rejectedByPeer(e)
+                            ? new UnauthorizedException("adbd ended the connection: " + e) : e;
+                }
+                if (reply.command != AdbGrantClient.A_CNXN) {
+                    throw new UnauthorizedException("adbd did not accept the connection");
+                }
                 openService(open.input(), open.output(), service);
             }
         }
@@ -137,6 +146,16 @@ final class FixedPortClient {
         } catch (IOException e) {
             return false;
         }
+    }
+
+    /**
+     * Whether a failure on an established TLS connection is the peer's answer (a TLS alert, a
+     * malformed reply, or an orderly close) rather than a transport problem such as a timeout,
+     * a reset or the deadline closing the socket.
+     */
+    static boolean rejectedByPeer(IOException e) {
+        return e instanceof EOFException || !(e instanceof SocketException
+                || e instanceof InterruptedIOException);
     }
 
     private Socket connect(InetAddress host, int port) throws IOException {

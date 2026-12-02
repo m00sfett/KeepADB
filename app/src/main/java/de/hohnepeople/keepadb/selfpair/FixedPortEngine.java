@@ -100,9 +100,9 @@ public final class FixedPortEngine {
                     sent = true;
                     break hostLoop;
                 } catch (FixedPortClient.UnauthorizedException e) {
-                    // One rejected handshake per address is enough; no retries with this key.
+                    // A TLS rejection raises no system dialog, so the other candidates may still
+                    // be tried; it could also be a stale port taken over by something else.
                     failure = FixedPortResult.Reason.NEEDS_REPAIR;
-                    continue hostLoop;
                 } catch (FixedPortClient.RefusedException e) {
                     return FixedPortResult.activationFailed(port, FixedPortResult.Reason.REFUSED);
                 } catch (IOException e) {
