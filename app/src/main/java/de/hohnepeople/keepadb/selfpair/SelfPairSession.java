@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /**
  * One attempt to let the app grant itself {@code WRITE_SECURE_SETTINGS} through the device's own
@@ -191,26 +192,45 @@ public final class SelfPairSession {
         if (pairPorts.isEmpty()) {
             return new Result(Failure.NO_PAIRING_DIALOG, null);
         }
-        AdbIdentity identity;
-        String fingerprint;
-        try {
-            identity = keys.create();
-            fingerprint = identity.fingerprint();
-        } catch (GeneralSecurityException | RuntimeException e) {
-            Log.w(TAG, "cannot create the fixed-port key", e);
-            deleteQuietly(keys);
-            return new Result(Failure.PAIRING_FAILED, null);
-        }
-        Failure failure = pairFirst(pairPorts,
-                port -> new AdbPairingClient(Tls13Channel.FACTORY)
+        Result result = pairPersistentKey(pairPorts, keys,
+                identity -> port -> new AdbPairingClient(Tls13Channel.FACTORY)
                         .pair(port, code, identity, FIXED_PORT_KEY_NAME, cancellation),
                 cancellation::isCancelled);
-        if (failure != null) {
-            deleteQuietly(keys);
-            return new Result(failure, null);
+        if (result.failure == null) {
+            pairedFingerprint = result.fingerprint;
         }
-        pairedFingerprint = fingerprint;
-        return new Result(null, fingerprint);
+        return result;
+    }
+
+    /**
+     * Creates the persistent key and pairs it. Every exit that does not end paired deletes the
+     * key again, unchecked exceptions included (#1069 review), so a key exists only while it is
+     * paired. The caller runs one attempt at a time. Package-private for tests.
+     */
+    static Result pairPersistentKey(List<Integer> pairPorts, FixedPortKeyStore keys,
+            Function<AdbIdentity, PairAttempt> attemptFor, BooleanSupplier isCancelled) {
+        boolean paired = false;
+        try {
+            AdbIdentity identity;
+            String fingerprint;
+            try {
+                identity = keys.create();
+                fingerprint = identity.fingerprint();
+            } catch (GeneralSecurityException e) {
+                Log.w(TAG, "cannot create the fixed-port key", e);
+                return new Result(Failure.PAIRING_FAILED, null);
+            }
+            Failure failure = pairFirst(pairPorts, attemptFor.apply(identity), isCancelled);
+            if (failure != null) {
+                return new Result(failure, null);
+            }
+            paired = true;
+            return new Result(null, fingerprint);
+        } finally {
+            if (!paired) {
+                deleteQuietly(keys);
+            }
+        }
     }
 
     private static void deleteQuietly(FixedPortKeyStore keys) {

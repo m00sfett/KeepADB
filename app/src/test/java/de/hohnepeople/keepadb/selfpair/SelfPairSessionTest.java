@@ -63,13 +63,63 @@ public class SelfPairSessionTest {
         Context context = ApplicationProvider.getApplicationContext();
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
                 "de.hohnepeople.keepadb", visible -> {});
-        FixedPortEngineTest.SoftwareKeys keys = new FixedPortEngineTest.SoftwareKeys();
+        FreshKeys keys = new FreshKeys();
         assertEquals(SelfPairSession.Failure.WRONG_CODE,
                 session.pairFixedPortKey("12345", keys).failure);
         assertEquals(SelfPairSession.Failure.NO_PAIRING_DIALOG,
                 session.pairFixedPortKey("123456", keys).failure);
         assertNull(keys.stored);
         assertNull(session.pairedFingerprint());
+    }
+
+    /** A software stand-in for the Keystore; Robolectric has none. */
+    static final class FreshKeys implements FixedPortKeyStore {
+        AdbIdentity stored;
+
+        @Override
+        public AdbIdentity load() {
+            return stored;
+        }
+
+        @Override
+        public AdbIdentity create() throws java.security.GeneralSecurityException {
+            stored = AdbIdentity.create();
+            return stored;
+        }
+
+        @Override
+        public void delete() {
+            stored = null;
+        }
+    }
+
+    /** #1069 review: an unchecked failure during pairing still deletes the new key. */
+    @Test
+    public void fixedPortPairing_deletesTheKeyOnAnUncheckedFailure() {
+        FreshKeys keys = new FreshKeys();
+        try {
+            SelfPairSession.pairPersistentKey(Arrays.asList(1), keys, identity -> port -> {
+                assertTrue("the key exists while the attempt runs", keys.stored != null);
+                throw new IllegalStateException("boom");
+            }, () -> false);
+            org.junit.Assert.fail("the exception must reach the caller");
+        } catch (IllegalStateException expected) {
+            // reported by the caller as a failed pairing
+        }
+        assertNull(keys.stored);
+    }
+
+    @Test
+    public void fixedPortPairing_keepsTheKeyOnlyWhenPaired() {
+        FreshKeys keys = new FreshKeys();
+        SelfPairSession.Result failed = SelfPairSession.pairPersistentKey(Arrays.asList(1), keys,
+                identity -> port -> { throw new AdbPairingClient.WrongCodeException(); }, () -> false);
+        assertEquals(SelfPairSession.Failure.WRONG_CODE, failed.failure);
+        assertNull(keys.stored);
+        SelfPairSession.Result paired = SelfPairSession.pairPersistentKey(Arrays.asList(1), keys,
+                identity -> port -> { }, () -> false);
+        assertNull(paired.failure);
+        assertTrue(keys.stored != null);
     }
 
     /**
