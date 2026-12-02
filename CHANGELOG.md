@@ -24,7 +24,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.16.14] - Unreleased
+## [1.16.13] - Unreleased
 
 ### Fixed
 - Home warning card titles no longer break in the middle of a word on narrow screens (#1090, seen on a 720 px wide CUBOT P60 in German: "Keep-Aliv / e ist einge / schränkt"). `KeepADBWarningRow` now also moves the action below the title when the room next to it would split a word (`breaksWord`), not only when the title needs more than two lines; the title (`view_home_warning.xml`, `view_force_warning.xml`) hyphenates (`hyphenationFrequency="normal"`) when even the full width is too narrow for a long word. Wide screens look the same.
