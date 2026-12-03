@@ -32,8 +32,6 @@ public class KeepADBServiceStartActivity extends Activity {
     private static final String ACTION_ENABLE = "enable";
     private static final String ACTION_PROFILE = "profile";
 
-    /** Long enough for the activity to come up before a refused background start would hint. */
-    private static final long HINT_SUPPRESS_MS = 5_000L;
     /** Re-checks a keyguard request whose callback did not come (already unlocked by then). */
     private static final long UNLOCK_RECHECK_MS = 1_500L;
 
@@ -224,7 +222,7 @@ public class KeepADBServiceStartActivity extends Activity {
             // The tile is not bound to SystemUI (any more); the caller goes on as before.
             return false;
         }
-        KeepADBService.suppressBackgroundStartHint(HINT_SUPPRESS_MS);
+        KeepADBService.cancelPendingBackgroundStartHint();
         return true;
     }
 

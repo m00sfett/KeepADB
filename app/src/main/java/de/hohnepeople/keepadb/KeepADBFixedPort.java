@@ -136,7 +136,8 @@ final class KeepADBFixedPort {
     private static final Watcher REAL_WATCHER = new Watcher() {
         @Override
         public boolean start(Context app) {
-            return KeepADBService.start(app);
+            // #1103: fixed-port reports REASON_NO_WATCHER on its own surface/toast path.
+            return KeepADBService.start(app, false);
         }
 
         @Override

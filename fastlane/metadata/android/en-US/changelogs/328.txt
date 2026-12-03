@@ -1,0 +1,1 @@
+Fixed an edge case where a refused background start from a widget or automation could miss its hint toast for 5 seconds after tapping a Quick Settings tile, and rate-limited repeated refusal hints.
