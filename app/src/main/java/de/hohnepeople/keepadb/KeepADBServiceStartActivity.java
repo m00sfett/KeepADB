@@ -148,6 +148,8 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     private void finishWithSync() {
+        // #1105: cancel any refusal hint queued by a debounced toggle before the foreground sync.
+        KeepADBService.cancelPendingBackgroundStartHint();
         KeepADBService.sync(this);
         KeepADBTileService.requestRefresh(this);
         KeepADBProfileTileService.refreshListening();
