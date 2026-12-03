@@ -123,8 +123,13 @@ public class KeepADBService extends Service {
         }
     }
 
+    static void setForegroundRunningForTests(boolean running) {
+        setForegroundRunning(running);
+    }
+
     /** #1103: minimum interval between refused-background-start hint toasts. */
     static final long BACKGROUND_HINT_COOLDOWN_MS = 30_000L;
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static final Object BACKGROUND_HINT_LOCK = new Object();
     /** #1103: bumped when a tile trampoline takes over, canceling only pending hints from that tap. */
     private static long backgroundHintGeneration;
@@ -183,10 +188,11 @@ public class KeepADBService extends Service {
                         generation = backgroundHintGeneration;
                     }
                     Context app = context.getApplicationContext();
-                    new Handler(Looper.getMainLooper()).post(() -> {
+                    MAIN_HANDLER.post(() -> {
                         if (isForegroundRunning() || !claimBackgroundStartHint(generation)) return;
                         android.widget.Toast.makeText(app,
-                                R.string.keep_alive_background_start_refused_toast,
+                                KeepADBLocaleHelper.wrapContext(app).getString(
+                                        R.string.keep_alive_background_start_refused_toast),
                                 android.widget.Toast.LENGTH_LONG).show();
                     });
                 }

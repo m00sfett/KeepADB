@@ -1,0 +1,1 @@
+Fixed profile-tile fixed-port refusal notices so the fixed-port toast is shown reliably without overlapping the Keep-Alive background-start hint, and honored the in-app language for that toast on Android 12.

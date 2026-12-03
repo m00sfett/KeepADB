@@ -24,6 +24,16 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.20] - Unreleased
+
+### Fixed
+- Fixed follow-up issues from PR #1104 around refused background starts and fixed-port watcher refusals (#1105):
+  - `KeepADBFixedPort.requestActivation()` no longer calls `KeepADBService.sync()` through `afterChange()` right after `watcher.start()` already failed, avoiding a duplicate refusal log and a stray background-start toast when Keep-Alive is enabled.
+  - `KeepADBFixedPort.requestActivation()` now returns the synchronous skip reason (including `REASON_NO_WATCHER`), and `KeepADBProfiles.requestFixedPort()` propagates it so profile tiles display the fixed-port refusal toast instead of failing silently.
+  - `KeepADBServiceStartActivity.finishWithSync()` also cancels any pending refusal hint queued by a debounced toggle right before the foreground sync.
+  - `KeepADBService.start()` wraps `ApplicationContext` with `KeepADBLocaleHelper.wrapContext()` when resolving the refusal toast string so Android 12/12L honors the in-app locale, and reuses a static main-looper `Handler`.
+  - Expanded `KeepADBBackgroundStartHintTest` to cover `KeepADBFixedPort.requestActivation()` with `REAL_WATCHER`, `KeepADBProfiles.requestFixedPort()` propagating `REASON_NO_WATCHER`, foreground-running suppression without spending cooldown, queued duplicate refusals, and the exact cooldown boundary.
+
 ## [1.16.19] - Unreleased
 
 ### Fixed

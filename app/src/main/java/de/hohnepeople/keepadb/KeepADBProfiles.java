@@ -233,14 +233,14 @@ final class KeepADBProfiles {
             return REASON_NOT_CONFIRMED;
         }
         if (KeepADBFixedPort.isActive(app)) return null;
-        String reason = KeepADBFixedPort.notAllowedReason(app);
         String token = KeepADBPreferences.prefs(app)
                 .getString(key(profile.slot, FIELD_FIXED_PORT_CONFIRMED), null);
         // Records a refusal itself, so Settings shows the same reason. The guard runs again right
         // before every tcpip: (#1068 b review): an import or a saved "off" meanwhile stops it.
-        KeepADBFixedPort.requestActivation(app,
+        // Propagate synchronous skip reasons including REASON_NO_WATCHER (#1105).
+        String reason = KeepADBFixedPort.requestActivation(app,
                 () -> stillConfirmed(app, profile.slot, token));
-        return reason;
+        return KeepADBFixedPort.GUARD_REFUSED.equals(reason) ? REASON_NOT_CONFIRMED : reason;
     }
 
     /** The option is still on and the stored confirmation is still the one captured at "on". */

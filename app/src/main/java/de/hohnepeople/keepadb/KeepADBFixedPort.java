@@ -69,7 +69,7 @@ final class KeepADBFixedPort {
     /** The feature is off, unconfirmed or unpaired (e.g. switched off during an activation). */
     static final String REASON_NOT_ENABLED = "NOT_ENABLED";
     /** The caller's own guard said no (#1068 b); shown like the engine's last-moment refusal. */
-    private static final String GUARD_REFUSED = FixedPortResult.Reason.NOT_ALLOWED.name();
+    static final String GUARD_REFUSED = FixedPortResult.Reason.NOT_ALLOWED.name();
     /** The watcher service could not be started or did not reach the foreground in time. */
     static final String REASON_NO_WATCHER = "NO_WATCHER";
     /** The "may be open" marker could not be saved. */
@@ -352,23 +352,29 @@ final class KeepADBFixedPort {
     /**
      * {@link #requestActivation(Context)} with a caller's own condition (a profile's confirmation,
      * #1068 b), checked with the policy and again right before every {@code tcpip:}; null for none.
+     *
+     * @return null when activation is already active or queued on the worker; otherwise the
+     *     synchronous skip reason (including {@link #REASON_NO_WATCHER} when the watcher start was
+     *     refused, #1105).
      */
-    static void requestActivation(Context context, BooleanSupplier guard) {
+    static String requestActivation(Context context, BooleanSupplier guard) {
         Context app = context.getApplicationContext();
-        if (isActive(app)) return;
+        if (isActive(app)) return null;
         String reason = notAllowedReason(app);
         if (reason == null && guard != null && !guard.getAsBoolean()) reason = GUARD_REFUSED;
         if (reason != null) {
             recordSkipped(app, reason);
             afterChange(app);
-            return;
+            return reason;
         }
         activating = true;
         if (!watcher.start(app)) {
             activating = false;
             recordSkipped(app, REASON_NO_WATCHER);
-            afterChange(app);
-            return;
+            // #1105: watcher.start already failed; do not immediately retry KeepADBService.sync()
+            // (which would log a duplicate refusal and fire the background-start toast).
+            afterChange(app, false);
+            return REASON_NO_WATCHER;
         }
         executor.execute(() -> {
             try {
@@ -378,6 +384,7 @@ final class KeepADBFixedPort {
                 afterChange(app);
             }
         });
+        return null;
     }
 
     /** The user switched the feature off: close the port, also after an earlier failed teardown. */
@@ -666,10 +673,18 @@ final class KeepADBFixedPort {
 
     /** The service watches while needed, the warning follows the state, the screen redraws. */
     private static void afterChange(Context app) {
-        try {
-            KeepADBService.sync(app);
-        } catch (RuntimeException e) {
-            Log.w(TAG, "cannot sync the service", e);
+        afterChange(app, true);
+    }
+
+    private static void afterChange(Context app, boolean syncService) {
+        if (syncService) {
+            try {
+                KeepADBService.sync(app);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "cannot sync the service", e);
+            }
+        } else {
+            KeepADBWarningState.observe(app);
         }
         updateWarning(app);
         KeepADBFixedPortSurfaces.onStateChanged(app);
