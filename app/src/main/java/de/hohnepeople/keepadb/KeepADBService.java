@@ -123,14 +123,45 @@ public class KeepADBService extends Service {
         }
     }
 
-    /** #1099: until then a refused background start shows no hint; a tile trampoline follows. */
-    private static volatile long backgroundHintSuppressedUntil;
+    /** #1103: minimum interval between refused-background-start hint toasts. */
+    static final long BACKGROUND_HINT_COOLDOWN_MS = 30_000L;
+    private static final Object BACKGROUND_HINT_LOCK = new Object();
+    /** #1103: bumped when a tile trampoline takes over, canceling only pending hints from that tap. */
+    private static long backgroundHintGeneration;
+    private static long lastBackgroundHintShownAtMs = -BACKGROUND_HINT_COOLDOWN_MS;
 
-    static void suppressBackgroundStartHint(long forMs) {
-        backgroundHintSuppressedUntil = SystemClock.elapsedRealtime() + forMs;
+    /**
+     * #1103: cancels refusal hints already queued during the current tile tap because the
+     * trampoline activity is taking over the start. Later unrelated refusals keep their hint.
+     */
+    static void cancelPendingBackgroundStartHint() {
+        synchronized (BACKGROUND_HINT_LOCK) {
+            backgroundHintGeneration++;
+        }
+    }
+
+    private static boolean claimBackgroundStartHint(long generation) {
+        synchronized (BACKGROUND_HINT_LOCK) {
+            if (generation != backgroundHintGeneration) return false;
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastBackgroundHintShownAtMs < BACKGROUND_HINT_COOLDOWN_MS) return false;
+            lastBackgroundHintShownAtMs = now;
+            return true;
+        }
+    }
+
+    static void resetBackgroundStartHintForTests() {
+        synchronized (BACKGROUND_HINT_LOCK) {
+            backgroundHintGeneration = 0L;
+            lastBackgroundHintShownAtMs = -BACKGROUND_HINT_COOLDOWN_MS;
+        }
     }
 
     static boolean start(Context context) {
+        return start(context, true);
+    }
+
+    static boolean start(Context context, boolean showRefusalHint) {
         Intent intent = new Intent(context, KeepADBService.class);
         try {
             context.startForegroundService(intent);
@@ -144,14 +175,21 @@ public class KeepADBService extends Service {
                 Log.w(TAG, "Background start of the KeepADB foreground service refused", e);
                 KeepADBDiagnostics.event(context, "service_start", "system", "failed",
                         "background_start_not_allowed");
-                // Checked when posted: a tile trampoline launched later in the same tap suppresses it.
-                Context app = context.getApplicationContext();
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    if (isForegroundRunning()
-                            || SystemClock.elapsedRealtime() < backgroundHintSuppressedUntil) return;
-                    android.widget.Toast.makeText(app, R.string.keep_alive_background_start_refused_toast,
-                            android.widget.Toast.LENGTH_LONG).show();
-                });
+                if (showRefusalHint) {
+                    // Checked when posted: a tile trampoline launched later in the same tap cancels
+                    // this pending hint without suppressing later unrelated refusals (#1103).
+                    final long generation;
+                    synchronized (BACKGROUND_HINT_LOCK) {
+                        generation = backgroundHintGeneration;
+                    }
+                    Context app = context.getApplicationContext();
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        if (isForegroundRunning() || !claimBackgroundStartHint(generation)) return;
+                        android.widget.Toast.makeText(app,
+                                R.string.keep_alive_background_start_refused_toast,
+                                android.widget.Toast.LENGTH_LONG).show();
+                    });
+                }
                 return false;
             }
             Log.e(TAG, "Failed to request KeepADB foreground service start", e);

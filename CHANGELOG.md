@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.19] - Unreleased
+
+### Fixed
+- Scoped the tile-trampoline suppression of the refused-background-start hint toast and added a rate limit (#1103). Previously `KeepADBServiceStartActivity` suppressed the toast globally for five seconds via `KeepADBService.suppressBackgroundStartHint(5000)`, which also swallowed hints for unrelated refused starts (widget, automation) during that window. Now `KeepADBService.cancelPendingBackgroundStartHint()` bumps a generation counter so only hints already queued during the trampoline's own tap are dropped on purpose, while subsequent unrelated refusals still show their hint. Repeated refusals are rate-limited to one toast per 30 seconds (`BACKGROUND_HINT_COOLDOWN_MS`), and `KeepADBFixedPort`'s watcher calls `KeepADBService.start(app, false)` so the background-start toast cannot overlap the fixed-port refusal toast. Covered by `KeepADBBackgroundStartHintTest`.
+
 ## [1.16.18] - Unreleased
 
 ### Fixed
