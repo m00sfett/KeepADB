@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.KeyguardManager;
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -18,28 +19,45 @@ import android.widget.Toast;
  * from the foreground and finishes. Not exported, no UI, not in recents.
  *
  * <p>On a locked device the collapse from an {@code unlockAndRun} continuation is ignored by the
- * system, so the tile starts this activity right away instead. It is not shown over the lock
+ * system on Android 14+, and on any version the continuation is lost when SystemUI destroys the
+ * tile service while the prompt is up (#1108). A locked profile tile therefore starts this activity
+ * right away instead, on every version. It is not shown over the lock
  * screen: the system asks for the credential first (#586), and only a successful unlock brings it
  * up, where it performs the enable or the profile activation itself. A newer explicit decision
  * since the tap wins (#1022).
  *
  * <p>#1101: the state below lives only in this instance. Configuration changes do not recreate it
- * (see the manifest). If the process dies while the prompt is up, the restored activity starts
- * over and asks for the unlock again. The in-memory intent generation is reset then: a tap captured
- * after an earlier explicit decision is skipped as superseded, one captured at generation 0 still
- * runs after the unlock.
+ * (see the manifest). If the process dies while the prompt is up, the restored activity does not
+ * act on an enable or a profile: the in-memory intent generation of #1022 starts over in a new
+ * process, so the request carries a per-process token and is skipped as {@code process_restarted}
+ * (#1109 review). A cancelled prompt ends the request, nothing acts while the device is locked
+ * again, even after an earlier unlock, and only a keyguard answer acts: a request without one
+ * expires.
  */
 public class KeepADBServiceStartActivity extends Activity {
 
     private static final String EXTRA_ACTION = "de.hohnepeople.keepadb.extra.START_ACTION";
     private static final String EXTRA_SLOT = "de.hohnepeople.keepadb.extra.START_SLOT";
     private static final String EXTRA_GENERATION = "de.hohnepeople.keepadb.extra.START_GENERATION";
+    private static final String EXTRA_PROCESS = "de.hohnepeople.keepadb.extra.START_PROCESS";
+    /**
+     * #1109 review: the intent generation lives in memory only, so a tap from an earlier process
+     * could pass the #1022 check after a restart. Requests carry this token and run only in the
+     * process that captured them.
+     */
+    private static final String PROCESS_TOKEN = java.util.UUID.randomUUID().toString();
     private static final String ACTION_SYNC = "sync";
     private static final String ACTION_ENABLE = "enable";
     private static final String ACTION_PROFILE = "profile";
 
-    /** Re-checks a keyguard request whose callback did not come (already unlocked by then). */
+    /** Polls the lock state while a keyguard request is pending. */
     private static final long UNLOCK_RECHECK_MS = 1_500L;
+    /** How long an unlocked device may go without a keyguard answer before the request expires. */
+    static final long UNLOCK_RESULT_GRACE_MS = 5_000L;
+    /** Overall limit for a keyguard request, ample for entering a PIN or pattern. */
+    static final long UNLOCK_REQUEST_TIMEOUT_MS = 120_000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** Set once the action ran or the activity gave up; nothing acts after that. */
     private boolean done;
@@ -61,14 +79,19 @@ public class KeepADBServiceStartActivity extends Activity {
         // this activity alive. Every path that sets done finishes the activity itself.
         if (done) return;
         String action = getIntent().getStringExtra(EXTRA_ACTION);
+        if (isEnableAction(action)
+                && !PROCESS_TOKEN.equals(getIntent().getStringExtra(EXTRA_PROCESS))) {
+            skip("trampoline process_restarted");
+            return;
+        }
         if (!requested && needsUnlock(action)) {
             // Ask for the unlock (#586) like the shortcuts do, and act only after it succeeded. A
             // second resume while the prompt is up must not finish the activity (#1099 review).
             requested = true;
-            requestUnlock(() -> onUnlockResult(true), () -> onUnlockResult(false));
-            // The system may finish the unlock before the keyguard request reports back; then no
-            // callback comes, so look at the device state again shortly after.
-            new Handler(Looper.getMainLooper()).postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+            requestUnlock();
+            // If no keyguard answer ever comes, the request must not keep this activity alive.
+            handler.postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+            handler.postDelayed(this::expireWithoutResult, UNLOCK_REQUEST_TIMEOUT_MS);
             return;
         }
         if (requested && !unlockDone) return;
@@ -82,27 +105,57 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     private boolean needsUnlock(String action) {
-        return (ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action))
-                && KeepADBToggleGate.isDeviceLockedForEnable(this);
+        return isEnableAction(action) && KeepADBToggleGate.isDeviceLockedForEnable(this);
     }
 
+    private static boolean isEnableAction(String action) {
+        return ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action);
+    }
+
+    /**
+     * #1109 review: never acts on its own. An unlocked device is no proof that this request was
+     * granted: the prompt may have been cancelled and the device unlocked another way, with the
+     * cancellation still on its way. Only a keyguard answer acts; without one the request expires.
+     */
     private void recheckUnlocked() {
-        if (!unlockDone && !done && !KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-            onUnlockResult(true);
+        if (unlockDone || done) return;
+        if (KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            handler.postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+        } else {
+            handler.postDelayed(this::expireWithoutResult, UNLOCK_RESULT_GRACE_MS);
         }
+    }
+
+    private void expireWithoutResult() {
+        if (!unlockDone && !done) skip("trampoline no_unlock_result");
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     /** Keyguard answer: acts only once the activity is resumed, so the start counts as foreground. */
     private void onUnlockResult(boolean succeeded) {
+        if (done) return;
         unlockDone = true;
         if (!succeeded && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-            KeepADBDiagnostics.event(this, "user_action", "tile", "skipped",
-                    "trampoline unlock_failed");
-            done = true;
-            finish();
+            skip("trampoline unlock_failed");
             return;
         }
         if (resumed) run();
+    }
+
+    /** #1109 review: a cancelled prompt ends the request, even if the device is unlocked later. */
+    private void onUnlockCancelled() {
+        if (!done) skip("trampoline unlock_cancelled");
+    }
+
+    private void skip(String detail) {
+        KeepADBDiagnostics.event(this, "user_action", "tile", "skipped", detail);
+        done = true;
+        finish();
     }
 
     private void run() {
@@ -111,6 +164,11 @@ public class KeepADBServiceStartActivity extends Activity {
         Intent intent = getIntent();
         String action = intent.getStringExtra(EXTRA_ACTION);
         long generation = intent.getLongExtra(EXTRA_GENERATION, 0L);
+        // #586, #1109 review: an unlock seen earlier does not count if the device locked again.
+        if (isEnableAction(action) && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            skip("trampoline still_locked");
+            return;
+        }
         KeepADBDiagnostics.event(this, "service_start", "tile", "trampoline", String.valueOf(action));
         act(intent, action, generation);
     }
@@ -129,26 +187,28 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     /** Same unlock request as {@link KeepADBTimerShortcutActivity}. */
-    private void requestUnlock(Runnable onUnlocked, Runnable onNotUnlocked) {
+    private void requestUnlock() {
         KeyguardManager keyguardManager = getSystemService(KeyguardManager.class);
         if (keyguardManager == null) {
-            onNotUnlocked.run();
+            onUnlockResult(false);
             return;
         }
         keyguardManager.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
             @Override
             public void onDismissSucceeded() {
-                onUnlocked.run();
+                onUnlockResult(true);
             }
 
             @Override
             public void onDismissCancelled() {
-                onNotUnlocked.run();
+                onUnlockCancelled();
             }
 
             @Override
             public void onDismissError() {
-                onNotUnlocked.run();
+                // No terminal skip: the system may report an error when the keyguard went away
+                // before the request was handled; onUnlockResult checks the lock state.
+                onUnlockResult(false);
             }
         });
     }
@@ -211,7 +271,9 @@ public class KeepADBServiceStartActivity extends Activity {
     static boolean launchProfile(TileService tile, int slot, long generation) {
         // #1102: a locked tap comes here even when a background start would be allowed, because
         // Android 14+ ignores the collapse from an unlockAndRun continuation, which would drop the
-        // force dialog after the unlock.
+        // force dialog after the unlock. #1108: on every version, because SystemUI may unbind and
+        // destroy the tile service while the unlock prompt is up (it binds only a few tiles at a
+        // time), and the unlockAndRun continuation dies with that instance.
         if (!backgroundStartRefused(tile) && !KeepADBToggleGate.isDeviceLockedForEnable(tile)) {
             return false;
         }
@@ -220,23 +282,34 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     private static boolean launch(TileService tile, Intent extras) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false;
         // A distinct action per request keeps a pending PendingIntent of another tile or slot from
         // being updated by this one (PendingIntent identity ignores extras).
         Intent intent = new Intent(tile, KeepADBServiceStartActivity.class)
                 .setAction("de.hohnepeople.keepadb.START_" + extras.getStringExtra(EXTRA_ACTION)
                         + "_" + extras.getIntExtra(EXTRA_SLOT, 0))
                 .putExtras(extras)
+                .putExtra(EXTRA_PROCESS, PROCESS_TOKEN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            tile.startActivityAndCollapse(PendingIntent.getActivity(tile, 0, intent,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                tile.startActivityAndCollapse(PendingIntent.getActivity(tile, 0, intent,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            } else {
+                startLegacy(tile, intent);
+            }
         } catch (RuntimeException notBound) {
             // The tile is not bound to SystemUI (any more); the caller goes on as before.
             return false;
         }
         KeepADBService.cancelPendingBackgroundStartHint();
         return true;
+    }
+
+    /** Android 11 to 13 only (guarded by the caller); the PendingIntent form needs API 34. */
+    @SuppressWarnings("deprecation")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private static void startLegacy(TileService tile, Intent intent) {
+        tile.startActivityAndCollapse(intent);
     }
 
     private static boolean backgroundStartRefused(Context context) {

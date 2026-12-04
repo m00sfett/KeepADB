@@ -21,9 +21,9 @@ import java.util.List;
  *   <li>Not set up: a tap opens the profile screen instead of acting.</li>
  *   <li>Active: a tap is the explicit off, immediate even on the lock screen (#586: an off only
  *       ever reduces exposure).</li>
- *   <li>Otherwise: a tap activates the profile. On a locked device that goes through
- *       {@link #unlockAndRun} first, like the main tile (#586), and the continuation is dropped
- *       when a newer explicit decision was made meanwhile (#1022). A profile with a force mode
+ *   <li>Otherwise: a tap activates the profile. On a locked device the tap goes to
+ *       {@link KeepADBServiceStartActivity}, which asks for the unlock first (#586, #1108), and the
+ *       activation is dropped when a newer explicit decision was made meanwhile (#1022). A profile with a force mode
  *       then opens the force dialog with its warnings; it never starts the mode itself.</li>
  *   <li>A profile with the fixed TCP port (#1068 b) requests it after the switch-on through
  *       {@link KeepADBProfiles#requestFixedPort}. The tile never asks for a confirmation: without a
@@ -93,8 +93,9 @@ public abstract class KeepADBProfileTileService extends TileService {
         }
         // #1099: on Android 14+ the activity activates the profile from the foreground, waiting for
         // the unlock when locked. Activating here would start the watcher from the background, which
-        // a Keep-Alive change inside the profile can still trigger after the tap. #1102: locked, it
-        // always goes there on Android 14+, so the force dialog shows after the unlock.
+        // a Keep-Alive change inside the profile can still trigger after the tap. #1102, #1108:
+        // locked, it always goes there, so the activation and the force dialog survive the unlock.
+        // unlockAndRun below is only the fallback when the tile is no longer bound.
         if (KeepADBServiceStartActivity.launchProfile(this, slot, intentGenerationAtTap)) {
             updateTile();
             return;
