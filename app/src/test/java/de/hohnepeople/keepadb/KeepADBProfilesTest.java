@@ -477,7 +477,41 @@ public class KeepADBProfilesTest {
         // changes: the shadow would report a dismissal success when the keyguard flag drops.
         setDeviceLocked(false);
         callback.onDismissCancelled();
-        shadowOf(Looper.getMainLooper()).idle(); // Includes the delayed unlock recheck.
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(10));
+        assertTrue(gateway.writes.isEmpty());
+        assertFalse(KeepADBProfiles.isActive(context, 2));
+        assertTrue(activity.isFinishing());
+    }
+
+    /** #1109 review: the delayed recheck never treats an unlocked device as a granted request. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineRecheckBeforeTheCancellationDoesNotActivate() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        KeepADBServiceStartActivity activity =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
+        KeyguardManager.KeyguardDismissCallback callback = pendingDismissCallback();
+        setDeviceLocked(false);
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1_600));
+        assertTrue("the recheck must not act", gateway.writes.isEmpty());
+        callback.onDismissCancelled();
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(10));
+        assertTrue(gateway.writes.isEmpty());
+        assertFalse(KeepADBProfiles.isActive(context, 2));
+        assertTrue(activity.isFinishing());
+    }
+
+    /** #1109 review: without any keyguard answer the request expires instead of acting. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineWithoutAKeyguardAnswerExpires() {
+        Intent trampoline = lockedTapTrampoline(2);
+        KeepADBServiceStartActivity activity =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        assertFalse("still waiting while locked", activity.isFinishing());
+        setDeviceLocked(false);
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(10));
         assertTrue(gateway.writes.isEmpty());
         assertFalse(KeepADBProfiles.isActive(context, 2));
         assertTrue(activity.isFinishing());

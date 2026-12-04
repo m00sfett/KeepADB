@@ -30,8 +30,9 @@ import android.widget.Toast;
  * (see the manifest). If the process dies while the prompt is up, the restored activity does not
  * act on an enable or a profile: the in-memory intent generation of #1022 starts over in a new
  * process, so the request carries a per-process token and is skipped as {@code process_restarted}
- * (#1109 review). A cancelled prompt ends the request, and nothing acts while the device is locked
- * again, even after an earlier unlock.
+ * (#1109 review). A cancelled prompt ends the request, nothing acts while the device is locked
+ * again, even after an earlier unlock, and only a keyguard answer acts: a request without one
+ * expires.
  */
 public class KeepADBServiceStartActivity extends Activity {
 
@@ -49,8 +50,12 @@ public class KeepADBServiceStartActivity extends Activity {
     private static final String ACTION_ENABLE = "enable";
     private static final String ACTION_PROFILE = "profile";
 
-    /** Re-checks a keyguard request whose callback did not come (already unlocked by then). */
+    /** Polls the lock state while a keyguard request is pending. */
     private static final long UNLOCK_RECHECK_MS = 1_500L;
+    /** How long an unlocked device may go without a keyguard answer before the request expires. */
+    static final long UNLOCK_RESULT_GRACE_MS = 5_000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** Set once the action ran or the activity gave up; nothing acts after that. */
     private boolean done;
@@ -82,9 +87,8 @@ public class KeepADBServiceStartActivity extends Activity {
             // second resume while the prompt is up must not finish the activity (#1099 review).
             requested = true;
             requestUnlock();
-            // The system may finish the unlock before the keyguard request reports back; then no
-            // callback comes, so look at the device state again shortly after.
-            new Handler(Looper.getMainLooper()).postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+            // If no keyguard answer ever comes, the request must not keep this activity alive.
+            handler.postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
             return;
         }
         if (requested && !unlockDone) return;
@@ -105,10 +109,28 @@ public class KeepADBServiceStartActivity extends Activity {
         return ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action);
     }
 
+    /**
+     * #1109 review: never acts on its own. An unlocked device is no proof that this request was
+     * granted: the prompt may have been cancelled and the device unlocked another way, with the
+     * cancellation still on its way. Only a keyguard answer acts; without one the request expires.
+     */
     private void recheckUnlocked() {
-        if (!unlockDone && !done && !KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-            onUnlockResult(true);
+        if (unlockDone || done) return;
+        if (KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            handler.postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+        } else {
+            handler.postDelayed(this::expireWithoutResult, UNLOCK_RESULT_GRACE_MS);
         }
+    }
+
+    private void expireWithoutResult() {
+        if (!unlockDone && !done) skip("trampoline no_unlock_result");
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     /** Keyguard answer: acts only once the activity is resumed, so the start counts as foreground. */
