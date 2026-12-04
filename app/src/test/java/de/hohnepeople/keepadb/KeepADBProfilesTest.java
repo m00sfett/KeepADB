@@ -501,20 +501,55 @@ public class KeepADBProfilesTest {
         assertTrue(activity.isFinishing());
     }
 
-    /** #1109 review: without any keyguard answer the request expires instead of acting. */
+    /** #1109 review: unlocked without any keyguard answer, the request expires after the grace. */
     @Test
     @Config(sdk = 31)
     public void trampolineWithoutAKeyguardAnswerExpires() {
         Intent trampoline = lockedTapTrampoline(2);
         KeepADBServiceStartActivity activity =
                 Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        // Polls at 1.5 s and 3.0 s see the device locked.
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(4_000));
         assertFalse("still waiting while locked", activity.isFinishing());
         setDeviceLocked(false);
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(10));
+        // The poll at 4.5 s sees it unlocked; the request expires 5 s later, at 9.5 s.
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(5_400));
+        assertFalse("still within the grace", activity.isFinishing());
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+        assertTrue(activity.isFinishing());
         assertTrue(gateway.writes.isEmpty());
         assertFalse(KeepADBProfiles.isActive(context, 2));
+    }
+
+    /** #1109 review: held locked without any keyguard answer, the request ends at the deadline. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineHeldLockedWithoutAnswerEndsAtTheDeadline() {
+        Intent trampoline = lockedTapTrampoline(2);
+        KeepADBServiceStartActivity activity =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(
+                KeepADBServiceStartActivity.UNLOCK_REQUEST_TIMEOUT_MS - 100));
+        assertFalse("still waiting for the PIN", activity.isFinishing());
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
         assertTrue(activity.isFinishing());
+        assertTrue(gateway.writes.isEmpty());
+        assertTrue(KeepADBDiagnostics.export(context).contains("trampoline no_unlock_result"));
+    }
+
+    /** #1109 review: destroying the activity drops its queued polls and deadline. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineDestroyRemovesQueuedCallbacks() {
+        Intent trampoline = lockedTapTrampoline(2);
+        org.robolectric.android.controller.ActivityController<KeepADBServiceStartActivity> controller =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        controller.pause().stop().destroy();
+        setDeviceLocked(false);
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(
+                KeepADBServiceStartActivity.UNLOCK_REQUEST_TIMEOUT_MS + 1_000));
+        assertFalse(KeepADBDiagnostics.export(context).contains("no_unlock_result"));
+        assertTrue(gateway.writes.isEmpty());
     }
 
     /** #1109 review: an unlock reported while paused does not count once the device relocked. */

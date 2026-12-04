@@ -54,6 +54,8 @@ public class KeepADBServiceStartActivity extends Activity {
     private static final long UNLOCK_RECHECK_MS = 1_500L;
     /** How long an unlocked device may go without a keyguard answer before the request expires. */
     static final long UNLOCK_RESULT_GRACE_MS = 5_000L;
+    /** Overall limit for a keyguard request, ample for entering a PIN or pattern. */
+    static final long UNLOCK_REQUEST_TIMEOUT_MS = 120_000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -89,6 +91,7 @@ public class KeepADBServiceStartActivity extends Activity {
             requestUnlock();
             // If no keyguard answer ever comes, the request must not keep this activity alive.
             handler.postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
+            handler.postDelayed(this::expireWithoutResult, UNLOCK_REQUEST_TIMEOUT_MS);
             return;
         }
         if (requested && !unlockDone) return;
