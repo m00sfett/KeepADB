@@ -79,15 +79,15 @@ public class KeepADBTileService extends TileService {
         boolean want = KeepADB.desiredOnForToggle(state);
         // #586: Quick Settings tiles are reachable from the lock screen, and the platform leaves
         // the lock check to the TileService itself. Enabling wireless debugging lets an already
-        // paired host connect, so an enable request on a locked device goes through
-        // unlockAndRun(): the system asks for the credential first and only runs the callback
-        // after a successful unlock. Disabling stays immediate even when locked (explicit user
+        // paired host connect, so an enable request on a locked device waits for a successful
+        // unlock first (the trampoline below, or unlockAndRun() as its fallback). Disabling stays immediate even when locked (explicit user
         // decision on #586) -- it only ever reduces exposure.
         if (want && isDeviceLockedForEnable()) {
             KeepADBDiagnostics.event(this, "user_action", "tile", "unlock_required",
                     "device_locked");
             long intentGenerationAtTap = KeepADB.explicitIntentGeneration();
-            // #1099: see KeepADBServiceStartActivity; it waits for the unlock itself.
+            // #1099, #1110: see KeepADBServiceStartActivity; it waits for the unlock itself and
+            // outlives this service. unlockAndRun is only the fallback when the tile is not bound.
             if (KeepADBServiceStartActivity.launchEnableAfterUnlock(this, intentGenerationAtTap)) {
                 return;
             }

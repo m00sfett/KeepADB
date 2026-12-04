@@ -9,6 +9,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.Intent;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -103,6 +104,36 @@ public class KeepADBTileUnlockGateTest {
         } finally {
             tile.onStopListening();
         }
+    }
+
+    /**
+     * #1110: on Android 11-13 SystemUI may destroy the tile service while the unlock prompt is up,
+     * so a locked enable goes to the trampoline instead of an unlockAndRun continuation; the
+     * trampoline enables once it resumes after the unlock.
+     */
+    @Test
+    @Config(sdk = 31)
+    public void lockedEnableOnAndroid12GoesThroughTheTrampoline() {
+        KeepADBFakeSettingsGateway gateway = offState();
+        setDeviceLocked(true);
+        CapturingTileService tile = startTile(CapturingTileService.class);
+        Intent trampoline;
+        try {
+            tile.onClick();
+            assertTrue("no unlockAndRun continuation", tile.pendingUnlockCallbacks.isEmpty());
+            assertTrue("no write before the unlock", gateway.writes.isEmpty());
+            trampoline = shadowOf((Application) context).getNextStartedActivity();
+            assertNotNull("the trampoline was not started", trampoline);
+            assertEquals(KeepADBServiceStartActivity.class.getName(),
+                    trampoline.getComponent().getClassName());
+        } finally {
+            tile.onStopListening();
+        }
+
+        setDeviceLocked(false);
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(gateway.isEnabled(context));
     }
 
     @Test
