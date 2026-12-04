@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.22] - Unreleased
+
+### Fixed
+- A locked profile tile now activates its profile and shows the force dialog after the unlock on Android 11 to 13 as well (#1108). On the CUBOT P60 (Android 12) SystemUI binds only a few tile services at a time and destroyed the tapped tile service about three seconds after the tap, before the PIN was entered; the pending `unlockAndRun` continuation died with that instance, so nothing happened after the unlock. `KeepADBServiceStartActivity.launchProfile()` now takes every locked tap on all supported versions and starts the trampoline with the pre-API-34 `startActivityAndCollapse(Intent)` form below Android 14; the trampoline asks for the unlock itself and survives the tile service. `unlockAndRun` remains only as the fallback when the tile is no longer bound. Unlocked taps are unchanged.
+
 ## [1.16.21] - Unreleased
 
 ### Fixed

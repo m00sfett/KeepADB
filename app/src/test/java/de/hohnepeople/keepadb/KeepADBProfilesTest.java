@@ -11,7 +11,9 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Looper;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -376,6 +378,43 @@ public class KeepADBProfilesTest {
         } finally {
             tile.onStopListening();
         }
+    }
+
+    /**
+     * #1108: on Android 12 SystemUI may destroy the tile service while the unlock prompt is up, so
+     * a locked tap must not rely on the unlockAndRun continuation. It goes to the trampoline, which
+     * activates the profile and opens the force dialog once it resumes after the unlock.
+     */
+    @Test
+    @Config(sdk = 31)
+    public void lockedTapOnAndroid12GoesThroughTheTrampoline() {
+        KeepADBProfiles.save(context, profile(2, KeepADBProfiles.Choice.UNCHANGED, null,
+                KeepADBForceMode.Span.HOUR_1));
+        setDeviceLocked(true);
+        TestTile tile = tile(2);
+        Intent trampoline;
+        try {
+            tile.onClick();
+            assertTrue("no unlockAndRun continuation", tile.pendingUnlock.isEmpty());
+            assertTrue("no write before the unlock", gateway.writes.isEmpty());
+            trampoline = shadowOf((Application) context).getNextStartedActivity();
+            assertNotNull("the trampoline was not started", trampoline);
+            assertEquals(KeepADBServiceStartActivity.class.getName(),
+                    trampoline.getComponent().getClassName());
+        } finally {
+            tile.onStopListening();
+        }
+
+        setDeviceLocked(false);
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(KeepADBProfiles.isActive(context, 2));
+        Intent force = shadowOf((Application) context).getNextStartedActivity();
+        assertNotNull("the force dialog was not opened", force);
+        assertEquals(ProfileActivity.class.getName(), force.getComponent().getClassName());
+        assertTrue(force.getBooleanExtra(ProfileActivity.EXTRA_CONFIRM_FORCE, false));
+        assertFalse("the force mode never starts by itself", KeepADBForceMode.isActive(context));
     }
 
     @Test

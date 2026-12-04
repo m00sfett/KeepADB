@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.KeyguardManager;
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -18,7 +19,9 @@ import android.widget.Toast;
  * from the foreground and finishes. Not exported, no UI, not in recents.
  *
  * <p>On a locked device the collapse from an {@code unlockAndRun} continuation is ignored by the
- * system, so the tile starts this activity right away instead. It is not shown over the lock
+ * system on Android 14+, and on any version the continuation is lost when SystemUI destroys the
+ * tile service while the prompt is up (#1108). A locked profile tile therefore starts this activity
+ * right away instead, on every version. It is not shown over the lock
  * screen: the system asks for the credential first (#586), and only a successful unlock brings it
  * up, where it performs the enable or the profile activation itself. A newer explicit decision
  * since the tap wins (#1022).
@@ -211,7 +214,9 @@ public class KeepADBServiceStartActivity extends Activity {
     static boolean launchProfile(TileService tile, int slot, long generation) {
         // #1102: a locked tap comes here even when a background start would be allowed, because
         // Android 14+ ignores the collapse from an unlockAndRun continuation, which would drop the
-        // force dialog after the unlock.
+        // force dialog after the unlock. #1108: on every version, because SystemUI may unbind and
+        // destroy the tile service while the unlock prompt is up (it binds only a few tiles at a
+        // time), and the unlockAndRun continuation dies with that instance.
         if (!backgroundStartRefused(tile) && !KeepADBToggleGate.isDeviceLockedForEnable(tile)) {
             return false;
         }
@@ -220,7 +225,6 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     private static boolean launch(TileService tile, Intent extras) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false;
         // A distinct action per request keeps a pending PendingIntent of another tile or slot from
         // being updated by this one (PendingIntent identity ignores extras).
         Intent intent = new Intent(tile, KeepADBServiceStartActivity.class)
@@ -229,14 +233,25 @@ public class KeepADBServiceStartActivity extends Activity {
                 .putExtras(extras)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            tile.startActivityAndCollapse(PendingIntent.getActivity(tile, 0, intent,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                tile.startActivityAndCollapse(PendingIntent.getActivity(tile, 0, intent,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            } else {
+                startLegacy(tile, intent);
+            }
         } catch (RuntimeException notBound) {
             // The tile is not bound to SystemUI (any more); the caller goes on as before.
             return false;
         }
         KeepADBService.cancelPendingBackgroundStartHint();
         return true;
+    }
+
+    /** Android 11 to 13 only (guarded by the caller); the PendingIntent form needs API 34. */
+    @SuppressWarnings("deprecation")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private static void startLegacy(TileService tile, Intent intent) {
+        tile.startActivityAndCollapse(intent);
     }
 
     private static boolean backgroundStartRefused(Context context) {

@@ -1,0 +1,1 @@
+A profile tile tapped on the lock screen now activates its profile and shows the force dialog after unlocking on Android 11 to 13 too; before, the tap could be lost while the PIN prompt was open.
