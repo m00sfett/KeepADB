@@ -24,6 +24,12 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.21] - Unreleased
+
+### Fixed
+- The Quick Settings trampoline `KeepADBServiceStartActivity` is no longer recreated on a configuration change such as a rotation while the keyguard prompt or an async profile activation is pending (#1101). It declares `android:configChanges` in the manifest, so the pending keyguard callback reaches the live instance instead of a destroyed one and the enable or profile activation is not lost. After a process death during the prompt, the restored activity starts over and skips the tap as superseded, because the in-memory intent generation was reset; that behavior is now documented in the class.
+- A locked profile tile with a force mode now shows the force dialog after the unlock on Android 14+ also when KeepADB is exempt from battery optimization or the Keep-Alive service already runs (#1102). `KeepADBServiceStartActivity.launchProfile()` now takes every locked tap on Android 14+, not only those whose background start would be refused, because the system ignores the collapse from an `unlockAndRun` continuation there. The exemption behavior for unlocked taps is unchanged; Android 11 to 13 keep the `unlockAndRun` path.
+
 ## [1.16.20] - Unreleased
 
 ### Fixed

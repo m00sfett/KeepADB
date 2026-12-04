@@ -1,0 +1,1 @@
+Profile tiles with a force mode now show the force dialog after unlocking on Android 14+ even with the battery exemption, and a tile tap waiting for the unlock is no longer lost when the device rotates.
