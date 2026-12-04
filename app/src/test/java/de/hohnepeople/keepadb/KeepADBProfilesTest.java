@@ -417,6 +417,104 @@ public class KeepADBProfilesTest {
         assertFalse("the force mode never starts by itself", KeepADBForceMode.isActive(context));
     }
 
+    /** Taps the locked profile tile on Android 11-13 and returns the trampoline intent. */
+    private Intent lockedTapTrampoline(int slot) {
+        KeepADBProfiles.save(context, profile(slot, KeepADBProfiles.Choice.UNCHANGED, null,
+                KeepADBForceMode.Span.HOUR_1));
+        setDeviceLocked(true);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
+        TestTile tile = tile(slot);
+        try {
+            tile.onClick();
+        } finally {
+            tile.onStopListening();
+        }
+        Intent trampoline = shadowOf((Application) context).getNextStartedActivity();
+        assertNotNull("the trampoline was not started", trampoline);
+        return trampoline;
+    }
+
+    private static KeyguardManager.KeyguardDismissCallback pendingDismissCallback()
+            throws Exception {
+        java.lang.reflect.Field field =
+                org.robolectric.shadows.ShadowKeyguardManager.class.getDeclaredField("callback");
+        field.setAccessible(true);
+        return (KeyguardManager.KeyguardDismissCallback) field.get(null);
+    }
+
+    private void unlockDevice() {
+        setDeviceLocked(false);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(false);
+    }
+
+    /** #1108: resumed behind the keyguard it only asks; the activation follows the unlock. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineWaitsForTheKeyguardDismissal() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("no write while locked", gateway.writes.isEmpty());
+        KeyguardManager.KeyguardDismissCallback callback = pendingDismissCallback();
+        assertNotNull("the trampoline did not ask for the unlock", callback);
+
+        unlockDevice();
+        callback.onDismissSucceeded();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(KeepADBProfiles.isActive(context, 2));
+    }
+
+    /** #1109 review: a cancelled prompt ends the request even if the device is unlocked later. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineCancelledPromptNeverActivates() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        KeepADBServiceStartActivity activity =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
+        KeyguardManager.KeyguardDismissCallback callback = pendingDismissCallback();
+        // The user unlocked another way before the cancellation arrived. Only the device lock
+        // changes: the shadow would report a dismissal success when the keyguard flag drops.
+        setDeviceLocked(false);
+        callback.onDismissCancelled();
+        shadowOf(Looper.getMainLooper()).idle(); // Includes the delayed unlock recheck.
+        assertTrue(gateway.writes.isEmpty());
+        assertFalse(KeepADBProfiles.isActive(context, 2));
+        assertTrue(activity.isFinishing());
+    }
+
+    /** #1109 review: an unlock reported while paused does not count once the device relocked. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineDoesNotActAfterTheDeviceLockedAgain() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        org.robolectric.android.controller.ActivityController<KeepADBServiceStartActivity> controller =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        KeyguardManager.KeyguardDismissCallback callback = pendingDismissCallback();
+        controller.pause();
+        callback.onDismissSucceeded(); // Recorded while paused; the device is still locked.
+        controller.resume();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(gateway.writes.isEmpty());
+        assertFalse(KeepADBProfiles.isActive(context, 2));
+        assertTrue(controller.get().isFinishing());
+    }
+
+    /** #1109 review: a request from an earlier process never passes the in-memory #1022 check. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineFromAnEarlierProcessIsSkipped() {
+        Intent trampoline = lockedTapTrampoline(2);
+        trampoline.putExtra("de.hohnepeople.keepadb.extra.START_PROCESS", "earlier-process");
+        unlockDevice();
+        KeepADBServiceStartActivity activity =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup().get();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(gateway.writes.isEmpty());
+        assertFalse(KeepADBProfiles.isActive(context, 2));
+        assertTrue(activity.isFinishing());
+    }
+
     @Test
     public void lockedOffIsImmediate() {
         KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED, null, null));

@@ -27,16 +27,24 @@ import android.widget.Toast;
  * since the tap wins (#1022).
  *
  * <p>#1101: the state below lives only in this instance. Configuration changes do not recreate it
- * (see the manifest). If the process dies while the prompt is up, the restored activity starts
- * over and asks for the unlock again. The in-memory intent generation is reset then: a tap captured
- * after an earlier explicit decision is skipped as superseded, one captured at generation 0 still
- * runs after the unlock.
+ * (see the manifest). If the process dies while the prompt is up, the restored activity does not
+ * act on an enable or a profile: the in-memory intent generation of #1022 starts over in a new
+ * process, so the request carries a per-process token and is skipped as {@code process_restarted}
+ * (#1109 review). A cancelled prompt ends the request, and nothing acts while the device is locked
+ * again, even after an earlier unlock.
  */
 public class KeepADBServiceStartActivity extends Activity {
 
     private static final String EXTRA_ACTION = "de.hohnepeople.keepadb.extra.START_ACTION";
     private static final String EXTRA_SLOT = "de.hohnepeople.keepadb.extra.START_SLOT";
     private static final String EXTRA_GENERATION = "de.hohnepeople.keepadb.extra.START_GENERATION";
+    private static final String EXTRA_PROCESS = "de.hohnepeople.keepadb.extra.START_PROCESS";
+    /**
+     * #1109 review: the intent generation lives in memory only, so a tap from an earlier process
+     * could pass the #1022 check after a restart. Requests carry this token and run only in the
+     * process that captured them.
+     */
+    private static final String PROCESS_TOKEN = java.util.UUID.randomUUID().toString();
     private static final String ACTION_SYNC = "sync";
     private static final String ACTION_ENABLE = "enable";
     private static final String ACTION_PROFILE = "profile";
@@ -64,11 +72,16 @@ public class KeepADBServiceStartActivity extends Activity {
         // this activity alive. Every path that sets done finishes the activity itself.
         if (done) return;
         String action = getIntent().getStringExtra(EXTRA_ACTION);
+        if (isEnableAction(action)
+                && !PROCESS_TOKEN.equals(getIntent().getStringExtra(EXTRA_PROCESS))) {
+            skip("trampoline process_restarted");
+            return;
+        }
         if (!requested && needsUnlock(action)) {
             // Ask for the unlock (#586) like the shortcuts do, and act only after it succeeded. A
             // second resume while the prompt is up must not finish the activity (#1099 review).
             requested = true;
-            requestUnlock(() -> onUnlockResult(true), () -> onUnlockResult(false));
+            requestUnlock();
             // The system may finish the unlock before the keyguard request reports back; then no
             // callback comes, so look at the device state again shortly after.
             new Handler(Looper.getMainLooper()).postDelayed(this::recheckUnlocked, UNLOCK_RECHECK_MS);
@@ -85,8 +98,11 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     private boolean needsUnlock(String action) {
-        return (ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action))
-                && KeepADBToggleGate.isDeviceLockedForEnable(this);
+        return isEnableAction(action) && KeepADBToggleGate.isDeviceLockedForEnable(this);
+    }
+
+    private static boolean isEnableAction(String action) {
+        return ACTION_ENABLE.equals(action) || ACTION_PROFILE.equals(action);
     }
 
     private void recheckUnlocked() {
@@ -97,15 +113,24 @@ public class KeepADBServiceStartActivity extends Activity {
 
     /** Keyguard answer: acts only once the activity is resumed, so the start counts as foreground. */
     private void onUnlockResult(boolean succeeded) {
+        if (done) return;
         unlockDone = true;
         if (!succeeded && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
-            KeepADBDiagnostics.event(this, "user_action", "tile", "skipped",
-                    "trampoline unlock_failed");
-            done = true;
-            finish();
+            skip("trampoline unlock_failed");
             return;
         }
         if (resumed) run();
+    }
+
+    /** #1109 review: a cancelled prompt ends the request, even if the device is unlocked later. */
+    private void onUnlockCancelled() {
+        if (!done) skip("trampoline unlock_cancelled");
+    }
+
+    private void skip(String detail) {
+        KeepADBDiagnostics.event(this, "user_action", "tile", "skipped", detail);
+        done = true;
+        finish();
     }
 
     private void run() {
@@ -114,6 +139,11 @@ public class KeepADBServiceStartActivity extends Activity {
         Intent intent = getIntent();
         String action = intent.getStringExtra(EXTRA_ACTION);
         long generation = intent.getLongExtra(EXTRA_GENERATION, 0L);
+        // #586, #1109 review: an unlock seen earlier does not count if the device locked again.
+        if (isEnableAction(action) && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
+            skip("trampoline still_locked");
+            return;
+        }
         KeepADBDiagnostics.event(this, "service_start", "tile", "trampoline", String.valueOf(action));
         act(intent, action, generation);
     }
@@ -132,26 +162,28 @@ public class KeepADBServiceStartActivity extends Activity {
     }
 
     /** Same unlock request as {@link KeepADBTimerShortcutActivity}. */
-    private void requestUnlock(Runnable onUnlocked, Runnable onNotUnlocked) {
+    private void requestUnlock() {
         KeyguardManager keyguardManager = getSystemService(KeyguardManager.class);
         if (keyguardManager == null) {
-            onNotUnlocked.run();
+            onUnlockResult(false);
             return;
         }
         keyguardManager.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
             @Override
             public void onDismissSucceeded() {
-                onUnlocked.run();
+                onUnlockResult(true);
             }
 
             @Override
             public void onDismissCancelled() {
-                onNotUnlocked.run();
+                onUnlockCancelled();
             }
 
             @Override
             public void onDismissError() {
-                onNotUnlocked.run();
+                // No terminal skip: the system may report an error when the keyguard went away
+                // before the request was handled; onUnlockResult checks the lock state.
+                onUnlockResult(false);
             }
         });
     }
@@ -231,6 +263,7 @@ public class KeepADBServiceStartActivity extends Activity {
                 .setAction("de.hohnepeople.keepadb.START_" + extras.getStringExtra(EXTRA_ACTION)
                         + "_" + extras.getIntExtra(EXTRA_SLOT, 0))
                 .putExtras(extras)
+                .putExtra(EXTRA_PROCESS, PROCESS_TOKEN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
