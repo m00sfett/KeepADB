@@ -25,8 +25,9 @@ import android.widget.Toast;
  *
  * <p>#1101: the state below lives only in this instance. Configuration changes do not recreate it
  * (see the manifest). If the process dies while the prompt is up, the restored activity starts
- * over; the in-memory intent generation is then reset, so the tap is skipped as superseded rather
- * than acted on without a fresh decision.
+ * over and asks for the unlock again. The in-memory intent generation is reset then: a tap captured
+ * after an earlier explicit decision is skipped as superseded, one captured at generation 0 still
+ * runs after the unlock.
  */
 public class KeepADBServiceStartActivity extends Activity {
 
