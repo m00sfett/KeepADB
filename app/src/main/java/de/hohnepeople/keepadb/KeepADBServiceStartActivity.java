@@ -22,6 +22,12 @@ import android.widget.Toast;
  * screen: the system asks for the credential first (#586), and only a successful unlock brings it
  * up, where it performs the enable or the profile activation itself. A newer explicit decision
  * since the tap wins (#1022).
+ *
+ * <p>#1101: the state below lives only in this instance. Configuration changes do not recreate it
+ * (see the manifest). If the process dies while the prompt is up, the restored activity starts
+ * over and asks for the unlock again. The in-memory intent generation is reset then: a tap captured
+ * after an earlier explicit decision is skipped as superseded, one captured at generation 0 still
+ * runs after the unlock.
  */
 public class KeepADBServiceStartActivity extends Activity {
 
@@ -203,7 +209,12 @@ public class KeepADBServiceStartActivity extends Activity {
 
     /** Profile tile: the activation runs here, after the unlock when the device is locked. */
     static boolean launchProfile(TileService tile, int slot, long generation) {
-        if (!backgroundStartRefused(tile)) return false;
+        // #1102: a locked tap comes here even when a background start would be allowed, because
+        // Android 14+ ignores the collapse from an unlockAndRun continuation, which would drop the
+        // force dialog after the unlock.
+        if (!backgroundStartRefused(tile) && !KeepADBToggleGate.isDeviceLockedForEnable(tile)) {
+            return false;
+        }
         return launch(tile, new Intent().putExtra(EXTRA_ACTION, ACTION_PROFILE)
                 .putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_GENERATION, generation));
     }

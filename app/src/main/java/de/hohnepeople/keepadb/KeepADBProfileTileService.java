@@ -93,7 +93,8 @@ public abstract class KeepADBProfileTileService extends TileService {
         }
         // #1099: on Android 14+ the activity activates the profile from the foreground, waiting for
         // the unlock when locked. Activating here would start the watcher from the background, which
-        // a Keep-Alive change inside the profile can still trigger after the tap.
+        // a Keep-Alive change inside the profile can still trigger after the tap. #1102: locked, it
+        // always goes there on Android 14+, so the force dialog shows after the unlock.
         if (KeepADBServiceStartActivity.launchProfile(this, slot, intentGenerationAtTap)) {
             updateTile();
             return;
