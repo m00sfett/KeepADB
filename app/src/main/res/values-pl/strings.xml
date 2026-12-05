@@ -17,7 +17,7 @@
     <string name="connect_help_title">Połącz komputer</string>
     <string name="connect_help_step_phone">Na telefonie otwórz ustawienia Wifi-ADB w Opcjach programisty i dotknij „Sparuj urządzenie za pomocą kodu parowania”.</string>
     <string name="connect_help_step_pair">Na komputerze, raz dla każdego komputera: uruchom poniższe polecenie i wpisz kod widoczny na telefonie.</string>
-    <string name="connect_help_step_connect">Przy włączonym Wifi-ADB uruchom to polecenie z adresem pokazanym przez KeepADB (dotknij adresu, aby skopiować polecenie). Komputer, który był już sparowany, często łączy się sam.</string>
+    <string name="connect_help_step_connect">Przy włączonym Wifi-ADB uruchom to polecenie z adresem pokazanym przez KeepADB (dotknij adresu, aby skopiować polecenie).</string>
     <string name="connect_help_open_settings">Otwórz opcje programisty</string>
 
     <string name="transport_vpn_label">ADB przez VPN</string>
@@ -922,4 +922,34 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="profile_fixed_port_reason_unconfirmed">Najpierw potwierdź stały port na ekranie profilu.</string>
     <string name="profile_fixed_port_reason_off">Stały port TCP jest wyłączony w Ustawieniach.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive nie mógł uruchomić się w tle. Wyłącz optymalizację baterii dla KeepADB lub otwórz aplikację.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Sparowane komputery</string>
+    <string name="pairing_timeout_status_after">Android zapomina sparowany komputer, jeśli nie łączył się przez %1$s.</string>
+    <string name="pairing_timeout_status_never">Sparowane komputery nigdy nie wygasają.</string>
+    <string name="pairing_timeout_toggle">Zachowaj parowania bez limitu czasu</string>
+    <string name="pairing_timeout_explanation">Android usuwa parowanie komputera (przez Wi-Fi lub USB „Zawsze zezwalaj”), jeśli długo się nie łączył, domyślnie przez 7 dni. Wifi-ADB pozostaje włączone, a endpoint nadal jest widoczny, ale komputer dostaje „failed to connect” i musi sparować się ponownie. Ten przełącznik wyłącza limit czasu, jak opcja programisty „Wyłącz limit czasu autoryzacji adb”.</string>
+    <string name="pairing_timeout_revoke_hint">Aby usunąć naraz wszystkie sparowane komputery: Opcje programisty → „Odwołaj autoryzacje debugowania USB”.</string>
+    <string name="pairing_timeout_risk_title">Zachować parowania na zawsze?</string>
+    <string name="pairing_timeout_warning">Bez limitu czasu każdy komputer, który kiedykolwiek był sparowany lub dopuszczony przez USB, zachowuje pełny dostęp ADB do tego telefonu: może instalować aplikacje, czytać dane i nagrywać ekran. Dotyczy to także zgubionych, skradzionych, sprzedanych lub współdzielonych komputerów. Z Keep-Alive, trybem Force lub stałym portem TCP ten dostęp pozostaje otwarty bezterminowo. Włącz tylko wtedy, gdy znasz każdy kiedykolwiek sparowany komputer.</string>
+    <string name="pairing_timeout_confirm_access">Każdy kiedykolwiek sparowany komputer zachowuje pełny dostęp, dopóki go nie odwołam.</string>
+    <string name="pairing_timeout_confirm_revoke">Wiem, gdzie go odwołać: Opcje programisty → „Odwołaj autoryzacje debugowania USB”.</string>
+    <string name="pairing_timeout_risk_confirm">Wyłącz limit czasu</string>
+    <string name="pairing_timeout_write_failed">Android nie przyjął zmiany.</string>
+    <string name="pairing_timeout_warning_label">Sparowane komputery nigdy nie wygasają</string>
+    <string name="pairing_hint">Komputer się nie łączy? Android zapomina parowanie, jeśli komputer nie łączył się przez %1$s. Dotknij, aby sparować ponownie.</string>
+    <string name="pairing_hint_dismiss">Ukryj wskazówkę</string>
+    <string name="connect_help_expiry">Android zapomina sparowany komputer, jeśli nie łączył się przez %1$s. Jeśli widoczny endpoint zwraca wtedy „failed to connect”, sparuj ponownie w kroku 2.</string>
+    <string name="connect_help_expiry_never">Limit czasu parowania jest wyłączony (Ustawienia → Sparowane komputery): sparowane komputery pozostają dopuszczone, dopóki ich nie odwołasz.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d godzinę</item>
+        <item quantity="few">%1$d godziny</item>
+        <item quantity="many">%1$d godzin</item>
+        <item quantity="other">%1$d godziny</item>
+    </plurals>
 </resources>

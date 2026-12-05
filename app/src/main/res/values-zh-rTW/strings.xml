@@ -17,7 +17,7 @@
     <string name="connect_help_title">連接電腦</string>
     <string name="connect_help_step_phone">在手機的「開發人員選項」中開啟 Wifi-ADB 設定，然後點選「使用配對碼配對裝置」。</string>
     <string name="connect_help_step_pair">在電腦上，每台電腦只需一次：執行下方指令，然後輸入手機上顯示的配對碼。</string>
-    <string name="connect_help_step_connect">開啟 Wifi-ADB 後，用 KeepADB 顯示的位址執行此指令（點選位址即可複製指令）。已配對的電腦通常會自動連線。</string>
+    <string name="connect_help_step_connect">開啟 Wifi-ADB 後，用 KeepADB 顯示的位址執行此指令（點選位址即可複製指令）。</string>
     <string name="connect_help_open_settings">開啟開發人員選項</string>
 
     <string name="transport_vpn_label">透過 VPN 的 ADB</string>
@@ -919,4 +919,28 @@
     <string name="profile_fixed_port_reason_unconfirmed">請先在設定檔頁面中確認固定連接埠。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP 連接埠已在設定中關閉。</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive 無法在背景啟動。請將 KeepADB 排除在電池最佳化之外，或開啟應用程式。</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">已配對的電腦</string>
+    <string name="pairing_timeout_status_after">已配對的電腦若 %1$s未連線，Android 就會忘記它。</string>
+    <string name="pairing_timeout_status_never">已配對的電腦永不過期。</string>
+    <string name="pairing_timeout_toggle">無時間限制地保留配對</string>
+    <string name="pairing_timeout_explanation">電腦一段時間未連線後，Android 會刪除它的配對（透過 Wi-Fi 或 USB「一律允許」），預設為 7 天。Wifi-ADB 仍保持開啟，位址也仍會顯示，但電腦會收到「failed to connect」，需要重新配對。此開關會取消時間限制，與開發人員選項「停用 adb 授權逾時」相同。</string>
+    <string name="pairing_timeout_revoke_hint">一次移除所有已配對的電腦：開發人員選項 →「撤銷 USB 偵錯授權」。</string>
+    <string name="pairing_timeout_risk_title">永久保留配對？</string>
+    <string name="pairing_timeout_warning">取消時間限制後，所有曾經配對或透過 USB 允許的電腦都會保留對這支手機的完整 ADB 存取權：可以安裝應用程式、讀取資料和錄製螢幕。這也包括遺失、遭竊、售出或共用的電腦。搭配 Keep-Alive、Force 模式或固定 TCP 連接埠時，這種存取會無限期保持開放。只有在你了解每一台曾經配對過的電腦時才開啟。</string>
+    <string name="pairing_timeout_confirm_access">每台曾經配對的電腦都會保留完整存取權，直到我撤銷為止。</string>
+    <string name="pairing_timeout_confirm_revoke">我知道在哪裡撤銷：開發人員選項 →「撤銷 USB 偵錯授權」。</string>
+    <string name="pairing_timeout_risk_confirm">取消時間限制</string>
+    <string name="pairing_timeout_write_failed">Android 未接受此變更。</string>
+    <string name="pairing_timeout_warning_label">已配對的電腦永不過期</string>
+    <string name="pairing_hint">電腦無法連線？電腦 %1$s未連線時，Android 會忘記配對。輕觸即可重新配對。</string>
+    <string name="pairing_hint_dismiss">隱藏提示</string>
+    <string name="connect_help_expiry">已配對的電腦若 %1$s未連線，Android 就會忘記它。如果此時顯示的位址傳回「failed to connect」，請依步驟 2 重新配對。</string>
+    <string name="connect_help_expiry_never">配對時間限制已關閉（設定 → 已配對的電腦）：已配對的電腦會一直獲得允許，直到你撤銷。</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="other">%1$d 小時</item>
+    </plurals>
 </resources>

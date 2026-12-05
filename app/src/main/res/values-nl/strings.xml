@@ -17,7 +17,7 @@
     <string name="connect_help_title">Computer verbinden</string>
     <string name="connect_help_step_phone">Open op de telefoon de Wifi-ADB-instellingen in Ontwikkelaarsopties en tik op ‘Apparaat koppelen met koppelingscode’.</string>
     <string name="connect_help_step_pair">Op de computer, eenmalig per computer: voer de onderstaande opdracht uit en voer de code in die op de telefoon staat.</string>
-    <string name="connect_help_step_connect">Voer met Wifi-ADB aan deze opdracht uit met het adres dat KeepADB toont (tik op het adres om de opdracht te kopiëren). Een computer die al gekoppeld is, verbindt vaak vanzelf.</string>
+    <string name="connect_help_step_connect">Voer met Wifi-ADB aan deze opdracht uit met het adres dat KeepADB toont (tik op het adres om de opdracht te kopiëren).</string>
     <string name="connect_help_open_settings">Ontwikkelaarsopties openen</string>
 
     <string name="transport_vpn_label">ADB via VPN</string>
@@ -920,4 +920,30 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="profile_fixed_port_reason_unconfirmed">Bevestig eerst de vaste poort in het profielscherm.</string>
     <string name="profile_fixed_port_reason_off">De vaste TCP-poort staat uit in Instellingen.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive kon niet op de achtergrond starten. Zonder KeepADB uit van batterijoptimalisatie of open de app.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Computerkoppelingen</string>
+    <string name="pairing_timeout_status_after">Android vergeet een gekoppelde computer na %1$s zonder verbinding.</string>
+    <string name="pairing_timeout_status_never">Gekoppelde computers verlopen nooit.</string>
+    <string name="pairing_timeout_toggle">Koppelingen zonder tijdslimiet behouden</string>
+    <string name="pairing_timeout_explanation">Android verwijdert de koppeling van een computer (via wifi of USB ‘Altijd toestaan’) na een tijd zonder verbinding, standaard 7 dagen. Wifi-ADB blijft aan en het endpoint wordt nog getoond, maar de computer krijgt ‘failed to connect’ en moet opnieuw koppelen. Deze schakelaar zet de tijdslimiet uit, zoals de ontwikkelaarsoptie ‘Time-out voor adb-autorisatie uitschakelen’.</string>
+    <string name="pairing_timeout_revoke_hint">Alle gekoppelde computers in één keer verwijderen: Ontwikkelaarsopties → ‘USB-foutopsporingsautorisaties intrekken’.</string>
+    <string name="pairing_timeout_risk_title">Koppelingen voor altijd behouden?</string>
+    <string name="pairing_timeout_warning">Zonder tijdslimiet houdt elke computer die ooit is gekoppeld of via USB is toegestaan volledige ADB-toegang tot deze telefoon: hij kan apps installeren, gegevens lezen en het scherm opnemen. Dat geldt ook voor verloren, gestolen, verkochte of gedeelde computers. Met Keep-Alive, Force-modus of de vaste TCP-poort blijft die toegang onbeperkt open. Zet dit alleen aan als je elke ooit gekoppelde computer kent.</string>
+    <string name="pairing_timeout_confirm_access">Elke ooit gekoppelde computer houdt volledige toegang tot ik die intrek.</string>
+    <string name="pairing_timeout_confirm_revoke">Ik weet waar ik die intrek: Ontwikkelaarsopties → ‘USB-foutopsporingsautorisaties intrekken’.</string>
+    <string name="pairing_timeout_risk_confirm">Tijdslimiet uitzetten</string>
+    <string name="pairing_timeout_write_failed">Android heeft de wijziging niet geaccepteerd.</string>
+    <string name="pairing_timeout_warning_label">Gekoppelde computers verlopen nooit</string>
+    <string name="pairing_hint">Computer maakt geen verbinding? Android vergeet een koppeling na %1$s zonder verbinding. Tik om opnieuw te koppelen.</string>
+    <string name="pairing_hint_dismiss">Tip verbergen</string>
+    <string name="connect_help_expiry">Android vergeet een gekoppelde computer na %1$s zonder verbinding. Geeft een getoond endpoint dan ‘failed to connect’, koppel dan opnieuw met stap 2.</string>
+    <string name="connect_help_expiry_never">De tijdslimiet voor koppelingen staat uit (Instellingen → Computerkoppelingen): gekoppelde computers blijven toegestaan tot je ze intrekt.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d uur</item>
+        <item quantity="other">%1$d uur</item>
+    </plurals>
 </resources>

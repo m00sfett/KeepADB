@@ -1,0 +1,112 @@
+package de.hohnepeople.keepadb;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/**
+ * #1120: the "Computer pairings" card of the Settings page. The state line always shows the real
+ * system value; the switch "Keep pairings without a time limit" is on exactly while the system
+ * value is 0, whoever wrote it. Turning it on needs the risk dialog every time (two required
+ * boxes, no remembered confirmation); turning it off puts the previous value back.
+ */
+final class KeepADBPairingTimeoutSection {
+    private final Activity activity;
+    private final Switch toggle;
+    private final TextView status;
+    private AlertDialog activeDialog;
+
+    KeepADBPairingTimeoutSection(Activity activity) {
+        this.activity = activity;
+        toggle = activity.findViewById(R.id.settings_pairing_toggle);
+        status = activity.findViewById(R.id.settings_pairing_status);
+        toggle.setOnClickListener(v -> {
+            if (toggle.isChecked()) {
+                toggle.setChecked(false);
+                showRiskDialog();
+            } else {
+                if (!KeepADBPairingTimeout.restore(activity)) failed();
+                refresh();
+            }
+        });
+        activity.findViewById(R.id.settings_pairing_open_developer).setOnClickListener(
+                v -> KeepADBConnectHelp.openDeveloperOptions(activity));
+    }
+
+    void refresh() {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        KeepADBPairingTimeout.reconcile(activity);
+        status.setText(KeepADBPairingTimeout.status(activity));
+        toggle.setChecked(KeepADBPairingTimeout.isOff(activity));
+        // Without the system permission nothing can be written; the state line still reads.
+        toggle.setEnabled(KeepADB.hasPermission(activity)
+                && KeepADBPairingTimeout.read(activity) != null);
+    }
+
+    void destroy() {
+        if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+        activeDialog = null;
+    }
+
+    private void showRiskDialog() {
+        int padding = KeepADBUiKit.dp(activity, 24);
+        LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(padding, KeepADBUiKit.dp(activity, 8), padding, 0);
+        TextView warning = new TextView(activity);
+        warning.setText(R.string.pairing_timeout_warning);
+        warning.setLineSpacing(KeepADBUiKit.dp(activity, 3), 1f);
+        content.addView(warning);
+        CheckBox access = checkBox(content, R.string.pairing_timeout_confirm_access);
+        CheckBox revoke = checkBox(content, R.string.pairing_timeout_confirm_revoke);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(content);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.pairing_timeout_risk_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.pairing_timeout_risk_confirm, (d, which) -> {
+                    if (!access.isChecked() || !revoke.isChecked()) return;
+                    if (!KeepADBPairingTimeout.turnOff(activity)) failed();
+                    refresh();
+                })
+                .setNeutralButton(R.string.selfpair_open_developer_options, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        Runnable update = () -> {
+            Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (confirm != null) confirm.setEnabled(access.isChecked() && revoke.isChecked());
+        };
+        access.setOnCheckedChangeListener((b, checked) -> update.run());
+        revoke.setOnCheckedChangeListener((b, checked) -> update.run());
+        activeDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeDialog == d) activeDialog = null;
+        });
+        dialog.show();
+        // The neutral button opens the developer options without closing the dialog.
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(
+                v -> KeepADBConnectHelp.openDeveloperOptions(activity));
+        update.run();
+    }
+
+    private CheckBox checkBox(LinearLayout parent, int textRes) {
+        CheckBox box = new CheckBox(activity);
+        box.setText(textRes);
+        box.setMinHeight(KeepADBUiKit.dp(activity, 48));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = KeepADBUiKit.dp(activity, 8);
+        parent.addView(box, params);
+        return box;
+    }
+
+    private void failed() {
+        Toast.makeText(activity, R.string.pairing_timeout_write_failed, Toast.LENGTH_LONG).show();
+    }
+}

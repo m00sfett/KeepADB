@@ -221,9 +221,11 @@ public class KeepADBConnectHelpTest {
         assertTrue(link.getMinimumHeight() >= 48 * context.getResources().getDisplayMetrics().density - 1
                 || ((Button) link).getMinHeight() >= 48 * context.getResources().getDisplayMetrics().density - 1);
         assertEquals(context.getString(R.string.connect_help_link), ((Button) link).getText().toString());
-        // Directly below the endpoint row.
+        // Below the endpoint row; only the one-time pairing hint (#1119) may stand in between.
         ViewGroup block = (ViewGroup) link.getParent();
         assertEquals(block.indexOfChild(activity.findViewById(R.id.endpoint_row)) + 1,
+                block.indexOfChild(activity.findViewById(R.id.pairing_hint_row)));
+        assertEquals(block.indexOfChild(activity.findViewById(R.id.pairing_hint_row)) + 1,
                 block.indexOfChild(link));
 
         link.performClick();
@@ -318,8 +320,13 @@ public class KeepADBConnectHelpTest {
         activity.findViewById(R.id.connect_help).performClick();
         String all = allText(ShadowAlertDialog.getLatestAlertDialog());
 
+        // #1119: the expiry note names the days from the system setting and step 2; it is the
+        // one text with digits besides the step numbers.
+        String note = KeepADBConnectHelp.expiryText(context);
+        assertTrue(all, all.contains(note));
         // No digits but the step numbers: no pairing code, no port.
-        String withoutNumbers = all.replace("1. ", "").replace("2. ", "").replace("3. ", "");
+        String withoutNumbers = all.replace(note, "")
+                .replace("1. ", "").replace("2. ", "").replace("3. ", "");
         assertFalse(withoutNumbers, withoutNumbers.matches("(?s).*\\d.*"));
         for (String state : new String[] {"is paired", "was paired", "not paired", "paired:"}) {
             assertFalse(state, all.contains(state));

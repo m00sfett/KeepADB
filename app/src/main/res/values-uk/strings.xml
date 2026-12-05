@@ -17,7 +17,7 @@
     <string name="connect_help_title">Підключити комп’ютер</string>
     <string name="connect_help_step_phone">На телефоні відкрийте налаштування Wifi-ADB у розділі «Для розробників» і торкніться «Підключити пристрій за допомогою коду підключення».</string>
     <string name="connect_help_step_pair">На комп’ютері, один раз для кожного комп’ютера: виконайте команду нижче та введіть код, показаний на телефоні.</string>
-    <string name="connect_help_step_connect">Коли Wifi-ADB увімкнено, виконайте цю команду з адресою, яку показує KeepADB (торкніться адреси, щоб скопіювати команду). Комп’ютер, який уже підключали, часто підключається сам.</string>
+    <string name="connect_help_step_connect">Коли Wifi-ADB увімкнено, виконайте цю команду з адресою, яку показує KeepADB (торкніться адреси, щоб скопіювати команду).</string>
     <string name="connect_help_open_settings">Відкрити «Для розробників»</string>
 
     <string name="transport_vpn_label">ADB через VPN</string>
@@ -922,4 +922,34 @@
     <string name="profile_fixed_port_reason_unconfirmed">Спершу підтвердьте фіксований порт на екрані профілю.</string>
     <string name="profile_fixed_port_reason_off">Фіксований TCP-порт вимкнено в налаштуваннях.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive не вдалося запустити у фоні. Виключіть KeepADB з оптимізації батареї або відкрийте застосунок.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Пов’язані комп’ютери</string>
+    <string name="pairing_timeout_status_after">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s.</string>
+    <string name="pairing_timeout_status_never">Пов’язані комп’ютери ніколи не спливають.</string>
+    <string name="pairing_timeout_toggle">Зберігати пов’язання без обмеження часу</string>
+    <string name="pairing_timeout_explanation">Android видаляє пов’язання комп’ютера (через Wi-Fi або USB «Завжди дозволяти»), якщо він довго не підключався, типово 7 днів. Wifi-ADB лишається увімкненим і адреса досі показується, але комп’ютер отримує «failed to connect» і має пов’язатися знову. Цей перемикач вимикає обмеження, як параметр розробника «Вимкнути тайм-аут авторизації adb».</string>
+    <string name="pairing_timeout_revoke_hint">Видалити одразу всі пов’язані комп’ютери: «Для розробників» → «Відкликати доступ до налагодження USB».</string>
+    <string name="pairing_timeout_risk_title">Зберігати пов’язання назавжди?</string>
+    <string name="pairing_timeout_warning">Без обмеження часу кожен комп’ютер, який колись було пов’язано або дозволено через USB, зберігає повний доступ ADB до цього телефона: він може встановлювати застосунки, читати дані й записувати екран. Це стосується і загублених, викрадених, проданих чи спільних комп’ютерів. З Keep-Alive, режимом Force або фіксованим TCP-портом цей доступ лишається відкритим безстроково. Вмикайте, лише якщо знаєте кожен комп’ютер, який колись було пов’язано.</string>
+    <string name="pairing_timeout_confirm_access">Кожен колись пов’язаний комп’ютер зберігає повний доступ, доки я його не відкличу.</string>
+    <string name="pairing_timeout_confirm_revoke">Я знаю, де його відкликати: «Для розробників» → «Відкликати доступ до налагодження USB».</string>
+    <string name="pairing_timeout_risk_confirm">Вимкнути обмеження</string>
+    <string name="pairing_timeout_write_failed">Android не прийняв зміну.</string>
+    <string name="pairing_timeout_warning_label">Пов’язані комп’ютери не спливають</string>
+    <string name="pairing_hint">Комп’ютер не підключається? Android забуває пов’язання, якщо комп’ютер не підключався %1$s. Торкніться, щоб пов’язати знову.</string>
+    <string name="pairing_hint_dismiss">Сховати підказку</string>
+    <string name="connect_help_expiry">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s. Якщо показана адреса тоді видає «failed to connect», пов’яжіть знову в кроці 2.</string>
+    <string name="connect_help_expiry_never">Обмеження часу пов’язання вимкнено (Налаштування → Пов’язані комп’ютери): пов’язані комп’ютери лишаються дозволеними, доки ви їх не відкличете.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d годину</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d години</item>
+    </plurals>
 </resources>

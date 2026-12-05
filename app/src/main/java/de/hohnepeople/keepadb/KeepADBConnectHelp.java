@@ -99,6 +99,7 @@ final class KeepADBConnectHelp {
                 R.string.connect_help_copy_pair));
         content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
         content.addView(connectBlock(context));
+        content.addView(expiryNote(context));
 
         ScrollView scroll = new ScrollView(context);
         scroll.addView(content, new ViewGroup.LayoutParams(
@@ -116,6 +117,33 @@ final class KeepADBConnectHelp {
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(activity, R.string.settings_no_browser_found, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * #1119: Android forgets a computer after the pairing timeout without a connection; a shown
+     * endpoint with "failed to connect" then means: pair again (step 2). The days come from the
+     * system setting.
+     */
+    static String expiryText(Context context) {
+        Long timeout = KeepADBPairingTimeout.read(context);
+        if (timeout != null && timeout == 0L) {
+            return context.getString(R.string.connect_help_expiry_never);
+        }
+        return context.getString(R.string.connect_help_expiry,
+                KeepADBPairingTimeout.duration(context.getResources(), timeout));
+    }
+
+    private static TextView expiryNote(Context context) {
+        TextView view = new TextView(context);
+        view.setText(expiryText(context));
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setTextColor(context.getColor(R.color.night_muted));
+        view.setLineSpacing(dp(context, 3), 1f);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(context, 12);
+        view.setLayoutParams(params);
+        return view;
     }
 
     private static TextView step(Context context, int number, String text) {

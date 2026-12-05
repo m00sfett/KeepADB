@@ -25,6 +25,9 @@ final class HomeEndpointSection {
     private final TextView endpoint;
     /** #538: rows for verified transports beyond WLAN/LAN, filled by {@link #renderTransportOverview}. */
     private final ViewGroup transportOverviewPanel;
+    /** #1119: the one-time hint that pairings expire, below a shown endpoint. */
+    private final View pairingHintRow;
+    private final TextView pairingHint;
     private long listenerGeneration;
     private long transportOverviewGeneration;
     private boolean surfaceActive;
@@ -54,6 +57,15 @@ final class HomeEndpointSection {
         endpointCopyIcon = activity.findViewById(R.id.endpoint_copy_icon);
         endpoint = activity.findViewById(R.id.endpoint);
         transportOverviewPanel = activity.findViewById(R.id.transport_overview_panel);
+        pairingHintRow = activity.findViewById(R.id.pairing_hint_row);
+        pairingHint = activity.findViewById(R.id.pairing_hint);
+        // The same path as the "Connect a computer" button right below, so both open one dialog.
+        pairingHint.setOnClickListener(v -> activity.findViewById(R.id.connect_help).performClick());
+        activity.findViewById(R.id.pairing_hint_dismiss).setOnClickListener(v -> {
+            KeepADBPairingTimeout.dismissHint(activity);
+            renderPairingHint(true);
+            activity.findViewById(R.id.connect_help).requestFocus();
+        });
         copyEndpoint = v -> {
             if (lastHost != null) {
                 KeepADBEndpointText.copyAdbConnect(activity, lastHost,
@@ -132,6 +144,7 @@ final class HomeEndpointSection {
             endpoint.setTextColor(activity.getColor(R.color.night_muted));
             endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             clearCopy();
+            renderPairingHint(false);
             return;
         }
         // #1069: while the fixed port is active it is the endpoint shown, with its status label.
@@ -142,6 +155,19 @@ final class HomeEndpointSection {
         endpoint.setTextColor(activity.getColor(R.color.night_text));
         endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         bindCopy();
+        renderPairingHint(true);
+    }
+
+    /** #1119: shown with an endpoint, while the timeout is on and the hint was never closed. */
+    private void renderPairingHint(boolean endpointShown) {
+        Long timeout = KeepADBPairingTimeout.read(activity);
+        boolean show = endpointShown && (timeout == null || timeout != 0L)
+                && !KeepADBPairingTimeout.isHintDismissed(activity);
+        pairingHintRow.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            pairingHint.setText(activity.getString(R.string.pairing_hint,
+                    KeepADBPairingTimeout.duration(activity.getResources(), timeout)));
+        }
     }
 
     /**

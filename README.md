@@ -216,12 +216,29 @@ Android still requires its own TLS pairing before a new ADB client can connect o
 KeepADB does not replace or bypass that pairing. The opt-in fixed TCP port is the one exception
 to TLS: a client still needs a paired key, but the connection on that port is unencrypted TCP.
 
+### Endpoint shown but `adb connect` fails
+
+Android forgets a paired computer after **7 days without a connection** (the default of
+`adb_allowed_connection_time`; Wi-Fi pairings and USB “Always allow” alike). Wifi-ADB stays on
+and KeepADB still shows the endpoint, but the computer only gets `failed to connect`. Pair it
+again: **Connect a computer** in KeepADB shows the steps and the current timeout.
+
+### Computer pairings without a time limit (advanced)
+
+Off by default. **Settings → Computer pairings** shows the timeout and can turn it off, like
+Android's developer option “Disable adb authorization timeout”. Then every computer that was ever
+paired or allowed over USB keeps full ADB access until you revoke it under **Developer options →
+Revoke USB debugging authorizations**, including lost, stolen or sold computers. KeepADB asks for
+two confirmations every time, shows a warning card while it is off, and never includes it in a
+backup or profile. Details: [computer pairings](docs/computer-pairings.md).
+
 ### Fixed TCP port (advanced)
 
 Off by default. Under **Settings → Fixed TCP port (advanced)** KeepADB can open a fixed port
 (default 5555) for scripts and VPNs that cannot find the changing Wifi-ADB port. In short:
 classic unencrypted TCP instead of TLS 1.3, a dedicated ADB key stored in the Android Keystore
-(never in backups), Android ends the pairing after 7 days without a reconnect, some manufacturers
+(never in backups), Android ends the pairing after 7 days without a reconnect (see
+[computer pairings](docs/computer-pairings.md)), some manufacturers
 block the loopback path, and Android 12 can ask once after a reboot. While it is active, every
 endpoint surface marks it “TCP (unencrypted)”. Details: [fixed TCP port](docs/fixed-port.md).
 

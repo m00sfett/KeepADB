@@ -185,6 +185,41 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- #1119: a quiet one-time hint below a shown endpoint while Android's pairing timeout is
+         on. The text opens the connect help; the close button hides it for good. -->
+    <LinearLayout
+        android:id="@+id/pairing_hint_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/pairing_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:fontFamily="sans-serif"
+            android:gravity="center_vertical|start"
+            android:lineSpacingExtra="2dp"
+            android:minHeight="48dp"
+            android:textColor="@color/night_muted"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/pairing_hint_dismiss"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pairing_hint_dismiss"
+            android:padding="14dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
     <!-- #952: a text-style button below the endpoint, not another card. -->
     <Button
         android:id="@+id/connect_help"

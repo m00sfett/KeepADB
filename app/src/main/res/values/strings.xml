@@ -21,7 +21,7 @@
     <string name="connect_help_title">Connect a computer</string>
     <string name="connect_help_step_phone">On the phone, open the Wifi-ADB settings in Developer options and tap “Pair device with pairing code”.</string>
     <string name="connect_help_step_pair">On the computer, once for each computer: run the command below and enter the code shown on the phone.</string>
-    <string name="connect_help_step_connect">With Wifi-ADB on, run this with the address KeepADB shows (tap the address to copy the command). A computer that is already paired often connects by itself.</string>
+    <string name="connect_help_step_connect">With Wifi-ADB on, run this with the address KeepADB shows (tap the address to copy the command).</string>
     <string name="connect_help_open_settings">Open developer options</string>
 
     <string name="transport_vpn_label">ADB via VPN</string>
@@ -940,4 +940,30 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirm the fixed port in the profile screen first.</string>
     <string name="profile_fixed_port_reason_off">The fixed TCP port is off in Settings.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive could not start in the background. Exempt KeepADB from battery optimization or open the app.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Computer pairings</string>
+    <string name="pairing_timeout_status_after">Android forgets a paired computer after %1$s without a connection.</string>
+    <string name="pairing_timeout_status_never">Paired computers never expire.</string>
+    <string name="pairing_timeout_toggle">Keep pairings without a time limit</string>
+    <string name="pairing_timeout_explanation">Android removes a computer’s pairing (over Wi-Fi or USB “Always allow”) after a time without a connection, 7 days by default. Wifi-ADB stays on and the endpoint is still shown, but the computer gets “failed to connect” and must pair again. This switch turns the time limit off, like the developer option “Disable adb authorization timeout”.</string>
+    <string name="pairing_timeout_revoke_hint">To remove every paired computer at once: Developer options → “Revoke USB debugging authorizations”.</string>
+    <string name="pairing_timeout_risk_title">Keep pairings forever?</string>
+    <string name="pairing_timeout_warning">With the time limit off, every computer that was ever paired or allowed over USB keeps full ADB access to this phone: it can install apps, read data and record the screen. That includes lost, stolen, sold or shared computers. With Keep-Alive, Force mode or the fixed TCP port, this access stays open indefinitely. Turn it on only if you know every computer that was ever paired.</string>
+    <string name="pairing_timeout_confirm_access">Every computer that was ever paired keeps full access until I revoke it.</string>
+    <string name="pairing_timeout_confirm_revoke">I know where to revoke it: Developer options → “Revoke USB debugging authorizations”.</string>
+    <string name="pairing_timeout_risk_confirm">Turn off time limit</string>
+    <string name="pairing_timeout_write_failed">Android did not accept the change.</string>
+    <string name="pairing_timeout_warning_label">Paired computers never expire</string>
+    <string name="pairing_hint">Computer can’t connect? Android forgets a pairing after %1$s without a connection. Tap to pair again.</string>
+    <string name="pairing_hint_dismiss">Hide hint</string>
+    <string name="connect_help_expiry">Android forgets a paired computer after %1$s without a connection. If a shown endpoint then gives “failed to connect”, pair again with step 2.</string>
+    <string name="connect_help_expiry_never">The pairing time limit is off (Settings → Computer pairings): paired computers stay allowed until you revoke them.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
 </resources>

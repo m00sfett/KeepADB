@@ -17,7 +17,7 @@
     <string name="connect_help_title">Conectar un ordenador</string>
     <string name="connect_help_step_phone">En el teléfono, abre los ajustes de Wifi-ADB en Opciones para desarrolladores y toca «Vincular dispositivo con código de sincronización».</string>
     <string name="connect_help_step_pair">En el ordenador, una vez por cada ordenador: ejecuta el comando de abajo e introduce el código que muestra el teléfono.</string>
-    <string name="connect_help_step_connect">Con Wifi-ADB activado, ejecuta este comando con la dirección que muestra KeepADB (toca la dirección para copiar el comando). Un ordenador ya vinculado suele conectarse solo.</string>
+    <string name="connect_help_step_connect">Con Wifi-ADB activado, ejecuta este comando con la dirección que muestra KeepADB (toca la dirección para copiar el comando).</string>
     <string name="connect_help_open_settings">Abrir opciones para desarrolladores</string>
 
     <string name="transport_vpn_label">ADB por VPN</string>
@@ -921,4 +921,32 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="profile_fixed_port_reason_unconfirmed">Confirma primero el puerto fijo en la pantalla del perfil.</string>
     <string name="profile_fixed_port_reason_off">El puerto TCP fijo está desactivado en Ajustes.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive no pudo iniciarse en segundo plano. Excluye KeepADB de la optimización de batería o abre la app.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Vinculaciones de ordenadores</string>
+    <string name="pairing_timeout_status_after">Android olvida un ordenador vinculado tras %1$s sin conexión.</string>
+    <string name="pairing_timeout_status_never">Los ordenadores vinculados nunca caducan.</string>
+    <string name="pairing_timeout_toggle">Mantener vinculaciones sin límite de tiempo</string>
+    <string name="pairing_timeout_explanation">Android elimina la vinculación de un ordenador (por Wi-Fi o USB «Permitir siempre») tras un tiempo sin conexión, 7 días por defecto. Wifi-ADB sigue activado y el endpoint se sigue mostrando, pero el ordenador recibe «failed to connect» y debe vincularse de nuevo. Este interruptor desactiva el límite de tiempo, como la opción de desarrollador «Desactivar el tiempo de espera de autorización de adb».</string>
+    <string name="pairing_timeout_revoke_hint">Para quitar todos los ordenadores vinculados a la vez: Opciones para desarrolladores → «Revocar autorizaciones de depuración USB».</string>
+    <string name="pairing_timeout_risk_title">¿Mantener las vinculaciones para siempre?</string>
+    <string name="pairing_timeout_warning">Sin límite de tiempo, cada ordenador que se haya vinculado o permitido por USB conserva acceso ADB completo a este teléfono: puede instalar apps, leer datos y grabar la pantalla. Esto incluye ordenadores perdidos, robados, vendidos o compartidos. Con Keep-Alive, el modo Force o el puerto TCP fijo, ese acceso queda abierto indefinidamente. Actívalo solo si conoces cada ordenador que se haya vinculado.</string>
+    <string name="pairing_timeout_confirm_access">Cada ordenador vinculado conserva acceso completo hasta que yo lo revoque.</string>
+    <string name="pairing_timeout_confirm_revoke">Sé dónde revocarlo: Opciones para desarrolladores → «Revocar autorizaciones de depuración USB».</string>
+    <string name="pairing_timeout_risk_confirm">Quitar límite de tiempo</string>
+    <string name="pairing_timeout_write_failed">Android no aceptó el cambio.</string>
+    <string name="pairing_timeout_warning_label">Los ordenadores vinculados nunca caducan</string>
+    <string name="pairing_hint">¿El ordenador no se conecta? Android olvida una vinculación tras %1$s sin conexión. Toca para vincularlo de nuevo.</string>
+    <string name="pairing_hint_dismiss">Ocultar aviso</string>
+    <string name="connect_help_expiry">Android olvida un ordenador vinculado tras %1$s sin conexión. Si un endpoint mostrado da entonces «failed to connect», vincúlalo de nuevo con el paso 2.</string>
+    <string name="connect_help_expiry_never">El límite de tiempo de vinculación está desactivado (Ajustes → Vinculaciones de ordenadores): los ordenadores vinculados siguen permitidos hasta que los revoques.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
 </resources>

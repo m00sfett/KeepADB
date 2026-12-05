@@ -180,6 +180,12 @@ device is a file the user exports under Settings → Settings backup (#1001,
 [settings backup](settings-backup.md)); importing it restores settings but no permission and does
 not turn Wifi-ADB, Keep-Alive or webhook reporting on.
 
+Android's ADB authorization timeout (`Settings.Global.adb_allowed_connection_time`) is a system
+setting, not a KeepADB one: KeepADB leaves it at whatever the system holds (AOSP default 7 days)
+and changes it only through Settings → Computer pairings after a confirmed dialog (#1120,
+[computer pairings](computer-pairings.md)). Its bookkeeping keys `pairing_timeout_previous` and
+`pairing_hint_dismissed` are absent on a new installation and never exported.
+
 ## New installation and existing data
 
 | State | Behavior |

@@ -150,6 +150,36 @@ screen. The widgets have no lock check of their own and declare only the home-sc
 whether a launcher or Android version shows them on the lock screen is not guaranteed. Approving an unknown network through a notice also requires unlocking and shows the access
 point name in KeepADB when the notification privacy switch is on.
 
+### Android's ADB authorization timeout (#1119, #1120)
+
+Android forgets every computer that was paired over Wi-Fi or allowed over USB with "Always allow"
+once it has not connected for `Settings.Global.adb_allowed_connection_time` (AOSP default 7 days;
+`0` = never). This expiry is a protection: a computer that is lost or no longer used loses access
+by itself. KeepADB explains it in "Connect a computer" and, once, below the endpoint, because the
+phone shows nothing while a computer is rejected.
+
+KeepADB can turn the timeout off (Settings → Computer pairings, "Keep pairings without a time
+limit"), which writes `0`, the same as Android's developer option "Disable adb authorization
+timeout". The trade-off: every computer that was ever paired or allowed keeps full ADB access
+(installing apps, reading app data, recording the screen) until the user revokes all of them under
+Developer options → Revoke USB debugging authorizations. That covers lost, stolen, sold or shared
+computers, over USB and Wi-Fi alike, and not only KeepADB's own use. Combined with Keep-Alive,
+Force mode or the fixed TCP port, the access window stays open indefinitely.
+
+Rules:
+- Off by default; never turned on by an update, a restore, a reboot, a profile, a backup import or
+  any other entry point. Only an explicit tap in the app's Settings page writes it, after a dialog
+  with two required acknowledgments that is shown every time (no stored confirmation).
+- Turning it off restores the value KeepADB replaced, or the AOSP default when there is none.
+- The system value is authoritative. An outside change is followed without writing; KeepADB only
+  drops the value it remembered.
+- While the value is `0`, whoever set it, the "less secure" warning card names it
+  (`pairing_timeout_off`; closable and mutable like the other reasons on that card).
+- Neither the value nor KeepADB's bookkeeping is exported in the settings backup. Diagnostics record
+  on, off and outside changes without keys or host names.
+
+Details: [computer pairings](docs/computer-pairings.md).
+
 ## Automation interface
 
 Since 1.16.0 (developed and beta-tested as 1.15.x) KeepADB has an opt-in automation interface (#998): automation apps such as Tasker,

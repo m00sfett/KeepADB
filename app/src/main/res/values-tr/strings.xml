@@ -17,7 +17,7 @@
     <string name="connect_help_title">Bilgisayar bağla</string>
     <string name="connect_help_step_phone">Telefonda Geliştirici seçenekleri içinde Wifi-ADB ayarlarını açın ve “Cihazı eşleme koduyla eşle” seçeneğine dokunun.</string>
     <string name="connect_help_step_pair">Bilgisayarda, her bilgisayar için bir kez: aşağıdaki komutu çalıştırın ve telefonda görünen kodu girin.</string>
-    <string name="connect_help_step_connect">Wifi-ADB açıkken bu komutu KeepADB\'nin gösterdiği adresle çalıştırın (komutu kopyalamak için adrese dokunun). Daha önce eşlenmiş bir bilgisayar çoğu zaman kendiliğinden bağlanır.</string>
+    <string name="connect_help_step_connect">Wifi-ADB açıkken bu komutu KeepADB\'nin gösterdiği adresle çalıştırın (komutu kopyalamak için adrese dokunun).</string>
     <string name="connect_help_open_settings">Geliştirici seçeneklerini aç</string>
 
     <string name="transport_vpn_label">VPN üzerinden ADB</string>
@@ -920,4 +920,30 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="profile_fixed_port_reason_unconfirmed">Önce profil ekranında sabit bağlantı noktasını onaylayın.</string>
     <string name="profile_fixed_port_reason_off">Sabit TCP bağlantı noktası Ayarlar’da kapalı.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive arka planda başlatılamadı. KeepADB\'yi pil optimizasyonundan muaf tutun veya uygulamayı açın.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Bilgisayar eşlemeleri</string>
+    <string name="pairing_timeout_status_after">Android, %1$s bağlanmayan eşlenmiş bir bilgisayarı unutur.</string>
+    <string name="pairing_timeout_status_never">Eşlenmiş bilgisayarların süresi hiç dolmaz.</string>
+    <string name="pairing_timeout_toggle">Eşlemeleri süre sınırı olmadan koru</string>
+    <string name="pairing_timeout_explanation">Android, bir süre bağlanmayan bilgisayarın eşlemesini (Wi-Fi veya USB “Her zaman izin ver” ile) kaldırır; varsayılan süre 7 gündür. Wifi-ADB açık kalır ve bağlantı noktası görünmeye devam eder, ancak bilgisayar “failed to connect” alır ve yeniden eşlenmesi gerekir. Bu anahtar, “adb yetkilendirme zaman aşımını devre dışı bırak” geliştirici seçeneği gibi süre sınırını kapatır.</string>
+    <string name="pairing_timeout_revoke_hint">Tüm eşlenmiş bilgisayarları tek seferde kaldırmak için: Geliştirici seçenekleri → “USB hata ayıklama yetkilerini kaldır”.</string>
+    <string name="pairing_timeout_risk_title">Eşlemeler sonsuza dek korunsun mu?</string>
+    <string name="pairing_timeout_warning">Süre sınırı kapalıyken, şimdiye kadar eşlenmiş veya USB ile izin verilmiş her bilgisayar bu telefona tam ADB erişimini korur: uygulama yükleyebilir, veri okuyabilir ve ekranı kaydedebilir. Buna kaybolan, çalınan, satılan veya paylaşılan bilgisayarlar da dahildir. Keep-Alive, Force modu veya sabit TCP bağlantı noktasıyla bu erişim süresiz açık kalır. Yalnızca şimdiye kadar eşlenmiş her bilgisayarı tanıyorsanız açın.</string>
+    <string name="pairing_timeout_confirm_access">Şimdiye kadar eşlenmiş her bilgisayar, ben kaldırana kadar tam erişimini korur.</string>
+    <string name="pairing_timeout_confirm_revoke">Nereden kaldıracağımı biliyorum: Geliştirici seçenekleri → “USB hata ayıklama yetkilerini kaldır”.</string>
+    <string name="pairing_timeout_risk_confirm">Süre sınırını kapat</string>
+    <string name="pairing_timeout_write_failed">Android değişikliği kabul etmedi.</string>
+    <string name="pairing_timeout_warning_label">Eşlenmiş bilgisayarların süresi dolmaz</string>
+    <string name="pairing_hint">Bilgisayar bağlanamıyor mu? Android, %1$s bağlanmayan bir eşlemeyi unutur. Yeniden eşlemek için dokunun.</string>
+    <string name="pairing_hint_dismiss">İpucunu gizle</string>
+    <string name="connect_help_expiry">Android, %1$s bağlanmayan eşlenmiş bir bilgisayarı unutur. Gösterilen bağlantı noktası o zaman “failed to connect” verirse 2. adımla yeniden eşleyin.</string>
+    <string name="connect_help_expiry_never">Eşleme süre sınırı kapalı (Ayarlar → Bilgisayar eşlemeleri): eşlenmiş bilgisayarlar siz kaldırana kadar izinli kalır.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d saat</item>
+        <item quantity="other">%1$d saat</item>
+    </plurals>
 </resources>

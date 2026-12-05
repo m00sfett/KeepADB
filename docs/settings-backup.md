@@ -37,6 +37,9 @@ up in the file.
 - **Fixed-port confirmations** (#1069, #1068): neither the global risk confirmation nor a
   profile's fixed-port confirmation (`profile_<1-3>_fixed_port_confirmed`); an import also removes
   the stored profile confirmations. The fixed-port key itself never leaves the Android Keystore.
+- **Android's ADB authorization timeout** (#1120): neither the system value nor the value
+  KeepADB remembered (`pairing_timeout_previous`). An import never changes the timeout; turn it
+  off again on the new device if you want it, after its confirmation.
 - **The automation interface** (#998): neither its on/off switch nor the access token. An import
   must never open the entry point for other apps, and the token never leaves the device; switch it
   on again on the new device to get a new token.

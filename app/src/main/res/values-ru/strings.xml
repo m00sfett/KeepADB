@@ -17,7 +17,7 @@
     <string name="connect_help_title">Подключить компьютер</string>
     <string name="connect_help_step_phone">На телефоне откройте настройки Wifi-ADB в разделе «Для разработчиков» и нажмите «Подключить устройство с помощью кода подключения».</string>
     <string name="connect_help_step_pair">На компьютере, один раз для каждого компьютера: выполните команду ниже и введите код, показанный на телефоне.</string>
-    <string name="connect_help_step_connect">При включённом Wifi-ADB выполните эту команду с адресом, который показывает KeepADB (нажмите на адрес, чтобы скопировать команду). Уже подключавшийся ранее компьютер часто подключается сам.</string>
+    <string name="connect_help_step_connect">При включённом Wifi-ADB выполните эту команду с адресом, который показывает KeepADB (нажмите на адрес, чтобы скопировать команду).</string>
     <string name="connect_help_open_settings">Открыть «Для разработчиков»</string>
 
     <string name="transport_vpn_label">ADB через VPN</string>
@@ -922,4 +922,34 @@
     <string name="profile_fixed_port_reason_unconfirmed">Сначала подтвердите фиксированный порт на экране профиля.</string>
     <string name="profile_fixed_port_reason_off">Фиксированный TCP-порт выключен в настройках.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive не удалось запустить в фоне. Исключите KeepADB из оптимизации батареи или откройте приложение.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Сопряжённые компьютеры</string>
+    <string name="pairing_timeout_status_after">Android забывает сопряжённый компьютер, если тот не подключался %1$s.</string>
+    <string name="pairing_timeout_status_never">Сопряжённые компьютеры никогда не истекают.</string>
+    <string name="pairing_timeout_toggle">Хранить сопряжения без ограничения времени</string>
+    <string name="pairing_timeout_explanation">Android удаляет сопряжение компьютера (по Wi-Fi или USB «Всегда разрешать»), если он долго не подключался, по умолчанию 7 дней. Wifi-ADB остаётся включённым и адрес по-прежнему показывается, но компьютер получает «failed to connect» и должен заново выполнить сопряжение. Этот переключатель отключает ограничение, как параметр разработчика «Отключить тайм-аут авторизации adb».</string>
+    <string name="pairing_timeout_revoke_hint">Удалить сразу все сопряжённые компьютеры: «Для разработчиков» → «Отозвать доступ для отладки по USB».</string>
+    <string name="pairing_timeout_risk_title">Хранить сопряжения навсегда?</string>
+    <string name="pairing_timeout_warning">Без ограничения времени каждый компьютер, который когда-либо был сопряжён или разрешён по USB, сохраняет полный доступ ADB к этому телефону: он может устанавливать приложения, читать данные и записывать экран. Это касается и потерянных, украденных, проданных или общих компьютеров. С Keep-Alive, режимом Force или фиксированным TCP-портом этот доступ остаётся открытым бессрочно. Включайте, только если знаете каждый компьютер, который когда-либо был сопряжён.</string>
+    <string name="pairing_timeout_confirm_access">Каждый когда-либо сопряжённый компьютер сохраняет полный доступ, пока я его не отзову.</string>
+    <string name="pairing_timeout_confirm_revoke">Я знаю, где его отозвать: «Для разработчиков» → «Отозвать доступ для отладки по USB».</string>
+    <string name="pairing_timeout_risk_confirm">Отключить ограничение</string>
+    <string name="pairing_timeout_write_failed">Android не принял изменение.</string>
+    <string name="pairing_timeout_warning_label">Сопряжённые компьютеры не истекают</string>
+    <string name="pairing_hint">Компьютер не подключается? Android забывает сопряжение, если компьютер не подключался %1$s. Нажмите, чтобы выполнить сопряжение снова.</string>
+    <string name="pairing_hint_dismiss">Скрыть подсказку</string>
+    <string name="connect_help_expiry">Android забывает сопряжённый компьютер, если тот не подключался %1$s. Если показанный адрес тогда выдаёт «failed to connect», выполните сопряжение заново в шаге 2.</string>
+    <string name="connect_help_expiry_never">Ограничение времени сопряжения отключено (Настройки → Сопряжённые компьютеры): сопряжённые компьютеры остаются разрешёнными, пока вы их не отзовёте.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
 </resources>

@@ -26,6 +26,9 @@
   and Automate, its token, the request and reply contract and examples.
 - [Fixed TCP port](fixed-port.md): the opt-in fixed port, its trade-offs (unencrypted TCP, a
   stored key, pairing expiry) and how KeepADB opens and closes it.
+- [Computer pairings](computer-pairings.md): why a computer stops connecting after 7 days
+  without a connection, how to pair again, and the opt-in to turn Android's authorization timeout
+  off with its security trade-off.
 - [Application ID](package-id.md): why `de.hohnepeople.keepadb` remains after the website move.
 - [Security policy](../SECURITY.md): threat model and private vulnerability reporting.
 

@@ -17,7 +17,7 @@
     <string name="connect_help_title">Kết nối máy tính</string>
     <string name="connect_help_step_phone">Trên điện thoại, mở cài đặt Wifi-ADB trong Tùy chọn nhà phát triển rồi nhấn “Ghép nối thiết bị bằng mã ghép nối”.</string>
     <string name="connect_help_step_pair">Trên máy tính, một lần cho mỗi máy tính: chạy lệnh bên dưới rồi nhập mã hiển thị trên điện thoại.</string>
-    <string name="connect_help_step_connect">Khi Wifi-ADB đang bật, hãy chạy lệnh này với địa chỉ mà KeepADB hiển thị (nhấn vào địa chỉ để sao chép lệnh). Máy tính đã được ghép nối trước đó thường tự kết nối.</string>
+    <string name="connect_help_step_connect">Khi Wifi-ADB đang bật, hãy chạy lệnh này với địa chỉ mà KeepADB hiển thị (nhấn vào địa chỉ để sao chép lệnh).</string>
     <string name="connect_help_open_settings">Mở Tùy chọn nhà phát triển</string>
 
     <string name="transport_vpn_label">ADB qua VPN</string>
@@ -919,4 +919,28 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="profile_fixed_port_reason_unconfirmed">Hãy xác nhận cổng cố định trong màn hình hồ sơ trước.</string>
     <string name="profile_fixed_port_reason_off">Cổng TCP cố định đang tắt trong Cài đặt.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive không thể khởi động ở chế độ nền. Hãy miễn KeepADB khỏi tối ưu hóa pin hoặc mở ứng dụng.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Máy tính đã ghép nối</string>
+    <string name="pairing_timeout_status_after">Android quên máy tính đã ghép nối sau %1$s không kết nối.</string>
+    <string name="pairing_timeout_status_never">Máy tính đã ghép nối không bao giờ hết hạn.</string>
+    <string name="pairing_timeout_toggle">Giữ ghép nối không giới hạn thời gian</string>
+    <string name="pairing_timeout_explanation">Android xóa ghép nối của máy tính (qua Wi-Fi hoặc USB “Luôn cho phép”) sau một thời gian không kết nối, mặc định là 7 ngày. Wifi-ADB vẫn bật và địa chỉ vẫn hiển thị, nhưng máy tính nhận “failed to connect” và phải ghép nối lại. Công tắc này tắt giới hạn thời gian, giống tùy chọn nhà phát triển “Tắt thời gian chờ ủy quyền adb”.</string>
+    <string name="pairing_timeout_revoke_hint">Để xóa mọi máy tính đã ghép nối cùng lúc: Tùy chọn cho nhà phát triển → “Thu hồi ủy quyền gỡ lỗi USB”.</string>
+    <string name="pairing_timeout_risk_title">Giữ ghép nối mãi mãi?</string>
+    <string name="pairing_timeout_warning">Khi tắt giới hạn thời gian, mọi máy tính từng được ghép nối hoặc cho phép qua USB đều giữ toàn quyền truy cập ADB vào điện thoại này: có thể cài ứng dụng, đọc dữ liệu và ghi màn hình. Điều này gồm cả máy tính bị mất, bị đánh cắp, đã bán hoặc dùng chung. Với Keep-Alive, chế độ Force hoặc cổng TCP cố định, quyền truy cập này mở vô thời hạn. Chỉ bật nếu bạn biết mọi máy tính từng được ghép nối.</string>
+    <string name="pairing_timeout_confirm_access">Mọi máy tính từng được ghép nối giữ toàn quyền truy cập cho đến khi tôi thu hồi.</string>
+    <string name="pairing_timeout_confirm_revoke">Tôi biết nơi thu hồi: Tùy chọn cho nhà phát triển → “Thu hồi ủy quyền gỡ lỗi USB”.</string>
+    <string name="pairing_timeout_risk_confirm">Tắt giới hạn thời gian</string>
+    <string name="pairing_timeout_write_failed">Android không chấp nhận thay đổi.</string>
+    <string name="pairing_timeout_warning_label">Máy tính đã ghép nối không bao giờ hết hạn</string>
+    <string name="pairing_hint">Máy tính không kết nối được? Android quên ghép nối sau %1$s không kết nối. Nhấn để ghép nối lại.</string>
+    <string name="pairing_hint_dismiss">Ẩn gợi ý</string>
+    <string name="connect_help_expiry">Android quên máy tính đã ghép nối sau %1$s không kết nối. Nếu địa chỉ đang hiển thị khi đó báo “failed to connect”, hãy ghép nối lại bằng bước 2.</string>
+    <string name="connect_help_expiry_never">Giới hạn thời gian ghép nối đang tắt (Cài đặt → Máy tính đã ghép nối): máy tính đã ghép nối vẫn được phép cho đến khi bạn thu hồi.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="other">%1$d giờ</item>
+    </plurals>
 </resources>

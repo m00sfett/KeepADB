@@ -17,7 +17,7 @@
     <string name="connect_help_title">Conectar um computador</string>
     <string name="connect_help_step_phone">No telefone, abra as configurações de Wifi-ADB em Opções do desenvolvedor e toque em “Parear dispositivo com código de pareamento”.</string>
     <string name="connect_help_step_pair">No computador, uma vez por computador: execute o comando abaixo e digite o código exibido no telefone.</string>
-    <string name="connect_help_step_connect">Com o Wifi-ADB ativado, execute este comando com o endereço mostrado pelo KeepADB (toque no endereço para copiar o comando). Um computador já pareado costuma conectar sozinho.</string>
+    <string name="connect_help_step_connect">Com o Wifi-ADB ativado, execute este comando com o endereço mostrado pelo KeepADB (toque no endereço para copiar o comando).</string>
     <string name="connect_help_open_settings">Abrir opções do desenvolvedor</string>
 
     <string name="transport_vpn_label">ADB via VPN</string>
@@ -921,4 +921,32 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="profile_fixed_port_reason_unconfirmed">Confirme primeiro a porta fixa no ecrã do perfil.</string>
     <string name="profile_fixed_port_reason_off">A porta TCP fixa está desativada em Configurações.</string>
     <string name="keep_alive_background_start_refused_toast">O Keep-Alive não pôde iniciar em segundo plano. Isente o KeepADB da otimização de bateria ou abra o app.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Pareamentos de computadores</string>
+    <string name="pairing_timeout_status_after">O Android esquece um computador pareado após %1$s sem conexão.</string>
+    <string name="pairing_timeout_status_never">Computadores pareados nunca expiram.</string>
+    <string name="pairing_timeout_toggle">Manter pareamentos sem limite de tempo</string>
+    <string name="pairing_timeout_explanation">O Android remove o pareamento de um computador (por Wi-Fi ou USB “Sempre permitir”) após um tempo sem conexão, 7 dias por padrão. O Wifi-ADB continua ativado e o endpoint continua visível, mas o computador recebe “failed to connect” e precisa ser pareado de novo. Esta chave remove o limite de tempo, como a opção do desenvolvedor “Desativar tempo limite de autorização do adb”.</string>
+    <string name="pairing_timeout_revoke_hint">Para remover todos os computadores pareados de uma vez: Opções do desenvolvedor → “Revogar autorizações de depuração USB”.</string>
+    <string name="pairing_timeout_risk_title">Manter pareamentos para sempre?</string>
+    <string name="pairing_timeout_warning">Sem limite de tempo, todo computador que já foi pareado ou permitido por USB mantém acesso ADB total a este telefone: pode instalar apps, ler dados e gravar a tela. Isso inclui computadores perdidos, roubados, vendidos ou compartilhados. Com Keep-Alive, o modo Force ou a porta TCP fixa, esse acesso fica aberto indefinidamente. Ative apenas se você conhece todo computador que já foi pareado.</string>
+    <string name="pairing_timeout_confirm_access">Todo computador já pareado mantém acesso total até eu revogá-lo.</string>
+    <string name="pairing_timeout_confirm_revoke">Sei onde revogar: Opções do desenvolvedor → “Revogar autorizações de depuração USB”.</string>
+    <string name="pairing_timeout_risk_confirm">Remover limite de tempo</string>
+    <string name="pairing_timeout_write_failed">O Android não aceitou a alteração.</string>
+    <string name="pairing_timeout_warning_label">Computadores pareados nunca expiram</string>
+    <string name="pairing_hint">O computador não conecta? O Android esquece um pareamento após %1$s sem conexão. Toque para parear de novo.</string>
+    <string name="pairing_hint_dismiss">Ocultar dica</string>
+    <string name="connect_help_expiry">O Android esquece um computador pareado após %1$s sem conexão. Se um endpoint mostrado então der “failed to connect”, pareie de novo com o passo 2.</string>
+    <string name="connect_help_expiry_never">O limite de tempo de pareamento está desativado (Configurações → Pareamentos de computadores): computadores pareados continuam permitidos até você revogá-los.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
 </resources>

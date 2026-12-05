@@ -17,7 +17,7 @@
     <string name="connect_help_title">ربط حاسوب</string>
     <string name="connect_help_step_phone">على الهاتف، افتح إعدادات Wifi-ADB في «خيارات المطور» ثم اضغط على «إقران الجهاز باستخدام رمز الإقران».</string>
     <string name="connect_help_step_pair">على الحاسوب، مرة واحدة لكل حاسوب: شغّل الأمر أدناه ثم أدخل الرمز الظاهر على الهاتف.</string>
-    <string name="connect_help_step_connect">عندما يكون Wifi-ADB قيد التشغيل، شغّل هذا الأمر بالعنوان الذي يعرضه KeepADB (اضغط على العنوان لنسخ الأمر). غالبًا ما يتصل الحاسوب المقترن سابقًا تلقائيًا.</string>
+    <string name="connect_help_step_connect">عندما يكون Wifi-ADB قيد التشغيل، شغّل هذا الأمر بالعنوان الذي يعرضه KeepADB (اضغط على العنوان لنسخ الأمر).</string>
     <string name="connect_help_open_settings">فتح خيارات المطور</string>
 
     <string name="transport_vpn_label">ADB عبر VPN</string>
@@ -924,4 +924,38 @@
     <string name="profile_fixed_port_reason_unconfirmed">أكّد المنفذ الثابت أولًا في شاشة الملف الشخصي.</string>
     <string name="profile_fixed_port_reason_off">منفذ TCP الثابت متوقف في الإعدادات.</string>
     <string name="keep_alive_background_start_refused_toast">تعذّر بدء Keep-Alive في الخلفية. استثنِ KeepADB من تحسين البطارية أو افتح التطبيق.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">الحواسيب المقترنة</string>
+    <string name="pairing_timeout_status_after">ينسى Android الحاسوب المقترن إذا لم يتصل لمدة %1$s.</string>
+    <string name="pairing_timeout_status_never">لا تنتهي صلاحية الحواسيب المقترنة أبدًا.</string>
+    <string name="pairing_timeout_toggle">الاحتفاظ بالاقترانات دون حد زمني</string>
+    <string name="pairing_timeout_explanation">يزيل Android اقتران الحاسوب (عبر Wi-Fi أو عبر USB «السماح دائمًا») إذا لم يتصل لفترة، وهي 7 أيام افتراضيًا. يبقى Wifi-ADB قيد التشغيل ويظل العنوان معروضًا، لكن الحاسوب يتلقى «failed to connect» ويجب إقرانه من جديد. يُلغي هذا المفتاح الحد الزمني، مثل خيار المطوّر «إيقاف مهلة تفويض adb».</string>
+    <string name="pairing_timeout_revoke_hint">لإزالة جميع الحواسيب المقترنة دفعة واحدة: خيارات المطوّر ← «إبطال تفويضات تصحيح أخطاء USB».</string>
+    <string name="pairing_timeout_risk_title">الاحتفاظ بالاقترانات إلى الأبد؟</string>
+    <string name="pairing_timeout_warning">دون حد زمني، يحتفظ كل حاسوب سبق إقرانه أو السماح له عبر USB بوصول ADB كامل إلى هذا الهاتف: يمكنه تثبيت التطبيقات وقراءة البيانات وتسجيل الشاشة. يشمل ذلك الحواسيب المفقودة أو المسروقة أو المبيعة أو المشتركة. مع Keep-Alive أو وضع Force أو منفذ TCP الثابت يبقى هذا الوصول مفتوحًا بلا حد. فعّله فقط إذا كنت تعرف كل حاسوب سبق إقرانه.</string>
+    <string name="pairing_timeout_confirm_access">يحتفظ كل حاسوب سبق إقرانه بوصول كامل حتى أُبطله.</string>
+    <string name="pairing_timeout_confirm_revoke">أعرف أين أُبطله: خيارات المطوّر ← «إبطال تفويضات تصحيح أخطاء USB».</string>
+    <string name="pairing_timeout_risk_confirm">إلغاء الحد الزمني</string>
+    <string name="pairing_timeout_write_failed">لم يقبل Android التغيير.</string>
+    <string name="pairing_timeout_warning_label">لا تنتهي صلاحية الحواسيب المقترنة</string>
+    <string name="pairing_hint">لا يتصل الحاسوب؟ ينسى Android الاقتران إذا لم يتصل الحاسوب لمدة %1$s. اضغط لإقرانه من جديد.</string>
+    <string name="pairing_hint_dismiss">إخفاء التلميح</string>
+    <string name="connect_help_expiry">ينسى Android الحاسوب المقترن إذا لم يتصل لمدة %1$s. إذا أعطى العنوان المعروض حينها «failed to connect»، فأقرن الحاسوب من جديد بالخطوة 2.</string>
+    <string name="connect_help_expiry_never">الحد الزمني للاقتران متوقف (الإعدادات ← الحواسيب المقترنة): تبقى الحواسيب المقترنة مسموحًا لها حتى تُبطلها.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="zero">%1$d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
+    </plurals>
 </resources>

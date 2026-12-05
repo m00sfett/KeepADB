@@ -17,7 +17,7 @@
     <string name="connect_help_title">Hubungkan komputer</string>
     <string name="connect_help_step_phone">Di ponsel, buka pengaturan Wifi-ADB di Opsi developer lalu ketuk “Sambungkan perangkat dengan kode penyambungan”.</string>
     <string name="connect_help_step_pair">Di komputer, sekali untuk setiap komputer: jalankan perintah di bawah, lalu masukkan kode yang tampil di ponsel.</string>
-    <string name="connect_help_step_connect">Saat Wifi-ADB aktif, jalankan perintah ini dengan alamat yang ditampilkan KeepADB (ketuk alamat untuk menyalin perintah). Komputer yang sudah dipasangkan sering tersambung sendiri.</string>
+    <string name="connect_help_step_connect">Saat Wifi-ADB aktif, jalankan perintah ini dengan alamat yang ditampilkan KeepADB (ketuk alamat untuk menyalin perintah).</string>
     <string name="connect_help_open_settings">Buka Opsi developer</string>
 
     <string name="transport_vpn_label">ADB via VPN</string>
@@ -919,4 +919,28 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Konfirmasi dulu port tetap di layar profil.</string>
     <string name="profile_fixed_port_reason_off">Port TCP tetap nonaktif di Pengaturan.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive tidak dapat dimulai di latar belakang. Kecualikan KeepADB dari pengoptimalan baterai atau buka aplikasi.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Pemasangan komputer</string>
+    <string name="pairing_timeout_status_after">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi.</string>
+    <string name="pairing_timeout_status_never">Komputer yang dipasangkan tidak pernah kedaluwarsa.</string>
+    <string name="pairing_timeout_toggle">Simpan pemasangan tanpa batas waktu</string>
+    <string name="pairing_timeout_explanation">Android menghapus pemasangan komputer (lewat Wi-Fi atau USB “Selalu izinkan”) setelah beberapa waktu tanpa koneksi, defaultnya 7 hari. Wifi-ADB tetap aktif dan alamatnya tetap ditampilkan, tetapi komputer mendapat “failed to connect” dan harus dipasangkan ulang. Tombol ini mematikan batas waktu, seperti opsi developer “Nonaktifkan waktu tunggu otorisasi adb”.</string>
+    <string name="pairing_timeout_revoke_hint">Untuk menghapus semua komputer yang dipasangkan sekaligus: Opsi developer → “Cabut otorisasi debug USB”.</string>
+    <string name="pairing_timeout_risk_title">Simpan pemasangan selamanya?</string>
+    <string name="pairing_timeout_warning">Tanpa batas waktu, setiap komputer yang pernah dipasangkan atau diizinkan lewat USB tetap punya akses ADB penuh ke ponsel ini: bisa memasang aplikasi, membaca data, dan merekam layar. Ini termasuk komputer yang hilang, dicuri, dijual, atau dipakai bersama. Dengan Keep-Alive, mode Force, atau port TCP tetap, akses ini tetap terbuka tanpa batas. Aktifkan hanya jika Anda mengenal setiap komputer yang pernah dipasangkan.</string>
+    <string name="pairing_timeout_confirm_access">Setiap komputer yang pernah dipasangkan tetap punya akses penuh sampai saya mencabutnya.</string>
+    <string name="pairing_timeout_confirm_revoke">Saya tahu tempat mencabutnya: Opsi developer → “Cabut otorisasi debug USB”.</string>
+    <string name="pairing_timeout_risk_confirm">Matikan batas waktu</string>
+    <string name="pairing_timeout_write_failed">Android tidak menerima perubahan.</string>
+    <string name="pairing_timeout_warning_label">Komputer yang dipasangkan tidak pernah kedaluwarsa</string>
+    <string name="pairing_hint">Komputer tidak bisa tersambung? Android melupakan pemasangan setelah %1$s tanpa koneksi. Ketuk untuk memasangkan ulang.</string>
+    <string name="pairing_hint_dismiss">Sembunyikan petunjuk</string>
+    <string name="connect_help_expiry">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi. Jika alamat yang ditampilkan lalu memberi “failed to connect”, pasangkan ulang dengan langkah 2.</string>
+    <string name="connect_help_expiry_never">Batas waktu pemasangan nonaktif (Setelan → Pemasangan komputer): komputer yang dipasangkan tetap diizinkan sampai Anda mencabutnya.</string>
+    <plurals name="pairing_timeout_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="other">%1$d jam</item>
+    </plurals>
 </resources>
