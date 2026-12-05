@@ -42,7 +42,7 @@ public class KeepADBBootReceiverContractTest {
         String beforeStartCommand = service.substring(0, service.indexOf("public int onStartCommand"));
         String startCommand = service.substring(service.indexOf("public int onStartCommand"));
 
-        assertTrue(receiver.contains("if (!KeepADBService.start(context))"));
+        assertTrue(receiver.contains("if (!KeepADBService.start(context, false))"));
         assertTrue(receiver.contains("Failed to start KeepADB foreground service"));
         assertTrue(service.contains("catch (RuntimeException e)"));
         assertTrue(service.contains("Failed to enter foreground mode; cleanup requested="));

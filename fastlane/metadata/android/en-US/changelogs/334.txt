@@ -1,0 +1,1 @@
+After KeepADB was force-stopped, opening Quick Settings on Android 15 or later no longer shows a confusing "background start refused" message. Keep-Alive resumes the next time you open the app or tap its tile.
