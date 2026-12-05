@@ -10,6 +10,12 @@ widget, or a Quick Settings tile. The optional Keep-Alive service can turn it ba
 network interruption or reboot, subject to Android, the selected network rule, and the user's most
 recently saved intent.
 
+For scripts and automation, KeepADB solves the changing port in two ways: **Webhook Sync** sends
+the current endpoint to your own HTTP(S) receiver whenever it changes, and the opt-in **fixed TCP
+port** keeps ADB reachable on a port you choose (default 5555), so a script can connect without a
+receiver or a port lookup. Both are off by default. The fixed port uses unencrypted TCP, so use it
+only on networks you trust.
+
 - Android 11 or newer (API 30+)
 - No root required
 - No runtime dependencies in the shipped app
@@ -20,6 +26,7 @@ KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Re
 ## Highlights
 
 - **Webhook Sync with opt-in periodic refresh:** Send verified endpoints via HTTP(S) and optionally re-send active endpoints on a configurable schedule (15 min to 24 hours, based on work by `@inaciopestana`) so external registers that expire idle entries stay current.
+- **Fixed TCP port (opt-in, advanced):** Keep ADB on a fixed port of your choice (default 5555, range 1024–65535) for scripts, VPN setups and home-lab automation that cannot find the changing Wifi-ADB port and should not depend on a webhook receiver. By default it opens only in trusted Wi-Fi, uses a dedicated key in the Android Keystore, and can be part of a profile switch. **Risk:** the connection on this port is plain, unencrypted TCP instead of TLS 1.3. The paired key still stops strangers from sending commands, but anyone on the same network can read the ADB traffic, including shell output and transferred files. Use it only on networks you trust; see [fixed TCP port](docs/fixed-port.md).
 - **Setup without a PC (Android 11+ self-pairing):** Grant the one-time `WRITE_SECURE_SETTINGS` permission directly on your phone — no computer and no USB cable required. KeepADB pairs locally over loopback TLS 1.3 + SPAKE2 using Android's pairing dialog code and discards its ephemeral key afterwards. (The opt-in [fixed TCP port](docs/fixed-port.md) uses a separate, stored key.)
 - **Browser WebUSB & classic USB `adb` fallbacks:** If self-pairing cannot be used, open [`https://keepadb.roteson.de/setup`](https://keepadb.roteson.de/setup) in Chrome or Edge to grant the permission over USB right from your browser (nothing leaves the browser), or use the proven manual `adb` command (with a one-tap **Share command** action in the setup assistant).
 - **Control from anywhere:** Main screen switch, Quick Settings tile, up to three **profile switch** tiles, **launcher shortcuts** (long-press the app icon for Toggle Wifi-ADB, Wi-Fi networks, and Settings), and two adaptive home-screen widgets (**KeepADB controls** and **KeepADB overview**).
@@ -61,7 +68,9 @@ What sets KeepADB apart:
   KeepADB sends the verified Wifi-ADB endpoint to your own HTTP(S) receiver whenever it changes,
   and optionally re-sends it on a schedule, so a CI job, a test farm or a home-lab script can
   connect with `adb connect` without looking up the port by hand. See the
-  [webhook contract](docs/webhook-register.md).
+  [webhook contract](docs/webhook-register.md). If you would rather not run a receiver, the
+  opt-in [fixed TCP port](docs/fixed-port.md) keeps ADB on a port you choose, at the cost of
+  unencrypted TCP.
 
 The table describes each project as its own documentation does; it is not a review. If a statement
 about another project is out of date, please open an issue.
@@ -97,8 +106,9 @@ restrictions, not KeepADB bugs; see [docs/oem-setup.md](docs/oem-setup.md).
 - **Quick Settings:** add the KeepADB tile to the active tiles and toggle from the Quick Settings
   panel.
 - **Profile switches:** up to three extra Quick Settings tiles (Settings → Profile switches). Each
-  turns Wifi-ADB on with its own set of options (Keep-Alive, timer, force mode, Webhook Sync) and
-  off again with a second tap. See [docs/profile-switches.md](docs/profile-switches.md).
+  turns Wifi-ADB on with its own set of options (Keep-Alive, timer, force mode, Webhook Sync,
+  fixed TCP port) and off again with a second tap. See
+  [docs/profile-switches.md](docs/profile-switches.md).
 - **Wifi-ADB timer:** the "Timer" button below the home switch (15 min to 24 h, or the
   "Wifi-ADB with timer" launcher shortcut) turns Wifi-ADB on and off again when the time is up.
   While it runs, the notification counts down and offers "Off now" and "+1 h"; on the home screen
@@ -187,7 +197,9 @@ short hint with a button that opens **Settings → Webhook & Endpoint Sync**.
 Under **Settings → Webhook & Endpoint Sync**, you can also turn on **Periodic refresh** (off by default, based on work by `@inaciopestana`): while Keep-Alive and Webhook Sync are active, KeepADB periodically re-sends the active endpoint (15 min, 30 min, 1 hour, 4 hours default on enable, 12 hours, or 24 hours) so external receivers with expiring entries stay updated. The hour-based intervals repeat one minute before the full hour (for example every 3 h 59 min for "4 hours"), so a refresh lands before an expiry window of the same length runs out.
 
 The [webhook contract](docs/webhook-register.md) describes the exact message, deletion requests,
-local opt-in rule, and the boundary between the app sender and an external receiver.
+local opt-in rule, and the boundary between the app sender and an external receiver. While the
+fixed TCP port is active, the message also carries the fixed endpoint in separate fields; the
+regular Wifi-ADB endpoint stays unchanged.
 
 ## Privacy and security
 
