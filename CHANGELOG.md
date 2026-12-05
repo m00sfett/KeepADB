@@ -29,6 +29,11 @@ are retrospective issue-version records and were never published as separate rel
 ### Fixed
 - The diagnostics ring buffer no longer fills up with `notification_removed` while Wifi-ADB is off (#1111). SystemUI re-binds the tile services every few seconds (about every 5 s on the CUBOT P60), and every bind refreshed the endpoint coordinator, which logged the off event again: 42 entries in four minutes pushed user actions and toggles out of the 128-entry export within about 15 minutes. `KeepADBEndpointCoordinator` now records the off event (`notification_removed` or the Keep-Alive waiting `notification_updated`) once per transition and again only after Wifi-ADB was seen on. The cleanup itself still runs on every refresh.
 
+## [1.16.23] - Unreleased
+
+### Fixed
+- A locked enable on the main Quick Settings tile is no longer lost when SystemUI destroys the tile service while the unlock prompt is up (#1110), the same failure mode as #1108. `KeepADBServiceStartActivity.launchEnableAfterUnlock()` now takes every locked enable on all supported versions, not only on Android 14+ when a background start would be refused; the trampoline asks for the unlock and enables afterwards, with the #1022 newer-intent check unchanged. `unlockAndRun` remains only as the fallback when the tile is no longer bound. Unlocked taps and disables are unchanged.
+
 ## [1.16.22] - Unreleased
 
 ### Fixed
