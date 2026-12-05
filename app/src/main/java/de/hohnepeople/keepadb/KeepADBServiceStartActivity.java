@@ -21,7 +21,7 @@ import android.widget.Toast;
  * <p>On a locked device the collapse from an {@code unlockAndRun} continuation is ignored by the
  * system on Android 14+, and on any version the continuation is lost when SystemUI destroys the
  * tile service while the prompt is up (#1108). A locked profile tile therefore starts this activity
- * right away instead, on every version. It is not shown over the lock
+ * right away instead, on every version, and so does a locked enable on the main tile (#1110). It is not shown over the lock
  * screen: the system asks for the credential first (#586), and only a successful unlock brings it
  * up, where it performs the enable or the profile activation itself. A newer explicit decision
  * since the tap wins (#1022).
@@ -258,11 +258,12 @@ public class KeepADBServiceStartActivity extends Activity {
         return launch(tile, new Intent().putExtra(EXTRA_ACTION, ACTION_SYNC));
     }
 
-    /** Locked main tile: the enable runs here after the unlock. Returns whether it launched. */
+    /**
+     * Locked main tile: the enable runs here after the unlock. Returns whether it launched.
+     * #1110: every locked enable comes here, on every version, because SystemUI may destroy the
+     * tile service while the unlock prompt is up and the unlockAndRun continuation dies with it.
+     */
     static boolean launchEnableAfterUnlock(TileService tile, long generation) {
-        if (!backgroundStartRefused(tile) || !KeepADBPreferences.isKeepAliveEffective(tile)) {
-            return false;
-        }
         return launch(tile, new Intent().putExtra(EXTRA_ACTION, ACTION_ENABLE)
                 .putExtra(EXTRA_GENERATION, generation));
     }

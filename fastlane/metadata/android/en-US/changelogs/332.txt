@@ -1,0 +1,1 @@
+Switching Wifi-ADB on from the Quick Settings tile on the lock screen now reliably takes effect after unlocking; before, the tap could be lost while the PIN prompt was open.
