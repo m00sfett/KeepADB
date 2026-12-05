@@ -51,6 +51,7 @@ public class KeepADBPairingTimeoutTest {
         Settings.Global.putString(context.getContentResolver(), KeepADBPairingTimeout.SETTING, null);
         shadowOf((Application) context).grantPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBPairingTimeout.setObserved(false);
     }
 
     @Test
@@ -114,6 +115,26 @@ public class KeepADBPairingTimeoutTest {
         assertTrue(toggle.isChecked());
         toggle.performClick();
         assertEquals("no stale 30 days", KeepADBPairingTimeout.DEFAULT_MS, system());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void twoQueuedOutsideChangesStillDropTheMemory() {
+        put(30 * DAY);
+        org.robolectric.android.controller.ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        assertTrue(KeepADBPairingTimeout.turnOff(context));
+        shadowOf(android.os.Looper.getMainLooper()).idle(); // own write: memory stays
+        assertEquals(30 * DAY, prefs().getLong(KeepADBPairingTimeout.KEY_PAIRING_TIMEOUT_PREVIOUS, -1));
+
+        // The main looper is paused in tests: both callbacks are queued before either runs.
+        put(DAY);
+        put(0L);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+
+        assertFalse(prefs().contains(KeepADBPairingTimeout.KEY_PAIRING_TIMEOUT_PREVIOUS));
+        assertTrue(KeepADBPairingTimeout.restore(context));
+        assertEquals(KeepADBPairingTimeout.DEFAULT_MS, system());
         controller.pause().stop().destroy();
     }
 
