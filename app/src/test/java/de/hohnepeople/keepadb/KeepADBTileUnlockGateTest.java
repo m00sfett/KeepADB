@@ -10,6 +10,7 @@ import android.app.Application;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Looper;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -113,9 +114,11 @@ public class KeepADBTileUnlockGateTest {
      */
     @Test
     @Config(sdk = 31)
-    public void lockedEnableOnAndroid12GoesThroughTheTrampoline() {
+    public void lockedEnableOnAndroid12GoesThroughTheTrampoline() throws Exception {
         KeepADBFakeSettingsGateway gateway = offState();
         setDeviceLocked(true);
+        KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+        shadowOf(keyguard).setKeyguardLocked(true);
         CapturingTileService tile = startTile(CapturingTileService.class);
         Intent trampoline;
         try {
@@ -130,8 +133,21 @@ public class KeepADBTileUnlockGateTest {
             tile.onStopListening();
         }
 
-        setDeviceLocked(false);
+        // Resumed behind the keyguard, the trampoline only asks; the enable follows the unlock.
         Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("no write while locked", gateway.writes.isEmpty());
+        java.lang.reflect.Field field =
+                org.robolectric.shadows.ShadowKeyguardManager.class.getDeclaredField("callback");
+        field.setAccessible(true);
+        KeyguardManager.KeyguardDismissCallback callback =
+                (KeyguardManager.KeyguardDismissCallback) field.get(null);
+        assertNotNull("the trampoline did not ask for the unlock", callback);
+
+        setDeviceLocked(false);
+        shadowOf(keyguard).setKeyguardLocked(false);
+        callback.onDismissSucceeded();
+        shadowOf(Looper.getMainLooper()).idle();
         assertEquals(Collections.singletonList(true), gateway.writes);
         assertTrue(gateway.isEnabled(context));
     }
