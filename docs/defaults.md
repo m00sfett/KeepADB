@@ -173,7 +173,10 @@ app, and it is ignored after a reboot.
 
 Android permissions are not app settings and are all ungranted on a new installation: precise
 location, “Allow all the time,” notifications, and exemption from battery optimization.
-`WRITE_SECURE_SETTINGS` is granted only through the one-time `adb shell pm grant`. `allowBackup`
+`WRITE_SECURE_SETTINGS` is granted only through the one-time `adb shell pm grant`. The
+self-pairing run can additionally grant precise location, background location and the battery
+exemption, but only items the user ticks in that run; all are unticked by default
+([SECURITY.md](../SECURITY.md#opt-in-permission-checklist-1123)). `allowBackup`
 is off and `data_extraction_rules.xml` excludes every domain, so neither defaults nor existing
 data are transferred through backup or when changing devices. The only way settings leave the
 device is a file the user exports under Settings → Settings backup (#1001,
