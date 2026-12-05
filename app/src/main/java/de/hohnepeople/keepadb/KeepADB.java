@@ -251,6 +251,26 @@ final class KeepADB {
     }
 
     /**
+     * A roam can keep the same ConnectivityManager Network (#1122). Compare the Wi-Fi association
+     * Android exposes to the app with the one at the last attempt. Masked identities and routine
+     * capability updates on the same access point leave the retry window in place.
+     */
+    static synchronized boolean noteRecoveryAccessPointChanged(Context context) {
+        if (!recoveryBackoff.hasAttemptedBssid()
+                || !recoveryBackoff.reopenForAccessPoint(currentRecoveryBssid(context))) {
+            return false;
+        }
+        KeepADBDiagnostics.event(context, "wifi_change", "keep_alive",
+                "access_point_changed", "reason=recovery_window_reopened");
+        return true;
+    }
+
+    private static String currentRecoveryBssid(Context context) {
+        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(context);
+        return identity.isKnown() ? identity.bssid : null;
+    }
+
+    /**
      * Reopens the #496 automatic-enable backoff ahead of its fallback timer. Called for every
      * explicit trigger that is not already covered elsewhere: an externally observed successful
      * readback and a fresh app/service instance. (A network change goes through {@link
@@ -741,7 +761,9 @@ final class KeepADB {
                 return ToggleResult.GUARD_ABORTED;
             }
         }
+        boolean automaticEnable = on && !isManualSource(source);
         try {
+            String attemptedBssid = automaticEnable ? currentRecoveryBssid(appContext) : null;
             boolean writeAccepted = gateway.write(appContext, on);
             if (!writeAccepted) {
                 // #309: a rejected write is a failure, not a success with a footnote. Recording
@@ -783,8 +805,9 @@ final class KeepADB {
             // disable is not part of the re-enable loop this guards against. Note that `actual`
             // above is deliberately *not* what decides success here: see
             // KeepADBRecoveryBackoff#SUCCESS_CONFIRMATION_MS.
-            if (on && !isManualSource(source)) {
-                recordAutomaticAttemptAndScheduleConfirmation(appContext, source, token);
+            if (automaticEnable) {
+                recordAutomaticAttemptAndScheduleConfirmation(appContext, source, token,
+                        attemptedBssid);
             }
             if (isManualSource(source)) {
                 // #864: a manual enable on this Wi-Fi exempts it from the untrusted-network
@@ -895,8 +918,8 @@ final class KeepADB {
      * releases the block.
      */
     private static void recordAutomaticAttemptAndScheduleConfirmation(Context appContext,
-            String source, long token) {
-        recoveryBackoff.recordAttempt(scheduler.elapsedRealtimeMs());
+            String source, long token, String attemptedBssid) {
+        recoveryBackoff.recordAttempt(scheduler.elapsedRealtimeMs(), attemptedBssid);
         if (pendingBackoffConfirmationRunnable != null) {
             scheduler.removeCallbacks(pendingBackoffConfirmationRunnable);
         }

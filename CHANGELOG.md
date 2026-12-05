@@ -24,6 +24,13 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.27] - Unreleased
+
+### Fixed
+- Keep-Alive opens a fresh recovery window when Wi-Fi moves to a different known access point
+  while Android keeps the same network handle (#1122). A routine Wi-Fi update or a masked
+  identity leaves the existing retry window in place.
+
 ## [1.16.26] - Unreleased
 
 Planned: this new user-facing setting makes the next stable F-Droid release a minor step

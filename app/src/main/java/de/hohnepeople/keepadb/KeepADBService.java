@@ -298,6 +298,7 @@ public class KeepADBService extends Service {
         if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)) {
             return AutoEnableBlock.UNTRUSTED_NETWORK;
         }
+        KeepADB.noteRecoveryAccessPointChanged(context);
         if (KeepADB.isAutomaticEnableBackoffBlocked()) {
             return AutoEnableBlock.RECOVERY_BACKOFF;
         }
@@ -790,13 +791,15 @@ public class KeepADBService extends Service {
                 //
                 // #310: deliberately does NOT advance KeepADB's network generation. It cannot
                 // distinguish a roam from an RSSI update, so counting it would cancel perfectly
-                // valid automatic enables at random on a busy link -- the exact false-negative
-                // the throttle above already exists to bound. A genuine network change reaches
-                // onAvailable()/onLost(); a same-network roam to another BSSID is still caught
-                // at write time by the trust re-check in isAutoEnableStillPermitted().
+                // valid automatic enables at random on a busy link. #1122: use this as a wake-up
+                // for the recovery check only if the current association has a different known
+                // BSSID from the last attempt, regardless of which Network sent the callback.
                 @Override
                 public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                     if (!foregroundReady) return;
+                    if (KeepADB.noteRecoveryAccessPointChanged(KeepADBService.this)) {
+                        recheckAndEnable();
+                    }
                     long now = SystemClock.elapsedRealtime();
                     if (now - lastCapabilitiesRecheckTime < CAPABILITIES_RECHECK_MIN_INTERVAL_MS) return;
                     lastCapabilitiesRecheckTime = now;
