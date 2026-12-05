@@ -317,4 +317,30 @@ public class KeepADBEndpointCoordinatorTest {
         field.setAccessible(true);
         field.set(null, value);
     }
+
+    /** #1111: tile re-binds refresh every few seconds while off; the event is logged once. */
+    @Test
+    public void repeatedRefreshWhileOffRecordsTheOffEventOnce() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+
+        for (int i = 0; i < 5; i++) KeepADBEndpointCoordinator.refresh(context);
+        assertEquals(1, offEvents());
+
+        gateway.setEnabledByUser(true);
+        KeepADBEndpointCoordinator.refresh(context);
+        gateway.setEnabledByUser(false);
+        KeepADBEndpointCoordinator.refresh(context);
+        KeepADBEndpointCoordinator.refresh(context);
+        assertEquals("a new off transition is logged again", 2, offEvents());
+    }
+
+    private int offEvents() {
+        String export = KeepADBDiagnostics.export(context);
+        String needle = "event=notification_removed source=notification outcome=success detail=wireless_debugging_off";
+        int count = 0;
+        for (int at = export.indexOf(needle); at >= 0; at = export.indexOf(needle, at + 1)) count++;
+        return count;
+    }
+
 }

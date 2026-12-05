@@ -46,6 +46,8 @@ final class KeepADBEndpointCoordinator {
     private static long discoveryRequestGeneration;
     private static long endpointVerificationToken;
     private static Object activeDiscoveryOwner;
+    /** #1111: the off event last recorded, so a refresh while already off does not log again. */
+    private static String lastOffEvent;
     // #351: whether a verifyCachedEndpointAsync() worker Thread is currently running. Repeated
     // triggers (the unthrottled 60s heartbeat and the throttled roam callback can both land here
     // within a short window) used to each spawn their own raw Thread + blocking socket check, so
@@ -192,6 +194,7 @@ final class KeepADBEndpointCoordinator {
         currentPort = 0;
         currentEndpointVerifiedAtMs = 0;
         endpointListener = null;
+        lastOffEvent = null;
         resetReachableConfirmed();
         verificationInFlight = false;
         verificationWorkerStartCountForTesting = 0;
@@ -279,6 +282,7 @@ final class KeepADBEndpointCoordinator {
             stopOrShowKeepAliveWaiting(appContext);
             return;
         }
+        lastOffEvent = null;
 
         if (currentHost != null && currentPort > 0) {
             cancelRetryLocked();
@@ -620,7 +624,7 @@ final class KeepADBEndpointCoordinator {
      * sharing it via a helper -- several text-contract tests pin {@link #stop}'s exact body.
      */
     private static synchronized void showDisabledKeepAliveWaiting(Context appContext) {
-        KeepADBDiagnostics.event(appContext, "notification_updated", "notification", "waiting_state",
+        recordOffOnce(appContext, "notification_updated", "waiting_state",
                 "wireless_debugging_off_keep_alive_waiting");
         cancelRetryLocked();
         retryAttempt = 0;
@@ -643,7 +647,7 @@ final class KeepADBEndpointCoordinator {
     }
 
     private static synchronized void stop(Context context) {
-        KeepADBDiagnostics.event(context, "notification_removed", "notification", "success", "wireless_debugging_off");
+        recordOffOnce(context, "notification_removed", "success", "wireless_debugging_off");
         cancelRetryLocked();
         retryAttempt = 0;
         discoveryRequestGeneration++;
@@ -662,6 +666,17 @@ final class KeepADBEndpointCoordinator {
         KeepADBNotification.remove(context);
         KeepADBRegisterClient.markUnavailableAsync(context.getApplicationContext());
         postSurfaceRefresh(context.getApplicationContext());
+    }
+
+    /**
+     * #1111: SystemUI re-binds the tiles every few seconds, and each bind refreshes while
+     * Wifi-ADB is off; only the first off of a transition reaches the bounded diagnostics.
+     */
+    private static void recordOffOnce(Context context, String name, String outcome, String detail) {
+        String key = name + "/" + detail;
+        if (key.equals(lastOffEvent)) return;
+        lastOffEvent = key;
+        KeepADBDiagnostics.event(context, name, "notification", outcome, detail);
     }
 
     static synchronized void cancelTileDiscovery(Object tileOwner) {
