@@ -938,6 +938,12 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="pairing_hint_dismiss">Masquer l’astuce</string>
     <string name="connect_help_expiry">Android oublie un ordinateur associé après %1$s sans connexion. Si un point de terminaison affiché renvoie alors « failed to connect », associez-le à nouveau avec les étapes 1 et 2.</string>
     <string name="connect_help_expiry_never">La limite de temps des associations est désactivée (Paramètres → Associations d’ordinateurs) : les ordinateurs associés restent autorisés jusqu’à leur révocation.</string>
+    <string name="pairing_timeout_status_unknown">Android n’indique pas la limite de temps sur ce téléphone.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>

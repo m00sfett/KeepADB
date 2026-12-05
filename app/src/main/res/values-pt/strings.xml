@@ -938,6 +938,12 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="pairing_hint_dismiss">Ocultar dica</string>
     <string name="connect_help_expiry">O Android esquece um computador pareado após %1$s sem conexão. Se um endpoint mostrado então der “failed to connect”, pareie de novo com os passos 1 e 2.</string>
     <string name="connect_help_expiry_never">O limite de tempo de pareamento está desativado (Configurações → Pareamentos de computadores): computadores pareados continuam permitidos até você revogá-los.</string>
+    <string name="pairing_timeout_status_unknown">O Android não informa o limite de tempo neste telefone.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dia</item>
         <item quantity="many">%1$d dias</item>

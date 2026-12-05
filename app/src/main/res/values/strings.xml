@@ -957,6 +957,11 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="pairing_hint_dismiss">Hide hint</string>
     <string name="connect_help_expiry">Android forgets a paired computer after %1$s without a connection. If a shown endpoint then gives “failed to connect”, pair again with steps 1 and 2.</string>
     <string name="connect_help_expiry_never">The pairing time limit is off (Settings → Computer pairings): paired computers stay allowed until you revoke them.</string>
+    <string name="pairing_timeout_status_unknown">Android does not report the time limit on this phone.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

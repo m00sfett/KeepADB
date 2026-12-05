@@ -937,6 +937,11 @@
     <string name="pairing_hint_dismiss">संकेत छिपाएँ</string>
     <string name="connect_help_expiry">अगर पेयर किया गया कंप्यूटर %1$s तक कनेक्ट न हो, तो Android उसे भूल जाता है। अगर तब दिखाया गया पता “failed to connect” दे, तो चरण 1 और 2 से फिर से पेयर करें।</string>
     <string name="connect_help_expiry_never">पेयरिंग की समय-सीमा बंद है (सेटिंग्स → पेयर किए गए कंप्यूटर): पेयर किए गए कंप्यूटर तब तक अनुमत रहते हैं जब तक आप उन्हें रद्द न करें।</string>
+    <string name="pairing_timeout_status_unknown">Android इस फ़ोन पर समय-सीमा नहीं बताता।</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d दिन</item>
         <item quantity="other">%1$d दिन</item>

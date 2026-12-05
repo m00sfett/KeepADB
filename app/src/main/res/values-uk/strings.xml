@@ -939,6 +939,13 @@
     <string name="pairing_hint_dismiss">Сховати підказку</string>
     <string name="connect_help_expiry">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s. Якщо показана адреса тоді видає «failed to connect», пов’яжіть знову у кроках 1 і 2.</string>
     <string name="connect_help_expiry_never">Обмеження часу пов’язання вимкнено (Налаштування → Пов’язані комп’ютери): пов’язані комп’ютери лишаються дозволеними, доки ви їх не відкличете.</string>
+    <string name="pairing_timeout_status_unknown">Android не повідомляє обмеження часу на цьому телефоні.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d хвилину</item>
+        <item quantity="few">%1$d хвилини</item>
+        <item quantity="many">%1$d хвилин</item>
+        <item quantity="other">%1$d хвилини</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дні</item>

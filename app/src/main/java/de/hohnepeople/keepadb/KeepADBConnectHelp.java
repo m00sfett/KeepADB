@@ -122,20 +122,23 @@ final class KeepADBConnectHelp {
     /**
      * #1119: Android forgets a computer after the pairing timeout without a connection; a shown
      * endpoint with "failed to connect" then means: pair again (step 2). The days come from the
-     * system setting.
+     * system setting; an unreadable setting gives no note (empty), never an assumed duration.
      */
     static String expiryText(Context context) {
         Long timeout = KeepADBPairingTimeout.read(context);
         if (timeout != null && timeout == 0L) {
             return context.getString(R.string.connect_help_expiry_never);
         }
+        if (!KeepADBPairingTimeout.expires(timeout)) return "";
         return context.getString(R.string.connect_help_expiry,
                 KeepADBPairingTimeout.duration(context.getResources(), timeout));
     }
 
     private static TextView expiryNote(Context context) {
         TextView view = new TextView(context);
-        view.setText(expiryText(context));
+        String text = expiryText(context);
+        view.setText(text);
+        view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         // night_muted reaches only 3.7:1 on the dialog's gray; the smaller size keeps it secondary.
         view.setTextColor(context.getColor(R.color.night_text));

@@ -936,6 +936,10 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="pairing_hint_dismiss">Sembunyikan petunjuk</string>
     <string name="connect_help_expiry">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi. Jika alamat yang ditampilkan lalu memberi “failed to connect”, pasangkan ulang dengan langkah 1 dan 2.</string>
     <string name="connect_help_expiry_never">Batas waktu pemasangan nonaktif (Setelan → Pemasangan komputer): komputer yang dipasangkan tetap diizinkan sampai Anda mencabutnya.</string>
+    <string name="pairing_timeout_status_unknown">Android tidak melaporkan batas waktu di ponsel ini.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d hari</item>
     </plurals>

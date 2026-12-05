@@ -42,8 +42,9 @@ connection resets its clock.
 ## Keeping pairings without a time limit (opt-in)
 
 **Settings → Computer pairings** shows the current value at all times ("Android forgets a
-paired computer after 7 days without a connection", a custom value in days or hours, or "Paired
-computers never expire") and offers the switch **Keep pairings without a time limit**. It does
+paired computer after 7 days without a connection", a custom value in days, hours or minutes,
+"Paired computers never expire", or "Android does not report the time limit on this phone" when
+the value cannot be read) and offers the switch **Keep pairings without a time limit**. It does
 what Android's own developer option "Disable adb authorization timeout" does: it writes `0`.
 
 - **Off by default.** KeepADB never turns it on by itself: not after an update, a restore, a
@@ -52,7 +53,12 @@ what Android's own developer option "Disable adb authorization timeout" does: it
   offers a button to the developer options, where the revocation lives. No confirmation is
   remembered.
 - **Turning it off** puts back the value KeepADB replaced; if there is none (for example, the
-  timeout was turned off in the developer options), Android's default of 7 days.
+  timeout was turned off in the developer options), Android's default of 7 days. If the value
+  was changed outside KeepADB in the meantime, that value stays and nothing is written.
+- KeepADB writes `0` only after it has stored the value it replaces; if that fails, the timeout
+  stays as it is.
+- An unreadable value is never shown as 7 days: Settings says Android does not report it, and the
+  connect-help note and the endpoint hint stay hidden.
 - **The system value is the only truth**, as for Wifi-ADB itself. If the value changes outside
   KeepADB (developer options, `adb shell settings put global adb_allowed_connection_time ...`),
   the switch follows the system and KeepADB forgets the value it remembered, without writing

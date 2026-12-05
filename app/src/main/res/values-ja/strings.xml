@@ -936,6 +936,10 @@
     <string name="pairing_hint_dismiss">ヒントを非表示</string>
     <string name="connect_help_expiry">ペア設定済みのパソコンが%1$s接続しないと、Android はそのパソコンを忘れます。表示中のアドレスで「failed to connect」になる場合は、手順 1 と 2 でペア設定をやり直してください。</string>
     <string name="connect_help_expiry_never">ペア設定の期限はオフです（設定 → ペア設定済みのパソコン）。ペア設定済みのパソコンは、取り消すまで許可されたままです。</string>
+    <string name="pairing_timeout_status_unknown">このスマートフォンでは Android が期限を報告しません。</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="other">%1$d 分間</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d 日間</item>
     </plurals>

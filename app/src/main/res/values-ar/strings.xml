@@ -941,6 +941,15 @@
     <string name="pairing_hint_dismiss">إخفاء التلميح</string>
     <string name="connect_help_expiry">ينسى Android الحاسوب المقترن إذا لم يتصل لمدة %1$s. إذا أعطى العنوان المعروض حينها «failed to connect»، فأقرن الحاسوب من جديد بالخطوتين 1 و2.</string>
     <string name="connect_help_expiry_never">الحد الزمني للاقتران متوقف (الإعدادات ← الحواسيب المقترنة): تبقى الحواسيب المقترنة مسموحًا لها حتى تُبطلها.</string>
+    <string name="pairing_timeout_status_unknown">لا يُبلغ Android عن الحد الزمني على هذا الهاتف.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="zero">%1$d يوم</item>
         <item quantity="one">يوم واحد</item>

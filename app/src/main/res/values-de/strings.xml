@@ -937,6 +937,11 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="pairing_hint_dismiss">Hinweis ausblenden</string>
     <string name="connect_help_expiry">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung. Meldet ein angezeigter Endpunkt dann „failed to connect“, mit Schritt 1 und 2 neu koppeln.</string>
     <string name="connect_help_expiry_never">Das Kopplungs-Zeitlimit ist aus (Einstellungen → Computer-Kopplungen): Gekoppelte Computer bleiben zugelassen, bis du sie widerrufst.</string>
+    <string name="pairing_timeout_status_unknown">Android meldet das Zeitlimit auf diesem Handy nicht.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tagen</item>

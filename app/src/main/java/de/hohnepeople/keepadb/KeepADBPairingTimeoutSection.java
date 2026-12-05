@@ -34,6 +34,9 @@ final class KeepADBPairingTimeoutSection {
                 if (!KeepADBPairingTimeout.restore(activity)) failed();
                 refresh();
             }
+            // Record every transition (also the nonzero one in between) so a dismissal of the
+            // earlier episode cannot hide the warning of the next one.
+            KeepADBWarningState.observe(activity);
         });
         activity.findViewById(R.id.settings_pairing_open_developer).setOnClickListener(
                 v -> KeepADBConnectHelp.openDeveloperOptions(activity));
@@ -90,6 +93,7 @@ final class KeepADBPairingTimeoutSection {
                     if (!access.isChecked() || !revoke.isChecked()) return;
                     if (!KeepADBPairingTimeout.turnOff(activity)) failed();
                     refresh();
+                    KeepADBWarningState.observe(activity);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();

@@ -936,6 +936,10 @@
     <string name="pairing_hint_dismiss">隐藏提示</string>
     <string name="connect_help_expiry">已配对的电脑若 %1$s未连接，Android 就会忘记它。如果此时显示的地址返回“failed to connect”，请按步骤 1 和 2 重新配对。</string>
     <string name="connect_help_expiry_never">配对时间限制已关闭（设置 → 已配对的电脑）：已配对的电脑会一直获得允许，直到你撤消。</string>
+    <string name="pairing_timeout_status_unknown">Android 未在这部手机上报告时间限制。</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d 天</item>
     </plurals>

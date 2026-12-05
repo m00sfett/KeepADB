@@ -937,6 +937,11 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="pairing_hint_dismiss">İpucunu gizle</string>
     <string name="connect_help_expiry">Android, %1$s bağlanmayan eşlenmiş bir bilgisayarı unutur. Gösterilen bağlantı noktası o zaman “failed to connect” verirse 1. ve 2. adımla yeniden eşleyin.</string>
     <string name="connect_help_expiry_never">Eşleme süre sınırı kapalı (Ayarlar → Bilgisayar eşlemeleri): eşlenmiş bilgisayarlar siz kaldırana kadar izinli kalır.</string>
+    <string name="pairing_timeout_status_unknown">Android bu telefonda süre sınırını bildirmiyor.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>

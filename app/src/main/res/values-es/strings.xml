@@ -938,6 +938,12 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="pairing_hint_dismiss">Ocultar aviso</string>
     <string name="connect_help_expiry">Android olvida un ordenador vinculado tras %1$s sin conexión. Si un punto final mostrado da entonces «failed to connect», vincúlalo de nuevo con los pasos 1 y 2.</string>
     <string name="connect_help_expiry_never">El límite de tiempo de vinculación está desactivado (Ajustes → Vinculaciones de ordenadores): los ordenadores vinculados siguen permitidos hasta que los revoques.</string>
+    <string name="pairing_timeout_status_unknown">Android no indica el límite de tiempo en este teléfono.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d día</item>
         <item quantity="many">%1$d días</item>

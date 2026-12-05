@@ -939,6 +939,13 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="pairing_hint_dismiss">Ukryj wskazówkę</string>
     <string name="connect_help_expiry">Android zapomina sparowany komputer, jeśli nie łączył się przez %1$s. Jeśli widoczny punkt końcowy zwraca wtedy „failed to connect”, sparuj ponownie w krokach 1 i 2.</string>
     <string name="connect_help_expiry_never">Limit czasu parowania jest wyłączony (Ustawienia → Sparowane komputery): sparowane komputery pozostają dopuszczone, dopóki ich nie odwołasz.</string>
+    <string name="pairing_timeout_status_unknown">Android nie podaje limitu czasu na tym telefonie.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minutę</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minuty</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dzień</item>
         <item quantity="few">%1$d dni</item>

@@ -938,6 +938,12 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="pairing_hint_dismiss">Nascondi suggerimento</string>
     <string name="connect_help_expiry">Android dimentica un computer associato dopo %1$s senza connessione. Se un endpoint mostrato restituisce «failed to connect», associalo di nuovo con i passaggi 1 e 2.</string>
     <string name="connect_help_expiry_never">Il limite di tempo delle associazioni è disattivato (Impostazioni → Associazioni dei computer): i computer associati restano autorizzati finché non li revochi.</string>
+    <string name="pairing_timeout_status_unknown">Android non indica il limite di tempo su questo telefono.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d giorno</item>
         <item quantity="many">%1$d giorni</item>

@@ -937,6 +937,11 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="pairing_hint_dismiss">Tip verbergen</string>
     <string name="connect_help_expiry">Android vergeet een gekoppelde computer na %1$s zonder verbinding. Geeft een getoond eindpunt dan ‘failed to connect’, koppel dan opnieuw met stap 1 en 2.</string>
     <string name="connect_help_expiry_never">De tijdslimiet voor koppelingen staat uit (Instellingen → Computerkoppelingen): gekoppelde computers blijven toegestaan tot je ze intrekt.</string>
+    <string name="pairing_timeout_status_unknown">Android meldt de tijdslimiet op deze telefoon niet.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagen</item>

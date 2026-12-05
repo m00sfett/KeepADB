@@ -936,6 +936,10 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="pairing_hint_dismiss">Ẩn gợi ý</string>
     <string name="connect_help_expiry">Android quên máy tính đã ghép nối sau %1$s không kết nối. Nếu địa chỉ đang hiển thị khi đó báo “failed to connect”, hãy ghép nối lại bằng bước 1 và 2.</string>
     <string name="connect_help_expiry_never">Giới hạn thời gian ghép nối đang tắt (Cài đặt → Máy tính đã ghép nối): máy tính đã ghép nối vẫn được phép cho đến khi bạn thu hồi.</string>
+    <string name="pairing_timeout_status_unknown">Android không cho biết giới hạn thời gian trên điện thoại này.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="other">%1$d phút</item>
+    </plurals>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d ngày</item>
     </plurals>

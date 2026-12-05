@@ -54,15 +54,66 @@ public class KeepADBPairingTimeoutTest {
     }
 
     @Test
-    public void durationReadsDefaultCustomAndUnreadable() {
-        assertEquals("7 days", KeepADBPairingTimeout.duration(context.getResources(), null));
+    public void durationKeepsTheUnitThatIsExact() {
         assertEquals("7 days", KeepADBPairingTimeout.duration(context.getResources(),
                 KeepADBPairingTimeout.DEFAULT_MS));
         assertEquals("1 day", KeepADBPairingTimeout.duration(context.getResources(), DAY));
         assertEquals("30 days", KeepADBPairingTimeout.duration(context.getResources(), 30 * DAY));
+        assertEquals("36 hours", KeepADBPairingTimeout.duration(context.getResources(), 36 * HOUR));
         assertEquals("3 hours", KeepADBPairingTimeout.duration(context.getResources(), 3 * HOUR));
-        // Below one hour still reads as a duration, never as "0 hours".
-        assertEquals("1 hour", KeepADBPairingTimeout.duration(context.getResources(), 120_000L));
+        assertEquals("2 minutes", KeepADBPairingTimeout.duration(context.getResources(), 120_000L));
+        assertEquals("90 minutes", KeepADBPairingTimeout.duration(context.getResources(), 90 * 60_000L));
+        // Below one minute still reads as a duration, never as "0 minutes".
+        assertEquals("1 minute", KeepADBPairingTimeout.duration(context.getResources(), 1_000L));
+    }
+
+    @Test
+    public void anUnreadableOrNegativeValueIsNeverShownAsSevenDays() {
+        Settings.Global.putString(context.getContentResolver(), KeepADBPairingTimeout.SETTING, "x");
+        assertEquals(null, KeepADBPairingTimeout.read(context));
+        assertEquals(context.getString(R.string.pairing_timeout_status_unknown),
+                KeepADBPairingTimeout.status(context));
+        assertEquals("", KeepADBConnectHelp.expiryText(context));
+        assertFalse(KeepADBPairingTimeout.expires(null));
+        put(-1L);
+        assertEquals(context.getString(R.string.pairing_timeout_status_unknown),
+                KeepADBPairingTimeout.status(context));
+        assertFalse(KeepADBPairingTimeout.expires(-1L));
+    }
+
+    @Test
+    public void switchingOffAfterAnOutsideChangeKeepsTheOutsideValue() {
+        put(30 * DAY);
+        KeepADBPairingTimeout.turnOff(context);
+        put(DAY); // changed in the developer options while Settings was open
+
+        assertTrue(KeepADBPairingTimeout.restore(context));
+
+        assertEquals(DAY, system());
+        assertFalse(prefs().contains(KeepADBPairingTimeout.KEY_PAIRING_TIMEOUT_PREVIOUS));
+    }
+
+    @Test
+    public void aDismissedWarningReturnsWhenTheTimeoutIsTurnedOffAgainInSettings() {
+        put(0L);
+        KeepADBWarningState.Snapshot shown = KeepADBWarningState.observe(context);
+        assertTrue(shown.visible.contains(KeepADBWarningState.Card.LESS_SECURE));
+        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.LESS_SECURE, shown));
+        assertFalse(KeepADBWarningState.observe(context).visible
+                .contains(KeepADBWarningState.Card.LESS_SECURE));
+
+        SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        Switch toggle = activity.findViewById(R.id.settings_pairing_toggle);
+        toggle.performClick(); // timeout back on
+        toggle.performClick(); // and off again, without leaving Settings
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        for (CheckBox box : checkBoxes(dialog.getWindow().getDecorView())) box.setChecked(true);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+
+        assertEquals(0L, system());
+        assertTrue("a new episode shows again", KeepADBWarningState.observe(context).visible
+                .contains(KeepADBWarningState.Card.LESS_SECURE));
     }
 
     @Test

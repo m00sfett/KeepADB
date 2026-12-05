@@ -37,7 +37,10 @@ Planned: this new user-facing setting makes the next stable F-Droid release a mi
   two required acknowledgments (no stored confirmation) and offers the developer options for
   "Revoke USB debugging authorizations". Turning it off restores the replaced value
   (`pairing_timeout_previous`) or the AOSP default of 7 days. The system value is authoritative:
-  an outside change is followed and only drops the remembered value. Not part of profiles or the
+  an outside change is followed and only drops the remembered value, also when it happens while
+  Settings is open (switching off then writes nothing). `0` is written only after the replaced
+  value was stored. An unreadable value reads "Android does not report the time limit" instead of
+  an assumed 7 days. Not part of profiles or the
   settings backup; diagnostics record on, off and outside changes (`pairing_timeout`).
 - Warning reason `pairing_timeout_off` on the "less secure" card while the timeout is `0`,
   whoever set it; closable and mutable like the other reasons on that card; its action opens the
@@ -58,7 +61,7 @@ Planned: this new user-facing setting makes the next stable F-Droid release a mi
 
 ### Documentation
 - New [computer pairings](docs/computer-pairings.md) page; README troubleshooting ("Endpoint shown
-  but `adb connect` fails") and the opt-in; SECURITY.md, PRODUCT.md, `docs/defaults.md`,
+  but `adb connect` fails") and the opt-in; SECURITY.md, `docs/defaults.md`,
   `docs/settings-backup.md`, `docs/fixed-port.md`, `docs/warning-display-state.md` and the docs
   index updated.
 

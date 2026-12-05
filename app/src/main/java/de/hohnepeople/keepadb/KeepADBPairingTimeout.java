@@ -31,7 +31,16 @@ final class KeepADBPairingTimeout {
     /** The system value in milliseconds, or null when it cannot be read. */
     static Long read(Context context) {
         try {
-            return Settings.Global.getLong(context.getContentResolver(), SETTING, DEFAULT_MS);
+            return Settings.Global.getLong(context.getContentResolver(), SETTING);
+        } catch (Settings.SettingNotFoundException missingOrUnparsable) {
+            // Unset means Android uses its default; an unparsable value must stay unknown, not
+            // read as the default the way getLong(..., default) would.
+            try {
+                return Settings.Global.getString(context.getContentResolver(), SETTING) == null
+                        ? DEFAULT_MS : null;
+            } catch (RuntimeException unreadable) {
+                return null;
+            }
         } catch (RuntimeException unreadable) {
             return null;
         }
@@ -48,7 +57,11 @@ final class KeepADBPairingTimeout {
         Long previous = read(context);
         if (previous == null || !KeepADB.hasPermission(context)) return false;
         if (previous == 0L) return true;
-        prefs(context).edit().putLong(KEY_PAIRING_TIMEOUT_PREVIOUS, previous).commit();
+        // Without the remembered value a later switch-off could not put it back: do not write 0.
+        if (!prefs(context).edit().putLong(KEY_PAIRING_TIMEOUT_PREVIOUS, previous).commit()) {
+            KeepADBDiagnostics.event(context, SOURCE, "user", "off_failed", "persist");
+            return false;
+        }
         boolean written = write(context, 0L);
         if (!written) prefs(context).edit().remove(KEY_PAIRING_TIMEOUT_PREVIOUS).commit();
         KeepADBDiagnostics.event(context, SOURCE, "user", written ? "off" : "off_failed", "");
@@ -58,6 +71,13 @@ final class KeepADBPairingTimeout {
     /** Puts the remembered value back, or the AOSP default when there is none. */
     static boolean restore(Context context) {
         if (!KeepADB.hasPermission(context)) return false;
+        Long current = read(context);
+        if (current == null) return false;
+        // Changed outside KeepADB since the screen was drawn: that value wins, nothing is written.
+        if (current != 0L) {
+            reconcile(context);
+            return true;
+        }
         long value = restoreValue(prefs(context).getLong(KEY_PAIRING_TIMEOUT_PREVIOUS, 0L));
         boolean written = write(context, value);
         if (written) prefs(context).edit().remove(KEY_PAIRING_TIMEOUT_PREVIOUS).commit();
@@ -91,24 +111,33 @@ final class KeepADBPairingTimeout {
         prefs(context).edit().putBoolean(KEY_PAIRING_HINT_DISMISSED, true).apply();
     }
 
-    /**
-     * The duration as words, "7 days" or "3 hours". Null (unreadable) reads as the AOSP default;
-     * callers check {@code 0} (never) themselves, because the sentence around it differs.
-     */
-    static String duration(Resources resources, Long ms) {
-        long value = ms == null || ms < 0L ? DEFAULT_MS : ms;
-        if (value >= DAY_MS) {
-            int days = (int) Math.min(Integer.MAX_VALUE, Math.round((double) value / DAY_MS));
-            return resources.getQuantityString(R.plurals.pairing_timeout_days, days, days);
-        }
-        int hours = (int) Math.max(1L, Math.round((double) value / HOUR_MS));
-        return resources.getQuantityString(R.plurals.pairing_timeout_hours, hours, hours);
+    /** Whether a positive timeout was read, the only state in which pairings expire for sure. */
+    static boolean expires(Long ms) {
+        return ms != null && ms > 0L;
     }
 
-    /** The one-line state: "Pairings end after 7 days without a connection." or "never end". */
+    /**
+     * A positive duration as words: whole days as days ("7 days"), other values from one day as
+     * hours ("36 hours"), whole hours as hours, anything shorter as minutes ("2 minutes").
+     */
+    static String duration(Resources resources, long ms) {
+        if (ms >= DAY_MS && ms % DAY_MS == 0L) {
+            int days = (int) Math.min(Integer.MAX_VALUE, ms / DAY_MS);
+            return resources.getQuantityString(R.plurals.pairing_timeout_days, days, days);
+        }
+        if (ms >= DAY_MS || ms % HOUR_MS == 0L) {
+            int hours = (int) Math.min(Integer.MAX_VALUE, Math.round((double) ms / HOUR_MS));
+            return resources.getQuantityString(R.plurals.pairing_timeout_hours, hours, hours);
+        }
+        int minutes = (int) Math.max(1L, Math.round((double) ms / 60_000L));
+        return resources.getQuantityString(R.plurals.pairing_timeout_minutes, minutes, minutes);
+    }
+
+    /** The one-line state: the duration, "never expire", or that Android does not report it. */
     static String status(Context context) {
         Long value = read(context);
-        if (value != null && value == 0L) return context.getString(R.string.pairing_timeout_status_never);
+        if (value == null || value < 0L) return context.getString(R.string.pairing_timeout_status_unknown);
+        if (value == 0L) return context.getString(R.string.pairing_timeout_status_never);
         return context.getString(R.string.pairing_timeout_status_after,
                 duration(context.getResources(), value));
     }

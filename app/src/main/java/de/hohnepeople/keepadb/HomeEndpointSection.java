@@ -161,7 +161,7 @@ final class HomeEndpointSection {
     /** #1119: shown with an endpoint, while the timeout is on and the hint was never closed. */
     private void renderPairingHint(boolean endpointShown) {
         Long timeout = KeepADBPairingTimeout.read(activity);
-        boolean show = endpointShown && (timeout == null || timeout != 0L)
+        boolean show = endpointShown && KeepADBPairingTimeout.expires(timeout)
                 && !KeepADBPairingTimeout.isHintDismissed(activity);
         pairingHintRow.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) {
