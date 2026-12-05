@@ -45,7 +45,11 @@ public class BootReceiver extends BroadcastReceiver {
                 KeepADBDiagnostics.event(context, recoveryEvent, "boot_receiver", "skipped", "persisted_intent_off");
                 return;
             }
-            if (!KeepADBService.start(context)) {
+            // #1112: since Android 15 a stopped app also gets BOOT_COMPLETED when it leaves the
+            // stopped state (e.g. SystemUI binding a tile). That delivery has no background-start
+            // exemption, so a refusal is expected there: no toast for merely opening Quick
+            // Settings; Keep-Alive resumes on the next app open or tile tap.
+            if (!KeepADBService.start(context, false)) {
                 KeepADBDiagnostics.event(context, recoveryEvent, "boot_receiver", "failed", "service_start");
                 Log.e(TAG, "BootReceiver: Failed to start KeepADB foreground service");
                 return;

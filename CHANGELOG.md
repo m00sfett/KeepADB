@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.25] - Unreleased
+
+### Fixed
+- Opening Quick Settings after KeepADB was force-stopped no longer shows the "background start refused" toast on Android 15 and later (#1112). Since Android 15 the system sends `BOOT_COMPLETED` to a stopped app when it leaves the stopped state, here when SystemUI binds a KeepADB tile; that delivery carries no background foreground-service exemption, so `BootReceiver` was refused (`ForegroundServiceStartNotAllowedException`, reproduced on the API 36.1 emulator) and `KeepADBService.start()` posted its refusal toast. `BootReceiver` now starts the service without the toast; the refusal stays in diagnostics (`boot_recovery failed`), and Keep-Alive resumes on the next app open or tile tap as before. A real reboot and an app update are unchanged (both start the service).
+
 ## [1.16.22] - Unreleased
 
 ### Fixed
