@@ -49,7 +49,9 @@ public class KeepADBService extends Service {
     // Network callbacks may overlap during a Wi-Fi handover. Keep the callback's own view so a
     // late onLost(old) cannot invalidate the still-live onAvailable(new) connection.
     private final Set<Network> availableWifiNetworks = ConcurrentHashMap.newKeySet();
+    private static final long RECHECK_MIN_INTERVAL_MS = 300;
     private long lastRecheckTime = 0;
+    private final Runnable accessPointRecheck = this::recheckAndEnable;
     // #276: onCapabilitiesChanged() fires on every routine RSSI update, not just a roam, so the
     // re-verification it triggers is throttled independently of recheckAndEnable()'s own debounce.
     private long lastCapabilitiesRecheckTime = 0;
@@ -244,7 +246,7 @@ public class KeepADBService extends Service {
         // narrow race where two automatic triggers both pass the call-site pre-check before
         // either's write lands and the first one's mismatch engages the backoff.
         return isAutoEnableStillPermittedIgnoringBackoff(context)
-                && !KeepADB.isAutomaticEnableBackoffBlocked();
+                && !KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context);
     }
 
     /**
@@ -298,8 +300,7 @@ public class KeepADBService extends Service {
         if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)) {
             return AutoEnableBlock.UNTRUSTED_NETWORK;
         }
-        KeepADB.noteRecoveryAccessPointChanged(context);
-        if (KeepADB.isAutomaticEnableBackoffBlocked()) {
+        if (KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context)) {
             return AutoEnableBlock.RECOVERY_BACKOFF;
         }
         return AutoEnableBlock.NONE;
@@ -797,8 +798,11 @@ public class KeepADBService extends Service {
                 @Override
                 public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                     if (!foregroundReady) return;
-                    if (KeepADB.noteRecoveryAccessPointChanged(KeepADBService.this)) {
-                        recheckAndEnable();
+                    if (KeepADB.hasRecoveryAccessPointChanged(KeepADBService.this)
+                            && !heartbeatHandler.hasCallbacks(accessPointRecheck)) {
+                        // Coalesce updates arriving inside the main recheck's debounce. The
+                        // eventual check still evaluates Wi-Fi, trust and user intent from scratch.
+                        heartbeatHandler.postDelayed(accessPointRecheck, RECHECK_MIN_INTERVAL_MS);
                     }
                     long now = SystemClock.elapsedRealtime();
                     if (now - lastCapabilitiesRecheckTime < CAPABILITIES_RECHECK_MIN_INTERVAL_MS) return;
@@ -851,6 +855,7 @@ public class KeepADBService extends Service {
     }
 
     private void unregisterNetworkCallback() {
+        heartbeatHandler.removeCallbacks(accessPointRecheck);
         if (!isRegisteredNetworkCallback || networkCallback == null) return;
         ConnectivityManager.NetworkCallback callback = networkCallback;
         isRegisteredNetworkCallback = false;
@@ -906,7 +911,7 @@ public class KeepADBService extends Service {
             return;
         }
         long now = SystemClock.elapsedRealtime();
-        if (now - lastRecheckTime < 300) {
+        if (now - lastRecheckTime < RECHECK_MIN_INTERVAL_MS) {
             Log.d(TAG, "recheckAndEnable skipped (<300ms since last check)");
             return;
         }

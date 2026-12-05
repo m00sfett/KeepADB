@@ -14,9 +14,10 @@ package de.hohnepeople.keepadb;
  * enable attempt per retry window, so the OS pairing dialog is triggered but never spammed. A
  * window ends -- and one fresh attempt is allowed again -- the moment any of the recognized
  * triggers fires: an observed successful readback (the permission was granted), a Wi-Fi network
- * change (including a known access point change on the same Android Network), a manual user
- * action, an app/service restart, or, lacking any of those, the fallback
- * retry timer below. #536 replaced that timer's single flat interval with the two-stage cadence
+ * change, a manual user action, an app/service restart, or, lacking any of those, the fallback
+ * retry timer below. A different known access point can also get a fresh attempt when Android
+ * keeps the same Network, without discarding the old window until a write is accepted on the
+ * new access point. #536 replaced the timer's single flat interval with the two-stage cadence
  * the repo owner specified: the first unconfirmed attempt reopens after {@link
  * #FIRST_RETRY_DELAY_MS} (roughly 2 minutes), and every attempt after that is capped at {@link
  * #RETRY_INTERVAL_MS} (5 minutes) apart -- it never grows further, so a stubborn dialog does not
@@ -87,7 +88,11 @@ final class KeepADBRecoveryBackoff {
      * {@link #reset()}, or its retry delay elapses -- {@link #FIRST_RETRY_DELAY_MS} for the first
      * attempt in the cycle, {@link #RETRY_INTERVAL_MS} (the cap) for every attempt after that.
      */
-    synchronized void recordAttempt(long nowElapsedMs, String bssid) {
+    synchronized boolean recordAttempt(long nowElapsedMs, String bssid) {
+        boolean accessPointChanged = isDifferentAccessPoint(bssid);
+        if (accessPointChanged) {
+            reset();
+        }
         attemptsInCycle++;
         awaitingConfirmation = true;
         attemptedBssid = bssid;
@@ -95,20 +100,17 @@ final class KeepADBRecoveryBackoff {
             long delay = attemptsInCycle <= 1 ? FIRST_RETRY_DELAY_MS : RETRY_INTERVAL_MS;
             blockedUntilElapsedMs = nowElapsedMs + delay;
         }
+        return accessPointChanged;
     }
 
     synchronized boolean hasAttemptedBssid() {
         return attemptedBssid != null;
     }
 
-    /** A known different access point reopens the window even if Android kept the same Network. */
-    synchronized boolean reopenForAccessPoint(String currentBssid) {
-        if (attemptedBssid == null || currentBssid == null
-                || attemptedBssid.equalsIgnoreCase(currentBssid)) {
-            return false;
-        }
-        reset();
-        return true;
+    /** A qualified attempt on a known different access point can start a new window. */
+    synchronized boolean isDifferentAccessPoint(String currentBssid) {
+        return attemptedBssid != null && currentBssid != null
+                && !attemptedBssid.equalsIgnoreCase(currentBssid);
     }
 
     /** True between {@link #recordAttempt} and its delayed stability verdict. */

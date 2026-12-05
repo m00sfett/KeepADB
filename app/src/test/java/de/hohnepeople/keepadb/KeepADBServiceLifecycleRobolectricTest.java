@@ -1298,7 +1298,9 @@ public class KeepADBServiceLifecycleRobolectricTest {
         shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBPreferences.setLastDesiredOn(context, true);
-        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "First access point");
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:02", "Second access point");
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
         connectTo("Mesh", "aa:bb:cc:dd:ee:01");
         KeepADBRevertingSettingsGateway gateway = new KeepADBRevertingSettingsGateway(
@@ -1324,15 +1326,25 @@ public class KeepADBServiceLifecycleRobolectricTest {
             assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
 
             for (String bssid : new String[] {"AA:BB:CC:DD:EE:01",
-                    KeepADBNetworkIdentity.REDACTED_BSSID}) {
+                    KeepADBNetworkIdentity.REDACTED_BSSID, "aa:bb:cc:dd:ee:03"}) {
                 connectTo("Mesh", bssid);
                 deliverCapabilitiesChanged(manager, network);
+                ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
                 assertEquals(1, gateway.writes.size());
                 assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
             }
 
+            connectTo("Mesh", "aa:bb:cc:dd:ee:01");
+            controller.get().recheckAndEnable();
+            assertEquals("Visiting an untrusted AP did not clear the original window",
+                    1, gateway.writes.size());
+
+            // This callback follows a check in the same 300 ms debounce window. The delayed
+            // check must still make an attempt without waiting for the minute heartbeat.
             connectTo("Mesh", "aa:bb:cc:dd:ee:02");
             deliverCapabilitiesChanged(manager, network);
+            assertEquals(1, gateway.writes.size());
+            ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
             assertEquals(2, gateway.writes.size());
             assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
 
