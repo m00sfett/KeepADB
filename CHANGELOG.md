@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.23] - Unreleased
+
+### Fixed
+- A locked enable on the main Quick Settings tile is no longer lost when SystemUI destroys the tile service while the unlock prompt is up (#1110), the same failure mode as #1108. `KeepADBServiceStartActivity.launchEnableAfterUnlock()` now takes every locked enable on all supported versions, not only on Android 14+ when a background start would be refused; the trampoline asks for the unlock and enables afterwards, with the #1022 newer-intent check unchanged. `unlockAndRun` remains only as the fallback when the tile is no longer bound. Unlocked taps and disables are unchanged.
+
 ## [1.16.22] - Unreleased
 
 ### Fixed
