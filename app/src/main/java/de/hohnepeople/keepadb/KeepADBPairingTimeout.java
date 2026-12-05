@@ -25,16 +25,6 @@ final class KeepADBPairingTimeout {
     /** #1119: the hint below the endpoint was closed for good. */
     static final String KEY_PAIRING_HINT_DISMISSED = "pairing_hint_dismissed";
     private static final String SOURCE = "pairing_timeout";
-    /** Own writes whose change notification has not reached the Settings observer yet. */
-    private static final java.util.concurrent.atomic.AtomicInteger pendingOwnWrites =
-            new java.util.concurrent.atomic.AtomicInteger();
-    /** Whether the Settings observer is registered; only then are own writes counted. */
-    private static volatile boolean observed;
-
-    static void setObserved(boolean value) {
-        observed = value;
-        pendingOwnWrites.set(0);
-    }
 
     private KeepADBPairingTimeout() {}
 
@@ -155,29 +145,10 @@ final class KeepADBPairingTimeout {
     }
 
     private static boolean write(Context context, long value) {
-        boolean counted = observed;
-        if (counted) pendingOwnWrites.incrementAndGet();
-        boolean written = false;
         try {
-            written = Settings.Global.putLong(context.getContentResolver(), SETTING, value);
-            return written;
+            return Settings.Global.putLong(context.getContentResolver(), SETTING, value);
         } catch (SecurityException refused) {
             return false;
-        } finally {
-            if (counted && !written) pendingOwnWrites.decrementAndGet();
-        }
-    }
-
-    /**
-     * Called for every change notification while Settings observes the value. A notification of
-     * KeepADB's own write is consumed; any other one is an outside change, which ends KeepADB's
-     * claim on the value even if the system holds 0 again by the time the callback runs.
-     */
-    static void onChangeNotified(Context context) {
-        if (pendingOwnWrites.getAndUpdate(n -> Math.max(0, n - 1)) > 0) return;
-        if (prefs(context).contains(KEY_PAIRING_TIMEOUT_PREVIOUS)) {
-            prefs(context).edit().remove(KEY_PAIRING_TIMEOUT_PREVIOUS).commit();
-            KeepADBDiagnostics.event(context, SOURCE, "external", "changed", "notified");
         }
     }
 

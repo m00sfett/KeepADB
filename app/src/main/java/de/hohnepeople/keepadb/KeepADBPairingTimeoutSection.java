@@ -26,7 +26,6 @@ final class KeepADBPairingTimeoutSection {
             new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
                 @Override
                 public void onChange(boolean selfChange) {
-                    KeepADBPairingTimeout.onChangeNotified(activity);
                     refresh();
                     KeepADBWarningState.observe(activity);
                 }
@@ -68,13 +67,11 @@ final class KeepADBPairingTimeoutSection {
         // observer would cost a running component for a rare case.
         activity.getContentResolver().registerContentObserver(
                 android.provider.Settings.Global.getUriFor(KeepADBPairingTimeout.SETTING), false, observer);
-        KeepADBPairingTimeout.setObserved(true);
         refresh();
     }
 
     void onPause() {
         activity.getContentResolver().unregisterContentObserver(observer);
-        KeepADBPairingTimeout.setObserved(false);
     }
 
     void destroy() {
