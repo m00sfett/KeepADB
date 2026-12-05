@@ -34,8 +34,8 @@ and use different privileges, so the right choice depends on what you need:
 | App | What it is for | Privilege it needs (per its own README) |
 |---|---|---|
 | **KeepADB** | Switch Wifi-ADB (TLS by default, optional fixed TCP port) and, optionally, turn it back on after reboots and network changes under network protection rules, with optional webhook sync | One-time `WRITE_SECURE_SETTINGS` grant: on the phone via self-pairing, in a computer browser over WebUSB, or with `adb`; no root, no Shizuku |
-| [DevSwitch](https://github.com/retransmit/DevSwitch) (`app.devswitch`) | Manual switches for developer options, USB debugging, and “Wireless debugging”, plus a Wireless tab for mDNS discovery and PC pairing; no Keep-Alive or network protection | `WRITE_SECURE_SETTINGS` via `adb`, Shizuku, or root; PC pairing and unpairing require a running Shizuku service |
-| [adb-auto-enable](https://github.com/mouldybread/adb-auto-enable) (`com.tpn.adbautoenable`) | Re-enables “Wireless debugging” on boot and by default moves it to a fixed TCP port (`5555`; can be turned off), for Android 14+ / TV / headless setups, with a local web UI; no Wi-Fi-drop Keep-Alive or network protection | On-device self-pairing through its local web UI (auto-grants `WRITE_SECURE_SETTINGS`); no root |
+| [DevSwitch](https://github.com/retransmit/DevSwitch) (`app.devswitch`) | Manual switches for developer options, USB debugging, and “Wireless debugging”, plus a Wireless tab for mDNS discovery and PC pairing | `WRITE_SECURE_SETTINGS` via `adb`, Shizuku, or root; PC pairing and unpairing require a running Shizuku service |
+| [adb-auto-enable](https://github.com/mouldybread/adb-auto-enable) (`com.tpn.adbautoenable`) | Re-enables “Wireless debugging” on boot and by default moves it to a fixed TCP port (`5555`; can be turned off), for Android 14+ / TV / headless setups, with a local web UI | On-device self-pairing through its local web UI (auto-grants `WRITE_SECURE_SETTINGS`); no root |
 | [WADBS](https://github.com/Smooth-E/wireless-adb-switch) (`wireless-adb-switch`) | Quick on/off switch with home-screen widgets and a Quick Settings tile | Root or Shizuku |
 | [WADB](https://github.com/RikkaApps/WADB) | Switch for ADB over network, Quick Settings tile, option to start on boot | Root |
 | [LADB](https://github.com/tytydraco/LADB) | Local ADB shell on the device itself, with a bundled ADB server (not a switch) | “Wireless debugging” pairing with the app; the README notes it is incompatible with Shizuku |
@@ -215,10 +215,11 @@ endpoint surface marks it “TCP (unencrypted)”. Details: [fixed TCP port](doc
 ## Contributing
 
 Bug reports, device- and OEM-specific findings, translations, and pull requests are welcome:
-open an [issue](https://github.com/m00sfett/KeepADB/issues) or a pull request on GitHub. Build
-requirements, local verification, test dependencies, CI, and the separate release toolchain are
-documented in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities
-privately; [SECURITY.md](SECURITY.md) lists the reporting channels.
+open an [issue](https://github.com/m00sfett/KeepADB/issues) or a
+[pull request](https://github.com/m00sfett/KeepADB/pulls) on GitHub. Build requirements, local
+verification, test dependencies, CI, and the separate release toolchain are documented in
+[CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities privately;
+[SECURITY.md](SECURITY.md) lists the reporting channels.
 
 ## License
 
