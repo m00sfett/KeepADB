@@ -29,6 +29,11 @@ are retrospective issue-version records and were never published as separate rel
 ### Fixed
 - Opening Quick Settings after KeepADB was force-stopped no longer shows the "background start refused" toast on Android 15 and later (#1112). Since Android 15 the system sends `BOOT_COMPLETED` to a stopped app when it leaves the stopped state, here when SystemUI binds a KeepADB tile; that delivery carries no background foreground-service exemption, so `BootReceiver` was refused (`ForegroundServiceStartNotAllowedException`, reproduced on the API 36.1 emulator) and `KeepADBService.start()` posted its refusal toast. `BootReceiver` now starts the service without the toast; the refusal stays in diagnostics (`boot_recovery failed`), and Keep-Alive resumes on the next app open or tile tap as before. A real reboot and an app update are unchanged (both start the service).
 
+## [1.16.24] - Unreleased
+
+### Fixed
+- The diagnostics ring buffer no longer fills up with `notification_removed` while Wifi-ADB is off (#1111). SystemUI re-binds the tile services every few seconds (about every 5 s on the CUBOT P60), and every bind refreshed the endpoint coordinator, which logged the off event again: 42 entries in four minutes pushed user actions and toggles out of the 128-entry export within about 15 minutes. `KeepADBEndpointCoordinator` now records the off event (`notification_removed` or the Keep-Alive waiting `notification_updated`) once per transition and again only after Wifi-ADB was seen on. The cleanup itself still runs on every refresh.
+
 ## [1.16.23] - Unreleased
 
 ### Fixed
