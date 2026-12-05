@@ -939,7 +939,7 @@
     <string name="pairing_hint">Компьютер не подключается? Android забывает сопряжение, если компьютер не подключался %1$s. Нажмите, чтобы выполнить сопряжение снова.</string>
     <string name="pairing_hint_dismiss">Скрыть подсказку</string>
     <string name="connect_help_expiry">Android забывает сопряжённый компьютер, если тот не подключался %1$s. Если показанный адрес тогда выдаёт «failed to connect», выполните сопряжение заново в шаге 2.</string>
-    <string name="connect_help_expiry_never">Ограничение времени сопряжения отключено (Настройки → Сопряжённые компьютеры): сопряжённые компьютеры остаются разрешёнными, пока вы их не отзовёте.</string>
+    <string name="connect_help_expiry_never">Ограничение времени сопряжения отключено (Настройки → Сопряжённые компьютеры): сопряжённые компьютеры сохраняют доступ, пока вы его не отзовёте.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>

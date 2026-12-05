@@ -125,7 +125,8 @@ restrictions, not KeepADB bugs; see [docs/oem-setup.md](docs/oem-setup.md).
   link “Connect a computer…” below it, and the last page of the setup assistant, explain the one-time
   pairing Android requires for each new computer and open Android's developer options.
 - **Reconnect without typing the port:** Android picks a new random Wifi-ADB port each time
-  “Wireless debugging” starts. A computer that is already paired can find the phone over mDNS
+  “Wireless debugging” starts. A computer that is already paired (and has connected within the
+  last 7 days, see [computer pairings](docs/computer-pairings.md)) can find the phone over mDNS
   instead: `adb mdns check` shows whether discovery works, and `adb mdns services` lists the phone
   as `_adb-tls-connect._tcp` with its current address and port. Current platform-tools (checked
   with 37.0.0) connect to paired phones found this way on their own, because

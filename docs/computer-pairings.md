@@ -25,8 +25,8 @@ change it.
 
 ## Troubleshooting: endpoint shown but `adb connect` fails
 
-1. On the phone, open **Developer options → Wireless debugging → Pair device with pairing
-   code**.
+1. On the phone, open **Developer options → “Wireless debugging” → “Pair device with pairing
+   code”**.
 2. On the computer, run `adb pair <ip>:<pairing-port>` with the values shown there and enter
    the code.
 3. Run `adb connect <ip>:<port>` with the endpoint KeepADB shows.

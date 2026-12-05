@@ -342,7 +342,7 @@ public class MainActivityWarningInteractionTest {
         assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.SYSTEM, snapshot));
         assertEquals(4, KeepADBWarningState.observe(context).security().size());
     }
-    @Test public void operationalWarningsHaveNoTriangleAndMuteControlsHaveSixReasons() {
+    @Test public void operationalWarningsHaveNoTriangleAndMuteControlsHaveSevenReasons() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE))
                 .setIgnoringBatteryOptimizations(context.getPackageName(), false);
@@ -353,7 +353,8 @@ public class MainActivityWarningInteractionTest {
         assertTrue(visible(activity, R.id.warning_mute));
         WarningsActivity settings = Robolectric.buildActivity(WarningsActivity.class,
                 new Intent(context, WarningsActivity.class).putExtra(WarningsActivity.EXTRA_MUTES, true)).setup().get();
-        assertEquals(6, countSwitches((ViewGroup) settings.findViewById(android.R.id.content)));
+        // #1120 added pairing_timeout_off to the mutable reasons.
+        assertEquals(7, countSwitches((ViewGroup) settings.findViewById(android.R.id.content)));
         assertNull(findSwitch((ViewGroup) settings.findViewById(android.R.id.content),
                 settings.getString(R.string.force_card_title)));
     }
