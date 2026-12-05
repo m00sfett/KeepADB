@@ -1,0 +1,1 @@
+Exported diagnostics keep their useful entries again: while Wifi-ADB is off, the app no longer logs the same "off" event every few seconds.

@@ -24,6 +24,11 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.24] - Unreleased
+
+### Fixed
+- The diagnostics ring buffer no longer fills up with `notification_removed` while Wifi-ADB is off (#1111). SystemUI re-binds the tile services every few seconds (about every 5 s on the CUBOT P60), and every bind refreshed the endpoint coordinator, which logged the off event again: 42 entries in four minutes pushed user actions and toggles out of the 128-entry export within about 15 minutes. `KeepADBEndpointCoordinator` now records the off event (`notification_removed` or the Keep-Alive waiting `notification_updated`) once per transition and again only after Wifi-ADB was seen on. The cleanup itself still runs on every refresh.
+
 ## [1.16.23] - Unreleased
 
 ### Fixed
