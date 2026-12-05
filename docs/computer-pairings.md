@@ -62,7 +62,10 @@ what Android's own developer option "Disable adb authorization timeout" does: it
 - **The system value is the only truth**, as for Wifi-ADB itself. If the value changes outside
   KeepADB (developer options, `adb shell settings put global adb_allowed_connection_time ...`),
   the switch follows the system and KeepADB forgets the value it remembered, without writing
-  anything.
+  anything. Limit: Android does not say who wrote a value, so if an outside change turns the
+  timeout on and off again before KeepADB sees the intermediate value, KeepADB still treats the
+  `0` as its own; switching off then restores the value KeepADB remembered instead of 7 days. It
+  always restores a time limit, never `0`.
 - Without the system permission the switch is disabled; the state line still shows the value.
 - Settings live only in the app's Settings page; there is no Quick Settings, widget, shortcut or
   automation entry point, so nothing can turn it on from the lock screen.

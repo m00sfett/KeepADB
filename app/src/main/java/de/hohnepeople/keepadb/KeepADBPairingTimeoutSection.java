@@ -62,9 +62,11 @@ final class KeepADBPairingTimeoutSection {
     }
 
     void onResume() {
-        // shortcut: changes while the page is not in front are reconciled on the next resume
-        // only (a nonzero-then-zero sequence in that time keeps the memory); a background
-        // observer would cost a running component for a rare case.
+        // shortcut: the observer rereads the value, so an outside nonzero-then-zero sequence that
+        // completes before a callback runs (or while the page is not in front) looks like
+        // KeepADB's own 0 and keeps the remembered value. Android reports no writer, and counting
+        // notifications misattributes queued ones (review #1120). The effect is bounded: a later
+        // switch-off restores KeepADB's remembered positive value instead of 7 days, never 0.
         activity.getContentResolver().registerContentObserver(
                 android.provider.Settings.Global.getUriFor(KeepADBPairingTimeout.SETTING), false, observer);
         refresh();
