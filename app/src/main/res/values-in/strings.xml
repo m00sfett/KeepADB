@@ -930,12 +930,11 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="pairing_timeout_warning">Tanpa batas waktu, setiap komputer yang pernah dipasangkan atau diizinkan lewat USB tetap punya akses ADB penuh ke ponsel ini: bisa memasang aplikasi, membaca data, dan merekam layar. Ini termasuk komputer yang hilang, dicuri, dijual, atau dipakai bersama. Dengan Keep-Alive, mode Force, atau port TCP tetap, akses ini tetap terbuka tanpa batas. Aktifkan hanya jika Anda mengenal setiap komputer yang pernah dipasangkan.</string>
     <string name="pairing_timeout_confirm_access">Setiap komputer yang pernah dipasangkan tetap punya akses penuh sampai saya mencabutnya.</string>
     <string name="pairing_timeout_confirm_revoke">Saya tahu tempat mencabutnya: Opsi developer → “Cabut otorisasi debug USB”.</string>
-    <string name="pairing_timeout_risk_confirm">Matikan batas waktu</string>
     <string name="pairing_timeout_write_failed">Android tidak menerima perubahan.</string>
     <string name="pairing_timeout_warning_label">Komputer yang dipasangkan tidak pernah kedaluwarsa</string>
     <string name="pairing_hint">Komputer tidak bisa tersambung? Android melupakan pemasangan setelah %1$s tanpa koneksi. Ketuk untuk memasangkan ulang.</string>
     <string name="pairing_hint_dismiss">Sembunyikan petunjuk</string>
-    <string name="connect_help_expiry">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi. Jika alamat yang ditampilkan lalu memberi “failed to connect”, pasangkan ulang dengan langkah 2.</string>
+    <string name="connect_help_expiry">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi. Jika alamat yang ditampilkan lalu memberi “failed to connect”, pasangkan ulang dengan langkah 1 dan 2.</string>
     <string name="connect_help_expiry_never">Batas waktu pemasangan nonaktif (Setelan → Pemasangan komputer): komputer yang dipasangkan tetap diizinkan sampai Anda mencabutnya.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d hari</item>

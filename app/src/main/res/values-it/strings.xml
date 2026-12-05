@@ -932,12 +932,11 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="pairing_timeout_warning">Senza limite di tempo, ogni computer mai associato o autorizzato via USB mantiene pieno accesso ADB a questo telefono: può installare app, leggere dati e registrare lo schermo. Questo vale anche per computer persi, rubati, venduti o condivisi. Con Keep-Alive, la modalità Force o la porta TCP fissa, questo accesso resta aperto a tempo indeterminato. Attivalo solo se conosci ogni computer mai associato.</string>
     <string name="pairing_timeout_confirm_access">Ogni computer mai associato mantiene pieno accesso finché non lo revoco.</string>
     <string name="pairing_timeout_confirm_revoke">So dove revocarlo: Opzioni sviluppatore → «Revoca autorizzazioni debug USB».</string>
-    <string name="pairing_timeout_risk_confirm">Togli il limite di tempo</string>
     <string name="pairing_timeout_write_failed">Android non ha accettato la modifica.</string>
     <string name="pairing_timeout_warning_label">I computer associati non scadono mai</string>
     <string name="pairing_hint">Il computer non si connette? Android dimentica un’associazione dopo %1$s senza connessione. Tocca per associarlo di nuovo.</string>
     <string name="pairing_hint_dismiss">Nascondi suggerimento</string>
-    <string name="connect_help_expiry">Android dimentica un computer associato dopo %1$s senza connessione. Se un endpoint mostrato restituisce «failed to connect», associalo di nuovo con il passaggio 2.</string>
+    <string name="connect_help_expiry">Android dimentica un computer associato dopo %1$s senza connessione. Se un endpoint mostrato restituisce «failed to connect», associalo di nuovo con i passaggi 1 e 2.</string>
     <string name="connect_help_expiry_never">Il limite di tempo delle associazioni è disattivato (Impostazioni → Associazioni dei computer): i computer associati restano autorizzati finché non li revochi.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d giorno</item>

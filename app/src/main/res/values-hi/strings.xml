@@ -931,12 +931,11 @@
     <string name="pairing_timeout_warning">समय-सीमा बंद होने पर, हर वह कंप्यूटर जिसे कभी पेयर किया गया या USB से अनुमति दी गई, इस फ़ोन पर पूरा ADB एक्सेस रखता है: वह ऐप इंस्टॉल कर सकता है, डेटा पढ़ सकता है और स्क्रीन रिकॉर्ड कर सकता है। इसमें खोए, चोरी हुए, बेचे गए या साझा कंप्यूटर भी शामिल हैं। Keep-Alive, Force मोड या फ़िक्स्ड TCP पोर्ट के साथ यह एक्सेस अनिश्चित काल तक खुला रहता है। इसे तभी चालू करें जब आप कभी पेयर किए गए हर कंप्यूटर को जानते हों।</string>
     <string name="pairing_timeout_confirm_access">कभी पेयर किया गया हर कंप्यूटर तब तक पूरा एक्सेस रखता है जब तक मैं उसे रद्द न करूँ।</string>
     <string name="pairing_timeout_confirm_revoke">मुझे पता है कि इसे कहाँ रद्द करना है: डेवलपर विकल्प → “USB डीबगिंग प्राधिकरण रद्द करें”।</string>
-    <string name="pairing_timeout_risk_confirm">समय-सीमा हटाएँ</string>
     <string name="pairing_timeout_write_failed">Android ने बदलाव स्वीकार नहीं किया।</string>
     <string name="pairing_timeout_warning_label">पेयर किए गए कंप्यूटर कभी समाप्त नहीं होते</string>
     <string name="pairing_hint">कंप्यूटर कनेक्ट नहीं हो रहा? अगर कंप्यूटर %1$s तक कनेक्ट न हो, तो Android पेयरिंग भूल जाता है। फिर से पेयर करने के लिए टैप करें।</string>
     <string name="pairing_hint_dismiss">संकेत छिपाएँ</string>
-    <string name="connect_help_expiry">अगर पेयर किया गया कंप्यूटर %1$s तक कनेक्ट न हो, तो Android उसे भूल जाता है। अगर तब दिखाया गया पता “failed to connect” दे, तो चरण 2 से फिर से पेयर करें।</string>
+    <string name="connect_help_expiry">अगर पेयर किया गया कंप्यूटर %1$s तक कनेक्ट न हो, तो Android उसे भूल जाता है। अगर तब दिखाया गया पता “failed to connect” दे, तो चरण 1 और 2 से फिर से पेयर करें।</string>
     <string name="connect_help_expiry_never">पेयरिंग की समय-सीमा बंद है (सेटिंग्स → पेयर किए गए कंप्यूटर): पेयर किए गए कंप्यूटर तब तक अनुमत रहते हैं जब तक आप उन्हें रद्द न करें।</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d दिन</item>

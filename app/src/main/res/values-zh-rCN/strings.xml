@@ -930,12 +930,11 @@
     <string name="pairing_timeout_warning">取消时间限制后，所有曾经配对或通过 USB 允许的电脑都会保留对这部手机的完整 ADB 访问权限：可以安装应用、读取数据和录制屏幕。这也包括丢失、被盗、售出或共用的电脑。配合 Keep-Alive、Force 模式或固定 TCP 端口时，这种访问会无限期保持开放。只有在你了解每一台曾经配对过的电脑时才开启。</string>
     <string name="pairing_timeout_confirm_access">每台曾经配对的电脑都会保留完整访问权限，直到我撤消为止。</string>
     <string name="pairing_timeout_confirm_revoke">我知道在哪里撤消：开发者选项 →“撤消 USB 调试授权”。</string>
-    <string name="pairing_timeout_risk_confirm">取消时间限制</string>
     <string name="pairing_timeout_write_failed">Android 未接受此更改。</string>
     <string name="pairing_timeout_warning_label">已配对的电脑永不过期</string>
     <string name="pairing_hint">电脑无法连接？电脑 %1$s未连接时，Android 会忘记配对。点按即可重新配对。</string>
     <string name="pairing_hint_dismiss">隐藏提示</string>
-    <string name="connect_help_expiry">已配对的电脑若 %1$s未连接，Android 就会忘记它。如果此时显示的地址返回“failed to connect”，请按步骤 2 重新配对。</string>
+    <string name="connect_help_expiry">已配对的电脑若 %1$s未连接，Android 就会忘记它。如果此时显示的地址返回“failed to connect”，请按步骤 1 和 2 重新配对。</string>
     <string name="connect_help_expiry_never">配对时间限制已关闭（设置 → 已配对的电脑）：已配对的电脑会一直获得允许，直到你撤消。</string>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d 天</item>

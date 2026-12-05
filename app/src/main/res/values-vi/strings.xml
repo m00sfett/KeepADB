@@ -930,12 +930,11 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="pairing_timeout_warning">Khi tắt giới hạn thời gian, mọi máy tính từng được ghép nối hoặc cho phép qua USB đều giữ toàn quyền truy cập ADB vào điện thoại này: có thể cài ứng dụng, đọc dữ liệu và ghi màn hình. Điều này gồm cả máy tính bị mất, bị đánh cắp, đã bán hoặc dùng chung. Với Keep-Alive, chế độ Force hoặc cổng TCP cố định, quyền truy cập này mở vô thời hạn. Chỉ bật nếu bạn biết mọi máy tính từng được ghép nối.</string>
     <string name="pairing_timeout_confirm_access">Mọi máy tính từng được ghép nối giữ toàn quyền truy cập cho đến khi tôi thu hồi.</string>
     <string name="pairing_timeout_confirm_revoke">Tôi biết nơi thu hồi: Tùy chọn cho nhà phát triển → “Thu hồi ủy quyền gỡ lỗi USB”.</string>
-    <string name="pairing_timeout_risk_confirm">Tắt giới hạn thời gian</string>
     <string name="pairing_timeout_write_failed">Android không chấp nhận thay đổi.</string>
     <string name="pairing_timeout_warning_label">Máy tính đã ghép nối không bao giờ hết hạn</string>
     <string name="pairing_hint">Máy tính không kết nối được? Android quên ghép nối sau %1$s không kết nối. Nhấn để ghép nối lại.</string>
     <string name="pairing_hint_dismiss">Ẩn gợi ý</string>
-    <string name="connect_help_expiry">Android quên máy tính đã ghép nối sau %1$s không kết nối. Nếu địa chỉ đang hiển thị khi đó báo “failed to connect”, hãy ghép nối lại bằng bước 2.</string>
+    <string name="connect_help_expiry">Android quên máy tính đã ghép nối sau %1$s không kết nối. Nếu địa chỉ đang hiển thị khi đó báo “failed to connect”, hãy ghép nối lại bằng bước 1 và 2.</string>
     <string name="connect_help_expiry_never">Giới hạn thời gian ghép nối đang tắt (Cài đặt → Máy tính đã ghép nối): máy tính đã ghép nối vẫn được phép cho đến khi bạn thu hồi.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d ngày</item>

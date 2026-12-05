@@ -933,12 +933,11 @@
     <string name="pairing_timeout_warning">Без ограничения времени каждый компьютер, который когда-либо был сопряжён или разрешён по USB, сохраняет полный доступ ADB к этому телефону: он может устанавливать приложения, читать данные и записывать экран. Это касается и потерянных, украденных, проданных или общих компьютеров. С Keep-Alive, режимом Force или фиксированным TCP-портом этот доступ остаётся открытым бессрочно. Включайте, только если знаете каждый компьютер, который когда-либо был сопряжён.</string>
     <string name="pairing_timeout_confirm_access">Каждый когда-либо сопряжённый компьютер сохраняет полный доступ, пока я его не отзову.</string>
     <string name="pairing_timeout_confirm_revoke">Я знаю, где его отозвать: «Для разработчиков» → «Отозвать доступ для отладки по USB».</string>
-    <string name="pairing_timeout_risk_confirm">Отключить ограничение</string>
     <string name="pairing_timeout_write_failed">Android не принял изменение.</string>
     <string name="pairing_timeout_warning_label">Сопряжённые компьютеры не истекают</string>
     <string name="pairing_hint">Компьютер не подключается? Android забывает сопряжение, если компьютер не подключался %1$s. Нажмите, чтобы выполнить сопряжение снова.</string>
     <string name="pairing_hint_dismiss">Скрыть подсказку</string>
-    <string name="connect_help_expiry">Android забывает сопряжённый компьютер, если тот не подключался %1$s. Если показанный адрес тогда выдаёт «failed to connect», выполните сопряжение заново в шаге 2.</string>
+    <string name="connect_help_expiry">Android забывает сопряжённый компьютер, если тот не подключался %1$s. Если показанный адрес тогда выдаёт «failed to connect», выполните сопряжение заново в шагах 1 и 2.</string>
     <string name="connect_help_expiry_never">Ограничение времени сопряжения отключено (Настройки → Сопряжённые компьютеры): сопряжённые компьютеры сохраняют доступ, пока вы его не отзовёте.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d день</item>

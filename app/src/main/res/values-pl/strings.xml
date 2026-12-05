@@ -933,12 +933,11 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="pairing_timeout_warning">Bez limitu czasu każdy komputer, który kiedykolwiek był sparowany lub dopuszczony przez USB, zachowuje pełny dostęp ADB do tego telefonu: może instalować aplikacje, czytać dane i nagrywać ekran. Dotyczy to także zgubionych, skradzionych, sprzedanych lub współdzielonych komputerów. Z Keep-Alive, trybem Force lub stałym portem TCP ten dostęp pozostaje otwarty bezterminowo. Włącz tylko wtedy, gdy znasz każdy kiedykolwiek sparowany komputer.</string>
     <string name="pairing_timeout_confirm_access">Każdy kiedykolwiek sparowany komputer zachowuje pełny dostęp, dopóki go nie odwołam.</string>
     <string name="pairing_timeout_confirm_revoke">Wiem, gdzie go odwołać: Opcje programisty → „Odwołaj autoryzacje debugowania USB”.</string>
-    <string name="pairing_timeout_risk_confirm">Wyłącz limit czasu</string>
     <string name="pairing_timeout_write_failed">Android nie przyjął zmiany.</string>
     <string name="pairing_timeout_warning_label">Sparowane komputery nigdy nie wygasają</string>
     <string name="pairing_hint">Komputer się nie łączy? Android zapomina parowanie, jeśli komputer nie łączył się przez %1$s. Dotknij, aby sparować ponownie.</string>
     <string name="pairing_hint_dismiss">Ukryj wskazówkę</string>
-    <string name="connect_help_expiry">Android zapomina sparowany komputer, jeśli nie łączył się przez %1$s. Jeśli widoczny punkt końcowy zwraca wtedy „failed to connect”, sparuj ponownie w kroku 2.</string>
+    <string name="connect_help_expiry">Android zapomina sparowany komputer, jeśli nie łączył się przez %1$s. Jeśli widoczny punkt końcowy zwraca wtedy „failed to connect”, sparuj ponownie w krokach 1 i 2.</string>
     <string name="connect_help_expiry_never">Limit czasu parowania jest wyłączony (Ustawienia → Sparowane komputery): sparowane komputery pozostają dopuszczone, dopóki ich nie odwołasz.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dzień</item>

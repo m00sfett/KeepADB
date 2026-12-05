@@ -47,7 +47,7 @@ Planned: this new user-facing setting makes the next stable F-Droid release a mi
 - "Connect a computer" no longer claims that a paired computer "often connects by itself" (#1119).
   Android forgets a computer after the authorization timeout without a connection (7 days by
   default, Wi-Fi and USB "Always allow" keys alike), so a shown endpoint then only gives `failed to
-  connect`. The dialog now names the current timeout and says to pair again with step 2; while the
+  connect`. The dialog now names the current timeout and says to pair again with steps 1 and 2; while the
   timeout is on, a one-time hint below the endpoint on the home screen says the same and opens the
   dialog (`pairing_hint_dismissed` once closed).
 

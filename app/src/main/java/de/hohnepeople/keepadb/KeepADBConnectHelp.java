@@ -137,7 +137,8 @@ final class KeepADBConnectHelp {
         TextView view = new TextView(context);
         view.setText(expiryText(context));
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        view.setTextColor(context.getColor(R.color.night_muted));
+        // night_muted reaches only 3.7:1 on the dialog's gray; the smaller size keeps it secondary.
+        view.setTextColor(context.getColor(R.color.night_text));
         view.setLineSpacing(dp(context, 3), 1f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

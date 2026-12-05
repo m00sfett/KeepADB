@@ -933,12 +933,11 @@
     <string name="pairing_timeout_warning">Без обмеження часу кожен комп’ютер, який колись було пов’язано або дозволено через USB, зберігає повний доступ ADB до цього телефона: він може встановлювати застосунки, читати дані й записувати екран. Це стосується і загублених, викрадених, проданих чи спільних комп’ютерів. З Keep-Alive, режимом Force або фіксованим TCP-портом цей доступ лишається відкритим безстроково. Вмикайте, лише якщо знаєте кожен комп’ютер, який колись було пов’язано.</string>
     <string name="pairing_timeout_confirm_access">Кожен колись пов’язаний комп’ютер зберігає повний доступ, доки я його не відкличу.</string>
     <string name="pairing_timeout_confirm_revoke">Я знаю, де його відкликати: «Для розробників» → «Відкликати доступ до налагодження USB».</string>
-    <string name="pairing_timeout_risk_confirm">Вимкнути обмеження</string>
     <string name="pairing_timeout_write_failed">Android не прийняв зміну.</string>
     <string name="pairing_timeout_warning_label">Пов’язані комп’ютери не спливають</string>
     <string name="pairing_hint">Комп’ютер не підключається? Android забуває пов’язання, якщо комп’ютер не підключався %1$s. Торкніться, щоб пов’язати знову.</string>
     <string name="pairing_hint_dismiss">Сховати підказку</string>
-    <string name="connect_help_expiry">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s. Якщо показана адреса тоді видає «failed to connect», пов’яжіть знову в кроці 2.</string>
+    <string name="connect_help_expiry">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s. Якщо показана адреса тоді видає «failed to connect», пов’яжіть знову у кроках 1 і 2.</string>
     <string name="connect_help_expiry_never">Обмеження часу пов’язання вимкнено (Налаштування → Пов’язані комп’ютери): пов’язані комп’ютери лишаються дозволеними, доки ви їх не відкличете.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d день</item>

@@ -65,17 +65,32 @@ final class KeepADBPairingTimeoutSection {
         content.addView(warning);
         CheckBox access = checkBox(content, R.string.pairing_timeout_confirm_access);
         CheckBox revoke = checkBox(content, R.string.pairing_timeout_confirm_revoke);
+        // The revocation lives in the developer options: a text link here, so the dialog keeps
+        // two buttons (three long ones stack vertically) and stays open while the user looks.
+        Button developer = new Button(activity, null, android.R.attr.borderlessButtonStyle);
+        developer.setText(R.string.selfpair_open_developer_options);
+        developer.setAllCaps(false);
+        developer.setTextColor(activity.getColor(R.color.text_yellow));
+        developer.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
+                android.graphics.Typeface.BOLD));
+        developer.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        developer.setMinHeight(KeepADBUiKit.dp(activity, 48));
+        developer.setPaddingRelative(0, 0, KeepADBUiKit.dp(activity, 16), 0);
+        developer.setOnClickListener(v -> KeepADBConnectHelp.openDeveloperOptions(activity));
+        LinearLayout.LayoutParams link = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        link.topMargin = KeepADBUiKit.dp(activity, 4);
+        content.addView(developer, link);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.pairing_timeout_risk_title)
                 .setView(scroll)
-                .setPositiveButton(R.string.pairing_timeout_risk_confirm, (d, which) -> {
+                .setPositiveButton(R.string.fixed_port_risk_confirm, (d, which) -> {
                     if (!access.isChecked() || !revoke.isChecked()) return;
                     if (!KeepADBPairingTimeout.turnOff(activity)) failed();
                     refresh();
                 })
-                .setNeutralButton(R.string.selfpair_open_developer_options, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         Runnable update = () -> {
@@ -89,9 +104,6 @@ final class KeepADBPairingTimeoutSection {
             if (activeDialog == d) activeDialog = null;
         });
         dialog.show();
-        // The neutral button opens the developer options without closing the dialog.
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(
-                v -> KeepADBConnectHelp.openDeveloperOptions(activity));
         update.run();
     }
 

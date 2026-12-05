@@ -931,12 +931,11 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="pairing_timeout_warning">Ohne Zeitlimit behält jeder Computer, der jemals gekoppelt oder per USB zugelassen wurde, vollen ADB-Zugriff auf dieses Handy: Er kann Apps installieren, Daten lesen und den Bildschirm aufzeichnen. Das gilt auch für verlorene, gestohlene, verkaufte oder geteilte Computer. Mit Keep-Alive, Force-Modus oder festem TCP-Port bleibt dieser Zugang unbegrenzt offen. Nur einschalten, wenn du jeden jemals gekoppelten Computer kennst.</string>
     <string name="pairing_timeout_confirm_access">Jeder jemals gekoppelte Computer behält vollen Zugriff, bis ich ihn widerrufe.</string>
     <string name="pairing_timeout_confirm_revoke">Ich weiß, wo ich widerrufe: Entwickleroptionen → „USB-Debugging-Autorisierungen widerrufen“.</string>
-    <string name="pairing_timeout_risk_confirm">Zeitlimit aufheben</string>
     <string name="pairing_timeout_write_failed">Android hat die Änderung nicht angenommen.</string>
     <string name="pairing_timeout_warning_label">Gekoppelte Computer laufen nie ab</string>
     <string name="pairing_hint">Computer verbindet sich nicht? Android vergisst eine Kopplung nach %1$s ohne Verbindung. Antippen, um neu zu koppeln.</string>
     <string name="pairing_hint_dismiss">Hinweis ausblenden</string>
-    <string name="connect_help_expiry">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung. Meldet ein angezeigter Endpunkt dann „failed to connect“, mit Schritt 2 neu koppeln.</string>
+    <string name="connect_help_expiry">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung. Meldet ein angezeigter Endpunkt dann „failed to connect“, mit Schritt 1 und 2 neu koppeln.</string>
     <string name="connect_help_expiry_never">Das Kopplungs-Zeitlimit ist aus (Einstellungen → Computer-Kopplungen): Gekoppelte Computer bleiben zugelassen, bis du sie widerrufst.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d Tag</item>

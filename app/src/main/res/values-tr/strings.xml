@@ -931,12 +931,11 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="pairing_timeout_warning">Süre sınırı kapalıyken, şimdiye kadar eşlenmiş veya USB ile izin verilmiş her bilgisayar bu telefona tam ADB erişimini korur: uygulama yükleyebilir, veri okuyabilir ve ekranı kaydedebilir. Buna kaybolan, çalınan, satılan veya paylaşılan bilgisayarlar da dahildir. Keep-Alive, Force modu veya sabit TCP bağlantı noktasıyla bu erişim süresiz açık kalır. Yalnızca şimdiye kadar eşlenmiş her bilgisayarı tanıyorsanız açın.</string>
     <string name="pairing_timeout_confirm_access">Şimdiye kadar eşlenmiş her bilgisayar, ben kaldırana kadar tam erişimini korur.</string>
     <string name="pairing_timeout_confirm_revoke">Nereden kaldıracağımı biliyorum: Geliştirici seçenekleri → “USB hata ayıklama yetkilerini kaldır”.</string>
-    <string name="pairing_timeout_risk_confirm">Süre sınırını kapat</string>
     <string name="pairing_timeout_write_failed">Android değişikliği kabul etmedi.</string>
     <string name="pairing_timeout_warning_label">Eşlenmiş bilgisayarların süresi dolmaz</string>
     <string name="pairing_hint">Bilgisayar bağlanamıyor mu? Android, %1$s bağlanmayan bir eşlemeyi unutur. Yeniden eşlemek için dokunun.</string>
     <string name="pairing_hint_dismiss">İpucunu gizle</string>
-    <string name="connect_help_expiry">Android, %1$s bağlanmayan eşlenmiş bir bilgisayarı unutur. Gösterilen bağlantı noktası o zaman “failed to connect” verirse 2. adımla yeniden eşleyin.</string>
+    <string name="connect_help_expiry">Android, %1$s bağlanmayan eşlenmiş bir bilgisayarı unutur. Gösterilen bağlantı noktası o zaman “failed to connect” verirse 1. ve 2. adımla yeniden eşleyin.</string>
     <string name="connect_help_expiry_never">Eşleme süre sınırı kapalı (Ayarlar → Bilgisayar eşlemeleri): eşlenmiş bilgisayarlar siz kaldırana kadar izinli kalır.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d gün</item>

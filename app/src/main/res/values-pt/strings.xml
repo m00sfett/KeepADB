@@ -932,12 +932,11 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="pairing_timeout_warning">Sem limite de tempo, todo computador que já foi pareado ou permitido por USB mantém acesso ADB total a este telefone: pode instalar apps, ler dados e gravar a tela. Isso inclui computadores perdidos, roubados, vendidos ou compartilhados. Com Keep-Alive, o modo Force ou a porta TCP fixa, esse acesso fica aberto indefinidamente. Ative apenas se você conhece todo computador que já foi pareado.</string>
     <string name="pairing_timeout_confirm_access">Todo computador já pareado mantém acesso total até eu revogá-lo.</string>
     <string name="pairing_timeout_confirm_revoke">Sei onde revogar: Opções do desenvolvedor → “Revogar autorizações de depuração USB”.</string>
-    <string name="pairing_timeout_risk_confirm">Remover limite de tempo</string>
     <string name="pairing_timeout_write_failed">O Android não aceitou a alteração.</string>
     <string name="pairing_timeout_warning_label">Computadores pareados nunca expiram</string>
     <string name="pairing_hint">O computador não conecta? O Android esquece um pareamento após %1$s sem conexão. Toque para parear de novo.</string>
     <string name="pairing_hint_dismiss">Ocultar dica</string>
-    <string name="connect_help_expiry">O Android esquece um computador pareado após %1$s sem conexão. Se um endpoint mostrado então der “failed to connect”, pareie de novo com o passo 2.</string>
+    <string name="connect_help_expiry">O Android esquece um computador pareado após %1$s sem conexão. Se um endpoint mostrado então der “failed to connect”, pareie de novo com os passos 1 e 2.</string>
     <string name="connect_help_expiry_never">O limite de tempo de pareamento está desativado (Configurações → Pareamentos de computadores): computadores pareados continuam permitidos até você revogá-los.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dia</item>

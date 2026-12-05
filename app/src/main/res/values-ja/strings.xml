@@ -930,12 +930,11 @@
     <string name="pairing_timeout_warning">期限をなくすと、これまでにペア設定または USB で許可したすべてのパソコンが、このスマートフォンへの完全な ADB アクセスを保持します。アプリのインストール、データの読み取り、画面の録画ができます。紛失・盗難・売却・共用のパソコンも含まれます。Keep-Alive、Force モード、固定 TCP ポートと組み合わせると、このアクセスは無期限に開いたままです。これまでにペア設定したすべてのパソコンを把握している場合にのみオンにしてください。</string>
     <string name="pairing_timeout_confirm_access">これまでにペア設定したパソコンは、取り消すまで完全なアクセスを保持します。</string>
     <string name="pairing_timeout_confirm_revoke">取り消す場所を知っています：開発者向けオプション →「USB デバッグの承認を取り消す」。</string>
-    <string name="pairing_timeout_risk_confirm">期限をなくす</string>
     <string name="pairing_timeout_write_failed">Android が変更を受け付けませんでした。</string>
     <string name="pairing_timeout_warning_label">ペア設定済みのパソコンは期限切れになりません</string>
     <string name="pairing_hint">パソコンが接続できませんか？%1$s接続しないと、Android はペア設定を忘れます。タップしてペア設定をやり直します。</string>
     <string name="pairing_hint_dismiss">ヒントを非表示</string>
-    <string name="connect_help_expiry">ペア設定済みのパソコンが%1$s接続しないと、Android はそのパソコンを忘れます。表示中のアドレスで「failed to connect」になる場合は、手順 2 でペア設定をやり直してください。</string>
+    <string name="connect_help_expiry">ペア設定済みのパソコンが%1$s接続しないと、Android はそのパソコンを忘れます。表示中のアドレスで「failed to connect」になる場合は、手順 1 と 2 でペア設定をやり直してください。</string>
     <string name="connect_help_expiry_never">ペア設定の期限はオフです（設定 → ペア設定済みのパソコン）。ペア設定済みのパソコンは、取り消すまで許可されたままです。</string>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d 日間</item>

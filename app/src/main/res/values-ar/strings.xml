@@ -935,12 +935,11 @@
     <string name="pairing_timeout_warning">دون حد زمني، يحتفظ كل حاسوب سبق إقرانه أو السماح له عبر USB بوصول ADB كامل إلى هذا الهاتف: يمكنه تثبيت التطبيقات وقراءة البيانات وتسجيل الشاشة. يشمل ذلك الحواسيب المفقودة أو المسروقة أو المبيعة أو المشتركة. مع Keep-Alive أو وضع Force أو منفذ TCP الثابت يبقى هذا الوصول مفتوحًا بلا حد. فعّله فقط إذا كنت تعرف كل حاسوب سبق إقرانه.</string>
     <string name="pairing_timeout_confirm_access">يحتفظ كل حاسوب سبق إقرانه بوصول كامل حتى أُبطله.</string>
     <string name="pairing_timeout_confirm_revoke">أعرف أين أُبطله: خيارات المطوّر ← «إبطال تفويضات تصحيح أخطاء USB».</string>
-    <string name="pairing_timeout_risk_confirm">إلغاء الحد الزمني</string>
     <string name="pairing_timeout_write_failed">لم يقبل Android التغيير.</string>
     <string name="pairing_timeout_warning_label">لا تنتهي صلاحية الحواسيب المقترنة</string>
     <string name="pairing_hint">لا يتصل الحاسوب؟ ينسى Android الاقتران إذا لم يتصل الحاسوب لمدة %1$s. اضغط لإقرانه من جديد.</string>
     <string name="pairing_hint_dismiss">إخفاء التلميح</string>
-    <string name="connect_help_expiry">ينسى Android الحاسوب المقترن إذا لم يتصل لمدة %1$s. إذا أعطى العنوان المعروض حينها «failed to connect»، فأقرن الحاسوب من جديد بالخطوة 2.</string>
+    <string name="connect_help_expiry">ينسى Android الحاسوب المقترن إذا لم يتصل لمدة %1$s. إذا أعطى العنوان المعروض حينها «failed to connect»، فأقرن الحاسوب من جديد بالخطوتين 1 و2.</string>
     <string name="connect_help_expiry_never">الحد الزمني للاقتران متوقف (الإعدادات ← الحواسيب المقترنة): تبقى الحواسيب المقترنة مسموحًا لها حتى تُبطلها.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="zero">%1$d يوم</item>

@@ -931,12 +931,11 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="pairing_timeout_warning">Zonder tijdslimiet houdt elke computer die ooit is gekoppeld of via USB is toegestaan volledige ADB-toegang tot deze telefoon: hij kan apps installeren, gegevens lezen en het scherm opnemen. Dat geldt ook voor verloren, gestolen, verkochte of gedeelde computers. Met Keep-Alive, Force-modus of de vaste TCP-poort blijft die toegang onbeperkt open. Zet dit alleen aan als je elke ooit gekoppelde computer kent.</string>
     <string name="pairing_timeout_confirm_access">Elke ooit gekoppelde computer houdt volledige toegang tot ik die intrek.</string>
     <string name="pairing_timeout_confirm_revoke">Ik weet waar ik die intrek: Ontwikkelaarsopties → ‘USB-foutopsporingsautorisaties intrekken’.</string>
-    <string name="pairing_timeout_risk_confirm">Tijdslimiet uitzetten</string>
     <string name="pairing_timeout_write_failed">Android heeft de wijziging niet geaccepteerd.</string>
     <string name="pairing_timeout_warning_label">Gekoppelde computers verlopen nooit</string>
     <string name="pairing_hint">Computer maakt geen verbinding? Android vergeet een koppeling na %1$s zonder verbinding. Tik om opnieuw te koppelen.</string>
     <string name="pairing_hint_dismiss">Tip verbergen</string>
-    <string name="connect_help_expiry">Android vergeet een gekoppelde computer na %1$s zonder verbinding. Geeft een getoond eindpunt dan ‘failed to connect’, koppel dan opnieuw met stap 2.</string>
+    <string name="connect_help_expiry">Android vergeet een gekoppelde computer na %1$s zonder verbinding. Geeft een getoond eindpunt dan ‘failed to connect’, koppel dan opnieuw met stap 1 en 2.</string>
     <string name="connect_help_expiry_never">De tijdslimiet voor koppelingen staat uit (Instellingen → Computerkoppelingen): gekoppelde computers blijven toegestaan tot je ze intrekt.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d dag</item>

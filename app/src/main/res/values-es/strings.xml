@@ -932,12 +932,11 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="pairing_timeout_warning">Sin límite de tiempo, cada ordenador que se haya vinculado o permitido por USB conserva acceso ADB completo a este teléfono: puede instalar apps, leer datos y grabar la pantalla. Esto incluye ordenadores perdidos, robados, vendidos o compartidos. Con Keep-Alive, el modo Force o el puerto TCP fijo, ese acceso queda abierto indefinidamente. Actívalo solo si conoces cada ordenador que se haya vinculado.</string>
     <string name="pairing_timeout_confirm_access">Cada ordenador vinculado conserva acceso completo hasta que yo lo revoque.</string>
     <string name="pairing_timeout_confirm_revoke">Sé dónde revocarlo: Opciones para desarrolladores → «Revocar autorizaciones de depuración USB».</string>
-    <string name="pairing_timeout_risk_confirm">Quitar límite de tiempo</string>
     <string name="pairing_timeout_write_failed">Android no aceptó el cambio.</string>
     <string name="pairing_timeout_warning_label">Los ordenadores vinculados nunca caducan</string>
     <string name="pairing_hint">¿El ordenador no se conecta? Android olvida una vinculación tras %1$s sin conexión. Toca para vincularlo de nuevo.</string>
     <string name="pairing_hint_dismiss">Ocultar aviso</string>
-    <string name="connect_help_expiry">Android olvida un ordenador vinculado tras %1$s sin conexión. Si un punto final mostrado da entonces «failed to connect», vincúlalo de nuevo con el paso 2.</string>
+    <string name="connect_help_expiry">Android olvida un ordenador vinculado tras %1$s sin conexión. Si un punto final mostrado da entonces «failed to connect», vincúlalo de nuevo con los pasos 1 y 2.</string>
     <string name="connect_help_expiry_never">El límite de tiempo de vinculación está desactivado (Ajustes → Vinculaciones de ordenadores): los ordenadores vinculados siguen permitidos hasta que los revoques.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="one">%1$d día</item>

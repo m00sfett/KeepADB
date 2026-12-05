@@ -930,12 +930,11 @@
     <string name="pairing_timeout_warning">시간 제한을 해제하면, 지금까지 페어링했거나 USB로 허용한 모든 컴퓨터가 이 휴대전화에 대한 전체 ADB 액세스를 유지합니다. 앱 설치, 데이터 읽기, 화면 녹화가 가능합니다. 분실·도난·판매·공용 컴퓨터도 포함됩니다. Keep-Alive, Force 모드 또는 고정 TCP 포트와 함께 사용하면 이 액세스는 무기한 열려 있습니다. 지금까지 페어링한 모든 컴퓨터를 알고 있을 때만 켜세요.</string>
     <string name="pairing_timeout_confirm_access">지금까지 페어링한 모든 컴퓨터는 내가 취소할 때까지 전체 액세스를 유지합니다.</string>
     <string name="pairing_timeout_confirm_revoke">취소하는 위치를 알고 있습니다: 개발자 옵션 → \'USB 디버깅 권한 승인 취소\'.</string>
-    <string name="pairing_timeout_risk_confirm">시간 제한 해제</string>
     <string name="pairing_timeout_write_failed">Android가 변경을 받아들이지 않았습니다.</string>
     <string name="pairing_timeout_warning_label">페어링된 컴퓨터가 만료되지 않음</string>
     <string name="pairing_hint">컴퓨터가 연결되지 않나요? %1$s 동안 연결되지 않으면 Android가 페어링을 잊습니다. 탭하여 다시 페어링하세요.</string>
     <string name="pairing_hint_dismiss">힌트 숨기기</string>
-    <string name="connect_help_expiry">페어링된 컴퓨터가 %1$s 동안 연결되지 않으면 Android가 해당 컴퓨터를 잊습니다. 표시된 주소에서 \'failed to connect\'가 나오면 2단계로 다시 페어링하세요.</string>
+    <string name="connect_help_expiry">페어링된 컴퓨터가 %1$s 동안 연결되지 않으면 Android가 해당 컴퓨터를 잊습니다. 표시된 주소에서 \'failed to connect\'가 나오면 1·2단계로 다시 페어링하세요.</string>
     <string name="connect_help_expiry_never">페어링 시간 제한이 꺼져 있습니다(설정 → 페어링된 컴퓨터). 페어링된 컴퓨터는 취소할 때까지 허용된 상태로 유지됩니다.</string>
     <plurals name="pairing_timeout_days">
         <item quantity="other">%1$d일</item>
