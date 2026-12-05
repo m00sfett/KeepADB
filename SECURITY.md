@@ -42,8 +42,10 @@ dialog. Details and limits are in the [trusted-networks guide](docs/trusted-netw
 
 Network identity is used only to recognize the Wi-Fi network; KeepADB does not determine or store
 device location. Android requires precise location access for this. KeepADB does not request the
-optional “Allow all the time” permission: the app opens Android's app settings so the user can grant
-it there. Without a readable identity, access remains fail-closed. Observed platform cases and
+optional “Allow all the time” permission through a runtime prompt: the app opens Android's app
+settings so the user can grant it there. The self-pairing run can also grant it on request, as an
+unchecked opt-in (see [opt-in permission checklist](#opt-in-permission-checklist-1123)). Without a
+readable identity, access remains fail-closed. Observed platform cases and
 their remaining limits are documented in the
 [trusted-networks guide](docs/trusted-networks.md) and
 [measurement summary](docs/trusted-networks-measurement.md).
@@ -132,12 +134,43 @@ in Android's list of paired devices until the user removes it; without the disca
 be used. KeepADB does not check network trust for this run: the user switches Wifi-ADB on
 themselves, as with any manual control.
 
+### Opt-in permission checklist (#1123)
+
+The self-pairing run executes a fixed list of constant commands, never free-form input. The first
+and only required one is `pm grant <own package> android.permission.WRITE_SECURE_SETTINGS`; its
+result alone decides whether the run succeeded. Before starting, the user can tick optional items;
+each is off by default, is offered again on every run (no stored choice), and runs only after the
+required grant succeeded, in the same connection, as its own shell command:
+
+| Item | Commands (own package only) |
+|---|---|
+| Precise location | `pm grant … android.permission.ACCESS_COARSE_LOCATION`, `pm grant … android.permission.ACCESS_FINE_LOCATION` |
+| Location in the background (“Allow all the time”) | `pm grant … android.permission.ACCESS_BACKGROUND_LOCATION`; ticking it also ticks precise location |
+| Exemption from battery optimization | `cmd deviceidle whitelist +<own package>` |
+
+Rules:
+- The package name is KeepADB's own and is checked before any command is built; no item can target
+  another app, and no command text comes from the user, the network or a file.
+- A failed optional item does not fail or cancel the run. Background location is best effort:
+  Android may refuse it (for example as a restricted permission), in which case KeepADB shows the
+  manual way instead.
+- After the run, each ticked item shows the real system state read back from Android
+  (`checkSelfPermission`, `isIgnoringBatteryOptimizations`), not the command's output. A missing
+  item offers the existing manual path (app settings, or Android's battery dialog).
+- Everything stays revocable in Android's app settings, and KeepADB says so after the run. Android
+  itself may later remind the user of background location and offer to revoke it.
+- The key is still discarded after the run; there is no persistent shell access and no automatic
+  re-grant (evaluated separately in #1127).
+- Granting “Allow all the time” this way skips Android's own settings step. That step is the reason
+  it is never pre-ticked: the user must choose it explicitly in the run.
+- The fixed-port path, the WebUSB page and manual `adb` are not affected.
+
 Alternatively, users can grant it from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging
 on the phone and the user's confirmation of the computer's key on the phone. While connected, that
 computer holds an ADB authorization; if the user chose "Always allow", Android keeps the key after
 disconnecting until it is revoked (Developer options → Revoke USB debugging authorizations). The
-setup page runs exactly one command (`pm grant`) and uploads no device data or command output; its
+setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`) and uploads no device data or command output; its
 WebADB library is served from the same site, not from a third party, and it works client-side in the
 browser. Automatic recovery requires a Wi-Fi
 connection, Keep-Alive, and the user's most recently saved explicit intent. Android may also
