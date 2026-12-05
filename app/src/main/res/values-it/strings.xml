@@ -17,7 +17,7 @@
     <string name="connect_help_title">Collega un computer</string>
     <string name="connect_help_step_phone">Sul telefono, apri le impostazioni Wifi-ADB in Opzioni sviluppatore e tocca «Associa dispositivo con codice di accoppiamento».</string>
     <string name="connect_help_step_pair">Sul computer, una volta per computer: esegui il comando qui sotto e inserisci il codice mostrato sul telefono.</string>
-    <string name="connect_help_step_connect">Con Wifi-ADB attivo, esegui questo comando con l\'indirizzo mostrato da KeepADB (tocca l\'indirizzo per copiare il comando). Un computer già associato spesso si connette da solo.</string>
+    <string name="connect_help_step_connect">Con Wifi-ADB attivo, esegui questo comando con l\'indirizzo mostrato da KeepADB (tocca l\'indirizzo per copiare il comando).</string>
     <string name="connect_help_open_settings">Apri opzioni sviluppatore</string>
 
     <string name="transport_vpn_label">ADB tramite VPN</string>
@@ -921,4 +921,37 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="profile_fixed_port_reason_unconfirmed">Conferma prima la porta fissa nella schermata del profilo.</string>
     <string name="profile_fixed_port_reason_off">La porta TCP fissa è disattivata in Impostazioni.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive non è riuscito ad avviarsi in background. Escludi KeepADB dall\'ottimizzazione della batteria o apri l\'app.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Associazioni dei computer</string>
+    <string name="pairing_timeout_status_after">Android dimentica un computer associato dopo %1$s senza connessione.</string>
+    <string name="pairing_timeout_status_never">I computer associati non scadono mai.</string>
+    <string name="pairing_timeout_toggle">Mantieni le associazioni senza limite di tempo</string>
+    <string name="pairing_timeout_explanation">Android rimuove l’associazione di un computer (via Wi-Fi o USB «Consenti sempre») dopo un periodo senza connessione, 7 giorni per impostazione predefinita. Wifi-ADB resta attivo e l’endpoint resta visibile, ma il computer riceve «failed to connect» e deve essere associato di nuovo. Questo interruttore toglie il limite di tempo, come l’opzione sviluppatore «Disattiva timeout autorizzazione adb».</string>
+    <string name="pairing_timeout_revoke_hint">Per rimuovere tutti i computer associati in una volta: Opzioni sviluppatore → «Revoca autorizzazioni debug USB».</string>
+    <string name="pairing_timeout_risk_title">Mantenere le associazioni per sempre?</string>
+    <string name="pairing_timeout_warning">Senza limite di tempo, ogni computer mai associato o autorizzato via USB mantiene pieno accesso ADB a questo telefono: può installare app, leggere dati e registrare lo schermo. Questo vale anche per computer persi, rubati, venduti o condivisi. Con Keep-Alive, la modalità Force o la porta TCP fissa, questo accesso resta aperto a tempo indeterminato. Attivalo solo se conosci ogni computer mai associato.</string>
+    <string name="pairing_timeout_confirm_access">Ogni computer mai associato mantiene pieno accesso finché non lo revoco.</string>
+    <string name="pairing_timeout_confirm_revoke">So dove revocarlo: Opzioni sviluppatore → «Revoca autorizzazioni debug USB».</string>
+    <string name="pairing_timeout_write_failed">Android non ha accettato la modifica.</string>
+    <string name="pairing_timeout_warning_label">I computer associati non scadono mai</string>
+    <string name="pairing_hint">Il computer non si connette? Android dimentica un’associazione dopo %1$s senza connessione. Tocca per associarlo di nuovo.</string>
+    <string name="pairing_hint_dismiss">Nascondi suggerimento</string>
+    <string name="connect_help_expiry">Android dimentica un computer associato dopo %1$s senza connessione. Se un endpoint mostrato restituisce «failed to connect», associalo di nuovo con i passaggi 1 e 2.</string>
+    <string name="connect_help_expiry_never">Il limite di tempo delle associazioni è disattivato (Impostazioni → Associazioni dei computer): i computer associati restano autorizzati finché non li revochi.</string>
+    <string name="pairing_timeout_status_unknown">Android non indica il limite di tempo su questo telefono.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="many">%1$d ore</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
 </resources>

@@ -75,6 +75,10 @@ final class KeepADBHomeWarnings {
         for (KeepADBOnboarding.LessSecure reason : KeepADBOnboarding.lessSecure(context)) {
             result.add(KeepADBWarningState.Reason.valueOf(reason.name()));
         }
+        // #1120: whoever turned it off; the system value decides, as for Wifi-ADB.
+        if (KeepADBPairingTimeout.isOff(app)) {
+            result.add(KeepADBWarningState.Reason.PAIRING_TIMEOUT_OFF);
+        }
         if (KeepADBPreferences.isKeepAliveEnabled(context)) {
             if (KeepADBService.isWifiConnected(context)
                     && KeepADBTrustedNetwork.getBlockReason(context)

@@ -22,7 +22,8 @@ stored on the phone.
   the feature off; also remove the entry “KeepADB-fixed-port” under paired devices in the
   developer options.
 - **Android ends the pairing after 7 days without a reconnect** (the default; the developer
-  options can change it). The port can then no longer be opened or closed by KeepADB, and the app
+  options or Settings → Computer pairings can change it, see
+  [computer pairings](computer-pairings.md)). The port can then no longer be opened or closed by KeepADB, and the app
   asks you to pair again.
 
 ## How it behaves

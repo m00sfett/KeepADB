@@ -72,6 +72,8 @@ ALLOWLIST = {
     "settings_website_link": ALL_LANGUAGES,      # domain name, not prose
     "issue_report_placeholder_steps": ALL_LANGUAGES,  # deliberately empty string
     "transport_vpn_label": ALL_LANGUAGES,        # "ADB via VPN": protocol terms, not prose (#538, #877)
+    # French spells "minute(s)" exactly like English (#1119/#1120 pairing timeout durations).
+    "pairing_timeout_minutes": {"fr"},
 
     # -- Loanwords and technical terms, cleared per language (#236) --
     # "Webhook": kept verbatim inside otherwise translated surroundings

@@ -45,6 +45,8 @@ public class SettingsActivity extends Activity {
     public static final String EXTRA_FOCUS_AUTOMATION = "focus_automation";
     /** #1069: opens the Fixed TCP port card (pairing and teardown-warning notifications). */
     public static final String EXTRA_FOCUS_FIXED_PORT = "focus_fixed_port";
+    /** #1120: opens the Computer pairings card (its warning card and the endpoint hint). */
+    public static final String EXTRA_FOCUS_PAIRING_TIMEOUT = "focus_pairing_timeout";
     /** Formerly the heading of the Network card; since #959 it opens the Protection page. */
     public static final String EXTRA_FOCUS_NETWORK_CARD = "focus_network_card";
     private static final String STATE_CONSUMED_FOCUS = "settings_consumed_focus";
@@ -78,6 +80,7 @@ public class SettingsActivity extends Activity {
     private KeepADBWebhookForm webhookForm;
     private KeepADBAutomationSection automationSection;
     private KeepADBFixedPortSection fixedPortSection;
+    private KeepADBPairingTimeoutSection pairingSection;
     private TextView versionNameText;
     private TextView versionCodeText;
     private TextView versionDebugBadge;
@@ -106,6 +109,8 @@ public class SettingsActivity extends Activity {
             {R.id.settings_webhook_header, R.id.settings_webhook_body, R.id.settings_webhook_arrow},
             {R.id.settings_automation_header, R.id.settings_automation_body,
                     R.id.settings_automation_arrow},
+            {R.id.settings_pairing_header, R.id.settings_pairing_body,
+                    R.id.settings_pairing_arrow},
             {R.id.settings_fixed_port_header, R.id.settings_fixed_port_body,
                     R.id.settings_fixed_port_arrow},
             {R.id.settings_privacy_header, R.id.settings_privacy_body,
@@ -218,6 +223,7 @@ public class SettingsActivity extends Activity {
                         findViewById(R.id.settings_webhook_arrow), true));
         automationSection = new KeepADBAutomationSection(this, this::openWebLink); // #998
         fixedPortSection = new KeepADBFixedPortSection(this); // #1069
+        pairingSection = new KeepADBPairingTimeoutSection(this); // #1120
         webhookForm.restoreDraft(savedInstanceState);
         findViewById(R.id.settings_webhook_history).setOnClickListener(
                 v -> startActivity(ReportHistoryActivity.intent(this)));
@@ -248,6 +254,7 @@ public class SettingsActivity extends Activity {
         // #1034 review: a report finishing in the background updates the header's status line.
         RegisterStateNotifier.setListener(webhookStateListener);
         fixedPortSection.onResume();
+        pairingSection.onResume();
         refresh();
 
         // #959: the three extras of the former Network card lead to the Protection page. Current
@@ -302,6 +309,10 @@ public class SettingsActivity extends Activity {
             focusCard(R.id.settings_diagnostics_header, R.id.settings_diagnostics_body,
                     R.id.settings_diagnostics_arrow);
         }
+        if (consumeFocus(EXTRA_FOCUS_PAIRING_TIMEOUT)) {
+            focusCard(R.id.settings_pairing_header, R.id.settings_pairing_body,
+                    R.id.settings_pairing_arrow);
+        }
         if (consumeFocus(EXTRA_FOCUS_FIXED_PORT)) {
             focusCard(R.id.settings_fixed_port_header, R.id.settings_fixed_port_body,
                     R.id.settings_fixed_port_arrow);
@@ -319,6 +330,7 @@ public class SettingsActivity extends Activity {
         // #998: the revealed token is hidden again once the screen is left.
         automationSection.onPause();
         fixedPortSection.onPause();
+        pairingSection.onPause();
     }
 
     @Override
@@ -351,6 +363,7 @@ public class SettingsActivity extends Activity {
         backupController.destroy();
         automationSection.destroy();
         fixedPortSection.destroy();
+        pairingSection.destroy();
 
         if (activeResetAppDialog != null) {
             if (activeResetAppDialog.isShowing()) {

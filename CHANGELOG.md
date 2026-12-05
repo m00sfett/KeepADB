@@ -24,6 +24,47 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.26] - Unreleased
+
+Planned: this new user-facing setting makes the next stable F-Droid release a minor step
+(`1.17.0`, agreed on 2026-12-05); development stays on `1.16.x` until then.
+
+### Added
+- **Settings → Computer pairings** (#1120): shows Android's ADB authorization timeout
+  (`Settings.Global.adb_allowed_connection_time`: "after 7 days", a custom value, or "never") and
+  offers the default-off switch "Keep pairings without a time limit", which writes `0` like the
+  developer option "Disable adb authorization timeout". Every activation needs a risk dialog with
+  two required acknowledgments (no stored confirmation) and offers the developer options for
+  "Revoke USB debugging authorizations". Turning it off restores the replaced value
+  (`pairing_timeout_previous`) or the AOSP default of 7 days. The system value is authoritative:
+  an outside change is followed and only drops the remembered value, also when it happens while
+  Settings is open (switching off then writes nothing). `0` is written only after the replaced
+  value was stored. An unreadable value reads "Android does not report the time limit" instead of
+  an assumed 7 days. Not part of profiles or the
+  settings backup; diagnostics record on, off and outside changes (`pairing_timeout`).
+- Warning reason `pairing_timeout_off` on the "less secure" card while the timeout is `0`,
+  whoever set it; closable and mutable like the other reasons on that card; its action opens the
+  new Settings card.
+
+### Fixed
+- "Connect a computer" no longer claims that a paired computer "often connects by itself" (#1119).
+  Android forgets a computer after the authorization timeout without a connection (7 days by
+  default, Wi-Fi and USB "Always allow" keys alike), so a shown endpoint then only gives `failed to
+  connect`. The dialog now names the current timeout and says to pair again with steps 1 and 2; while the
+  timeout is on, a one-time hint below the endpoint on the home screen says the same and opens the
+  dialog (`pairing_hint_dismissed` once closed).
+
+### Security
+- Turning the authorization timeout off keeps every computer that was ever paired or allowed over
+  USB authorized until it is revoked; SECURITY.md documents the trade-off, the revocation and the
+  interaction with Keep-Alive, Force mode and the fixed TCP port.
+
+### Documentation
+- New [computer pairings](docs/computer-pairings.md) page; README troubleshooting ("Endpoint shown
+  but `adb connect` fails") and the opt-in; SECURITY.md, `docs/defaults.md`,
+  `docs/settings-backup.md`, `docs/fixed-port.md`, `docs/warning-display-state.md` and the docs
+  index updated.
+
 ## [1.16.25] - Unreleased
 
 ### Fixed

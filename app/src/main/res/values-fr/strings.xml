@@ -17,7 +17,7 @@
     <string name="connect_help_title">Connecter un ordinateur</string>
     <string name="connect_help_step_phone">Sur le téléphone, ouvrez les réglages Wifi-ADB dans Options pour les développeurs et appuyez sur « Associer l\'appareil avec un code d\'association ».</string>
     <string name="connect_help_step_pair">Sur l\'ordinateur, une fois par ordinateur : exécutez la commande ci-dessous, puis saisissez le code affiché sur le téléphone.</string>
-    <string name="connect_help_step_connect">Avec Wifi-ADB activé, exécutez cette commande avec l\'adresse affichée par KeepADB (touchez l\'adresse pour copier la commande). Un ordinateur déjà associé se connecte souvent tout seul.</string>
+    <string name="connect_help_step_connect">Avec Wifi-ADB activé, exécutez cette commande avec l\'adresse affichée par KeepADB (touchez l\'adresse pour copier la commande).</string>
     <string name="connect_help_open_settings">Ouvrir les options pour les développeurs</string>
 
     <string name="transport_vpn_label">ADB via VPN</string>
@@ -921,4 +921,35 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="profile_fixed_port_reason_unconfirmed">Confirmez d’abord le port fixe dans l’écran du profil.</string>
     <string name="profile_fixed_port_reason_off">Le port TCP fixe est désactivé dans Paramètres.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive n\'a pas pu démarrer en arrière-plan. Exemptez KeepADB de l\'optimisation de la batterie ou ouvrez l\'application.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Associations d’ordinateurs</string>
+    <string name="pairing_timeout_status_after">Android oublie un ordinateur associé après %1$s sans connexion.</string>
+    <string name="pairing_timeout_status_never">Les ordinateurs associés n’expirent jamais.</string>
+    <string name="pairing_timeout_toggle">Garder les associations sans limite de temps</string>
+    <string name="pairing_timeout_explanation">Android supprime l’association d’un ordinateur (par Wi-Fi ou USB « Toujours autoriser ») après un certain temps sans connexion, 7 jours par défaut. Wifi-ADB reste activé et le point de terminaison reste affiché, mais l’ordinateur obtient « failed to connect » et doit être associé à nouveau. Ce bouton supprime la limite de temps, comme l’option pour les développeurs « Désactiver l’expiration des autorisations adb ».</string>
+    <string name="pairing_timeout_revoke_hint">Pour supprimer tous les ordinateurs associés d’un coup : Options pour les développeurs → « Révoquer les autorisations de débogage USB ».</string>
+    <string name="pairing_timeout_risk_title">Garder les associations pour toujours ?</string>
+    <string name="pairing_timeout_warning">Sans limite de temps, chaque ordinateur déjà associé ou autorisé par USB garde un accès ADB complet à ce téléphone : il peut installer des applis, lire des données et enregistrer l’écran. Cela inclut les ordinateurs perdus, volés, vendus ou partagés. Avec Keep-Alive, le mode Force ou le port TCP fixe, cet accès reste ouvert indéfiniment. N’activez cette option que si vous connaissez chaque ordinateur déjà associé.</string>
+    <string name="pairing_timeout_confirm_access">Chaque ordinateur déjà associé garde un accès complet jusqu’à ce que je le révoque.</string>
+    <string name="pairing_timeout_confirm_revoke">Je sais où le révoquer : Options pour les développeurs → « Révoquer les autorisations de débogage USB ».</string>
+    <string name="pairing_timeout_write_failed">Android n’a pas accepté la modification.</string>
+    <string name="pairing_timeout_warning_label">Les ordinateurs associés n’expirent jamais</string>
+    <string name="pairing_hint">L’ordinateur ne se connecte pas ? Android oublie une association après %1$s sans connexion. Touchez pour l’associer à nouveau.</string>
+    <string name="pairing_hint_dismiss">Masquer l’astuce</string>
+    <string name="connect_help_expiry">Android oublie un ordinateur associé après %1$s sans connexion. Si un point de terminaison affiché renvoie alors « failed to connect », associez-le à nouveau avec les étapes 1 et 2.</string>
+    <string name="connect_help_expiry_never">La limite de temps des associations est désactivée (Paramètres → Associations d’ordinateurs) : les ordinateurs associés restent autorisés jusqu’à leur révocation.</string>
+    <string name="pairing_timeout_status_unknown">Android n’indique pas la limite de temps sur ce téléphone.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d heure</item>
+        <item quantity="other">%1$d heures</item>
+    </plurals>
 </resources>

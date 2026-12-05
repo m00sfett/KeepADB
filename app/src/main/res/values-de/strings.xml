@@ -18,7 +18,7 @@
     <string name="connect_help_title">Computer verbinden</string>
     <string name="connect_help_step_phone">Am Telefon: In den Entwickleroptionen die Wifi-ADB-Einstellungen öffnen und „Gerät mit Kopplungscode koppeln“ antippen.</string>
     <string name="connect_help_step_pair">Am Computer, einmal pro Computer: den Befehl unten ausführen und den Code eingeben, der am Telefon angezeigt wird.</string>
-    <string name="connect_help_step_connect">Bei eingeschaltetem Wifi-ADB den Befehl mit der Adresse ausführen, die KeepADB anzeigt (Adresse antippen kopiert den Befehl). Ein bereits gekoppelter Computer verbindet sich oft von selbst.</string>
+    <string name="connect_help_step_connect">Bei eingeschaltetem Wifi-ADB den Befehl mit der Adresse ausführen, die KeepADB anzeigt (Adresse antippen kopiert den Befehl).</string>
     <string name="connect_help_open_settings">Entwickleroptionen öffnen</string>
 
     <string name="transport_vpn_label">ADB über VPN</string>
@@ -920,4 +920,34 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="profile_fixed_port_reason_unconfirmed">Bestätige den festen Port zuerst im Profil.</string>
     <string name="profile_fixed_port_reason_off">Der feste TCP-Port ist in den Einstellungen aus.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive konnte im Hintergrund nicht starten. Nimm KeepADB von der Akkuoptimierung aus oder öffne die App.</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">Computer-Kopplungen</string>
+    <string name="pairing_timeout_status_after">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung.</string>
+    <string name="pairing_timeout_status_never">Gekoppelte Computer laufen nie ab.</string>
+    <string name="pairing_timeout_toggle">Kopplungen ohne Zeitlimit behalten</string>
+    <string name="pairing_timeout_explanation">Android entfernt die Kopplung eines Computers (per WLAN oder USB „Immer zulassen“) nach einer Zeit ohne Verbindung, standardmäßig nach 7 Tagen. Wifi-ADB bleibt an und der Endpunkt wird weiter angezeigt, aber der Computer bekommt „failed to connect“ und muss neu gekoppelt werden. Dieser Schalter hebt das Zeitlimit auf, wie die Entwickleroption „Zeitüberschreitung für ADB-Autorisierung deaktivieren“.</string>
+    <string name="pairing_timeout_revoke_hint">Alle gekoppelten Computer auf einmal entfernen: Entwickleroptionen → „USB-Debugging-Autorisierungen widerrufen“.</string>
+    <string name="pairing_timeout_risk_title">Kopplungen für immer behalten?</string>
+    <string name="pairing_timeout_warning">Ohne Zeitlimit behält jeder Computer, der jemals gekoppelt oder per USB zugelassen wurde, vollen ADB-Zugriff auf dieses Handy: Er kann Apps installieren, Daten lesen und den Bildschirm aufzeichnen. Das gilt auch für verlorene, gestohlene, verkaufte oder geteilte Computer. Mit Keep-Alive, Force-Modus oder festem TCP-Port bleibt dieser Zugang unbegrenzt offen. Nur einschalten, wenn du jeden jemals gekoppelten Computer kennst.</string>
+    <string name="pairing_timeout_confirm_access">Jeder jemals gekoppelte Computer behält vollen Zugriff, bis ich ihn widerrufe.</string>
+    <string name="pairing_timeout_confirm_revoke">Ich weiß, wo ich widerrufe: Entwickleroptionen → „USB-Debugging-Autorisierungen widerrufen“.</string>
+    <string name="pairing_timeout_write_failed">Android hat die Änderung nicht angenommen.</string>
+    <string name="pairing_timeout_warning_label">Gekoppelte Computer laufen nie ab</string>
+    <string name="pairing_hint">Computer verbindet sich nicht? Android vergisst eine Kopplung nach %1$s ohne Verbindung. Antippen, um neu zu koppeln.</string>
+    <string name="pairing_hint_dismiss">Hinweis ausblenden</string>
+    <string name="connect_help_expiry">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung. Meldet ein angezeigter Endpunkt dann „failed to connect“, mit Schritt 1 und 2 neu koppeln.</string>
+    <string name="connect_help_expiry_never">Das Kopplungs-Zeitlimit ist aus (Einstellungen → Computer-Kopplungen): Gekoppelte Computer bleiben zugelassen, bis du sie widerrufst.</string>
+    <string name="pairing_timeout_status_unknown">Android meldet das Zeitlimit auf diesem Handy nicht.</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tagen</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
 </resources>

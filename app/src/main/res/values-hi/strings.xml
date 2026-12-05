@@ -17,7 +17,7 @@
     <string name="connect_help_title">कंप्यूटर कनेक्ट करें</string>
     <string name="connect_help_step_phone">फ़ोन पर डेवलपर विकल्प में Wifi-ADB सेटिंग खोलें और “पेयरिंग कोड से डिवाइस पेयर करें” पर टैप करें।</string>
     <string name="connect_help_step_pair">कंप्यूटर पर, हर कंप्यूटर के लिए एक बार: नीचे दिया कमांड चलाएँ और फ़ोन पर दिखा कोड दर्ज करें।</string>
-    <string name="connect_help_step_connect">Wifi-ADB चालू होने पर, KeepADB द्वारा दिखाए गए पते के साथ यह कमांड चलाएँ (कमांड कॉपी करने के लिए पते पर टैप करें)। पहले से पेयर किया गया कंप्यूटर अक्सर अपने आप कनेक्ट हो जाता है।</string>
+    <string name="connect_help_step_connect">Wifi-ADB चालू होने पर, KeepADB द्वारा दिखाए गए पते के साथ यह कमांड चलाएँ (कमांड कॉपी करने के लिए पते पर टैप करें)।</string>
     <string name="connect_help_open_settings">डेवलपर विकल्प खोलें</string>
 
     <string name="transport_vpn_label">VPN के ज़रिए ADB</string>
@@ -920,4 +920,34 @@
     <string name="profile_fixed_port_reason_unconfirmed">पहले प्रोफ़ाइल स्क्रीन में फ़िक्स्ड पोर्ट की पुष्टि करें।</string>
     <string name="profile_fixed_port_reason_off">फ़िक्स्ड TCP पोर्ट सेटिंग्स में बंद है।</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive बैकग्राउंड में शुरू नहीं हो सका। KeepADB को बैटरी ऑप्टिमाइज़ेशन से छूट दें या ऐप खोलें।</string>
+    <!-- #1119/#1120: Android's ADB authorization timeout (computer pairings). -->
+    <string name="pairing_timeout_title">पेयर किए गए कंप्यूटर</string>
+    <string name="pairing_timeout_status_after">अगर पेयर किया गया कंप्यूटर %1$s तक कनेक्ट न हो, तो Android उसे भूल जाता है।</string>
+    <string name="pairing_timeout_status_never">पेयर किए गए कंप्यूटर कभी समाप्त नहीं होते।</string>
+    <string name="pairing_timeout_toggle">पेयरिंग बिना समय-सीमा के रखें</string>
+    <string name="pairing_timeout_explanation">अगर कोई कंप्यूटर कुछ समय तक कनेक्ट न हो, तो Android उसकी पेयरिंग (Wi-Fi या USB “हमेशा अनुमति दें” से) हटा देता है, डिफ़ॉल्ट रूप से 7 दिन बाद। Wifi-ADB चालू रहता है और पता दिखता रहता है, लेकिन कंप्यूटर को “failed to connect” मिलता है और उसे फिर से पेयर करना पड़ता है। यह स्विच समय-सीमा हटा देता है, डेवलपर विकल्प “adb प्राधिकरण टाइमआउट बंद करें” की तरह।</string>
+    <string name="pairing_timeout_revoke_hint">सभी पेयर किए गए कंप्यूटर एक साथ हटाने के लिए: डेवलपर विकल्प → “USB डीबगिंग प्राधिकरण रद्द करें”।</string>
+    <string name="pairing_timeout_risk_title">पेयरिंग हमेशा के लिए रखें?</string>
+    <string name="pairing_timeout_warning">समय-सीमा बंद होने पर, हर वह कंप्यूटर जिसे कभी पेयर किया गया या USB से अनुमति दी गई, इस फ़ोन पर पूरा ADB एक्सेस रखता है: वह ऐप इंस्टॉल कर सकता है, डेटा पढ़ सकता है और स्क्रीन रिकॉर्ड कर सकता है। इसमें खोए, चोरी हुए, बेचे गए या साझा कंप्यूटर भी शामिल हैं। Keep-Alive, Force मोड या फ़िक्स्ड TCP पोर्ट के साथ यह एक्सेस अनिश्चित काल तक खुला रहता है। इसे तभी चालू करें जब आप कभी पेयर किए गए हर कंप्यूटर को जानते हों।</string>
+    <string name="pairing_timeout_confirm_access">कभी पेयर किया गया हर कंप्यूटर तब तक पूरा एक्सेस रखता है जब तक मैं उसे रद्द न करूँ।</string>
+    <string name="pairing_timeout_confirm_revoke">मुझे पता है कि इसे कहाँ रद्द करना है: डेवलपर विकल्प → “USB डीबगिंग प्राधिकरण रद्द करें”।</string>
+    <string name="pairing_timeout_write_failed">Android ने बदलाव स्वीकार नहीं किया।</string>
+    <string name="pairing_timeout_warning_label">पेयर किए गए कंप्यूटर कभी समाप्त नहीं होते</string>
+    <string name="pairing_hint">कंप्यूटर कनेक्ट नहीं हो रहा? अगर कंप्यूटर %1$s तक कनेक्ट न हो, तो Android पेयरिंग भूल जाता है। फिर से पेयर करने के लिए टैप करें।</string>
+    <string name="pairing_hint_dismiss">संकेत छिपाएँ</string>
+    <string name="connect_help_expiry">अगर पेयर किया गया कंप्यूटर %1$s तक कनेक्ट न हो, तो Android उसे भूल जाता है। अगर तब दिखाया गया पता “failed to connect” दे, तो चरण 1 और 2 से फिर से पेयर करें।</string>
+    <string name="connect_help_expiry_never">पेयरिंग की समय-सीमा बंद है (सेटिंग्स → पेयर किए गए कंप्यूटर): पेयर किए गए कंप्यूटर तब तक अनुमत रहते हैं जब तक आप उन्हें रद्द न करें।</string>
+    <string name="pairing_timeout_status_unknown">Android इस फ़ोन पर समय-सीमा नहीं बताता।</string>
+    <plurals name="pairing_timeout_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
+    <plurals name="pairing_timeout_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="pairing_timeout_hours">
+        <item quantity="one">%1$d घंटे</item>
+        <item quantity="other">%1$d घंटे</item>
+    </plurals>
 </resources>
