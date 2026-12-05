@@ -1,0 +1,1 @@
+Keep-Alive can retry Wifi-ADB after moving to another known access point, including when Android keeps the same Wi-Fi connection. Automatic attempts are still limited to one per retry window.

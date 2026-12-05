@@ -49,7 +49,9 @@ public class KeepADBService extends Service {
     // Network callbacks may overlap during a Wi-Fi handover. Keep the callback's own view so a
     // late onLost(old) cannot invalidate the still-live onAvailable(new) connection.
     private final Set<Network> availableWifiNetworks = ConcurrentHashMap.newKeySet();
+    private static final long RECHECK_MIN_INTERVAL_MS = 300;
     private long lastRecheckTime = 0;
+    private final Runnable accessPointRecheck = this::recheckAndEnable;
     // #276: onCapabilitiesChanged() fires on every routine RSSI update, not just a roam, so the
     // re-verification it triggers is throttled independently of recheckAndEnable()'s own debounce.
     private long lastCapabilitiesRecheckTime = 0;
@@ -244,7 +246,7 @@ public class KeepADBService extends Service {
         // narrow race where two automatic triggers both pass the call-site pre-check before
         // either's write lands and the first one's mismatch engages the backoff.
         return isAutoEnableStillPermittedIgnoringBackoff(context)
-                && !KeepADB.isAutomaticEnableBackoffBlocked();
+                && !KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context);
     }
 
     /**
@@ -298,7 +300,7 @@ public class KeepADBService extends Service {
         if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)) {
             return AutoEnableBlock.UNTRUSTED_NETWORK;
         }
-        if (KeepADB.isAutomaticEnableBackoffBlocked()) {
+        if (KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context)) {
             return AutoEnableBlock.RECOVERY_BACKOFF;
         }
         return AutoEnableBlock.NONE;
@@ -790,13 +792,18 @@ public class KeepADBService extends Service {
                 //
                 // #310: deliberately does NOT advance KeepADB's network generation. It cannot
                 // distinguish a roam from an RSSI update, so counting it would cancel perfectly
-                // valid automatic enables at random on a busy link -- the exact false-negative
-                // the throttle above already exists to bound. A genuine network change reaches
-                // onAvailable()/onLost(); a same-network roam to another BSSID is still caught
-                // at write time by the trust re-check in isAutoEnableStillPermitted().
+                // valid automatic enables at random on a busy link. #1122: use this as a wake-up
+                // for the recovery check only if the current association has a different known
+                // BSSID from the last attempt, regardless of which Network sent the callback.
                 @Override
                 public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                     if (!foregroundReady) return;
+                    if (KeepADB.hasRecoveryAccessPointChanged(KeepADBService.this)
+                            && !heartbeatHandler.hasCallbacks(accessPointRecheck)) {
+                        // Coalesce updates arriving inside the main recheck's debounce. The
+                        // eventual check still evaluates Wi-Fi, trust and user intent from scratch.
+                        heartbeatHandler.postDelayed(accessPointRecheck, RECHECK_MIN_INTERVAL_MS);
+                    }
                     long now = SystemClock.elapsedRealtime();
                     if (now - lastCapabilitiesRecheckTime < CAPABILITIES_RECHECK_MIN_INTERVAL_MS) return;
                     lastCapabilitiesRecheckTime = now;
@@ -848,6 +855,7 @@ public class KeepADBService extends Service {
     }
 
     private void unregisterNetworkCallback() {
+        heartbeatHandler.removeCallbacks(accessPointRecheck);
         if (!isRegisteredNetworkCallback || networkCallback == null) return;
         ConnectivityManager.NetworkCallback callback = networkCallback;
         isRegisteredNetworkCallback = false;
@@ -903,7 +911,7 @@ public class KeepADBService extends Service {
             return;
         }
         long now = SystemClock.elapsedRealtime();
-        if (now - lastRecheckTime < 300) {
+        if (now - lastRecheckTime < RECHECK_MIN_INTERVAL_MS) {
             Log.d(TAG, "recheckAndEnable skipped (<300ms since last check)");
             return;
         }

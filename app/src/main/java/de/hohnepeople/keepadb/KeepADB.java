@@ -251,6 +251,25 @@ final class KeepADB {
     }
 
     /**
+     * A roam can keep the same ConnectivityManager Network (#1122). Compare the Wi-Fi association
+     * Android exposes to the app with the one at the last attempt. Masked identities and routine
+     * capability updates on the same access point leave the retry window in place.
+     */
+    static synchronized boolean hasRecoveryAccessPointChanged(Context context) {
+        return recoveryBackoff.hasAttemptedBssid()
+                && recoveryBackoff.isDifferentAccessPoint(currentRecoveryBssid(context));
+    }
+
+    static synchronized boolean isAutomaticEnableBackoffBlockedForCurrentAccessPoint(Context context) {
+        return isAutomaticEnableBackoffBlocked() && !hasRecoveryAccessPointChanged(context);
+    }
+
+    private static String currentRecoveryBssid(Context context) {
+        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(context);
+        return identity.isKnown() ? identity.bssid : null;
+    }
+
+    /**
      * Reopens the #496 automatic-enable backoff ahead of its fallback timer. Called for every
      * explicit trigger that is not already covered elsewhere: an externally observed successful
      * readback and a fresh app/service instance. (A network change goes through {@link
@@ -719,6 +738,8 @@ final class KeepADB {
         // TOGGLE_COOLDOWN_MS ago. Re-check them here, inside the same lock as the write they
         // authorize, so a network change or a withdrawn Keep-Alive during the delay cancels the
         // write instead of being written blind. Treated exactly like a superseded intent.
+        boolean automaticEnable = on && !isManualSource(source);
+        String attemptedBssid = automaticEnable ? currentRecoveryBssid(appContext) : null;
         if (on && guard != null) {
             // #318: unlike a supersession -- where a newer intent is already in flight and will
             // refresh the surfaces itself -- these two abort without any successor. The pending
@@ -732,7 +753,10 @@ final class KeepADB {
                 surfaces.refreshAll(appContext);
                 return ToggleResult.GUARD_ABORTED;
             }
-            if (!guard.stillApplies(appContext)) {
+            // Use the same snapshot for the final backoff check and for recording the attempt.
+            if (!guard.stillApplies(appContext)
+                    || (automaticEnable && isAutomaticEnableBackoffBlocked()
+                            && !recoveryBackoff.isDifferentAccessPoint(attemptedBssid))) {
                 KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                         "intentId=" + token + " reason=preconditions_changed");
                 state.rollbackIntent(previousLastDesiredOn);
@@ -783,8 +807,9 @@ final class KeepADB {
             // disable is not part of the re-enable loop this guards against. Note that `actual`
             // above is deliberately *not* what decides success here: see
             // KeepADBRecoveryBackoff#SUCCESS_CONFIRMATION_MS.
-            if (on && !isManualSource(source)) {
-                recordAutomaticAttemptAndScheduleConfirmation(appContext, source, token);
+            if (automaticEnable) {
+                recordAutomaticAttemptAndScheduleConfirmation(appContext, source, token,
+                        attemptedBssid);
             }
             if (isManualSource(source)) {
                 // #864: a manual enable on this Wi-Fi exempts it from the untrusted-network
@@ -895,8 +920,11 @@ final class KeepADB {
      * releases the block.
      */
     private static void recordAutomaticAttemptAndScheduleConfirmation(Context appContext,
-            String source, long token) {
-        recoveryBackoff.recordAttempt(scheduler.elapsedRealtimeMs());
+            String source, long token, String attemptedBssid) {
+        if (recoveryBackoff.recordAttempt(scheduler.elapsedRealtimeMs(), attemptedBssid)) {
+            KeepADBDiagnostics.event(appContext, "wifi_change", source,
+                    "access_point_changed", "reason=recovery_window_reopened");
+        }
         if (pendingBackoffConfirmationRunnable != null) {
             scheduler.removeCallbacks(pendingBackoffConfirmationRunnable);
         }

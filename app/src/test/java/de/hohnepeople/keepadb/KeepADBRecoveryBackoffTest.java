@@ -34,7 +34,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void theFirstAttemptBlocksImmediatelyForTheFirstRetryDelay() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
 
         assertEquals(1, backoff.attemptsInCycleForTesting());
         assertTrue("a single mismatch must already block further attempts",
@@ -45,7 +45,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void theBlockExpiresExactlyAtTheFirstRetryDelayBoundary() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
 
         assertFalse("the first retry delay must open a fresh attempt once it has fully elapsed",
                 backoff.isBlocked(100_000 + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS));
@@ -59,10 +59,10 @@ public class KeepADBRecoveryBackoffTest {
      */
     @Test
     public void aSecondAttemptBlocksForTheCappedRetryIntervalNotTheFirstDelay() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         long secondAttemptAt = 100_000 + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS;
 
-        backoff.recordAttempt(secondAttemptAt);
+        backoff.recordAttempt(secondAttemptAt, null);
 
         assertEquals(secondAttemptAt + KeepADBRecoveryBackoff.RETRY_INTERVAL_MS,
                 backoff.blockedUntilElapsedMsForTesting());
@@ -75,12 +75,12 @@ public class KeepADBRecoveryBackoffTest {
     /** The cadence caps at {@link KeepADBRecoveryBackoff#RETRY_INTERVAL_MS}; it never grows past it. */
     @Test
     public void aThirdConsecutiveAttemptStaysAtTheSameCappedRetryInterval() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         long secondAttemptAt = 100_000 + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS;
-        backoff.recordAttempt(secondAttemptAt);
+        backoff.recordAttempt(secondAttemptAt, null);
         long thirdAttemptAt = secondAttemptAt + KeepADBRecoveryBackoff.RETRY_INTERVAL_MS;
 
-        backoff.recordAttempt(thirdAttemptAt);
+        backoff.recordAttempt(thirdAttemptAt, null);
 
         assertEquals("the interval must not keep growing past the 5-minute cap",
                 thirdAttemptAt + KeepADBRecoveryBackoff.RETRY_INTERVAL_MS,
@@ -89,7 +89,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void confirmSuccessEndsTheCycle() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         assertTrue(backoff.isBlocked(100_000));
 
         backoff.confirmSuccess();
@@ -101,7 +101,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void resetReopensTheCycleAheadOfTheFallbackTimer() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         assertTrue(backoff.isBlocked(100_001));
 
         // An explicit trigger (network change, manual action, restart, observed success)
@@ -115,10 +115,10 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void aFreshCycleAfterResetCanBlockAgainOnItsOwnAttempt() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         backoff.reset();
 
-        backoff.recordAttempt(200_000);
+        backoff.recordAttempt(200_000, null);
 
         assertTrue("the reopened cycle must be able to block again on its own mismatch",
                 backoff.isBlocked(200_000));
@@ -133,7 +133,7 @@ public class KeepADBRecoveryBackoffTest {
      */
     @Test
     public void anObservedEnabledWhileAwaitingConfirmationDoesNotReopenTheCycle() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         assertTrue(backoff.isAwaitingConfirmation());
 
         backoff.noteObservedEnabled();
@@ -145,7 +145,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void anObservedEnabledOutsideAnAttemptReopensTheCycle() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
         backoff.recordUnconfirmed();
 
         // Later: the user confirms Android's pairing dialog, so the value goes on by itself.
@@ -157,7 +157,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void anUnconfirmedAttemptStaysBlockedUntilTheFirstRetryDelay() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
 
         backoff.recordUnconfirmed();
 
@@ -170,7 +170,7 @@ public class KeepADBRecoveryBackoffTest {
 
     @Test
     public void resetClearsAPendingConfirmationToo() {
-        backoff.recordAttempt(100_000);
+        backoff.recordAttempt(100_000, null);
 
         backoff.reset();
 

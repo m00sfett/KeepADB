@@ -15,6 +15,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.provider.Settings;
@@ -1290,6 +1291,80 @@ public class KeepADBServiceLifecycleRobolectricTest {
         } finally {
             controller.destroy();
         }
+    }
+
+    @Test
+    public void aDifferentAccessPointReopensBackoffOnceWithoutANewAndroidNetwork() {
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setLastDesiredOn(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "First access point");
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:02", "Second access point");
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        connectTo("Mesh", "aa:bb:cc:dd:ee:01");
+        KeepADBRevertingSettingsGateway gateway = new KeepADBRevertingSettingsGateway(
+                android.os.SystemClock::elapsedRealtime, 200);
+        KeepADB.setGatewayForTesting(gateway);
+
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        Network network = ShadowNetwork.newInstance(2001);
+        ServiceController<KeepADBService> controller = Robolectric.buildService(KeepADBService.class);
+        try {
+            controller.create();
+            controller.get().onStartCommand(new Intent(context, KeepADBService.class), 0, 1);
+            for (ConnectivityManager.NetworkCallback callback
+                    : shadowOf(manager).getNetworkCallbacks()) {
+                callback.onAvailable(network);
+            }
+            ShadowLooper.idleMainLooper();
+            android.os.SystemClock.sleep(1600);
+            controller.get().recheckAndEnable();
+            ShadowLooper.idleMainLooper(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS,
+                    TimeUnit.MILLISECONDS);
+            assertEquals(1, gateway.writes.size());
+            assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
+
+            for (String bssid : new String[] {"AA:BB:CC:DD:EE:01",
+                    KeepADBNetworkIdentity.REDACTED_BSSID, "aa:bb:cc:dd:ee:03"}) {
+                connectTo("Mesh", bssid);
+                deliverCapabilitiesChanged(manager, network);
+                ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
+                assertEquals(1, gateway.writes.size());
+                assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
+            }
+
+            connectTo("Mesh", "aa:bb:cc:dd:ee:01");
+            controller.get().recheckAndEnable();
+            assertEquals("Visiting an untrusted AP did not clear the original window",
+                    1, gateway.writes.size());
+
+            // This callback follows a check in the same 300 ms debounce window. The delayed
+            // check must still make an attempt without waiting for the minute heartbeat.
+            connectTo("Mesh", "aa:bb:cc:dd:ee:02");
+            deliverCapabilitiesChanged(manager, network);
+            assertEquals(1, gateway.writes.size());
+            ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
+            assertEquals(2, gateway.writes.size());
+            assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
+
+            ShadowLooper.idleMainLooper(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS,
+                    TimeUnit.MILLISECONDS);
+            deliverCapabilitiesChanged(manager, network);
+            controller.get().recheckAndEnable();
+            assertEquals("The second access point also gets only one attempt in its window",
+                    2, gateway.writes.size());
+        } finally {
+            controller.destroy();
+        }
+    }
+
+    private void deliverCapabilitiesChanged(ConnectivityManager manager, Network network) {
+        NetworkCapabilities capabilities = new NetworkCapabilities();
+        for (ConnectivityManager.NetworkCallback callback : shadowOf(manager).getNetworkCallbacks()) {
+            callback.onCapabilitiesChanged(network, capabilities);
+        }
+        ShadowLooper.idleMainLooper();
     }
 
     /**
