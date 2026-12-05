@@ -254,7 +254,7 @@ public class SettingsActivity extends Activity {
         // #1034 review: a report finishing in the background updates the header's status line.
         RegisterStateNotifier.setListener(webhookStateListener);
         fixedPortSection.onResume();
-        pairingSection.refresh();
+        pairingSection.onResume();
         refresh();
 
         // #959: the three extras of the former Network card lead to the Protection page. Current
@@ -330,6 +330,7 @@ public class SettingsActivity extends Activity {
         // #998: the revealed token is hidden again once the screen is left.
         automationSection.onPause();
         fixedPortSection.onPause();
+        pairingSection.onPause();
     }
 
     @Override

@@ -117,19 +117,21 @@ final class KeepADBPairingTimeout {
     }
 
     /**
-     * A positive duration as words: whole days as days ("7 days"), other values from one day as
-     * hours ("36 hours"), whole hours as hours, anything shorter as minutes ("2 minutes").
+     * A positive duration as words in the largest exact unit: whole days ("7 days"), whole hours
+     * ("36 hours"), otherwise minutes ("1470 minutes").
      */
     static String duration(Resources resources, long ms) {
         if (ms >= DAY_MS && ms % DAY_MS == 0L) {
             int days = (int) Math.min(Integer.MAX_VALUE, ms / DAY_MS);
             return resources.getQuantityString(R.plurals.pairing_timeout_days, days, days);
         }
-        if (ms >= DAY_MS || ms % HOUR_MS == 0L) {
+        if (ms % HOUR_MS == 0L) {
             int hours = (int) Math.min(Integer.MAX_VALUE, Math.round((double) ms / HOUR_MS));
             return resources.getQuantityString(R.plurals.pairing_timeout_hours, hours, hours);
         }
-        int minutes = (int) Math.max(1L, Math.round((double) ms / 60_000L));
+        // shortcut: seconds are rounded to minutes (at least 1); Android's UI sets whole days, and
+        // only a hand-written adb value has seconds.
+        int minutes = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round((double) ms / 60_000L)));
         return resources.getQuantityString(R.plurals.pairing_timeout_minutes, minutes, minutes);
     }
 

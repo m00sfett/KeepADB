@@ -21,6 +21,15 @@ final class KeepADBPairingTimeoutSection {
     private final Switch toggle;
     private final TextView status;
     private AlertDialog activeDialog;
+    /** Follows outside changes (developer options, adb) while the page is in front. */
+    private final android.database.ContentObserver observer =
+            new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    refresh();
+                    KeepADBWarningState.observe(activity);
+                }
+            };
 
     KeepADBPairingTimeoutSection(Activity activity) {
         this.activity = activity;
@@ -50,6 +59,19 @@ final class KeepADBPairingTimeoutSection {
         // Without the system permission nothing can be written; the state line still reads.
         toggle.setEnabled(KeepADB.hasPermission(activity)
                 && KeepADBPairingTimeout.read(activity) != null);
+    }
+
+    void onResume() {
+        // shortcut: changes while the page is not in front are reconciled on the next resume
+        // only (a nonzero-then-zero sequence in that time keeps the memory); a background
+        // observer would cost a running component for a rare case.
+        activity.getContentResolver().registerContentObserver(
+                android.provider.Settings.Global.getUriFor(KeepADBPairingTimeout.SETTING), false, observer);
+        refresh();
+    }
+
+    void onPause() {
+        activity.getContentResolver().unregisterContentObserver(observer);
     }
 
     void destroy() {

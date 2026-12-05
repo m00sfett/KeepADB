@@ -63,6 +63,8 @@ public class KeepADBPairingTimeoutTest {
         assertEquals("3 hours", KeepADBPairingTimeout.duration(context.getResources(), 3 * HOUR));
         assertEquals("2 minutes", KeepADBPairingTimeout.duration(context.getResources(), 120_000L));
         assertEquals("90 minutes", KeepADBPairingTimeout.duration(context.getResources(), 90 * 60_000L));
+        assertEquals("1470 minutes", KeepADBPairingTimeout.duration(context.getResources(),
+                DAY + 30 * 60_000L));
         // Below one minute still reads as a duration, never as "0 minutes".
         assertEquals("1 minute", KeepADBPairingTimeout.duration(context.getResources(), 1_000L));
     }
@@ -91,6 +93,28 @@ public class KeepADBPairingTimeoutTest {
 
         assertEquals(DAY, system());
         assertFalse(prefs().contains(KeepADBPairingTimeout.KEY_PAIRING_TIMEOUT_PREVIOUS));
+    }
+
+    @Test
+    public void outsideChangesWhileSettingsIsOpenAreFollowedWithoutWriting() {
+        put(30 * DAY);
+        KeepADBPairingTimeout.turnOff(context);
+        org.robolectric.android.controller.ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        Switch toggle = controller.get().findViewById(R.id.settings_pairing_toggle);
+        assertTrue(toggle.isChecked());
+
+        put(DAY); // developer options, while Settings stays in front
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(toggle.isChecked());
+        assertFalse(prefs().contains(KeepADBPairingTimeout.KEY_PAIRING_TIMEOUT_PREVIOUS));
+
+        put(0L); // and off again from outside
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue(toggle.isChecked());
+        toggle.performClick();
+        assertEquals("no stale 30 days", KeepADBPairingTimeout.DEFAULT_MS, system());
+        controller.pause().stop().destroy();
     }
 
     @Test
