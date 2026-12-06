@@ -579,6 +579,10 @@
     <string name="settings_webhook_vpn_battery_button">电池设置</string>
     <string name="settings_webhook_vpn_settings_button">VPN 设置</string>
     <string name="onboarding_perm_battery_vpn_note">如果你的 Webhook 通过 VPN 应用传输,请同时将该应用排除在电池优化之外。</string>
+    <string name="onboarding_perm_unused_title">未使用时保留权限</string>
+    <string name="onboarding_perm_unused_body">Android 会移除它认为几个月未使用的应用的权限。如果你主要通过磁贴、小部件或自动化使用 KeepADB，就可能发生这种情况；没有位置权限，网络保护将无法工作。请在 Android 中 KeepADB 的设置里关闭针对未使用应用的开关。</string>
+    <string name="onboarding_perm_unused_button">打开设置</string>
+    <string name="onboarding_perm_location_unused_hint">如果 KeepADB 以前有此权限，Android 可能因为认为 KeepADB 未使用而将其移除。下方的“未使用时保留权限”可以防止这种情况。</string>
     <string name="report_history_title">报告记录</string>
     <string name="report_history_notice">包含你的连接的完整 IP 地址和端口。分享截图时请注意。记录涵盖最近 24 小时,仅保存在此设备上。</string>
     <string name="report_history_empty">最近 24 小时内没有报告或端点变更。</string>

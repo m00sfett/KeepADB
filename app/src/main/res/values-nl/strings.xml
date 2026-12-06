@@ -580,6 +580,10 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="settings_webhook_vpn_battery_button">Batterij-instellingen</string>
     <string name="settings_webhook_vpn_settings_button">VPN-instellingen</string>
     <string name="onboarding_perm_battery_vpn_note">Loopt je webhook via een VPN-app, zonder die app dan ook uit van batterijoptimalisatie.</string>
+    <string name="onboarding_perm_unused_title">Rechten behouden bij geen gebruik</string>
+    <string name="onboarding_perm_unused_body">Android trekt de rechten in van apps die het een paar maanden als ongebruikt beschouwt. Gebruik je KeepADB vooral via de tegel, een widget of automatisering, dan kan dat gebeuren, en zonder locatie werkt de netwerkbeveiliging niet meer. Zet in de Android-instellingen voor KeepADB de schakelaar voor ongebruikte apps uit.</string>
+    <string name="onboarding_perm_unused_button">Instelling openen</string>
+    <string name="onboarding_perm_location_unused_hint">Had KeepADB dit al eerder, dan heeft Android het mogelijk ingetrokken omdat het KeepADB als ongebruikt beschouwde. ‘Rechten behouden bij geen gebruik’ hieronder voorkomt dat.</string>
     <string name="report_history_title">Meldingsgeschiedenis</string>
     <string name="report_history_notice">Bevat volledige IP-adressen en poorten van je verbindingen. Let op bij het delen van screenshots. De geschiedenis beslaat de laatste 24 uur en blijft op dit apparaat.</string>
     <string name="report_history_empty">Geen meldingen of eindpuntwijzigingen in de laatste 24 uur.</string>

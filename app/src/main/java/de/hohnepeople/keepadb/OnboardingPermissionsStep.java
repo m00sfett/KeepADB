@@ -18,7 +18,8 @@ import java.util.Map;
 /**
  * One row per permission, each with its status word and, while open, its one action: the
  * system permission (a command for the computer), notifications (API 33 and later), location
- * to read the Wi-Fi, "Allow all the time" for the background, the battery exemption. The state
+ * to read the Wi-Fi, "Allow all the time" for the background, the battery exemption, keeping
+ * the permissions when Android counts KeepADB as unused (#1134). The state
  * is read from the platform on every resume, so returning from a system page shows the result
  * without a toast.
  *
@@ -33,6 +34,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
     static final String ITEM_LOCATION = "location";
     static final String ITEM_BACKGROUND_LOCATION = "background_location";
     static final String ITEM_BATTERY = "battery";
+    static final String ITEM_UNUSED_APP = "unused_app";
 
     private Activity host;
     private ViewGroup content;
@@ -173,6 +175,11 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                     true, v -> OnboardingPermissions.requestLocation(host,
                             NetworkListRenderer.REQUEST_LOCATION)));
         }
+        // #1134: a location that was there before may have been removed by Android as unused.
+        boolean unusedExempt = KeepADBUnusedAppExemption.isExempt(host);
+        if (!location && !unusedExempt) {
+            row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.onboarding_perm_location_unused_hint)));
+        }
         if (force) row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.onboarding_perm_force_note)));
 
         // Background detection: "Allow all the time".
@@ -215,6 +222,15 @@ final class OnboardingPermissionsStep extends OnboardingStep {
             row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.onboarding_perm_battery_vpn_note)));
         }
 
+        // #1134: keep the permissions when KeepADB is only used through the tile or widget.
+        row = row(rows, status, ITEM_UNUSED_APP, R.string.onboarding_perm_unused_title,
+                unusedExempt ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.RECOMMENDED);
+        if (!unusedExempt) {
+            row.addView(OnboardingActionSteps.body(host, host.getString(R.string.onboarding_perm_unused_body)));
+            row.addView(OnboardingActionSteps.button(host, host.getString(R.string.onboarding_perm_unused_button),
+                    false, v -> KeepADBUnusedAppExemption.openSettings(host)));
+        }
+
         announceChanges(status);
         lastStatus.clear();
         lastStatus.putAll(status);
@@ -254,6 +270,8 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                 return context.getString(R.string.onboarding_perm_location_title);
             case ITEM_BACKGROUND_LOCATION:
                 return context.getString(R.string.onboarding_perm_background_title);
+            case ITEM_UNUSED_APP:
+                return context.getString(R.string.onboarding_perm_unused_title);
             default:
                 return context.getString(R.string.onboarding_perm_battery_title);
         }

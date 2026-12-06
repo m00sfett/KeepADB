@@ -317,6 +317,32 @@ public class OnboardingActivityPermissionsTest {
                 context.getString(R.string.selfpair_optional_result_title)));
     }
 
+    // ---- #1134: keep the permissions when Android counts KeepADB as unused -------------------------
+
+    @Test
+    public void withoutTheExemptionTheUnusedAppRowRecommendsAndroidsSwitch() {
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertEquals(context.getString(R.string.onboarding_badge_recommended),
+                status(assistant, R.string.onboarding_perm_unused_title));
+        button(assistant, context.getString(R.string.onboarding_perm_unused_button)).performClick();
+        Intent opened = shadowOf(assistant).getNextStartedActivity();
+        assertEquals(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, opened.getAction());
+        assertEquals("package:" + context.getPackageName(), opened.getData().toString());
+        assertTrue("a missing location names the likely cause", allText(assistant).contains(
+                context.getString(R.string.onboarding_perm_location_unused_hint)));
+    }
+
+    @Test
+    public void withTheExemptionTheUnusedAppRowIsDoneAndTheHintGone() {
+        shadowOf(context.getPackageManager()).setAutoRevokeWhitelisted(true);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertEquals(context.getString(R.string.onboarding_badge_done),
+                status(assistant, R.string.onboarding_perm_unused_title));
+        assertNull(findButton(assistant, context.getString(R.string.onboarding_perm_unused_button)));
+        assertFalse(allText(assistant).contains(
+                context.getString(R.string.onboarding_perm_location_unused_hint)));
+    }
+
     private CheckBox checkBox(android.app.Activity activity, int titleRes) {
         String title = context.getString(titleRes);
         for (View view : allViews(activity.findViewById(R.id.onboarding_page_content))) {

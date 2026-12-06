@@ -38,6 +38,12 @@ feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on t
   the same connection, each in its own shell stream; a failed item never fails the run. Afterwards
   each ticked item shows its real state read back from Android, a missing one its manual way, plus
   how to revoke them in the app settings. Fixed-port pairing, WebUSB and manual `adb` are unchanged.
+- **Keep permissions when unused** (#1134). The permissions page has a new row that reads
+  `PackageManager.isAutoRevokeWhitelisted()`: while Android may remove KeepADB's permissions as an
+  unused app, it is recommended and opens Android's switch (`ACTION_AUTO_REVOKE_PERMISSIONS`, app
+  details as fallback). A missing location also names this as a possible cause. Emulator
+  measurement: on Android 11, use only through the tile counts as unused; from Android 12 on, the
+  bound tile counts as use.
 
 ### Documentation
 - SECURITY.md "Opt-in permission checklist" and docs/defaults.md record the allowlist and its

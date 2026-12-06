@@ -584,6 +584,10 @@
     <string name="settings_webhook_vpn_battery_button">إعدادات البطارية</string>
     <string name="settings_webhook_vpn_settings_button">إعدادات VPN</string>
     <string name="onboarding_perm_battery_vpn_note">إذا كان الـ Webhook يعمل عبر تطبيق VPN، فاستثنِ هذا التطبيق أيضًا من تحسين البطارية.</string>
+    <string name="onboarding_perm_unused_title">الاحتفاظ بالأذونات عند عدم الاستخدام</string>
+    <string name="onboarding_perm_unused_body">يزيل Android أذونات التطبيقات التي يعدّها غير مستخدمة لبضعة أشهر. إذا كنت تستخدم KeepADB غالبًا عبر المربع أو أداة أو أتمتة، فقد يحدث ذلك، ودون الموقع تتوقف حماية الشبكة عن العمل. في إعدادات Android الخاصة بـ KeepADB، أوقف مفتاح التطبيقات غير المستخدمة.</string>
+    <string name="onboarding_perm_unused_button">فتح الإعداد</string>
+    <string name="onboarding_perm_location_unused_hint">إذا كان KeepADB يملك هذا الإذن من قبل، فربما أزاله Android لأنه عدّ KeepADB غير مستخدم. يمنع خيار «الاحتفاظ بالأذونات عند عدم الاستخدام» أدناه ذلك.</string>
     <string name="report_history_title">سجل الرسائل</string>
     <string name="report_history_notice">يحتوي على عناوين IP والمنافذ الكاملة لاتصالاتك. انتبه عند مشاركة لقطات الشاشة. يشمل السجل آخر 24 ساعة ويبقى على هذا الجهاز.</string>
     <string name="report_history_empty">لا توجد رسائل أو تغييرات في نقطة النهاية خلال آخر 24 ساعة.</string>

@@ -579,6 +579,10 @@
     <string name="settings_webhook_vpn_battery_button">バッテリー設定</string>
     <string name="settings_webhook_vpn_settings_button">VPN 設定</string>
     <string name="onboarding_perm_battery_vpn_note">Webhook が VPN アプリを経由している場合は、そのアプリもバッテリーの最適化から除外してください。</string>
+    <string name="onboarding_perm_unused_title">未使用時も権限を保持</string>
+    <string name="onboarding_perm_unused_body">Android は数か月間使われていないと判断したアプリの権限を削除します。KeepADB を主にタイル、ウィジェット、自動化で使っている場合はそうなることがあり、位置情報がないとネットワーク保護が機能しなくなります。KeepADB の Android 設定で、未使用アプリのスイッチをオフにしてください。</string>
+    <string name="onboarding_perm_unused_button">設定を開く</string>
+    <string name="onboarding_perm_location_unused_hint">KeepADB に以前この権限があった場合、Android が KeepADB を未使用と判断して削除した可能性があります。下の「未使用時も権限を保持」で防げます。</string>
     <string name="report_history_title">報告履歴</string>
     <string name="report_history_notice">接続の完全な IP アドレスとポートが含まれます。スクリーンショットを共有するときは注意してください。履歴は直近 24 時間分で、この端末内にのみ保存されます。</string>
     <string name="report_history_empty">直近 24 時間に報告やエンドポイントの変更はありません。</string>

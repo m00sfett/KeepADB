@@ -593,6 +593,10 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="settings_webhook_vpn_battery_button">Battery settings</string>
     <string name="settings_webhook_vpn_settings_button">VPN settings</string>
     <string name="onboarding_perm_battery_vpn_note">If your webhook runs through a VPN app, exempt that app from battery optimization too.</string>
+    <string name="onboarding_perm_unused_title">Keep permissions when unused</string>
+    <string name="onboarding_perm_unused_body">Android removes the permissions of apps it counts as unused for a few months. If you use KeepADB mainly through the tile, a widget or automation, that can happen, and without location the network protection stops working. In Android\'s settings for KeepADB, turn off the switch for unused apps.</string>
+    <string name="onboarding_perm_unused_button">Open the setting</string>
+    <string name="onboarding_perm_location_unused_hint">If KeepADB had this before, Android may have removed it because it counted KeepADB as unused. “Keep permissions when unused” below prevents that.</string>
     <string name="report_history_title">Report history</string>
     <string name="report_history_notice">Contains full IP addresses and ports of your connections. Take care when sharing screenshots. The history covers the last 24 hours and stays on this device.</string>
     <string name="report_history_empty">No reports or endpoint changes in the last 24 hours.</string>
