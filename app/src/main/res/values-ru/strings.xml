@@ -692,6 +692,15 @@
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB может сам выдать себе это разрешение прямо на этом телефоне: он один раз выполняет сопряжение с Wifi-ADB этого телефона. Компьютер не нужен.</string>
     <string name="selfpair_start_button">Выдать на этом телефоне</string>
+    <string name="selfpair_optional_title">Также настроить (необязательно)</string>
+    <string name="selfpair_optional_location_why">Доступ к местоположению позволяет KeepADB читать имя сети Wi-Fi и точку доступа. Ваше положение оно никогда не читает.</string>
+    <string name="selfpair_optional_background_why">Выбирает для местоположения «Разрешить в любом режиме», чтобы Keep-Alive узнавал вашу сеть Wi-Fi и после перезагрузки. Включает «Распознавание Wi-Fi».</string>
+    <string name="selfpair_optional_battery_why">Чтобы Android не ограничивал и не останавливал Keep-Alive в фоне.</string>
+    <string name="selfpair_optional_result_title">Также настроено</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android этого не принял. Вы можете настроить это сами:</string>
+    <string name="selfpair_optional_revoke">Каждое из этих разрешений можно в любой момент отозвать в настройках приложения KeepADB в Android.</string>
+    <string name="selfpair_optional_app_settings">Открыть настройки приложения</string>
     <string name="selfpair_computer_toggle">Вручную по USB (команда adb)</string>
     <string name="selfpair_need_wifi">Сначала подключитесь к сети Wi-Fi. Wifi-ADB работает только через Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB получает код подключения через уведомление. Без уведомлений этот способ не работает; выдайте разрешение с компьютера.</string>

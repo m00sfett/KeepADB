@@ -690,6 +690,15 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB kann sich diese Berechtigung selbst erteilen, direkt auf diesem Telefon: Es koppelt sich einmalig mit dem Wifi-ADB dieses Telefons. Kein Computer nötig.</string>
     <string name="selfpair_start_button">Auf diesem Telefon erteilen</string>
+    <string name="selfpair_optional_title">Zusätzlich einrichten (optional)</string>
+    <string name="selfpair_optional_location_why">Mit Standortzugriff kann KeepADB WLAN-Name und Access Point lesen. Deine Position liest es nie.</string>
+    <string name="selfpair_optional_background_why">Stellt den Standort auf „Immer zulassen“, damit Keep-Alive dein WLAN auch nach einem Neustart erkennt. Schließt „WLAN erkennen“ ein.</string>
+    <string name="selfpair_optional_battery_why">Damit Android Keep-Alive im Hintergrund nicht einschränkt oder beendet.</string>
+    <string name="selfpair_optional_result_title">Zusätzlich eingerichtet</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android hat das nicht übernommen. Du kannst es selbst einstellen:</string>
+    <string name="selfpair_optional_revoke">Du kannst jede dieser Freigaben jederzeit in Androids App-Einstellungen für KeepADB zurücknehmen.</string>
+    <string name="selfpair_optional_app_settings">App-Einstellungen öffnen</string>
     <string name="selfpair_computer_toggle">Manuell per USB (adb-Befehl)</string>
     <string name="selfpair_need_wifi">Verbinde dich zuerst mit einem WLAN. Wifi-ADB funktioniert nur im WLAN.</string>
     <string name="selfpair_need_notifications">KeepADB nimmt den Kopplungscode über eine Benachrichtigung entgegen. Ohne Benachrichtigungen funktioniert dieser Weg nicht; erteile die Berechtigung stattdessen per Computer.</string>

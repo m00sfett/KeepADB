@@ -23,6 +23,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import de.hohnepeople.keepadb.KeepADBSelfPairService.Cleanup;
 import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
+import de.hohnepeople.keepadb.selfpair.OptionalGrant;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import org.junit.After;
@@ -37,7 +38,10 @@ import org.robolectric.annotation.Config;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -73,6 +77,7 @@ public class KeepADBSelfPairServiceTest {
         boolean cancelled;
         boolean stopped;
         int runs;
+        Set<OptionalGrant> optional;
 
         FakeRunner(SelfPairSession.Listener dialog) {
             this.dialog = dialog;
@@ -92,8 +97,10 @@ public class KeepADBSelfPairServiceTest {
         }
 
         @Override
-        public SelfPairSession.Result run(String code, SelfPairSession.PairedListener onPaired) {
+        public SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
+                SelfPairSession.PairedListener onPaired) {
             runs++;
+            this.optional = optional;
             return script.run(this, onPaired);
         }
     }
@@ -276,6 +283,38 @@ public class KeepADBSelfPairServiceTest {
         android.app.Notification waiting = posted();
         assertTrue(waiting != null);
         assertFalse(android.app.Notification.VISIBILITY_SECRET == waiting.visibility);
+    }
+
+    // ---- Optional items (#1123) -----------------------------------------------------------------
+
+    @Test
+    public void theTickedOptionalItemsReachTheRunAndUnknownNamesAreDropped() {
+        script = pairsThen("AA:11", null, true);
+        ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                KeepADBSelfPairService.class, intent(START).putStringArrayListExtra("optional",
+                        new ArrayList<>(Arrays.asList("BATTERY", "LOCATION", "REBOOT"))))
+                .create().startCommand(0, 0);
+        controllers.add(controller);
+        gateway.setEnabledByUser(true);
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        Set<OptionalGrant> expected = EnumSet.of(OptionalGrant.LOCATION, OptionalGrant.BATTERY);
+        assertEquals(expected, runners.get(0).optional);
+        assertEquals(expected, KeepADBSelfPairService.requested());
+    }
+
+    @Test
+    public void aRunWithoutTickedItemsSendsNoOptionalCommand() {
+        script = pairsThen("AA:12", null, true);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        assertTrue(runners.get(0).optional.isEmpty());
+        assertTrue(KeepADBSelfPairService.requested().isEmpty());
     }
 
     // ---- The plain ways through -----------------------------------------------------------------

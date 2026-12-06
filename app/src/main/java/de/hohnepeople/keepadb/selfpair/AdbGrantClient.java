@@ -11,11 +11,16 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
 /**
  * A deliberately crippled ADB client (#962): it connects to {@code adbd} on this device, runs
- * exactly one hard-coded command, the {@code WRITE_SECURE_SETTINGS} grant for one package, and
- * disconnects. There is no other command path.
+ * the hard-coded {@code WRITE_SECURE_SETTINGS} grant for one package, then, only if that printed
+ * nothing, the fixed commands of the optional items the user ticked (#1123), and disconnects.
+ * There is no other command path.
  */
 final class AdbGrantClient {
     static final int A_CNXN = 0x4e584e43;
@@ -42,12 +47,41 @@ final class AdbGrantClient {
         this.tls = tls;
     }
 
-    /** The one command this client can run. Package names cannot contain shell metacharacters. */
+    /** The required command. Package names cannot contain shell metacharacters. */
     static String command(String packageName) {
+        return grantOf(packageName, "WRITE_SECURE_SETTINGS");
+    }
+
+    /**
+     * The fixed commands for the ticked optional items, in the order they run (#1123). Foreground
+     * location always comes first: background location granted alone has no effect (#1125).
+     */
+    static List<String> optionalCommands(String packageName, Set<OptionalGrant> grants) {
+        checkPackage(packageName);
+        List<String> commands = new ArrayList<>();
+        if (grants.contains(OptionalGrant.LOCATION)
+                || grants.contains(OptionalGrant.BACKGROUND_LOCATION)) {
+            commands.add(grantOf(packageName, "ACCESS_COARSE_LOCATION"));
+            commands.add(grantOf(packageName, "ACCESS_FINE_LOCATION"));
+        }
+        if (grants.contains(OptionalGrant.BACKGROUND_LOCATION)) {
+            commands.add(grantOf(packageName, "ACCESS_BACKGROUND_LOCATION"));
+        }
+        if (grants.contains(OptionalGrant.BATTERY)) {
+            commands.add("cmd deviceidle whitelist +" + packageName);
+        }
+        return commands;
+    }
+
+    private static String grantOf(String packageName, String permission) {
+        checkPackage(packageName);
+        return "pm grant " + packageName + " android.permission." + permission;
+    }
+
+    private static void checkPackage(String packageName) {
         if (!packageName.matches("[A-Za-z0-9_.]+")) {
             throw new IllegalArgumentException("not a package name");
         }
-        return "pm grant " + packageName + " android.permission.WRITE_SECURE_SETTINGS";
     }
 
     /**
@@ -65,7 +99,18 @@ final class AdbGrantClient {
      */
     String grant(int port, AdbIdentity identity, String packageName, Cancellation cancellation)
             throws IOException, GeneralSecurityException {
+        return grant(port, identity, packageName, Collections.emptySet(), cancellation);
+    }
+
+    /**
+     * As {@link #grant(int, AdbIdentity, String, Cancellation)}, and after a grant that printed
+     * nothing also the commands for {@code optional}. Their output and failures are ignored: the
+     * caller reads the real state back, and only the required grant decides the result.
+     */
+    String grant(int port, AdbIdentity identity, String packageName, Set<OptionalGrant> optional,
+            Cancellation cancellation) throws IOException, GeneralSecurityException {
         String command = command(packageName);
+        List<String> extra = optionalCommands(packageName, optional);
         Socket socket = new Socket();
         try {
             cancellation.attach(socket);
@@ -82,7 +127,7 @@ final class AdbGrantClient {
                 }
                 write(socket.getOutputStream(), A_STLS, A_STLS_VERSION, 0, new byte[0]);
                 try (TlsChannel channel = tls.handshake(socket, identity)) {
-                    return runCommand(channel.input(), channel.output(), command,
+                    return runCommands(channel.input(), channel.output(), command, extra,
                             cancellation);
                 }
             }
@@ -92,27 +137,50 @@ final class AdbGrantClient {
         }
     }
 
-    private static String runCommand(InputStream in, OutputStream out, String command,
-            Cancellation cancellation) throws IOException {
+    private static String runCommands(InputStream in, OutputStream out, String command,
+            List<String> optional, Cancellation cancellation) throws IOException {
         if (read(in).command != A_CNXN) {
             throw new IOException("adbd did not accept the connection");
         }
         // The last point where a cancel keeps the command from going out at all.
         cancellation.startCommand();
-        write(out, A_OPEN, LOCAL_ID, 0, nulTerminated("shell:" + command));
+        String output = runCommand(in, out, LOCAL_ID, command);
+        if (!output.isEmpty()) {
+            return output;
+        }
+        int localId = LOCAL_ID;
+        for (String next : optional) {
+            if (cancellation.isCancelled()) {
+                break;
+            }
+            try {
+                runCommand(in, out, ++localId, next);
+            } catch (IOException e) {
+                // The required grant went through; a lost connection only ends the extras.
+                break;
+            }
+        }
+        return output;
+    }
+
+    /** One {@code shell:} stream: opens it, collects its output, closes it. */
+    private static String runCommand(InputStream in, OutputStream out, int localId,
+            String command) throws IOException {
+        write(out, A_OPEN, localId, 0, nulTerminated("shell:" + command));
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        int packets = 0;
-        Message message = read(in);
+        int[] packets = {0};
+        Message message = readFor(in, localId, 0, packets);
         if (message.command == A_OKAY) {
+            int remoteId = message.arg0;
             while (true) {
-                message = read(in);
+                message = readFor(in, localId, remoteId, packets);
                 if (message.command == A_WRTE) {
-                    if (++packets > MAX_OUTPUT_PACKETS
+                    if (++packets[0] > MAX_OUTPUT_PACKETS
                             || output.size() + message.data.length > MAX_OUTPUT) {
                         throw new IOException("command output too long");
                     }
                     output.write(message.data, 0, message.data.length);
-                    write(out, A_OKAY, LOCAL_ID, message.arg0, new byte[0]);
+                    write(out, A_OKAY, localId, message.arg0, new byte[0]);
                 } else if (message.command == A_CLSE) {
                     break;
                 } else {
@@ -122,8 +190,32 @@ final class AdbGrantClient {
         } else if (message.command != A_CLSE) {
             throw new IOException("adbd refused the command stream");
         }
-        write(out, A_CLSE, LOCAL_ID, message.arg0, new byte[0]);
+        write(out, A_CLSE, localId, message.arg0, new byte[0]);
         return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
+    }
+
+    /**
+     * The next frame of the stream {@code localId} (#1126 review): a late frame of an earlier,
+     * already closed stream of this connection is skipped, within the same packet budget; a frame
+     * for any other stream, or from another remote end than the one that accepted this stream
+     * ({@code remoteId}, 0 before the OKAY), ends the connection.
+     */
+    private static Message readFor(InputStream in, int localId, int remoteId, int[] packets)
+            throws IOException {
+        while (true) {
+            Message message = read(in);
+            if (message.arg1 >= LOCAL_ID && message.arg1 < localId) {
+                if (++packets[0] > MAX_OUTPUT_PACKETS) {
+                    throw new IOException("too many stale adb messages");
+                }
+                continue;
+            }
+            if (message.arg1 != localId
+                    || (remoteId != 0 && message.arg0 != remoteId)) {
+                throw new IOException("adb message for another stream");
+            }
+            return message;
+        }
     }
 
     static byte[] nulTerminated(String text) {
@@ -153,7 +245,7 @@ final class AdbGrantClient {
                 .order(ByteOrder.LITTLE_ENDIAN);
         int command = header.getInt();
         int arg0 = header.getInt();
-        header.getInt();
+        int arg1 = header.getInt();
         int length = header.getInt();
         header.getInt();
         int magic = header.getInt();
@@ -163,7 +255,7 @@ final class AdbGrantClient {
         if (length > maxData) {
             throw new OversizedException(length);
         }
-        return new Message(command, arg0, Bytes.readFully(in, length));
+        return new Message(command, arg0, arg1, Bytes.readFully(in, length));
     }
 
     /** A payload longer than the caller's budget; its body was not read. */
@@ -176,11 +268,13 @@ final class AdbGrantClient {
     static final class Message {
         final int command;
         final int arg0;
+        final int arg1;
         final byte[] data;
 
-        Message(int command, int arg0, byte[] data) {
+        Message(int command, int arg0, int arg1, byte[] data) {
             this.command = command;
             this.arg0 = arg0;
+            this.arg1 = arg1;
             this.data = data;
         }
     }

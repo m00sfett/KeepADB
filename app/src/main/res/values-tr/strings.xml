@@ -690,6 +690,15 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB bu izni doğrudan bu telefonda kendisi verebilir: Bu telefonun kendi Wifi-ADB özelliğiyle bir kez eşleşir. Bilgisayar gerekmez.</string>
     <string name="selfpair_start_button">Bu telefonda ver</string>
+    <string name="selfpair_optional_title">Ayrıca kur (isteğe bağlı)</string>
+    <string name="selfpair_optional_location_why">Konum erişimi, KeepADB’nin Wi-Fi adını ve erişim noktasını okumasını sağlar. Konumunuzu asla okumaz.</string>
+    <string name="selfpair_optional_background_why">Konum’u “Her zaman izin ver” olarak ayarlar; böylece Keep-Alive yeniden başlatmadan sonra da Wi-Fi ağınızı tanır. “Wi-Fi algılama”yı da kapsar.</string>
+    <string name="selfpair_optional_battery_why">Android’in Keep-Alive’ı arka planda kısıtlamaması veya durdurmaması için.</string>
+    <string name="selfpair_optional_result_title">Ayrıca kuruldu</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android bunu kabul etmedi. Kendiniz ayarlayabilirsiniz:</string>
+    <string name="selfpair_optional_revoke">Bu izinlerin her birini istediğiniz zaman Android’in KeepADB uygulama ayarlarından geri alabilirsiniz.</string>
+    <string name="selfpair_optional_app_settings">Uygulama ayarlarını aç</string>
     <string name="selfpair_computer_toggle">USB üzerinden elle (adb komutu)</string>
     <string name="selfpair_need_wifi">Önce bir Wi-Fi ağına bağlanın. Wifi-ADB yalnızca Wi-Fi\'de çalışır.</string>
     <string name="selfpair_need_notifications">KeepADB eşleme kodunu bir bildirim üzerinden alır. Bildirimler olmadan bu yöntem çalışmaz; izni bunun yerine bilgisayardan verin.</string>

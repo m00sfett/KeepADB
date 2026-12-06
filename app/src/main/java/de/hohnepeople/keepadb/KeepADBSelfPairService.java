@@ -20,12 +20,15 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 
+import de.hohnepeople.keepadb.selfpair.OptionalGrant;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ExecutorService;
@@ -105,8 +108,8 @@ public final class KeepADBSelfPairService extends Service {
 
         void cancel();
 
-        SelfPairSession.Result run(String code, SelfPairSession.PairedListener onPaired)
-                throws InterruptedException;
+        SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
+                SelfPairSession.PairedListener onPaired) throws InterruptedException;
     }
 
     /** Creates the runner of a run; {@code onDialogChanged} may be called on any thread. */
@@ -119,6 +122,7 @@ public final class KeepADBSelfPairService extends Service {
     private static final String ACTION_CODE = "de.hohnepeople.keepadb.selfpair.CODE";
     private static final String ACTION_CANCEL = "de.hohnepeople.keepadb.selfpair.CANCEL";
     private static final String EXTRA_CODE = "code";
+    private static final String EXTRA_OPTIONAL = "optional";
     static final String CHANNEL_ID = "keepadb_selfpair";
     private static final String TOKEN_SCHEME = "keepadb-selfpair:";
     private static final String GROUP = "keepadb_selfpair";
@@ -149,9 +153,9 @@ public final class KeepADBSelfPairService extends Service {
             }
 
             @Override
-            public SelfPairSession.Result run(String code, SelfPairSession.PairedListener paired)
-                    throws InterruptedException {
-                return session.run(code, paired);
+            public SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
+                    SelfPairSession.PairedListener paired) throws InterruptedException {
+                return session.run(code, optional, paired);
             }
         };
     };
@@ -164,6 +168,8 @@ public final class KeepADBSelfPairService extends Service {
     /** The instance whose run the shared status describes; main thread only. */
     private static KeepADBSelfPairService owner;
     private static RunnerFactory runnerFactory = REAL_RUNNERS;
+    /** The optional items ticked for the current or last run (#1123); main thread writes. */
+    private static volatile Set<OptionalGrant> requested = EnumSet.noneOf(OptionalGrant.class);
     private static ExecutorService executorForTesting;
 
     private final Runnable idleTimeout = this::cancel;
@@ -171,6 +177,7 @@ public final class KeepADBSelfPairService extends Service {
     private ExecutorService worker;
     private Runner runner;
     private String runId;
+    private Set<OptionalGrant> optional = EnumSet.noneOf(OptionalGrant.class);
     private PendingIntent replyPendingIntent;
     private boolean working;
     private boolean cancelRequested;
@@ -189,9 +196,30 @@ public final class KeepADBSelfPairService extends Service {
         OBSERVERS.remove(observer);
     }
 
-    static void start(Context context) {
+    /** Starts a run that also sends the commands of the ticked {@code optional} items (#1123). */
+    static void start(Context context, Set<OptionalGrant> optional) {
+        ArrayList<String> names = new ArrayList<>();
+        for (OptionalGrant grant : optional) {
+            names.add(grant.name());
+        }
         context.startForegroundService(
-                new Intent(context, KeepADBSelfPairService.class).setAction(ACTION_START));
+                new Intent(context, KeepADBSelfPairService.class).setAction(ACTION_START)
+                        .putStringArrayListExtra(EXTRA_OPTIONAL, names));
+    }
+
+    /** What the current or last run of this process was asked to set up besides the grant. */
+    static Set<OptionalGrant> requested() {
+        return requested;
+    }
+
+    /** Unknown names are dropped: only the enum's fixed items can ever be sent. */
+    static Set<OptionalGrant> parseOptional(List<String> names) {
+        Set<OptionalGrant> parsed = EnumSet.noneOf(OptionalGrant.class);
+        if (names == null) return parsed;
+        for (OptionalGrant grant : OptionalGrant.values()) {
+            if (names.contains(grant.name())) parsed.add(grant);
+        }
+        return parsed;
     }
 
     static void cancel(Context context) {
@@ -211,6 +239,10 @@ public final class KeepADBSelfPairService extends Service {
         return channel == null || channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
+    static void setRequestedForTesting(Set<OptionalGrant> next) {
+        requested = Collections.unmodifiableSet(EnumSet.copyOf(next));
+    }
+
     static void publishForTesting(Status next) {
         publish(next);
     }
@@ -228,6 +260,7 @@ public final class KeepADBSelfPairService extends Service {
             PAIRED.clear();
         }
         status = new Status(Phase.IDLE, null, Cleanup.LEFT_ON);
+        requested = EnumSet.noneOf(OptionalGrant.class);
     }
 
     /**
@@ -323,7 +356,7 @@ public final class KeepADBSelfPairService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_START.equals(action)) {
-            begin();
+            begin(parseOptional(intent.getStringArrayListExtra(EXTRA_OPTIONAL)));
         } else if (ACTION_CODE.equals(action) && runner != null) {
             Uri data = intent.getData();
             if (data == null || runId == null || !(TOKEN_SCHEME + runId).equals(data.toString())) {
@@ -340,7 +373,7 @@ public final class KeepADBSelfPairService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void begin() {
+    private void begin(Set<OptionalGrant> ticked) {
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
                 getString(R.string.selfpair_channel_name), NotificationManager.IMPORTANCE_HIGH));
@@ -354,6 +387,8 @@ public final class KeepADBSelfPairService extends Service {
         }
         owner = this;
         runId = UUID.randomUUID().toString();
+        optional = ticked;
+        requested = Collections.unmodifiableSet(ticked);
         // #982: the steps ask the user to switch Wifi-ADB on after this point. If it is on
         // already (or unreadable), it was not switched on for this setup and stays on.
         Boolean foundOn = KeepADB.isEnabledOrNull(getApplicationContext(),
@@ -398,10 +433,11 @@ public final class KeepADBSelfPairService extends Service {
         show(Phase.WORKING);
         final Runner running = runner;
         final String run = runId;
+        final Set<OptionalGrant> ticked = optional;
         final Context app = getApplicationContext();
         KeepADBSelfPairCleanup.manage(run);
         try {
-            worker.execute(() -> attempt(app, running, run, code));
+            worker.execute(() -> attempt(app, running, run, code, ticked));
         } catch (RejectedExecutionException e) {
             // The executor is shutting down: this attempt never starts, so it ends here.
             onFinished(run, null, new KeepADBSelfPairCleanup.Settlement(
@@ -413,10 +449,11 @@ public final class KeepADBSelfPairService extends Service {
      * One attempt, on the worker. Touches no field of the service: whatever it needs was handed
      * in, and its result goes back through the main thread under the id of its run.
      */
-    private void attempt(Context app, Runner running, String run, String code) {
+    private void attempt(Context app, Runner running, String run, String code,
+            Set<OptionalGrant> ticked) {
         SelfPairSession.Result result = null;
         try {
-            result = running.run(code, fingerprint -> {
+            result = running.run(code, ticked, fingerprint -> {
                 rememberPaired(fingerprint);
                 // From here on the grant may be sent: the cleanup needs an owner on disk first.
                 // No owner on disk, or a run that is no longer current: no grant. A user who

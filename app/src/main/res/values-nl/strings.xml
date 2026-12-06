@@ -690,6 +690,15 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB kan zichzelf deze toestemming geven, rechtstreeks op deze telefoon: de app koppelt één keer met de Wifi-ADB van deze telefoon. Geen computer nodig.</string>
     <string name="selfpair_start_button">Toestemming geven op deze telefoon</string>
+    <string name="selfpair_optional_title">Ook instellen (optioneel)</string>
+    <string name="selfpair_optional_location_why">Met locatietoegang kan KeepADB de wifinaam en het access point lezen. Je positie leest het nooit.</string>
+    <string name="selfpair_optional_background_why">Zet Locatie op ‘Altijd toestaan’, zodat Keep-Alive je wifi ook na een herstart herkent. Inclusief ‘Wifi herkennen’.</string>
+    <string name="selfpair_optional_battery_why">Zodat Android Keep-Alive op de achtergrond niet beperkt of stopt.</string>
+    <string name="selfpair_optional_result_title">Ook ingesteld</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android heeft dit niet overgenomen. Je kunt het zelf instellen:</string>
+    <string name="selfpair_optional_revoke">Je kunt elk van deze toestemmingen altijd intrekken in de app-instellingen van Android voor KeepADB.</string>
+    <string name="selfpair_optional_app_settings">App-instellingen openen</string>
     <string name="selfpair_computer_toggle">Handmatig via USB (adb-opdracht)</string>
     <string name="selfpair_need_wifi">Maak eerst verbinding met wifi. Wifi-ADB werkt alleen via wifi.</string>
     <string name="selfpair_need_notifications">KeepADB ontvangt de koppelingscode via een melding. Zonder meldingen werkt deze methode niet; geef de toestemming dan via een computer.</string>

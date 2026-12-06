@@ -691,6 +691,15 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB puede concederse a sí mismo este permiso, directamente en este teléfono: se vincula una sola vez con el Wifi-ADB de este teléfono. No hace falta ningún ordenador.</string>
     <string name="selfpair_start_button">Conceder en este teléfono</string>
+    <string name="selfpair_optional_title">Configurar también (opcional)</string>
+    <string name="selfpair_optional_location_why">Con acceso a la ubicación, KeepADB puede leer el nombre del Wi-Fi y el punto de acceso. Nunca lee tu posición.</string>
+    <string name="selfpair_optional_background_why">Ajusta la ubicación en «Permitir todo el tiempo» para que Keep-Alive también reconozca tu Wi-Fi tras un reinicio. Incluye «Detectar el Wi-Fi».</string>
+    <string name="selfpair_optional_battery_why">Para que Android no restrinja ni detenga Keep-Alive en segundo plano.</string>
+    <string name="selfpair_optional_result_title">También configurado</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android no lo aceptó. Puedes configurarlo tú:</string>
+    <string name="selfpair_optional_revoke">Puedes retirar cada uno de estos permisos en cualquier momento en los ajustes de la app de KeepADB en Android.</string>
+    <string name="selfpair_optional_app_settings">Abrir ajustes de la app</string>
     <string name="selfpair_computer_toggle">Manualmente por USB (comando adb)</string>
     <string name="selfpair_need_wifi">Conéctate primero a una red Wi-Fi. Wifi-ADB solo funciona con Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB recibe el código de vinculación mediante una notificación. Sin notificaciones este método no funciona; concede el permiso desde un ordenador.</string>
