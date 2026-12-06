@@ -20,6 +20,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -35,7 +36,10 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivity;
 
+import de.hohnepeople.keepadb.selfpair.OptionalGrant;
+
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +100,7 @@ public class OnboardingActivityPermissionsTest {
         KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
                 KeepADBSelfPairService.Phase.IDLE, null,
                 KeepADBSelfPairService.Cleanup.LEFT_ON));
+        KeepADBSelfPairService.setRequestedForTesting(EnumSet.noneOf(OptionalGrant.class));
     }
 
     // ---- sync() on resume (#628, N2) ---------------------------------------------------------------
@@ -197,6 +202,98 @@ public class OnboardingActivityPermissionsTest {
         assertNotNull("the self-pairing service was started", started);
         assertEquals(KeepADBSelfPairService.class.getName(),
                 started.getComponent().getClassName());
+    }
+
+    // ---- Optional items of the self-pairing run (#1123) ---------------------------------------------
+
+    @Test
+    public void theOptionalItemsAreOfferedUntickedWithTheirReason() {
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertTrue(allText(assistant).contains(context.getString(R.string.selfpair_optional_title)));
+        for (int title : new int[] {R.string.onboarding_perm_location_title,
+                R.string.onboarding_perm_background_title, R.string.onboarding_perm_battery_title}) {
+            CheckBox box = checkBox(assistant, title);
+            assertNotNull("no box for " + context.getString(title), box);
+            assertFalse(box.isChecked());
+        }
+        assertTrue(allText(assistant).contains(
+                context.getString(R.string.selfpair_optional_battery_why)));
+    }
+
+    @Test
+    public void anItemAndroidAlreadyGaveIsNotOffered() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertNull(checkBox(assistant, R.string.onboarding_perm_location_title));
+        assertNotNull(checkBox(assistant, R.string.onboarding_perm_background_title));
+    }
+
+    @Test
+    public void backgroundLocationIncludesLocationAndTheStartCarriesTheTickedItems() {
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        checkBox(assistant, R.string.onboarding_perm_background_title).performClick();
+        CheckBox location = checkBox(assistant, R.string.onboarding_perm_location_title);
+        assertTrue("location is shown as included", location.isChecked());
+        assertFalse("and cannot be unticked on its own", location.isEnabled());
+        checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
+
+        button(assistant, context.getString(R.string.selfpair_start_button)).performClick();
+        Intent started = shadowOf((Application) context).getNextStartedService();
+        assertNotNull(started);
+        assertEquals(EnumSet.of(OptionalGrant.BACKGROUND_LOCATION, OptionalGrant.BATTERY),
+                KeepADBSelfPairService.parseOptional(started.getStringArrayListExtra("optional")));
+
+        checkBox(assistant, R.string.onboarding_perm_background_title).performClick();
+        assertTrue(location.isEnabled());
+        assertFalse(location.isChecked());
+    }
+
+    @Test
+    public void afterTheRunEachTickedItemShowsItsRealStateAndTheWayBack() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION);
+        KeepADBSelfPairService.setRequestedForTesting(
+                EnumSet.of(OptionalGrant.BACKGROUND_LOCATION, OptionalGrant.BATTERY));
+        KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
+                KeepADBSelfPairService.Phase.DONE, "AA:BB:CC",
+                KeepADBSelfPairService.Cleanup.SWITCHED_OFF));
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        String shown = allText(assistant);
+        String done = context.getString(R.string.onboarding_badge_done);
+        String missing = context.getString(R.string.onboarding_badge_missing);
+        assertTrue(shown.contains(context.getString(R.string.selfpair_optional_result_line,
+                context.getString(R.string.onboarding_perm_location_title), done)));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_optional_result_line,
+                context.getString(R.string.onboarding_perm_background_title), missing)));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_optional_result_line,
+                context.getString(R.string.onboarding_perm_battery_title), missing)));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_optional_result_missing)));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_optional_revoke)));
+        button(assistant, context.getString(R.string.selfpair_optional_app_settings)).performClick();
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                shadowOf(assistant).getNextStartedActivity().getAction());
+    }
+
+    @Test
+    public void aRunWithoutTickedItemsShowsNoOptionalResult() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
+                KeepADBSelfPairService.Phase.DONE, "AA:BB:CC",
+                KeepADBSelfPairService.Cleanup.SWITCHED_OFF));
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertFalse(allText(assistant).contains(
+                context.getString(R.string.selfpair_optional_result_title)));
+    }
+
+    private CheckBox checkBox(android.app.Activity activity, int titleRes) {
+        String title = context.getString(titleRes);
+        for (View view : allViews(activity.findViewById(R.id.onboarding_page_content))) {
+            if (view instanceof CheckBox && title.contentEquals(((CheckBox) view).getText())) {
+                return (CheckBox) view;
+            }
+        }
+        return null;
     }
 
     @Test

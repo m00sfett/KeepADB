@@ -24,6 +24,25 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## Unreleased – feature/permission-checklist
+
+Lives on the branch `feature/permission-checklist`, not in the next release. A user-visible
+feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on the branch.
+
+### Added
+- **Self-pairing: optional permission checklist** (#1123, #1126). Below the self-pairing intro the
+  setup assistant offers "Also set up (optional)": precise location, location in the background
+  ("Allow all the time", includes precise location) and the exemption from battery optimization.
+  Every item is unticked and only shown while Android has not given it. After the required
+  `WRITE_SECURE_SETTINGS` grant succeeded, the run sends the fixed commands of the ticked items in
+  the same connection, each in its own shell stream; a failed item never fails the run. Afterwards
+  each ticked item shows its real state read back from Android, a missing one its manual way, plus
+  how to revoke them in the app settings. Fixed-port pairing, WebUSB and manual `adb` are unchanged.
+
+### Documentation
+- SECURITY.md "Opt-in permission checklist" and docs/defaults.md record the allowlist and its
+  rules (#1124); command measurements per API level in #1125.
+
 ## [1.16.27] - Unreleased
 
 ### Fixed

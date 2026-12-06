@@ -15,6 +15,11 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -68,6 +73,117 @@ public class AdbGrantClientTest {
     @Test(expected = IllegalArgumentException.class)
     public void commandRejectsShellMetacharacters() {
         AdbGrantClient.command("a.b; reboot");
+    }
+
+    private static final String PKG = "de.hohnepeople.keepadb.debug";
+    private static final String COARSE = "pm grant " + PKG
+            + " android.permission.ACCESS_COARSE_LOCATION";
+    private static final String FINE = "pm grant " + PKG
+            + " android.permission.ACCESS_FINE_LOCATION";
+    private static final String BACKGROUND = "pm grant " + PKG
+            + " android.permission.ACCESS_BACKGROUND_LOCATION";
+    private static final String DOZE = "cmd deviceidle whitelist +" + PKG;
+
+    /** #1123: the complete allowlist. Any new command must show up here first. */
+    @Test
+    public void optionalCommandsAreTheFixedAllowlist() {
+        assertEquals(Collections.emptyList(),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.noneOf(OptionalGrant.class)));
+        assertEquals(Arrays.asList(COARSE, FINE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.LOCATION)));
+        assertEquals(Arrays.asList(DOZE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.BATTERY)));
+        assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND, DOZE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.allOf(OptionalGrant.class)));
+    }
+
+    /** #1125: background location alone has no effect, so foreground location comes along. */
+    @Test
+    public void backgroundLocationAlwaysBringsForegroundLocationFirst() {
+        assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND), AdbGrantClient.optionalCommands(
+                PKG, EnumSet.of(OptionalGrant.BACKGROUND_LOCATION)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void optionalCommandsRejectShellMetacharacters() {
+        AdbGrantClient.optionalCommands("a.b;reboot", EnumSet.of(OptionalGrant.BATTERY));
+    }
+
+    @Test(timeout = 30_000)
+    public void optionalCommandsRunAfterASuccessfulGrantEachInItsOwnStream() throws Exception {
+        List<String> services = runAgainst(-1, "", "", "", "Added: " + PKG + "\n");
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG), "shell:" + COARSE,
+                "shell:" + FINE, "shell:" + DOZE), services);
+    }
+
+    @Test(timeout = 30_000)
+    public void noOptionalCommandAfterAGrantThatPrintedAnError() throws Exception {
+        List<String> services = runAgainst(-1, "Exception occurred\n");
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG)), services);
+    }
+
+    /** A dropped connection during the extras must not turn the done grant into a failure. */
+    @Test(timeout = 30_000)
+    public void aDropDuringTheOptionalCommandsKeepsTheGrantsResult() throws Exception {
+        List<String> services = runAgainst(2, "", "", "");
+        assertEquals(2, services.size());
+    }
+
+    /**
+     * Runs a grant with location and battery ticked against a fake adbd that answers the n-th
+     * stream with {@code outputs[n]} and hangs up once {@code dropAfter} streams were opened
+     * (-1: never). Returns the services the client opened; the grant must return "" or the
+     * first output.
+     */
+    private static List<String> runAgainst(int dropAfter, String... outputs) throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<List<String>> opened = CompletableFuture.supplyAsync(() -> {
+                try (Socket peer = server.accept()) {
+                    return fakeAdbdStreams(peer, dropAfter, outputs);
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            }, TestThreads.EXECUTOR);
+            String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.LOCATION, OptionalGrant.BATTERY),
+                    new Cancellation());
+            assertEquals(outputs[0].trim(), output);
+            return opened.get(10, TimeUnit.SECONDS);
+        }
+    }
+
+    private static List<String> fakeAdbdStreams(Socket peer, int dropAfter, String... outputs)
+            throws IOException {
+        InputStream in = peer.getInputStream();
+        OutputStream out = peer.getOutputStream();
+        assertEquals(A_CNXN, read(in).command);
+        write(out, A_STLS, 0x01000000, 0, new byte[0]);
+        assertEquals(A_STLS, read(in).command);
+        write(out, A_CNXN, 0x01000001, 1 << 20, "device::".getBytes(StandardCharsets.UTF_8));
+        List<String> services = new ArrayList<>();
+        int remoteId = 7;
+        while (true) {
+            Frame open;
+            try {
+                open = read(in);
+            } catch (IOException e) {
+                return services; // the client hung up
+            }
+            assertEquals(A_OPEN, open.command);
+            String service = new String(open.data, StandardCharsets.UTF_8);
+            services.add(service.substring(0, service.length() - 1));
+            if (services.size() == dropAfter) {
+                return services; // closing the socket drops the connection
+            }
+            String output = outputs[Math.min(services.size() - 1, outputs.length - 1)];
+            write(out, A_OKAY, ++remoteId, open.arg0, new byte[0]);
+            if (!output.isEmpty()) {
+                write(out, A_WRTE, remoteId, open.arg0, output.getBytes(StandardCharsets.UTF_8));
+                assertEquals(A_OKAY, read(in).command);
+            }
+            write(out, A_CLSE, remoteId, open.arg0, new byte[0]);
+            assertEquals(A_CLSE, read(in).command);
+        }
     }
 
     @Test

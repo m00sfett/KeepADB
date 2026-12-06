@@ -707,6 +707,15 @@ You can end it at any time from the home screen or the notification.</string>
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB can grant itself this permission, right on this phone: it pairs once with this phone\'s own Wifi-ADB. No computer needed.</string>
     <string name="selfpair_start_button">Grant on this phone</string>
+    <string name="selfpair_optional_title">Also set up (optional)</string>
+    <string name="selfpair_optional_location_why">Location access lets KeepADB read the Wi-Fi name and access point. It never reads your position.</string>
+    <string name="selfpair_optional_background_why">Sets location to “Allow all the time”, so Keep-Alive also recognizes your Wi-Fi after a restart. Includes Detect Wi-Fi.</string>
+    <string name="selfpair_optional_battery_why">So that Android does not restrict or stop Keep-Alive in the background.</string>
+    <string name="selfpair_optional_result_title">Also set up</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android did not accept this one. You can set it yourself:</string>
+    <string name="selfpair_optional_revoke">You can take back each of these at any time in Android\'s app settings for KeepADB.</string>
+    <string name="selfpair_optional_app_settings">Open app settings</string>
     <string name="selfpair_computer_toggle">Manually over USB (adb command)</string>
     <string name="selfpair_need_wifi">Connect to Wi-Fi first. Wifi-ADB only works on Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB takes the pairing code through a notification. Without notifications this way does not work; grant the permission from a computer instead.</string>

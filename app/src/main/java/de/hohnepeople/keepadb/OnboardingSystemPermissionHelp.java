@@ -4,8 +4,15 @@ import android.app.Activity;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import de.hohnepeople.keepadb.selfpair.OptionalGrant;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * #1051: the three ways to the system permission in the setup assistant's permissions step
@@ -38,6 +45,12 @@ final class OnboardingSystemPermissionHelp {
             "onboarding_perm_self_pair_needs_wifi";
 
     private boolean moreOpen;
+    /**
+     * #1123: the optional items ticked for the next run. Kept with the screen only, never in
+     * preferences, so every new visit starts unticked.
+     */
+    private final Set<OptionalGrant> ticked = EnumSet.noneOf(OptionalGrant.class);
+    private static final String STATE_OPTIONAL = "onboarding_perm_self_pair_optional";
 
     private final Runnable render;
     private Activity host;
@@ -58,6 +71,9 @@ final class OnboardingSystemPermissionHelp {
         out.putBoolean(STATE_COMPUTER_OPEN, computerOpen);
         out.putBoolean(STATE_SELF_PAIR_NEEDS_NOTIFICATIONS, selfPairNeedsNotifications);
         out.putBoolean(STATE_SELF_PAIR_NEEDS_WIFI, selfPairNeedsWifi);
+        ArrayList<String> names = new ArrayList<>();
+        for (OptionalGrant grant : ticked) names.add(grant.name());
+        out.putStringArrayList(STATE_OPTIONAL, names);
     }
 
     void restore(Bundle in) {
@@ -67,6 +83,8 @@ final class OnboardingSystemPermissionHelp {
         computerOpen = in.getBoolean(STATE_COMPUTER_OPEN, false);
         selfPairNeedsNotifications = in.getBoolean(STATE_SELF_PAIR_NEEDS_NOTIFICATIONS, false);
         selfPairNeedsWifi = in.getBoolean(STATE_SELF_PAIR_NEEDS_WIFI, false);
+        ticked.clear();
+        ticked.addAll(KeepADBSelfPairService.parseOptional(in.getStringArrayList(STATE_OPTIONAL)));
     }
 
     /**
@@ -106,6 +124,7 @@ final class OnboardingSystemPermissionHelp {
         } else {
             row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_intro)));
             addRemovableNotes(row, selfPair);
+            addOptionalChecklist(row);
             if (selfPairNeedsWifi) {
                 row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_need_wifi)));
             }
@@ -160,6 +179,147 @@ final class OnboardingSystemPermissionHelp {
             }
         }
         addRemovableNotes(row, status);
+        if (status.phase == KeepADBSelfPairService.Phase.DONE) {
+            addOptionalResult(row, KeepADBSelfPairService.requested());
+        }
+    }
+
+    /**
+     * #1123: the optional items, unticked, each with why KeepADB wants it. Only items Android has
+     * not given yet are offered; background location includes location, so ticking it ticks and
+     * locks the location box.
+     */
+    private void addOptionalChecklist(LinearLayout row) {
+        boolean location = OnboardingPermissions.isLocationGranted(host);
+        boolean background = KeepADBBackgroundLocation.isGranted(host);
+        boolean battery = KeepADBBatteryOptimization.isExempt(host);
+        if (location && background && battery) return;
+        TextView title = OnboardingActionSteps.label(host,
+                host.getString(R.string.selfpair_optional_title));
+        title.setAccessibilityHeading(true);
+        row.addView(title);
+        CheckBox locationBox = location ? null : optionalBox(row, OptionalGrant.LOCATION,
+                R.string.onboarding_perm_location_title, R.string.selfpair_optional_location_why);
+        if (!background) {
+            CheckBox backgroundBox = optionalBox(row, OptionalGrant.BACKGROUND_LOCATION,
+                    R.string.onboarding_perm_background_title,
+                    R.string.selfpair_optional_background_why);
+            if (locationBox != null) {
+                lockLocation(locationBox, backgroundBox.isChecked());
+                backgroundBox.setOnCheckedChangeListener((box, checked) -> {
+                    tick(OptionalGrant.BACKGROUND_LOCATION, checked);
+                    lockLocation(locationBox, checked);
+                });
+            }
+        }
+        if (!battery) {
+            optionalBox(row, OptionalGrant.BATTERY, R.string.onboarding_perm_battery_title,
+                    R.string.selfpair_optional_battery_why);
+        }
+    }
+
+    /** Background location is sent with location, so its box shows location as included. */
+    private void lockLocation(CheckBox locationBox, boolean included) {
+        locationBox.setEnabled(!included);
+        locationBox.setChecked(included || ticked.contains(OptionalGrant.LOCATION));
+    }
+
+    private CheckBox optionalBox(LinearLayout row, OptionalGrant grant, int titleRes, int whyRes) {
+        CheckBox box = new CheckBox(host);
+        box.setText(titleRes);
+        box.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        box.setTextColor(host.getColor(R.color.night_text));
+        box.setMinHeight(OnboardingActionSteps.dp(host, 48));
+        box.setChecked(ticked.contains(grant));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = OnboardingActionSteps.dp(host, 4);
+        row.addView(box, params);
+        box.setOnCheckedChangeListener((view, checked) -> {
+            // The locked location box mirrors background location; it is not a choice of its own.
+            if (view.isEnabled()) tick(grant, checked);
+        });
+        TextView why = OnboardingActionSteps.muted(host, host.getString(whyRes));
+        ((LinearLayout.LayoutParams) why.getLayoutParams()).topMargin = 0;
+        // Aligned under the box's label, so the reason reads as part of its item.
+        why.setPaddingRelative(box.getCompoundPaddingStart(), 0, 0, 0);
+        why.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.setContentDescription(host.getString(titleRes) + ". " + host.getString(whyRes));
+        row.addView(why);
+        return box;
+    }
+
+    private void tick(OptionalGrant grant, boolean checked) {
+        if (checked) {
+            ticked.add(grant);
+        } else {
+            ticked.remove(grant);
+        }
+    }
+
+    /**
+     * #1123: after a run, what each ticked item really is now, read from Android and not from the
+     * command. A missing item offers the manual way right there, whatever Keep-Alive is set to:
+     * the user asked for it.
+     */
+    private void addOptionalResult(LinearLayout row, Set<OptionalGrant> requested) {
+        if (requested.isEmpty()) return;
+        TextView title = OnboardingActionSteps.label(host,
+                host.getString(R.string.selfpair_optional_result_title));
+        title.setAccessibilityHeading(true);
+        row.addView(title);
+        boolean location = OnboardingPermissions.isLocationGranted(host);
+        if (requested.contains(OptionalGrant.LOCATION)
+                || requested.contains(OptionalGrant.BACKGROUND_LOCATION)) {
+            resultLine(row, R.string.onboarding_perm_location_title, location);
+            if (!location) {
+                row.addView(OnboardingActionSteps.button(host, host.getString(
+                        OnboardingPermissions.locationAction(host)
+                                == OnboardingPermissions.Action.OPEN_SETTINGS
+                                ? R.string.location_permission_settings_button
+                                : R.string.location_permission_panel_grant_button),
+                        false, v -> OnboardingPermissions.requestLocation(host,
+                                NetworkListRenderer.REQUEST_LOCATION)));
+            }
+        }
+        if (requested.contains(OptionalGrant.BACKGROUND_LOCATION)) {
+            boolean background = KeepADBBackgroundLocation.isGranted(host);
+            resultLine(row, R.string.onboarding_perm_background_title, background);
+            if (!background && location) {
+                row.addView(OnboardingActionSteps.button(host, host.getString(
+                        R.string.location_permission_settings_button), false,
+                        v -> KeepADBBackgroundLocation.openSettings(host)));
+            } else if (!background) {
+                row.addView(OnboardingActionSteps.muted(host, host.getString(
+                        R.string.onboarding_perm_background_blocked)));
+            }
+        }
+        if (requested.contains(OptionalGrant.BATTERY)) {
+            boolean exempt = KeepADBBatteryOptimization.isExempt(host);
+            resultLine(row, R.string.onboarding_perm_battery_title, exempt);
+            if (!exempt) {
+                row.addView(OnboardingActionSteps.button(host, host.getString(
+                        R.string.battery_optimization_button), false,
+                        v -> KeepADBBatteryOptimization.openSettings(host)));
+            }
+        }
+        row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_optional_revoke)));
+        row.addView(OnboardingActionSteps.button(host, host.getString(
+                R.string.selfpair_optional_app_settings), false,
+                v -> OnboardingPermissions.openAppDetails(host)));
+    }
+
+    /** "Item: Done" or "Item: Missing"; the word carries the state, the colour reinforces it. */
+    private void resultLine(LinearLayout row, int titleRes, boolean done) {
+        OnboardingActionSteps.Tone tone = done
+                ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.MISSING;
+        row.addView(OnboardingActionSteps.text(host, host.getString(
+                R.string.selfpair_optional_result_line, host.getString(titleRes),
+                host.getString(tone.labelRes)), 14, tone.color, 8));
+        if (!done) {
+            row.addView(OnboardingActionSteps.muted(host, host.getString(
+                    R.string.selfpair_optional_result_missing)));
+        }
     }
 
     /** One line per key this process paired: each left an entry the user may remove. */
@@ -198,7 +358,7 @@ final class OnboardingSystemPermissionHelp {
         }
         selfPairPending = false;
         selfPairNeedsNotifications = false;
-        KeepADBSelfPairService.start(host);
+        KeepADBSelfPairService.start(host, EnumSet.copyOf(ticked));
     }
 
     private void openDeveloperOptions() {

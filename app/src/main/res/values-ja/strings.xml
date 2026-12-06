@@ -689,6 +689,15 @@
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB は、この端末上でこの権限を自分自身に付与できます。端末自身の Wifi-ADB と一度だけペア設定します。パソコンは不要です。</string>
     <string name="selfpair_start_button">この端末で付与</string>
+    <string name="selfpair_optional_title">あわせて設定（任意）</string>
+    <string name="selfpair_optional_location_why">位置情報へのアクセスにより、KeepADB は Wi-Fi 名とアクセスポイントを読み取れます。現在地を読み取ることはありません。</string>
+    <string name="selfpair_optional_background_why">位置情報を「常に許可」に設定し、再起動後も Keep-Alive が Wi-Fi を認識できるようにします。「Wi-Fi の検出」を含みます。</string>
+    <string name="selfpair_optional_battery_why">Android がバックグラウンドで Keep-Alive を制限・停止しないようにします。</string>
+    <string name="selfpair_optional_result_title">あわせて設定した項目</string>
+    <string name="selfpair_optional_result_line">%1$s：%2$s</string>
+    <string name="selfpair_optional_result_missing">Android はこの設定を受け付けませんでした。ご自身で設定できます：</string>
+    <string name="selfpair_optional_revoke">これらはいずれも、Android の KeepADB アプリ設定からいつでも取り消せます。</string>
+    <string name="selfpair_optional_app_settings">アプリ設定を開く</string>
     <string name="selfpair_computer_toggle">USB 経由で手動設定（adb コマンド）</string>
     <string name="selfpair_need_wifi">先に Wi-Fi に接続してください。Wifi-ADB は Wi-Fi でのみ動作します。</string>
     <string name="selfpair_need_notifications">KeepADB はペア設定コードを通知で受け取ります。通知がないとこの方法は使えません。代わりにパソコンから権限を付与してください。</string>
