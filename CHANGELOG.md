@@ -24,10 +24,10 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## Unreleased – feature/permission-checklist
+## [1.16.28] - Unreleased
 
-Lives on the branch `feature/permission-checklist`, not in the next release. A user-visible
-feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on the branch.
+Merges the branch `feature/permission-checklist` (#1123) into `master`. Counted as a patch
+candidate of the 1.16 line on the owner's decision (2026-12-06), not as a minor step.
 
 ### Added
 - **Self-pairing: optional permission checklist** (#1123, #1126). Below the self-pairing intro the
