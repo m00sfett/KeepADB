@@ -1,5 +1,8 @@
 # KeepADB
 
+[![Current Stable: v1.16.0](https://img.shields.io/badge/Current%20Stable-v1.16.0-brightgreen)](https://github.com/m00sfett/KeepADB/releases/tag/v1.16.0)
+[![Current Pre-release: v1.16.25-beta.1](https://img.shields.io/badge/Current%20Pre--release-v1.16.25--beta.1-orange)](https://github.com/m00sfett/KeepADB/releases/tag/v1.16.25-beta.1)
+
 [![F-Droid](https://img.shields.io/f-droid/v/de.hohnepeople.keepadb.svg)](https://f-droid.org/packages/de.hohnepeople.keepadb/)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPLv3%20or%20later-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-green.svg)](https://developer.android.com/about/versions/11)
@@ -9,6 +12,25 @@ KeepADB switches **Wifi-ADB**, Android's “Wireless debugging” setting, from 
 widget, or a Quick Settings tile. The optional Keep-Alive service can turn it back on after a
 network interruption or reboot, subject to Android, the selected network rule, and the user's most
 recently saved intent.
+
+The optional fixed TCP port and profile tiles are available in the pre-release, not in the
+current stable release.
+
+## Known issues: manufacturer restrictions
+
+Some Android builds block the initial `WRITE_SECURE_SETTINGS` grant in the ADB shell.
+All three setup methods rely on that same grant, so switching methods may not help.
+
+- **Xiaomi, Redmi and POCO (MIUI / HyperOS):** Users report needing the extra developer option
+  **USB debugging (Security settings)**. At least one HyperOS 2 user reported that the grant
+  still failed with the option enabled.
+- **OnePlus and OPPO (OxygenOS / ColorOS):** Users report that some builds reject the grant with
+  a `GRANT_RUNTIME_PERMISSIONS` error, even over USB ADB.
+
+These reports are build-specific. KeepADB cannot override a restriction enforced by the system.
+See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details.
+
+## Highlights
 
 For scripts and automation, KeepADB solves the changing port in two ways: **Webhook Sync** sends
 the current endpoint to your own HTTP(S) receiver whenever it changes, and the opt-in **fixed TCP
@@ -22,8 +44,6 @@ only on networks you trust.
 - Application ID: `de.hohnepeople.keepadb`
 
 KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Regular endpoint discovery uses Android mDNS (`_adb-tls-connect._tcp`) without scanning arbitrary network hosts. When mDNS finds nothing while Wifi-ADB is on (some devices stop announcing the port after a while), KeepADB first checks the port it last saw in this boot and, if that fails, checks local loopback ports for `adbd` at most once a minute; the optional on-device self-pairing setup uses the same loopback check. A port counts only when it answers ADB's connect message with adbd's TLS upgrade request. Android still requires its own TLS pairing before a new ADB client can connect.
-
-## Highlights
 
 - **Webhook Sync with opt-in periodic refresh:** Send verified endpoints via HTTP(S) and optionally re-send active endpoints on a configurable schedule (15 min to 24 hours, based on work by `@inaciopestana`) so external registers that expire idle entries stay current.
 - **Fixed TCP port (opt-in, advanced):** Keep ADB on a fixed port of your choice (default 5555, range 1024–65535) for scripts, VPN setups and home-lab automation that cannot find the changing Wifi-ADB port and should not depend on a webhook receiver. By default it opens only in trusted Wi-Fi, uses a dedicated key in the Android Keystore, and can be part of a profile switch. **Risk:** the connection on this port is plain, unencrypted TCP instead of TLS 1.3. The paired key still stops strangers from sending commands, but anyone on the same network can read the ADB traffic, including shell output and transferred files. Use it only on networks you trust; see [fixed TCP port](docs/fixed-port.md).
@@ -95,10 +115,7 @@ This Android permission applies to the installed app and survives a reboot. It m
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the
 background and guides you through all three options in the setup assistant while the permission is missing.
 
-Some manufacturer builds block the grant even over `adb`. Reported cases: Xiaomi, Redmi and POCO
-need the extra developer option **“USB debugging (Security settings)”**; some OnePlus and OPPO
-builds reject it with a `GRANT_RUNTIME_PERMISSIONS` exception. These are operating-system
-restrictions, not KeepADB bugs; see [docs/oem-setup.md](docs/oem-setup.md).
+If Android rejects the grant, see [known manufacturer restrictions](#known-issues-manufacturer-restrictions).
 
 ## Use KeepADB
 
