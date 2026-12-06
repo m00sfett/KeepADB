@@ -693,7 +693,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="selfpair_intro">KeepADB może samodzielnie nadać sobie to uprawnienie, bezpośrednio na tym telefonie: jednorazowo paruje się z Wifi-ADB tego telefonu. Komputer nie jest potrzebny.</string>
     <string name="selfpair_start_button">Nadaj na tym telefonie</string>
     <string name="selfpair_optional_title">Skonfiguruj też (opcjonalnie)</string>
-    <string name="selfpair_optional_location_why">Dostęp do lokalizacji pozwala KeepADB odczytać nazwę Wi-Fi i punkt dostępu. Twojej pozycji nigdy nie odczytuje.</string>
+    <string name="selfpair_optional_location_why">Dostęp do lokalizacji pozwala KeepADB odczytać nazwę Wi-Fi i punkt dostępowy. Twojej pozycji nigdy nie odczytuje.</string>
     <string name="selfpair_optional_background_why">Ustawia lokalizację na „Zezwalaj zawsze”, aby Keep-Alive rozpoznawał Twoją sieć Wi-Fi także po ponownym uruchomieniu. Obejmuje „Wykrywanie Wi-Fi”.</string>
     <string name="selfpair_optional_battery_why">Aby Android nie ograniczał ani nie zatrzymywał Keep-Alive w tle.</string>
     <string name="selfpair_optional_result_title">Skonfigurowano też</string>
