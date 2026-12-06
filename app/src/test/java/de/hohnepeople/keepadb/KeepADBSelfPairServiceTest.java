@@ -443,6 +443,40 @@ public class KeepADBSelfPairServiceTest {
     }
 
     @Test
+    public void theFoundOffNoteOfAFailedRestoreAttemptSurvivesAProcessRestart() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> first = start(); // finds Wifi-ADB off
+        first.get().onCode("123456"); // wrong code
+        executor.runAll();
+        idle();
+        first.destroy();
+        controllers.remove(first);
+        // A new process: nothing in memory, then the start reconciliation.
+        KeepADBSelfPairService.resetForTesting();
+        KeepADBSelfPairCleanup.setDeferrerForTesting(deferrer);
+        executor = new ManualExecutor(); // the destroyed service shut the old one down
+        KeepADBSelfPairService.setSeamsForTesting((ctx, dialog) -> {
+            FakeRunner runner = new FakeRunner(dialog);
+            runners.add(runner);
+            return runner;
+        }, executor);
+        KeepADBSelfPairCleanup.reconcileAtStart(context);
+        deferrer.tick();
+        executor.runAll();
+        idle();
+        assertTrue(context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE)
+                .contains("found_off_boot"));
+
+        script = pairsThen("AA:35", null, false);
+        ServiceController<KeepADBSelfPairService> retry = start(); // finds it on now
+        retry.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
     public void aRunThatEndsWithoutSuccessForgetsItsRequestedItems() {
         Intent start = intent(START).putStringArrayListExtra("optional",
                 new ArrayList<>(java.util.Collections.singletonList(OptionalGrant.BATTERY.name())));
