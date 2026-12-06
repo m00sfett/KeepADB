@@ -82,6 +82,8 @@ translated into English on 2026-12-02; git history keeps the original wording. T
 
 - [Trusted-networks measurement summary](trusted-networks-measurement.md): specific results and
   remaining measurement limits.
+- [Permission checklist measurements](permission-checklist-measurement.md): which grant commands of
+  the self-pairing run work on which emulator API level (#1125).
 - [Measurement archive](archive/trusted-networks-measurements-2026-09.md): earlier notes and
   follow-ups. Historical findings are not additional product rules.
 - [Fresh Wi-Fi on the P60 hotspot](archive/fresh-wifi-device-test.md): one historical device test,
