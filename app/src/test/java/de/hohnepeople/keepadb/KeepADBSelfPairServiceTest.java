@@ -420,6 +420,43 @@ public class KeepADBSelfPairServiceTest {
     }
 
     @Test
+    public void aRetryAfterAFailedRestoreAttemptStillSwitchesWifiAdbOff() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> first = start(); // finds Wifi-ADB off
+        first.get().onCode("123456"); // wrong code
+        executor.runAll();
+        idle();
+        assertTrue("the found-off note survives an attempt that paired nothing",
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE)
+                        .contains("found_off_boot"));
+        first.get().onStartCommand(intent(CANCEL), 0, 1);
+        idle();
+
+        script = pairsThen("AA:34", null, false);
+        ServiceController<KeepADBSelfPairService> retry = start(); // finds it on now
+        retry.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DONE, phase());
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void aRunThatEndsWithoutSuccessForgetsItsRequestedItems() {
+        Intent start = intent(START).putStringArrayListExtra("optional",
+                new ArrayList<>(java.util.Collections.singletonList(OptionalGrant.BATTERY.name())));
+        ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                KeepADBSelfPairService.class, start).create().startCommand(0, 0);
+        controllers.add(controller);
+        assertEquals(java.util.EnumSet.of(OptionalGrant.BATTERY), KeepADBSelfPairService.requested());
+        controller.get().onStartCommand(intent(CANCEL), 0, 1);
+
+        assertEquals(Phase.IDLE, phase());
+        assertTrue(KeepADBSelfPairService.requested().isEmpty());
+    }
+
+    @Test
     public void aPairedRestoreRunEndsAndSwitchesWifiAdbOff() {
         grant(true);
         script = pairsThen("AA:33", null, false);

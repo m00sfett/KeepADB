@@ -427,6 +427,8 @@ final class OnboardingSystemPermissionHelp {
         selfPairPending = false;
         selfPairNeedsNotifications = false;
         KeepADBSelfPairService.start(host, EnumSet.copyOf(ticked));
+        // The choice was for this run; the next one starts unticked (#1135 review).
+        ticked.clear();
     }
 
     private void openDeveloperOptions() {

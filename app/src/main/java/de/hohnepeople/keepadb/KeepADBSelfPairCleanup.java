@@ -123,6 +123,8 @@ final class KeepADBSelfPairCleanup {
     private static String authorizedRun;
     /** Whether Wifi-ADB was (or may have been) on when {@link #authorizedRun} began; LOCK. */
     private static boolean authorizedRunFoundOn;
+    /** #1133: the authorized run began with the permission already there (a restore run). */
+    private static boolean authorizedRunGrantedAtStart;
     /** The run during which the user decided otherwise; guarded by LOCK. */
     private static String supersededRun;
     /**
@@ -241,12 +243,22 @@ final class KeepADBSelfPairCleanup {
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot read or record the state Wifi-ADB was found in", e);
             }
-            authorizeLocked(runId, effectivelyOn);
+            authorizeLocked(runId, effectivelyOn, granted(context));
         }
     }
 
+    private static boolean granted(Context context) {
+        return context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
     private static void authorizeLocked(String runId, boolean foundOn) {
+        authorizeLocked(runId, foundOn, false);
+    }
+
+    private static void authorizeLocked(String runId, boolean foundOn, boolean grantedAtStart) {
         authorizedRun = runId;
+        authorizedRunGrantedAtStart = grantedAtStart;
         authorizedRunFoundOn = foundOn;
         supersededRun = null;
         managedRun = null;
@@ -449,7 +461,11 @@ final class KeepADBSelfPairCleanup {
                 if (!granted) {
                     return new Settlement(Outcome.NOT_GRANTED, null, decisionEpoch);
                 }
-                if (prefs.contains(KEY_FOUND_OFF_BOOT)) {
+                // #1133: with the permission there before the run, its presence does not end that
+                // run's setup; only a claim it made does. Until then a retry keeps the note.
+                boolean restorePending = owner == null && authorizedRun != null
+                        && authorizedRunGrantedAtStart;
+                if (prefs.contains(KEY_FOUND_OFF_BOOT) && !restorePending) {
                     // The setup is over: a later run judges Wifi-ADB by what it finds (#982).
                     prefs.edit().remove(KEY_FOUND_OFF_ELAPSED).remove(KEY_FOUND_OFF_BOOT)
                             .apply();

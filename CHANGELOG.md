@@ -43,7 +43,10 @@ feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on t
   run again under "Set up missing items with one pairing code" while precise location, background
   location or the battery exemption is missing. Only missing items are shown, all unticked; the
   start button stays disabled until one is ticked. Since the permission is already there, such a
-  run only counts as done after an attempt paired; a wrong code keeps it open for a retry.
+  run only counts as done after an attempt paired; a wrong code keeps it open for a retry, and the
+  #982 found-off note survives such an attempt so a retry still switches Wifi-ADB off afterwards.
+  Ticked items are cleared once a run starts, and a run that ends without success no longer leaves
+  its items as "requested" for a later result.
 
 ### Documentation
 - SECURITY.md "Opt-in permission checklist" and docs/defaults.md record the allowlist and its

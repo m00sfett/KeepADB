@@ -323,6 +323,11 @@ public final class KeepADBSelfPairService extends Service {
     }
 
     private static void publish(Status next) {
+        if (next.phase == Phase.IDLE) {
+            // A run that ended without success set nothing up; a later DONE (an earlier run's
+            // background cleanup) must not show its items as requested (#1135 review).
+            requested = Collections.unmodifiableSet(EnumSet.noneOf(OptionalGrant.class));
+        }
         status = next;
         for (Runnable observer : OBSERVERS) {
             MAIN.post(observer);

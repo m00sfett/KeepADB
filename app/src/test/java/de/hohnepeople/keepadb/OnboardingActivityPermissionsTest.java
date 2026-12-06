@@ -345,6 +345,21 @@ public class OnboardingActivityPermissionsTest {
     }
 
     @Test
+    public void aStartedRestoreRunLeavesTheNextOneUnticked() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        findTextStarting(assistant, context.getString(R.string.selfpair_restore_toggle))
+                .performClick();
+        checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
+        button(assistant, context.getString(R.string.selfpair_restore_button)).performClick();
+        lastController.pause().resume();
+
+        assertFalse(checkBox(assistant, R.string.onboarding_perm_battery_title).isChecked());
+        assertFalse(button(assistant, context.getString(R.string.selfpair_restore_button))
+                .isEnabled());
+    }
+
+    @Test
     public void withEverythingThereTheRunIsNotOfferedAgain() {
         shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
                 Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
