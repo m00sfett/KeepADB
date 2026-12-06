@@ -7,37 +7,39 @@ was read back with `dumpsys package`, `appops get` and `cmd deviceidle whitelist
 `checkSelfPermission` and `isIgnoringBatteryOptimizations` report in the app.
 
 Emulators (Google APIs images, x86_64): API 30 (Android 11), API 33 (Android 13), API 34
-(Android 14), API 36 (Android 16). Physical devices are not measured yet (P60 after announcement;
-the S20 is not used for this).
+(Android 14), API 36 (Android 16). Physical device: CUBOT P60, Android 12 (API 31, build
+`SP1A.210812.016`), over Wifi-ADB; the S20 is not used for this.
 
 ## Results
 
-| Command | API 30 | API 33 | API 34 | API 36 |
-|---|---|---|---|---|
-| `pm grant <pkg> android.permission.ACCESS_COARSE_LOCATION` | granted | granted | granted | granted |
-| `pm grant <pkg> android.permission.ACCESS_FINE_LOCATION` | granted | granted | granted | granted |
-| `pm grant <pkg> android.permission.ACCESS_BACKGROUND_LOCATION` (after COARSE+FINE) | granted | granted | granted | granted |
-| `cmd deviceidle whitelist +<pkg>` | listed as `user` | listed as `user` | listed as `user` | listed as `user` |
-| All four after `am force-stop` | kept | kept | kept | kept |
-| All four after a reboot | kept | kept | kept | kept |
+| Command | API 30 | API 33 | API 34 | API 36 | P60 (API 31) |
+|---|---|---|---|---|---|
+| `pm grant <pkg> android.permission.ACCESS_COARSE_LOCATION` | granted | granted | granted | granted | granted |
+| `pm grant <pkg> android.permission.ACCESS_FINE_LOCATION` | granted | granted | granted | granted | granted |
+| `pm grant <pkg> android.permission.ACCESS_BACKGROUND_LOCATION` (after COARSE+FINE) | granted | granted | granted | granted | granted |
+| `cmd deviceidle whitelist +<pkg>` | listed as `user` | listed as `user` | listed as `user` | listed as `user` | listed as `user` |
+| All four after `am force-stop` | kept | kept | kept | kept | kept |
+| All four after a reboot | kept | kept | kept | kept | not measured |
 
 All commands exit with status 0 and print nothing, except the whitelist command, which prints
-`Added: <pkg>`.
+`Added: <pkg>`. The P60 was not rebooted, because Wifi-ADB is off after a reboot and the
+measurement connection would be lost.
 
 ## Findings that shape the implementation
 
 - **Exit status 0 is no proof.** With an installation whose restricted permissions are not
   exempted (`pm install --restrict-permissions`, flag `APPLY_RESTRICTION`),
   `pm grant … ACCESS_BACKGROUND_LOCATION` exits 0 and prints nothing, but the permission stays
-  denied on every measured API level. A normal `adb install` marks it
+  denied on every measured API level and on the P60. A normal `adb install` marks it
   `RESTRICTION_INSTALLER_EXEMPT`, and the grant works. The app therefore reads the real state back
   after the run and shows the manual way when an item is missing. Whether a given installer (for
   example the F-Droid client) exempts the permission is a device question, not answered here.
 - **FINE alone does not grant COARSE.** `checkSelfPermission(ACCESS_COARSE_LOCATION)` stays
-  denied (the app op is set to `foreground`). The location item sends both.
+  denied (the app op is set to `foreground`), on the emulators and on the P60. The location item
+  sends both.
 - **BACKGROUND alone has no effect.** It is reported as granted, but without foreground location
-  both location app ops stay `ignore`, so nothing can be read. The background item always sends
-  COARSE and FINE first.
+  both location app ops stay `ignore` (emulators and P60), so nothing can be read. The background
+  item always sends COARSE and FINE first.
 - **The battery exemption is written with a delay.** `DeviceIdleController` stores its user list
   a few seconds after the command. A reboot within those seconds lost the entry once on API 36;
   after 12 s it survived every reboot. For a real run this is not a concern (the user does not
@@ -47,8 +49,8 @@ All commands exit with status 0 and print nothing, except the whitelist command,
 
 ## Not covered
 
-- Physical devices and OEM variants (Xiaomi, OnePlus/OPPO, Samsung), which may refuse or reset
-  these grants.
+- OEM variants other than the P60 (Xiaomi, OnePlus/OPPO, Samsung), which may refuse or reset
+  these grants, and a reboot on a physical device.
 - Android's own reminder for background location and its offer to revoke it, which appears only
   after days.
 - Installs through an app store or package installer, see the restriction finding above.
