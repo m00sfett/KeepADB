@@ -697,6 +697,9 @@
     <string name="selfpair_intro">KeepADB може сам надати собі цей дозвіл прямо на цьому телефоні: він один раз виконує підключення до Wifi-ADB цього телефона. Комп’ютер не потрібен.</string>
     <string name="selfpair_start_button">Надати на цьому телефоні</string>
     <string name="selfpair_optional_title">Також налаштувати (необов’язково)</string>
+    <string name="selfpair_restore_toggle">Налаштувати відсутнє одним кодом підключення</string>
+    <string name="selfpair_restore_intro">KeepADB ще раз підключається до Wifi-ADB цього телефона й налаштовує лише позначені пункти. Комп’ютер не потрібен.</string>
+    <string name="selfpair_restore_button">Налаштувати на цьому телефоні</string>
     <string name="selfpair_optional_location_why">Доступ до геоданих дає KeepADB змогу читати назву мережі Wi-Fi і точку доступу. Ваше розташування він ніколи не читає.</string>
     <string name="selfpair_optional_background_why">Установлює для геоданих «Дозволити завжди», щоб Keep-Alive впізнавав вашу мережу Wi-Fi й після перезавантаження. Включає «Розпізнавання Wi-Fi».</string>
     <string name="selfpair_optional_battery_why">Щоб Android не обмежував і не зупиняв Keep-Alive у фоні.</string>

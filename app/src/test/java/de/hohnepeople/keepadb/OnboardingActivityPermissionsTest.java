@@ -343,6 +343,70 @@ public class OnboardingActivityPermissionsTest {
                 context.getString(R.string.onboarding_perm_location_unused_hint)));
     }
 
+    // ---- #1133: the run offered again once the permission is there --------------------------------
+
+    @Test
+    public void withThePermissionTheRunIsOfferedFoldedForTheMissingItemsOnly() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertNull("folded", checkBox(assistant, R.string.onboarding_perm_battery_title));
+        findTextStarting(assistant, context.getString(R.string.selfpair_restore_toggle))
+                .performClick();
+
+        assertNull(checkBox(assistant, R.string.onboarding_perm_location_title));
+        assertFalse(allText(assistant).contains(context.getString(R.string.selfpair_optional_title)));
+        CheckBox battery = checkBox(assistant, R.string.onboarding_perm_battery_title);
+        assertFalse(battery.isChecked());
+        Button start = button(assistant, context.getString(R.string.selfpair_restore_button));
+        assertFalse("nothing ticked, nothing to do", start.isEnabled());
+        battery.performClick();
+        assertTrue(start.isEnabled());
+
+        start.performClick();
+        Intent started = shadowOf((Application) context).getNextStartedService();
+        assertNotNull(started);
+        assertEquals(EnumSet.of(OptionalGrant.BATTERY),
+                KeepADBSelfPairService.parseOptional(started.getStringArrayListExtra("optional")));
+    }
+
+    @Test
+    public void aStartedRestoreRunLeavesTheNextOneUnticked() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        findTextStarting(assistant, context.getString(R.string.selfpair_restore_toggle))
+                .performClick();
+        checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
+        button(assistant, context.getString(R.string.selfpair_restore_button)).performClick();
+        lastController.pause().resume();
+
+        assertFalse(checkBox(assistant, R.string.onboarding_perm_battery_title).isChecked());
+        assertFalse(button(assistant, context.getString(R.string.selfpair_restore_button))
+                .isEnabled());
+    }
+
+    @Test
+    public void withEverythingThereTheRunIsNotOfferedAgain() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION);
+        android.os.PowerManager power = context.getSystemService(android.os.PowerManager.class);
+        shadowOf(power).setIgnoringBatteryOptimizations(context.getPackageName(), true);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertFalse(allText(assistant).contains(context.getString(R.string.selfpair_restore_toggle)));
+    }
+
+    @Test
+    public void aRestoreRunInProgressShowsItsSteps() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
+                KeepADBSelfPairService.Phase.WAITING, null,
+                KeepADBSelfPairService.Cleanup.LEFT_ON));
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertTrue(allText(assistant).contains(context.getString(R.string.selfpair_step_3)));
+        assertFalse(allText(assistant).contains(context.getString(R.string.selfpair_restore_toggle)));
+    }
+
     private CheckBox checkBox(android.app.Activity activity, int titleRes) {
         String title = context.getString(titleRes);
         for (View view : allViews(activity.findViewById(R.id.onboarding_page_content))) {

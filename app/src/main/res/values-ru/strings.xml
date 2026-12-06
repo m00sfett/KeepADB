@@ -697,6 +697,9 @@
     <string name="selfpair_intro">KeepADB может сам выдать себе это разрешение прямо на этом телефоне: он один раз выполняет сопряжение с Wifi-ADB этого телефона. Компьютер не нужен.</string>
     <string name="selfpair_start_button">Выдать на этом телефоне</string>
     <string name="selfpair_optional_title">Также настроить (необязательно)</string>
+    <string name="selfpair_restore_toggle">Настроить недостающее одним кодом сопряжения</string>
+    <string name="selfpair_restore_intro">KeepADB ещё раз выполняет сопряжение с Wifi-ADB этого телефона и настраивает только отмеченные пункты. Компьютер не нужен.</string>
+    <string name="selfpair_restore_button">Настроить на этом телефоне</string>
     <string name="selfpair_optional_location_why">Доступ к местоположению позволяет KeepADB читать имя сети Wi-Fi и точку доступа. Ваше положение оно никогда не читает.</string>
     <string name="selfpair_optional_background_why">Выбирает для местоположения «Разрешить в любом режиме», чтобы Keep-Alive узнавал вашу сеть Wi-Fi и после перезагрузки. Включает «Распознавание Wi-Fi».</string>
     <string name="selfpair_optional_battery_why">Чтобы Android не ограничивал и не останавливал Keep-Alive в фоне.</string>

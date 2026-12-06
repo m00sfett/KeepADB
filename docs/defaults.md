@@ -167,7 +167,9 @@ claim and leaves it on after the grant, unless such a note from the same boot is
 minutes (a cancelled or killed first try), or an earlier run's claim is still pending. Only a run
 that actually found Wifi-ADB off writes the note; a retry that inherits it does not renew it. The
 note is removed once the permission is there, when the user changes Wifi-ADB or Keep-Alive in the
-app, and it is ignored after a reboot.
+app, and it is ignored after a reboot. `found_off_restore` (#1133) marks a note recorded or
+inherited by a run that began with the permission already granted: for such a note the permission
+proves nothing, so it stays until that setup made a claim, the user decides, or the window ends.
 
 ### Permissions and system state
 

@@ -696,6 +696,9 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="selfpair_intro">KeepADB può concedersi da solo questa autorizzazione, direttamente su questo telefono: si accoppia una sola volta con il Wifi-ADB di questo telefono. Non serve alcun computer.</string>
     <string name="selfpair_start_button">Concedi su questo telefono</string>
     <string name="selfpair_optional_title">Configura anche (facoltativo)</string>
+    <string name="selfpair_restore_toggle">Configura ciò che manca con un codice di accoppiamento</string>
+    <string name="selfpair_restore_intro">KeepADB si accoppia di nuovo con il Wifi-ADB di questo telefono e configura solo le voci selezionate. Non serve alcun computer.</string>
+    <string name="selfpair_restore_button">Configura su questo telefono</string>
     <string name="selfpair_optional_location_why">Con l\'accesso alla posizione KeepADB può leggere il nome del Wi-Fi e il punto di accesso. Non legge mai la tua posizione.</string>
     <string name="selfpair_optional_background_why">Imposta la posizione su «Consenti sempre», così Keep-Alive riconosce la tua rete Wi-Fi anche dopo un riavvio. Include «Rilevare il Wi-Fi».</string>
     <string name="selfpair_optional_battery_why">Perché Android non limiti né interrompa Keep-Alive in background.</string>

@@ -384,6 +384,127 @@ public class KeepADBSelfPairServiceTest {
         assertFalse(shadowOf(controller.get()).isStoppedBySelf());
     }
 
+    // ---- #1133: a run that only restores optional items -------------------------------------------
+
+    @Test
+    public void aRestoreRunWithAWrongCodeStaysOpenThoughThePermissionIsThere() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        assertEquals("the permission was there before; it proves nothing", Phase.WRONG_CODE,
+                phase());
+        assertFalse(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
+    @Test
+    public void aRestoreRunIsNotEndedByAReconciliationBeforeItPaired() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        KeepADBSelfPairCleanup.reconcileAtStart(context);
+        executor.runAll();
+        deferrer.tick();
+        idle();
+        shadowOf(Looper.getMainLooper())
+                .idleFor(Duration.ofMillis(KeepADBSelfPairService.LATE_CHECK_MS));
+        executor.runAll();
+        idle();
+
+        assertEquals(Phase.WRONG_CODE, phase());
+        assertFalse(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
+    @Test
+    public void aRetryAfterAFailedRestoreAttemptStillSwitchesWifiAdbOff() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> first = start(); // finds Wifi-ADB off
+        first.get().onCode("123456"); // wrong code
+        executor.runAll();
+        idle();
+        assertTrue("the found-off note survives an attempt that paired nothing",
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE)
+                        .contains("found_off_boot"));
+        first.get().onStartCommand(intent(CANCEL), 0, 1);
+        idle();
+
+        script = pairsThen("AA:34", null, false);
+        ServiceController<KeepADBSelfPairService> retry = start(); // finds it on now
+        retry.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DONE, phase());
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void theFoundOffNoteOfAFailedRestoreAttemptSurvivesAProcessRestart() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> first = start(); // finds Wifi-ADB off
+        first.get().onCode("123456"); // wrong code
+        executor.runAll();
+        idle();
+        first.destroy();
+        controllers.remove(first);
+        // A new process: nothing in memory, then the start reconciliation.
+        KeepADBSelfPairService.resetForTesting();
+        KeepADBSelfPairCleanup.setDeferrerForTesting(deferrer);
+        executor = new ManualExecutor(); // the destroyed service shut the old one down
+        KeepADBSelfPairService.setSeamsForTesting((ctx, dialog) -> {
+            FakeRunner runner = new FakeRunner(dialog);
+            runners.add(runner);
+            return runner;
+        }, executor);
+        KeepADBSelfPairCleanup.reconcileAtStart(context);
+        deferrer.tick();
+        executor.runAll();
+        idle();
+        assertTrue(context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE)
+                .contains("found_off_boot"));
+
+        script = pairsThen("AA:35", null, false);
+        ServiceController<KeepADBSelfPairService> retry = start(); // finds it on now
+        retry.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void aRunThatEndsWithoutSuccessForgetsItsRequestedItems() {
+        Intent start = intent(START).putStringArrayListExtra("optional",
+                new ArrayList<>(java.util.Collections.singletonList(OptionalGrant.BATTERY.name())));
+        ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                KeepADBSelfPairService.class, start).create().startCommand(0, 0);
+        controllers.add(controller);
+        assertEquals(java.util.EnumSet.of(OptionalGrant.BATTERY), KeepADBSelfPairService.requested());
+        controller.get().onStartCommand(intent(CANCEL), 0, 1);
+
+        assertEquals(Phase.IDLE, phase());
+        assertTrue(KeepADBSelfPairService.requested().isEmpty());
+    }
+
+    @Test
+    public void aPairedRestoreRunEndsAndSwitchesWifiAdbOff() {
+        grant(true);
+        script = pairsThen("AA:33", null, false);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        assertEquals(Phase.DONE, phase());
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
     @Test
     public void cancelWhileIdleEndsTheRun() {
         ServiceController<KeepADBSelfPairService> controller = start();

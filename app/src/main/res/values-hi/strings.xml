@@ -695,6 +695,9 @@
     <string name="selfpair_intro">KeepADB यह अनुमति सीधे इसी फ़ोन पर खुद को दे सकता है: यह इसी फ़ोन के अपने Wifi-ADB से एक बार पेयर होता है। कंप्यूटर की ज़रूरत नहीं है।</string>
     <string name="selfpair_start_button">इसी फ़ोन पर अनुमति दें</string>
     <string name="selfpair_optional_title">यह भी सेट करें (वैकल्पिक)</string>
+    <string name="selfpair_restore_toggle">एक पेयरिंग कोड से छूटी चीज़ें सेट करें</string>
+    <string name="selfpair_restore_intro">KeepADB इसी फ़ोन के अपने Wifi-ADB से एक बार फिर पेयर होता है और केवल वही चीज़ें सेट करता है जिन्हें आप चुनते हैं। कंप्यूटर की ज़रूरत नहीं है।</string>
+    <string name="selfpair_restore_button">इसी फ़ोन पर सेट करें</string>
     <string name="selfpair_optional_location_why">जगह की जानकारी की अनुमति से KeepADB Wi-Fi का नाम और ऐक्सेस पॉइंट पढ़ पाता है। यह आपकी जगह कभी नहीं पढ़ता।</string>
     <string name="selfpair_optional_background_why">जगह की जानकारी को “हर समय अनुमति दें” पर रखता है, ताकि Keep-Alive रीस्टार्ट के बाद भी आपका Wi-Fi पहचान सके। इसमें “Wi-Fi की पहचान” शामिल है।</string>
     <string name="selfpair_optional_battery_why">ताकि Android बैकग्राउंड में Keep-Alive को सीमित या बंद न करे।</string>

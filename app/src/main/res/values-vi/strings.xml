@@ -694,6 +694,9 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="selfpair_intro">KeepADB có thể tự cấp quyền này ngay trên điện thoại này: ứng dụng ghép nối một lần với Wifi-ADB của chính điện thoại này. Không cần máy tính.</string>
     <string name="selfpair_start_button">Cấp quyền trên điện thoại này</string>
     <string name="selfpair_optional_title">Thiết lập thêm (tùy chọn)</string>
+    <string name="selfpair_restore_toggle">Thiết lập phần còn thiếu bằng một mã ghép nối</string>
+    <string name="selfpair_restore_intro">KeepADB ghép nối thêm một lần với Wifi-ADB của chính điện thoại này và chỉ thiết lập những mục bạn đánh dấu. Không cần máy tính.</string>
+    <string name="selfpair_restore_button">Thiết lập trên điện thoại này</string>
     <string name="selfpair_optional_location_why">Quyền truy cập vị trí cho phép KeepADB đọc tên Wi-Fi và điểm truy cập. Ứng dụng không bao giờ đọc vị trí của bạn.</string>
     <string name="selfpair_optional_background_why">Đặt Vị trí thành “Luôn cho phép” để Keep-Alive nhận ra Wi-Fi của bạn cả sau khi khởi động lại. Bao gồm “Nhận diện Wi-Fi”.</string>
     <string name="selfpair_optional_battery_why">Để Android không hạn chế hoặc dừng Keep-Alive khi chạy nền.</string>
