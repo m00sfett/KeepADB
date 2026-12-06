@@ -177,11 +177,15 @@ public class AdbGrantClientTest {
         }
     }
 
-    /** A frame for a stream the client never opened ends the extras, not the grant's result. */
+    /**
+     * A frame for a stream the client never opened ends the extras at once, without an answer,
+     * and keeps the grant's result. Without the check the client would wait for the next frame
+     * until its socket timeout (10 s).
+     */
     @Test(timeout = 30_000)
-    public void aFrameForAnUnknownStreamEndsTheExtrasButKeepsTheGrant() throws Exception {
+    public void aFrameForAnUnknownStreamEndsTheExtrasAtOnceButKeepsTheGrant() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
-            CompletableFuture.runAsync(() -> {
+            CompletableFuture<Integer> bytesAfterBogusFrame = CompletableFuture.supplyAsync(() -> {
                 try (Socket peer = server.accept()) {
                     InputStream in = peer.getInputStream();
                     OutputStream out = peer.getOutputStream();
@@ -192,18 +196,25 @@ public class AdbGrantClientTest {
                     Frame first = read(in);
                     write(out, A_OKAY, 7, first.arg0, new byte[0]);
                     write(out, A_CLSE, 7, first.arg0, new byte[0]);
-                    read(in);
-                    read(in);
+                    read(in); // CLSE of stream 1
+                    read(in); // OPEN of stream 2
                     write(out, A_OKAY, 9, 42, new byte[0]);
+                    int count = 0;
                     while (in.read() >= 0) {
-                        // until the client hangs up
+                        count++;
                     }
+                    return count;
                 } catch (IOException e) {
-                    // the client hung up
+                    return 0; // reset by the client's close
                 }
             }, TestThreads.EXECUTOR);
+            long start = System.nanoTime();
             assertEquals("", new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
                     PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation()));
+            assertTrue("the client waited instead of rejecting the frame",
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) < 5_000);
+            assertEquals("the bogus frame got an answer", Integer.valueOf(0),
+                    bytesAfterBogusFrame.get(10, TimeUnit.SECONDS));
         }
     }
 
