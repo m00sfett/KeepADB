@@ -692,6 +692,9 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="selfpair_intro">O KeepADB pode conceder a si mesmo esta permissão, diretamente neste telefone: ele faz o pareamento uma única vez com o Wifi-ADB deste telefone. Não é preciso computador.</string>
     <string name="selfpair_start_button">Conceder neste telefone</string>
     <string name="selfpair_optional_title">Configurar também (opcional)</string>
+    <string name="selfpair_restore_toggle">Configurar o que falta com um código de pareamento</string>
+    <string name="selfpair_restore_intro">O KeepADB faz o pareamento mais uma vez com o Wifi-ADB deste telefone e configura só os itens que você marcar. Não é preciso computador.</string>
+    <string name="selfpair_restore_button">Configurar neste telefone</string>
     <string name="selfpair_optional_location_why">Com acesso à localização, o KeepADB pode ler o nome do Wi-Fi e o ponto de acesso. Nunca lê a sua posição.</string>
     <string name="selfpair_optional_background_why">Define a Localização como “Permitir o tempo todo”, para que o Keep-Alive também reconheça o seu Wi-Fi após um reinício. Inclui “Reconhecer o Wi-Fi”.</string>
     <string name="selfpair_optional_battery_why">Para que o Android não restrinja nem pare o Keep-Alive em segundo plano.</string>

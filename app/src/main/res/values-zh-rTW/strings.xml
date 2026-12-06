@@ -690,6 +690,9 @@
     <string name="selfpair_intro">KeepADB 可以直接在這支手機上為自己授予此權限：它會與這支手機本身的 Wifi-ADB 配對一次。不需要電腦。</string>
     <string name="selfpair_start_button">在這支手機上授予</string>
     <string name="selfpair_optional_title">同時設定（選用）</string>
+    <string name="selfpair_restore_toggle">用一組配對碼設定缺少的項目</string>
+    <string name="selfpair_restore_intro">KeepADB 會再與這支手機本身的 Wifi-ADB 配對一次，只設定你勾選的項目。不需要電腦。</string>
+    <string name="selfpair_restore_button">在這支手機上設定</string>
     <string name="selfpair_optional_location_why">有了位置存取權，KeepADB 才能讀取 Wi-Fi 名稱和存取點。它從不讀取你的位置。</string>
     <string name="selfpair_optional_background_why">將位置存取權設為「一律允許」，讓 Keep-Alive 在重新啟動後也能辨識你的 Wi-Fi。包含「偵測 Wi-Fi」。</string>
     <string name="selfpair_optional_battery_why">讓 Android 不在背景限制或停止 Keep-Alive。</string>

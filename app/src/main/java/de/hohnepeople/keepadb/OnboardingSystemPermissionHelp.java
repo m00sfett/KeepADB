@@ -45,6 +45,11 @@ final class OnboardingSystemPermissionHelp {
             "onboarding_perm_self_pair_needs_wifi";
 
     private boolean moreOpen;
+    /** #1133: the run offered again to restore missing optional items; folded by default. */
+    private boolean restoreOpen;
+    private static final String STATE_RESTORE_OPEN = "onboarding_perm_self_pair_restore_open";
+    /** The restore run's start button, enabled only while an item is ticked. */
+    private android.widget.Button restoreButton;
     /**
      * #1123: the optional items ticked for the next run. Kept with the screen only, never in
      * preferences, so every new visit starts unticked.
@@ -79,6 +84,7 @@ final class OnboardingSystemPermissionHelp {
         out.putBoolean(STATE_COMPUTER_OPEN, computerOpen);
         out.putBoolean(STATE_SELF_PAIR_NEEDS_NOTIFICATIONS, selfPairNeedsNotifications);
         out.putBoolean(STATE_SELF_PAIR_NEEDS_WIFI, selfPairNeedsWifi);
+        out.putBoolean(STATE_RESTORE_OPEN, restoreOpen);
         ArrayList<String> names = new ArrayList<>();
         for (OptionalGrant grant : ticked) names.add(grant.name());
         out.putStringArrayList(STATE_OPTIONAL, names);
@@ -91,6 +97,7 @@ final class OnboardingSystemPermissionHelp {
         computerOpen = in.getBoolean(STATE_COMPUTER_OPEN, false);
         selfPairNeedsNotifications = in.getBoolean(STATE_SELF_PAIR_NEEDS_NOTIFICATIONS, false);
         selfPairNeedsWifi = in.getBoolean(STATE_SELF_PAIR_NEEDS_WIFI, false);
+        restoreOpen = in.getBoolean(STATE_RESTORE_OPEN, false);
         ticked.clear();
         ticked.addAll(KeepADBSelfPairService.parseOptional(in.getStringArrayList(STATE_OPTIONAL)));
         keepTicked = true;
@@ -119,6 +126,7 @@ final class OnboardingSystemPermissionHelp {
      * cannot work.
      */
     void addTo(LinearLayout row) {
+        restoreButton = null;
         KeepADBSelfPairService.Status selfPair = KeepADBSelfPairService.status();
         if (selfPair.phase == KeepADBSelfPairService.Phase.FAILED) {
             if (!browserAutoOpenedForFailure) {
@@ -133,13 +141,8 @@ final class OnboardingSystemPermissionHelp {
         } else {
             row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_intro)));
             addRemovableNotes(row, selfPair);
-            addOptionalChecklist(row);
-            if (selfPairNeedsWifi) {
-                row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_need_wifi)));
-            }
-            if (selfPairNeedsNotifications) {
-                row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_need_notifications)));
-            }
+            addOptionalChecklist(row, true);
+            addStartBlockers(row);
             row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), true,
                     v -> startSelfPair()));
         }
@@ -155,6 +158,50 @@ final class OnboardingSystemPermissionHelp {
                     render.run();
                 }));
         if (computerOpen) addComputerHelp(row);
+    }
+
+    /**
+     * #1133: the permission is there. The last run's result and, while an optional item is
+     * missing, the same run again (folded) to restore it with one pairing code; while that run
+     * goes on, its progress.
+     */
+    void addGranted(LinearLayout row) {
+        restoreButton = null;
+        KeepADBSelfPairService.Status status = KeepADBSelfPairService.status();
+        if (status.isActive()) {
+            addSelfPairProgress(row, status);
+            return;
+        }
+        addResult(row);
+        if (OnboardingPermissions.isLocationGranted(host)
+                && KeepADBBackgroundLocation.isGranted(host)
+                && KeepADBBatteryOptimization.isExempt(host)) {
+            return;
+        }
+        row.addView(foldToggle(host.getString(R.string.selfpair_restore_toggle), restoreOpen,
+                v -> {
+                    restoreOpen = !restoreOpen;
+                    render.run();
+                }));
+        if (!restoreOpen) return;
+        row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_restore_intro)));
+        addOptionalChecklist(row, false);
+        addStartBlockers(row);
+        restoreButton = OnboardingActionSteps.button(host,
+                host.getString(R.string.selfpair_restore_button), true, v -> startSelfPair());
+        // Only the optional items are missing: a run without one would do nothing.
+        restoreButton.setEnabled(!ticked.isEmpty());
+        row.addView(restoreButton);
+    }
+
+    /** Why the last tap on start did not start: no Wi-Fi, or no notifications for the code. */
+    private void addStartBlockers(LinearLayout row) {
+        if (selfPairNeedsWifi) {
+            row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_need_wifi)));
+        }
+        if (selfPairNeedsNotifications) {
+            row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_need_notifications)));
+        }
     }
 
     /** What the user does in Android's settings, and where the run stands. */
@@ -178,7 +225,7 @@ final class OnboardingSystemPermissionHelp {
      * After a grant on the phone: what is left behind. Shown for as long as this process
      * remembers the run; the closing notification says the same and stays in the shade.
      */
-    void addResult(LinearLayout row) {
+    private void addResult(LinearLayout row) {
         KeepADBSelfPairService.Status status = KeepADBSelfPairService.status();
         if (status.phase == KeepADBSelfPairService.Phase.DONE) {
             if (status.cleanup == KeepADBSelfPairService.Cleanup.SWITCHED_OFF) {
@@ -198,15 +245,17 @@ final class OnboardingSystemPermissionHelp {
      * not given yet are offered; background location includes location, so ticking it ticks and
      * locks the location box.
      */
-    private void addOptionalChecklist(LinearLayout row) {
+    private void addOptionalChecklist(LinearLayout row, boolean withTitle) {
         boolean location = OnboardingPermissions.isLocationGranted(host);
         boolean background = KeepADBBackgroundLocation.isGranted(host);
         boolean battery = KeepADBBatteryOptimization.isExempt(host);
         if (location && background && battery) return;
-        TextView title = OnboardingActionSteps.label(host,
-                host.getString(R.string.selfpair_optional_title));
-        title.setAccessibilityHeading(true);
-        row.addView(title);
+        if (withTitle) {
+            TextView title = OnboardingActionSteps.label(host,
+                    host.getString(R.string.selfpair_optional_title));
+            title.setAccessibilityHeading(true);
+            row.addView(title);
+        }
         CheckBox locationBox = location ? null : optionalBox(row, OptionalGrant.LOCATION,
                 R.string.onboarding_perm_location_title, R.string.selfpair_optional_location_why);
         if (!background) {
@@ -273,6 +322,7 @@ final class OnboardingSystemPermissionHelp {
         } else {
             ticked.remove(grant);
         }
+        if (restoreButton != null) restoreButton.setEnabled(!ticked.isEmpty());
     }
 
     /**

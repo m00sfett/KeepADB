@@ -691,6 +691,9 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="selfpair_intro">KeepADB kan zichzelf deze toestemming geven, rechtstreeks op deze telefoon: de app koppelt één keer met de Wifi-ADB van deze telefoon. Geen computer nodig.</string>
     <string name="selfpair_start_button">Toestemming geven op deze telefoon</string>
     <string name="selfpair_optional_title">Ook instellen (optioneel)</string>
+    <string name="selfpair_restore_toggle">Wat ontbreekt instellen met één koppelcode</string>
+    <string name="selfpair_restore_intro">KeepADB koppelt nog één keer met de Wifi-ADB van deze telefoon en stelt alleen de aangevinkte onderdelen in. Geen computer nodig.</string>
+    <string name="selfpair_restore_button">Instellen op deze telefoon</string>
     <string name="selfpair_optional_location_why">Met locatietoegang kan KeepADB de wifinaam en het access point lezen. Je positie leest het nooit.</string>
     <string name="selfpair_optional_background_why">Zet Locatie op ‘Altijd toestaan’, zodat Keep-Alive je wifi ook na een herstart herkent. Inclusief ‘Wifi herkennen’.</string>
     <string name="selfpair_optional_battery_why">Zodat Android Keep-Alive op de achtergrond niet beperkt of stopt.</string>

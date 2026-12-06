@@ -38,6 +38,12 @@ feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on t
   the same connection, each in its own shell stream; a failed item never fails the run. Afterwards
   each ticked item shows its real state read back from Android, a missing one its manual way, plus
   how to revoke them in the app settings. Fixed-port pairing, WebUSB and manual `adb` are unchanged.
+- **Self-pairing: restore missing items later** (#1133). Once `WRITE_SECURE_SETTINGS` is granted,
+  the permissions page (also opened on its own from the location and battery warnings) offers the
+  run again under "Set up missing items with one pairing code" while precise location, background
+  location or the battery exemption is missing. Only missing items are shown, all unticked; the
+  start button stays disabled until one is ticked. Since the permission is already there, such a
+  run only counts as done after an attempt paired; a wrong code keeps it open for a retry.
 
 ### Documentation
 - SECURITY.md "Opt-in permission checklist" and docs/defaults.md record the allowlist and its

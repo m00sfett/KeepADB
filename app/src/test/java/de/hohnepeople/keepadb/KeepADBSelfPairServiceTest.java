@@ -384,6 +384,56 @@ public class KeepADBSelfPairServiceTest {
         assertFalse(shadowOf(controller.get()).isStoppedBySelf());
     }
 
+    // ---- #1133: a run that only restores optional items -------------------------------------------
+
+    @Test
+    public void aRestoreRunWithAWrongCodeStaysOpenThoughThePermissionIsThere() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        assertEquals("the permission was there before; it proves nothing", Phase.WRONG_CODE,
+                phase());
+        assertFalse(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
+    @Test
+    public void aRestoreRunIsNotEndedByAReconciliationBeforeItPaired() {
+        grant(true);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        KeepADBSelfPairCleanup.reconcileAtStart(context);
+        executor.runAll();
+        deferrer.tick();
+        idle();
+        shadowOf(Looper.getMainLooper())
+                .idleFor(Duration.ofMillis(KeepADBSelfPairService.LATE_CHECK_MS));
+        executor.runAll();
+        idle();
+
+        assertEquals(Phase.WRONG_CODE, phase());
+        assertFalse(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
+    @Test
+    public void aPairedRestoreRunEndsAndSwitchesWifiAdbOff() {
+        grant(true);
+        script = pairsThen("AA:33", null, false);
+        ServiceController<KeepADBSelfPairService> controller = start();
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+
+        assertEquals(Phase.DONE, phase());
+        assertEquals(Cleanup.SWITCHED_OFF, KeepADBSelfPairService.status().cleanup);
+        assertFalse(gateway.isEnabled(context));
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf());
+    }
+
     @Test
     public void cancelWhileIdleEndsTheRun() {
         ServiceController<KeepADBSelfPairService> controller = start();

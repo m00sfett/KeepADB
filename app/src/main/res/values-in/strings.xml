@@ -690,6 +690,9 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="selfpair_intro">KeepADB dapat memberi izin ini kepada dirinya sendiri, langsung di ponsel ini: aplikasi menyambungkan diri sekali dengan Wifi-ADB milik ponsel ini. Tidak perlu komputer.</string>
     <string name="selfpair_start_button">Berikan di ponsel ini</string>
     <string name="selfpair_optional_title">Siapkan juga (opsional)</string>
+    <string name="selfpair_restore_toggle">Siapkan yang belum ada dengan satu kode penyambungan</string>
+    <string name="selfpair_restore_intro">KeepADB menyambungkan diri sekali lagi dengan Wifi-ADB milik ponsel ini dan hanya menyiapkan item yang Anda centang. Tidak perlu komputer.</string>
+    <string name="selfpair_restore_button">Siapkan di ponsel ini</string>
     <string name="selfpair_optional_location_why">Akses lokasi memungkinkan KeepADB membaca nama Wi-Fi dan titik akses. KeepADB tidak pernah membaca posisi Anda.</string>
     <string name="selfpair_optional_background_why">Menyetel Lokasi ke “Izinkan sepanjang waktu”, agar Keep-Alive juga mengenali Wi-Fi Anda setelah restart. Termasuk “Deteksi Wi-Fi”.</string>
     <string name="selfpair_optional_battery_why">Agar Android tidak membatasi atau menghentikan Keep-Alive di latar belakang.</string>

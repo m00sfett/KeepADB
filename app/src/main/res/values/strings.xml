@@ -708,6 +708,9 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="selfpair_intro">KeepADB can grant itself this permission, right on this phone: it pairs once with this phone\'s own Wifi-ADB. No computer needed.</string>
     <string name="selfpair_start_button">Grant on this phone</string>
     <string name="selfpair_optional_title">Also set up (optional)</string>
+    <string name="selfpair_restore_toggle">Set up missing items with one pairing code</string>
+    <string name="selfpair_restore_intro">KeepADB pairs once more with this phone\'s own Wifi-ADB and sets up only the items you tick. No computer needed.</string>
+    <string name="selfpair_restore_button">Set up on this phone</string>
     <string name="selfpair_optional_location_why">Location access lets KeepADB read the Wi-Fi name and access point. It never reads your position.</string>
     <string name="selfpair_optional_background_why">Sets location to “Allow all the time”, so Keep-Alive also recognizes your Wi-Fi after a restart. Includes Detect Wi-Fi.</string>
     <string name="selfpair_optional_battery_why">So that Android does not restrict or stop Keep-Alive in the background.</string>
