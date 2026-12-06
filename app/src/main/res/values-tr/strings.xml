@@ -691,6 +691,9 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="selfpair_intro">KeepADB bu izni doğrudan bu telefonda kendisi verebilir: Bu telefonun kendi Wifi-ADB özelliğiyle bir kez eşleşir. Bilgisayar gerekmez.</string>
     <string name="selfpair_start_button">Bu telefonda ver</string>
     <string name="selfpair_optional_title">Ayrıca kur (isteğe bağlı)</string>
+    <string name="selfpair_restore_toggle">Eksik olanları tek eşleme koduyla kur</string>
+    <string name="selfpair_restore_intro">KeepADB bu telefonun kendi Wifi-ADB özelliğiyle bir kez daha eşleşir ve yalnızca işaretlediğiniz öğeleri kurar. Bilgisayar gerekmez.</string>
+    <string name="selfpair_restore_button">Bu telefonda kur</string>
     <string name="selfpair_optional_location_why">Konum erişimi, KeepADB’nin Wi-Fi adını ve erişim noktasını okumasını sağlar. Konumunuzu asla okumaz.</string>
     <string name="selfpair_optional_background_why">Konum’u “Her zaman izin ver” olarak ayarlar; böylece Keep-Alive yeniden başlatmadan sonra da Wi-Fi ağınızı tanır. “Wi-Fi algılama”yı da kapsar.</string>
     <string name="selfpair_optional_battery_why">Android’in Keep-Alive’ı arka planda kısıtlamaması veya durdurmaması için.</string>

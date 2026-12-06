@@ -137,7 +137,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                 R.string.onboarding_perm_system_title,
                 system ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.MISSING);
         if (system) {
-            systemHelp.addResult(row);
+            systemHelp.addGranted(row);
         } else {
             systemHelp.addTo(row);
         }

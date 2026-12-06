@@ -163,6 +163,11 @@ Rules:
   re-grant (evaluated separately in #1127).
 - Granting “Allow all the time” this way skips Android's own settings step. That step is the reason
   it is never pre-ticked: the user must choose it explicitly in the run.
+- Once the permission is there, the permissions page of the setup assistant (also reached on its
+  own from the missing-location and battery warnings) offers the same run again, folded, while an
+  optional item is missing (#1133). Same commands, same unticked items, start only with at least
+  one item ticked, no stored choice and no automatic start. Because the required grant was already
+  in place, such a run counts as successful only after an attempt actually paired with the phone.
 - The fixed-port path, the WebUSB page and manual `adb` are not affected.
 
 The commands were measured on emulators with API 30, 33, 34 and 36; the results and their limits

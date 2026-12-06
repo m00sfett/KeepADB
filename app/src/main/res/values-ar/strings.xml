@@ -695,6 +695,9 @@
     <string name="selfpair_intro">يمكن لـ KeepADB منح نفسه هذا الإذن مباشرةً على هذا الهاتف: يقترن مرة واحدة مع Wifi-ADB الخاص بهذا الهاتف. لا حاجة إلى حاسوب.</string>
     <string name="selfpair_start_button">المنح على هذا الهاتف</string>
     <string name="selfpair_optional_title">إعداد إضافي (اختياري)</string>
+    <string name="selfpair_restore_toggle">إعداد العناصر الناقصة برمز اقتران واحد</string>
+    <string name="selfpair_restore_intro">يقترن KeepADB مرة أخرى مع Wifi-ADB الخاص بهذا الهاتف ويُعدّ العناصر التي تحددها فقط. لا حاجة إلى حاسوب.</string>
+    <string name="selfpair_restore_button">الإعداد على هذا الهاتف</string>
     <string name="selfpair_optional_location_why">يتيح الوصول إلى الموقع لـ KeepADB قراءة اسم شبكة Wi-Fi ونقطة الوصول. لا يقرأ موقعك أبدًا.</string>
     <string name="selfpair_optional_background_why">يضبط الموقع على «السماح طوال الوقت» لكي يتعرّف Keep-Alive على شبكة Wi-Fi لديك بعد إعادة التشغيل أيضًا. يشمل «اكتشاف Wi-Fi».</string>
     <string name="selfpair_optional_battery_why">لكي لا يقيّد Android عمل Keep-Alive في الخلفية أو يوقفه.</string>

@@ -178,6 +178,12 @@ public final class KeepADBSelfPairService extends Service {
     private Runner runner;
     private String runId;
     private Set<OptionalGrant> optional = EnumSet.noneOf(OptionalGrant.class);
+    /**
+     * #1133: the permission was there before this run (a run that only restores optional items).
+     * Then its presence proves nothing, and only an attempt that paired can have done anything.
+     */
+    private boolean grantedAtStart;
+    private boolean paired;
     private PendingIntent replyPendingIntent;
     private boolean working;
     private boolean cancelRequested;
@@ -317,6 +323,11 @@ public final class KeepADBSelfPairService extends Service {
     }
 
     private static void publish(Status next) {
+        if (next.phase == Phase.IDLE) {
+            // A run that ended without success set nothing up; a later DONE (an earlier run's
+            // background cleanup) must not show its items as requested (#1135 review).
+            requested = Collections.unmodifiableSet(EnumSet.noneOf(OptionalGrant.class));
+        }
         status = next;
         for (Runnable observer : OBSERVERS) {
             MAIN.post(observer);
@@ -389,6 +400,9 @@ public final class KeepADBSelfPairService extends Service {
         runId = UUID.randomUUID().toString();
         optional = ticked;
         requested = Collections.unmodifiableSet(ticked);
+        grantedAtStart = checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                == PackageManager.PERMISSION_GRANTED;
+        paired = false;
         // #982: the steps ask the user to switch Wifi-ADB on after this point. If it is on
         // already (or unreadable), it was not switched on for this setup and stays on.
         Boolean foundOn = KeepADB.isEnabledOrNull(getApplicationContext(),
@@ -484,7 +498,8 @@ public final class KeepADBSelfPairService extends Service {
             return;
         }
         working = false;
-        if (isGranted(settlement.outcome)) {
+        if (result != null && result.fingerprint != null) paired = true;
+        if (succeeded(settlement.outcome)) {
             complete(settlement);
             return;
         }
@@ -542,9 +557,13 @@ public final class KeepADBSelfPairService extends Service {
         if (!run.equals(runId) || destroyed || working || runner == null) {
             return;
         }
-        if (isGranted(settlement.outcome)) {
+        if (succeeded(settlement.outcome)) {
             complete(settlement);
         }
+    }
+
+    private boolean succeeded(KeepADBSelfPairCleanup.Outcome outcome) {
+        return isGranted(outcome) && (!grantedAtStart || paired);
     }
 
     private boolean isGranted(KeepADBSelfPairCleanup.Outcome outcome) {
