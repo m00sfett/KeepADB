@@ -580,6 +580,10 @@
     <string name="settings_webhook_vpn_battery_button">बैटरी सेटिंग</string>
     <string name="settings_webhook_vpn_settings_button">VPN सेटिंग</string>
     <string name="onboarding_perm_battery_vpn_note">अगर आपका webhook किसी VPN ऐप से होकर चलता है, तो उस ऐप को भी बैटरी ऑप्टिमाइज़ेशन से बाहर रखें।</string>
+    <string name="onboarding_perm_unused_title">इस्तेमाल न होने पर भी अनुमतियाँ बनाए रखें</string>
+    <string name="onboarding_perm_unused_body">Android उन ऐप्स की अनुमतियाँ हटा देता है जिन्हें वह कुछ महीनों तक इस्तेमाल न हुआ मानता है। अगर आप KeepADB को ज़्यादातर टाइल, विजेट या ऑटोमेशन से इस्तेमाल करते हैं, तो ऐसा हो सकता है, और लोकेशन के बिना नेटवर्क सुरक्षा काम करना बंद कर देती है। KeepADB की Android सेटिंग में इस्तेमाल न होने वाले ऐप्स का स्विच बंद करें।</string>
+    <string name="onboarding_perm_unused_button">सेटिंग खोलें</string>
+    <string name="onboarding_perm_location_unused_hint">अगर KeepADB के पास यह पहले था, तो शायद Android ने इसे हटा दिया क्योंकि उसने KeepADB को इस्तेमाल न हुआ माना। नीचे “इस्तेमाल न होने पर भी अनुमतियाँ बनाए रखें” इसे रोकता है।</string>
     <string name="report_history_title">रिपोर्ट इतिहास</string>
     <string name="report_history_notice">इसमें आपके कनेक्शन के पूरे IP पते और पोर्ट हैं। स्क्रीनशॉट शेयर करते समय सावधान रहें। इतिहास पिछले 24 घंटों का है और इसी डिवाइस पर रहता है।</string>
     <string name="report_history_empty">पिछले 24 घंटों में कोई रिपोर्ट या एंडपॉइंट बदलाव नहीं।</string>
@@ -690,6 +694,18 @@
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB यह अनुमति सीधे इसी फ़ोन पर खुद को दे सकता है: यह इसी फ़ोन के अपने Wifi-ADB से एक बार पेयर होता है। कंप्यूटर की ज़रूरत नहीं है।</string>
     <string name="selfpair_start_button">इसी फ़ोन पर अनुमति दें</string>
+    <string name="selfpair_optional_title">यह भी सेट करें (वैकल्पिक)</string>
+    <string name="selfpair_restore_toggle">एक पेयरिंग कोड से छूटी चीज़ें सेट करें</string>
+    <string name="selfpair_restore_intro">KeepADB इसी फ़ोन के अपने Wifi-ADB से एक बार फिर पेयर होता है और केवल वही चीज़ें सेट करता है जिन्हें आप चुनते हैं। कंप्यूटर की ज़रूरत नहीं है।</string>
+    <string name="selfpair_restore_button">इसी फ़ोन पर सेट करें</string>
+    <string name="selfpair_optional_location_why">जगह की जानकारी की अनुमति से KeepADB Wi-Fi का नाम और ऐक्सेस पॉइंट पढ़ पाता है। यह आपकी जगह कभी नहीं पढ़ता।</string>
+    <string name="selfpair_optional_background_why">जगह की जानकारी को “हर समय अनुमति दें” पर रखता है, ताकि Keep-Alive रीस्टार्ट के बाद भी आपका Wi-Fi पहचान सके। इसमें “Wi-Fi की पहचान” शामिल है।</string>
+    <string name="selfpair_optional_battery_why">ताकि Android बैकग्राउंड में Keep-Alive को सीमित या बंद न करे।</string>
+    <string name="selfpair_optional_result_title">यह भी सेट हुआ</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android ने इसे स्वीकार नहीं किया। आप इसे खुद सेट कर सकते हैं:</string>
+    <string name="selfpair_optional_revoke">आप इनमें से हर अनुमति कभी भी Android की KeepADB ऐप सेटिंग में वापस ले सकते हैं।</string>
+    <string name="selfpair_optional_app_settings">ऐप सेटिंग खोलें</string>
     <string name="selfpair_computer_toggle">USB के ज़रिए मैन्युअल रूप से (adb कमांड)</string>
     <string name="selfpair_need_wifi">पहले Wi-Fi से कनेक्ट करें। Wifi-ADB सिर्फ़ Wi-Fi पर काम करता है।</string>
     <string name="selfpair_need_notifications">KeepADB पेयरिंग कोड एक सूचना के ज़रिए लेता है। सूचनाओं के बिना यह तरीका काम नहीं करता; इसके बजाय कंप्यूटर से अनुमति दें।</string>

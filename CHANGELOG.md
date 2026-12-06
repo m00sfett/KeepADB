@@ -24,6 +24,40 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## Unreleased – feature/permission-checklist
+
+Lives on the branch `feature/permission-checklist`, not in the next release. A user-visible
+feature, so it becomes a minor step (`1.18.0`) when merged; no version bump on the branch.
+
+### Added
+- **Self-pairing: optional permission checklist** (#1123, #1126). Below the self-pairing intro the
+  setup assistant offers "Also set up (optional)": precise location, location in the background
+  ("Allow all the time", includes precise location) and the exemption from battery optimization.
+  Every item is unticked and only shown while Android has not given it. After the required
+  `WRITE_SECURE_SETTINGS` grant succeeded, the run sends the fixed commands of the ticked items in
+  the same connection, each in its own shell stream; a failed item never fails the run. Afterwards
+  each ticked item shows its real state read back from Android, a missing one its manual way, plus
+  how to revoke them in the app settings. Fixed-port pairing, WebUSB and manual `adb` are unchanged.
+- **Keep permissions when unused** (#1134). The permissions page has a new row that reads
+  `PackageManager.isAutoRevokeWhitelisted()`: while Android may remove KeepADB's permissions as an
+  unused app, it is recommended and opens Android's switch (`ACTION_AUTO_REVOKE_PERMISSIONS`, app
+  details as fallback). A missing location also names this as a possible cause. Emulator
+  measurement: on Android 11, use only through the tile counts as unused; from Android 12 on, the
+  bound tile counts as use.
+- **Self-pairing: restore missing items later** (#1133). Once `WRITE_SECURE_SETTINGS` is granted,
+  the permissions page (also opened on its own from the location and battery warnings) offers the
+  run again under "Set up missing items with one pairing code" while precise location, background
+  location or the battery exemption is missing. Only missing items are shown, all unticked; the
+  start button stays disabled until one is ticked. Since the permission is already there, such a
+  run only counts as done after an attempt paired; a wrong code keeps it open for a retry, and the
+  #982 found-off note survives such an attempt so a retry still switches Wifi-ADB off afterwards.
+  Ticked items are cleared once a run starts, and a run that ends without success no longer leaves
+  its items as "requested" for a later result.
+
+### Documentation
+- SECURITY.md "Opt-in permission checklist" and docs/defaults.md record the allowlist and its
+  rules (#1124); command measurements per API level in #1125.
+
 ## [1.16.27] - Unreleased
 
 ### Fixed

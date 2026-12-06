@@ -581,6 +581,10 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="settings_webhook_vpn_battery_button">Configurações de bateria</string>
     <string name="settings_webhook_vpn_settings_button">Configurações de VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Se o seu webhook passa por um app de VPN, exclua também esse app da otimização de bateria.</string>
+    <string name="onboarding_perm_unused_title">Manter as permissões sem uso</string>
+    <string name="onboarding_perm_unused_body">O Android remove as permissões dos apps que considera sem uso por alguns meses. Se você usa o KeepADB principalmente pelo bloco, por um widget ou por automação, isso pode acontecer, e sem localização a proteção de rede para de funcionar. Nas configurações do Android para o KeepADB, desative a chave de apps sem uso.</string>
+    <string name="onboarding_perm_unused_button">Abrir a configuração</string>
+    <string name="onboarding_perm_location_unused_hint">Se o KeepADB já tinha isso, o Android pode ter removido por considerar o KeepADB sem uso. “Manter as permissões sem uso”, abaixo, evita isso.</string>
     <string name="report_history_title">Histórico de relatórios</string>
     <string name="report_history_notice">Contém endereços IP e portas completos das suas conexões. Cuidado ao compartilhar capturas de tela. O histórico cobre as últimas 24 horas e fica neste dispositivo.</string>
     <string name="report_history_empty">Nenhum relatório ou mudança de endpoint nas últimas 24 horas.</string>
@@ -691,6 +695,18 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">O KeepADB pode conceder a si mesmo esta permissão, diretamente neste telefone: ele faz o pareamento uma única vez com o Wifi-ADB deste telefone. Não é preciso computador.</string>
     <string name="selfpair_start_button">Conceder neste telefone</string>
+    <string name="selfpair_optional_title">Configurar também (opcional)</string>
+    <string name="selfpair_restore_toggle">Configurar o que falta com um código de pareamento</string>
+    <string name="selfpair_restore_intro">O KeepADB faz o pareamento mais uma vez com o Wifi-ADB deste telefone e configura só os itens que você marcar. Não é preciso computador.</string>
+    <string name="selfpair_restore_button">Configurar neste telefone</string>
+    <string name="selfpair_optional_location_why">Com acesso à localização, o KeepADB pode ler o nome do Wi-Fi e o ponto de acesso. Nunca lê a sua posição.</string>
+    <string name="selfpair_optional_background_why">Define a Localização como “Permitir o tempo todo”, para que o Keep-Alive também reconheça o seu Wi-Fi após um reinício. Inclui “Reconhecer o Wi-Fi”.</string>
+    <string name="selfpair_optional_battery_why">Para que o Android não restrinja nem pare o Keep-Alive em segundo plano.</string>
+    <string name="selfpair_optional_result_title">Também configurado</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">O Android não aceitou isto. Pode configurá-lo você mesmo:</string>
+    <string name="selfpair_optional_revoke">Pode retirar cada uma destas permissões a qualquer momento nas definições da app KeepADB no Android.</string>
+    <string name="selfpair_optional_app_settings">Abrir definições da app</string>
     <string name="selfpair_computer_toggle">Manualmente via USB (comando adb)</string>
     <string name="selfpair_need_wifi">Conecte-se primeiro a uma rede Wi-Fi. O Wifi-ADB só funciona com Wi-Fi.</string>
     <string name="selfpair_need_notifications">O KeepADB recebe o código de pareamento por meio de uma notificação. Sem notificações, este método não funciona; conceda a permissão por um computador.</string>

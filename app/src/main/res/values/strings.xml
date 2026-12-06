@@ -593,6 +593,10 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="settings_webhook_vpn_battery_button">Battery settings</string>
     <string name="settings_webhook_vpn_settings_button">VPN settings</string>
     <string name="onboarding_perm_battery_vpn_note">If your webhook runs through a VPN app, exempt that app from battery optimization too.</string>
+    <string name="onboarding_perm_unused_title">Keep permissions when unused</string>
+    <string name="onboarding_perm_unused_body">Android removes the permissions of apps it counts as unused for a few months. If you use KeepADB mainly through the tile, a widget or automation, that can happen, and without location the network protection stops working. In Android\'s settings for KeepADB, turn off the switch for unused apps.</string>
+    <string name="onboarding_perm_unused_button">Open the setting</string>
+    <string name="onboarding_perm_location_unused_hint">If KeepADB had this before, Android may have removed it because it counted KeepADB as unused. “Keep permissions when unused” below prevents that.</string>
     <string name="report_history_title">Report history</string>
     <string name="report_history_notice">Contains full IP addresses and ports of your connections. Take care when sharing screenshots. The history covers the last 24 hours and stays on this device.</string>
     <string name="report_history_empty">No reports or endpoint changes in the last 24 hours.</string>
@@ -707,6 +711,18 @@ You can end it at any time from the home screen or the notification.</string>
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB can grant itself this permission, right on this phone: it pairs once with this phone\'s own Wifi-ADB. No computer needed.</string>
     <string name="selfpair_start_button">Grant on this phone</string>
+    <string name="selfpair_optional_title">Also set up (optional)</string>
+    <string name="selfpair_restore_toggle">Set up missing items with one pairing code</string>
+    <string name="selfpair_restore_intro">KeepADB pairs once more with this phone\'s own Wifi-ADB and sets up only the items you tick. No computer needed.</string>
+    <string name="selfpair_restore_button">Set up on this phone</string>
+    <string name="selfpair_optional_location_why">Location access lets KeepADB read the Wi-Fi name and access point. It never reads your position.</string>
+    <string name="selfpair_optional_background_why">Sets location to “Allow all the time”, so Keep-Alive also recognizes your Wi-Fi after a restart. Includes Detect Wi-Fi.</string>
+    <string name="selfpair_optional_battery_why">So that Android does not restrict or stop Keep-Alive in the background.</string>
+    <string name="selfpair_optional_result_title">Also set up</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android did not accept this one. You can set it yourself:</string>
+    <string name="selfpair_optional_revoke">You can take back each of these at any time in Android\'s app settings for KeepADB.</string>
+    <string name="selfpair_optional_app_settings">Open app settings</string>
     <string name="selfpair_computer_toggle">Manually over USB (adb command)</string>
     <string name="selfpair_need_wifi">Connect to Wi-Fi first. Wifi-ADB only works on Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB takes the pairing code through a notification. Without notifications this way does not work; grant the permission from a computer instead.</string>

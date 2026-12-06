@@ -15,6 +15,11 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -68,6 +73,212 @@ public class AdbGrantClientTest {
     @Test(expected = IllegalArgumentException.class)
     public void commandRejectsShellMetacharacters() {
         AdbGrantClient.command("a.b; reboot");
+    }
+
+    private static final String PKG = "de.hohnepeople.keepadb.debug";
+    private static final String COARSE = "pm grant " + PKG
+            + " android.permission.ACCESS_COARSE_LOCATION";
+    private static final String FINE = "pm grant " + PKG
+            + " android.permission.ACCESS_FINE_LOCATION";
+    private static final String BACKGROUND = "pm grant " + PKG
+            + " android.permission.ACCESS_BACKGROUND_LOCATION";
+    private static final String DOZE = "cmd deviceidle whitelist +" + PKG;
+
+    /** #1123: the complete allowlist. Any new command must show up here first. */
+    @Test
+    public void optionalCommandsAreTheFixedAllowlist() {
+        assertEquals(Collections.emptyList(),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.noneOf(OptionalGrant.class)));
+        assertEquals(Arrays.asList(COARSE, FINE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.LOCATION)));
+        assertEquals(Arrays.asList(DOZE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.BATTERY)));
+        assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND, DOZE),
+                AdbGrantClient.optionalCommands(PKG, EnumSet.allOf(OptionalGrant.class)));
+    }
+
+    /** #1125: background location alone has no effect, so foreground location comes along. */
+    @Test
+    public void backgroundLocationAlwaysBringsForegroundLocationFirst() {
+        assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND), AdbGrantClient.optionalCommands(
+                PKG, EnumSet.of(OptionalGrant.BACKGROUND_LOCATION)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void optionalCommandsRejectShellMetacharacters() {
+        AdbGrantClient.optionalCommands("a.b;reboot", EnumSet.of(OptionalGrant.BATTERY));
+    }
+
+    @Test(timeout = 30_000)
+    public void optionalCommandsRunAfterASuccessfulGrantEachInItsOwnStream() throws Exception {
+        List<String> services = runAgainst(-1, "", "", "", "Added: " + PKG + "\n");
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG), "shell:" + COARSE,
+                "shell:" + FINE, "shell:" + DOZE), services);
+    }
+
+    @Test(timeout = 30_000)
+    public void noOptionalCommandAfterAGrantThatPrintedAnError() throws Exception {
+        List<String> services = runAgainst(-1, "Exception occurred\n");
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG)), services);
+    }
+
+    /** A dropped connection during the extras must not turn the done grant into a failure. */
+    @Test(timeout = 30_000)
+    public void aDropDuringTheOptionalCommandsKeepsTheGrantsResult() throws Exception {
+        List<String> services = runAgainst(2, "", "", "");
+        assertEquals(2, services.size());
+    }
+
+    /**
+     * #1126 review: a late CLSE of the finished grant stream arrives after the next OPEN. It must
+     * be skipped, not taken as the end of the next command, and every acknowledgement must name
+     * the right stream on both ends.
+     */
+    @Test(timeout = 30_000)
+    public void aLateFrameOfTheFinishedStreamDoesNotEndTheNextCommand() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<List<String>> seen = CompletableFuture.supplyAsync(() -> {
+                List<String> log = new ArrayList<>();
+                try (Socket peer = server.accept()) {
+                    InputStream in = peer.getInputStream();
+                    OutputStream out = peer.getOutputStream();
+                    read(in);
+                    write(out, A_STLS, 0x01000000, 0, new byte[0]);
+                    read(in);
+                    write(out, A_CNXN, 0x01000001, 1 << 20, new byte[0]);
+                    Frame first = read(in);
+                    write(out, A_OKAY, 7, first.arg0, new byte[0]);
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    Frame ack = read(in);
+                    log.add("ack1 " + ack.arg0 + "/" + ack.arg1);
+                    Frame second = read(in);
+                    // The stale duplicate of stream 1's close, then stream 2's real answers.
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    write(out, A_OKAY, 9, second.arg0, new byte[0]);
+                    write(out, A_WRTE, 9, second.arg0, "out".getBytes(StandardCharsets.UTF_8));
+                    Frame okay = read(in);
+                    log.add("okay2 " + okay.command + " " + okay.arg0 + "/" + okay.arg1);
+                    write(out, A_CLSE, 9, second.arg0, new byte[0]);
+                    Frame ack2 = read(in);
+                    log.add("ack2 " + ack2.command + " " + ack2.arg0 + "/" + ack2.arg1);
+                    while (in.read() >= 0) {
+                        // until the client hangs up
+                    }
+                } catch (IOException e) {
+                    // the client hung up
+                }
+                return log;
+            }, TestThreads.EXECUTOR);
+            String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation());
+            assertEquals("", output);
+            assertEquals(Arrays.asList("ack1 1/7", "okay2 " + A_OKAY + " 2/9",
+                    "ack2 " + A_CLSE + " 2/9"), seen.get(10, TimeUnit.SECONDS));
+        }
+    }
+
+    /**
+     * A frame for a stream the client never opened ends the extras at once, without an answer,
+     * and keeps the grant's result. Without the check the client would wait for the next frame
+     * until its socket timeout (10 s).
+     */
+    @Test(timeout = 30_000)
+    public void aFrameForAnUnknownStreamEndsTheExtrasAtOnceButKeepsTheGrant() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<Integer> bytesAfterBogusFrame = CompletableFuture.supplyAsync(() -> {
+                try (Socket peer = server.accept()) {
+                    InputStream in = peer.getInputStream();
+                    OutputStream out = peer.getOutputStream();
+                    read(in);
+                    write(out, A_STLS, 0x01000000, 0, new byte[0]);
+                    read(in);
+                    write(out, A_CNXN, 0x01000001, 1 << 20, new byte[0]);
+                    Frame first = read(in);
+                    write(out, A_OKAY, 7, first.arg0, new byte[0]);
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    read(in); // CLSE of stream 1
+                    read(in); // OPEN of stream 2
+                    write(out, A_OKAY, 9, 42, new byte[0]);
+                    int count = 0;
+                    while (in.read() >= 0) {
+                        count++;
+                    }
+                    return count;
+                } catch (IOException e) {
+                    return 0; // reset by the client's close
+                }
+            }, TestThreads.EXECUTOR);
+            long start = System.nanoTime();
+            assertEquals("", new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation()));
+            assertTrue("the client waited instead of rejecting the frame",
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) < 5_000);
+            assertEquals("the bogus frame got an answer", Integer.valueOf(0),
+                    bytesAfterBogusFrame.get(10, TimeUnit.SECONDS));
+        }
+    }
+
+    /**
+     * Runs a grant with location and battery ticked against a fake adbd that answers the n-th
+     * stream with {@code outputs[n]} and hangs up once {@code dropAfter} streams were opened
+     * (-1: never). Returns the services the client opened; the grant must return "" or the
+     * first output.
+     */
+    private static List<String> runAgainst(int dropAfter, String... outputs) throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<List<String>> opened = CompletableFuture.supplyAsync(() -> {
+                try (Socket peer = server.accept()) {
+                    return fakeAdbdStreams(peer, dropAfter, outputs);
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            }, TestThreads.EXECUTOR);
+            String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.LOCATION, OptionalGrant.BATTERY),
+                    new Cancellation());
+            assertEquals(outputs[0].trim(), output);
+            return opened.get(10, TimeUnit.SECONDS);
+        }
+    }
+
+    private static List<String> fakeAdbdStreams(Socket peer, int dropAfter, String... outputs)
+            throws IOException {
+        InputStream in = peer.getInputStream();
+        OutputStream out = peer.getOutputStream();
+        assertEquals(A_CNXN, read(in).command);
+        write(out, A_STLS, 0x01000000, 0, new byte[0]);
+        assertEquals(A_STLS, read(in).command);
+        write(out, A_CNXN, 0x01000001, 1 << 20, "device::".getBytes(StandardCharsets.UTF_8));
+        List<String> services = new ArrayList<>();
+        int remoteId = 7;
+        while (true) {
+            Frame open;
+            try {
+                open = read(in);
+            } catch (IOException e) {
+                return services; // the client hung up
+            }
+            assertEquals(A_OPEN, open.command);
+            String service = new String(open.data, StandardCharsets.UTF_8);
+            services.add(service.substring(0, service.length() - 1));
+            if (services.size() == dropAfter) {
+                return services; // closing the socket drops the connection
+            }
+            String output = outputs[Math.min(services.size() - 1, outputs.length - 1)];
+            write(out, A_OKAY, ++remoteId, open.arg0, new byte[0]);
+            if (!output.isEmpty()) {
+                write(out, A_WRTE, remoteId, open.arg0, output.getBytes(StandardCharsets.UTF_8));
+                Frame okay = read(in);
+                assertEquals(A_OKAY, okay.command);
+                assertEquals(open.arg0, okay.arg0);
+                assertEquals(remoteId, okay.arg1);
+            }
+            write(out, A_CLSE, remoteId, open.arg0, new byte[0]);
+            Frame close = read(in);
+            assertEquals(A_CLSE, close.command);
+            assertEquals(open.arg0, close.arg0);
+            assertEquals(remoteId, close.arg1);
+        }
     }
 
     @Test
@@ -318,7 +529,7 @@ public class AdbGrantClientTest {
         Frame frame = new Frame();
         frame.command = header.getInt();
         frame.arg0 = header.getInt();
-        header.getInt();
+        frame.arg1 = header.getInt();
         frame.data = Bytes.readFully(in, header.getInt());
         return frame;
     }
@@ -326,6 +537,7 @@ public class AdbGrantClientTest {
     private static final class Frame {
         int command;
         int arg0;
+        int arg1;
         byte[] data;
     }
 }

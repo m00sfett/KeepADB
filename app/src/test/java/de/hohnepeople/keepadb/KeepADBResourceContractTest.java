@@ -644,6 +644,7 @@ public class KeepADBResourceContractTest {
         result.put("widget_config_move_up", new Object[] {stringWitness});
         result.put("widget_config_move_down", new Object[] {stringWitness});
         result.put("widget_description_format", new Object[] {stringWitness, stringWitness});
+        result.put("selfpair_optional_result_line", new Object[] {stringWitness, stringWitness});
         result.put("widget_description_port_format", new Object[] {stringWitness, integerWitness});
         result.put("overview_last_delivery", new Object[] {stringWitness});
         result.put("overview_last_delivery_short", new Object[] {stringWitness});

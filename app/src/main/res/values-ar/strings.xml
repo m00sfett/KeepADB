@@ -584,6 +584,10 @@
     <string name="settings_webhook_vpn_battery_button">إعدادات البطارية</string>
     <string name="settings_webhook_vpn_settings_button">إعدادات VPN</string>
     <string name="onboarding_perm_battery_vpn_note">إذا كان الـ Webhook يعمل عبر تطبيق VPN، فاستثنِ هذا التطبيق أيضًا من تحسين البطارية.</string>
+    <string name="onboarding_perm_unused_title">الاحتفاظ بالأذونات عند عدم الاستخدام</string>
+    <string name="onboarding_perm_unused_body">يزيل Android أذونات التطبيقات التي يعدّها غير مستخدمة لبضعة أشهر. إذا كنت تستخدم KeepADB غالبًا عبر المربع أو أداة أو أتمتة، فقد يحدث ذلك، ودون الموقع تتوقف حماية الشبكة عن العمل. في إعدادات Android الخاصة بـ KeepADB، أوقف مفتاح التطبيقات غير المستخدمة.</string>
+    <string name="onboarding_perm_unused_button">فتح الإعداد</string>
+    <string name="onboarding_perm_location_unused_hint">إذا كان KeepADB يملك هذا الإذن من قبل، فربما أزاله Android لأنه عدّ KeepADB غير مستخدم. يمنع خيار «الاحتفاظ بالأذونات عند عدم الاستخدام» أدناه ذلك.</string>
     <string name="report_history_title">سجل الرسائل</string>
     <string name="report_history_notice">يحتوي على عناوين IP والمنافذ الكاملة لاتصالاتك. انتبه عند مشاركة لقطات الشاشة. يشمل السجل آخر 24 ساعة ويبقى على هذا الجهاز.</string>
     <string name="report_history_empty">لا توجد رسائل أو تغييرات في نقطة النهاية خلال آخر 24 ساعة.</string>
@@ -694,6 +698,18 @@
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">يمكن لـ KeepADB منح نفسه هذا الإذن مباشرةً على هذا الهاتف: يقترن مرة واحدة مع Wifi-ADB الخاص بهذا الهاتف. لا حاجة إلى حاسوب.</string>
     <string name="selfpair_start_button">المنح على هذا الهاتف</string>
+    <string name="selfpair_optional_title">إعداد إضافي (اختياري)</string>
+    <string name="selfpair_restore_toggle">إعداد العناصر الناقصة برمز اقتران واحد</string>
+    <string name="selfpair_restore_intro">يقترن KeepADB مرة أخرى مع Wifi-ADB الخاص بهذا الهاتف ويُعدّ العناصر التي تحددها فقط. لا حاجة إلى حاسوب.</string>
+    <string name="selfpair_restore_button">الإعداد على هذا الهاتف</string>
+    <string name="selfpair_optional_location_why">يتيح الوصول إلى الموقع لـ KeepADB قراءة اسم شبكة Wi-Fi ونقطة الوصول. لا يقرأ موقعك أبدًا.</string>
+    <string name="selfpair_optional_background_why">يضبط الموقع على «السماح طوال الوقت» لكي يتعرّف Keep-Alive على شبكة Wi-Fi لديك بعد إعادة التشغيل أيضًا. يشمل «اكتشاف Wi-Fi».</string>
+    <string name="selfpair_optional_battery_why">لكي لا يقيّد Android عمل Keep-Alive في الخلفية أو يوقفه.</string>
+    <string name="selfpair_optional_result_title">تم إعداده أيضًا</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">لم يقبل Android هذا. يمكنك ضبطه بنفسك:</string>
+    <string name="selfpair_optional_revoke">يمكنك سحب كل إذن من هذه الأذونات في أي وقت من إعدادات تطبيق KeepADB في Android.</string>
+    <string name="selfpair_optional_app_settings">فتح إعدادات التطبيق</string>
     <string name="selfpair_computer_toggle">يدوياً عبر USB (أمر adb)</string>
     <string name="selfpair_need_wifi">اتصل بشبكة Wi-Fi أولاً. يعمل Wifi-ADB عبر Wi-Fi فقط.</string>
     <string name="selfpair_need_notifications">يستلم KeepADB رمز الإقران عبر إشعار. من دون الإشعارات لا تعمل هذه الطريقة؛ امنح الإذن من حاسوب بدلاً من ذلك.</string>

@@ -579,6 +579,10 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="settings_webhook_vpn_battery_button">Setelan baterai</string>
     <string name="settings_webhook_vpn_settings_button">Setelan VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Jika webhook Anda berjalan melalui aplikasi VPN, kecualikan juga aplikasi itu dari pengoptimalan baterai.</string>
+    <string name="onboarding_perm_unused_title">Pertahankan izin saat tidak digunakan</string>
+    <string name="onboarding_perm_unused_body">Android mencabut izin aplikasi yang dianggapnya tidak digunakan selama beberapa bulan. Jika Anda memakai KeepADB terutama melalui ubin, widget, atau otomatisasi, hal itu bisa terjadi, dan tanpa lokasi perlindungan jaringan berhenti bekerja. Di setelan Android untuk KeepADB, matikan tombol untuk aplikasi yang tidak digunakan.</string>
+    <string name="onboarding_perm_unused_button">Buka setelan</string>
+    <string name="onboarding_perm_location_unused_hint">Jika KeepADB pernah memilikinya, Android mungkin mencabutnya karena menganggap KeepADB tidak digunakan. “Pertahankan izin saat tidak digunakan” di bawah mencegahnya.</string>
     <string name="report_history_title">Riwayat laporan</string>
     <string name="report_history_notice">Berisi alamat IP dan port lengkap dari koneksi Anda. Berhati-hatilah saat membagikan tangkapan layar. Riwayat mencakup 24 jam terakhir dan tetap di perangkat ini.</string>
     <string name="report_history_empty">Tidak ada laporan atau perubahan endpoint dalam 24 jam terakhir.</string>
@@ -689,6 +693,18 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB dapat memberi izin ini kepada dirinya sendiri, langsung di ponsel ini: aplikasi menyambungkan diri sekali dengan Wifi-ADB milik ponsel ini. Tidak perlu komputer.</string>
     <string name="selfpair_start_button">Berikan di ponsel ini</string>
+    <string name="selfpair_optional_title">Siapkan juga (opsional)</string>
+    <string name="selfpair_restore_toggle">Siapkan yang belum ada dengan satu kode penyambungan</string>
+    <string name="selfpair_restore_intro">KeepADB menyambungkan diri sekali lagi dengan Wifi-ADB milik ponsel ini dan hanya menyiapkan item yang Anda centang. Tidak perlu komputer.</string>
+    <string name="selfpair_restore_button">Siapkan di ponsel ini</string>
+    <string name="selfpair_optional_location_why">Akses lokasi memungkinkan KeepADB membaca nama Wi-Fi dan titik akses. KeepADB tidak pernah membaca posisi Anda.</string>
+    <string name="selfpair_optional_background_why">Menyetel Lokasi ke “Izinkan sepanjang waktu”, agar Keep-Alive juga mengenali Wi-Fi Anda setelah restart. Termasuk “Deteksi Wi-Fi”.</string>
+    <string name="selfpair_optional_battery_why">Agar Android tidak membatasi atau menghentikan Keep-Alive di latar belakang.</string>
+    <string name="selfpair_optional_result_title">Juga disiapkan</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android tidak menerima ini. Anda dapat menyetelnya sendiri:</string>
+    <string name="selfpair_optional_revoke">Anda dapat mencabut setiap izin ini kapan saja di setelan aplikasi KeepADB di Android.</string>
+    <string name="selfpair_optional_app_settings">Buka setelan aplikasi</string>
     <string name="selfpair_computer_toggle">Secara manual lewat USB (perintah adb)</string>
     <string name="selfpair_need_wifi">Hubungkan ke Wi-Fi terlebih dahulu. Wifi-ADB hanya berfungsi di Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB menerima kode penyambungan melalui notifikasi. Tanpa notifikasi, cara ini tidak berfungsi; berikan izin dari komputer.</string>

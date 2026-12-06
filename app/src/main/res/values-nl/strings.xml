@@ -580,6 +580,10 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="settings_webhook_vpn_battery_button">Batterij-instellingen</string>
     <string name="settings_webhook_vpn_settings_button">VPN-instellingen</string>
     <string name="onboarding_perm_battery_vpn_note">Loopt je webhook via een VPN-app, zonder die app dan ook uit van batterijoptimalisatie.</string>
+    <string name="onboarding_perm_unused_title">Rechten behouden bij geen gebruik</string>
+    <string name="onboarding_perm_unused_body">Android trekt de rechten in van apps die het een paar maanden als ongebruikt beschouwt. Gebruik je KeepADB vooral via de tegel, een widget of automatisering, dan kan dat gebeuren, en zonder locatie werkt de netwerkbeveiliging niet meer. Zet in de Android-instellingen voor KeepADB de schakelaar voor ongebruikte apps uit.</string>
+    <string name="onboarding_perm_unused_button">Instelling openen</string>
+    <string name="onboarding_perm_location_unused_hint">Had KeepADB dit al eerder, dan heeft Android het mogelijk ingetrokken omdat het KeepADB als ongebruikt beschouwde. ‘Rechten behouden bij geen gebruik’ hieronder voorkomt dat.</string>
     <string name="report_history_title">Meldingsgeschiedenis</string>
     <string name="report_history_notice">Bevat volledige IP-adressen en poorten van je verbindingen. Let op bij het delen van screenshots. De geschiedenis beslaat de laatste 24 uur en blijft op dit apparaat.</string>
     <string name="report_history_empty">Geen meldingen of eindpuntwijzigingen in de laatste 24 uur.</string>
@@ -690,6 +694,18 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB kan zichzelf deze toestemming geven, rechtstreeks op deze telefoon: de app koppelt één keer met de Wifi-ADB van deze telefoon. Geen computer nodig.</string>
     <string name="selfpair_start_button">Toestemming geven op deze telefoon</string>
+    <string name="selfpair_optional_title">Ook instellen (optioneel)</string>
+    <string name="selfpair_restore_toggle">Wat ontbreekt instellen met één koppelcode</string>
+    <string name="selfpair_restore_intro">KeepADB koppelt nog één keer met de Wifi-ADB van deze telefoon en stelt alleen de aangevinkte onderdelen in. Geen computer nodig.</string>
+    <string name="selfpair_restore_button">Instellen op deze telefoon</string>
+    <string name="selfpair_optional_location_why">Met locatietoegang kan KeepADB de wifinaam en het access point lezen. Je positie leest het nooit.</string>
+    <string name="selfpair_optional_background_why">Zet Locatie op ‘Altijd toestaan’, zodat Keep-Alive je wifi ook na een herstart herkent. Inclusief ‘Wifi herkennen’.</string>
+    <string name="selfpair_optional_battery_why">Zodat Android Keep-Alive op de achtergrond niet beperkt of stopt.</string>
+    <string name="selfpair_optional_result_title">Ook ingesteld</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android heeft dit niet overgenomen. Je kunt het zelf instellen:</string>
+    <string name="selfpair_optional_revoke">Je kunt elk van deze toestemmingen altijd intrekken in de app-instellingen van Android voor KeepADB.</string>
+    <string name="selfpair_optional_app_settings">App-instellingen openen</string>
     <string name="selfpair_computer_toggle">Handmatig via USB (adb-opdracht)</string>
     <string name="selfpair_need_wifi">Maak eerst verbinding met wifi. Wifi-ADB werkt alleen via wifi.</string>
     <string name="selfpair_need_notifications">KeepADB ontvangt de koppelingscode via een melding. Zonder meldingen werkt deze methode niet; geef de toestemming dan via een computer.</string>
