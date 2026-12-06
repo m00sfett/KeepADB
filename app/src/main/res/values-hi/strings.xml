@@ -580,6 +580,10 @@
     <string name="settings_webhook_vpn_battery_button">बैटरी सेटिंग</string>
     <string name="settings_webhook_vpn_settings_button">VPN सेटिंग</string>
     <string name="onboarding_perm_battery_vpn_note">अगर आपका webhook किसी VPN ऐप से होकर चलता है, तो उस ऐप को भी बैटरी ऑप्टिमाइज़ेशन से बाहर रखें।</string>
+    <string name="onboarding_perm_unused_title">इस्तेमाल न होने पर भी अनुमतियाँ बनाए रखें</string>
+    <string name="onboarding_perm_unused_body">Android उन ऐप्स की अनुमतियाँ हटा देता है जिन्हें वह कुछ महीनों तक इस्तेमाल न हुआ मानता है। अगर आप KeepADB को ज़्यादातर टाइल, विजेट या ऑटोमेशन से इस्तेमाल करते हैं, तो ऐसा हो सकता है, और लोकेशन के बिना नेटवर्क सुरक्षा काम करना बंद कर देती है। KeepADB की Android सेटिंग में इस्तेमाल न होने वाले ऐप्स का स्विच बंद करें।</string>
+    <string name="onboarding_perm_unused_button">सेटिंग खोलें</string>
+    <string name="onboarding_perm_location_unused_hint">अगर KeepADB के पास यह पहले था, तो शायद Android ने इसे हटा दिया क्योंकि उसने KeepADB को इस्तेमाल न हुआ माना। नीचे “इस्तेमाल न होने पर भी अनुमतियाँ बनाए रखें” इसे रोकता है।</string>
     <string name="report_history_title">रिपोर्ट इतिहास</string>
     <string name="report_history_notice">इसमें आपके कनेक्शन के पूरे IP पते और पोर्ट हैं। स्क्रीनशॉट शेयर करते समय सावधान रहें। इतिहास पिछले 24 घंटों का है और इसी डिवाइस पर रहता है।</string>
     <string name="report_history_empty">पिछले 24 घंटों में कोई रिपोर्ट या एंडपॉइंट बदलाव नहीं।</string>

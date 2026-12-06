@@ -54,3 +54,24 @@ measurement connection would be lost.
 - Android's own reminder for background location and its offer to revoke it, which appears only
   after days.
 - Installs through an app store or package installer, see the restriction finding above.
+
+## App hibernation and permission auto-reset (#1134)
+
+Measured 2026-12-06 on the API 30, 31 and 33 emulators with the debug package. The unused
+threshold and check interval were shortened to 60 s (`device_config`, namespaces `permissions` and
+`app_hibernation`) and Android's check job was forced
+(`cmd jobscheduler run -f com.google.android.permissioncontroller 2`).
+
+| Case | API 30 | API 31 | API 33 |
+|---|---|---|---|
+| Nothing used past the threshold | location revoked | location revoked, app hibernated | location revoked, app hibernated |
+| Activity older than the threshold, Quick Settings tile used shortly before the check | location revoked | kept | kept |
+| Exemption set (Android's switch for unused apps off) | – | – | kept |
+
+- From API 31 on, Android counts any component use (`lastTimeComponentUsed`), and the tile service
+  is bound as soon as the Quick Settings panel shows it. API 30 only counts activity use, so a
+  KeepADB used only through the tile, a widget or automation loses location after Android's
+  threshold (about three months by default) and the network protection fails closed.
+- `PackageManager.isAutoRevokeWhitelisted()` reads the exemption and
+  `Intent.ACTION_AUTO_REVOKE_PERMISSIONS` opens its switch. The permissions page shows both (#1134).
+- Not measured: widget-only and boot-only use, and physical devices.

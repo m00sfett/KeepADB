@@ -582,6 +582,10 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="settings_webhook_vpn_battery_button">Ustawienia baterii</string>
     <string name="settings_webhook_vpn_settings_button">Ustawienia VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Jeśli webhook działa przez aplikację VPN, wyłącz również dla niej optymalizację baterii.</string>
+    <string name="onboarding_perm_unused_title">Zachowaj uprawnienia mimo nieużywania</string>
+    <string name="onboarding_perm_unused_body">Android odbiera uprawnienia aplikacjom, które przez kilka miesięcy uznaje za nieużywane. Jeśli korzystasz z KeepADB głównie przez kafelek, widżet lub automatyzację, może się to zdarzyć, a bez lokalizacji ochrona sieci przestaje działać. W ustawieniach Androida dla KeepADB wyłącz przełącznik dotyczący nieużywanych aplikacji.</string>
+    <string name="onboarding_perm_unused_button">Otwórz ustawienie</string>
+    <string name="onboarding_perm_location_unused_hint">Jeśli KeepADB miał to wcześniej, Android mógł je odebrać, bo uznał KeepADB za nieużywany. Zapobiega temu opcja „Zachowaj uprawnienia mimo nieużywania” poniżej.</string>
     <string name="report_history_title">Historia zgłoszeń</string>
     <string name="report_history_notice">Zawiera pełne adresy IP i porty Twoich połączeń. Uważaj, udostępniając zrzuty ekranu. Historia obejmuje ostatnie 24 godziny i pozostaje na tym urządzeniu.</string>
     <string name="report_history_empty">Brak zgłoszeń i zmian punktu końcowego w ciągu ostatnich 24 godzin.</string>

@@ -579,6 +579,10 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="settings_webhook_vpn_battery_button">Cài đặt pin</string>
     <string name="settings_webhook_vpn_settings_button">Cài đặt VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Nếu webhook chạy qua một ứng dụng VPN, hãy loại cả ứng dụng đó khỏi tối ưu hóa pin.</string>
+    <string name="onboarding_perm_unused_title">Giữ quyền khi không dùng</string>
+    <string name="onboarding_perm_unused_body">Android thu hồi quyền của các ứng dụng mà nó coi là không dùng trong vài tháng. Nếu bạn dùng KeepADB chủ yếu qua ô cài đặt nhanh, tiện ích hoặc tự động hóa, điều đó có thể xảy ra, và khi không có quyền vị trí, tính năng bảo vệ mạng sẽ ngừng hoạt động. Trong phần cài đặt Android của KeepADB, hãy tắt công tắc dành cho ứng dụng không dùng.</string>
+    <string name="onboarding_perm_unused_button">Mở cài đặt</string>
+    <string name="onboarding_perm_location_unused_hint">Nếu KeepADB từng có quyền này, có thể Android đã thu hồi vì coi KeepADB là không dùng. Mục “Giữ quyền khi không dùng” bên dưới sẽ ngăn điều đó.</string>
     <string name="report_history_title">Lịch sử báo cáo</string>
     <string name="report_history_notice">Chứa đầy đủ địa chỉ IP và cổng của các kết nối. Hãy cẩn thận khi chia sẻ ảnh chụp màn hình. Lịch sử gồm 24 giờ gần nhất và chỉ lưu trên thiết bị này.</string>
     <string name="report_history_empty">Không có báo cáo hay thay đổi điểm cuối nào trong 24 giờ qua.</string>

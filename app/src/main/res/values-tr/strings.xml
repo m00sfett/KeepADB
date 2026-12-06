@@ -580,6 +580,10 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="settings_webhook_vpn_battery_button">Pil ayarları</string>
     <string name="settings_webhook_vpn_settings_button">VPN ayarları</string>
     <string name="onboarding_perm_battery_vpn_note">Webhook\'unuz bir VPN uygulaması üzerinden çalışıyorsa o uygulamayı da pil optimizasyonundan hariç tutun.</string>
+    <string name="onboarding_perm_unused_title">Kullanılmadığında izinleri koru</string>
+    <string name="onboarding_perm_unused_body">Android, birkaç ay kullanılmadığını düşündüğü uygulamaların izinlerini kaldırır. KeepADB\'yi çoğunlukla kutucuk, widget veya otomasyon üzerinden kullanıyorsanız bu olabilir ve konum olmadan ağ koruması çalışmaz. Android\'in KeepADB ayarlarında kullanılmayan uygulamalar anahtarını kapatın.</string>
+    <string name="onboarding_perm_unused_button">Ayarı aç</string>
+    <string name="onboarding_perm_location_unused_hint">KeepADB\'de bu izin daha önce varsa Android, KeepADB\'yi kullanılmıyor saydığı için kaldırmış olabilir. Aşağıdaki “Kullanılmadığında izinleri koru” bunu önler.</string>
     <string name="report_history_title">Bildirim geçmişi</string>
     <string name="report_history_notice">Bağlantılarınızın tam IP adreslerini ve bağlantı noktalarını içerir. Ekran görüntüsü paylaşırken dikkatli olun. Geçmiş son 24 saati kapsar ve bu cihazda kalır.</string>
     <string name="report_history_empty">Son 24 saatte bildirim veya uç nokta değişikliği yok.</string>

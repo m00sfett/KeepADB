@@ -580,6 +580,10 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="settings_webhook_vpn_battery_button">Akku-Einstellungen</string>
     <string name="settings_webhook_vpn_settings_button">VPN-Einstellungen</string>
     <string name="onboarding_perm_battery_vpn_note">Läuft dein Webhook über eine VPN-App, nimm auch diese App von der Akkuoptimierung aus.</string>
+    <string name="onboarding_perm_unused_title">Berechtigungen bei Nichtnutzung behalten</string>
+    <string name="onboarding_perm_unused_body">Android entzieht Apps, die es einige Monate als ungenutzt einstuft, ihre Berechtigungen. Nutzt du KeepADB vor allem über die Kachel, ein Widget oder Automationen, kann das passieren, und ohne Standort funktioniert der Netzwerkschutz nicht mehr. Schalte in Androids Einstellungen für KeepADB den Schalter für ungenutzte Apps aus.</string>
+    <string name="onboarding_perm_unused_button">Einstellung öffnen</string>
+    <string name="onboarding_perm_location_unused_hint">Hatte KeepADB das schon einmal, hat Android es womöglich entzogen, weil es KeepADB als ungenutzt eingestuft hat. „Berechtigungen bei Nichtnutzung behalten“ weiter unten verhindert das.</string>
     <string name="report_history_title">Meldeverlauf</string>
     <string name="report_history_notice">Enthält vollständige IP-Adressen und Ports deiner Verbindungen. Vorsicht beim Teilen von Screenshots. Der Verlauf umfasst die letzten 24 Stunden und bleibt auf diesem Gerät.</string>
     <string name="report_history_empty">Keine Meldungen oder Endpunktwechsel in den letzten 24 Stunden.</string>

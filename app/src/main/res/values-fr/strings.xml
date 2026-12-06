@@ -581,6 +581,10 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="settings_webhook_vpn_battery_button">Réglages batterie</string>
     <string name="settings_webhook_vpn_settings_button">Réglages VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Si votre webhook passe par une app VPN, excluez aussi cette app de l\'optimisation de la batterie.</string>
+    <string name="onboarding_perm_unused_title">Conserver les autorisations sans utilisation</string>
+    <string name="onboarding_perm_unused_body">Android retire les autorisations des applis qu\'il considère comme inutilisées pendant quelques mois. Si vous utilisez KeepADB surtout via la tuile, un widget ou une automatisation, cela peut arriver, et sans localisation la protection réseau ne fonctionne plus. Dans les paramètres Android de KeepADB, désactivez l\'option pour les applis inutilisées.</string>
+    <string name="onboarding_perm_unused_button">Ouvrir le paramètre</string>
+    <string name="onboarding_perm_location_unused_hint">Si KeepADB l\'avait déjà, Android l\'a peut-être retirée parce qu\'il considérait KeepADB comme inutilisé. « Conserver les autorisations sans utilisation » ci-dessous l\'évite.</string>
     <string name="report_history_title">Historique des signalements</string>
     <string name="report_history_notice">Contient les adresses IP et ports complets de vos connexions. Attention en partageant des captures d\'écran. L\'historique couvre les dernières 24 heures et reste sur cet appareil.</string>
     <string name="report_history_empty">Aucun signalement ni changement de point de terminaison au cours des dernières 24 heures.</string>

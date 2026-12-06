@@ -579,6 +579,10 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="settings_webhook_vpn_battery_button">Setelan baterai</string>
     <string name="settings_webhook_vpn_settings_button">Setelan VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Jika webhook Anda berjalan melalui aplikasi VPN, kecualikan juga aplikasi itu dari pengoptimalan baterai.</string>
+    <string name="onboarding_perm_unused_title">Pertahankan izin saat tidak digunakan</string>
+    <string name="onboarding_perm_unused_body">Android mencabut izin aplikasi yang dianggapnya tidak digunakan selama beberapa bulan. Jika Anda memakai KeepADB terutama melalui ubin, widget, atau otomatisasi, hal itu bisa terjadi, dan tanpa lokasi perlindungan jaringan berhenti bekerja. Di setelan Android untuk KeepADB, matikan tombol untuk aplikasi yang tidak digunakan.</string>
+    <string name="onboarding_perm_unused_button">Buka setelan</string>
+    <string name="onboarding_perm_location_unused_hint">Jika KeepADB pernah memilikinya, Android mungkin mencabutnya karena menganggap KeepADB tidak digunakan. “Pertahankan izin saat tidak digunakan” di bawah mencegahnya.</string>
     <string name="report_history_title">Riwayat laporan</string>
     <string name="report_history_notice">Berisi alamat IP dan port lengkap dari koneksi Anda. Berhati-hatilah saat membagikan tangkapan layar. Riwayat mencakup 24 jam terakhir dan tetap di perangkat ini.</string>
     <string name="report_history_empty">Tidak ada laporan atau perubahan endpoint dalam 24 jam terakhir.</string>

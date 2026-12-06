@@ -582,6 +582,10 @@
     <string name="settings_webhook_vpn_battery_button">Настройки батареи</string>
     <string name="settings_webhook_vpn_settings_button">Настройки VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Если webhook работает через VPN-приложение, исключите и его из оптимизации батареи.</string>
+    <string name="onboarding_perm_unused_title">Сохранять разрешения без использования</string>
+    <string name="onboarding_perm_unused_body">Android отзывает разрешения у приложений, которые считает неиспользуемыми в течение нескольких месяцев. Если вы пользуетесь KeepADB в основном через плитку, виджет или автоматизацию, это может произойти, а без доступа к местоположению защита сети перестаёт работать. В настройках Android для KeepADB выключите переключатель для неиспользуемых приложений.</string>
+    <string name="onboarding_perm_unused_button">Открыть настройку</string>
+    <string name="onboarding_perm_location_unused_hint">Если у KeepADB это разрешение уже было, Android мог отозвать его, посчитав KeepADB неиспользуемым. Пункт «Сохранять разрешения без использования» ниже это предотвращает.</string>
     <string name="report_history_title">История отчётов</string>
     <string name="report_history_notice">Содержит полные IP-адреса и порты ваших подключений. Будьте осторожны, делясь скриншотами. История охватывает последние 24 часа и хранится только на этом устройстве.</string>
     <string name="report_history_empty">За последние 24 часа нет отчётов и смен конечной точки.</string>
