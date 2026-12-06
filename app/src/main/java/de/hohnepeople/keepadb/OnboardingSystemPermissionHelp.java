@@ -233,12 +233,28 @@ final class OnboardingSystemPermissionHelp {
         locationBox.setChecked(included || ticked.contains(OptionalGrant.LOCATION));
     }
 
+    /**
+     * One item: its title, and below it in the muted style why KeepADB wants it. Both are the
+     * box's own label, so the whole item is one touch target and is read as one.
+     */
     private CheckBox optionalBox(LinearLayout row, OptionalGrant grant, int titleRes, int whyRes) {
+        String title = host.getString(titleRes);
+        android.text.SpannableStringBuilder label = new android.text.SpannableStringBuilder(title)
+                .append('\n');
+        int whyStart = label.length();
+        label.append(host.getString(whyRes));
+        label.setSpan(new android.text.style.AbsoluteSizeSpan(13, true), whyStart,
+                label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        label.setSpan(new android.text.style.ForegroundColorSpan(
+                host.getColor(R.color.night_muted)), whyStart, label.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         CheckBox box = new CheckBox(host);
-        box.setText(titleRes);
+        box.setText(label);
         box.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         box.setTextColor(host.getColor(R.color.night_text));
         box.setMinHeight(OnboardingActionSteps.dp(host, 48));
+        box.setPadding(box.getPaddingLeft(), OnboardingActionSteps.dp(host, 6),
+                box.getPaddingRight(), OnboardingActionSteps.dp(host, 6));
         box.setChecked(ticked.contains(grant));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -248,13 +264,6 @@ final class OnboardingSystemPermissionHelp {
             // The locked location box mirrors background location; it is not a choice of its own.
             if (view.isEnabled()) tick(grant, checked);
         });
-        TextView why = OnboardingActionSteps.muted(host, host.getString(whyRes));
-        ((LinearLayout.LayoutParams) why.getLayoutParams()).topMargin = 0;
-        // Aligned under the box's label, so the reason reads as part of its item.
-        why.setPaddingRelative(box.getCompoundPaddingStart(), 0, 0, 0);
-        why.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        box.setContentDescription(host.getString(titleRes) + ". " + host.getString(whyRes));
-        row.addView(why);
         return box;
     }
 

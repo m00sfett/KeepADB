@@ -320,7 +320,7 @@ public class OnboardingActivityPermissionsTest {
     private CheckBox checkBox(android.app.Activity activity, int titleRes) {
         String title = context.getString(titleRes);
         for (View view : allViews(activity.findViewById(R.id.onboarding_page_content))) {
-            if (view instanceof CheckBox && title.contentEquals(((CheckBox) view).getText())) {
+            if (view instanceof CheckBox && ((CheckBox) view).getText().toString().startsWith(title + "\n")) {
                 return (CheckBox) view;
             }
         }
