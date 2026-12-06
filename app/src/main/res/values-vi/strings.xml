@@ -579,6 +579,10 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="settings_webhook_vpn_battery_button">Cài đặt pin</string>
     <string name="settings_webhook_vpn_settings_button">Cài đặt VPN</string>
     <string name="onboarding_perm_battery_vpn_note">Nếu webhook chạy qua một ứng dụng VPN, hãy loại cả ứng dụng đó khỏi tối ưu hóa pin.</string>
+    <string name="onboarding_perm_unused_title">Giữ quyền khi không dùng</string>
+    <string name="onboarding_perm_unused_body">Android thu hồi quyền của các ứng dụng mà nó coi là không dùng trong vài tháng. Nếu bạn dùng KeepADB chủ yếu qua ô cài đặt nhanh, tiện ích hoặc tự động hóa, điều đó có thể xảy ra, và khi không có quyền vị trí, tính năng bảo vệ mạng sẽ ngừng hoạt động. Trong phần cài đặt Android của KeepADB, hãy tắt công tắc dành cho ứng dụng không dùng.</string>
+    <string name="onboarding_perm_unused_button">Mở cài đặt</string>
+    <string name="onboarding_perm_location_unused_hint">Nếu KeepADB từng có quyền này, có thể Android đã thu hồi vì coi KeepADB là không dùng. Mục “Giữ quyền khi không dùng” bên dưới sẽ ngăn điều đó.</string>
     <string name="report_history_title">Lịch sử báo cáo</string>
     <string name="report_history_notice">Chứa đầy đủ địa chỉ IP và cổng của các kết nối. Hãy cẩn thận khi chia sẻ ảnh chụp màn hình. Lịch sử gồm 24 giờ gần nhất và chỉ lưu trên thiết bị này.</string>
     <string name="report_history_empty">Không có báo cáo hay thay đổi điểm cuối nào trong 24 giờ qua.</string>
@@ -689,6 +693,18 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB có thể tự cấp quyền này ngay trên điện thoại này: ứng dụng ghép nối một lần với Wifi-ADB của chính điện thoại này. Không cần máy tính.</string>
     <string name="selfpair_start_button">Cấp quyền trên điện thoại này</string>
+    <string name="selfpair_optional_title">Thiết lập thêm (tùy chọn)</string>
+    <string name="selfpair_restore_toggle">Thiết lập phần còn thiếu bằng một mã ghép nối</string>
+    <string name="selfpair_restore_intro">KeepADB ghép nối thêm một lần với Wifi-ADB của chính điện thoại này và chỉ thiết lập những mục bạn đánh dấu. Không cần máy tính.</string>
+    <string name="selfpair_restore_button">Thiết lập trên điện thoại này</string>
+    <string name="selfpair_optional_location_why">Quyền truy cập vị trí cho phép KeepADB đọc tên Wi-Fi và điểm truy cập. Ứng dụng không bao giờ đọc vị trí của bạn.</string>
+    <string name="selfpair_optional_background_why">Đặt Vị trí thành “Luôn cho phép” để Keep-Alive nhận ra Wi-Fi của bạn cả sau khi khởi động lại. Bao gồm “Nhận diện Wi-Fi”.</string>
+    <string name="selfpair_optional_battery_why">Để Android không hạn chế hoặc dừng Keep-Alive khi chạy nền.</string>
+    <string name="selfpair_optional_result_title">Đã thiết lập thêm</string>
+    <string name="selfpair_optional_result_line">%1$s: %2$s</string>
+    <string name="selfpair_optional_result_missing">Android không chấp nhận mục này. Bạn có thể tự thiết lập:</string>
+    <string name="selfpair_optional_revoke">Bạn có thể thu hồi từng quyền này bất cứ lúc nào trong phần cài đặt ứng dụng KeepADB của Android.</string>
+    <string name="selfpair_optional_app_settings">Mở cài đặt ứng dụng</string>
     <string name="selfpair_computer_toggle">Thủ công qua USB (lệnh adb)</string>
     <string name="selfpair_need_wifi">Hãy kết nối Wi-Fi trước. Wifi-ADB chỉ hoạt động qua Wi-Fi.</string>
     <string name="selfpair_need_notifications">KeepADB nhận mã ghép nối qua thông báo. Nếu không có thông báo thì cách này không hoạt động; hãy cấp quyền từ máy tính.</string>

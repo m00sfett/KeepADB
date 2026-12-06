@@ -66,6 +66,7 @@ ALLOWLIST = {
     "setup_command_multi": ALL_LANGUAGES,        # literal shell command (adb -s <serial> shell pm grant ...)
     "endpoint_port_only": ALL_LANGUAGES,         # pure format string "Port %1$d" (tile, small widget; kept in several languages)
     "widget_description_format": ALL_LANGUAGES,  # pure format string "%1$s: %2$s" (#912)
+    "selfpair_optional_result_line": ALL_LANGUAGES,  # pure format string "%1$s: %2$s" (#1126)
     "endpoint_port_at_ip": ALL_LANGUAGES,        # pure format string "Port %1$d @ %2$s" (kept in several languages)
     "endpoint_fixed_port_short_format": ALL_LANGUAGES,  # "%1$s · TCP": protocol name only, the full "TCP (unencrypted)" label is translated (#1069)
     "settings_webhook_url_hint": ALL_LANGUAGES,  # technical URL example, not prose

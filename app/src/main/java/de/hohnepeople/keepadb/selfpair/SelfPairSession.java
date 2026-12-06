@@ -8,6 +8,7 @@ import java.net.ConnectException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -144,6 +145,15 @@ public final class SelfPairSession {
      * call it off the main thread. One call at a time.
      */
     public Result run(String code, PairedListener onPaired) throws InterruptedException {
+        return run(code, Collections.emptySet(), onPaired);
+    }
+
+    /**
+     * As {@link #run(String, PairedListener)}; after a successful grant it also sends the fixed
+     * commands for {@code optional} (#1123). They never change the result.
+     */
+    public Result run(String code, Set<OptionalGrant> optional, PairedListener onPaired)
+            throws InterruptedException {
         if (!isCode(code)) {
             return new Result(Failure.WRONG_CODE, null);
         }
@@ -171,7 +181,7 @@ public final class SelfPairSession {
         if (cancellation.isCancelled()) {
             return new Result(Failure.CANCELLED, fingerprint);
         }
-        return new Result(grant(identity), fingerprint);
+        return new Result(grant(identity, optional), fingerprint);
     }
 
     /**
@@ -294,7 +304,8 @@ public final class SelfPairSession {
         return isCancelled.getAsBoolean() ? Failure.CANCELLED : failure;
     }
 
-    private Failure grant(AdbIdentity identity) throws InterruptedException {
+    private Failure grant(AdbIdentity identity, Set<OptionalGrant> optional)
+            throws InterruptedException {
         if (cancellation.isCancelled()) {
             return Failure.CANCELLED;
         }
@@ -314,7 +325,7 @@ public final class SelfPairSession {
                 }
                 try {
                     String output = new AdbGrantClient(Tls13Channel.FACTORY)
-                            .grant(port, identity, packageName, cancellation);
+                            .grant(port, identity, packageName, optional, cancellation);
                     if (output.isEmpty()) {
                         return null;
                     }

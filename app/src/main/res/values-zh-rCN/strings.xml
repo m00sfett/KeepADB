@@ -579,6 +579,10 @@
     <string name="settings_webhook_vpn_battery_button">电池设置</string>
     <string name="settings_webhook_vpn_settings_button">VPN 设置</string>
     <string name="onboarding_perm_battery_vpn_note">如果你的 Webhook 通过 VPN 应用传输,请同时将该应用排除在电池优化之外。</string>
+    <string name="onboarding_perm_unused_title">未使用时保留权限</string>
+    <string name="onboarding_perm_unused_body">Android 会移除它认为几个月未使用的应用的权限。如果你主要通过磁贴、小部件或自动化使用 KeepADB，就可能发生这种情况；没有位置权限，网络保护将无法工作。请在 Android 中 KeepADB 的设置里关闭针对未使用应用的开关。</string>
+    <string name="onboarding_perm_unused_button">打开设置</string>
+    <string name="onboarding_perm_location_unused_hint">如果 KeepADB 以前有此权限，Android 可能因为认为 KeepADB 未使用而将其移除。下方的“未使用时保留权限”可以防止这种情况。</string>
     <string name="report_history_title">报告记录</string>
     <string name="report_history_notice">包含你的连接的完整 IP 地址和端口。分享截图时请注意。记录涵盖最近 24 小时,仅保存在此设备上。</string>
     <string name="report_history_empty">最近 24 小时内没有报告或端点变更。</string>
@@ -689,6 +693,18 @@
     <!-- #962: granting the system permission on the phone itself -->
     <string name="selfpair_intro">KeepADB 可以直接在这部手机上为自己授予此权限：它会与这部手机自身的 Wifi-ADB 配对一次。无需电脑。</string>
     <string name="selfpair_start_button">在这部手机上授予</string>
+    <string name="selfpair_optional_title">同时设置（可选）</string>
+    <string name="selfpair_restore_toggle">用一个配对码设置缺少的项目</string>
+    <string name="selfpair_restore_intro">KeepADB 会再与这部手机自身的 Wifi-ADB 配对一次，只设置你勾选的项目。无需电脑。</string>
+    <string name="selfpair_restore_button">在这部手机上设置</string>
+    <string name="selfpair_optional_location_why">有了位置信息权限，KeepADB 才能读取 Wi-Fi 名称和接入点。它从不读取你的位置。</string>
+    <string name="selfpair_optional_background_why">将位置信息设为“始终允许”，让 Keep-Alive 在重启后也能识别你的 Wi-Fi。包含“检测 Wi-Fi”。</string>
+    <string name="selfpair_optional_battery_why">让 Android 不在后台限制或停止 Keep-Alive。</string>
+    <string name="selfpair_optional_result_title">已同时设置</string>
+    <string name="selfpair_optional_result_line">%1$s：%2$s</string>
+    <string name="selfpair_optional_result_missing">Android 没有接受此项。你可以自行设置：</string>
+    <string name="selfpair_optional_revoke">你可以随时在 Android 中 KeepADB 的应用设置里撤销其中任何一项。</string>
+    <string name="selfpair_optional_app_settings">打开应用设置</string>
     <string name="selfpair_computer_toggle">通过 USB 手动设置（adb 命令）</string>
     <string name="selfpair_need_wifi">请先连接 Wi-Fi。Wifi-ADB 仅在 Wi-Fi 下可用。</string>
     <string name="selfpair_need_notifications">KeepADB 通过通知接收配对码。没有通知权限时此方式无法使用；请改用电脑授予权限。</string>

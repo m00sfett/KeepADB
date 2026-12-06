@@ -1,0 +1,1 @@
+New: "Grant on this phone" can also set up location, background location and the battery exemption in the same run. Every item is off until you tick it, and KeepADB shows the real result afterwards. Later, missing items can be restored with one pairing code. A new permissions row keeps Android from removing KeepADB's permissions when you use it only through the tile or a widget.

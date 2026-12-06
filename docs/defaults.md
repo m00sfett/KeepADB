@@ -167,13 +167,18 @@ claim and leaves it on after the grant, unless such a note from the same boot is
 minutes (a cancelled or killed first try), or an earlier run's claim is still pending. Only a run
 that actually found Wifi-ADB off writes the note; a retry that inherits it does not renew it. The
 note is removed once the permission is there, when the user changes Wifi-ADB or Keep-Alive in the
-app, and it is ignored after a reboot.
+app, and it is ignored after a reboot. `found_off_restore` (#1133) marks a note recorded or
+inherited by a run that began with the permission already granted: for such a note the permission
+proves nothing, so it stays until that setup made a claim, the user decides, or the window ends.
 
 ### Permissions and system state
 
 Android permissions are not app settings and are all ungranted on a new installation: precise
 location, “Allow all the time,” notifications, and exemption from battery optimization.
-`WRITE_SECURE_SETTINGS` is granted only through the one-time `adb shell pm grant`. `allowBackup`
+`WRITE_SECURE_SETTINGS` is granted only through the one-time `adb shell pm grant`. The
+self-pairing run can additionally grant precise location, background location and the battery
+exemption, but only items the user ticks in that run; all are unticked by default
+([SECURITY.md](../SECURITY.md#opt-in-permission-checklist-1123)). `allowBackup`
 is off and `data_extraction_rules.xml` excludes every domain, so neither defaults nor existing
 data are transferred through backup or when changing devices. The only way settings leave the
 device is a file the user exports under Settings → Settings backup (#1001,

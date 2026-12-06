@@ -112,6 +112,12 @@ final class KeepADBSelfPairCleanup {
     private static final String KEY_FOUND_OFF_ELAPSED = "found_off_elapsed";
     private static final String KEY_FOUND_OFF_BOOT = "found_off_boot";
     /**
+     * #1133: the found-off note belongs to a run that began with the permission already there.
+     * Its presence then does not end that setup; only a claim, a user decision or the window does.
+     * Kept on disk so a process restart does not lose it.
+     */
+    private static final String KEY_FOUND_OFF_RESTORE = "found_off_restore";
+    /**
      * How long "a run found Wifi-ADB off" carries over to a later run that finds it on (#982):
      * long enough for a cancelled or killed run and a second try, short enough that a Wifi-ADB
      * the user switched on later for other reasons is not taken for this setup's.
@@ -224,8 +230,11 @@ final class KeepADBSelfPairCleanup {
             boolean effectivelyOn = foundOn;
             try {
                 SharedPreferences prefs = prefs(context);
+                boolean restore = granted(context);
                 if (foundOn && foundOffRecently(context, prefs)) {
                     effectivelyOn = false;
+                    // A restore run inherits the note: its retry must keep it too (#1133).
+                    if (restore) prefs.edit().putBoolean(KEY_FOUND_OFF_RESTORE, true).apply();
                 }
                 // Only an actual off observation starts the window. Inheriting a note must
                 // not renew it: repeated retries could otherwise own the switch indefinitely.
@@ -235,6 +244,7 @@ final class KeepADBSelfPairCleanup {
                         prefs.edit()
                                 .putLong(KEY_FOUND_OFF_ELAPSED, SystemClock.elapsedRealtime())
                                 .putInt(KEY_FOUND_OFF_BOOT, boot)
+                                .putBoolean(KEY_FOUND_OFF_RESTORE, restore)
                                 .apply();
                     }
                 }
@@ -243,6 +253,11 @@ final class KeepADBSelfPairCleanup {
             }
             authorizeLocked(runId, effectivelyOn);
         }
+    }
+
+    private static boolean granted(Context context) {
+        return context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private static void authorizeLocked(String runId, boolean foundOn) {
@@ -449,10 +464,14 @@ final class KeepADBSelfPairCleanup {
                 if (!granted) {
                     return new Settlement(Outcome.NOT_GRANTED, null, decisionEpoch);
                 }
-                if (prefs.contains(KEY_FOUND_OFF_BOOT)) {
+                // #1133: with the permission there before the run, its presence does not end that
+                // run's setup; only a claim it made does. Until then a retry keeps the note.
+                boolean restorePending = owner == null
+                        && prefs.getBoolean(KEY_FOUND_OFF_RESTORE, false);
+                if (prefs.contains(KEY_FOUND_OFF_BOOT) && !restorePending) {
                     // The setup is over: a later run judges Wifi-ADB by what it finds (#982).
                     prefs.edit().remove(KEY_FOUND_OFF_ELAPSED).remove(KEY_FOUND_OFF_BOOT)
-                            .apply();
+                            .remove(KEY_FOUND_OFF_RESTORE).apply();
                 }
                 if (owner == null || (runId != null && !runId.equals(owner))) {
                     // If a watcher or delayed check already settled this run's claim under the
