@@ -13,6 +13,19 @@ widget, or a Quick Settings tile. The optional Keep-Alive service can turn it ba
 network interruption or reboot, subject to Android, the selected network rule, and the user's most
 recently saved intent.
 
+For scripts and automation, KeepADB solves the changing port in two ways: **Webhook Sync** sends
+the current endpoint to your own HTTP(S) receiver whenever it changes, and the opt-in **fixed TCP
+port** keeps ADB reachable on a port you choose (default 5555), so a script can connect without a
+receiver or a port lookup. Both are off by default. The fixed port uses unencrypted TCP, so use it
+only on networks you trust.
+
+- Android 11 or newer (API 30+)
+- No root required
+- No runtime dependencies in the shipped app
+- Application ID: `de.hohnepeople.keepadb`
+
+KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Regular endpoint discovery uses Android mDNS (`_adb-tls-connect._tcp`) without scanning arbitrary network hosts. When mDNS finds nothing while Wifi-ADB is on (some devices stop announcing the port after a while), KeepADB first checks the port it last saw in this boot and, if that fails, checks local loopback ports for `adbd` at most once a minute; the optional on-device self-pairing setup uses the same loopback check. A port counts only when it answers ADB's connect message with adbd's TLS upgrade request. Android still requires its own TLS pairing before a new ADB client can connect.
+
 The optional fixed TCP port and profile tiles are available in the pre-release, not in the
 current stable release.
 
@@ -31,19 +44,6 @@ These reports are build-specific. KeepADB cannot override a restriction enforced
 See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details.
 
 ## Highlights
-
-For scripts and automation, KeepADB solves the changing port in two ways: **Webhook Sync** sends
-the current endpoint to your own HTTP(S) receiver whenever it changes, and the opt-in **fixed TCP
-port** keeps ADB reachable on a port you choose (default 5555), so a script can connect without a
-receiver or a port lookup. Both are off by default. The fixed port uses unencrypted TCP, so use it
-only on networks you trust.
-
-- Android 11 or newer (API 30+)
-- No root required
-- No runtime dependencies in the shipped app
-- Application ID: `de.hohnepeople.keepadb`
-
-KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Regular endpoint discovery uses Android mDNS (`_adb-tls-connect._tcp`) without scanning arbitrary network hosts. When mDNS finds nothing while Wifi-ADB is on (some devices stop announcing the port after a while), KeepADB first checks the port it last saw in this boot and, if that fails, checks local loopback ports for `adbd` at most once a minute; the optional on-device self-pairing setup uses the same loopback check. A port counts only when it answers ADB's connect message with adbd's TLS upgrade request. Android still requires its own TLS pairing before a new ADB client can connect.
 
 - **Webhook Sync with opt-in periodic refresh:** Send verified endpoints via HTTP(S) and optionally re-send active endpoints on a configurable schedule (15 min to 24 hours, based on work by `@inaciopestana`) so external registers that expire idle entries stay current.
 - **Fixed TCP port (opt-in, advanced):** Keep ADB on a fixed port of your choice (default 5555, range 1024–65535) for scripts, VPN setups and home-lab automation that cannot find the changing Wifi-ADB port and should not depend on a webhook receiver. By default it opens only in trusted Wi-Fi, uses a dedicated key in the Android Keystore, and can be part of a profile switch. **Risk:** the connection on this port is plain, unencrypted TCP instead of TLS 1.3. The paired key still stops strangers from sending commands, but anyone on the same network can read the ADB traffic, including shell output and transferred files. Use it only on networks you trust; see [fixed TCP port](docs/fixed-port.md).
