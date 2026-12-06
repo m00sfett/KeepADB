@@ -130,6 +130,84 @@ public class AdbGrantClientTest {
     }
 
     /**
+     * #1126 review: a late CLSE of the finished grant stream arrives after the next OPEN. It must
+     * be skipped, not taken as the end of the next command, and every acknowledgement must name
+     * the right stream on both ends.
+     */
+    @Test(timeout = 30_000)
+    public void aLateFrameOfTheFinishedStreamDoesNotEndTheNextCommand() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<List<String>> seen = CompletableFuture.supplyAsync(() -> {
+                List<String> log = new ArrayList<>();
+                try (Socket peer = server.accept()) {
+                    InputStream in = peer.getInputStream();
+                    OutputStream out = peer.getOutputStream();
+                    read(in);
+                    write(out, A_STLS, 0x01000000, 0, new byte[0]);
+                    read(in);
+                    write(out, A_CNXN, 0x01000001, 1 << 20, new byte[0]);
+                    Frame first = read(in);
+                    write(out, A_OKAY, 7, first.arg0, new byte[0]);
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    Frame ack = read(in);
+                    log.add("ack1 " + ack.arg0 + "/" + ack.arg1);
+                    Frame second = read(in);
+                    // The stale duplicate of stream 1's close, then stream 2's real answers.
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    write(out, A_OKAY, 9, second.arg0, new byte[0]);
+                    write(out, A_WRTE, 9, second.arg0, "out".getBytes(StandardCharsets.UTF_8));
+                    Frame okay = read(in);
+                    log.add("okay2 " + okay.command + " " + okay.arg0 + "/" + okay.arg1);
+                    write(out, A_CLSE, 9, second.arg0, new byte[0]);
+                    Frame ack2 = read(in);
+                    log.add("ack2 " + ack2.command + " " + ack2.arg0 + "/" + ack2.arg1);
+                    while (in.read() >= 0) {
+                        // until the client hangs up
+                    }
+                } catch (IOException e) {
+                    // the client hung up
+                }
+                return log;
+            }, TestThreads.EXECUTOR);
+            String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation());
+            assertEquals("", output);
+            assertEquals(Arrays.asList("ack1 1/7", "okay2 " + A_OKAY + " 2/9",
+                    "ack2 " + A_CLSE + " 2/9"), seen.get(10, TimeUnit.SECONDS));
+        }
+    }
+
+    /** A frame for a stream the client never opened ends the extras, not the grant's result. */
+    @Test(timeout = 30_000)
+    public void aFrameForAnUnknownStreamEndsTheExtrasButKeepsTheGrant() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture.runAsync(() -> {
+                try (Socket peer = server.accept()) {
+                    InputStream in = peer.getInputStream();
+                    OutputStream out = peer.getOutputStream();
+                    read(in);
+                    write(out, A_STLS, 0x01000000, 0, new byte[0]);
+                    read(in);
+                    write(out, A_CNXN, 0x01000001, 1 << 20, new byte[0]);
+                    Frame first = read(in);
+                    write(out, A_OKAY, 7, first.arg0, new byte[0]);
+                    write(out, A_CLSE, 7, first.arg0, new byte[0]);
+                    read(in);
+                    read(in);
+                    write(out, A_OKAY, 9, 42, new byte[0]);
+                    while (in.read() >= 0) {
+                        // until the client hangs up
+                    }
+                } catch (IOException e) {
+                    // the client hung up
+                }
+            }, TestThreads.EXECUTOR);
+            assertEquals("", new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
+                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation()));
+        }
+    }
+
+    /**
      * Runs a grant with location and battery ticked against a fake adbd that answers the n-th
      * stream with {@code outputs[n]} and hangs up once {@code dropAfter} streams were opened
      * (-1: never). Returns the services the client opened; the grant must return "" or the
@@ -179,10 +257,16 @@ public class AdbGrantClientTest {
             write(out, A_OKAY, ++remoteId, open.arg0, new byte[0]);
             if (!output.isEmpty()) {
                 write(out, A_WRTE, remoteId, open.arg0, output.getBytes(StandardCharsets.UTF_8));
-                assertEquals(A_OKAY, read(in).command);
+                Frame okay = read(in);
+                assertEquals(A_OKAY, okay.command);
+                assertEquals(open.arg0, okay.arg0);
+                assertEquals(remoteId, okay.arg1);
             }
             write(out, A_CLSE, remoteId, open.arg0, new byte[0]);
-            assertEquals(A_CLSE, read(in).command);
+            Frame close = read(in);
+            assertEquals(A_CLSE, close.command);
+            assertEquals(open.arg0, close.arg0);
+            assertEquals(remoteId, close.arg1);
         }
     }
 
@@ -434,7 +518,7 @@ public class AdbGrantClientTest {
         Frame frame = new Frame();
         frame.command = header.getInt();
         frame.arg0 = header.getInt();
-        header.getInt();
+        frame.arg1 = header.getInt();
         frame.data = Bytes.readFully(in, header.getInt());
         return frame;
     }
@@ -442,6 +526,7 @@ public class AdbGrantClientTest {
     private static final class Frame {
         int command;
         int arg0;
+        int arg1;
         byte[] data;
     }
 }

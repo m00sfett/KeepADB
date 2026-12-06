@@ -168,13 +168,14 @@ final class AdbGrantClient {
             String command) throws IOException {
         write(out, A_OPEN, localId, 0, nulTerminated("shell:" + command));
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        int packets = 0;
-        Message message = read(in);
+        int[] packets = {0};
+        Message message = readFor(in, localId, 0, packets);
         if (message.command == A_OKAY) {
+            int remoteId = message.arg0;
             while (true) {
-                message = read(in);
+                message = readFor(in, localId, remoteId, packets);
                 if (message.command == A_WRTE) {
-                    if (++packets > MAX_OUTPUT_PACKETS
+                    if (++packets[0] > MAX_OUTPUT_PACKETS
                             || output.size() + message.data.length > MAX_OUTPUT) {
                         throw new IOException("command output too long");
                     }
@@ -191,6 +192,30 @@ final class AdbGrantClient {
         }
         write(out, A_CLSE, localId, message.arg0, new byte[0]);
         return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
+    }
+
+    /**
+     * The next frame of the stream {@code localId} (#1126 review): a late frame of an earlier,
+     * already closed stream of this connection is skipped, within the same packet budget; a frame
+     * for any other stream, or from another remote end than the one that accepted this stream
+     * ({@code remoteId}, 0 before the OKAY), ends the connection.
+     */
+    private static Message readFor(InputStream in, int localId, int remoteId, int[] packets)
+            throws IOException {
+        while (true) {
+            Message message = read(in);
+            if (message.arg1 >= LOCAL_ID && message.arg1 < localId) {
+                if (++packets[0] > MAX_OUTPUT_PACKETS) {
+                    throw new IOException("too many stale adb messages");
+                }
+                continue;
+            }
+            if (message.arg1 != localId
+                    || (remoteId != 0 && message.arg0 != remoteId)) {
+                throw new IOException("adb message for another stream");
+            }
+            return message;
+        }
     }
 
     static byte[] nulTerminated(String text) {
@@ -220,7 +245,7 @@ final class AdbGrantClient {
                 .order(ByteOrder.LITTLE_ENDIAN);
         int command = header.getInt();
         int arg0 = header.getInt();
-        header.getInt();
+        int arg1 = header.getInt();
         int length = header.getInt();
         header.getInt();
         int magic = header.getInt();
@@ -230,7 +255,7 @@ final class AdbGrantClient {
         if (length > maxData) {
             throw new OversizedException(length);
         }
-        return new Message(command, arg0, Bytes.readFully(in, length));
+        return new Message(command, arg0, arg1, Bytes.readFully(in, length));
     }
 
     /** A payload longer than the caller's budget; its body was not read. */
@@ -243,11 +268,13 @@ final class AdbGrantClient {
     static final class Message {
         final int command;
         final int arg0;
+        final int arg1;
         final byte[] data;
 
-        Message(int command, int arg0, byte[] data) {
+        Message(int command, int arg0, int arg1, byte[] data) {
             this.command = command;
             this.arg0 = arg0;
+            this.arg1 = arg1;
             this.data = data;
         }
     }

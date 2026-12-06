@@ -51,6 +51,8 @@ final class OnboardingSystemPermissionHelp {
      */
     private final Set<OptionalGrant> ticked = EnumSet.noneOf(OptionalGrant.class);
     private static final String STATE_OPTIONAL = "onboarding_perm_self_pair_optional";
+    /** Set by {@link #restore}: the next build is a recreation, not a new visit. */
+    private boolean keepTicked;
 
     private final Runnable render;
     private Activity host;
@@ -59,9 +61,15 @@ final class OnboardingSystemPermissionHelp {
         this.render = render;
     }
 
-    /** The activity the step was built in; set before the first row is drawn. */
+    /**
+     * The activity the step was built in; set before the first row is drawn. Called on every
+     * visit of the step: a new visit starts unticked (#1126 review), a recreation keeps the
+     * choice, and so does a return from Android's settings (that only redraws).
+     */
     void attach(Activity activity) {
         host = activity;
+        if (!keepTicked) ticked.clear();
+        keepTicked = false;
     }
 
     void save(Bundle out) {
@@ -85,6 +93,7 @@ final class OnboardingSystemPermissionHelp {
         selfPairNeedsWifi = in.getBoolean(STATE_SELF_PAIR_NEEDS_WIFI, false);
         ticked.clear();
         ticked.addAll(KeepADBSelfPairService.parseOptional(in.getStringArrayList(STATE_OPTIONAL)));
+        keepTicked = true;
     }
 
     /**

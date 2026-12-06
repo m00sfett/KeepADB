@@ -249,6 +249,37 @@ public class OnboardingActivityPermissionsTest {
         assertFalse(location.isChecked());
     }
 
+    /** #1126 review: leaving the step and coming back is a new visit, so it starts unticked. */
+    @Test
+    public void comingBackToTheStepStartsUnticked() {
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
+        lastController.pause().resume();
+        assertTrue("a return from Android's settings keeps the choice",
+                checkBox(assistant, R.string.onboarding_perm_battery_title).isChecked());
+
+        android.os.Bundle saved = new android.os.Bundle();
+        lastController.saveInstanceState(saved);
+        ActivityController<OnboardingActivity> recreated =
+                Robolectric.buildActivity(OnboardingActivity.class, permissionsStepIntent())
+                        .setup(saved);
+        controllers.add(recreated);
+        assertTrue("a recreation keeps the choice",
+                checkBox(recreated.get(), R.string.onboarding_perm_battery_title).isChecked());
+    }
+
+    @Test
+    public void navigatingAwayAndBackInTheFullAssistantClearsTheChoice() {
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        click(assistant, R.id.onboarding_next);
+        click(assistant, R.id.onboarding_next);
+        click(assistant, R.id.onboarding_next); // permissions
+        checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
+        click(assistant, R.id.onboarding_next); // away
+        click(assistant, R.id.onboarding_back); // back to permissions
+        assertFalse(checkBox(assistant, R.string.onboarding_perm_battery_title).isChecked());
+    }
+
     @Test
     public void afterTheRunEachTickedItemShowsItsRealStateAndTheWayBack() {
         shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
