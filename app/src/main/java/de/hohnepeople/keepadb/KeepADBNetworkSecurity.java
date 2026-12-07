@@ -4,8 +4,9 @@ import android.net.wifi.WifiInfo;
 import android.os.Build;
 
 /**
- * #860: the security tier of the current Wi-Fi association, for the opt-in check of trusted access
- * points. Android 12 and later report the negotiated type ({@link WifiInfo#getCurrentSecurityType});
+ * #860/#1139: the security tier of the current Wi-Fi association, for checking trusted access
+ * points (on for new installations, off for existing ones). Android 12 and later report the
+ * negotiated type ({@link WifiInfo#getCurrentSecurityType});
  * Android 11 has no reliable source, so there the check does not apply. Matching BSSID and tier is
  * defense in depth, not authentication: a lookalike access point with the same security mode
  * passes. See docs/trusted-networks.md.

@@ -114,6 +114,7 @@ public class KeepADBUsbRemovalMigrationTest {
         expected.put("widget_privacy_enabled", false);
         expected.put("onboarding_existing_install", true);
         expected.put("open_network_shutdown_enabled", false); // #997: existing installation
+        expected.put("trusted_network_security_check", false); // #1139: existing installation
         assertEquals("only the USB keys were removed", expected, new TreeMap<>(prefs().getAll()));
         for (String key : prefs().getAll().keySet()) {
             assertFalse("a USB key is left: " + key, key.startsWith("usb_"));
@@ -182,6 +183,7 @@ public class KeepADBUsbRemovalMigrationTest {
         // assistant's existing/new decision, which must stay open for the first real question).
         prefs().edit().clear().commit();
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);
         Map<String, ?> before = prefs().getAll();
 

@@ -5,9 +5,10 @@ import android.content.SharedPreferences;
 
 /**
  * #1050: the one-time migrations of {@link KeepADBPreferences}, split out of it: the #904 privacy
- * split, the #997 open-network default and the deletion of keys nothing reads any more (#764,
- * #956, #958, #960). Same preferences file, keys, values and idempotence as before; the order in
- * which {@link KeepADBApplication#onCreate} runs them is unchanged.
+ * split, the #997 open-network default, the #1139 trusted-AP security check default and the
+ * deletion of keys nothing reads any more (#764, #956, #958, #960). Same preferences file, keys,
+ * values and idempotence as before; the order in which {@link KeepADBApplication#onCreate} runs
+ * them ensures each first-start default sees "nothing stored yet" on a new installation.
  */
 final class KeepADBPreferencesMigrations {
     private KeepADBPreferencesMigrations() {}
@@ -72,10 +73,11 @@ final class KeepADBPreferencesMigrations {
     static void ensurePrivacySplit(SharedPreferences prefs) {
         if (prefs.getBoolean(KeepADBPreferences.KEY_PRIVACY_SPLIT_INITIALIZED, false)) return;
         SharedPreferences.Editor editor = prefs.edit();
-        // #997: the open-network default is stored just before this and is no sign of an
-        // existing installation.
+        // #997/#1139: the first-start protection defaults are stored just before this and are no
+        // sign of an existing installation.
         java.util.Map<String, ?> stored = new java.util.HashMap<>(prefs.getAll());
         stored.remove(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN);
+        stored.remove(KeepADBTrustedNetwork.KEY_SECURITY_CHECK);
         if (!stored.isEmpty()) {
             boolean detailsShown = prefs.getBoolean(KeepADBPreferences.KEY_NOTIFICATION_DETAILS_ENABLED, false);
             editor.putBoolean(KeepADBPreferences.KEY_NOTIFICATION_PRIVACY_ENABLED, !detailsShown);
@@ -97,6 +99,23 @@ final class KeepADBPreferencesMigrations {
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
         if (prefs.contains(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN)) return;
         prefs.edit().putBoolean(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN, prefs.getAll().isEmpty()).apply();
+    }
+
+    /**
+     * #1139: stores the default of the trusted-AP security check (#860, Android 12 and later) once.
+     * A new installation (nothing stored yet, apart from the #997 default written right before
+     * this) gets it on; an existing installation gets it off, so an update changes nothing until
+     * its user decides. Must run in {@link KeepADBApplication#onCreate} right after
+     * {@link #migrateOpenNetworkShutdown} and before {@link #migratePrivacySplit}. Idempotent:
+     * keyed on the setting itself.
+     */
+    static void migrateTrustedNetworkSecurityCheck(Context context) {
+        if (context == null) return;
+        SharedPreferences prefs = KeepADBPreferences.prefs(context);
+        if (prefs.contains(KeepADBTrustedNetwork.KEY_SECURITY_CHECK)) return;
+        java.util.Map<String, ?> stored = new java.util.HashMap<>(prefs.getAll());
+        stored.remove(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN);
+        prefs.edit().putBoolean(KeepADBTrustedNetwork.KEY_SECURITY_CHECK, stored.isEmpty()).apply();
     }
 
     /**

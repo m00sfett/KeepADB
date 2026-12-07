@@ -1,0 +1,1 @@
+Stronger default Wi-Fi protection on new installations (Android 12+): "Check Wi-Fi security of trusted access points" is now on by default for new installs so Keep-Alive pauses if a trusted access point drops to a weaker security level. Existing installations keep their saved choice unchanged.

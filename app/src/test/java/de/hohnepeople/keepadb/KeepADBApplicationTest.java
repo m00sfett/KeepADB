@@ -36,9 +36,13 @@ public class KeepADBApplicationTest {
     public void theManifestApplicationDerivesThePrivacySwitchesBeforeAnythingElseWrites() {
         assertTrue(RuntimeEnvironment.getApplication() instanceof KeepADBApplication);
 
-        assertEquals("a new installation stores the marker and the open-network default (#997)"
-                        + " and nothing else after its first start",
-                new TreeSet<>(Arrays.asList("privacy_split_initialized", "open_network_shutdown_enabled")),
+        assertEquals("a new installation stores the marker, the open-network default (#997)"
+                        + " and the trusted-AP security check default (#1139) and nothing else"
+                        + " after its first start",
+                new TreeSet<>(Arrays.asList(
+                        "privacy_split_initialized",
+                        "open_network_shutdown_enabled",
+                        "trusted_network_security_check")),
                 new TreeSet<>(context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE)
                         .getAll().keySet()));
         assertFalse(KeepADBPreferences.isAppPrivacyEnabled(context));
@@ -46,6 +50,8 @@ public class KeepADBApplicationTest {
         assertFalse(KeepADBPreferences.isWidgetPrivacyEnabled(context));
         assertTrue("#997: on for a new installation",
                 KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
+        assertTrue("#1139: on for a new installation",
+                KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
     }
 
     private static final String LIST = KeepADBPrivacy.SCOPE_NETWORK_LIST;

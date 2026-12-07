@@ -132,8 +132,8 @@ public class KeepADBDefaultsAuditTest {
                     c -> KeepADBTrustedNetwork.isTrustByNameEnabled(c)),
             new Setting("trusted_network_ssid_matching", Kind.SECURITY, false, true,
                     c -> KeepADBTrustedNetwork.isSsidMatchingEnabled(c)),
-            // #860: opt-in hardening, off by user decision so no trust entry is tightened silently
-            new Setting("trusted_network_security_check", Kind.SECURITY, false, true,
+            // #1139: protection default, on for new installations (existing ones are migrated to off)
+            new Setting("trusted_network_security_check", Kind.SECURITY, true, false,
                     c -> KeepADBTrustedNetwork.isSecurityCheckEnabled(c)),
             // #864: opt-in hardening, off by user decision so no installation changes silently
             new Setting("untrusted_shutdown_enabled", Kind.SECURITY, false, true,
@@ -227,9 +227,10 @@ public class KeepADBDefaultsAuditTest {
             // #1068: which profile switch was activated last (run-time state, not in the backup)
             "profile_active")));
 
-    /** What {@link KeepADBApplication#onCreate} leaves behind on a new installation (#904, #997). */
+    /** What {@link KeepADBApplication#onCreate} leaves behind on a new installation (#904, #997, #1139). */
     private static final Set<String> FIRST_START_KEYS = new TreeSet<>(Arrays.asList(
-            "privacy_split_initialized", "open_network_shutdown_enabled"));
+            "privacy_split_initialized", "open_network_shutdown_enabled",
+            "trusted_network_security_check"));
 
     @Before
     public void setUp() {
@@ -241,6 +242,7 @@ public class KeepADBDefaultsAuditTest {
     private void freshInstallation() {
         prefs().edit().clear().commit();
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);
     }
 
@@ -278,6 +280,8 @@ public class KeepADBDefaultsAuditTest {
         assertFalse(KeepADBPreferences.isNotificationPrivacyEnabled(app));
         // #997: the open-network rule protects a new installation from the start.
         assertTrue(KeepADBPreferences.isOpenNetworkShutdownEnabled(app));
+        // #1139: the trusted-AP security check protects a new installation from the start (Android 12+).
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(app));
         // #998: no other app can control KeepADB, and there is no token yet.
         assertFalse(KeepADBPreferences.isAutomationEnabled(app));
         assertNull(KeepADBPreferences.getAutomationToken(app));

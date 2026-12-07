@@ -24,6 +24,29 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.29] - Unreleased
+
+### Changed
+- **Check Wi-Fi security of trusted access points enabled by default on new installations**
+  (#1139). Mirrors the first-start rollout pattern of "Turn off on open Wi-Fi" (#997): a new
+  installation stores `trusted_network_security_check = true` once during
+  `KeepADBApplication.onCreate` (`KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck`),
+  right after `migrateOpenNetworkShutdown` and before `migratePrivacySplit`. Existing installations
+  (including 1.16.0–1.16.28 installations with only the first-start keys stored) keep their
+  previous state (`false` unless the user already enabled it) so an update never tightens an
+  existing setup silently. `KeepADBOnboarding.isExistingInstall` and `migratePrivacySplit` ignore
+  the first-start key so new installations are still recognized as new.
+
+### Security
+- On Android 12+, new installations now detect security-tier downgrades on trusted access points
+  (for example WPA2/WPA3-Personal falling to an open network) and fail closed on unreadable tiers
+  (`TIER_UNKNOWN`) out of the box, with automatic recovery once the tier becomes readable again and
+  explicit re-trust clearing the baseline if an OEM reports an unreadable tier persistently.
+
+### Documentation
+- Updated `SECURITY.md`, `docs/defaults.md`, `docs/trusted-networks.md`, and `README.md` for the
+  new-installation default of `trusted_network_security_check` (#1139).
+
 ## [1.16.28] - Unreleased
 
 Merges the branch `feature/permission-checklist` (#1123) into `master`. Counted as a patch

@@ -69,6 +69,7 @@ public class KeepADBAdviceBannerRemovalMigrationTest {
         expected.put("widget_privacy_enabled", false);
         expected.put("onboarding_existing_install", true);
         expected.put("open_network_shutdown_enabled", false); // #997: existing installation
+        expected.put("trusted_network_security_check", false); // #1139: existing installation
         assertEquals("only the advice flag was removed", expected, new TreeMap<>(prefs().getAll()));
     }
 
@@ -99,6 +100,7 @@ public class KeepADBAdviceBannerRemovalMigrationTest {
         // the assistant's existing/new decision stays open for the first real question.
         prefs().edit().clear().commit();
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);
         Map<String, ?> before = prefs().getAll();
 
