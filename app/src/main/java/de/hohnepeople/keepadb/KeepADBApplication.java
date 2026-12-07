@@ -6,9 +6,10 @@ import android.content.res.Configuration;
 /**
  * The application object. It exists for these reasons and holds nothing else:
  * <ul>
- *   <li>It stores the default of the open-network rule once ({@link
- *       KeepADBPreferencesMigrations#migrateOpenNetworkShutdown}, #997): on for a new installation, off for
- *       an existing one.</li>
+ *   <li>It stores the defaults of the open-network rule ({@link
+ *       KeepADBPreferencesMigrations#migrateOpenNetworkShutdown}, #997) and the trusted-AP security
+ *       check ({@link KeepADBPreferencesMigrations#migrateTrustedNetworkSecurityCheck}, #1139)
+ *       once: on for a new installation, off for an existing one.</li>
  *   <li>It derives the three privacy switches once ({@link
  *       KeepADBPreferencesMigrations#migratePrivacySplit}) before any component of this process writes a
  *       preference, which is the only moment "nothing stored yet" identifies a new installation.</li>
@@ -39,8 +40,9 @@ public class KeepADBApplication extends Application {
     public void onCreate() {
         super.onCreate();
         remember(getResources().getConfiguration());
-        // #997 before the privacy split: both need "nothing stored yet" to see a new installation.
+        // #997 and #1139 before the privacy split: all three need "nothing stored yet" to see a new installation.
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(this);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(this);
         KeepADBPreferencesMigrations.migratePrivacySplit(this);
         KeepADBPreferencesMigrations.removeObsoleteUsbKeys(this);
         KeepADBPreferencesMigrations.removeObsoleteWebhookRetryKeys(this);

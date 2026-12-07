@@ -81,10 +81,11 @@ points included. It reacts on the same best-effort basis while Keep-Alive runs; 
 session switched on manually in KeepADB override it. Android 11 cannot report whether a Wi-Fi has a
 password, so there only captive portals are detected, and an unreadable security type is not
 treated as open.
-The opt-in setting "Check Wi-Fi security of trusted access points" (#860, Android 12 and later)
-compares the connection's security tier with the one recorded when the access point was trusted and
-blocks automatic enabling after a downgrade (for example from WPA2/WPA3-Personal to an open network)
-or when the tier cannot be read. It does not prove that an access point is genuine: a lookalike with
+The setting "Check Wi-Fi security of trusted access points" (#860, Android 12 and later; on for new
+installations since 1.16.29, off for existing ones until switched on, #1139) compares the
+connection's security tier with the one recorded when the access point was trusted and blocks
+automatic enabling after a downgrade (for example from WPA2/WPA3-Personal to an open network) or
+when the tier cannot be read. It does not prove that an access point is genuine: a lookalike with
 the same BSSID and security tier passes.
 
 Network trust controls automatic recovery. The tile and other manual controls do not approve a new

@@ -198,7 +198,7 @@ final class KeepADBNetworkCard {
             onChange.run();
         });
 
-        // #860: opt-in security check of trusted access points; Android 12 and later only.
+        // #860/#1139: security check of trusted access points; Android 12 and later only.
         if (!KeepADBNetworkSecurity.isSupported()) {
             securityCheckToggle.setVisibility(View.GONE);
             activity.findViewById(R.id.settings_security_check_hint).setVisibility(View.GONE);

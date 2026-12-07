@@ -113,7 +113,9 @@ final class KeepADBOnboarding {
                     // #904: bookkeeping written on every installation at the first start.
                     && !KeepADBPreferences.KEY_PRIVACY_SPLIT_INITIALIZED.equals(key)
                     // #997: its default is stored on every installation at the first start.
-                    && !KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN.equals(key)) {
+                    && !KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN.equals(key)
+                    // #1139: its default is stored on every installation at the first start.
+                    && !KeepADBTrustedNetwork.KEY_SECURITY_CHECK.equals(key)) {
                 existing = true;
                 break;
             }

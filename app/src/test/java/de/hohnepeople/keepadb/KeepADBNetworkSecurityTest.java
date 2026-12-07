@@ -22,9 +22,10 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowWifiInfo;
 
 /**
- * #860: the opt-in security check of trusted access points. A baseline is recorded when the user
- * trusts the access point they are on; with the check on, a lower or unreadable tier blocks
- * automatic enable until it is trusted again. Normal and adversarial transitions both ways.
+ * #860/#1139: the security check of trusted access points (on by default for new installations,
+ * off for existing ones). A baseline is recorded when the user trusts the access point they are
+ * on; with the check on, a lower or unreadable tier blocks automatic enable until it is trusted
+ * again. Normal and adversarial transitions both ways, plus first-start default migration.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -274,6 +275,130 @@ public class KeepADBNetworkSecurityTest {
         connectTo(HOME, OPEN);
         assertEquals(KeepADBTrustedNetwork.Decision.LEGACY_ALL_WIFI,
                 KeepADBTrustedNetwork.evaluateCurrent(context));
+    }
+
+    // --- #1139: default migration & TIER_UNKNOWN edge case -----------------------------------------
+
+    @Test
+    public void aNewInstallationGetsTheSecurityCheckOn() {
+        prefs().edit().clear().commit();
+
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+        assertTrue(prefs().contains(KeepADBTrustedNetwork.KEY_SECURITY_CHECK));
+    }
+
+    @Test
+    public void anExistingInstallationKeepsTheSecurityCheckOff() {
+        prefs().edit().clear().putBoolean("keep_alive_enabled", true).commit();
+
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+
+        assertFalse(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+        assertTrue("the decision is stored, so it never flips later",
+                prefs().contains(KeepADBTrustedNetwork.KEY_SECURITY_CHECK));
+    }
+
+    @Test
+    public void anExisting116InstallationWithOnlyFirstStartKeysKeepsTheSecurityCheckOff() {
+        // An installation that opened 1.16.0-1.16.28 once without changing any settings already
+        // has the #997 default and the #904 privacy marker stored: it is an existing installation.
+        prefs().edit().clear()
+                .putBoolean(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN, true)
+                .putBoolean(KeepADBPreferences.KEY_PRIVACY_SPLIT_INITIALIZED, true)
+                .commit();
+
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+
+        assertFalse(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+    }
+
+    @Test
+    public void theSecurityCheckMigrationKeepsAStoredChoice() {
+        prefs().edit().clear()
+                .putBoolean(KeepADBTrustedNetwork.KEY_SECURITY_CHECK, false)
+                .commit();
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+        assertFalse(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+
+        prefs().edit().clear()
+                .putBoolean("keep_alive_enabled", true)
+                .putBoolean(KeepADBTrustedNetwork.KEY_SECURITY_CHECK, true)
+                .commit();
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+    }
+
+    @Test
+    public void thePrivacySplitAndAssistantStillSeeANewInstallationAfterBothDefaults() {
+        prefs().edit().clear().commit();
+
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+        KeepADBPreferencesMigrations.migratePrivacySplit(context);
+
+        assertFalse("a new installation keeps all privacy switches off",
+                KeepADBPreferences.isNotificationPrivacyEnabled(context));
+        assertFalse(KeepADBPreferences.isWidgetPrivacyEnabled(context));
+        assertFalse("the stored defaults are no sign of an existing installation",
+                KeepADBOnboarding.isExistingInstall(context));
+    }
+
+    /**
+     * #1139 edge case: when an OEM or background callback reports TIER_UNKNOWN for a trusted AP
+     * with a baseline, KeepADB fails closed with clear messaging, recovers automatically once the
+     * real tier returns, and clears the baseline if the user explicitly trusts it again while unknown.
+     */
+    @Test
+    public void unreadableTierWithABaseline_explainsCauseAndRecoversCleanly() {
+        prefs().edit().clear().commit();
+        KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(context);
+        KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(context);
+        KeepADBPreferencesMigrations.migratePrivacySplit(context);
+        shadowOf((android.app.Application) context).grantPermissions(
+                android.Manifest.permission.POST_NOTIFICATIONS);
+        trustWhileConnected(HOME, PSK);
+
+        connectTo(HOME, UNKNOWN);
+        assertEquals(KeepADBTrustedNetwork.Decision.SECURITY_MISMATCH,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+        assertEquals(KeepADBNetworkCardState.Cause.SECURITY_MISMATCH, cardState().cause);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        android.app.NotificationManager manager =
+                context.getSystemService(android.app.NotificationManager.class);
+        android.app.Notification posted = shadowOf(manager).getAllNotifications().get(0);
+        assertEquals(context.getString(R.string.network_prompt_security_title),
+                posted.extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals(
+                context.getString(R.string.network_prompt_security_text, "Home",
+                        HOME.toUpperCase(java.util.Locale.ROOT)),
+                posted.extras.getString(android.app.Notification.EXTRA_TEXT));
+
+        // Transient OEM/background glitch clears: automatic trust recovers without user action.
+        connectTo(HOME, PSK);
+        assertEquals(KeepADBTrustedNetwork.Decision.TRUSTED_ACCESS_POINT,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+
+        // Persistent unreadable tier: explicit re-trust clears the baseline so the AP is not stuck.
+        connectTo(HOME, UNKNOWN);
+        assertEquals(KeepADBTrustedNetwork.Decision.SECURITY_MISMATCH,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+        KeepADBReceiver.allowBssidOnly(context, HOME, "Home");
+        assertEquals(KeepADBTrustedNetwork.Decision.TRUSTED_ACCESS_POINT,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+        int id = KeepADBTrustedNetwork.getEntries(context).get(0).id;
+        assertNull(KeepADBTrustedNetwork.getSecurityBaseline(context, id));
+    }
+
+    private android.content.SharedPreferences prefs() {
+        return context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE);
     }
 
     private void trustWhileConnected(String bssid, int securityType) {

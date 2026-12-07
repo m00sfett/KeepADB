@@ -91,7 +91,7 @@ final class KeepADBTrustedNetwork {
     private static final String SSID_PREFIX = "trusted_ssid_";
     /** #760: the derived comfort switch ("also trust by Wi-Fi name"), default off. */
     static final String KEY_TRUST_BY_NAME = "trust_by_name";
-    /** #860: opt-in security check of trusted access points, Android 12 and later. */
+    /** #860/#1139: security check of trusted access points (Android 12+, on for new installs). */
     static final String KEY_SECURITY_CHECK = "trusted_network_security_check";
 
     static final String MODE_ALL_WIFI = "all_wifi";
@@ -331,7 +331,7 @@ final class KeepADBTrustedNetwork {
      * opt-in, default off, on top of {@link #MODE_ALLOWLIST} -- it only ever *widens* what
      * allowlist mode accepts and is meaningless without it.
      */
-    /** #860: whether the opt-in security check is on; it only has an effect on Android 12+. */
+    /** #860/#1139: whether the security check is on (default on for new installs); Android 12+ only. */
     static boolean isSecurityCheckEnabled(Context context) {
         return prefs(context).getBoolean(KEY_SECURITY_CHECK, false);
     }

@@ -78,9 +78,10 @@ Trust decisions are only as strong as the identifiers they compare.
   enabling and recovery. If Wifi-ADB is already on when the phone moves to an untrusted
   network, KeepADB shows a notice and, by default, leaves it on. See "Turn off on untrusted Wi-Fi"
   below for the optional shutdown (#864).
-- **Security type as an extra signal.** The optional security check (#860, below) compares the
-  connection's security tier with the one seen when an access point was trusted. It can reveal a
-  downgrade (for example to an open network), but it cannot prove that an access point is genuine.
+- **Security type as an extra signal.** The security check (#860, on for new installations since
+  #1139, below) compares the connection's security tier with the one seen when an access point was
+  trusted. It can reveal a downgrade (for example to an open network), but it cannot prove that an
+  access point is genuine.
 
 The in-app texts already describe name matching as weaker and easy to imitate, and they do not
 promise more than recognition of an access point. No additional localized explanation was added
@@ -150,9 +151,12 @@ turn it back on, while the phone is on a Wi-Fi without secure password protectio
 - **Diagnostics:** the journal records the shutdown with `decision=open_network` or
   `decision=captive_portal`; it never records network names for it.
 
-## Check Wi-Fi security of trusted access points (#860)
+## Check Wi-Fi security of trusted access points (#860, #1139)
 
-An optional setting in the “Automatic behavior” section of the Protection page, off by default and shown on Android 12 and later only.
+A setting in the “Automatic behavior” section of the Protection page, shown on Android 12 and later
+only. It is **on for new installations** (since 1.16.29, #1139) and **off for installations that
+existed before it**, mirroring the rollout of “Turn off on open Wi-Fi” (#997) so an update never
+tightens existing setups silently.
 It is defense in depth for automatic enabling, not authentication of the access point.
 
 - **Baseline:** whenever you trust the access point the phone is connected to (prompt, decision

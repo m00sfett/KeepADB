@@ -50,7 +50,7 @@ See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details
 - **Setup without a PC (Android 11+ self-pairing):** Grant the one-time `WRITE_SECURE_SETTINGS` permission directly on your phone — no computer and no USB cable required. KeepADB pairs locally over loopback TLS 1.3 + SPAKE2 using Android's pairing dialog code and discards its ephemeral key afterwards. (The opt-in [fixed TCP port](docs/fixed-port.md) uses a separate, stored key.)
 - **Browser WebUSB & classic USB `adb` fallbacks:** If self-pairing cannot be used, open [`https://keepadb.roteson.de/setup`](https://keepadb.roteson.de/setup) in Chrome or Edge to grant the permission over USB right from your browser (nothing leaves the browser), or use the proven manual `adb` command (with a one-tap **Share command** action in the setup assistant).
 - **Control from anywhere:** Main screen switch, Quick Settings tile, up to three **profile switch** tiles, **launcher shortcuts** (long-press the app icon for Toggle Wifi-ADB, Wi-Fi networks, and Settings), and two adaptive home-screen widgets (**KeepADB controls** and **KeepADB overview**).
-- **Network Protection & Force mode:** Keep-Alive recovers Wifi-ADB only where your protection level permits (**Maximum security** by BSSID or **Balanced** by Wi-Fi name), optionally turns off on untrusted Wi-Fi, turns off on open Wi-Fi and behind captive portals (on by default for new installations), checks for security-tier downgrades on Android 12+, and offers timed or unlimited **Force mode**.
+- **Network Protection & Force mode:** Keep-Alive recovers Wifi-ADB only where your protection level permits (**Maximum security** by BSSID or **Balanced** by Wi-Fi name), optionally turns off on untrusted Wi-Fi, turns off on open Wi-Fi and behind captive portals (on by default for new installations), checks for security-tier downgrades on Android 12+ (on by default for new installations), and offers timed or unlimited **Force mode**.
 - **Zero bloat & four privacy switches:** No runtime dependencies, no ads, no analytics, and independent switches to mask names and addresses in the app, notifications, lock screen, and widgets/tile.
 - **19 languages:** English, Arabic, Chinese (Simplified), Chinese (Traditional), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese.
 
@@ -81,7 +81,8 @@ What sets KeepADB apart:
   you tap Allow. No app can answer that dialog; Android 13 and later remember the network.
 - **Network protection:** automatic recovery runs only where the selected rule allows it (trusted
   access points by default on new installations), with an optional switch-off on untrusted Wi-Fi
-  and, by default on new installations, on open Wi-Fi and behind captive portals.
+  and, by default on new installations, switch-off on open Wi-Fi / captive portals and
+  security-tier downgrade checks on trusted access points (Android 12+).
 - **Setup without a PC:** on Android 11+ the permission can be granted on the phone itself; a
   computer is only a fallback.
 - **Automation through the webhook:** because Android changes the Wifi-ADB port, scripts and

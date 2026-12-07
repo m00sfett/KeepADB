@@ -34,7 +34,7 @@ below for what existing installations keep.
 | Network rule | `trusted_network_mode` | `allowlist` | Automatic enabling is allowed only on trusted access points (BSSID); recovery pauses when identity cannot be read | Safe (#760); only the exact value `all_wifi` means the previous “In all Wi-Fi networks” setting; every other value means `allowlist` |
 | Also trust by Wi-Fi name | `trust_by_name` | off | An access point with a matching name is not considered trusted | Safe (the stored value behind the level “Balanced”, chosen under Settings → Protection since #959; no switch of its own) |
 | Name matching (legacy) | `trusted_network_ssid_matching` | off | The legacy SSID list has no effect | Safe; kept only as the previous setting (“Wi-Fi name list”), shown on the Protection page while active |
-| Check Wi-Fi security of trusted access points | `trusted_network_security_check` | off | Trusted access points are matched by address only, as before | Off by user decision (#860): an opt-in hardening for Android 12 and later; existing trust entries are never tightened silently |
+| Check Wi-Fi security of trusted access points | `trusted_network_security_check` | on for a new installation, off for an existing one | On Android 12 and later, Keep-Alive compares the connection's security tier with the one recorded when the access point was trusted and blocks automatic enabling after a downgrade or when the tier cannot be read | On for new installations by decision (#1139): `WPA2-PSK` and `WPA3-SAE` share the same tier (`TIER_PERSONAL`), so transition-mode routers do not cause false positives, and new installations already record the baseline when trusting an access point. Stored once at the first start (`KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck`, right after `migrateOpenNetworkShutdown` and before `migratePrivacySplit`): nothing stored yet means a new installation and gets it on, any other stored key means an existing installation and gets it off, so an update never tightens silently |
 | Turn off on untrusted Wi-Fi | `untrusted_shutdown_enabled` | off | Wifi-ADB that is already on stays on in an untrusted network; KeepADB only notifies, as before | Off by user decision (#864): an opt-in hardening that must not change any installation silently; turning it on adds protection |
 | Turn off on open Wi-Fi | `open_network_shutdown_enabled` | on for a new installation, off for an existing one | While Keep-Alive runs, Wifi-ADB is turned off and not recovered in a Wi-Fi without secure password protection (open, Enhanced Open, WEP) or behind a captive portal, trusted access points included; Force mode overrides it | On for new installations by decision (#997): a protection default that costs nothing on protected networks. Stored once at the first start of a version with this setting (1.16.0 as the first stable release, developed and beta-tested as 1.15.x; `KeepADBPreferences.migrateOpenNetworkShutdown`, before anything else writes): nothing stored yet means a new installation and gets it on, any stored setting means an existing installation and gets it off, so an update never tightens silently |
 | Automation interface | `automation_enabled` | off, no token | No app can control KeepADB through the exported automation receiver; every request is ignored. The token (`automation_token`) is generated on the first enable and kept when the interface is switched off | Safe (#998): an exported entry point stays closed until the user opts in with a risk dialog; switching on also needs the token and never bypasses the network protection. Neither the switch nor the token is in the settings backup |
@@ -138,7 +138,8 @@ holds only the reason (`safety`, #773) until the notice is delivered. All three 
 data, not alternate defaults.
 
 The setup assistant (#761, #828) creates three keys, all bookkeeping rather than settings (the
-privacy marker of #904 is excluded from the check that decides “existing installation”):
+privacy marker of #904 and the first-start protection defaults of #997 and #1139 are excluded from
+the check that decides “existing installation”):
 `onboarding_completed_version` is absent until the assistant is closed with “Later” or “Done”
 (then it contains the assistant version); `onboarding_existing_install` records once whether
 settings were already saved at first launch (only then does the intro show “New security
@@ -211,8 +212,8 @@ and recorded in the changelog.
 `KeepADBDefaultsAuditTest` is the executable version of this table:
 
 - Each setting reads its default when no value is saved; reading writes nothing except the
-  one-time network-mode flag (and the one-time privacy marker of #904, which the application
-  writes at its first start).
+  one-time network-mode flag (and the one-time first-start keys of #904, #997 and #1139, which the
+  application writes at its first start).
 - The table is complete: adding a preference key in the source that appears neither here nor in
   the test's data-key list fails the build, as does a table key removed from the source. Every
   setting key must appear in this document.
