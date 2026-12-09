@@ -1,7 +1,7 @@
 # KeepADB
 
 [![Current Stable: v1.16.0](https://img.shields.io/badge/Current%20Stable-v1.16.0-brightgreen)](https://github.com/m00sfett/KeepADB/releases/tag/v1.16.0)
-[![Current Pre-release: v1.16.28-beta.3](https://img.shields.io/badge/Current%20Pre--release-v1.16.28--beta.3-orange)](https://github.com/m00sfett/KeepADB/releases/tag/v1.16.28-beta.3)
+[![Current Pre-release: v1.16.31-beta.4](https://img.shields.io/badge/Current%20Pre--release-v1.16.31--beta.4-orange)](https://github.com/m00sfett/KeepADB/releases/tag/v1.16.31-beta.4)
 
 [![F-Droid](https://img.shields.io/f-droid/v/de.hohnepeople.keepadb.svg)](https://f-droid.org/packages/de.hohnepeople.keepadb/)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPLv3%20or%20later-blue.svg)](LICENSE)
