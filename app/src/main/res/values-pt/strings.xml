@@ -888,6 +888,7 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="fixed_port_channel_name">Avisos da porta TCP fixa</string>
     <string name="fixed_port_teardown_failed_title">A porta fixa pode ainda estar aberta</string>
     <string name="fixed_port_teardown_failed_text">O KeepADB não conseguiu fechar a porta sem criptografia %1$d. Ela pode ficar aberta até o telefone reiniciar. Reinicie o telefone para fechá-la.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">O KeepADB não conseguiu fechar a porta fixa sem criptografia. Ela pode ficar aberta até o telefone reiniciar. Reinicie o telefone para fechá-la.</string>
     <string name="fixed_port_status_cleanup_required">Não foi possível excluir a chave ADB. Toque em “Excluir chave e desativar” para tentar de novo.</string>
     <string name="fixed_port_reason_no_watcher">O KeepADB não conseguiu iniciar o serviço de monitoramento, então não abriu a porta. Tente de novo com o KeepADB aberto.</string>
     <string name="fixed_port_reason_persistence">O KeepADB não conseguiu salvar o estado da porta, então não a abriu.</string>

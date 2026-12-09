@@ -686,4 +686,130 @@ public class KeepADBFixedPortTest {
         assertTrue(KeepADBPreferences.setFixedPort(context, "1024"));
         assertEquals(1024, KeepADBPreferences.getFixedPort(context));
     }
+
+    @Test
+    public void overlappingActivations_keepWatcherAliveUntilLastTaskFinishes() {
+        List<Runnable> queued = new ArrayList<>();
+        KeepADBFixedPort.setForTesting(engine, queued::add);
+        setUpReady();
+        engine.activations.add(FixedPortResult.activationFailed(
+                5555, FixedPortResult.Reason.NOT_REACHABLE));
+        engine.activations.add(FixedPortResult.active(5555));
+
+        KeepADBFixedPort.requestActivation(context);
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(2, queued.size());
+        assertTrue(KeepADBFixedPort.isActivating());
+
+        // First task fails without opening the port; watcher must still stay needed for task 2 (#1154).
+        queued.remove(0).run();
+        assertTrue("second queued activation still requires the watcher",
+                KeepADBFixedPort.isActivating());
+        assertTrue(KeepADBFixedPort.needsWatch(context));
+
+        queued.remove(0).run();
+        assertFalse(KeepADBFixedPort.isActivating());
+        assertTrue(KeepADBFixedPort.isActive(context));
+    }
+
+    @Test
+    public void teardownWarningNotification_hidesPortUnderNotificationPrivacyAndRerenders() {
+        activate();
+        KeepADBPreferences.setNotificationPrivacyEnabled(context, true);
+        engine.teardowns.add(FixedPortResult.teardownFailed(
+                5555, FixedPortResult.Reason.NEEDS_REPAIR));
+        KeepADBFixedPort.requestTeardown(context, "test");
+
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        android.app.Notification n = shadowOf(nm).getNotification(KeepADBFixedPort.NOTIFICATION_ID);
+        assertNotNull(n);
+        String text = String.valueOf(n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT));
+        assertFalse("port must be omitted when notification privacy is on (#1155): " + text,
+                text.contains("5555"));
+        assertNotNull("publicVersion must be set", n.publicVersion);
+        String pubText = String.valueOf(
+                n.publicVersion.extras.getCharSequence(android.app.Notification.EXTRA_TEXT));
+        assertFalse("publicVersion must omit the port (#1155): " + pubText,
+                pubText.contains("5555"));
+
+        // Turning notification privacy off and refreshing shows the port again.
+        KeepADBPreferences.setNotificationPrivacyEnabled(context, false);
+        KeepADBFixedPort.refreshWarningNotification(context);
+        n = shadowOf(nm).getNotification(KeepADBFixedPort.NOTIFICATION_ID);
+        assertNotNull(n);
+        text = String.valueOf(n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT));
+        assertTrue("port shown when notification privacy is off: " + text, text.contains("5555"));
+        pubText = String.valueOf(
+                n.publicVersion.extras.getCharSequence(android.app.Notification.EXTRA_TEXT));
+        assertFalse("publicVersion stays port-free even with notification privacy off: " + pubText,
+                pubText.contains("5555"));
+    }
+
+    @Test
+    public void tlsPorts_keepsSnapshotPortWhenLoopbackIsBlocked() {
+        KeepADBEndpointCoordinator.Snapshot snap =
+                new KeepADBEndpointCoordinator.Snapshot("192.168.1.50", 39876, 1_000L);
+
+        assertEquals("loopback probe succeeds -> fast path",
+                Collections.singletonList(39876),
+                KeepADBFixedPort.tlsPorts(snap, port -> true, () -> {
+                    throw new AssertionError("scan should not run");
+                }));
+
+        assertEquals("loopback blocked (empty scan) -> snapshot port still tried for LAN fallback (#1158)",
+                Collections.singletonList(39876),
+                KeepADBFixedPort.tlsPorts(snap, port -> false, Collections::emptyList));
+
+        assertEquals("loopback found another port -> both candidates kept",
+                java.util.Arrays.asList(41234, 39876),
+                KeepADBFixedPort.tlsPorts(snap, port -> false,
+                        () -> Collections.singletonList(41234)));
+    }
+
+    @Test
+    public void notVerifiedActivation_stillEvaluatesNetworkAfterActivation() {
+        setUpReady();
+        engine.activations.add(FixedPortResult.activationFailed(
+                5555, FixedPortResult.Reason.NOT_VERIFIED));
+        // Switch network to open right as the activation finishes: NOT_VERIFIED still leaves
+        // portMayBeOpen == true, so evaluate() must queue immediate teardown (#1159).
+        KeepADBOpenNetwork.Probe openAfterActivate = new KeepADBOpenNetwork.Probe() {
+            @Override
+            public Integer securityTier(Context c) {
+                return engine.calls.contains("tcpip:5555")
+                        ? KeepADBNetworkSecurity.TIER_OPEN
+                        : KeepADBNetworkSecurity.TIER_PERSONAL;
+            }
+
+            @Override
+            public boolean captivePortal(Context c) {
+                return false;
+            }
+        };
+        KeepADBOpenNetwork.setProbeForTesting(openAfterActivate);
+
+        KeepADBFixedPort.requestActivation(context);
+
+        assertTrue("teardown must run immediately after NOT_VERIFIED on open Wi-Fi (#1159)",
+                engine.calls.contains("teardown:5555"));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+    }
+
+    @Test
+    public void blockingCurrentNetwork_evaluatesFixedPortTeardownImmediately() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:10", "Office");
+        android.net.wifi.WifiManager wifiManager =
+                (android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+        android.net.wifi.WifiInfo info = org.robolectric.shadows.ShadowWifiInfo.newInstance();
+        shadowOf(info).setSSID("Office");
+        shadowOf(info).setBSSID("aa:bb:cc:dd:ee:10");
+        shadowOf(wifiManager).setConnectionInfo(info);
+
+        activate();
+        KeepADBNetworkDecision.blockAccessPoint(context, "aa:bb:cc:dd:ee:10", "Office");
+        assertTrue("blocking the current AP must tear down the fixed port immediately (#1159)",
+                engine.calls.contains("teardown:5555"));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+    }
 }

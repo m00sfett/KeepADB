@@ -72,6 +72,8 @@ final class KeepADBPrivacySwitches {
         KeepADBPrivacyToggle.update(activity);
         // Re-render the persistent main notification right away (#592, #597).
         KeepADBEndpointCoordinator.refresh(activity);
+        // #1155: re-render the fixed-port teardown-failure warning with/without the port number.
+        KeepADBFixedPort.refreshWarningNotification(activity);
         // A "new Wi-Fi" notice already posted with the name, the BSSID and buttons is removed now,
         // not at its next posting.
         if (want) KeepADBNetworkTrustPrompt.applyNotificationPrivacy(activity);
@@ -92,6 +94,7 @@ final class KeepADBPrivacySwitches {
         // network details (webhook warning, Force Mode and shutdown notices) follow at their next
         // posting.
         KeepADBEndpointCoordinator.refresh(activity);
+        KeepADBFixedPort.refreshWarningNotification(activity);
         if (want) KeepADBNetworkTrustPrompt.applyNotificationPrivacy(activity);
     }
 

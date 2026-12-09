@@ -141,4 +141,49 @@ public class KeepADBFixedPortServiceTest {
             controller.destroy();
         }
     }
+
+    @Test
+    public void packageReplacedWithKeepAliveOff_restartsWatcherWhenFixedPortIsActive() {
+        shadowOf((Application) context).clearStartedServices();
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue(KeepADBFixedPort.needsWatch(context));
+
+        new BootReceiver().onReceive(context, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED));
+
+        Intent started = shadowOf((Application) context).getNextStartedService();
+        assertTrue("MY_PACKAGE_REPLACED must restart KeepADBService for an active fixed port (#1153)",
+                started != null && KeepADBService.class.getName().equals(
+                        started.getComponent().getClassName()));
+    }
+
+    @Test
+    public void bootCompletedAfterReboot_doesNotRestartWatcherWhenKeepAliveOff() {
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, 3).commit();
+        shadowOf((Application) context).clearStartedServices();
+        Settings.Global.putInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, 4);
+
+        new BootReceiver().onReceive(context, new Intent(Intent.ACTION_BOOT_COMPLETED));
+
+        assertEquals("After a reboot the fixed port is closed and Keep-Alive is off",
+                null, shadowOf((Application) context).getNextStartedService());
+    }
+
+    @Test
+    public void onStartCommandWhenShouldNotRun_leavesForegroundRunningFalse() {
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        assertFalse(KeepADBService.shouldRun(context));
+        KeepADBService.setForegroundRunningForTests(false);
+
+        ServiceController<KeepADBService> controller = Robolectric.buildService(KeepADBService.class);
+        try {
+            controller.create();
+            controller.get().onStartCommand(new Intent(context, KeepADBService.class), 0, 1);
+
+            assertFalse("Self-stopping on !shouldRun must never leave foregroundRunning true (#1154)",
+                    KeepADBService.isForegroundRunning());
+        } finally {
+            controller.destroy();
+        }
+    }
 }

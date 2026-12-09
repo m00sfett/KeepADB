@@ -1675,4 +1675,72 @@ public class KeepADBServiceLifecycleRobolectricTest {
         org.junit.Assert.assertTrue(
                 "KeepADBRegisterClientResetRule must be a public @Rule field", applied);
     }
+
+    @Test
+    public void repeatedCapabilitiesChangedOnUntrustedApAfterUnconfirmedAttempt_doesNotFlood() {
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setLastDesiredOn(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "First access point");
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:02", "Second access point");
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        connectTo("Mesh", "aa:bb:cc:dd:ee:01");
+        KeepADBRevertingSettingsGateway gateway = new KeepADBRevertingSettingsGateway(
+                android.os.SystemClock::elapsedRealtime, 200);
+        KeepADB.setGatewayForTesting(gateway);
+
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        Network network = ShadowNetwork.newInstance(88);
+        ServiceController<KeepADBService> controller = Robolectric.buildService(KeepADBService.class);
+        try {
+            controller.create();
+            controller.get().onStartCommand(new Intent(context, KeepADBService.class), 0, 1);
+            for (ConnectivityManager.NetworkCallback callback
+                    : shadowOf(manager).getNetworkCallbacks()) {
+                callback.onAvailable(network);
+            }
+            ShadowLooper.idleMainLooper();
+            android.os.SystemClock.sleep(1600);
+            controller.get().recheckAndEnable();
+            ShadowLooper.idleMainLooper(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS,
+                    TimeUnit.MILLISECONDS);
+            assertEquals(1, gateway.writes.size());
+            assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
+
+            connectTo("Mesh", "aa:bb:cc:dd:ee:03"); // untrusted AP
+            // First callback wakes up once for the roam; subsequent RSSI updates on the same
+            // untrusted AP must NOT keep firing accessPointRecheck (#1156).
+            deliverCapabilitiesChanged(manager, network);
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+            String exportAfterFirst = KeepADBDiagnostics.export(context);
+            int throttledAfterFirst = countOccurrences(exportAfterFirst, "detail=already_prompted");
+
+            for (int i = 0; i < 5; i++) {
+                deliverCapabilitiesChanged(manager, network);
+                ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+            }
+            String exportAfterFlood = KeepADBDiagnostics.export(context);
+            int throttledAfterFlood = countOccurrences(exportAfterFlood, "detail=already_prompted");
+            assertEquals("Repeated RSSI updates on the same untrusted AP must not loop (#1156)",
+                    throttledAfterFirst, throttledAfterFlood);
+
+            // Roaming onward to a trusted AP still wakes up immediately.
+            connectTo("Mesh", "aa:bb:cc:dd:ee:02");
+            deliverCapabilitiesChanged(manager, network);
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+            assertEquals("Roam from untrusted AP to trusted AP must still trigger recovery",
+                    2, gateway.writes.size());
+        } finally {
+            controller.destroy();
+        }
+    }
+
+    private static int countOccurrences(String text, String needle) {
+        int count = 0;
+        for (int idx = text.indexOf(needle); idx >= 0; idx = text.indexOf(needle, idx + needle.length())) {
+            count++;
+        }
+        return count;
+    }
 }

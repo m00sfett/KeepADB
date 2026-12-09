@@ -86,7 +86,9 @@ final class KeepADBFixedPortSection {
         });
         activate.setOnClickListener(v -> {
             status.setText(R.string.fixed_port_status_working);
+            activate.setEnabled(false);
             KeepADBFixedPort.requestActivation(activity);
+            refresh();
         });
         pair.setOnClickListener(v -> startPairing());
         delete.setOnClickListener(v -> showDeleteDialog());
@@ -128,7 +130,7 @@ final class KeepADBFixedPortSection {
         portField.setEnabled(!enabled && !mayBeOpen);
         status.setText(statusText(enabled, paired, active, wifiAdbOrNull));
         activate.setVisibility(enabled && paired && !active ? View.VISIBLE : View.GONE);
-        activate.setEnabled(!Boolean.FALSE.equals(wifiAdbOrNull));
+        activate.setEnabled(!Boolean.FALSE.equals(wifiAdbOrNull) && !KeepADBFixedPort.isActivating());
         pair.setVisibility(enabled && (!paired || needsRepair) ? View.VISIBLE : View.GONE);
         pair.setText(paired ? R.string.fixed_port_repair : R.string.fixed_port_pair);
         int deleteVisibility = enabled || paired || mayBeOpen
@@ -148,6 +150,9 @@ final class KeepADBFixedPortSection {
         if (active) {
             return activity.getString(R.string.fixed_port_status_active,
                     KeepADBFixedPort.activePort(activity));
+        }
+        if (KeepADBFixedPort.isActivating()) {
+            return activity.getString(R.string.fixed_port_status_working);
         }
         if (!enabled) return activity.getString(R.string.fixed_port_status_off);
         if (!paired) return activity.getString(R.string.fixed_port_status_needs_pairing);

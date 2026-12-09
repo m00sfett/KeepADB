@@ -260,6 +260,18 @@ final class KeepADB {
                 && recoveryBackoff.isDifferentAccessPoint(currentRecoveryBssid(context));
     }
 
+    /**
+     * #1156: returns the current known BSSID if the recovery backoff is active and the device
+     * roamed to a different access point; {@code null} otherwise.
+     */
+    static synchronized String changedRecoveryAccessPointBssid(Context context) {
+        if (!isAutomaticEnableBackoffBlocked() || !recoveryBackoff.hasAttemptedBssid()) {
+            return null;
+        }
+        String current = currentRecoveryBssid(context);
+        return recoveryBackoff.isDifferentAccessPoint(current) ? current : null;
+    }
+
     static synchronized boolean isAutomaticEnableBackoffBlockedForCurrentAccessPoint(Context context) {
         return isAutomaticEnableBackoffBlocked() && !hasRecoveryAccessPointChanged(context);
     }

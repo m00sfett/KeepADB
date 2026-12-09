@@ -168,6 +168,7 @@ final class KeepADBNetworkListActions {
     /** The surfaces that show or act on the trust state re-read it. */
     private static void refresh(Context context) {
         KeepADBService.sync(context);
+        KeepADBFixedPort.evaluate(context, "network_list");
         KeepADBEndpointCoordinator.refresh(context);
         KeepADBWidget.refreshAll(context);
     }

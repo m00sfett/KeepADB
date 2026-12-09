@@ -21,6 +21,7 @@ import de.hohnepeople.keepadb.selfpair.LoopbackAdbScan;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import java.security.GeneralSecurityException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 
 /**
@@ -166,8 +168,8 @@ final class KeepADBFixedPort {
      * never remove a key paired after its request (#1069 review round 2).
      */
     private static final AtomicInteger PENDING_DELETIONS = new AtomicInteger();
-    /** An activation is between the user action and its result; the watcher stays meanwhile. */
-    private static volatile boolean activating;
+    /** In-flight activations between the user action and their result; the watcher stays meanwhile (#1154). */
+    private static final AtomicInteger ACTIVATING = new AtomicInteger();
     /** Tests: makes the "may be open" marker commit fail. */
     static volatile boolean failMarkerCommitForTesting;
     private static volatile Runnable listener;
@@ -184,9 +186,14 @@ final class KeepADBFixedPort {
         engine = testEngine == null ? REAL_ENGINE : testEngine;
         executor = testExecutor == null ? Executors.newSingleThreadExecutor() : testExecutor;
         keyExecutor = testKeyExecutor == null ? Executors.newSingleThreadExecutor() : testKeyExecutor;
-        activating = false;
+        ACTIVATING.set(0);
         failMarkerCommitForTesting = false;
         PENDING_DELETIONS.set(0);
+    }
+
+    /** Whether at least one fixed-port activation is currently queued or running (#1154). */
+    static boolean isActivating() {
+        return ACTIVATING.get() > 0;
     }
 
     /** A "Delete key &amp; disable" is under way; pairing and enabling wait for it. */
@@ -237,7 +244,7 @@ final class KeepADBFixedPort {
      * way, the service watches.
      */
     static boolean needsWatch(Context context) {
-        return activating || (portMayBeOpen(context) && !isTeardownFailed(context));
+        return ACTIVATING.get() > 0 || (portMayBeOpen(context) && !isTeardownFailed(context));
     }
 
     /** Deleting the key failed: the key may still exist; "Delete key & disable" tries again. */
@@ -367,9 +374,9 @@ final class KeepADBFixedPort {
             afterChange(app);
             return reason;
         }
-        activating = true;
+        ACTIVATING.incrementAndGet();
         if (!watcher.start(app)) {
-            activating = false;
+            ACTIVATING.decrementAndGet();
             recordSkipped(app, REASON_NO_WATCHER);
             // #1105: watcher.start already failed; do not immediately retry KeepADBService.sync()
             // (which would log a duplicate refusal and fire the background-start toast).
@@ -380,7 +387,7 @@ final class KeepADBFixedPort {
             try {
                 activateNow(app, guard);
             } finally {
-                activating = false;
+                ACTIVATING.decrementAndGet();
                 afterChange(app);
             }
         });
@@ -580,8 +587,9 @@ final class KeepADBFixedPort {
             String why = notAllowedReason(app);
             if (why != null) recordSkipped(app, why);
         }
-        if (result.status == FixedPortResult.Status.ACTIVE) {
-            // The activation waits up to 15 s for adbd; the network may have changed meanwhile.
+        if (result.portMayBeOpen() && !isTeardownFailed(app)) {
+            // The activation waits up to 15 s for adbd; the network may have changed meanwhile
+            // (including when verification failed, #1159).
             evaluate(app, "after_activation");
         }
     }
@@ -694,6 +702,16 @@ final class KeepADBFixedPort {
 
     // ---- Teardown-failure warning ----------------------------------------------------------
 
+    /**
+     * #1155: re-renders the teardown-failure warning if it is currently active, so privacy-switch
+     * changes take effect immediately.
+     */
+    static void refreshWarningNotification(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        if (isTeardownFailed(app)) updateWarning(app);
+    }
+
     private static void updateWarning(Context app) {
         Context localized = KeepADBLocaleHelper.wrapContext(app);
         NotificationManager manager = localized.getSystemService(NotificationManager.class);
@@ -710,21 +728,33 @@ final class KeepADBFixedPort {
         manager.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
                 localized.getString(R.string.fixed_port_channel_name),
                 NotificationManager.IMPORTANCE_HIGH));
-        String text = localized.getString(R.string.fixed_port_teardown_failed_text,
-                activePort(app));
+        String title = localized.getString(R.string.fixed_port_teardown_failed_title);
+        String hiddenText = localized.getString(R.string.fixed_port_teardown_failed_text_hidden);
+        // #1155: notification privacy omits the port number entirely (SECURITY.md).
+        String text = KeepADBPreferences.isNotificationPrivacyEnabled(app)
+                ? hiddenText
+                : localized.getString(R.string.fixed_port_teardown_failed_text, activePort(app));
         PendingIntent open = PendingIntent.getActivity(localized, NOTIFICATION_ID,
                 new Intent(localized, SettingsActivity.class)
                         .putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification publicVersion = new Notification.Builder(localized, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_warning)
+                .setContentTitle(title)
+                .setContentText(hiddenText)
+                .setStyle(new Notification.BigTextStyle().bigText(hiddenText))
+                .setCategory(Notification.CATEGORY_ERROR)
+                .build();
         KeepADBLockScreen.post(app, manager, NOTIFICATION_ID,
                 new Notification.Builder(localized, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_warning)
-                        .setContentTitle(localized.getString(R.string.fixed_port_teardown_failed_title))
+                        .setContentTitle(title)
                         .setContentText(text)
                         .setStyle(new Notification.BigTextStyle().bigText(text))
                         .setCategory(Notification.CATEGORY_ERROR)
                         .setOnlyAlertOnce(true)
                         .setContentIntent(open)
+                        .setPublicVersion(publicVersion)
                         .build());
     }
 
@@ -732,16 +762,35 @@ final class KeepADBFixedPort {
 
     /** Wifi-ADB's TLS port: the endpoint KeepADB already knows, else a loopback scan. */
     private static List<Integer> tlsPorts() {
-        KeepADBEndpointCoordinator.Snapshot snapshot = KeepADBEndpointCoordinator.snapshot();
-        if (snapshot.hasEndpoint() && LoopbackAdbScan.offersAdbOverTls(snapshot.port)) {
+        return tlsPorts(KeepADBEndpointCoordinator.snapshot(), LoopbackAdbScan::offersAdbOverTls,
+                () -> {
+                    try {
+                        return LoopbackAdbScan.findEphemeral(() -> false);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return null;
+                    }
+                });
+    }
+
+    /** Package-private for tests (#1158). */
+    static List<Integer> tlsPorts(KeepADBEndpointCoordinator.Snapshot snapshot,
+            IntPredicate loopbackOffersTls, Supplier<List<Integer>> loopbackScan) {
+        if (snapshot.hasEndpoint() && loopbackOffersTls.test(snapshot.port)) {
             return Collections.singletonList(snapshot.port);
         }
-        try {
-            return LoopbackAdbScan.findEphemeral(() -> false);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Collections.emptyList();
+        List<Integer> discovered = loopbackScan.get();
+        if (discovered == null) return Collections.emptyList();
+        // #1158: on OEMs that block loopback (e.g. HyperOS), the loopback probe and scan both
+        // fail even though the known endpoint port is reachable on the Wi-Fi IPv4 address. Keep
+        // snapshot.port as a candidate so FixedPortEngine.activate() can reach its LAN fallback.
+        if (snapshot.hasEndpoint() && !discovered.contains(snapshot.port)) {
+            List<Integer> combined = new ArrayList<>(discovered.size() + 1);
+            combined.addAll(discovered);
+            combined.add(snapshot.port);
+            return combined;
         }
+        return discovered;
     }
 
     private static String lanIpv4(Context app) {

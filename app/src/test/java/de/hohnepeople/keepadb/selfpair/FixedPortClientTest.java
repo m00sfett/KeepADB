@@ -325,6 +325,37 @@ public class FixedPortClientTest {
         assertEquals(FixedPortClient.Probe.REFUSED, client.probe(LOOPBACK, closed));
     }
 
+    @Test
+    public void rejectedAfterHandshake_excludesProtocolAndOversizedErrors() {
+        assertFalse("malformed ADB header is a protocol error, not key rejection (#1161)",
+                FixedPortClient.rejectedAfterHandshake(
+                        new AdbGrantClient.ProtocolException("malformed"), false));
+        assertFalse("oversized payload is a protocol error, not key rejection (#1161)",
+                FixedPortClient.rejectedAfterHandshake(
+                        new AdbGrantClient.OversizedException(999999), false));
+        assertTrue("EOF after handshake is still key rejection",
+                FixedPortClient.rejectedAfterHandshake(new EOFException("closed"), false));
+        assertTrue("TLS alert after handshake is still key rejection",
+                FixedPortClient.rejectedAfterHandshake(new IOException("TLS alert 46 from peer"), false));
+        assertTrue("TCP reset after handshake is still key rejection",
+                FixedPortClient.rejectedAfterHandshake(new SocketException("reset"), false));
+        assertFalse("timeout is not key rejection",
+                FixedPortClient.rejectedAfterHandshake(new SocketTimeoutException("timeout"), false));
+    }
+
+    @Test
+    public void openService_unexpectedPostOpenReplyReturnsConservatively() throws Exception {
+        ByteArrayOutputStream reply = new ByteArrayOutputStream();
+        AdbGrantClient.write(reply, AdbGrantClient.A_CNXN, 0, 0, new byte[0]);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        // A_OPEN goes out; an unexpected non-CLSE reply must return without throwing so
+        // FixedPortEngine.activate() proceeds to awaitActive() instead of clearing portMayBeOpen (#1161).
+        FixedPortClient.openService(new java.io.ByteArrayInputStream(reply.toByteArray()),
+                out, FixedPortClient.Service.tcpip(5555));
+        assertTrue("A_OPEN must have been written", out.size() > 0);
+    }
+
     private static void awaitService(ScriptedAdbServer adbd) throws InterruptedException {
         for (int i = 0; i < 100 && adbd.services.isEmpty(); i++) {
             Thread.sleep(20);

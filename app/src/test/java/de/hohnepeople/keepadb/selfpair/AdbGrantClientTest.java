@@ -75,6 +75,11 @@ public class AdbGrantClientTest {
         AdbGrantClient.command("a.b; reboot");
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void commandRejectsNullPackageName() {
+        AdbGrantClient.command(null);
+    }
+
     private static final String PKG = "de.hohnepeople.keepadb.debug";
     private static final String COARSE = "pm grant " + PKG
             + " android.permission.ACCESS_COARSE_LOCATION";

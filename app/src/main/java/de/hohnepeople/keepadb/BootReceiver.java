@@ -37,10 +37,12 @@ public class BootReceiver extends BroadcastReceiver {
         // Keep-Alive effective, so the service below restores Wifi-ADB for the time left.
         KeepADBTimer.restore(context);
         boolean keepAlive = KeepADBPreferences.isKeepAliveEffective(context);
+        boolean fixedPortWatch = KeepADBFixedPort.needsWatch(context);
         String event = packageReplaced ? "package_replaced" : "boot_completed";
         String recoveryEvent = packageReplaced ? "package_recovery" : "boot_recovery";
-        KeepADBDiagnostics.event(context, event, "system", "received", "keepAlive=" + keepAlive);
-        if (keepAlive) {
+        KeepADBDiagnostics.event(context, event, "system", "received",
+                "keepAlive=" + keepAlive + (fixedPortWatch ? " fixedPortWatch=true" : ""));
+        if (keepAlive || fixedPortWatch) {
             if (!KeepADBService.shouldRun(context)) {
                 KeepADBDiagnostics.event(context, recoveryEvent, "boot_receiver", "skipped", "persisted_intent_off");
                 return;

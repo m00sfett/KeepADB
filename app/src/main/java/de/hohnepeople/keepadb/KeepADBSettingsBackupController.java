@@ -360,10 +360,12 @@ final class KeepADBSettingsBackupController {
         }
         KeepADBEndpointCoordinator.refresh(app);
         KeepADBUntrustedShutdown.evaluate(app, "settings_import");
+        KeepADBFixedPort.evaluate(app, "settings_import");
         // The privacy switches may have changed: mask this screen, and take back a posted
         // "new Wi-Fi" notice that shows the network, as the switches themselves do.
         KeepADBPrivacy.concealAll(activity);
         KeepADBPrivacyToggle.update(activity);
+        KeepADBFixedPort.refreshWarningNotification(app);
         if (KeepADBPreferences.isNotificationPrivacyEnabled(app)
                 || KeepADBPreferences.isLockScreenPrivacyEnabled(app)) {
             KeepADBNetworkTrustPrompt.applyNotificationPrivacy(app);

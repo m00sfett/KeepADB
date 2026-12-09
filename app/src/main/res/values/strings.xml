@@ -906,6 +906,7 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="fixed_port_channel_name">Fixed TCP port warnings</string>
     <string name="fixed_port_teardown_failed_title">Fixed port may still be open</string>
     <string name="fixed_port_teardown_failed_text">KeepADB could not close the unencrypted port %1$d. It may stay open until the phone restarts. Restart the phone to close it.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">KeepADB could not close the unencrypted fixed port. It may stay open until the phone restarts. Restart the phone to close it.</string>
     <string name="fixed_port_status_cleanup_required">The ADB key could not be deleted. Tap “Delete key &amp; disable” to try again.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB could not start its watch service, so it did not open the port. Try again with KeepADB open.</string>
     <string name="fixed_port_reason_persistence">KeepADB could not save the port state, so it did not open the port.</string>
