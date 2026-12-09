@@ -97,6 +97,12 @@ are byte-identical. A tag prefixed with `v` can trigger the real release workflo
 one only after explicit release approval. A release publishes artifacts and starts the planned
 F-Droid path.
 
+The GitHub release notes come from `CHANGELOG.md`: `bin/release-notes <tag>` collects every
+section newer than the previous release tag (for a beta the previous beta or stable tag, for a
+stable release the previous stable tag) and the workflow publishes that text. Notes above
+GitHub's size limit shorten the oldest sections to the first sentence of each entry. Run it
+locally before tagging to preview the notes.
+
 ## Documentation check before a stable release
 
 Store metadata and documentation ship with the release tag, so fix drift before tagging, not after.

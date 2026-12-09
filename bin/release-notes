@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Print the GitHub release notes for a release tag, built from CHANGELOG.md.
+
+Usage: bin/release-notes <tag> [--changelog PATH] [--repo OWNER/NAME] [--tags TAG...]
+       bin/release-notes --self-test
+
+The notes contain every CHANGELOG section newer than the previous release tag
+and up to the tag's base version. The previous tag is the closest older
+`vX.Y.Z` or `vX.Y.Z-beta.N` tag for a beta, and the closest older stable tag
+for a stable release, so a stable release lists everything since the last
+stable one. Without --tags the tags come from `git tag`.
+"""
+import argparse
+import re
+import subprocess
+import sys
+
+TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
+SECTION_RE = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]")
+# An indented line that does not start a nested list item continues the previous line.
+WRAPPED_RE = re.compile(r"^\s+(?![-*+] |\d+\. )\S")
+# Longest first sentence kept for a shortened entry.
+MAX_SENTENCE = 200
+# A sentence ends at . ! or ? followed by whitespace and a capital, backtick, bold or bracket.
+FIRST_SENTENCE_RE = re.compile(r"^(.+?[.!?])(?=\s+[A-Z`*(\[]|$)")
+# GitHub rejects release bodies above 125,000 characters.
+MAX_BODY = 120_000
+
+
+def tag_key(tag):
+    m = TAG_RE.match(tag)
+    if not m:
+        return None
+    major, minor, patch, beta = m.groups()
+    # A beta sorts before the stable release of the same base version.
+    return (int(major), int(minor), int(patch), int(beta) if beta else sys.maxsize)
+
+
+def previous_tag(tag, tags):
+    key = tag_key(tag)
+    stable = key[3] == sys.maxsize
+    older = [t for t in tags if tag_key(t) and tag_key(t) < key
+             and (not stable or tag_key(t)[3] == sys.maxsize)]
+    return max(older, key=tag_key) if older else None
+
+
+def sections(changelog, low, high):
+    """Return the sections with low < version <= high, headings shifted one level down."""
+    out, keep = [], False
+    for line in changelog.splitlines():
+        m = SECTION_RE.match(line)
+        if m:
+            version = tuple(int(x) for x in m.groups())
+            keep = (low is None or version > low) and version <= high
+            if keep:
+                out.append("#" + line.replace("] - Unreleased", "]"))
+            continue
+        if line.startswith("## "):
+            keep = False
+        if not keep:
+            continue
+        # GitHub renders single newlines in release bodies as line breaks: unwrap continuations.
+        if WRAPPED_RE.match(line) and out and out[-1].strip():
+            out[-1] += " " + line.strip()
+        else:
+            out.append("#" + line if re.match(r"^#{3,5} ", line) else line)
+    return "\n".join(out).strip()
+
+
+def first_sentence(line):
+    """Keep the list marker or heading and the first sentence of a line."""
+    m = re.match(r"^(\s*(?:[-*+] |\d+\. )?)(.*)$", line)
+    prefix, rest = m.groups()
+    # A bold lead-in such as "**Title** (#12)." stays, followed by the first sentence after it.
+    t = re.match(r"^(\*\*.+?\*\*(?:\s*\([^)]*\))?[.:]?\s*)(.*)$", rest)
+    if not t:
+        t = re.match(r"^((?:#\d+(?:,\s*)?)+(?:\s*\([^)]*\))?:\s*)(.*)$", rest)
+    title, rest = t.groups() if t else ("", rest)
+    s = FIRST_SENTENCE_RE.match(rest)
+    kept = s.group(1) if s else rest
+    if len(kept) > MAX_SENTENCE:
+        kept = kept[:MAX_SENTENCE].rsplit(" ", 1)[0]
+        # Close inline markup the cut left open.
+        kept += "`" * (kept.count("`") % 2) + "**" * (kept.count("**") % 2) + " …"
+    # Issue references from the dropped text stay, so every issue remains listed.
+    seen = set(re.findall(r"#\d+\b", prefix + title + kept))
+    extra = [r for r in dict.fromkeys(re.findall(r"#\d+\b", rest)) if r not in seen]
+    return prefix + title + kept + (f" (also {', '.join(extra)})" if extra else "")
+
+
+def shorten(head, body, foot, changelog_url):
+    """Fit the body into MAX_BODY: older sections keep only the first sentence of each line."""
+    parts = re.split(r"(?m)^(?=### \[)", body)
+    parts = [p for p in parts if p.strip()]
+    note = ("\n\n*GitHub limits the size of release notes. Older versions above are shortened to "
+            f"the first sentence of each entry; the full text is in [CHANGELOG.md]({changelog_url}).*")
+    for full in range(len(parts), -1, -1):
+        compact = ["\n".join(first_sentence(l) if not l.startswith("#") else l
+                             for l in p.splitlines()) for p in parts[full:]]
+        text = "\n".join(head) + "\n" + "".join(parts[:full] + compact).strip() + note + foot
+        if len(text) <= MAX_BODY:
+            return text
+    cut = text[:MAX_BODY - 5000].rsplit("\n### ", 1)[0]
+    rest = re.findall(r"^### \[([^\]]+)\]", text[len(cut):], re.M)
+    return (cut + "\n\n### Further versions\n\nThese versions are also part of this release; see "
+            f"[CHANGELOG.md]({changelog_url}): {rest[0]} down to {rest[-1]}." + foot)
+
+
+def build(tag, changelog, tags, repo):
+    key = tag_key(tag)
+    if key is None:
+        raise SystemExit(f"not a release tag: {tag}")
+    prev = previous_tag(tag, tags)
+    low = tag_key(prev)[:3] if prev else None
+    if low == key[:3]:
+        # A beta after a beta of the same base version repeats that version's section.
+        low = (key[0], key[1], key[2] - 1)
+    body = sections(changelog, low, key[:3])
+    if not body:
+        raise SystemExit(f"no CHANGELOG section found for {tag}")
+    compare = (f"https://github.com/{repo}/compare/{prev}...{tag}" if prev
+               else f"https://github.com/{repo}/releases/tag/{tag}")
+    changelog_url = f"https://github.com/{repo}/blob/{tag}/CHANGELOG.md"
+    head = []
+    if key[3] != sys.maxsize:
+        head.append("Beta for testing. It is not offered through F-Droid and installs over the "
+                    "stable app (same signing key).\n")
+    head.append(f"Changes since {prev}, from [CHANGELOG.md]({changelog_url}):\n" if prev
+                else f"Changes from [CHANGELOG.md]({changelog_url}):\n")
+    foot = f"\n\n**Full Changelog**: {compare}\n"
+    text = "\n".join(head) + "\n" + body + foot
+    if len(text) > MAX_BODY:
+        text = shorten(head, body, foot, changelog_url)
+    return text
+
+
+def self_test():
+    log = ("# Changelog\n\n## Release status\ntext\n\n"
+           "## [1.2.0] - Unreleased\n\n### Fixed\n- **A** (#3). Wrapped\n  continuation.\n"
+           "  - nested\n\n#### Part\n\n## [1.1.1] - Unreleased\n\n### Added\n- B\n\n"
+           "## [1.1.0] - 2026-01-01\n\n- C\n")
+    tags = ["v1.0.0", "v1.1.0", "v1.1.1-beta.1", "v1.1.1-beta.2", "v1.2.0-beta.3", "bogus"]
+    assert previous_tag("v1.2.0-beta.3", tags) == "v1.1.1-beta.2"
+    assert previous_tag("v1.2.0", tags) == "v1.1.0"
+    assert previous_tag("v1.1.1-beta.2", tags) == "v1.1.1-beta.1"
+    assert previous_tag("v1.0.0", tags) is None
+    same = build("v1.1.1-beta.2", log, tags, "o/r")
+    assert "### [1.1.1]" in same and "[1.2.0]" not in same and "[1.1.0]" not in same
+    beta = build("v1.2.0-beta.3", log, tags, "o/r")
+    assert beta.startswith("Beta for testing.") and "### [1.2.0]\n\n#### Fixed" in beta
+    assert "- **A** (#3). Wrapped continuation.\n  - nested" in beta and "[1.1.1]" not in beta
+    assert "\n##### Part" in beta
+    assert beta.endswith("compare/v1.1.1-beta.2...v1.2.0-beta.3\n")
+    stable = build("v1.2.0", log, tags, "o/r")
+    assert "### [1.2.0]" in stable and "### [1.1.1]" in stable and "[1.1.0]" not in stable
+    assert "Beta" not in stable and "Release status" not in stable
+    global MAX_BODY
+    saved, MAX_BODY = MAX_BODY, 5000 + 400
+    try:
+        big = "## [1.3.0] - Unreleased\n\n- " + "x" * 200 + "\n\n## [1.2.0] - Unreleased\n\n- " + "y" * 9000 + "\n"
+        cut = build("v1.3.0", big, ["v1.1.0"], "o/r")
+        assert "### [1.3.0]" in cut and "x" * 200 in cut and "y" * 300 not in cut
+        assert "### [1.2.0]" in cut and "shortened to the first sentence" in cut
+        MAX_BODY = 1200
+        two = ("## [1.3.0] - Unreleased\n\n- **New** (#9). " + "a " * 200 + "\n\n"
+               "## [1.2.0] - Unreleased\n\n- **Old** (#8). First. " + "Bb " * 300 + "\n")
+        short = build("v1.3.0", two, ["v1.1.0"], "o/r")
+        assert "a a a" in short and "- **Old** (#8). First." in short and "Bb" not in short
+        assert first_sentence("  - **T:** One `a.b` x. Two.") == "  - **T:** One `a.b` x."
+        assert first_sentence("- #5: Fix. More (#6).") == "- #5: Fix. (also #6)"
+        cut_code = first_sentence("- " + "w " * 95 + "`adb shell x` y.")
+        assert cut_code.count("`") % 2 == 0 and cut_code.endswith(" …")
+        assert len(short) <= MAX_BODY and "shortened to the first sentence" in short
+    finally:
+        MAX_BODY = saved
+    print("release-notes self-test passed")
+
+
+def main():
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
+    p = argparse.ArgumentParser()
+    p.add_argument("tag")
+    p.add_argument("--changelog", default="CHANGELOG.md")
+    p.add_argument("--repo", default="m00sfett/KeepADB")
+    p.add_argument("--tags", nargs="*")
+    a = p.parse_args()
+    tags = a.tags if a.tags is not None else subprocess.run(
+        ["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True).stdout.split()
+    with open(a.changelog, encoding="utf-8") as f:
+        sys.stdout.write(build(a.tag, f.read(), tags, a.repo))
+
+
+if __name__ == "__main__":
+    main()
