@@ -19,6 +19,10 @@ TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
 SECTION_RE = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]")
 # An indented line that does not start a nested list item continues the previous line.
 WRAPPED_RE = re.compile(r"^\s+(?![-*+] |\d+\. )\S")
+# Longest first sentence kept for a shortened entry.
+MAX_SENTENCE = 200
+# A sentence ends at . ! or ? followed by whitespace and a capital, backtick, bold or bracket.
+FIRST_SENTENCE_RE = re.compile(r"^(.+?[.!?])(?=\s+[A-Z`*(\[]|$)")
 # GitHub rejects release bodies above 125,000 characters.
 MAX_BODY = 120_000
 
@@ -59,8 +63,45 @@ def sections(changelog, low, high):
         if WRAPPED_RE.match(line) and out and out[-1].strip():
             out[-1] += " " + line.strip()
         else:
-            out.append("#" + line if line.startswith("### ") else line)
+            out.append("#" + line if re.match(r"^#{3,5} ", line) else line)
     return "\n".join(out).strip()
+
+
+def first_sentence(line):
+    """Keep the list marker or heading and the first sentence of a line."""
+    m = re.match(r"^(\s*(?:[-*+] |\d+\. )?)(.*)$", line)
+    prefix, rest = m.groups()
+    # A bold lead-in such as "**Title** (#12)." stays, followed by the first sentence after it.
+    t = re.match(r"^(\*\*.+?\*\*(?:\s*\([^)]*\))?[.:]?\s*)(.*)$", rest)
+    if not t:
+        t = re.match(r"^((?:#\d+(?:,\s*)?)+(?:\s*\([^)]*\))?:\s*)(.*)$", rest)
+    title, rest = t.groups() if t else ("", rest)
+    s = FIRST_SENTENCE_RE.match(rest)
+    kept = s.group(1) if s else rest
+    if len(kept) > MAX_SENTENCE:
+        kept = kept[:MAX_SENTENCE].rsplit(" ", 1)[0] + " …"
+    # Issue references from the dropped text stay, so every issue remains listed.
+    seen = set(re.findall(r"#\d+\b", prefix + title + kept))
+    extra = [r for r in dict.fromkeys(re.findall(r"#\d+\b", rest)) if r not in seen]
+    return prefix + title + kept + (f" (also {', '.join(extra)})" if extra else "")
+
+
+def shorten(head, body, foot, changelog_url):
+    """Fit the body into MAX_BODY: older sections keep only the first sentence of each line."""
+    parts = re.split(r"(?m)^(?=### \[)", body)
+    parts = [p for p in parts if p.strip()]
+    note = ("\n\n*GitHub limits the size of release notes. Older versions above are shortened to "
+            f"the first sentence of each entry; the full text is in [CHANGELOG.md]({changelog_url}).*")
+    for full in range(len(parts), -1, -1):
+        compact = ["\n".join(first_sentence(l) if not l.startswith("#") else l
+                             for l in p.splitlines()) for p in parts[full:]]
+        text = "\n".join(head) + "\n" + "".join(parts[:full] + compact).strip() + note + foot
+        if len(text) <= MAX_BODY:
+            return text
+    cut = text[:MAX_BODY - 5000].rsplit("\n### ", 1)[0]
+    rest = re.findall(r"^### \[([^\]]+)\]", text[len(cut):], re.M)
+    return (cut + "\n\n### Further versions\n\nThese versions are also part of this release; see "
+            f"[CHANGELOG.md]({changelog_url}): " + ", ".join(rest) + "." + foot)
 
 
 def build(tag, changelog, tags, repo):
@@ -68,7 +109,11 @@ def build(tag, changelog, tags, repo):
     if key is None:
         raise SystemExit(f"not a release tag: {tag}")
     prev = previous_tag(tag, tags)
-    body = sections(changelog, tag_key(prev)[:3] if prev else None, key[:3])
+    low = tag_key(prev)[:3] if prev else None
+    if low == key[:3]:
+        # A beta after a beta of the same base version repeats that version's section.
+        low = (key[0], key[1], key[2] - 1)
+    body = sections(changelog, low, key[:3])
     if not body:
         raise SystemExit(f"no CHANGELOG section found for {tag}")
     compare = (f"https://github.com/{repo}/compare/{prev}...{tag}" if prev
@@ -83,30 +128,47 @@ def build(tag, changelog, tags, repo):
     foot = f"\n\n**Full Changelog**: {compare}\n"
     text = "\n".join(head) + "\n" + body + foot
     if len(text) > MAX_BODY:
-        cut = body[:MAX_BODY - 2000].rsplit("\n### ", 1)[0]
-        text = ("\n".join(head) + "\n" + cut
-                + f"\n\n*Truncated; the remaining sections are in [CHANGELOG.md]({changelog_url}).*"
-                + foot)
+        text = shorten(head, body, foot, changelog_url)
     return text
 
 
 def self_test():
     log = ("# Changelog\n\n## Release status\ntext\n\n"
            "## [1.2.0] - Unreleased\n\n### Fixed\n- **A** (#3). Wrapped\n  continuation.\n"
-           "  - nested\n\n## [1.1.1] - Unreleased\n\n### Added\n- B\n\n"
+           "  - nested\n\n#### Part\n\n## [1.1.1] - Unreleased\n\n### Added\n- B\n\n"
            "## [1.1.0] - 2026-01-01\n\n- C\n")
     tags = ["v1.0.0", "v1.1.0", "v1.1.1-beta.1", "v1.1.1-beta.2", "v1.2.0-beta.3", "bogus"]
     assert previous_tag("v1.2.0-beta.3", tags) == "v1.1.1-beta.2"
     assert previous_tag("v1.2.0", tags) == "v1.1.0"
     assert previous_tag("v1.1.1-beta.2", tags) == "v1.1.1-beta.1"
     assert previous_tag("v1.0.0", tags) is None
+    same = build("v1.1.1-beta.2", log, tags, "o/r")
+    assert "### [1.1.1]" in same and "[1.2.0]" not in same and "[1.1.0]" not in same
     beta = build("v1.2.0-beta.3", log, tags, "o/r")
     assert beta.startswith("Beta for testing.") and "### [1.2.0]\n\n#### Fixed" in beta
     assert "- **A** (#3). Wrapped continuation.\n  - nested" in beta and "[1.1.1]" not in beta
+    assert "\n##### Part" in beta
     assert beta.endswith("compare/v1.1.1-beta.2...v1.2.0-beta.3\n")
     stable = build("v1.2.0", log, tags, "o/r")
     assert "### [1.2.0]" in stable and "### [1.1.1]" in stable and "[1.1.0]" not in stable
     assert "Beta" not in stable and "Release status" not in stable
+    global MAX_BODY
+    saved, MAX_BODY = MAX_BODY, 5000 + 400
+    try:
+        big = "## [1.3.0] - Unreleased\n\n- " + "x" * 200 + "\n\n## [1.2.0] - Unreleased\n\n- " + "y" * 9000 + "\n"
+        cut = build("v1.3.0", big, ["v1.1.0"], "o/r")
+        assert "### [1.3.0]" in cut and "x" * 200 in cut and "y" * 300 not in cut
+        assert "### [1.2.0]" in cut and "shortened to the first sentence" in cut
+        MAX_BODY = 1200
+        two = ("## [1.3.0] - Unreleased\n\n- **New** (#9). " + "a " * 200 + "\n\n"
+               "## [1.2.0] - Unreleased\n\n- **Old** (#8). First. " + "Bb " * 300 + "\n")
+        short = build("v1.3.0", two, ["v1.1.0"], "o/r")
+        assert "a a a" in short and "- **Old** (#8). First." in short and "Bb" not in short
+        assert first_sentence("  - **T:** One `a.b` x. Two.") == "  - **T:** One `a.b` x."
+        assert first_sentence("- #5: Fix. More (#6).") == "- #5: Fix. (also #6)"
+        assert len(short) <= MAX_BODY and "shortened to the first sentence" in short
+    finally:
+        MAX_BODY = saved
     print("release-notes self-test passed")
 
 

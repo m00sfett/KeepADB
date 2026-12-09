@@ -30,8 +30,11 @@ are retrospective issue-version records and were never published as separate rel
 - **GitHub release notes come from `CHANGELOG.md`:** `release.yml` no longer uses GitHub's
   generated pull request list. The new `bin/release-notes` collects every section newer than the
   previous release tag (for a beta the previous beta or stable tag, for a stable release the
-  previous stable tag), unwraps continuation lines and adds a beta notice and the compare link;
-  the workflow publishes it via `body_path`. `bin/verify` and the release workflow run its
+  previous stable tag; a beta after a beta of the same version repeats that version), shifts the
+  headings one level down, unwraps continuation lines and adds a beta notice and the compare link.
+  Notes above GitHub's size limit keep the newest sections in full and shorten older ones to the
+  first sentence of each entry, keeping every issue reference. The workflow publishes the text via
+  `body_path`. `bin/verify` and the release workflow run its
   self-test. No app behavior changes and no version bump.
 
 ### Fixed
