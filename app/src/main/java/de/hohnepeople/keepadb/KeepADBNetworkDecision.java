@@ -200,6 +200,7 @@ final class KeepADBNetworkDecision {
         KeepADBDiagnostics.event(context, "user_action", "network_block", "blocked", scope);
         // The question this answered is gone; the surfaces re-read their state.
         KeepADBNetworkTrustPrompt.cancel(context);
+        KeepADBFixedPort.evaluate(context, "network_block");
         KeepADBEndpointCoordinator.refresh(context);
         KeepADBWidget.refreshAll(context);
     }

@@ -887,6 +887,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_channel_name">Sabit TCP bağlantı noktası uyarıları</string>
     <string name="fixed_port_teardown_failed_title">Sabit bağlantı noktası hâlâ açık olabilir</string>
     <string name="fixed_port_teardown_failed_text">KeepADB şifresiz %1$d numaralı bağlantı noktasını kapatamadı. Telefon yeniden başlayana kadar açık kalabilir. Kapatmak için telefonu yeniden başlatın.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">KeepADB şifresiz sabit bağlantı noktasını kapatamadı. Telefon yeniden başlayana kadar açık kalabilir. Kapatmak için telefonu yeniden başlatın.</string>
     <string name="fixed_port_status_cleanup_required">ADB anahtarı silinemedi. Yeniden denemek için “Anahtarı sil ve kapat”a dokunun.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB izleme hizmetini başlatamadı, bu yüzden bağlantı noktasını açmadı. KeepADB açıkken yeniden deneyin.</string>
     <string name="fixed_port_reason_persistence">KeepADB bağlantı noktasının durumunu kaydedemedi, bu yüzden onu açmadı.</string>

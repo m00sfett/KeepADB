@@ -147,7 +147,7 @@ final class KeepADBPairingTimeout {
     private static boolean write(Context context, long value) {
         try {
             return Settings.Global.putLong(context.getContentResolver(), SETTING, value);
-        } catch (SecurityException refused) {
+        } catch (RuntimeException refused) {
             return false;
         }
     }

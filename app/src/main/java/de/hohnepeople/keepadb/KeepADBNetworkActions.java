@@ -53,6 +53,7 @@ final class KeepADBNetworkActions {
         for (KeepADBTrustedNetwork.Entry entry : KeepADBTrustedNetwork.getEntries(activity)) {
             if (entry.bssid.equalsIgnoreCase(bssid)) {
                 if (KeepADBTrustedNetwork.remove(activity, entry.id)) {
+                    KeepADBFixedPort.evaluate(activity, "settings_network");
                     Toast.makeText(activity, activity.getString(R.string.network_ap_removed_toast,
                                     KeepADBNetworkDisplay.toastLabel(activity, entry.label, entry.bssid)),
                             Toast.LENGTH_SHORT).show();

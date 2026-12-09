@@ -127,6 +127,7 @@ final class KeepADBPairingTimeoutSection {
         };
         access.setOnCheckedChangeListener((b, checked) -> update.run());
         revoke.setOnCheckedChangeListener((b, checked) -> update.run());
+        destroy();
         activeDialog = dialog;
         dialog.setOnDismissListener(d -> {
             if (activeDialog == d) activeDialog = null;
@@ -138,6 +139,8 @@ final class KeepADBPairingTimeoutSection {
     private CheckBox checkBox(LinearLayout parent, int textRes) {
         CheckBox box = new CheckBox(activity);
         box.setText(textRes);
+        box.setSaveEnabled(false);
+        box.setChecked(false);
         box.setMinHeight(KeepADBUiKit.dp(activity, 48));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

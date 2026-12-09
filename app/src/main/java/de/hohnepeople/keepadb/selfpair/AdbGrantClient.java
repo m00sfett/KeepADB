@@ -79,7 +79,7 @@ final class AdbGrantClient {
     }
 
     private static void checkPackage(String packageName) {
-        if (!packageName.matches("[A-Za-z0-9_.]+")) {
+        if (packageName == null || !packageName.matches("[A-Za-z0-9_.]+")) {
             throw new IllegalArgumentException("not a package name");
         }
     }
@@ -250,12 +250,19 @@ final class AdbGrantClient {
         header.getInt();
         int magic = header.getInt();
         if (magic != ~command || length < 0 || length > MAX_ACCEPTED_PAYLOAD) {
-            throw new IOException("malformed adb message");
+            throw new ProtocolException("malformed adb message");
         }
         if (length > maxData) {
             throw new OversizedException(length);
         }
         return new Message(command, arg0, arg1, Bytes.readFully(in, length));
+    }
+
+    /** A frame whose ADB header or magic failed validation (#1161). */
+    static final class ProtocolException extends IOException {
+        ProtocolException(String message) {
+            super(message);
+        }
     }
 
     /** A payload longer than the caller's budget; its body was not read. */

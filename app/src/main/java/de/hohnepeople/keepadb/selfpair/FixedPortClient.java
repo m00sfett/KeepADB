@@ -142,7 +142,9 @@ class FixedPortClient {
                             ? new UnauthorizedException("adbd ended the connection: " + e) : e;
                 }
                 if (reply.command != AdbGrantClient.A_CNXN) {
-                    throw new UnauthorizedException("adbd did not accept the connection");
+                    // #1161: TLS already accepted our client certificate; a non-CNXN frame is a
+                    // protocol mismatch, not a key rejection.
+                    throw new IOException("adbd did not accept the connection");
                 }
                 if (!allowed.getAsBoolean()) {
                     throw new NotAllowedException();
@@ -201,7 +203,10 @@ class FixedPortClient {
      * alert, an orderly close or a reset) rather than our own timeout or deadline.
      */
     static boolean rejectedAfterHandshake(IOException e, boolean deadlineExpired) {
-        return !deadlineExpired && !(e instanceof InterruptedIOException);
+        return !deadlineExpired
+                && !(e instanceof InterruptedIOException)
+                && !(e instanceof AdbGrantClient.OversizedException)
+                && !(e instanceof AdbGrantClient.ProtocolException);
     }
 
     private Socket connect(InetAddress host, int port) throws IOException {
@@ -276,7 +281,9 @@ class FixedPortClient {
             throw new RefusedException("adbd refused " + service.name);
         }
         if (message.command != AdbGrantClient.A_OKAY) {
-            throw new IOException("unexpected adb message");
+            // #1161: the service open request already went out on the wire; treat an unexpected
+            // reply conservatively like a dropped connection so FixedPortEngine verifies the port.
+            return;
         }
         ByteArrayOutputStream status = new ByteArrayOutputStream();
         try {

@@ -886,6 +886,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="fixed_port_channel_name">Cảnh báo về cổng TCP cố định</string>
     <string name="fixed_port_teardown_failed_title">Cổng cố định có thể vẫn đang mở</string>
     <string name="fixed_port_teardown_failed_text">KeepADB không đóng được cổng không mã hóa %1$d. Cổng có thể vẫn mở cho đến khi điện thoại khởi động lại. Hãy khởi động lại điện thoại để đóng cổng.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">KeepADB không đóng được cổng cố định không mã hóa. Cổng có thể vẫn mở cho đến khi điện thoại khởi động lại. Hãy khởi động lại điện thoại để đóng cổng.</string>
     <string name="fixed_port_status_cleanup_required">Không thể xóa khóa ADB. Nhấn “Xóa khóa và tắt” để thử lại.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB không khởi động được dịch vụ giám sát nên đã không mở cổng. Hãy thử lại khi KeepADB đang mở.</string>
     <string name="fixed_port_reason_persistence">KeepADB không lưu được trạng thái cổng nên đã không mở cổng.</string>

@@ -204,6 +204,7 @@ final class KeepADBOnboarding {
             KeepADBTrustedNetwork.setTrustByNameEnabled(context, byName);
         }
         KeepADBService.sync(context);
+        KeepADBFixedPort.evaluate(context, "protection_level");
     }
 
     // ---- Test seam --------------------------------------------------------------------------------

@@ -24,6 +24,47 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.32] - Unreleased
+
+### Fixed
+- **Fixed port watcher restarts after app updates even with Keep-Alive off** (#1153). `BootReceiver`
+  now enters the watcher start branch on `ACTION_MY_PACKAGE_REPLACED` whenever
+  `KeepADBFixedPort.needsWatch()` is true, not only when Keep-Alive is enabled, so an open
+  unencrypted fixed port does not stay unwatched after an update.
+- **Overlapping fixed-port activations and watcher readiness race** (#1154). `KeepADBFixedPort`
+  tracks in-flight activations with an `AtomicInteger` instead of a single boolean (and Settings
+  disables "Activate" while an activation is running) so a failing first attempt cannot stop the
+  watcher while a second attempt is queued. `KeepADBService.onStartCommand()` checks
+  `!shouldRun()` before marking `foregroundReady` / `foregroundRunning`, resets both on early
+  stop, and announces `foregroundRunning` only after the ADB observer and network callback are
+  registered.
+- **Fixed-port teardown-failure notification respects Notification Privacy** (#1155). When
+  "Hide details in notifications" is on, the teardown-failure warning omits the port number (with a
+  port-free `publicVersion` on the lock screen) and re-renders immediately when Notification or
+  Lock Screen Privacy is toggled or imported.
+- **Keep-Alive AP-roaming wakeup no longer loops on RSSI updates** (#1156).
+  `KeepADBService.onCapabilitiesChanged()` wakes `recheckAndEnable()` only while recovery backoff
+  is active and only once per changed BSSID (reset on network loss/availability or when backoff
+  clears), eliminating repeated main-thread `commit()` calls and diagnostics flooding on an
+  untrusted access point.
+- **Fixed-port TLS discovery reaches the LAN IPv4 fallback on loopback-blocking OEMs** (#1158).
+  `KeepADBFixedPort.tlsPorts()` keeps a known endpoint port as a candidate when the loopback probe
+  and loopback scan fail, so `FixedPortEngine.activate()` can fall back to the Wi-Fi IPv4 address.
+- **Immediate fixed-port teardown evaluation on trust and import changes** (#1159).
+  `KeepADBFixedPort.evaluate()` now runs right away after settings import, network security-check
+  activation, access-point removal, network blocking, protection-level changes, and `NOT_VERIFIED`
+  activations where the port may be open.
+- **Fixed-port protocol error handling** (#1161). Post-handshake malformed or oversized ADB frames
+  and non-`A_CNXN` replies no longer trigger a false `NEEDS_REPAIR` prompt; unexpected non-`A_CLSE`
+  frames after `A_OPEN` return conservatively so `FixedPortEngine.activate()` verifies whether the
+  port opened instead of clearing `portMayBeOpen`.
+- **Defensive hardening and cleanup** (#1163). `KeepADBPairingTimeout.write()` now catches
+  `RuntimeException`, `KeepADBPairingTimeoutSection` dismisses any prior dialog and disables state
+  restoration on its confirmation checkboxes, `AdbGrantClient.checkPackage()` rejects `null` with
+  `IllegalArgumentException`, the obsolete `KeepADBUsbReceiver` keep rule was removed from
+  `proguard-rules.pro`, and `docs/automation.md` clarifies that automation replies always report
+  the TLS Wifi-ADB endpoint.
+
 ## [1.16.31] - Unreleased
 
 ### Changed

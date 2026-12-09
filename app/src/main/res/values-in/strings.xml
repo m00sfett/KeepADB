@@ -886,6 +886,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="fixed_port_channel_name">Peringatan port TCP tetap</string>
     <string name="fixed_port_teardown_failed_title">Port tetap mungkin masih terbuka</string>
     <string name="fixed_port_teardown_failed_text">KeepADB tidak dapat menutup port tanpa enkripsi %1$d. Port itu mungkin tetap terbuka sampai ponsel dimulai ulang. Mulai ulang ponsel untuk menutupnya.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">KeepADB tidak dapat menutup port tetap tanpa enkripsi. Port itu mungkin tetap terbuka sampai ponsel dimulai ulang. Mulai ulang ponsel untuk menutupnya.</string>
     <string name="fixed_port_status_cleanup_required">Kunci ADB tidak dapat dihapus. Ketuk “Hapus kunci &amp; nonaktifkan” untuk mencoba lagi.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB tidak dapat memulai layanan pemantauannya, jadi port tidak dibuka. Coba lagi saat KeepADB terbuka.</string>
     <string name="fixed_port_reason_persistence">KeepADB tidak dapat menyimpan status port, jadi port tidak dibuka.</string>

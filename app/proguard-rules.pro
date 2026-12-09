@@ -15,7 +15,6 @@
 -keep class de.hohnepeople.keepadb.KeepADBTileService
 -keep class de.hohnepeople.keepadb.KeepADBWidget
 -keep class de.hohnepeople.keepadb.BootReceiver
--keep class de.hohnepeople.keepadb.KeepADBUsbReceiver
 -keep class de.hohnepeople.keepadb.KeepADBReceiver
 
 # Keep line numbers in stack traces for crash reports gathered via the in-app issue reporter,

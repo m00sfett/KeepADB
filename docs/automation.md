@@ -66,7 +66,7 @@ After the action runs, the automation host sets these local variables:
 | `%kadb_result` | `ok`, `rejected_token`, `rejected_network`, `failed_permission`, `failed`, `disabled` (interface off) or `invalid_config` |
 | `%kadb_state` | Wifi-ADB `on` or `off` (not set while the interface is off) |
 | `%kadb_keep_alive` | Keep-Alive `on` or `off` (not set while the interface is off) |
-| `%kadb_ip`, `%kadb_port` | Only for an action with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint |
+| `%kadb_ip`, `%kadb_port` | Only for an action with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint (always the TLS Wifi-ADB endpoint, not the optional fixed TCP port) |
 
 Any result other than `ok` marks the action as failed and puts the result string into `%errmsg`.
 Enable Tasker's *Continue Task After Error* if you want to handle errors in your task.
@@ -167,7 +167,7 @@ Action: `de.hohnepeople.keepadb.action.RESULT`
 | `result` | String | `ok`, `rejected_token`, `rejected_network`, `failed_permission` (missing `WRITE_SECURE_SETTINGS`), `failed` |
 | `wifi_adb` | boolean | Whether Wifi-ADB is on after the request |
 | `keep_alive` | boolean | Whether Keep-Alive is on |
-| `ip`, `port` | String, int | Only with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint |
+| `ip`, `port` | String, int | Only with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint (always the TLS Wifi-ADB endpoint, not the optional fixed TCP port) |
 
 New extras may be added in future versions; existing names and values stay backwards-compatible.
 

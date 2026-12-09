@@ -52,6 +52,9 @@ public class KeepADBService extends Service {
     private static final long RECHECK_MIN_INTERVAL_MS = 300;
     private long lastRecheckTime = 0;
     private final Runnable accessPointRecheck = this::recheckAndEnable;
+    // #1156: last BSSID woken up for an AP-change recovery check, so stationary RSSI updates on
+    // an untrusted AP do not re-run recheckAndEnable() on every capabilities callback.
+    private String lastAccessPointWakeupBssid;
     // #276: onCapabilitiesChanged() fires on every routine RSSI update, not just a roam, so the
     // re-verification it triggers is throttled independently of recheckAndEnable()'s own debounce.
     private long lastCapabilitiesRecheckTime = 0;
@@ -444,10 +447,9 @@ public class KeepADBService extends Service {
             failForegroundStart(startId, e);
             return START_NOT_STICKY;
         }
-        foregroundReady = true;
-        setForegroundRunning(true);
-        KeepADBDiagnostics.event(this, "service_start_command", "lifecycle", "ready", "foreground=true");
         if (!shouldRun(this)) {
+            foregroundReady = false;
+            setForegroundRunning(false);
             Log.i(TAG, "onStartCommand: service should not run; stopping foreground mode");
             KeepADBDiagnostics.event(this, "service_start_command", "lifecycle", "stopped", "should_not_run");
             KeepADBPeriodicReport.cancel(this);
@@ -455,10 +457,13 @@ public class KeepADBService extends Service {
             stopSelfResult(startId);
             return START_NOT_STICKY;
         }
+        foregroundReady = true;
         heartbeatNow();
         registerAdbObserver();
         registerNetworkCallback();
         startHeartbeatTicker();
+        setForegroundRunning(true);
+        KeepADBDiagnostics.event(this, "service_start_command", "lifecycle", "ready", "foreground=true");
         // #976: opt-in periodic webhook refresh while Keep-Alive and Webhook Sync are both active.
         KeepADBPeriodicReport.sync(this);
         recheckAndEnable();
@@ -727,6 +732,7 @@ public class KeepADBService extends Service {
                     if (network != null) {
                         availableWifiNetworks.add(network);
                     }
+                    lastAccessPointWakeupBssid = null;
                     Log.d(TAG, "NetworkCallback: Wi-Fi network available");
                     // #310: advance the generation *before* recheckAndEnable() plans a new
                     // intent, so the new intent is stamped with the network it was planned for
@@ -751,6 +757,7 @@ public class KeepADBService extends Service {
                         Log.d(TAG, "Ignoring network loss while another Wi-Fi network remains");
                         return;
                     }
+                    lastAccessPointWakeupBssid = null;
                     // #864: a manual exemption from the untrusted-network shutdown ends with Wi-Fi.
                     KeepADBUntrustedShutdown.onSessionEnded(KeepADBService.this);
                     // #1069: leaving the Wi-Fi leaves the trusted network: close the fixed port.
@@ -798,11 +805,17 @@ public class KeepADBService extends Service {
                 @Override
                 public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                     if (!foregroundReady) return;
-                    if (KeepADB.hasRecoveryAccessPointChanged(KeepADBService.this)
-                            && !heartbeatHandler.hasCallbacks(accessPointRecheck)) {
-                        // Coalesce updates arriving inside the main recheck's debounce. The
-                        // eventual check still evaluates Wi-Fi, trust and user intent from scratch.
-                        heartbeatHandler.postDelayed(accessPointRecheck, RECHECK_MIN_INTERVAL_MS);
+                    String changedBssid = KeepADB.changedRecoveryAccessPointBssid(KeepADBService.this);
+                    if (changedBssid != null) {
+                        if (!changedBssid.equalsIgnoreCase(lastAccessPointWakeupBssid)
+                                && !heartbeatHandler.hasCallbacks(accessPointRecheck)) {
+                            lastAccessPointWakeupBssid = changedBssid;
+                            // Coalesce updates arriving inside the main recheck's debounce. The
+                            // eventual check still evaluates Wi-Fi, trust and user intent from scratch.
+                            heartbeatHandler.postDelayed(accessPointRecheck, RECHECK_MIN_INTERVAL_MS);
+                        }
+                    } else {
+                        lastAccessPointWakeupBssid = null;
                     }
                     long now = SystemClock.elapsedRealtime();
                     if (now - lastCapabilitiesRecheckTime < CAPABILITIES_RECHECK_MIN_INTERVAL_MS) return;
@@ -856,6 +869,7 @@ public class KeepADBService extends Service {
 
     private void unregisterNetworkCallback() {
         heartbeatHandler.removeCallbacks(accessPointRecheck);
+        lastAccessPointWakeupBssid = null;
         if (!isRegisteredNetworkCallback || networkCallback == null) return;
         ConnectivityManager.NetworkCallback callback = networkCallback;
         isRegisteredNetworkCallback = false;

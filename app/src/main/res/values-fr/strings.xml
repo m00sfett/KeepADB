@@ -888,6 +888,7 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_channel_name">Alertes du port TCP fixe</string>
     <string name="fixed_port_teardown_failed_title">Le port fixe est peut-être encore ouvert</string>
     <string name="fixed_port_teardown_failed_text">KeepADB n\'a pas pu fermer le port non chiffré %1$d. Il peut rester ouvert jusqu\'au redémarrage du téléphone. Redémarrez le téléphone pour le fermer.</string>
+    <string name="fixed_port_teardown_failed_text_hidden">KeepADB n\'a pas pu fermer le port fixe non chiffré. Il peut rester ouvert jusqu\'au redémarrage du téléphone. Redémarrez le téléphone pour le fermer.</string>
     <string name="fixed_port_status_cleanup_required">La clé ADB n\'a pas pu être supprimée. Appuyez sur « Supprimer la clé et désactiver » pour réessayer.</string>
     <string name="fixed_port_reason_no_watcher">KeepADB n\'a pas pu démarrer son service de surveillance et n\'a donc pas ouvert le port. Réessayez avec KeepADB ouvert.</string>
     <string name="fixed_port_reason_persistence">KeepADB n\'a pas pu enregistrer l\'état du port et ne l\'a donc pas ouvert.</string>
