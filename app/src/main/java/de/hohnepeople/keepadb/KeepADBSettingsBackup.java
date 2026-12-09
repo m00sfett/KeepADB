@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * display options, the preselected timer duration, the profile switches (#1068) and the webhook
  * options, plus the webhook URL unless the user leaves it out.
  * Everything else is deliberately absent: the Keep-Alive switch itself (an import must never lead
- * to Wifi-ADB being turned on), the webhook on/off state (an import never starts reporting),
+ * to Wifi-ADB being turned on), the webhook main switch (an import never turns the webhook on),
  * run-time state such as force mode, a running timer and the active profile, histories,
  * diagnostics and bookkeeping, the app language
  * (Android keeps it per app) and the widgets (their IDs do not survive a reinstall). A secret such
