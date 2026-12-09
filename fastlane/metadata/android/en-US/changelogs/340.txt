@@ -1,0 +1,1 @@
+Automation: the count of rejected requests in Settings now updates while the page is open, instead of only after reopening it. The security notes now say exactly which webhook switch the settings backup leaves out.

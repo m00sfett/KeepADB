@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class KeepADBAutomationSectionTest {
     private final Context context = ApplicationProvider.getApplicationContext();
     private final AtomicLong clock = new AtomicLong(1_000_000L);
+    private ActivityController<SettingsActivity> controller;
 
     @Before
     public void setUp() {
@@ -37,6 +38,7 @@ public class KeepADBAutomationSectionTest {
 
     @After
     public void tearDown() {
+        if (controller != null) controller.pause().stop().destroy();
         KeepADBAutomation.setClockForTesting(null);
         KeepADBAutomation.resetFloodStateForTesting();
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
@@ -49,8 +51,7 @@ public class KeepADBAutomationSectionTest {
 
     @Test
     public void rejectionsWhileThePageIsOpen_updateTheCounter() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         assertEquals(context.getString(R.string.settings_automation_rejected_none), rejected(activity));
 
@@ -66,8 +67,7 @@ public class KeepADBAutomationSectionTest {
 
     @Test
     public void afterLeavingThePage_rejectionsNoLongerReachIt() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         controller.pause();
 

@@ -391,7 +391,8 @@ holds the names and addresses of your trusted and blocked networks and, unless y
 the webhook URL; treat it like the webhook URL itself. It never contains diagnostics, the
 Keep-Alive switch, the webhook's main on/off switch (`register_webhook_enabled`), or any
 permission, and an import cannot turn Wifi-ADB on. The webhook's options, such as the periodic
-refresh switch and interval, are exported like other settings and never turn the webhook on. Diagnostics are not uploaded automatically; see
+refresh switch and interval, are exported like other settings; they never turn the webhook on, but
+with the webhook already on an import can start or change its periodic refresh. Diagnostics are not uploaded automatically; see
 [Diagnostics export](docs/diagnostics.md) for sharing and redaction details.
 
 ## Supported versions

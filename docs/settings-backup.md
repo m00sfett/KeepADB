@@ -32,8 +32,9 @@ up in the file.
   `adb shell pm grant`; no file can grant it.
 - **The Keep-Alive switch** and the **webhook's main on/off switch** (`register_webhook_enabled`):
   an import must not lead to Wifi-ADB being turned on or to reports being sent. The user switches
-  both on again. The webhook options above (periodic refresh switch and interval) are restored,
-  but they only take effect while the main switch is on.
+  both on again. The webhook options above (periodic refresh switch and interval) are restored and
+  take effect only while the main switch is on: with Keep-Alive, the webhook and a valid URL
+  already on, an import can start, stop or reschedule the periodic refresh.
 - **Run-time state**: Force mode, a running Wifi-ADB timer, the active profile switch, the last on/off intent, manual exemptions, prompt and report
   histories, diagnostics, webhook bookkeeping and the setup assistant's progress.
 - **Fixed-port confirmations** (#1069, #1068): neither the global risk confirmation nor a
