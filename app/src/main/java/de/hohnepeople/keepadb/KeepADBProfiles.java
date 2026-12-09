@@ -230,23 +230,45 @@ final class KeepADBProfiles {
         if (!isFixedPortConfirmed(app, profile.slot)) {
             KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "fixed_port_skipped",
                     "slot=" + profile.slot + " reason=not_confirmed");
+            // #1152: applyBundle deferred stopping the watcher for profile.fixedPort; sync now.
+            KeepADBService.sync(app);
             return REASON_NOT_CONFIRMED;
         }
-        if (KeepADBFixedPort.isActive(app)) return null;
+        if (KeepADBFixedPort.isActive(app)) {
+            KeepADBService.sync(app);
+            return null;
+        }
         String token = KeepADBPreferences.prefs(app)
                 .getString(key(profile.slot, FIELD_FIXED_PORT_CONFIRMED), null);
+        // #1151: require this profile to remain the active slot until tcpip: goes out (a direct
+        // call with no active slot keeps 0 as baseline so switching to another profile still aborts).
+        int expectedActiveSlot = activeSlot(app) == 0 ? 0 : profile.slot;
         // Records a refusal itself, so Settings shows the same reason. The guard runs again right
         // before every tcpip: (#1068 b review): an import or a saved "off" meanwhile stops it.
         // Propagate synchronous skip reasons including REASON_NO_WATCHER (#1105).
         String reason = KeepADBFixedPort.requestActivation(app,
-                () -> stillConfirmed(app, profile.slot, token));
+                () -> stillConfirmed(app, profile.slot, token, expectedActiveSlot));
+        if (KeepADBFixedPort.REASON_NO_WATCHER.equals(reason) && !KeepADBService.shouldRun(app)) {
+            // #1152: applyBundle deferred stopping a previously running watcher; stop it directly
+            // without calling sync() so #1105's refusal-toast suppression stays intact.
+            KeepADBService.stop(app);
+        }
         return KeepADBFixedPort.GUARD_REFUSED.equals(reason) ? REASON_NOT_CONFIRMED : reason;
     }
 
-    /** The option is still on and the stored confirmation is still the one captured at "on". */
+    /** The slot is still active, its option is on, and its stored confirmation matches "on". */
     static boolean stillConfirmed(Context app, int slot, String token) {
+        return stillConfirmed(app, slot, token, slot);
+    }
+
+    private static boolean stillConfirmed(Context app, int slot, String token,
+            int expectedActiveSlot) {
+        int currentActive = activeSlot(app);
+        boolean activeOk = expectedActiveSlot == 0
+                ? (currentActive == 0 || currentActive == slot)
+                : currentActive == slot;
         Profile profile = load(app, slot);
-        return profile != null && profile.fixedPort && token != null
+        return activeOk && profile != null && profile.fixedPort && token != null
                 && isFixedPortConfirmed(app, slot)
                 && token.equals(KeepADBPreferences.prefs(app)
                         .getString(key(slot, FIELD_FIXED_PORT_CONFIRMED), null));
@@ -279,6 +301,7 @@ final class KeepADBProfiles {
         if (Boolean.TRUE.equals(on) || KeepADB.isManualEnablePending()) return false;
         if (on == null) return true; // Unknown: shown inactive, but not forgotten on a failed read.
         onWifiAdbOff(context);
+        KeepADBWidgetRefreshJob.cancelIfUnneeded(context);
         return true;
     }
 
@@ -306,6 +329,17 @@ final class KeepADBProfiles {
      */
     static KeepADB.ToggleResult activate(Context context, int slot,
             Consumer<KeepADB.ToggleResult> settled) {
+        return activate(context, slot, settled, false);
+    }
+
+    /**
+     * {@link #activate(Context, int, Consumer)} where {@code willRequestFixedPort} tells
+     * {@link #applyBundle} that {@code settled} will immediately call {@link #requestFixedPort}
+     * on {@code APPLIED}, so a running watcher service is not stopped before the port claims it
+     * (#1152).
+     */
+    static KeepADB.ToggleResult activate(Context context, int slot,
+            Consumer<KeepADB.ToggleResult> settled, boolean willRequestFixedPort) {
         Profile profile = load(context, slot);
         if (profile == null) return null;
         Context app = context.getApplicationContext();
@@ -313,11 +347,11 @@ final class KeepADBProfiles {
                 "slot=" + slot);
         Consumer<KeepADB.ToggleResult> onResult = result -> {
             if (result == KeepADB.ToggleResult.APPLIED) {
-                applyBundle(app, profile);
+                applyBundle(app, profile, profile.fixedPort && willRequestFixedPort);
             } else {
                 KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "not_applied",
                         "slot=" + slot + " result=" + result);
-                refresh(app);
+                refresh(app, true);
             }
             if (settled != null) settled.accept(result);
         };
@@ -337,7 +371,7 @@ final class KeepADBProfiles {
         return activate(context, slot, null);
     }
 
-    private static void applyBundle(Context app, Profile profile) {
+    private static void applyBundle(Context app, Profile profile, boolean deferServiceStop) {
         if (profile.timer == null) {
             // Held back until now (KeepADBManualToggle): "on" without a timer means no limit.
             // Retired without its end: a due expiry must not switch this fresh "on" off again.
@@ -357,9 +391,14 @@ final class KeepADBProfiles {
             KeepADBForceMode.endNow(app, "profile");
         }
         KeepADBPreferences.prefs(app).edit().putInt(KEY_ACTIVE, profile.slot).apply();
+        // #1151: switching to a profile without the fixed TCP port closes any open fixed port
+        // (KEY_ACTIVE is already updated above so any in-flight activation aborts immediately).
+        if (!profile.fixedPort) {
+            KeepADBFixedPort.requestTeardown(app, KeepADB.SOURCE_PROFILE);
+        }
         // Watches adb_wifi_enabled while the profile is active, also without Keep-Alive.
         KeepADBWidgetRefreshJob.schedule(app);
-        refresh(app);
+        refresh(app, !deferServiceStop);
     }
 
     /** The explicit off: Wifi-ADB off, which also stops the timer and the force mode. */
@@ -368,13 +407,20 @@ final class KeepADBProfiles {
         KeepADBDiagnostics.event(app, "profile", KeepADB.SOURCE_PROFILE, "deactivate",
                 "slot=" + slot);
         KeepADB.ToggleResult result = KeepADB.setEnabled(app, false, KeepADB.SOURCE_PROFILE);
-        if (result.isSuccess()) onWifiAdbOff(app);
-        refresh(app);
+        if (result.isSuccess()) {
+            onWifiAdbOff(app);
+            KeepADBWidgetRefreshJob.cancelIfUnneeded(app);
+        }
+        refresh(app, true);
         return result;
     }
 
-    private static void refresh(Context app) {
-        KeepADBService.sync(app);
+    private static void refresh(Context app, boolean allowServiceStop) {
+        // #1152: when the caller is about to request the fixed port, do not tear down a running
+        // watcher service first (Android 14+ would refuse restarting it from the tile background).
+        if (allowServiceStop || KeepADBService.shouldRun(app)) {
+            KeepADBService.sync(app);
+        }
         KeepADBWidget.refreshAll(app);
         KeepADBEndpointCoordinator.refresh(app);
         KeepADBTileService.requestRefresh(app);

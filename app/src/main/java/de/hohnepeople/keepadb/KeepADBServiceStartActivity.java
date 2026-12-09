@@ -58,6 +58,9 @@ public class KeepADBServiceStartActivity extends Activity {
     static final long UNLOCK_REQUEST_TIMEOUT_MS = 120_000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable expireResume = () -> {
+        if (!this.done) skip("trampoline resume_timeout");
+    };
 
     /** Set once the action ran or the activity gave up; nothing acts after that. */
     private boolean done;
@@ -144,7 +147,14 @@ public class KeepADBServiceStartActivity extends Activity {
             skip("trampoline unlock_failed");
             return;
         }
-        if (resumed) run();
+        if (resumed) {
+            run();
+        } else {
+            // #1162: if another screen covers the trampoline after unlock, expire the request
+            // instead of running it arbitrarily late when the user returns to the task.
+            handler.removeCallbacks(expireResume);
+            handler.postDelayed(expireResume, UNLOCK_RESULT_GRACE_MS);
+        }
     }
 
     /** #1109 review: a cancelled prompt ends the request, even if the device is unlocked later. */
@@ -161,6 +171,7 @@ public class KeepADBServiceStartActivity extends Activity {
     private void run() {
         if (done) return;
         done = true;
+        handler.removeCallbacks(expireResume);
         Intent intent = getIntent();
         String action = intent.getStringExtra(EXTRA_ACTION);
         long generation = intent.getLongExtra(EXTRA_GENERATION, 0L);
@@ -240,12 +251,14 @@ public class KeepADBServiceStartActivity extends Activity {
                     Toast.makeText(this, KeepADBProfileTileService.fixedPortSkippedText(this,
                             skipped), Toast.LENGTH_LONG).show();
                 }
-                if (profile.force != null) startActivity(ProfileActivity.intent(this, slot, true));
+                if (profile.force != null && !isFinishing() && !isDestroyed()) {
+                    startActivity(ProfileActivity.intent(this, slot, true));
+                }
             } else if (result != KeepADB.ToggleResult.SUPERSEDED) {
                 KeepADBToggleGate.showToggleErrorToast(this, result);
             }
             finishWithSync();
-        });
+        }, true);
         return true;
     }
 

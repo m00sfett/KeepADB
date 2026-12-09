@@ -153,6 +153,53 @@ public class KeepADBTileUnlockGateTest {
     }
 
     @Test
+    @Config(sdk = 31)
+    public void trampolineExpiresWhenResumeDoesNotFollowPausedUnlock() throws Exception {
+        KeepADBFakeSettingsGateway gateway = offState();
+        setDeviceLocked(true);
+        KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+        shadowOf(keyguard).setKeyguardLocked(true);
+        CapturingTileService tile = startTile(CapturingTileService.class);
+        Intent trampoline;
+        try {
+            tile.onClick();
+            trampoline = shadowOf((Application) context).getNextStartedActivity();
+            assertNotNull(trampoline);
+        } finally {
+            tile.onStopListening();
+        }
+
+        org.robolectric.android.controller.ActivityController<KeepADBServiceStartActivity> controller =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        java.lang.reflect.Field field =
+                org.robolectric.shadows.ShadowKeyguardManager.class.getDeclaredField("callback");
+        field.setAccessible(true);
+        KeyguardManager.KeyguardDismissCallback callback =
+                (KeyguardManager.KeyguardDismissCallback) field.get(null);
+        assertNotNull(callback);
+
+        // Activity is paused (covered by another screen) when unlock succeeds.
+        controller.pause();
+        setDeviceLocked(false);
+        shadowOf(keyguard).setKeyguardLocked(false);
+        callback.onDismissSucceeded();
+
+        // Advance past UNLOCK_RESULT_GRACE_MS without resuming: request must expire (#1162).
+        shadowOf(Looper.getMainLooper()).idleFor(
+                java.time.Duration.ofMillis(KeepADBServiceStartActivity.UNLOCK_RESULT_GRACE_MS + 100));
+        assertTrue("trampoline must finish after resume timeout (#1162)",
+                controller.get().isFinishing());
+        assertTrue(diagnostics().contains("trampoline resume_timeout"));
+
+        // A late resume must NOT execute the expired enable.
+        controller.resume();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("late resume after timeout must not write", gateway.writes.isEmpty());
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
     public void unlockCallbackRederivesStateAndNeverDisables() {
         KeepADBFakeSettingsGateway gateway = offState();
         setDeviceLocked(true);

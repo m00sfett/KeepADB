@@ -171,6 +171,8 @@ final class KeepADBTimer {
     // for an immediate one. Guarded by LOCK; process memory only (the window is 100 ms).
     private static String pendingStartState;
     private static State pendingStartPrevious;
+    // #1157: monotonic counter under LOCK so a superseded start never wipes a newer same-ms start.
+    private static long startGeneration;
     // #1016: set while start() is inside its own setEnabled(); an immediate failure there is
     // undone by start() itself, so the delayed-failure hook stands aside on this thread.
     private static final ThreadLocal<Boolean> IN_START_WRITE = new ThreadLocal<>();
@@ -259,36 +261,62 @@ final class KeepADBTimer {
         }
         KeepADBTimerNotice.cancelExpired(app);
         KeepADBDiagnostics.event(app, "timer", origin, "started", "duration=" + duration.token);
+        long startId;
         synchronized (LOCK) {
             // Before the write: a debounced switch-on may fail before this method returns.
+            startId = ++startGeneration;
             pendingStartState = encode(state);
             pendingStartPrevious = previous;
         }
+        boolean[] syncSettledFired = {false};
+        KeepADB.ToggleResult[] syncSettledResult = {null};
+        java.util.function.Consumer<KeepADB.ToggleResult> onToggleSettled = finalResult -> {
+            if (Boolean.TRUE.equals(IN_START_WRITE.get())) {
+                syncSettledFired[0] = true;
+                syncSettledResult[0] = finalResult;
+                return;
+            }
+            if (finalResult == KeepADB.ToggleResult.SUPERSEDED) {
+                // #1157: a debounced timer start overtaken by a non-timer profile or trust prompt
+                // must undo its persisted state if no newer start or state change replaced it.
+                if (restoreAfterFailedStart(app, startId, state, previous)) {
+                    KeepADBDiagnostics.event(app, "timer", origin, "cancelled",
+                            "result=" + finalResult + " delayed"
+                                    + (previous != null ? " previous_kept" : ""));
+                    scheduleExpiryAlarm(app);
+                    KeepADBService.sync(app);
+                    refreshSurfaces(app, false);
+                }
+            }
+            if (settled != null) settled.accept(finalResult);
+        };
         KeepADB.ToggleResult result;
         IN_START_WRITE.set(Boolean.TRUE);
         try {
-            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, null, settled);
+            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, null, onToggleSettled);
         } finally {
             IN_START_WRITE.remove();
         }
         if (result != KeepADB.ToggleResult.SCHEDULED) {
             synchronized (LOCK) {
-                if (encode(state).equals(pendingStartState)) {
+                if (startId == startGeneration && encode(state).equals(pendingStartState)) {
                     pendingStartState = null;
                     pendingStartPrevious = null;
                 }
             }
         }
         if (!result.isSuccess() && result != KeepADB.ToggleResult.SUPERSEDED) {
-            restoreAfterFailedStart(app, state, previous);
+            restoreAfterFailedStart(app, startId, state, previous);
             KeepADBDiagnostics.event(app, "timer", origin, "cancelled",
                     "result=" + result + (previous != null ? " previous_kept" : ""));
             scheduleExpiryAlarm(app);
             refreshSurfaces(app, false);
+            if (syncSettledFired[0] && settled != null) settled.accept(syncSettledResult[0]);
             return result;
         }
         scheduleExpiryAlarm(app);
         refreshSurfaces(app, true);
+        if (syncSettledFired[0] && settled != null) settled.accept(syncSettledResult[0]);
         return result;
     }
 
@@ -328,18 +356,25 @@ final class KeepADBTimer {
         });
     }
 
-    /** Undoes a start whose switch-on failed, unless something replaced its state meanwhile. */
-    private static void restoreAfterFailedStart(Context app, State started, State previous) {
+    /** Undoes a start whose switch-on failed or was superseded, unless replaced meanwhile. */
+    private static boolean restoreAfterFailedStart(Context app, long startId, State started,
+            State previous) {
         synchronized (LOCK) {
+            if (startId != startGeneration) return false;
+            String encoded = encode(started);
+            if (encoded.equals(pendingStartState)) {
+                pendingStartState = null;
+                pendingStartPrevious = null;
+            }
             String stored = prefs(app).getString(KEY_STATE, null);
-            if (stored == null || !stored.equals(encode(started))) return;
+            if (stored == null || !stored.equals(encoded)) return false;
             SharedPreferences.Editor editor = prefs(app).edit();
             if (previous != null) {
                 editor.putString(KEY_STATE, encode(previous));
             } else {
                 editor.remove(KEY_STATE);
             }
-            editor.commit();
+            return editor.commit();
         }
     }
 
@@ -772,6 +807,7 @@ final class KeepADBTimer {
         stateListener = null;
         noticeSink = null;
         synchronized (LOCK) {
+            startGeneration = 0L;
             pendingStartState = null;
             pendingStartPrevious = null;
         }
