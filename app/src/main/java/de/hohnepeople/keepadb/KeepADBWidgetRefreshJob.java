@@ -83,14 +83,33 @@ public class KeepADBWidgetRefreshJob extends JobService {
         if (scheduler != null) scheduler.cancel(JOB_ID);
     }
 
+    /**
+     * #1160: cancels the job when neither a widget is placed nor a profile switch is active.
+     * Safe to call after a profile ends; must not be called under {@link KeepADB}'s monitor.
+     */
+    static void cancelIfUnneeded(Context context) {
+        if (context == null) return;
+        try {
+            Context app = context.getApplicationContext();
+            if (KeepADBWidget.anyPlaced(app) || KeepADBProfiles.activeSlot(app) != 0) return;
+            JobScheduler scheduler = app.getSystemService(JobScheduler.class);
+            if (scheduler != null) scheduler.cancel(JOB_ID);
+        } catch (RuntimeException ignored) {
+            // Cancelling an optional observer job must never fail a toggle or reconcile.
+        }
+    }
+
     @Override
     public boolean onStartJob(JobParameters params) {
         // #1068: an off made anywhere ends the active profile switch (a preference write only).
         KeepADBProfiles.reconcile(this);
-        // Read-only: the widgets are drawn from the projection, nothing is sent or discovered.
+        // Read-only: widgets and tiles are drawn from the projection, nothing is sent or discovered.
         KeepADBWidget.refreshAllState(this);
-        // The trigger fires once; watch again for the next change.
-        schedule(this);
+        KeepADBTileService.requestRefresh(this);
+        // #1160: re-arm only while a widget is placed or a profile switch is still active.
+        if (KeepADBWidget.anyPlaced(this) || KeepADBProfiles.activeSlot(this) != 0) {
+            schedule(this);
+        }
         return false;
     }
 

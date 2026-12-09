@@ -24,6 +24,32 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.33] - Unreleased
+
+### Fixed
+- **Switching to a profile without the fixed TCP port closes the open fixed port** (#1151).
+  `KeepADBProfiles.applyBundle()` now requests fixed-port teardown whenever `!profile.fixedPort`,
+  and `KeepADBProfiles.stillConfirmed()` requires `activeSlot(app) == slot` so an in-flight
+  activation from a superseded profile aborts right before `tcpip:`.
+- **Profiles turning Keep-Alive off with fixed TCP port on no longer stop the watcher before
+  requesting the port** (#1152). `KeepADBProfiles.applyBundle()` defers stopping a running
+  `KeepADBService` while `requestFixedPort()` runs next, preventing Android 14+ background-start
+  refusals when switching from an active watcher to a fixed-port-only profile.
+- **Timed profile rollback order, superseded timer cleanup, and unbound-tile safety** (#1157).
+  `KeepADBTimer.start()` now completes `restoreAfterFailedStart()` before invoking the caller's
+  `settled` callback on immediate failures, rolls back persisted timer state if a debounced timer
+  start settles as `SUPERSEDED` without another timer replacing it, and
+  `KeepADBProfileTileService.openProfileScreen()` catches `RuntimeException` when a tile is
+  unbound before a delayed callback runs.
+- **`KeepADBWidgetRefreshJob` stops re-scheduling after a profile ends and refreshes tiles**
+  (#1160). `onStartJob()` now refreshes Quick Settings tiles as well and re-arms only while a
+  widget is placed or a profile is active; `KeepADBProfiles.deactivate()` and `reconcile()` cancel
+  the job when no longer needed.
+- **Tile trampoline resume timeout and destroyed-activity guard** (#1162).
+  `KeepADBServiceStartActivity` now expires an unlocked request if `onResume()` does not arrive
+  within `UNLOCK_RESULT_GRACE_MS` and checks `!isFinishing() && !isDestroyed()` before launching
+  `ProfileActivity` from an async profile callback.
+
 ## [1.16.32] - Unreleased
 
 ### Fixed

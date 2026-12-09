@@ -148,7 +148,7 @@ public abstract class KeepADBProfileTileService extends TileService {
                 KeepADBToggleGate.showToggleErrorToast(this, result);
             }
             updateTile();
-        });
+        }, true);
         // #1099: still inside the tap, where a collapse to an activity is allowed.
         KeepADBServiceStartActivity.launchFromTile(this);
         updateTile();
@@ -176,11 +176,18 @@ public abstract class KeepADBProfileTileService extends TileService {
     void openProfileScreen(boolean confirmForce) {
         Intent intent = ProfileActivity.intent(this, slot(), confirmForce)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, slot(), intent,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        } else {
-            startLegacy(intent);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startActivityAndCollapse(PendingIntent.getActivity(this, slot(), intent,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            } else {
+                startLegacy(intent);
+            }
+        } catch (RuntimeException notBound) {
+            // #1157: a debounced callback or unlockAndRun continuation may run after SystemUI
+            // unbound the tile service; log and abort instead of crashing the process.
+            KeepADBDiagnostics.event(this, "profile", KeepADB.SOURCE_PROFILE, "open_screen_failed",
+                    "slot=" + slot() + " confirmForce=" + confirmForce);
         }
     }
 

@@ -517,4 +517,99 @@ public class KeepADBProfileFixedPortTest {
         assertFalse("with a timer there is no warning",
                 visible(openScreen(1), R.id.profile_fixed_port_no_timer));
     }
+
+    // ---- Cross-profile transitions & watcher lifecycle (#1151, #1152) ------------------------
+
+    @Test
+    public void switchingToProfileWithoutFixedPort_closesActiveFixedPort() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        KeepADBProfiles.save(context, profile(2, null, false));
+
+        clickTile(1);
+        assertTrue(KeepADBFixedPort.isActive(context));
+        assertTrue(KeepADBTimer.isActive(context));
+        engine.calls.clear();
+
+        clickTile(2);
+
+        assertEquals(2, KeepADBProfiles.activeSlot(context));
+        assertFalse("profile 1's timer ended", KeepADBTimer.isActive(context));
+        assertTrue("switching to a non-fixed-port profile must close the fixed port (#1151)",
+                engine.calls.contains("teardown:5555"));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+    }
+
+    @Test
+    public void switchingToProfileWithoutFixedPort_abortsInFlightActivationOfOldProfile() {
+        setUpGlobal();
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        KeepADBProfiles.save(context, profile(2, null, false));
+        // While profile 1's activation is still discovering, user switches to profile 2.
+        engine.duringDiscovery = () -> {
+            engine.duringDiscovery = null;
+            KeepADBProfiles.activate(context, 2);
+        };
+
+        clickTile(1);
+
+        assertEquals(2, KeepADBProfiles.activeSlot(context));
+        assertFalse("in-flight activation of superseded profile 1 must abort before tcpip: (#1151)",
+                engine.calls.contains("tcpip:5555"));
+        assertFalse(KeepADBFixedPort.portMayBeOpen(context));
+    }
+
+    @Test
+    public void profileWithKeepAliveOffAndFixedPortOn_doesNotStopRunningWatcherBeforeRequestingPort() {
+        setUpGlobal();
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBService.setForegroundRunningForTests(true);
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(
+                1, "FixedOnly", KeepADBProfiles.Choice.OFF, null, null,
+                KeepADBProfiles.Choice.UNCHANGED, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        while (shadowOf((Application) context).getNextStoppedService() != null) {
+            // Drain prior service stops from setup.
+        }
+
+        try {
+            clickTile(1);
+
+            assertEquals("must not stop KeepADBService before requestFixedPort claims it (#1152)",
+                    null, shadowOf((Application) context).getNextStoppedService());
+            assertTrue(KeepADBFixedPort.isActive(context));
+            assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        } finally {
+            KeepADBService.setForegroundRunningForTests(false);
+        }
+    }
+
+    @Test
+    public void profileWithKeepAliveOffAndFixedPortOn_stopsRunningWatcherWhenWatcherStartRefused() {
+        setUpGlobal();
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBService.setForegroundRunningForTests(true);
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(
+                1, "FixedOnly", KeepADBProfiles.Choice.OFF, null, null,
+                KeepADBProfiles.Choice.UNCHANGED, true));
+        KeepADBProfiles.confirmFixedPort(context, 1);
+        watcher.startAccepted = false;
+        while (shadowOf((Application) context).getNextStoppedService() != null) {
+            // Drain prior service stops from setup.
+        }
+
+        try {
+            clickTile(1);
+
+            android.content.Intent stopped = shadowOf((Application) context).getNextStoppedService();
+            assertNotNull("leftover running watcher must be stopped on REASON_NO_WATCHER (#1152)",
+                    stopped);
+            assertEquals(KeepADBService.class.getName(), stopped.getComponent().getClassName());
+            assertFalse(KeepADBFixedPort.isActive(context));
+        } finally {
+            KeepADBService.setForegroundRunningForTests(false);
+        }
+    }
 }

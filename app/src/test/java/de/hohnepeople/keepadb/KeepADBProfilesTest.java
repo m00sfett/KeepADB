@@ -747,4 +747,111 @@ public class KeepADBProfilesTest {
             assertEquals(KeepADBSettingsBackup.Error.INVALID_VALUE, e.error);
         }
     }
+
+    @Test
+    public void timedProfileImmediateWriteFailure_rollsBackTimerBeforeSettledCallback() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED,
+                KeepADBTimer.Duration.HOUR_1, null));
+        gateway.setWriteSuccess(false);
+        boolean[] timerActiveInCallback = {true};
+        boolean[] shouldRunInCallback = {true};
+
+        KeepADB.ToggleResult result = KeepADBProfiles.activate(context, 1, r -> {
+            timerActiveInCallback[0] = KeepADBTimer.isActive(context);
+            shouldRunInCallback[0] = KeepADBService.shouldRun(context);
+        });
+
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED, result);
+        assertFalse("timer must already be rolled back when settled runs (#1157)",
+                timerActiveInCallback[0]);
+        assertFalse("service shouldRun must be false when settled runs (#1157)",
+                shouldRunInCallback[0]);
+    }
+
+    @Test
+    public void debouncedTimedProfileSupersededByFailingNonTimerProfile_doesNotLeakTimer() {
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED,
+                KeepADBTimer.Duration.HOUR_1, null));
+        KeepADBProfiles.save(context, profile(2, KeepADBProfiles.Choice.UNCHANGED, null, null));
+        offJustNow();
+
+        // Profile 1 (1h timer) schedules its debounced write.
+        List<KeepADB.ToggleResult> firstSettled = new ArrayList<>();
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBProfiles.activate(context, 1, firstSettled::add));
+        assertTrue(KeepADBTimer.isActive(context));
+
+        // Now gateway rejects writes, and Profile 2 (no timer) supersedes Profile 1 inside 100 ms.
+        gateway.setWriteSuccess(false);
+        KeepADB.ToggleResult second = KeepADBProfiles.activate(context, 2);
+        assertTrue("second profile either queues or fails immediately: " + second,
+                second == KeepADB.ToggleResult.SCHEDULED
+                        || second == KeepADB.ToggleResult.WRITE_REJECTED);
+
+        afterReenableGap();
+
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SUPERSEDED), firstSettled);
+        assertFalse("superseded debounced timed profile must not leak timer state (#1157)",
+                KeepADBTimer.isActive(context));
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void debouncedTimedProfileSupersededBySameDurationTimedProfile_keepsSecondTimer() {
+        KeepADBForceTestSupport.TestClock fixedClock = new KeepADBForceTestSupport.TestClock();
+        KeepADBTimer.setClockForTesting(fixedClock);
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.UNCHANGED,
+                KeepADBTimer.Duration.HOUR_1, null));
+        KeepADBProfiles.save(context, profile(2, KeepADBProfiles.Choice.UNCHANGED,
+                KeepADBTimer.Duration.HOUR_1, null));
+        offJustNow();
+
+        List<KeepADB.ToggleResult> firstSettled = new ArrayList<>();
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBProfiles.activate(context, 1, firstSettled::add));
+        // Second 1h-timer profile starts at the exact same timestamp (identical encoded KEY_STATE).
+        KeepADB.ToggleResult second = KeepADBProfiles.activate(context, 2);
+        assertTrue(second == KeepADB.ToggleResult.SCHEDULED
+                || second == KeepADB.ToggleResult.APPLIED);
+
+        afterReenableGap();
+
+        assertEquals(Collections.singletonList(KeepADB.ToggleResult.SUPERSEDED), firstSettled);
+        assertTrue("superseded first timer must not wipe out the newer same-ms timer (#1157)",
+                KeepADBTimer.isActive(context));
+        assertEquals(2, KeepADBProfiles.activeSlot(context));
+    }
+
+    @Test
+    public void openProfileScreenOnUnboundTile_catchesRuntimeExceptionInsteadOfCrashing() {
+        KeepADBProfileTileService tile = org.robolectric.Robolectric.buildService(
+                KeepADBProfileTileService.Slot1.class).create().get();
+        // Unbound TileService throws from startActivityAndCollapse on API 34; must not crash.
+        tile.openProfileScreen(true);
+
+        String export = KeepADBDiagnostics.export(context);
+        assertTrue("unbound tile failure must be logged rather than crashing (#1157)",
+                export.contains("outcome=open_screen_failed"));
+    }
+
+    @Test
+    public void widgetRefreshJob_stopsReschedulingAfterProfileEndsWithoutWidgets() {
+        android.app.job.JobScheduler scheduler =
+                context.getSystemService(android.app.job.JobScheduler.class);
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.OFF, null, null));
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        assertNotNull("job scheduled while profile is active",
+                scheduler.getPendingJob(KeepADBWidgetRefreshJob.JOB_ID));
+
+        // Wifi-ADB turns off outside KeepADB, then the content-triggered job runs once.
+        gateway.write(context, false);
+        scheduler.cancel(KeepADBWidgetRefreshJob.JOB_ID);
+        KeepADBWidgetRefreshJob job =
+                org.robolectric.Robolectric.buildService(KeepADBWidgetRefreshJob.class).create().get();
+        job.onStartJob(null);
+
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+        assertNull("job must not re-arm when profile ended and no widgets are placed (#1160)",
+                scheduler.getPendingJob(KeepADBWidgetRefreshJob.JOB_ID));
+    }
 }
