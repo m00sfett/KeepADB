@@ -253,6 +253,7 @@ public class SettingsActivity extends Activity {
         KeepADBPrivacyToggle.update(this);
         // #1034 review: a report finishing in the background updates the header's status line.
         RegisterStateNotifier.setListener(webhookStateListener);
+        automationSection.onResume(); // #1146
         fixedPortSection.onResume();
         pairingSection.onResume();
         refresh();

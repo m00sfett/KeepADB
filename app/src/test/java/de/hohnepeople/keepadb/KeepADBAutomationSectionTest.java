@@ -1,0 +1,82 @@
+package de.hohnepeople.keepadb;
+
+import static org.junit.Assert.assertEquals;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.os.Looper;
+import android.widget.TextView;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+import java.util.concurrent.atomic.AtomicLong;
+
+/** #1146: the rejection counter of the Automation card follows rejections while it is open. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class KeepADBAutomationSectionTest {
+    private final Context context = ApplicationProvider.getApplicationContext();
+    private final AtomicLong clock = new AtomicLong(1_000_000L);
+
+    @Before
+    public void setUp() {
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+        KeepADBAutomation.setClockForTesting(clock::get);
+        KeepADBAutomation.resetFloodStateForTesting();
+        KeepADBAutomation.enable(context);
+    }
+
+    @After
+    public void tearDown() {
+        KeepADBAutomation.setClockForTesting(null);
+        KeepADBAutomation.resetFloodStateForTesting();
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    private static String rejected(SettingsActivity activity) {
+        return String.valueOf(((TextView) activity.findViewById(R.id.settings_automation_rejected))
+                .getText());
+    }
+
+    @Test
+    public void rejectionsWhileThePageIsOpen_updateTheCounter() {
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        assertEquals(context.getString(R.string.settings_automation_rejected_none), rejected(activity));
+
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, null);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, null);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(true, rejected(activity).startsWith(
+                context.getString(R.string.settings_automation_rejected, 2, "").split("\\(")[0]));
+        assertEquals("the second rejection is still pending: the page wrote nothing", 1,
+                KeepADBPreferences.getAutomationRejectedCount(context));
+    }
+
+    @Test
+    public void afterLeavingThePage_rejectionsNoLongerReachIt() {
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        controller.pause();
+
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, null);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(context.getString(R.string.settings_automation_rejected_none), rejected(activity));
+
+        controller.resume();
+        assertEquals(true, rejected(activity).startsWith(
+                context.getString(R.string.settings_automation_rejected, 1, "").split("\\(")[0]));
+    }
+}
