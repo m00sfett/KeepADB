@@ -7,8 +7,9 @@ cd "$SCRIPT_DIR"
 echo "==> [1/5] Checking git diff..."
 git diff --check
 
-echo "==> [2/5] Checking i18n (copy-pasted-instead-of-translated strings)..."
+echo "==> [2/5] Checking i18n (copy-pasted-instead-of-translated strings) and release notes..."
 python3 bin/check-i18n
+python3 bin/release-notes --self-test
 
 echo "==> [3/5] Running tests, lint and debug build..."
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}"

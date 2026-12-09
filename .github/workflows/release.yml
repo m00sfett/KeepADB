@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # bin/release-notes needs the earlier release tags to find the previous release.
+          fetch-depth: 0
 
       - name: Verify release tag and version metadata consistency
         env:
@@ -92,6 +95,14 @@ jobs:
 
           echo "Fastlane changelog verified: $fastlane_file"
           echo "Release version metadata consistency check passed!"
+
+      - name: Build release notes from CHANGELOG.md
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 bin/release-notes --self-test
+          python3 bin/release-notes "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
 
       - name: Check translation consistency
         run: python3 bin/check-i18n
@@ -171,4 +182,4 @@ jobs:
             KeepADB-${{ github.ref_name }}.apk.sha256
           prerelease: ${{ contains(github.ref_name, '-beta.') }}
           make_latest: ${{ !contains(github.ref_name, '-beta.') }}
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-notes.md

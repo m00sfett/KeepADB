@@ -26,6 +26,14 @@ are retrospective issue-version records and were never published as separate rel
 
 ## [1.16.31] - Unreleased
 
+### Changed
+- **GitHub release notes come from `CHANGELOG.md`:** `release.yml` no longer uses GitHub's
+  generated pull request list. The new `bin/release-notes` collects every section newer than the
+  previous release tag (for a beta the previous beta or stable tag, for a stable release the
+  previous stable tag), unwraps continuation lines and adds a beta notice and the compare link;
+  the workflow publishes it via `body_path`. `bin/verify` and the release workflow run its
+  self-test. No app behavior changes and no version bump.
+
 ### Fixed
 - **Automation: the rejected-request counter updates while Settings is open** (#1146). The
   Automation card registers for new rejections while the page is in front; a flood leads to at
