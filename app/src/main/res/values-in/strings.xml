@@ -855,6 +855,8 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="fixed_port_status_working">Memproses…</string>
     <string name="fixed_port_status_active">Aktif di port %1$d. Koneksinya tidak dienkripsi.</string>
     <string name="fixed_port_status_not_active">Tidak aktif. %1$s Wifi-ADB tetap berjalan.</string>
+    <string name="fixed_port_status_not_active_short">Tidak aktif. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB mati. Nyalakan Wifi-ADB, lalu ketuk “Aktifkan” di Wi-Fi yang dipercaya.</string>
     <string name="fixed_port_reason_repair">Penyambungan tidak diterima lagi; sambungkan kunci kembali.</string>
     <string name="fixed_port_reason_unreachable">KeepADB tidak dapat menjangkau Wifi-ADB di ponsel ini.</string>
     <string name="fixed_port_reason_refused">Android menolak membuka port.</string>

@@ -856,6 +856,8 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_status_working">Läuft…</string>
     <string name="fixed_port_status_active">Aktiv auf Port %1$d. Die Verbindung ist nicht verschlüsselt.</string>
     <string name="fixed_port_status_not_active">Nicht aktiv. %1$s Wifi-ADB läuft weiter.</string>
+    <string name="fixed_port_status_not_active_short">Nicht aktiv. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB ist aus. Schalte Wifi-ADB ein und tippe dann in einem vertrauten WLAN auf „Aktivieren“.</string>
     <string name="fixed_port_reason_repair">Die Kopplung wird nicht mehr akzeptiert; kopple den Schlüssel erneut.</string>
     <string name="fixed_port_reason_unreachable">KeepADB hat Wifi-ADB auf diesem Telefon nicht erreicht.</string>
     <string name="fixed_port_reason_refused">Android hat das Öffnen des Ports abgelehnt.</string>

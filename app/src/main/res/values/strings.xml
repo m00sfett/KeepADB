@@ -875,6 +875,8 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="fixed_port_status_working">Working…</string>
     <string name="fixed_port_status_active">Active on port %1$d. The connection is not encrypted.</string>
     <string name="fixed_port_status_not_active">Not active. %1$s Wifi-ADB keeps running.</string>
+    <string name="fixed_port_status_not_active_short">Not active. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB is off. Turn Wifi-ADB on, then tap “Activate” in a trusted Wi-Fi.</string>
     <string name="fixed_port_reason_repair">The pairing is no longer accepted; pair the key again.</string>
     <string name="fixed_port_reason_unreachable">KeepADB could not reach Wifi-ADB on this phone.</string>
     <string name="fixed_port_reason_refused">Android refused to open the port.</string>

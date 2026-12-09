@@ -24,6 +24,27 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.30] - Unreleased
+
+### Fixed
+- **Fixed port: the card follows the Wifi-ADB state** (#1141, #1142). With Wifi-ADB known to be
+  off, the status no longer says "Ready" or "Wifi-ADB keeps running" but "Wifi-ADB is off. Turn
+  Wifi-ADB on, then tap “Activate” in a trusted Wi-Fi.", and "Activate" is disabled until Wifi-ADB
+  is on. The card observes `adb_wifi_enabled` while the Settings page is open. After a failed
+  activation the sentence "Wifi-ADB keeps running" is only shown while Wifi-ADB is known to be on;
+  an unreadable state uses the short form without it.
+- **Fixed port: a refused port number says why** (#1143). An out-of-range port shows "Enter a port
+  from 1024 to 65535." as text below the field (polite live region) in addition to the field
+  error, and the text disappears as soon as the port is edited.
+- **Fixed port: the confirmation boxes always start empty** (#1145, hardening; the single
+  observation was not reproduced). The dialog's check boxes no longer take part in view state
+  saving and are unticked explicitly on every opening.
+
+### Documentation
+- `docs/fixed-port.md`: switching off "Wireless debugging" in Android's settings also closes the
+  fixed port, because the watch service tears it down on the observed change; turning Wifi-ADB on
+  again does not reopen it (#1144).
+
 ## [1.16.29] - Unreleased
 
 ### Changed

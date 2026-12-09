@@ -857,6 +857,8 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_status_working">En cours…</string>
     <string name="fixed_port_status_active">Actif sur le port %1$d. La connexion n\'est pas chiffrée.</string>
     <string name="fixed_port_status_not_active">Inactif. %1$s Wifi-ADB continue de fonctionner.</string>
+    <string name="fixed_port_status_not_active_short">Inactif. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB est désactivé. Activez Wifi-ADB, puis appuyez sur « Activer » sur un Wi-Fi approuvé.</string>
     <string name="fixed_port_reason_repair">L\'association n\'est plus acceptée ; associez à nouveau la clé.</string>
     <string name="fixed_port_reason_unreachable">KeepADB n\'a pas pu joindre Wifi-ADB sur ce téléphone.</string>
     <string name="fixed_port_reason_refused">Android a refusé d\'ouvrir le port.</string>

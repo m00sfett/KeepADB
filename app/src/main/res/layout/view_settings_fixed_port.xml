@@ -104,6 +104,18 @@
             android:textColorHint="@color/night_muted"
             android:textSize="14sp" />
 
+        <!-- #1143: the reason for a refused port, visible next to the field. -->
+        <TextView
+            android:id="@+id/settings_fixed_port_port_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/link_red"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/settings_fixed_port_status"
             android:layout_width="match_parent"

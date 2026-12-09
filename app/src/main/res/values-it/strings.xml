@@ -857,6 +857,8 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_status_working">In corso…</string>
     <string name="fixed_port_status_active">Attiva sulla porta %1$d. La connessione non è crittografata.</string>
     <string name="fixed_port_status_not_active">Non attiva. %1$s Wifi-ADB continua a funzionare.</string>
+    <string name="fixed_port_status_not_active_short">Non attiva. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB è disattivato. Attiva Wifi-ADB, poi tocca “Attiva” su un Wi-Fi affidabile.</string>
     <string name="fixed_port_reason_repair">L\'accoppiamento non è più accettato; accoppia di nuovo la chiave.</string>
     <string name="fixed_port_reason_unreachable">KeepADB non è riuscito a raggiungere Wifi-ADB su questo telefono.</string>
     <string name="fixed_port_reason_refused">Android ha rifiutato di aprire la porta.</string>

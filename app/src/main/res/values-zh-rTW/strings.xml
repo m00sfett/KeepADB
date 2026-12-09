@@ -855,6 +855,8 @@
     <string name="fixed_port_status_working">處理中…</string>
     <string name="fixed_port_status_active">已在連接埠 %1$d 上啟動。連線未加密。</string>
     <string name="fixed_port_status_not_active">未啟動。%1$s Wifi-ADB 持續執行。</string>
+    <string name="fixed_port_status_not_active_short">未啟動。%1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB 已關閉。請開啟 Wifi-ADB，然後在已信任的 Wi-Fi 中點選「啟動」。</string>
     <string name="fixed_port_reason_repair">配對已不再被接受；請重新配對金鑰。</string>
     <string name="fixed_port_reason_unreachable">KeepADB 無法連線到這支手機上的 Wifi-ADB。</string>
     <string name="fixed_port_reason_refused">Android 拒絕開啟該連接埠。</string>

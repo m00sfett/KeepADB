@@ -855,6 +855,8 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="fixed_port_status_working">Đang xử lý…</string>
     <string name="fixed_port_status_active">Đang hoạt động trên cổng %1$d. Kết nối không được mã hóa.</string>
     <string name="fixed_port_status_not_active">Không hoạt động. %1$s Wifi-ADB vẫn tiếp tục chạy.</string>
+    <string name="fixed_port_status_not_active_short">Không hoạt động. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB đang tắt. Hãy bật Wifi-ADB, rồi nhấn “Kích hoạt” trên Wi-Fi được tin cậy.</string>
     <string name="fixed_port_reason_repair">Ghép nối không còn được chấp nhận; hãy ghép nối lại khóa.</string>
     <string name="fixed_port_reason_unreachable">KeepADB không kết nối được với Wifi-ADB trên điện thoại này.</string>
     <string name="fixed_port_reason_refused">Android đã từ chối mở cổng.</string>

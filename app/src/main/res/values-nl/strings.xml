@@ -856,6 +856,8 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_status_working">Bezig…</string>
     <string name="fixed_port_status_active">Actief op poort %1$d. De verbinding is niet versleuteld.</string>
     <string name="fixed_port_status_not_active">Niet actief. %1$s Wifi-ADB blijft draaien.</string>
+    <string name="fixed_port_status_not_active_short">Niet actief. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB staat uit. Zet Wifi-ADB aan en tik dan op “Activeren” op vertrouwde wifi.</string>
     <string name="fixed_port_reason_repair">De koppeling wordt niet meer geaccepteerd; koppel de sleutel opnieuw.</string>
     <string name="fixed_port_reason_unreachable">KeepADB kon Wifi-ADB op deze telefoon niet bereiken.</string>
     <string name="fixed_port_reason_refused">Android weigerde de poort te openen.</string>

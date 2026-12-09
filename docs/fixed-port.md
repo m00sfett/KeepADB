@@ -40,9 +40,11 @@ stored on the phone.
   “TCP (unencrypted)”. Narrow places such as the Quick Settings tile and small widgets show the
   short marker “Port 5555 · TCP” and give screen readers the full label. The webhook adds it as separate fields
   ([webhook contract](webhook-register.md)).
-- Whenever Wifi-ADB goes off through KeepADB, the timer ends, the phone leaves a network that
-  allows the port, or you turn the feature off, KeepADB closes the port again. Switching off
-  “Wireless debugging” alone does not close it.
+- Whenever Wifi-ADB goes off, the timer ends, the phone leaves a network that allows the port,
+  or you turn the feature off, KeepADB closes the port again. This includes switching off
+  “Wireless debugging” in Android's settings: KeepADB's watch service notices the change and
+  closes the port. Turning Wifi-ADB on again does not reopen it; tap “Activate” again.
+- While Wifi-ADB is off, the card says so and “Activate” stays unavailable until Wifi-ADB is on.
 - If closing fails (for example because Android revoked the pairing), KeepADB does not retry on
   its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
   warning notification and a home-screen card that cannot be closed while the port may be open: the port may stay open until the phone
