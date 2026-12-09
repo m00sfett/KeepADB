@@ -2,6 +2,8 @@ package de.hohnepeople.keepadb;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Base64;
 
@@ -10,6 +12,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
@@ -106,6 +109,9 @@ final class KeepADBAutomation {
     private static long pendingLastRejectedAt;
     private static long lastRejectionSaveAt;
     private static boolean rejectionSavedOnce;
+    /** #1146: the open Settings page, told about new rejections; at most one post is pending. */
+    private static volatile Runnable rejectionListener;
+    private static final AtomicBoolean rejectionPostPending = new AtomicBoolean();
 
     /** What a request ended with; {@code null} from {@link #process} means "ignored, no reply". */
     static final class Response {
@@ -221,6 +227,7 @@ final class KeepADBAutomation {
     static void resetFloodStateForTesting() {
         synchronized (FLOOD_LOCK) {
             journalWindows.clear();
+            rejectionPostPending.set(false);
             pendingRejections = 0;
             pendingLastRejectedAt = 0L;
             lastRejectionSaveAt = 0L;
@@ -451,11 +458,47 @@ final class KeepADBAutomation {
             }
         }
         journal(app, "rejected", "request=" + request + " reason=" + reason, true);
+        notifyRejectionListener();
+    }
+
+    /** {@code observer} runs on the main thread after new rejections; one at a time. */
+    static void setRejectionListener(Runnable observer) {
+        rejectionListener = observer;
+    }
+
+    static void clearRejectionListener(Runnable observer) {
+        if (rejectionListener == observer) rejectionListener = null;
+    }
+
+    /** A flood of rejections leads to at most one pending refresh, which writes nothing. */
+    private static void notifyRejectionListener() {
+        if (rejectionListener == null || !rejectionPostPending.compareAndSet(false, true)) return;
+        new Handler(Looper.getMainLooper()).post(() -> {
+            rejectionPostPending.set(false);
+            Runnable observer = rejectionListener;
+            if (observer != null) observer.run();
+        });
     }
 
     /**
-     * Saves rejections counted within the current flood window. Settings calls this before it
-     * shows the counter; a process death can lose at most one window of a flood, never the
+     * #1146: the counter as Settings shows it, saved plus still pending rejections, without
+     * writing anything, so a flood seen on the open page does not bypass the save window.
+     *
+     * @return {count, wall-clock time of the newest rejection or 0}
+     */
+    static long[] rejectionsForDisplay(Context context) {
+        synchronized (FLOOD_LOCK) {
+            long count = (long) KeepADBPreferences.getAutomationRejectedCount(context)
+                    + pendingRejections;
+            long lastAt = Math.max(KeepADBPreferences.getAutomationLastRejectedAt(context),
+                    pendingLastRejectedAt);
+            return new long[] {Math.min(count, Integer.MAX_VALUE), lastAt};
+        }
+    }
+
+    /**
+     * Saves rejections counted within the current flood window. Settings calls this when it is
+     * opened; a process death can lose at most one window of a flood, never the
      * first rejection, which is always saved at once.
      */
     static void flushRejections(Context context) {

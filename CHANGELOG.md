@@ -24,6 +24,21 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.16.31] - Unreleased
+
+### Fixed
+- **Automation: the rejected-request counter updates while Settings is open** (#1146). The
+  Automation card registers for new rejections while the page is in front; a flood leads to at
+  most one pending refresh. The card shows saved plus still pending rejections
+  (`KeepADBAutomation.rejectionsForDisplay`) without writing, so the 10-second save window of a
+  flood stays in force; the pending rest is saved when the page is opened.
+
+### Documentation
+- `SECURITY.md` and `docs/settings-backup.md` name the excluded webhook switch exactly: the main
+  on/off switch (`register_webhook_enabled`) is never exported, while the webhook options
+  (periodic refresh switch and interval) are, and only take effect while the main switch is on;
+  with the webhook already on, an import can start or change the periodic refresh (#1147).
+
 ## [1.16.30] - Unreleased
 
 ### Fixed

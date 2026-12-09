@@ -389,7 +389,10 @@ or the device is changed, unless you export them yourself under Settings → Set
 (#1001). That file is written only to a location you pick, is never uploaded by KeepADB, and
 holds the names and addresses of your trusted and blocked networks and, unless you leave it out,
 the webhook URL; treat it like the webhook URL itself. It never contains diagnostics, the
-Keep-Alive or webhook on/off state, or any permission, and an import cannot turn Wifi-ADB on. Diagnostics are not uploaded automatically; see
+Keep-Alive switch, the webhook's main on/off switch (`register_webhook_enabled`), or any
+permission, and an import cannot turn Wifi-ADB on. The webhook's options, such as the periodic
+refresh switch and interval, are exported like other settings; they never turn the webhook on, but
+with the webhook already on an import can start or change its periodic refresh. Diagnostics are not uploaded automatically; see
 [Diagnostics export](docs/diagnostics.md) for sharing and redaction details.
 
 ## Supported versions

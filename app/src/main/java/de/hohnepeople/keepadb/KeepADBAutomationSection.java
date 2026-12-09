@@ -30,6 +30,7 @@ final class KeepADBAutomationSection {
     private final Button revealButton;
     private final TextView rejectedText;
     private boolean revealed;
+    private final Runnable rejectionListener = this::refresh;
     private AlertDialog activeDialog;
 
     KeepADBAutomationSection(Activity activity, LinkOpener links) {
@@ -78,9 +79,9 @@ final class KeepADBAutomationSection {
                 : activity.getString(R.string.settings_automation_token_label));
         revealButton.setText(show ? R.string.settings_automation_token_hide
                 : R.string.settings_automation_token_show);
-        KeepADBAutomation.flushRejections(activity);
-        int count = KeepADBPreferences.getAutomationRejectedCount(activity);
-        long lastAt = KeepADBPreferences.getAutomationLastRejectedAt(activity);
+        long[] rejections = KeepADBAutomation.rejectionsForDisplay(activity);
+        int count = (int) rejections[0];
+        long lastAt = rejections[1];
         rejectedText.setText(count <= 0 || lastAt <= 0
                 ? activity.getString(R.string.settings_automation_rejected_none)
                 : activity.getString(R.string.settings_automation_rejected, count,
@@ -88,8 +89,16 @@ final class KeepADBAutomationSection {
                                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME)));
     }
 
+    /** #1146: the rejection counter follows new rejections while the page is in front. */
+    void onResume() {
+        KeepADBAutomation.flushRejections(activity);
+        KeepADBAutomation.setRejectionListener(rejectionListener);
+        refresh();
+    }
+
     /** Leaving the screen hides the token again, also in the recents thumbnail. */
     void onPause() {
+        KeepADBAutomation.clearRejectionListener(rejectionListener);
         if (!revealed) return;
         revealed = false;
         refresh();
