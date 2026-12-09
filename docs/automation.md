@@ -1,118 +1,65 @@
-# Automation interface (#998)
+# Automation interface
 
-Since 1.16.0 (developed and beta-tested as 1.15.x) automation apps such as Tasker, MacroDroid or Automate can control KeepADB with
-broadcast intents. The interface is **off by default**. Switch it on under
-**Settings → Automation → Allow automation apps**. KeepADB then creates an **access token**, which
-you can show, copy or replace there.
+Since 1.16.0, automation apps such as **Tasker**, **MacroDroid** and **Automate** can control
+KeepADB and read its status. Typical uses include turning Wifi-ADB on when plugging into power at
+home, toggling Keep-Alive from a profile, or forwarding the current `IP:port` to a computer or
+Home Assistant.
+
+The interface is **off by default**. Enable it under **Settings → Automation → Allow automation
+apps**. KeepADB then creates an **access token**, which you can show, copy or replace there.
 
 The security model is described in [SECURITY.md](../SECURITY.md#automation-interface).
 
-## What a request may do
+## Quick start: choose your method
 
-| Action (`de.hohnepeople.keepadb.action.…`) | Token | What it does |
-|---|---|---|
-| `WIFI_ADB_ON` | required | Switches Wifi-ADB on, only on a network that allows it (see below) |
-| `WIFI_ADB_OFF` | – | Switches Wifi-ADB off |
-| `WIFI_ADB_TOGGLE` | required | Switches on when off, off when on |
-| `KEEP_ALIVE_ON` | required | Turns the Keep-Alive setting on (Wifi-ADB itself is left to Keep-Alive) |
-| `KEEP_ALIVE_OFF` | – | Turns the Keep-Alive setting off |
-| `STATUS` | optional | Only replies; with a valid token the reply also has the address and port |
+There are two ways to talk to KeepADB:
 
-- **The interface is off:** every request is ignored, with no reply.
-- **The network protection still applies:** Wifi-ADB is switched on only while Wi-Fi is connected
-  and your settings under **Protection** allow an automatic enable on the current network;
-  otherwise the request is refused with `rejected_network`. With the default settings that refuses
-  untrusted, blocked, open and sign-in Wi-Fi networks. The request follows exactly the same rules as
-  Keep-Alive, including their exceptions: a running **Force mode** allows every network, an open or
-  sign-in Wi-Fi is refused only while **Turn off on open Wi-Fi** is on, and the previous "All Wi-Fi
-  networks" setting allows every network that is not blocked. A request never exempts a network the
-  way a manual tap does.
-- **A locked phone is fine:** the token is the authorization.
-- **Requests count as your own decision**, like a tap: an automation "off" stays off, and
-  Keep-Alive does not switch Wifi-ADB back on. Any on or off from automation ends a running
-  timer, and an "off" also ends Force mode.
-- **A wrong or missing token** where one is required is rejected and counted. Settings shows the
-  number and the time of the last rejected request. A new token resets the count.
-- **Floods are damped:** any app can send requests in a loop. Requests without a valid token write
-  at most one journal line per kind every 10 seconds (the next line says how many were left out),
-  and the rejection count is saved at most every 10 seconds.
+1. **Plugin (recommended for Tasker, MacroDroid and Automate):** Pick an action or condition in a
+   configuration screen. KeepADB inserts the token automatically — no manual action names or extras
+   needed.
+2. **Broadcast intents:** Send explicit Android broadcasts directly. Useful for custom apps,
+   scripts, `adb` testing, or automation tools without Locale/Tasker plugin support.
 
-## Request
+| App / tool | Plugin action | Plugin condition | Broadcast intent |
+|---|:-:|:-:|:-:|
+| **Tasker** | Yes | Yes | Yes |
+| **Automate** | Yes | Yes | Yes |
+| **MacroDroid** | Yes | No *(app limitation)* | Yes |
+| **`adb` / custom apps** | – | – | Yes |
 
-Send an **explicit broadcast** to package `de.hohnepeople.keepadb` (debug builds:
-`de.hohnepeople.keepadb.debug`) with one of the actions above.
+**Open KeepADB once after installing it or after "Force stop".** Android does not deliver
+broadcasts or plugin triggers to an app in the "stopped" state until it has been opened once. A
+normal reboot does not cause this; only a fresh install or "Force stop" in Android's app info does.
 
-| Extra | Type | Meaning |
-|---|---|---|
-| `token` | String | The access token from Settings → Automation |
-| `reply_package` | String, optional | The package that should receive the reply, e.g. `net.dinglisch.android.taskerm` |
-| `request_id` | String, optional | Up to 128 characters, returned unchanged in the reply so you can match it to your request; never logged |
+---
 
-**Open KeepADB once after installing it or after "Force stop".** Android delivers no broadcasts to
-an app in that "stopped" state, so every request is lost without a reply until KeepADB has been
-opened once. A reboot does not cause this; only a new installation or "Force stop" in Android's app
-info does.
+## Plugin (Tasker, MacroDroid, Automate)
 
-## Reply
+Instead of typing action names and copying the token, add KeepADB as a **plugin action** (in
+Tasker: *Add action → Plugin → KeepADB action*; MacroDroid and Automate list Locale/Tasker plugins
+as well).
 
-When the request names `reply_package`, KeepADB sends a broadcast to that package only. If the
-interface is off, there is no reply.
+The KeepADB configuration screen offers one request per action: Wifi-ADB on, off or toggle,
+Keep-Alive on or off, or status only. KeepADB inserts the current access token into the saved
+action automatically.
 
-**A reply is information, not an authorization.** Any app can send a request naming your
-automation app as `reply_package`, so your automation app can receive replies it did not ask for.
-Do not let a reply alone trigger anything that switches something on; send a `request_id` and act
-only on a reply that carries yours.
+- **The interface must be on.** While **Settings → Automation** is off, the configuration screen
+  links to Settings, and any saved action does nothing (`%kadb_result` = `disabled`).
+- **Same rules as broadcasts.** The plugin uses the same checks as broadcast intents: token
+  validation, network protection, flood damping and the rejected-request counter are shared.
+- **The token is stored inside the automation app.** On, toggle and status actions save the token
+  in the action's configuration, so it becomes part of that app's backups, exports and shared
+  tasks/projects. Share tasks only without the KeepADB action, or generate a **New token** in
+  Settings afterwards. The two "off" actions need no token and do not store one.
+- **Replacing the token** invalidates saved on, toggle and status actions (`rejected_token`). Open
+  each saved KeepADB action once and save it again so KeepADB inserts the new token.
+- **Caller check on save.** The configuration screen shows which app will receive the settings.
+  For any app other than Tasker, MacroDroid, Automate or Locale it asks for confirmation before
+  saving; opened without a calling app it saves nothing.
 
-Action: `de.hohnepeople.keepadb.action.RESULT`
+### Plugin result variables
 
-| Extra | Type | Meaning |
-|---|---|---|
-| `request` | String | The action of the request without its prefix, e.g. `WIFI_ADB_ON` |
-| `request_id` | String | The `request_id` of the request, if it had one |
-| `result` | String | `ok`, `rejected_token`, `rejected_network`, `failed_permission` (the one-time permission is missing), `failed` |
-| `wifi_adb` | boolean | Whether Wifi-ADB is on after the request |
-| `keep_alive` | boolean | Whether the Keep-Alive setting is on |
-| `ip`, `port` | String, int | Only with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint |
-
-New extras may be added in later versions; existing names and values stay as they are.
-
-## Tasker plugin (#999)
-
-Instead of typing action names and the token, you can add KeepADB as a **plugin action**. In Tasker:
-*Add action → Plugin → KeepADB action*. MacroDroid and Automate list Locale/Tasker plugins as well
-(see the compatibility note below).
-
-The KeepADB screen that opens offers one request per action: Wifi-ADB on, off or toggle, Keep-Alive
-on or off, or only read the status. KeepADB puts the token into the saved action itself.
-
-- **The interface must be on.** While Settings → Automation is off, the screen only says so and
-  links to the Settings, and a saved action does nothing (`%kadb_result` = `disabled`).
-- **The same rules as a broadcast apply.** The plugin hands the request to the same check as the
-  broadcasts above: token, network protection, flood damping and the rejection counter are shared.
-- **The token is stored in the automation app.** On, toggle and status save it in the action's
-  configuration; it is part of that app's backups, exports and shared tasks or projects. Share such
-  a task only without the KeepADB action, or create a new token afterwards. The two "off" requests
-  need no token and do not store one.
-- **A new token** stops saved on, toggle and status actions (`rejected_token`). Open each saved
-  KeepADB action once and save it again; KeepADB then inserts the new token.
-- **The screen names the app it saves for.** Any app can open it, so it shows who receives the
-  configuration. For an app other than Tasker, MacroDroid, Automate or Locale it asks again before
-  saving, and opened without a calling app it saves nothing.
-
-**How the result gets back (#1026).** A host that passes a completion intent (Tasker with a
-timeout, MacroDroid) gets the result through it, and the ordered fire broadcast only an
-acknowledgement (`PENDING`), so every action ends exactly once. A host without one reads
-the result of the ordered broadcast. KeepADB sends the completion intent only to an exported
-receiver of another app that requires no permission; otherwise it answers through the ordered
-broadcast. The edit screen asks the host to wait up to 15 seconds; KeepADB answers at once.
-(Android does not guarantee that the acknowledgement reaches the host before the completion; on
-the tested devices it always did.)
-**Actions saved with a development build before the first beta (1.15.11 or older; no public
-release)** have no such request: Tasker then shows the
-timeout as *None* and neither waits nor sets the variables. Open each saved KeepADB action once and
-save it again, or set the timeout in Tasker yourself.
-
-After the action the host sets these local variables:
+After the action runs, the automation host sets these local variables:
 
 | Variable | Value |
 |---|---|
@@ -121,110 +68,178 @@ After the action the host sets these local variables:
 | `%kadb_keep_alive` | Keep-Alive `on` or `off` (not set while the interface is off) |
 | `%kadb_ip`, `%kadb_port` | Only for an action with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint |
 
-Any result other than `ok` makes the action fail, with the result as error text (`%errmsg`). Use
-Tasker's *Continue Task After Error* to react to it.
+Any result other than `ok` marks the action as failed and puts the result string into `%errmsg`.
+Enable Tasker's *Continue Task After Error* if you want to handle errors in your task.
 
-### Condition
+> **Timeout note:** When saving an action, KeepADB requests a 15-second timeout from the host and
+> answers immediately (using the host's completion intent when supported, otherwise the ordered
+> broadcast result). If a Tasker action has its timeout set to *None*, Tasker sends an unordered
+> broadcast and does not populate the variables — set a timeout above *None* or re-save the action.
 
-KeepADB is also a **plugin condition** for profiles (Tasker: *Add state → Plugin → KeepADB state*):
+### Plugin condition (Tasker, Automate)
+
+KeepADB also provides a **plugin condition** for profiles (Tasker: *Add state → Plugin → KeepADB
+state*; Automate: *Plug-in decision?*):
 
 | Condition | True while |
 |---|---|
 | Wifi-ADB is on | Wifi-ADB is switched on |
 | Wifi-ADB is on and its address is known | Wifi-ADB is on and KeepADB knows the address and port |
 
-- **No token needed** for the answer itself, like `STATUS`. The token is still saved with the
-  condition, so it can also return `%kadb_ip` and `%kadb_port`; the same storage warning applies.
-  After a new token the condition keeps working but returns no address and port (and each query
-  counts as a rejected request) until you open and save it again.
-- **While the interface is off** the condition is *unknown*: Tasker keeps its last state.
-- **KeepADB tells the automation app when to check again.** Whenever Wifi-ADB is switched or the
-  address appears or goes away, KeepADB sends the Locale `REQUEST_QUERY` broadcast, so profiles
-  react at once instead of waiting for the next poll. It carries no data and is sent only while the
-  interface is on. To reach the automation app on Android 11 and later, KeepADB declares Tasker,
-  MacroDroid, Automate and Locale as visible packages; it queries no other apps.
-- A query is a status read: it switches nothing, and repeated queries write at most one journal
-  line every 10 seconds.
-- **MacroDroid has no plugin conditions.** It offers Locale/Tasker plugins only as actions; use
-  Tasker or Automate for the condition.
+- **Token & variables:** Checking the condition itself needs no token (like `STATUS`), but KeepADB
+  still saves the token with the condition so it can return `%kadb_ip` and `%kadb_port` (the same
+  backup/sharing warning applies). After generating a new token, the condition keeps working but
+  stops returning the address and port — and each query counts as a rejected request — until you
+  open and save it again.
+- **While the interface is off**, the condition reports *unknown* and Tasker keeps its last state.
+- **Instant updates:** Whenever Wifi-ADB changes or the endpoint appears/disappears, KeepADB sends
+  a Locale `REQUEST_QUERY` broadcast so profiles react right away instead of polling. It carries no
+  data and is sent only while the interface is on. On Android 11+, KeepADB declares Tasker,
+  MacroDroid, Automate and Locale in `<queries>` so it can reach them without querying other apps.
+- A query only reads state (never switches anything), and repeated queries write at most one
+  diagnostic journal line every 10 seconds.
+- **MacroDroid** does not support Locale/Tasker plugin conditions — only plugin actions.
 
-The address and port follow the rule of the broadcast reply: only with the token. The privacy
-switches under Settings → Privacy mask what KeepADB shows on its own screens, notifications and
-widgets; they do not apply to the plugin, which only answers the app the user configured.
+The address and port returned to the plugin follow the same rule as broadcasts: only with a valid
+token. The masking switches under **Settings → Privacy** only hide the endpoint on KeepADB's own
+screens, notifications and widgets; they do not mask values returned to your configured automation
+app.
 
-## Examples
+---
 
-Replace `TOKEN` with the token you copied from Settings.
+## Broadcast intents
+
+Use this interface if you are calling KeepADB from a script, custom app, or an automation tool
+without plugin support.
+
+### Actions and rules
+
+| Action (`de.hohnepeople.keepadb.action.…`) | Token | What it does |
+|---|---|---|
+| `WIFI_ADB_ON` | required | Switches Wifi-ADB on, only on a network allowed by your Protection settings |
+| `WIFI_ADB_OFF` | – | Switches Wifi-ADB off |
+| `WIFI_ADB_TOGGLE` | required | Switches on when off, off when on |
+| `KEEP_ALIVE_ON` | required | Turns the Keep-Alive setting on (Wifi-ADB itself is left to Keep-Alive) |
+| `KEEP_ALIVE_OFF` | – | Turns the Keep-Alive setting off |
+| `STATUS` | optional | Replies with current state; with a valid token also includes `ip` and `port` |
+
+- **Interface off:** Every request is ignored with no reply.
+- **Network protection still applies:** Wifi-ADB is switched on only while Wi-Fi is connected and
+  your settings under **Protection** allow an automatic enable on the current network; otherwise
+  the request fails with `rejected_network`. With the default settings, untrusted, blocked, open
+  and sign-in Wi-Fi networks are refused. The rules match Keep-Alive, including its exceptions: a
+  running **Force mode** allows every network, open/sign-in Wi-Fi is refused only while **Turn off
+  on open Wi-Fi** is on, and the legacy "All Wi-Fi networks" setting allows every non-blocked
+  network. An automation request never exempts a network the way a manual tap does.
+- **Locked screen:** Works while the phone is locked; the token is the authorization.
+- **Counts as your own decision:** Like a manual tap, an automation "off" stays off and Keep-Alive
+  does not switch Wifi-ADB back on. Any on or off request ends a running timer, and an "off" also
+  ends Force mode.
+- **Rejected requests:** A missing or wrong token (where required) is rejected and counted.
+  **Settings → Automation** displays the count and timestamp of the last rejection. Generating a
+  new token resets the counter.
+- **Flood damping:** Requests without a valid token write at most one diagnostic journal line per
+  kind every 10 seconds (the next line notes how many were skipped), and the rejection count is
+  saved at most once every 10 seconds.
+
+### Sending a request
+
+Send an **explicit broadcast** to package `de.hohnepeople.keepadb` (debug builds:
+`de.hohnepeople.keepadb.debug`) with one of the actions above.
+
+| Extra | Type | Meaning |
+|---|---|---|
+| `token` | String | The access token from **Settings → Automation** |
+| `reply_package` | String, optional | Package name that should receive the reply, e.g. `net.dinglisch.android.taskerm` |
+| `request_id` | String, optional | Up to 128 characters, echoed unchanged in the reply to match it to your request; never logged |
+
+### Receiving a reply
+
+When `reply_package` is set (and the interface is on), KeepADB sends an explicit broadcast to that
+package only:
+
+Action: `de.hohnepeople.keepadb.action.RESULT`
+
+| Extra | Type | Meaning |
+|---|---|---|
+| `request` | String | Request action without prefix, e.g. `WIFI_ADB_ON` |
+| `request_id` | String | The `request_id` from the request, if provided |
+| `result` | String | `ok`, `rejected_token`, `rejected_network`, `failed_permission` (missing `WRITE_SECURE_SETTINGS`), `failed` |
+| `wifi_adb` | boolean | Whether Wifi-ADB is on after the request |
+| `keep_alive` | boolean | Whether Keep-Alive is on |
+| `ip`, `port` | String, int | Only with a valid token, while Wifi-ADB is on and KeepADB knows the endpoint |
+
+New extras may be added in future versions; existing names and values stay backwards-compatible.
+
+> **Security note:** A reply is **information, not authorization**. Any app can send a request
+> naming your automation app as `reply_package`, causing unsolicited `RESULT` broadcasts. Never
+> trigger a sensitive action from a reply alone — include a `request_id` and act only on replies
+> matching yours.
+
+---
+
+## Broadcast examples
+
+Replace `TOKEN` with the access token from **Settings → Automation**.
+
+*(Note: broadcast replies expose extras directly — e.g. `%result`, `%wifi_adb`, `%keep_alive`,
+`%ip`, `%port` in Tasker — without the `kadb_` prefix used by the plugin.)*
 
 ### Tasker
 
-**Switch Wifi-ADB on:** Task → *System → Send Intent*
-
-- Action: `de.hohnepeople.keepadb.action.WIFI_ADB_ON`
-- Extra: `token:TOKEN`
-- Package: `de.hohnepeople.keepadb`
-- Target: *Broadcast Receiver*
-
-**Read the status:** the same with action `de.hohnepeople.keepadb.action.STATUS` and a second
-extra `reply_package:net.dinglisch.android.taskerm`. Receive the reply with the profile event
-*System → Intent Received*, action `de.hohnepeople.keepadb.action.RESULT`. Tasker exposes the
-extras as local variables (`%result`, `%wifi_adb`, `%ip`, `%port`).
+- **Switch Wifi-ADB on:** *Task → System → Send Intent*
+  - Action: `de.hohnepeople.keepadb.action.WIFI_ADB_ON`
+  - Extra: `token:TOKEN`
+  - Package: `de.hohnepeople.keepadb`
+  - Target: *Broadcast Receiver*
+- **Read the status (with endpoint):** Same setup with action
+  `de.hohnepeople.keepadb.action.STATUS`, extra `token:TOKEN`, and a second extra
+  `reply_package:net.dinglisch.android.taskerm`. Receive the reply via the profile event
+  *System → Intent Received* with action `de.hohnepeople.keepadb.action.RESULT` (local variables:
+  `%request`, `%request_id`, `%result`, `%wifi_adb`, `%keep_alive`, `%ip`, `%port`).
 
 ### MacroDroid
 
 Action *Connectivity → Send Intent*: target *Broadcast*, action
-`de.hohnepeople.keepadb.action.WIFI_ADB_ON`, package `de.hohnepeople.keepadb`, extra `token` with
-the value `TOKEN`. For a reply add the extra `reply_package` = `com.arlosoft.macrodroid` and use the
-trigger *Intent Received* with action `de.hohnepeople.keepadb.action.RESULT`.
+`de.hohnepeople.keepadb.action.WIFI_ADB_ON`, package `de.hohnepeople.keepadb`, extra `token` =
+`TOKEN`. For a reply, add extra `reply_package` = `com.arlosoft.macrodroid` and use the trigger
+*Intent Received* with action `de.hohnepeople.keepadb.action.RESULT`.
 
 ### Automate
 
 Block *Broadcast send*: package `de.hohnepeople.keepadb`, action
-`de.hohnepeople.keepadb.action.WIFI_ADB_ON`, extras `{"token": "TOKEN"}`. For a reply add
+`de.hohnepeople.keepadb.action.WIFI_ADB_ON`, extras `{"token": "TOKEN"}`. For a reply, add
 `"reply_package": "com.llamalab.automate"` and wait with *Broadcast receive* for action
 `de.hohnepeople.keepadb.action.RESULT`; its output variable *Dictionary with broadcast extras*
-holds the reply.
+holds the reply. Start the receiving flow before sending the request — a reply sent before
+*Broadcast receive* is listening is not buffered.
 
-Checked on 2026-11-19 with Automate 1.53.2 (Android 13): in a second flow, a *Broadcast receive*
-started before the request got the reply (`result`, `wifi_adb`, `keep_alive` and the
-`request_id`). Start the receiving flow first: a reply sent before *Broadcast receive* is waiting is
-not kept.
-
-### adb (for testing)
+### `adb` (for testing)
 
 ```bash
-adb shell am broadcast -a de.hohnepeople.keepadb.action.STATUS -p de.hohnepeople.keepadb --es token TOKEN
+adb shell am broadcast \
+  -a de.hohnepeople.keepadb.action.STATUS \
+  -p de.hohnepeople.keepadb \
+  --es token TOKEN
 ```
 
-`am broadcast` shows no reply extras. Use the diagnostic journal (Settings → Diagnostics & Maintenance → Export diagnostics) to see what
-KeepADB did (`automation ... accepted/rejected/ignored`, never the token).
+`am broadcast` does not print reply extras. Check the diagnostic journal (**Settings → Diagnostics
+& Maintenance → Export diagnostics**) to see how KeepADB handled the request (`automation ...
+accepted/rejected/ignored`; the token itself is never logged by KeepADB).
 
-**adb puts the token into the system log.** Android's adb daemon writes every `adb shell` command
-line to logcat, token included. KeepADB itself never logs the token, but anyone who can read logcat
-(a computer connected with adb, a bug report) can then see it. Test with the token only on a
-device you control, and use **New token** in Settings afterwards.
+> **Warning:** Android's `adbd` writes every `adb shell` command line to `logcat`, including your
+> token. Only test with the token on a device you control, and tap **New token** in Settings
+> afterwards.
 
-## Not yet included
+---
 
-- A timer action ("on for N minutes").
+## Current limitations
 
-Whether each automation app receives a broadcast sent to its package depends on the app. Only the
-Automate example has been checked on a device so far (see above); the Tasker and MacroDroid
-examples have not.
-
-The plugin follows the public Locale plugin API with the Tasker extensions for variables,
-synchronous execution and the completion intent. Checked on devices on 2026-11-19:
-
-- **Automate** (CUBOT P60, Android 12): *Plug-in action* returns `%kadb_result` and `%kadb_state`
-  as output variables, *Plug-in decision?* answers "Wifi-ADB is on", and after a new token the
-  action fails with result code 2.
-- **Tasker 6.7.9** (Galaxy S20 FE, Android 13): with a timeout above *None* the action returns the
-  variables, and the profile state *KeepADB state* turns active. With timeout *None* (actions
-  saved before #1026) Tasker sends an unordered broadcast and gets nothing back.
-- **MacroDroid** (P60): the action runs, and since #1026 the result variable arrives; before, it
-  stayed empty because MacroDroid waits for the completion intent only.
-- With #1026 all three hosts pass a completion intent and receive the result through it, the
-  failure after a new token included; a newly added Tasker action gets the 15 s timeout.
-
-Unit tests cover bundle validation, token handling, ordered fire and query broadcasts with
-variables, the completion intent, `REQUEST_QUERY` on changes and both edit screens.
+- **No timer action yet:** Starting Wifi-ADB with a timed duration ("on for N minutes") is not
+  exposed via automation yet.
+- **MacroDroid plugin conditions:** MacroDroid supports Locale/Tasker plugins only as actions, not
+  as conditions.
+- **Broadcast delivery:** Whether an automation app receives `RESULT` broadcasts sent to its
+  package depends on the app; the Automate flow above has been verified on-device, while the
+  Tasker and MacroDroid broadcast examples follow their documented intent APIs (the plugin itself
+  is verified on Tasker, MacroDroid and Automate).
