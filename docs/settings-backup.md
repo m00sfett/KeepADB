@@ -31,11 +31,11 @@ up in the file.
 - **The system permission** (`WRITE_SECURE_SETTINGS`): it must be granted again with
   `adb shell pm grant`; no file can grant it.
 - **The Keep-Alive switch** and the **webhook's main on/off switch** (`register_webhook_enabled`):
-  an import never turns Wifi-ADB, Keep-Alive or the webhook on and sends no report by itself. The
-  user switches both on again. The webhook options above (periodic refresh switch and interval)
-  are restored and take effect only while the main switch is on: with Keep-Alive, the webhook and
-  a valid URL already on, an import can start, stop or reschedule the periodic refresh, which then
-  sends reports on its schedule.
+  an import never turns Wifi-ADB, Keep-Alive or the webhook on; the user switches them on again.
+  The webhook options above (periodic refresh switch and interval) are restored and take effect
+  only while the main switch is on. With Keep-Alive, the webhook and a valid URL already on, the
+  webhook keeps reporting as usual after an import, and the periodic refresh may start, stop or
+  move to the imported interval.
 - **Run-time state**: Force mode, a running Wifi-ADB timer, the active profile switch, the last on/off intent, manual exemptions, prompt and report
   histories, diagnostics, webhook bookkeeping and the setup assistant's progress.
 - **Fixed-port confirmations** (#1069, #1068): neither the global risk confirmation nor a
