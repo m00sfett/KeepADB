@@ -855,6 +855,8 @@
     <string name="fixed_port_status_working">처리 중…</string>
     <string name="fixed_port_status_active">포트 %1$d에서 활성 상태입니다. 연결은 암호화되지 않습니다.</string>
     <string name="fixed_port_status_not_active">활성 상태가 아닙니다. %1$s Wifi-ADB는 계속 실행됩니다.</string>
+    <string name="fixed_port_status_not_active_short">활성 상태가 아닙니다. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB가 꺼져 있습니다. Wifi-ADB를 켠 다음 신뢰하는 Wi-Fi에서 “활성화”를 탭하세요.</string>
     <string name="fixed_port_reason_repair">페어링이 더 이상 승인되지 않습니다. 키를 다시 페어링하세요.</string>
     <string name="fixed_port_reason_unreachable">KeepADB가 이 휴대전화의 Wifi-ADB에 연결하지 못했습니다.</string>
     <string name="fixed_port_reason_refused">Android가 포트 열기를 거부했습니다.</string>

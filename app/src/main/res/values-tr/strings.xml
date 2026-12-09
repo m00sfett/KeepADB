@@ -856,6 +856,8 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_status_working">İşleniyor…</string>
     <string name="fixed_port_status_active">%1$d numaralı bağlantı noktasında etkin. Bağlantı şifrelenmez.</string>
     <string name="fixed_port_status_not_active">Etkin değil. %1$s Wifi-ADB çalışmaya devam ediyor.</string>
+    <string name="fixed_port_status_not_active_short">Etkin değil. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB kapalı. Wifi-ADB\'yi açın, ardından güvenilen bir Wi-Fi\'de “Etkinleştir”e dokunun.</string>
     <string name="fixed_port_reason_repair">Eşleme artık kabul edilmiyor; anahtarı yeniden eşleyin.</string>
     <string name="fixed_port_reason_unreachable">KeepADB bu telefonda Wifi-ADB\'ye ulaşamadı.</string>
     <string name="fixed_port_reason_refused">Android bağlantı noktasını açmayı reddetti.</string>

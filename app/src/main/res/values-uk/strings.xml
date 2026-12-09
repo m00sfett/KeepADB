@@ -858,6 +858,8 @@
     <string name="fixed_port_status_working">Виконується…</string>
     <string name="fixed_port_status_active">Активний на порту %1$d. З’єднання не шифрується.</string>
     <string name="fixed_port_status_not_active">Не активний. %1$s Wifi-ADB працює далі.</string>
+    <string name="fixed_port_status_not_active_short">Не активний. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB вимкнено. Увімкніть Wifi-ADB, а потім торкніться «Активувати» в довіреній мережі Wi-Fi.</string>
     <string name="fixed_port_reason_repair">Підключення більше не приймається; підключіть ключ знову.</string>
     <string name="fixed_port_reason_unreachable">KeepADB не зміг зв’язатися з Wifi-ADB на цьому телефоні.</string>
     <string name="fixed_port_reason_refused">Android відмовився відкрити порт.</string>

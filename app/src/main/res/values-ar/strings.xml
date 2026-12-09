@@ -860,6 +860,8 @@
     <string name="fixed_port_status_working">جارٍ التنفيذ…</string>
     <string name="fixed_port_status_active">مفعّل على المنفذ %1$d. الاتصال غير مشفر.</string>
     <string name="fixed_port_status_not_active">غير مفعّل. %1$s يستمر Wifi-ADB في العمل.</string>
+    <string name="fixed_port_status_not_active_short">غير مفعّل. %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB متوقف. شغّل Wifi-ADB، ثم اضغط على «تفعيل» في شبكة Wi-Fi موثوقة.</string>
     <string name="fixed_port_reason_repair">لم يعد الإقران مقبولًا؛ أقرن المفتاح مرة أخرى.</string>
     <string name="fixed_port_reason_unreachable">تعذّر على KeepADB الوصول إلى Wifi-ADB على هذا الهاتف.</string>
     <string name="fixed_port_reason_refused">رفض Android فتح المنفذ.</string>

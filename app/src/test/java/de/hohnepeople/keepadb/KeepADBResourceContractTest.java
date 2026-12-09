@@ -622,6 +622,7 @@ public class KeepADBResourceContractTest {
         result.put("pairing_hint", new Object[] {"7 days"});
         result.put("connect_help_expiry", new Object[] {"7 days"});
         result.put("fixed_port_status_not_active", new Object[] {stringWitness});
+        result.put("fixed_port_status_not_active_short", new Object[] {stringWitness});
         result.put("fixed_port_teardown_failed_text", new Object[] {5555});
         result.put("endpoint_fixed_port_format", new Object[] {stringWitness});
         result.put("endpoint_fixed_port_short_format", new Object[] {stringWitness});

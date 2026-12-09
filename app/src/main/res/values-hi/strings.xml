@@ -856,6 +856,8 @@
     <string name="fixed_port_status_working">प्रक्रिया जारी…</string>
     <string name="fixed_port_status_active">पोर्ट %1$d पर सक्रिय। कनेक्शन एन्क्रिप्ट नहीं होता।</string>
     <string name="fixed_port_status_not_active">सक्रिय नहीं। %1$s Wifi-ADB चलता रहता है।</string>
+    <string name="fixed_port_status_not_active_short">सक्रिय नहीं। %1$s</string>
+    <string name="fixed_port_status_wifi_adb_off">Wifi-ADB बंद है। Wifi-ADB चालू करें, फिर भरोसेमंद Wi-Fi में “सक्रिय करें” पर टैप करें।</string>
     <string name="fixed_port_reason_repair">पेयरिंग अब स्वीकार नहीं होती; कुंजी को फिर से पेयर करें।</string>
     <string name="fixed_port_reason_unreachable">KeepADB इस फ़ोन पर Wifi-ADB तक नहीं पहुँच सका।</string>
     <string name="fixed_port_reason_refused">Android ने पोर्ट खोलने से इनकार किया।</string>
