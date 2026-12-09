@@ -2,7 +2,7 @@
 
 Since 1.16.0, automation apps such as **Tasker**, **MacroDroid** and **Automate** can control
 KeepADB and read its status. Typical uses include turning Wifi-ADB on when plugging into power at
-home, toggling Keep-Alive from a profile, or forwarding the current `IP:port` to a computer or
+home, toggling Keep-Alive from a profile, or forwarding the current address and port to a computer or
 Home Assistant.
 
 The interface is **off by default**. Enable it under **Settings → Automation → Allow automation
