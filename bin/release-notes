@@ -79,7 +79,9 @@ def first_sentence(line):
     s = FIRST_SENTENCE_RE.match(rest)
     kept = s.group(1) if s else rest
     if len(kept) > MAX_SENTENCE:
-        kept = kept[:MAX_SENTENCE].rsplit(" ", 1)[0] + " …"
+        kept = kept[:MAX_SENTENCE].rsplit(" ", 1)[0]
+        # Close inline markup the cut left open.
+        kept += "`" * (kept.count("`") % 2) + "**" * (kept.count("**") % 2) + " …"
     # Issue references from the dropped text stay, so every issue remains listed.
     seen = set(re.findall(r"#\d+\b", prefix + title + kept))
     extra = [r for r in dict.fromkeys(re.findall(r"#\d+\b", rest)) if r not in seen]
@@ -101,7 +103,7 @@ def shorten(head, body, foot, changelog_url):
     cut = text[:MAX_BODY - 5000].rsplit("\n### ", 1)[0]
     rest = re.findall(r"^### \[([^\]]+)\]", text[len(cut):], re.M)
     return (cut + "\n\n### Further versions\n\nThese versions are also part of this release; see "
-            f"[CHANGELOG.md]({changelog_url}): " + ", ".join(rest) + "." + foot)
+            f"[CHANGELOG.md]({changelog_url}): {rest[0]} down to {rest[-1]}." + foot)
 
 
 def build(tag, changelog, tags, repo):
@@ -166,6 +168,8 @@ def self_test():
         assert "a a a" in short and "- **Old** (#8). First." in short and "Bb" not in short
         assert first_sentence("  - **T:** One `a.b` x. Two.") == "  - **T:** One `a.b` x."
         assert first_sentence("- #5: Fix. More (#6).") == "- #5: Fix. (also #6)"
+        cut_code = first_sentence("- " + "w " * 95 + "`adb shell x` y.")
+        assert cut_code.count("`") % 2 == 0 and cut_code.endswith(" …")
         assert len(short) <= MAX_BODY and "shortened to the first sentence" in short
     finally:
         MAX_BODY = saved
