@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security vulnerability privately
     url: https://github.com/m00sfett/KeepADB/security/advisories/new
     about: Please do not report security vulnerabilities through public GitHub issues.
+  - name: Documentation & guides
+    url: https://github.com/m00sfett/KeepADB/blob/master/docs/README.md
+    about: Browse setup guides, automation docs, network protection details, and troubleshooting.

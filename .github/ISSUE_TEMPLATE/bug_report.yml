@@ -1,0 +1,93 @@
+name: Bug report
+description: Report a problem or unexpected behavior in KeepADB
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a **security vulnerability**? Please do **not** open a public issue — use
+        [private vulnerability reporting](https://github.com/m00sfett/KeepADB/security/advisories/new)
+        instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly and what you expected to happen instead.
+      placeholder: "Example: After switching Wi-Fi networks, Keep-Alive does not re-enable Wifi-ADB..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If the issue is reproducible, list the steps here.
+      placeholder: |
+        1. Open KeepADB...
+        2. Enable...
+        3. Observe...
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Wifi-ADB toggle / Quick Settings tile
+        - Keep-Alive / network protection
+        - Setup / self-pairing / WebUSB
+        - Automation / Tasker / MacroDroid / Automate plugin
+        - Fixed port
+        - Timer / Force mode
+        - Profiles / widgets
+        - Webhook
+        - UI / accessibility / translations
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: KeepADB version
+      description: Shown at the bottom of Settings or in Android App info.
+      placeholder: e.g. 1.16.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Installation source
+      options:
+        - F-Droid
+        - GitHub Release (stable)
+        - GitHub Prerelease (beta)
+        - Built from source
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Android version & device model
+      description: Include custom ROM name if applicable.
+      placeholder: e.g. Android 14, Pixel 8 (or Samsung Galaxy S23, GrapheneOS, ...)
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics & relevant settings (optional)
+      description: >
+        If helpful, paste the relevant excerpt from **Settings → Diagnostics & Maintenance →
+        Export diagnostics** or mention key settings (Keep-Alive, trusted networks, Force mode,
+        automation, fixed port). **Never include your automation token, webhook URL, pairing
+        keys, or other credentials.**
+      render: text
+    validations:
+      required: false

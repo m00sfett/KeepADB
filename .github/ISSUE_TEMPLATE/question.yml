@@ -1,0 +1,36 @@
+name: Question or feedback
+description: Ask a question about setup, usage, automation, or share general feedback
+labels: ["question"]
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Setup & pairing (on-device / WebUSB / ADB)
+        - Keep-Alive & network protection
+        - Automation (Tasker / MacroDroid / Automate / broadcasts)
+        - Fixed port or webhook
+        - Device / OEM behavior
+        - General feedback or other
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question or feedback
+      description: >
+        Please check the documentation first if relevant
+        (https://github.com/m00sfett/KeepADB/blob/master/docs/README.md).
+        Never post automation tokens, webhook URLs, or other credentials.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: KeepADB version, Android version & device (optional)
+      placeholder: e.g. KeepADB 1.16.0, Android 14, Pixel 8
+    validations:
+      required: false

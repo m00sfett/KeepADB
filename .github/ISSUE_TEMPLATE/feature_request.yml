@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a new feature or improvement for KeepADB
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what is missing or inconvenient today?
+      placeholder: "Example: I would like to trigger a 30-minute Wifi-ADB timer from Tasker..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like KeepADB to behave?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context (optional)
+      description: Alternatives you considered, links, screenshots, or related issues.
+    validations:
+      required: false
