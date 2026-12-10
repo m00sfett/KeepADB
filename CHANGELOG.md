@@ -49,6 +49,8 @@ are retrospective issue-version records and were never published as separate rel
   candidate versions across `SECURITY.md`, `docs/fixed-port.md`, `docs/profile-switches.md`,
   `docs/trusted-networks.md`, and `KeepADBNetworkSecurityTest`.
 - `CONTRIBUTING.md` notes `-rc.N` release-candidate tags in the `bin/release-notes` description.
+- README release badges are dynamic shields.io GitHub release badges (stable, and betas/RCs via
+  the `*-*` tag filter), so a release no longer needs a separate README update (#1169).
 - Store metadata updated for `1.17.0`: `fastlane/metadata/android/en-US/full_description.txt`
   adds profile Quick Settings tiles, the opt-in fixed TCP port, the trusted Wi-Fi security
   check default, and computer pairings; `changelogs/343.txt` summarizes all user-visible
