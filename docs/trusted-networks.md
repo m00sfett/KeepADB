@@ -154,7 +154,7 @@ turn it back on, while the phone is on a Wi-Fi without secure password protectio
 ## Check Wi-Fi security of trusted access points (#860, #1139)
 
 A setting in the “Automatic behavior” section of the Protection page, shown on Android 12 and later
-only. It is **on for new installations** (since 1.16.29, #1139) and **off for installations that
+only. It is **on for new installations** (since 1.17.0, beta-tested as 1.16.x, #1139) and **off for installations that
 existed before it**, mirroring the rollout of “Turn off on open Wi-Fi” (#997) so an update never
 tightens existing setups silently.
 It is defense in depth for automatic enabling, not authentication of the access point.

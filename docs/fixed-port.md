@@ -1,6 +1,6 @@
 # Fixed TCP port (advanced, opt-in)
 
-Since 1.16.11 (#1069), KeepADB can switch `adbd` to a fixed TCP port (default 5555,
+Since 1.17.0 (beta-tested as 1.16.x, #1069), KeepADB can switch `adbd` to a fixed TCP port (default 5555,
 configurable from 1024 to 65535) in addition to Wifi-ADB. This helps scripts and VPN setups
 where mDNS does not reach the computer and the changing port of “Wireless debugging” cannot be
 found. It is off by default. A user who never turns it on sees no change and has no ADB key
@@ -30,7 +30,7 @@ stored on the phone.
 
 - The port opens only on your action, while the phone is unlocked and Wifi-ADB is on. After a
   reboot it stays closed until you activate it again.
-- Since 1.16.16 a [profile switch](profile-switches.md) can include the fixed port. It needs the
+- Since 1.17.0 (beta-tested as 1.16.x) a [profile switch](profile-switches.md) can include the fixed port. It needs the
   global confirmation and the pairing here, plus a one-time confirmation per profile (typing the
   port number). The profile tile then requests the port through the same path as “Activate” and
   never asks itself; a new port or a removed global confirmation makes the profile confirmations
