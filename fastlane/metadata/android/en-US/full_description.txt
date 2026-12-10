@@ -3,18 +3,20 @@ KeepADB helps keep Wifi-ADB, Android’s “Wireless debugging”, available acr
 Toggle Wifi-ADB from the main screen, a Quick Settings tile, or a home-screen widget. An optional foreground service monitors the connection and attempts recovery when Android disables it. Android may ask you to approve Wifi-ADB on Wi-Fi; approve only expected prompts on a network you trust. “Always allow on this network” lets Android enable Wifi-ADB automatically when you reconnect. KeepADB cannot grant that approval itself, and its trusted-network rule only controls where automatic recovery may run. If Android does not confirm an automatic enable, KeepADB backs off instead of retrying rapidly.
 
 Features:
-* Quick Settings tile, main app controls, and launcher shortcuts (Toggle Wifi-ADB, Wifi-ADB with timer, Wi-Fi networks, Settings)
+* Quick Settings tile, up to three profile tiles (Keep-Alive, timer, Force, webhook, fixed port), main controls, and launcher shortcuts (Toggle Wifi-ADB, timer, Wi-Fi networks, Settings)
 * Wifi-ADB timer: on for 15 min to 24 h, then off again; countdown, “Off now” and “+1 h” in the notification
 * Tap the endpoint to copy the adb connect command; “Connect a computer…” and the setup assistant explain how to pair a new computer
-* Two home-screen widgets: KeepADB controls grows with its size; KeepADB overview shows the endpoint, Wi-Fi, Keep-Alive and webhook delivery at a glance
+* Two widgets: KeepADB controls (grows with size); KeepADB overview (endpoint, Wi-Fi, Keep-Alive, webhook)
 * Optional Keep-Alive service across restarts and network changes
-* Endpoint discovery through Android NSD/mDNS (_adb-tls-connect._tcp), with a fallback when mDNS stops announcing the port; timing depends on network conditions
+* Endpoint discovery via Android mDNS (_adb-tls-connect._tcp), with fallback when mDNS stops announcing the port
 * Optional HTTP(S) webhook, disabled by default, for verified Wifi-ADB endpoints, with opt-in periodic refresh (15 min to 24 h)
+* Optional fixed TCP port (default 5555, unencrypted; off by default, enabled only after a risk confirmation) for scripts and VPNs where mDNS does not reach the computer
 * Optional automation interface, off by default and token-protected, plus a Tasker/Locale plugin; works with Tasker, MacroDroid, Automate and adb
 * Configurable status notification and endpoint display
 * Four optional privacy switches that hide names and addresses in the app, in notifications, and in widgets and the tile, and keep notifications off the lock screen
-* Protection page: choose where Keep-Alive may re-enable Wifi-ADB, with a Wi-Fi networks list to trust, block, and name access points; “Turn off on open Wi-Fi” for insecure networks and captive portals; optional Force mode with a red notification, for a chosen time or until you end it
-* Settings backup to a file you choose, without storage permission; the automation token is never included
+* Protection page: choose where Keep-Alive may re-enable Wifi-ADB, with a Wi-Fi list to trust, block, and name access points; “Turn off on open Wi-Fi” for insecure Wi-Fi and captive portals; “Check Wi-Fi security of trusted access points” (Android 12+, on for new installs) against downgrades; optional Force mode (red notification)
+* Computer pairings: notice and Settings shortcut for Android’s 7-day pairing limit
+* Settings backup to a chosen file, without storage permission; token, fixed-port key, and confirmations excluded
 * 19 interface languages and right-to-left layout support
 * No advertising, analytics, tracking, or third-party runtime libraries
 

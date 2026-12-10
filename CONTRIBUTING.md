@@ -98,8 +98,9 @@ one only after explicit release approval. A release publishes artifacts and star
 F-Droid path.
 
 The GitHub release notes come from `CHANGELOG.md`: `bin/release-notes <tag>` collects every
-section newer than the previous release tag (for a beta the previous beta or stable tag, for a
-stable release the previous stable tag) and the workflow publishes that text. Notes above
+section newer than the previous release tag (for a beta the previous beta, RC, or stable tag;
+for `-rc.1` and a stable release the previous stable tag; for `-rc.N` with `N > 1` the previous
+RC of the same base version) and the workflow publishes that text. Notes above
 GitHub's size limit shorten the oldest sections to the first sentence of each entry. Run it
 locally before tagging to preview the notes.
 

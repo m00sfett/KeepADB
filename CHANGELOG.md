@@ -17,12 +17,42 @@ project history rather than a product change.
 
 ## Release status
 
-`1.16.0` (versionCode 309, tag `v1.16.0`) is the stable release that follows `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
+`1.17.0` (`versionCode 343`, release candidate `v1.17.0-rc.1`) is the prepared minor release candidate that follows `1.16.0`. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases. The final stable `v1.17.0` release will carry a `versionCode` above `343`.
+
+`1.16.0` (versionCode 309, tag `v1.16.0`) is the latest published stable release, following `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
 `1.14.1` (versionCode 277, tag `v1.14.1`) is the stable release that follows `1.11.0`. It combines the unreleased `1.11.1` through `1.11.9`, `1.12.0` through `1.12.8`, `1.13.0` and `1.14.0` candidates below, one section each; none of them was published on its own. `1.11.0` is the stable release that follows `v1.8.38` (tag `v1.11.0`, GitHub release 2026-11-02). `1.11.0` combines the unreleased `1.9.1` through `1.9.52` and `1.10.0` through `1.10.18` candidates below, one section each (`1.9.1` was never published on its own); of these, only `v1.10.5-beta.1` and `v1.10.15-beta.2` were published, as GitHub prereleases. `v1.4.5` was the
 latest public release before `v1.8.38` was published. Sections from `1.4.6` through `1.7.3`
 record development snapshots; their dates describe implementation history, not publication proof.
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
+
+## [1.17.0] - Unreleased
+
+### Highlights since 1.16.0
+- Up to three profile Quick Settings tiles bundling Keep-Alive, timer, force mode, Webhook Sync
+  and the fixed port (#1068).
+- Opt-in fixed TCP port (default 5555, unencrypted, off by default, enabled only after a risk
+  confirmation) for scripts and VPNs where mDNS does not reach the computer (#1069).
+- Changed default (Android 12+): "Check Wi-Fi security of trusted access points" is on for new
+  installations; existing installations keep it off until switched on (#1139).
+- Settings → Computer pairings: notice and shortcut for Android's 7-day ADB authorization
+  timeout (#1120).
+
+### Changed
+- Version `1.17.0` (`versionCode 343`) combines the unreleased `1.16.1` through `1.16.33`
+  candidates below; the final stable `v1.17.0` will bump `versionCode` above `343`.
+- **Release workflow & notes:** `.github/workflows/release.yml` and `bin/release-notes` now
+  support `vX.Y.Z-rc.N` release-candidate prerelease tags (PR #1166).
+
+### Documentation
+- Version references name `1.17.0` (beta-tested as `1.16.x`) instead of unreleased `1.16.x`
+  candidate versions across `SECURITY.md`, `docs/fixed-port.md`, `docs/profile-switches.md`,
+  `docs/trusted-networks.md`, and `KeepADBNetworkSecurityTest`.
+- `CONTRIBUTING.md` notes `-rc.N` release-candidate tags in the `bin/release-notes` description.
+- Store metadata updated for `1.17.0`: `fastlane/metadata/android/en-US/full_description.txt`
+  adds profile Quick Settings tiles, the opt-in fixed TCP port, the trusted Wi-Fi security
+  check default, and computer pairings; `changelogs/343.txt` summarizes all user-visible
+  changes since `1.16.0` within the 500-character F-Droid limit.
 
 ## [1.16.33] - Unreleased
 

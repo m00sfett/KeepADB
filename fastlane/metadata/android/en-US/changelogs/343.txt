@@ -1,0 +1,3 @@
+Changed default (Android 12+): trusted Wi-Fi security check on for new installs only (blocks recovery on downgrade).
+New: opt-in fixed TCP port (default 5555, unencrypted, off by default); up to 3 profile Quick Settings tiles (Keep-Alive, timer, Force, webhook, fixed port); setup permission checklist & 7-day pairing expiration notice/shortcut.
+Fixed: profile/fixed-port races & teardown, update watcher restart, roaming throttle, pairing timeout, Android 16/widget/tile edge cases.

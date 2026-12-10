@@ -15,7 +15,7 @@ when tapped. The screen explains every option:
 | Timer | No timer, 15 min to 24 h (a new profile suggests 1 h) | Wifi-ADB is on for that time, then off |
 | Force mode | Off, 1 hour to no end time | the force dialog opens with that duration |
 | Webhook Sync | Leave unchanged, Turn on, Turn off | turning on needs a saved webhook URL |
-| Fixed TCP port | off, on (since 1.16.16) | the [fixed port](fixed-port.md) is requested as well |
+| Fixed TCP port | off, on (since 1.17.0, beta-tested as 1.16.x) | the [fixed port](fixed-port.md) is requested as well |
 
 Choosing "No timer" shows a warning: Wifi-ADB then stays on until it is turned off.
 

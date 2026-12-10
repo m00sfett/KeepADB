@@ -304,7 +304,7 @@ public class KeepADBNetworkSecurityTest {
 
     @Test
     public void anExisting116InstallationWithOnlyFirstStartKeysKeepsTheSecurityCheckOff() {
-        // An installation that opened 1.16.0-1.16.28 once without changing any settings already
+        // An installation that opened 1.16.0 (or 1.16.1-1.16.28 betas) once without changing any settings already
         // has the #997 default and the #904 privacy marker stored: it is an existing installation.
         prefs().edit().clear()
                 .putBoolean(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN, true)
