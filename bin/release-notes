@@ -6,16 +6,18 @@ Usage: bin/release-notes <tag> [--changelog PATH] [--repo OWNER/NAME] [--tags TA
 
 The notes contain every CHANGELOG section newer than the previous release tag
 and up to the tag's base version. The previous tag is the closest older
-`vX.Y.Z` or `vX.Y.Z-beta.N` tag for a beta, and the closest older stable tag
-for a stable release, so a stable release lists everything since the last
-stable one. Without --tags the tags come from `git tag`.
+`vX.Y.Z`, `vX.Y.Z-beta.N`, or `vX.Y.Z-rc.N` tag for a beta; the closest older
+`vX.Y.Z-rc.N` of the same base version (or closest older stable tag for `rc.1`)
+for a release candidate; and the closest older stable tag for a stable release,
+so `rc.1` and stable releases list everything since the last stable release.
+Without --tags the tags come from `git tag`.
 """
 import argparse
 import re
 import subprocess
 import sys
 
-TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
+TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-(beta|rc)\.(\d+))?$")
 SECTION_RE = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]")
 # An indented line that does not start a nested list item continues the previous line.
 WRAPPED_RE = re.compile(r"^\s+(?![-*+] |\d+\. )\S")
@@ -27,21 +29,36 @@ FIRST_SENTENCE_RE = re.compile(r"^(.+?[.!?])(?=\s+[A-Z`*(\[]|$)")
 MAX_BODY = 120_000
 
 
+KIND_RANK = {"beta": 0, "rc": 1, None: 2}
+
+
 def tag_key(tag):
     m = TAG_RE.match(tag)
     if not m:
         return None
-    major, minor, patch, beta = m.groups()
-    # A beta sorts before the stable release of the same base version.
-    return (int(major), int(minor), int(patch), int(beta) if beta else sys.maxsize)
+    major, minor, patch, kind, num = m.groups()
+    # Sort order within the same base version: beta < rc < stable.
+    return (int(major), int(minor), int(patch), KIND_RANK[kind], int(num) if num else 0)
 
 
 def previous_tag(tag, tags):
     key = tag_key(tag)
-    stable = key[3] == sys.maxsize
-    older = [t for t in tags if tag_key(t) and tag_key(t) < key
-             and (not stable or tag_key(t)[3] == sys.maxsize)]
-    return max(older, key=tag_key) if older else None
+    kind_rank = key[3]
+    older = [t for t in tags if tag_key(t) and tag_key(t) < key]
+    if kind_rank == KIND_RANK[None]:
+        # Stable release: compare against the previous stable release.
+        candidates = [t for t in older if tag_key(t)[3] == KIND_RANK[None]]
+    elif kind_rank == KIND_RANK["rc"]:
+        # RC: compare rc.N (N > 1) against the previous RC of the same base version;
+        # rc.1 previews the full release notes since the previous stable release.
+        same_base_rcs = [t for t in older if tag_key(t)[:4] == key[:4]]
+        candidates = same_base_rcs if same_base_rcs else [
+            t for t in older if tag_key(t)[3] == KIND_RANK[None]
+        ]
+    else:
+        # Beta: compare against the closest older tag (stable, beta, or rc).
+        candidates = older
+    return max(candidates, key=tag_key) if candidates else None
 
 
 def sections(changelog, low, high):
@@ -122,9 +139,12 @@ def build(tag, changelog, tags, repo):
                else f"https://github.com/{repo}/releases/tag/{tag}")
     changelog_url = f"https://github.com/{repo}/blob/{tag}/CHANGELOG.md"
     head = []
-    if key[3] != sys.maxsize:
+    if key[3] == KIND_RANK["beta"]:
         head.append("Beta for testing. It is not offered through F-Droid and installs over the "
                     "stable app (same signing key).\n")
+    elif key[3] == KIND_RANK["rc"]:
+        head.append("Release candidate for testing. It is not offered through F-Droid and installs "
+                    "over the stable app (same signing key).\n")
     head.append(f"Changes since {prev}, from [CHANGELOG.md]({changelog_url}):\n" if prev
                 else f"Changes from [CHANGELOG.md]({changelog_url}):\n")
     foot = f"\n\n**Full Changelog**: {compare}\n"
@@ -139,8 +159,11 @@ def self_test():
            "## [1.2.0] - Unreleased\n\n### Fixed\n- **A** (#3). Wrapped\n  continuation.\n"
            "  - nested\n\n#### Part\n\n## [1.1.1] - Unreleased\n\n### Added\n- B\n\n"
            "## [1.1.0] - 2026-01-01\n\n- C\n")
-    tags = ["v1.0.0", "v1.1.0", "v1.1.1-beta.1", "v1.1.1-beta.2", "v1.2.0-beta.3", "bogus"]
+    tags = ["v1.0.0", "v1.1.0", "v1.1.1-beta.1", "v1.1.1-beta.2", "v1.2.0-beta.3",
+            "v1.2.0-rc.1", "v1.2.0-rc.2", "bogus"]
     assert previous_tag("v1.2.0-beta.3", tags) == "v1.1.1-beta.2"
+    assert previous_tag("v1.2.0-rc.1", tags) == "v1.1.0"
+    assert previous_tag("v1.2.0-rc.2", tags) == "v1.2.0-rc.1"
     assert previous_tag("v1.2.0", tags) == "v1.1.0"
     assert previous_tag("v1.1.1-beta.2", tags) == "v1.1.1-beta.1"
     assert previous_tag("v1.0.0", tags) is None
@@ -151,9 +174,17 @@ def self_test():
     assert "- **A** (#3). Wrapped continuation.\n  - nested" in beta and "[1.1.1]" not in beta
     assert "\n##### Part" in beta
     assert beta.endswith("compare/v1.1.1-beta.2...v1.2.0-beta.3\n")
+    rc1 = build("v1.2.0-rc.1", log, tags, "o/r")
+    assert rc1.startswith("Release candidate for testing.")
+    assert "### [1.2.0]" in rc1 and "### [1.1.1]" in rc1 and "[1.1.0]" not in rc1
+    assert rc1.endswith("compare/v1.1.0...v1.2.0-rc.1\n")
+    rc2 = build("v1.2.0-rc.2", log, tags, "o/r")
+    assert rc2.startswith("Release candidate for testing.")
+    assert "### [1.2.0]" in rc2 and "[1.1.1]" not in rc2 and "[1.1.0]" not in rc2
+    assert rc2.endswith("compare/v1.2.0-rc.1...v1.2.0-rc.2\n")
     stable = build("v1.2.0", log, tags, "o/r")
     assert "### [1.2.0]" in stable and "### [1.1.1]" in stable and "[1.1.0]" not in stable
-    assert "Beta" not in stable and "Release status" not in stable
+    assert "Beta" not in stable and "Release candidate" not in stable and "Release status" not in stable
     global MAX_BODY
     saved, MAX_BODY = MAX_BODY, 5000 + 400
     try:

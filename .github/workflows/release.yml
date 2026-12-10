@@ -41,11 +41,11 @@ jobs:
             exit 1
           fi
 
-          # Beta tags look like v1.10.5-beta.1; compare the base version against build metadata.
-          if [[ "$ref_name" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-beta\.[0-9]+)?$ ]]; then
+          # Prerelease tags look like v1.17.0-beta.1 or v1.17.0-rc.1; compare the base version against build metadata.
+          if [[ "$ref_name" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-(beta|rc)\.[0-9]+)?$ ]]; then
             tag_version="${BASH_REMATCH[1]}"
           else
-            echo "::error::Release tag must be vX.Y.Z or vX.Y.Z-beta.N: $ref_name"
+            echo "::error::Release tag must be vX.Y.Z, vX.Y.Z-beta.N, or vX.Y.Z-rc.N: $ref_name"
             exit 1
           fi
 
@@ -180,6 +180,6 @@ jobs:
           files: |
             KeepADB-${{ github.ref_name }}.apk
             KeepADB-${{ github.ref_name }}.apk.sha256
-          prerelease: ${{ contains(github.ref_name, '-beta.') }}
-          make_latest: ${{ !contains(github.ref_name, '-beta.') }}
+          prerelease: ${{ contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') }}
+          make_latest: ${{ !contains(github.ref_name, '-beta.') && !contains(github.ref_name, '-rc.') }}
           body_path: ${{ runner.temp }}/release-notes.md
