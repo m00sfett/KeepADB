@@ -515,7 +515,7 @@ final class KeepADBSettingsBackup {
     private static void checkNextId(Map<String, Object> values, String key, Set<Integer> ids)
             throws ImportException {
         Object next = values.get(key);
-        if (next instanceof Integer && (Integer) next > MAX_NEXT_ID) {
+        if (next instanceof Integer && ((Integer) next < 1 || (Integer) next > MAX_NEXT_ID)) {
             throw new ImportException(Error.INVALID_VALUE, key);
         }
         if (ids.isEmpty()) return;
@@ -537,8 +537,9 @@ final class KeepADBSettingsBackup {
 
     /**
      * Replaces the managed settings with {@code snapshot} in one commit. A key the file does not
-     * name returns to its default, with two exceptions: without a webhook URL in the file the
-     * stored URL and its on/off state stay as they are, and omitted protection-default keys
+     * name returns to its default, with three exceptions: without a webhook URL in the file the
+     * stored URL and its on/off state stay as they are; a different webhook URL is kept off while
+     * sync or a withdrawal is active (below); and omitted protection-default keys
      * ({@code open_network_shutdown_enabled}, {@code trusted_network_security_check}) keep their
      * current stored values on the device (#1179).
      *

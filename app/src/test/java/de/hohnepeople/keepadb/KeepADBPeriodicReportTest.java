@@ -513,5 +513,6 @@ public class KeepADBPeriodicReportTest {
         assertEquals(KeepADBRegisterClient.ReportNowResult.SYNC_OFF, result);
         assertTrue(finished.get());
         assertEquals(0, transport.recordedRequests.size());
+        assertTrue(KeepADBDiagnostics.export(context).contains("keep_alive_off"));
     }
 }
