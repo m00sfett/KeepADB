@@ -38,6 +38,30 @@ are retrospective issue-version records and were never published as separate rel
 - Settings → Computer pairings: notice and shortcut for Android's 7-day ADB authorization
   timeout (#1120).
 
+### Security
+- **Fixed TCP port no longer acts as an ADB signing oracle for local apps** (#1171). The
+  activation check (`FixedPortClient.verifyChallenge`) only waits for adbd's `A_AUTH` challenge and
+  never signs it, a reply without authentication (`A_CNXN` without `A_AUTH`) no longer counts as
+  active, and `FixedPortEngine` refuses to send `tcpip:` when the target port already answers.
+  Teardown sends `usb:` over the TLS Wifi-ADB connection whenever Wifi-ADB is on; the signing
+  plain-TCP teardown remains only as a documented fallback while Wifi-ADB is off. Threat model and
+  residual risk are documented in `SECURITY.md` and `docs/fixed-port.md`.
+- **`bin/build-signed-release.sh` keeps signing secrets out of Gradle and argv** (#1173). The Gradle
+  build and tests run first, with `--no-daemon` and without `BW_SESSION`; the keystore is restored
+  only afterwards, the Vaultwarden session is scoped to the single `vault-get` call, and passwords
+  reach `apksigner` via `env:` instead of `pass:`. The APK is signed inside the temporary workspace
+  and moved to the output directory only after verification succeeds. The local artifact is named
+  `KeepADB-v<versionName>-vc<versionCode>.apk`, so RC and stable builds no longer overwrite each
+  other. The GitHub release workflow is unchanged.
+
+### Fixed
+- **Activating a profile with Keep-Alive off no longer crashes the app** (#1172). When the
+  Keep-Alive service was stopped, the profile's toggle requested a foreground-service start and the
+  bundle stopped the service in the same main-thread turn
+  (`ForegroundServiceDidNotStartInTimeException`). `KeepADBService.stop()` now defers while a
+  requested start has not reached `onStartCommand()` (bounded to 20 s); the service then calls
+  `startForeground()` and stops itself.
+
 ### Changed
 - Version `1.17.0` (`versionCode 343`) combines the unreleased `1.16.1` through `1.16.33`
   candidates below; the final stable `v1.17.0` will bump `versionCode` above `343`.
@@ -48,6 +72,12 @@ are retrospective issue-version records and were never published as separate rel
 - Version references name `1.17.0` (beta-tested as `1.16.x`) instead of unreleased `1.16.x`
   candidate versions across `SECURITY.md`, `docs/fixed-port.md`, `docs/profile-switches.md`,
   `docs/trusted-networks.md`, and `KeepADBNetworkSecurityTest`.
+- Corrected documentation and Javadoc inaccuracies found in the `v1.17.0-rc.1` review (#1174):
+  `SECURITY.md` (Wifi-ADB timer range 15 minutes to 24 hours, webhook URL copy and privacy display,
+  self-pairing key wording, also in `README.md`), Force mode and Keep-Alive behavior, the defaults
+  audit and profile keys in `docs/defaults.md`, trust-prompt labels, the store description
+  (Keep-Alive is off on fresh installs), optional milliseconds in webhook `observed_at`, and code
+  comments on exported receivers, migrations, timer keys and network security tiers.
 - `CONTRIBUTING.md` notes `-rc.N` release-candidate tags in the `bin/release-notes` description.
 - README release badges are dynamic shields.io GitHub release badges (stable, and betas/RCs via
   the `*-*` tag filter), so a release no longer needs a separate README update (#1169).
