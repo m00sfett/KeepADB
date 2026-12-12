@@ -49,7 +49,9 @@ final class KeepADBRestart {
         }
         // After the off: its own manual-decision hook must not clear the record it precedes.
         long at = clock.elapsedMs();
-        KeepADBRuntimeMarkers.setRestartOnPending(app, at, clock.bootCount(app));
+        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(app);
+        String bssid = identity.isKnown() ? identity.bssid : "";
+        KeepADBRuntimeMarkers.setRestartOnPending(app, at, clock.bootCount(app), bssid);
         final long generation = KeepADB.explicitIntentGeneration();
         MAIN.postDelayed(() -> {
             if (KeepADB.explicitIntentGeneration() != generation
@@ -58,7 +60,7 @@ final class KeepADBRestart {
                         "stage=on skipped reason=newer_decision");
                 return;
             }
-            switchOn(app, "in_process");
+            switchOn(app);
         }, PAUSE_MS);
         return off;
     }
@@ -78,10 +80,12 @@ final class KeepADBRestart {
         long now = clock.elapsedMs();
         int boot = clock.bootCount(app);
         int storedBoot = KeepADBRuntimeMarkers.getRestartOnPendingBoot(app);
+        String storedBssid = KeepADBRuntimeMarkers.getRestartOnPendingBssid(app);
         String drop = null;
         if (boot < 0 || storedBoot < 0) drop = "boot_unreadable";
         else if (boot != storedBoot || now < at) drop = "rebooted";
         else if (now - at > RESUME_WINDOW_MS) drop = "expired";
+        else drop = resumeNetworkDropReason(app, storedBssid);
         if (drop != null) {
             KeepADBRuntimeMarkers.clearRestartOnPending(app);
             KeepADBDiagnostics.event(app, "user_action", "app", "restart",
@@ -91,16 +95,52 @@ final class KeepADBRestart {
         long delay = Math.max(0L, at + PAUSE_MS - now);
         MAIN.postDelayed(() -> {
             if (KeepADBRuntimeMarkers.getRestartOnPendingAt(app) != at) return; // decided meanwhile
-            switchOn(app, "resumed");
+            switchOnResumed(app, storedBssid);
         }, delay);
     }
 
-    private static void switchOn(Context app, String how) {
+    private static String resumeNetworkDropReason(Context app, String storedBssid) {
+        if (!KeepADBService.isWifiConnected(app)) return "wifi_disconnected";
+        if (storedBssid != null && !storedBssid.isEmpty()) {
+            KeepADBNetworkIdentity current = KeepADBNetworkIdentity.current(app);
+            if (!current.isKnown() || !storedBssid.equalsIgnoreCase(current.bssid)) {
+                return "network_changed";
+            }
+            return null;
+        }
+        return KeepADBTrustedNetwork.isCurrentNetworkTrusted(app) ? null : "network_untrusted";
+    }
+
+    private static void switchOn(Context app) {
         // Cleared first: the "on" below is itself a manual decision and must not be repeated.
         KeepADBRuntimeMarkers.clearRestartOnPending(app);
         KeepADB.ToggleResult on = KeepADB.setEnabled(app, true, "app");
         KeepADBDiagnostics.event(app, "user_action", "app", "restart",
-                "stage=on " + how + " result=" + on);
+                "stage=on in_process result=" + on);
+        KeepADBService.sync(app);
+        KeepADBWidget.refreshAllState(app);
+    }
+
+    /**
+     * #1177: resumed after process death. Guards against switching Wi-Fi networks during the death
+     * gap, and when the original BSSID could not be recorded it requires a trusted network and
+     * uses {@link KeepADB#SOURCE_AUTOMATION} so no manual untrusted-network exemption is granted.
+     */
+    private static void switchOnResumed(Context app, String storedBssid) {
+        KeepADBRuntimeMarkers.clearRestartOnPending(app);
+        String drop = resumeNetworkDropReason(app, storedBssid);
+        if (drop != null) {
+            KeepADBDiagnostics.event(app, "user_action", "app", "restart",
+                    "stage=on skipped reason=" + drop);
+            return;
+        }
+        boolean hasStoredBssid = storedBssid != null && !storedBssid.isEmpty();
+        KeepADB.EnableGuard guard = guarded -> resumeNetworkDropReason(guarded, storedBssid) == null;
+        KeepADB.ToggleResult on = hasStoredBssid
+                ? KeepADB.setEnabled(app, true, "app", guard)
+                : KeepADB.setEnabled(app, true, KeepADB.SOURCE_AUTOMATION, guard);
+        KeepADBDiagnostics.event(app, "user_action", "app", "restart",
+                "stage=on resumed result=" + on);
         KeepADBService.sync(app);
         KeepADBWidget.refreshAllState(app);
     }

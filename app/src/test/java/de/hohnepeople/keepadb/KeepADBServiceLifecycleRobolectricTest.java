@@ -1810,6 +1810,92 @@ public class KeepADBServiceLifecycleRobolectricTest {
         }
     }
 
+    @Test
+    public void contentObserverDoesNotPreemptActiveRecoveryPulse() throws InterruptedException {
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setLastDesiredOn(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+
+        java.util.concurrent.CountDownLatch sleepEntered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch releaseSleep = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch pulseFinished = new java.util.concurrent.CountDownLatch(1);
+        KeepADBScheduler baseScheduler = new KeepADBFakeScheduler();
+        KeepADB.setSchedulerForTesting(new KeepADBScheduler() {
+            @Override
+            public void postDelayed(Runnable runnable, long delayMs) {
+                baseScheduler.postDelayed(runnable, delayMs);
+            }
+
+            @Override
+            public void removeCallbacks(Runnable runnable) {
+                baseScheduler.removeCallbacks(runnable);
+            }
+
+            @Override
+            public void runAsync(Runnable runnable) {
+                Thread t = new Thread(() -> {
+                    try {
+                        runnable.run();
+                    } finally {
+                        pulseFinished.countDown();
+                    }
+                }, "test-pulse-observer");
+                t.start();
+            }
+
+            @Override
+            public void sleep(long millis) throws InterruptedException {
+                sleepEntered.countDown();
+                releaseSleep.await(5, TimeUnit.SECONDS);
+            }
+
+            @Override
+            public long elapsedRealtimeMs() {
+                return baseScheduler.elapsedRealtimeMs();
+            }
+        });
+
+        ServiceController<KeepADBService> controller = Robolectric.buildService(KeepADBService.class);
+        try {
+            controller.create();
+            controller.get().onStartCommand(new Intent(context, KeepADBService.class), 0, 1);
+            ShadowLooper.idleMainLooper();
+
+            KeepADB.performRecoveryPulse(context);
+            assertTrue(sleepEntered.await(5, TimeUnit.SECONDS));
+            assertTrue("pulse must be marked active during off-stage sleep (#1177)",
+                    KeepADB.isRecoveryPulseActive());
+            assertEquals(java.util.Arrays.asList(false), gateway.writes);
+
+            // Simulate the system ContentObserver firing during the pulse's 800 ms off pause.
+            controller.get().getAdbContentObserverForTesting()
+                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+            ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS);
+            assertEquals("ContentObserver must not schedule or preempt during pulse (#1177)",
+                    java.util.Arrays.asList(false), gateway.writes);
+
+            releaseSleep.countDown();
+            assertTrue(pulseFinished.await(5, TimeUnit.SECONDS));
+            assertFalse(KeepADB.isRecoveryPulseActive());
+            assertEquals("pulse must complete its own off->on bounce (#1177)",
+                    java.util.Arrays.asList(false, true), gateway.writes);
+            assertFalse("no automatic recovery backoff attempt consumed (#1177)",
+                    KeepADB.isAutomaticEnableBackoffBlocked());
+            String export = KeepADBDiagnostics.export(context);
+            assertFalse("must not log misleading newer_user_intent (#1177): " + export,
+                    export.contains("reason=newer_user_intent"));
+            assertTrue("ContentObserver skip must be logged (#1177): " + export,
+                    export.contains("reason=recovery_pulse_active"));
+        } finally {
+            releaseSleep.countDown();
+            controller.destroy();
+        }
+    }
+
     private static int countOccurrences(String text, String needle) {
         int count = 0;
         for (int idx = text.indexOf(needle); idx >= 0; idx = text.indexOf(needle, idx + needle.length())) {

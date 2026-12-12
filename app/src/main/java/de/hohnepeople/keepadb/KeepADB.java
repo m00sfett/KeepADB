@@ -109,6 +109,9 @@ final class KeepADB {
     // path. Deliberately separate from pendingToggle, which drives the debounce window and
     // the surfaces' "switching…" indicator; this one changes no state a surface renders.
     private static Runnable pendingBackoffConfirmationRunnable;
+    // #1177: intent token of the recovery pulse currently in flight (0 when idle), guarded by
+    // KeepADB.class so ContentObserver ignores the transient off-stage drop.
+    private static long activePulseToken;
 
     // #310: source strings whose caller is a direct, explicit user action. Everything else is
     // treated as automatic, so an unrecognized/new source keeps today's conservative behavior
@@ -1109,68 +1112,89 @@ final class KeepADB {
                 return;
             }
             pulseToken = state.beginPulse();
+            activePulseToken = pulseToken;
         }
         KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "started",
                 "intentId=" + pulseToken + " observed=" + observed);
 
-        scheduler.runAsync(() -> {
-            PulseStage disable = runPulseStage(appContext, pulseToken, guard, false);
-            if (disable.cancelled) {
-                return;
-            }
-            boolean disableRejected = disable.rejected;
-            boolean disableActual = disable.actual;
-            if (disable.securityException) {
-                KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "failed",
-                        "intentId=" + pulseToken + " stage=disable reason=security_exception");
-                // STATE-03 (#572): a lost WRITE_SECURE_SETTINGS grant must surface the same
-                // permission hint the other automatic paths show (KeepADBService.recheckAndEnable,
-                // the content-observer re-enable) instead of a diagnostics-only silent failure.
-                KeepADBNotification.showPermissionMissing(appContext);
-                return;
-            }
-            KeepADBDiagnostics.event(appContext, "recovery_state", "endpoint",
-                    !disableRejected && !disableActual ? "success" : "state_mismatch",
-                    "intentId=" + pulseToken + " stage=disable actual=" + disableActual
-                            + " writeAccepted=" + !disableRejected);
-            if (disableRejected) {
-                return;
-            }
+        try {
+            scheduler.runAsync(() -> {
+                try {
+                    PulseStage disable = runPulseStage(appContext, pulseToken, guard, false);
+                    if (disable.cancelled) {
+                        return;
+                    }
+                    boolean disableRejected = disable.rejected;
+                    boolean disableActual = disable.actual;
+                    if (disable.securityException) {
+                        KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "failed",
+                                "intentId=" + pulseToken + " stage=disable reason=security_exception");
+                        // STATE-03 (#572): a lost WRITE_SECURE_SETTINGS grant must surface the same
+                        // permission hint the other automatic paths show (KeepADBService.recheckAndEnable,
+                        // the content-observer re-enable) instead of a diagnostics-only silent failure.
+                        KeepADBNotification.showPermissionMissing(appContext);
+                        return;
+                    }
+                    KeepADBDiagnostics.event(appContext, "recovery_state", "endpoint",
+                            !disableRejected && !disableActual ? "success" : "state_mismatch",
+                            "intentId=" + pulseToken + " stage=disable actual=" + disableActual
+                                    + " writeAccepted=" + !disableRejected);
+                    if (disableRejected) {
+                        return;
+                    }
 
-            try {
-                scheduler.sleep(RECOVERY_PULSE_OFF_MS);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                logPulseCancelled(appContext, pulseToken, "sleep", "interrupted");
-                // STATE-01 (#572): the disable stage already wrote AUS above; without this the
-                // surfaces would keep showing the pre-pulse ON state indefinitely, exactly the
-                // #318 rationale applyNow() already follows for its own guard-abort paths.
-                surfaces.refreshAll(appContext);
-                return;
-            }
+                    try {
+                        scheduler.sleep(RECOVERY_PULSE_OFF_MS);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        logPulseCancelled(appContext, pulseToken, "sleep", "interrupted");
+                        // STATE-01 (#572): the disable stage already wrote AUS above; without this the
+                        // surfaces would keep showing the pre-pulse ON state indefinitely, exactly the
+                        // #318 rationale applyNow() already follows for its own guard-abort paths.
+                        surfaces.refreshAll(appContext);
+                        return;
+                    }
 
-            PulseStage enable = runPulseStage(appContext, pulseToken, guard, true);
-            if (enable.cancelled) {
-                return;
-            }
-            boolean enableRejected = enable.rejected;
-            boolean enableActual = enable.actual;
-            if (enable.securityException) {
-                KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "failed",
-                        "intentId=" + pulseToken + " stage=enable reason=security_exception");
-                // STATE-01/STATE-03 (#572): AUS is already written at this point, so the surfaces
-                // must drop the stale ON state, and a lost grant must show the same permission
-                // hint the other automatic paths show.
-                KeepADBNotification.showPermissionMissing(appContext);
-                surfaces.refreshAll(appContext);
-                return;
-            }
-            KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint",
-                    !enableRejected && enableActual ? "success" : "state_mismatch",
-                    "intentId=" + pulseToken + " stage=enable actual=" + enableActual
-                            + " writeAccepted=" + !enableRejected);
-            surfaces.refreshAll(appContext);
-        });
+                    PulseStage enable = runPulseStage(appContext, pulseToken, guard, true);
+                    if (enable.cancelled) {
+                        return;
+                    }
+                    boolean enableRejected = enable.rejected;
+                    boolean enableActual = enable.actual;
+                    if (enable.securityException) {
+                        KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "failed",
+                                "intentId=" + pulseToken + " stage=enable reason=security_exception");
+                        // STATE-01/STATE-03 (#572): AUS is already written at this point, so the surfaces
+                        // must drop the stale ON state, and a lost grant must show the same permission
+                        // hint the other automatic paths show.
+                        KeepADBNotification.showPermissionMissing(appContext);
+                        surfaces.refreshAll(appContext);
+                        return;
+                    }
+                    KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint",
+                            !enableRejected && enableActual ? "success" : "state_mismatch",
+                            "intentId=" + pulseToken + " stage=enable actual=" + enableActual
+                                    + " writeAccepted=" + !enableRejected);
+                    surfaces.refreshAll(appContext);
+                } finally {
+                    clearActivePulseToken(pulseToken);
+                }
+            });
+        } catch (RuntimeException e) {
+            clearActivePulseToken(pulseToken);
+            throw e;
+        }
+    }
+
+    private static synchronized void clearActivePulseToken(long pulseToken) {
+        if (activePulseToken == pulseToken) {
+            activePulseToken = 0L;
+        }
+    }
+
+    /** #1177: true while a recovery pulse is in flight and has not been superseded. */
+    static synchronized boolean isRecoveryPulseActive() {
+        return activePulseToken != 0L && state.isCurrentIntent(activePulseToken);
     }
 
     private static boolean guardStillApplies(EnableGuard guard, Context appContext) {
@@ -1207,6 +1231,7 @@ final class KeepADB {
             pendingToggle = null;
         }
         explicitIntentGeneration = 0;
+        activePulseToken = 0L;
         if (pendingBackoffConfirmationRunnable != null) {
             scheduler.removeCallbacks(pendingBackoffConfirmationRunnable);
             pendingBackoffConfirmationRunnable = null;
