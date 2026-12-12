@@ -495,6 +495,8 @@ public class KeepADBSelfPairCleanupTest {
         assertTrue(KeepADBSelfPairCleanup.isEpochCurrent(settlement.epoch));
 
         KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                KeepADB.MANUAL_REENABLE_GAP_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
         assertFalse(KeepADBSelfPairCleanup.isEpochCurrent(settlement.epoch));
     }
 

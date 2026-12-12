@@ -71,4 +71,26 @@ final class KeepADBManualToggle {
             KeepADBForceMode.endNow(appContext, "manual_off");
         }
     }
+
+    /**
+     * #1176: side effects of a manual "on" once its write actually applied (outside {@link KeepADB}'s
+     * monitor). Deferred until then so a failed permission/guard/write check never retires a
+     * running timer or supersedes a self-pairing cleanup claim.
+     */
+    static void onManualOnApplied(Context appContext, String source) {
+        if (appContext == null || KeepADB.SOURCE_SELF_PAIRING.equals(source)) return;
+        // #1027: any newer decision voids an owed restart "on", in every process.
+        KeepADBRestart.onManualDecision(appContext);
+        // Review #1000 (maintainer decision): "Allow" on the trust prompt answers a question about
+        // the network, not about the limit; a running timer keeps running.
+        // #1068: a profile's "on" retires a running timer in KeepADBProfiles once its write went
+        // through, and SOURCE_TIMER is the timer's own start.
+        if (!KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)
+                && !KeepADB.SOURCE_PROFILE.equals(source)
+                && !KeepADB.SOURCE_TIMER.equals(source)) {
+            KeepADBTimer.retireAfterManualOn(appContext, source);
+        }
+        // #1008: clear any pending shutdown/notice and cancel a posted expired notice.
+        KeepADBTimer.onManualOn(appContext);
+    }
 }

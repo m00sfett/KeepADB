@@ -597,20 +597,34 @@ final class KeepADB {
     static ToggleResult setEnabled(Context ctx, boolean on, String source, EnableGuard guard,
             Consumer<ToggleResult> settled) {
         ToggleResult result = setEnabledInternal(ctx, on, source, guard, settled);
+        if (result == ToggleResult.APPLIED) {
+            runManualOnAppliedSideEffects(ctx, on, source);
+        }
         if (settled != null && result != ToggleResult.SCHEDULED) settled.accept(result);
         return result;
+    }
+
+    private static void runManualOnAppliedSideEffects(Context ctx, boolean on, String source) {
+        if (!on || !isManualSource(source) || SOURCE_SELF_PAIRING.equals(source) || ctx == null) {
+            return;
+        }
+        Context appContext = ctx.getApplicationContext();
+        // #1176: retire running timers and supersede self-pairing cleanup only after the manual
+        // "on" write succeeds, outside KeepADB.class's lock (cleanup holds its own lock).
+        KeepADBSelfPairCleanup.supersede(appContext);
+        KeepADBManualToggle.onManualOnApplied(appContext, source);
     }
 
     private static ToggleResult setEnabledInternal(Context ctx, boolean on, String source,
             EnableGuard guard, Consumer<ToggleResult> settled) {
         Context appContext = ctx.getApplicationContext();
-        if (isManualSource(source) && !SOURCE_SELF_PAIRING.equals(source)) {
+        if (!on && isManualSource(source) && !SOURCE_SELF_PAIRING.equals(source)) {
             // #962: the user decided about Wifi-ADB; a pending self-pairing cleanup is void.
             // Before any lock of this class is taken: the cleanup holds its own while it calls in.
             KeepADBSelfPairCleanup.supersede(appContext);
-            // #1000: a manual on or off ends a running timer, a manual off also the force mode.
+            // #1000: a manual off ends a running timer and the force mode.
             // Same place and reason as above: both refresh surfaces, never under our lock.
-            KeepADBManualToggle.onManualToggle(appContext, on, source);
+            KeepADBManualToggle.onManualToggle(appContext, false, source);
         }
         // #580: this observed value only ever feeds a diagnostics detail string below -- it does
         // not decide anything -- so a failed read is treated as "not enabled" instead of crashing
@@ -693,6 +707,9 @@ final class KeepADB {
                 Runnable apply = () -> {
                     ToggleResult delayed = applyNow(appContext, on, source, token,
                             networkGeneration, guard, previousLastDesiredOn);
+                    if (delayed == ToggleResult.APPLIED) {
+                        runManualOnAppliedSideEffects(appContext, on, source);
+                    }
                     if (settled != null) settled.accept(delayed); // applyNow released the lock
                 };
                 pendingToggle = new PendingToggle(apply, previousLastDesiredOn, token,

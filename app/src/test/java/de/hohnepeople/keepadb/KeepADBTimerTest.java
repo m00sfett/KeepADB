@@ -75,12 +75,14 @@ public class KeepADBTimerTest {
 
     private void resetState() {
         prefs().edit().clear().commit();
+        context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE).edit().clear().commit();
         context.getSharedPreferences("keepadb_diagnostics", Context.MODE_PRIVATE).edit().clear().commit();
         KeepADBTimer.resetForTesting();
         KeepADBForceMode.resetForTesting();
         KeepADBEndpointCoordinator.resetForTesting();
         KeepADBEndpoint.resetForTesting();
         KeepADB.resetForTesting();
+        KeepADBSelfPairCleanup.supersede(context);
         KeepADBRegisterClient.resetForTesting();
         context.getSystemService(NotificationManager.class).cancelAll();
         ShadowAlarmManager.reset();
@@ -1132,5 +1134,97 @@ public class KeepADBTimerTest {
         KeepADBTimer.Status status = KeepADBTimer.status(context);
         assertNotNull("The running timer is restored", status);
         assertEquals(30 * MINUTE, status.remainingMs);
+    }
+
+    // ---- #1176: manual "on" side effects wait until permission/guard/write succeed -----------
+
+    @Test
+    public void manualOnPermissionMissingKeepsActiveTimerAndSelfPairClaim() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176"));
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+
+        assertEquals(KeepADB.ToggleResult.PERMISSION_MISSING,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+
+        assertTrue("active timer must survive failed manual on (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim must survive failed manual on (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176"));
+    }
+
+    @Test
+    public void manualOnWriteRejectedAndGuardAbortedKeepActiveTimerAndSelfPairClaim() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176-b");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-b"));
+
+        assertEquals(KeepADB.ToggleResult.GUARD_ABORTED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_AUTOMATION, ctx -> false));
+        assertTrue(KeepADBTimer.isActive(context));
+        assertTrue(KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(false);
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertTrue(KeepADBTimer.isActive(context));
+        assertTrue(KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(true);
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertFalse("applied manual on retires active timer", KeepADBTimer.isActive(context));
+        assertFalse("applied manual on supersedes self-pair claim",
+                KeepADBSelfPairCleanup.hasClaim(context));
+        assertEquals(KeepADBSelfPairCleanup.Claim.SUPERSEDED,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-b"));
+    }
+
+    @Test
+    public void debouncedManualOnRetiresTimerAndSelfPairClaimOnlyWhenApplied() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176-c");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-c"));
+
+        // Make a manual "on" hit the 100 ms re-enable gap while timer & self-pair claim are active.
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertTrue("timer stays active while manual on is only scheduled (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim stays held while manual on is only scheduled (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(false);
+        drainToggles();
+        assertTrue("timer stays active when debounced manual on is rejected (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim stays held when debounced manual on is rejected (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(true);
+        // Re-apply an intent so the next manual "on" hits the 100 ms re-enable gap again.
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        drainToggles();
+        assertFalse("timer retires once debounced manual on is applied (#1176)",
+                KeepADBTimer.isActive(context));
+        assertFalse("self-pair claim is superseded once debounced manual on is applied (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
     }
 }
