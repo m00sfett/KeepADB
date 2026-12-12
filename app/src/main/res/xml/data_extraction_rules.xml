@@ -13,7 +13,7 @@
   on the "absent section" default, which would leave that transfer type fully enabled:
   root/file/database/sharedpref/external cover this app's normal private and external storage,
   device_root/device_file/device_database/device_sharedpref cover their device-protected-storage
-  counterparts (relevant for the direct-boot-aware BootReceiver/KeepADBService components).
+  counterparts.
 -->
 <data-extraction-rules>
     <cloud-backup>

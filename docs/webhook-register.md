@@ -31,7 +31,9 @@ The Wi-Fi event contains:
 - **active**: true
 - **endpoint**: verified Wifi-ADB host and port
 - **source**: keepadb-app
-- **observed_at**: ISO-8601 UTC timestamp added by the Wi-Fi sender when sending
+- **observed_at**: ISO-8601 UTC timestamp added by the Wi-Fi sender when sending. It may carry
+  fractional seconds: milliseconds, as three digits, or none when the milliseconds are zero (the
+  output of `Instant.toString()`), so a receiver must accept both forms
 - **event_id**: deterministic, truncated SHA-256-based identifier derived from method, endpoint,
   and active status
 

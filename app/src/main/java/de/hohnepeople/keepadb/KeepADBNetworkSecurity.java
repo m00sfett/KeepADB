@@ -34,9 +34,14 @@ final class KeepADBNetworkSecurity {
     }
 
     /**
-     * Only a tier change counts as a downgrade: WPA2-PSK and WPA3-SAE are the same tier, so PSK on a
-     * WPA2/WPA3 transition access point is not one. Values are WifiInfo's SECURITY_TYPE_* constants,
+     * Maps a WifiInfo SECURITY_TYPE_* value to a tier. The tiers are ordered (open below personal
+     * below enterprise), and a lower tier than the recorded one is a downgrade; WPA2-PSK and WPA3-SAE
+     * are the same tier, so PSK on a WPA2/WPA3 transition access point is not one. The values are
      * written as literals because some are newer than Android 12.
+     *
+     * <p>OSEN (10) is encrypted but neither open nor pre-shared-key: it is grouped with the EAP
+     * types in the enterprise tier. Because that tier is the top of the order, an OSEN association
+     * can never count as a downgrade. This grouping is a judgement, not a measured property.
      */
     static int tierOfType(int type) {
         switch (type) {

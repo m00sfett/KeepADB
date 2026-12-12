@@ -50,8 +50,9 @@ import android.os.Looper;
  *
  * <h2>Persistence, rollback</h2>
  * Additive keys in {@code keepadb_prefs} ({@link #KEY_STATE}, {@link #KEY_NOTICE_PENDING}, {@link
- * #KEY_NOTICE_REASON}), written with {@code commit()}. An older app version ignores them: a
- * downgrade drops the limit and leaves Wifi-ADB as Keep-Alive and the last intent say. Excluded
+ * #KEY_NOTICE_REASON}, {@link #KEY_SHUTDOWN_PENDING}), written with {@code commit()}. An older app
+ * version ignores them: a downgrade drops the limit and leaves Wifi-ADB as Keep-Alive and the last
+ * intent say. Excluded
  * from backup and device transfer like the rest of the file; the default duration is a separate,
  * exported preference ({@link KeepADBPreferences#getTimerDefaultDuration}).
  *

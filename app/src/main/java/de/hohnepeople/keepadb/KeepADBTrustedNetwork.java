@@ -97,8 +97,10 @@ final class KeepADBTrustedNetwork {
     static final String MODE_ALL_WIFI = "all_wifi";
     static final String MODE_ALLOWLIST = "allowlist";
 
-    /** Why the UI reports automatic re-enable as blocked; a blocked network reads as untrusted. */
-    /** #997: OPEN_NETWORK covers an open Wi-Fi and a captive portal alike. */
+    /**
+     * Why the UI reports automatic re-enable as blocked; a blocked network reads as untrusted.
+     * #997: OPEN_NETWORK covers an open Wi-Fi and a captive portal alike.
+     */
     enum BlockReason { NONE, UNTRUSTED_NETWORK, IDENTITY_UNAVAILABLE, OPEN_NETWORK }
 
     /**
@@ -327,11 +329,10 @@ final class KeepADBTrustedNetwork {
     }
 
     /**
-     * Whether the SSID allowlist below may additionally authorize a network (#492). A separate
-     * opt-in, default off, on top of {@link #MODE_ALLOWLIST} -- it only ever *widens* what
-     * allowlist mode accepts and is meaningless without it.
+     * #860/#1139: whether the security check is on; Android 12+ only. The stored default (on for
+     * new installations) is written once by {@link KeepADBPreferencesMigrations}; an absent key
+     * reads as off here.
      */
-    /** #860/#1139: whether the security check is on (default on for new installs); Android 12+ only. */
     static boolean isSecurityCheckEnabled(Context context) {
         return prefs(context).getBoolean(KEY_SECURITY_CHECK, false);
     }
@@ -391,6 +392,11 @@ final class KeepADBTrustedNetwork {
                 && evaluateLists(context, identity) == Decision.SECURITY_MISMATCH;
     }
 
+    /**
+     * Whether the SSID allowlist may additionally authorize a network (#492). A separate opt-in,
+     * default off, on top of {@link #MODE_ALLOWLIST} -- it only ever *widens* what allowlist mode
+     * accepts and is meaningless without it.
+     */
     static boolean isSsidMatchingEnabled(Context context) {
         return prefs(context).getBoolean(KEY_SSID_MATCHING, false);
     }

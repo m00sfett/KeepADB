@@ -126,9 +126,10 @@ is a documented decision of the maintainer (2026-11-20, #1030).
 KeepADB requires the one-time `WRITE_SECURE_SETTINGS` permission. Users can grant it directly on
 the device via an authenticated self-pairing session with the device's own `adbd` (KeepADB connects
 only to the loopback address; Android 11+: the user intentionally opens Android's pairing-code
-dialog and enters the 6-digit code in KeepADB's notification; KeepADB discards its in-memory pairing
-key afterwards). Cleanup is conditional and best-effort: KeepADB turns Wifi-ADB back off only if it
-was off when the run started (or when an earlier, cancelled run of the same boot found it off, whose
+dialog and enters the 6-digit code in KeepADB's notification; KeepADB drops its references to the
+in-memory pairing key afterwards. The key is never persisted, but the JVM does not guarantee that its
+bytes are erased from memory). Cleanup is conditional and best-effort: KeepADB turns Wifi-ADB back
+off only if it was off when the run started (or when an earlier, cancelled run of the same boot found it off, whose
 cleanup the new run takes over) and the grant succeeded; it stays on if Keep-Alive is enabled, the
 claim expired, or switching off fails, in which case the user switches it off manually. The pairing entry stays
 in Android's list of paired devices until the user removes it; without the discarded key it cannot
@@ -363,8 +364,19 @@ print the address there, while Android 11 and 12 ignore the flag). Without the s
 a plain one. Android 13 and later confirm a copy themselves; the clipboard is
 readable by the app in the foreground and by the keyboard, as for any copied text.
 
-**Wifi-ADB timer (#1000):** a timer switches Wifi-ADB on for 15 minutes to 8 hours (extendable to at
-most 24 hours left) and then off. Starting it is a manual "on", exactly like the switch: it
+**Webhook URL (#350, #1036):** the copy button on the webhook card copies the stored URL character
+for character, path and query included, and the last reported endpoint as its host and port. It copies the
+real value even while the app switch masks the card. This copy is not flagged sensitive
+(`EXTRA_IS_SENSITIVE` is not set; maintainer decision in #1036), so a clipboard preview may show the
+URL. The userinfo (anything before the host, such as a user name and password) and the fragment are
+removed when the URL is saved (#377), but whatever stands in the path or the query is copied as it is.
+The path stays visible on screen in both states of the app switch, because
+`KeepADBUrlRedaction.forDisplay` keeps it; only the query is replaced by `?***`. Put a secret, such as
+a token, in the query string rather than in the path. Logs use the shorter `KeepADBUrlRedaction.forLog`
+form, which has neither the path nor the query marker.
+
+**Wifi-ADB timer (#1000):** a timer switches Wifi-ADB on for 15 minutes to 24 hours (at most 24 hours
+left, also after +1 h) and then off. Starting it is a manual "on", exactly like the switch: it
 switches Wifi-ADB on where the switch would and gets the same manual-session exemption on the
 current Wi-Fi (#864). While it runs it keeps Wifi-ADB alive like Keep-Alive, but re-enables it only
 where the network rules allow it (Force mode is what overrides them), and its end counts as a manual

@@ -4,9 +4,11 @@
 # wrapper code; the default proguard-android-optimize.txt rules (referenced from build.gradle)
 # cover standard Android framework needs. AGP also automatically keeps every class the merged
 # AndroidManifest.xml references (activities, services, receivers) without needing explicit
-# rules here -- the -keep lines below are added anyway, purely as self-documentation of the
-# app's user-visible entry points, so a future change that accidentally makes one of them
-# unreachable from the manifest is still protected.
+# rules here. The -keep lines below are added purely as self-documentation of a subset of the
+# app's entry points, not as a complete list: many more components (for example the profile
+# tile services, the widget config activity, the Tasker/Locale plugin and the shortcut
+# activities) are declared in the manifest and kept by AGP the same way. The merged manifest is
+# the inventory to consult.
 -keep class de.hohnepeople.keepadb.MainActivity
 -keep class de.hohnepeople.keepadb.SettingsActivity
 -keep class de.hohnepeople.keepadb.NetworkListActivity

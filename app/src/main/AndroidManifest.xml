@@ -284,8 +284,9 @@
             </intent-filter>
         </receiver>
 
-        <!-- #998: the automation interface, one of the two exported receivers. Off by default; while
-             off it ignores everything. Switching on needs the token (KeepADBAutomation). -->
+        <!-- #998: the automation interface, one of the three exported receivers (the Tasker/Locale
+             plugin has the other two). Off by default; while off it ignores everything. Switching
+             on needs the token (KeepADBAutomation). -->
         <receiver
             android:name=".KeepADBAutomationReceiver"
             android:exported="true">

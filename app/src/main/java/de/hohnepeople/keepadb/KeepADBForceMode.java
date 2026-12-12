@@ -340,8 +340,10 @@ final class KeepADBForceMode {
      * unreadable (it would end at once); a state that could not be stored is refused too, so a
      * failed write can never leave the user believing it is on.
      *
-     * <p>Keep-Alive is switched on with it (F7) when it is off; when it already is on, nothing
-     * about it is touched, so an earlier manual "off" of Wireless Debugging itself stays respected.
+     * <p>Keep-Alive is switched on with it (F7) when it is off. That counts as an explicit "on" and
+     * overrides an earlier manual "off" of Wireless Debugging or an ended timer. When Keep-Alive is
+     * already on, nothing about it is touched, so an earlier manual "off" of Wireless Debugging
+     * itself stays respected.
      *
      * @return true if the force mode is on afterwards.
      */
