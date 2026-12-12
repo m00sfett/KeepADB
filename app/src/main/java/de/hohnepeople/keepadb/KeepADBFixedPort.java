@@ -112,7 +112,10 @@ final class KeepADBFixedPort {
 
         @Override
         public FixedPortResult teardown(Context app, int port) {
-            return engine().teardown(port, lanIpv4(app));
+            // #1171: usb: over TLS while Wifi-ADB is on; plain TCP only as the fallback.
+            boolean wifiAdbOn = Boolean.TRUE.equals(KeepADB.isEnabledOrNull(app, SOURCE));
+            return engine().teardown(port,
+                    wifiAdbOn ? tlsPorts() : Collections.<Integer>emptyList(), lanIpv4(app));
         }
 
         @Override

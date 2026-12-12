@@ -222,6 +222,29 @@ Rules:
 
 Details: [computer pairings](docs/computer-pairings.md).
 
+### Fixed TCP port and other apps on the phone (#1171)
+
+Classic ADB over plain TCP does not authenticate the server. Any app with the `INTERNET`
+permission can listen on a free port from 1024 upward, including the fixed port, and pass on
+`adbd`'s login challenge. Whoever signs that challenge with a paired key gives the app an ADB
+session as the `shell` user. KeepADB therefore never signs a challenge to verify an activation:
+
+- `tcpip:<port>` goes out only over Wifi-ADB's TLS connection, which checks the paired key, and only
+  if nothing listens on the port beforehand. A busy port is reported as not verified.
+- Afterwards KeepADB only checks that the port answers with an `adbd` login challenge. It does
+  not answer it and holds no key on that connection. A peer that skips authentication does not
+  count.
+- `usb:` goes out over the TLS connection whenever Wifi-ADB is on. Only if no TLS port can be
+  reached, for example after Wifi-ADB went off, KeepADB signs the challenge on the fixed port
+  itself, because nothing else can close it then. While `adbd` holds that port, no other app can
+  listen on it.
+
+Residual risk: an app that takes the port during the moment in which `adbd` restarts can make
+KeepADB report the port as active. It gets no signature from KeepADB, but a computer that then
+connects to the port reaches that app, and the computer's own ADB client signs whatever challenge
+the app passes on. This is a weakness of classic ADB over TCP itself; install only apps you trust
+while the fixed port is in use. Wifi-ADB over TLS is not affected.
+
 ## Automation interface
 
 Since 1.16.0 (developed and beta-tested as 1.15.x) KeepADB has an opt-in automation interface (#998): automation apps such as Tasker,

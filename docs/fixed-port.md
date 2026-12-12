@@ -14,6 +14,14 @@ stored on the phone.
   traffic. Use it only on networks you trust; by default it is opened only in trusted Wi-Fi
   networks, and “All Wi-Fi networks” needs its own confirmation. Open Wi-Fi and captive portals
   never allow it.
+- **Other apps on the phone can take the port.** Plain ADB does not prove who listens on a port,
+  and any app may listen on ports from 1024 upward (#1171). KeepADB sends `tcpip:` and, while
+  Wifi-ADB is on, `usb:` only over Wifi-ADB's TLS connection, and it never signs `adbd`'s login
+  challenge to check an activation, so such an app cannot borrow KeepADB's key. If another app
+  takes the port while `adbd` restarts, KeepADB can still show the port as active, and a computer
+  that connects then talks to that app and signs its challenge with the computer's own key.
+  Install only apps you trust while the fixed port is in use; details in
+  [SECURITY.md](../SECURITY.md#fixed-tcp-port-and-other-apps-on-the-phone-1171).
 - **A persistent, dedicated key.** Opening the port needs an ADB key that Android has paired.
   KeepADB creates a separate RSA-2048 key in the Android Keystore for this feature only. The key
   for the one-time self-pairing setup stays separate and is still discarded right after use. The
@@ -45,6 +53,11 @@ stored on the phone.
   “Wireless debugging” in Android's settings: KeepADB's watch service notices the change and
   closes the port. Turning Wifi-ADB on again does not reopen it; tap “Activate” again.
 - While Wifi-ADB is off, the card says so and “Activate” stays unavailable until Wifi-ADB is on.
+- If something already answers on the port before activation, for example another app or a
+  port that `adb tcpip` opened, KeepADB does not activate it and reports that the port did not
+  answer and may be open. Close it or choose another port, then activate again.
+- KeepADB closes the port over Wifi-ADB's TLS connection while Wifi-ADB is on. Only when it is
+  off, or no TLS port can be reached, does it close the port through the port itself.
 - If closing fails (for example because Android revoked the pairing), KeepADB does not retry on
   its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
   warning notification and a home-screen card that cannot be closed while the port may be open: the port may stay open until the phone

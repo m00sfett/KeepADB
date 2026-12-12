@@ -7,6 +7,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -87,8 +88,9 @@ public final class FixedPortEngine {
 
     /**
      * Sends {@code tcpip:<port>} through one of Wifi-ADB's TLS ports and then waits until the
-     * fixed port accepts the key. {@code tlsPorts} are the discovered candidates, best first;
-     * {@code lanIpv4} is the device's own Wi-Fi address or {@code null}.
+     * fixed port answers like adbd. {@code tlsPorts} are the discovered candidates, best first;
+     * {@code lanIpv4} is the device's own Wi-Fi address or {@code null}. A port that is already
+     * open beforehand is not activated (#1171).
      */
     public FixedPortResult activate(int port, List<Integer> tlsPorts, String lanIpv4) {
         return activate(port, tlsPorts, lanIpv4, () -> true);
@@ -111,6 +113,11 @@ public final class FixedPortEngine {
             return FixedPortResult.activationFailed(port, FixedPortResult.Reason.NO_TLS_PORT);
         }
         List<InetAddress> hosts = hosts(lanIpv4);
+        if (probeAll(port, hosts) == FixedPortClient.Probe.OPEN) {
+            // #1171: something already listens there, maybe another app; its answer could not be
+            // told apart from the restarted adbd's. Nothing is sent, but the port is open.
+            return FixedPortResult.activationFailed(port, FixedPortResult.Reason.NOT_VERIFIED);
+        }
         FixedPortResult.Reason failure = FixedPortResult.Reason.NOT_REACHABLE;
         boolean sent = false;
         hostLoop:
@@ -142,15 +149,24 @@ public final class FixedPortEngine {
         if (!sent) {
             return FixedPortResult.activationFailed(port, failure);
         }
-        return awaitActive(port, key, hosts);
+        return awaitActive(port, hosts);
+    }
+
+    /** As below, without a TLS port (Wifi-ADB off): only the plain-TCP fallback is left. */
+    public FixedPortResult teardown(int port, String lanIpv4) {
+        return teardown(port, Collections.emptyList(), lanIpv4);
     }
 
     /**
-     * Sends {@code usb:} on the fixed port over plain TCP, which works even while Wifi-ADB is
-     * off. Success needs proof: every address must refuse connections to the port. A timeout or
-     * any other unclear answer leaves the port possibly open and fails the teardown.
+     * Sends {@code usb:} through one of Wifi-ADB's TLS ports (#1171). Only if none of
+     * {@code tlsPorts} can be reached, for example while Wifi-ADB is off, it falls back to the
+     * fixed port itself over plain TCP. That fallback signs adbd's token without knowing who sent
+     * it; it is kept because nothing else closes the port without Wifi-ADB, and adbd holding the
+     * port keeps other apps from listening on it. Success needs proof: every address must refuse
+     * connections to the port. A timeout or any other unclear answer leaves the port possibly open
+     * and fails the teardown.
      */
-    public FixedPortResult teardown(int port, String lanIpv4) {
+    public FixedPortResult teardown(int port, List<Integer> tlsPorts, String lanIpv4) {
         requireValidPort(port);
         List<InetAddress> hosts = hosts(lanIpv4);
         AdbIdentity key = loadKey();
@@ -158,7 +174,30 @@ public final class FixedPortEngine {
             return probeOnly(port, hosts);
         }
         boolean sent = false;
+        FixedPortResult.Reason tlsFailure = null;
+        tlsLoop:
         for (InetAddress host : hosts) {
+            for (int tlsPort : tlsPorts) {
+                try {
+                    client.sendOverTls(host, tlsPort, key, FixedPortClient.Service.USB);
+                    sent = true;
+                    break tlsLoop;
+                } catch (FixedPortClient.UnauthorizedException e) {
+                    // No system dialog over TLS: the other candidates may still be tried.
+                    tlsFailure = FixedPortResult.Reason.NEEDS_REPAIR;
+                } catch (FixedPortClient.RefusedException e) {
+                    return FixedPortResult.teardownFailed(port, FixedPortResult.Reason.REFUSED);
+                } catch (IOException e) {
+                    // Stale or unreachable candidate: try the next one.
+                }
+            }
+        }
+        if (tlsFailure != null && !sent) {
+            return FixedPortResult.teardownFailed(port, tlsFailure);
+        }
+        // Plain-TCP fallback, only if no TLS port took the request.
+        for (InetAddress host : hosts) {
+            if (sent) break;
             try {
                 client.sendPlain(host, port, key, FixedPortClient.Service.USB);
                 sent = true;
@@ -208,18 +247,17 @@ public final class FixedPortEngine {
                 ? FixedPortResult.Reason.NEEDS_REPAIR : FixedPortResult.Reason.NOT_REACHABLE);
     }
 
-    /** Polls until the restarted adbd takes the key on the fixed port, or time runs out. */
-    private FixedPortResult awaitActive(int port, AdbIdentity key, List<InetAddress> hosts) {
+    /**
+     * Polls until the restarted adbd answers with a token challenge on the fixed port, or time
+     * runs out. #1171: the token is never signed here, since plain TCP cannot show who sent it.
+     */
+    private FixedPortResult awaitActive(int port, List<InetAddress> hosts) {
         long end = System.nanoTime() + settleTimeoutMs * 1_000_000L;
         while (true) {
             for (InetAddress host : hosts) {
                 try {
-                    client.verifyPlain(host, port, key);
+                    client.verifyChallenge(host, port);
                     return FixedPortResult.active(port);
-                } catch (FixedPortClient.UnauthorizedException e) {
-                    // Open, but the key is refused: no further AUTH attempts.
-                    return FixedPortResult.activationFailed(port,
-                            FixedPortResult.Reason.NOT_VERIFIED);
                 } catch (IOException e) {
                     // adbd is still restarting.
                 }
