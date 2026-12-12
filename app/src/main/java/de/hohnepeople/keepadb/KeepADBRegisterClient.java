@@ -125,7 +125,8 @@ final class KeepADBRegisterClient {
         synchronized (KeepADBRegisterClient.class) {
             ensureStateInitializedLocked(appContext);
             if (targetUrl.equals(lastRegisteredUrl) && endpoint.equals(lastRegisteredEndpoint)
-                    && java.util.Objects.equals(fixed, lastRegisteredFixed)) {
+                    && java.util.Objects.equals(fixed, lastRegisteredFixed)
+                    && !hasUnsettledOrFailingReportLocked(appContext)) {
                 return;
             }
             // #866: the same report is already queued, running, waiting for its retry or was given
@@ -138,6 +139,16 @@ final class KeepADBRegisterClient {
         }
 
         dispatchUpdate(appContext, targetUrl, endpoint, opGen);
+    }
+
+    private static boolean hasUnsettledOrFailingReportLocked(Context appContext) {
+        return wlanUpdateInFlight
+                || SERIES.pendingRetry() != null
+                || SERIES.isExhausted()
+                || WebhookReportPrefs.WEBHOOK_STATUS_FAILED.equals(
+                        WebhookReportPrefs.getWebhookLastReportStatus(appContext))
+                || WebhookReportPrefs.getWebhookFailureSince(appContext) > 0L
+                || WebhookReportPrefs.getWebhookDispatchedUrl(appContext) != null;
     }
 
     /**
@@ -495,6 +506,13 @@ final class KeepADBRegisterClient {
             // #562: rapid-fire refreshes and network callbacks must not re-issue the DELETE on
             // every call once an attempt failed.
             if (UNAVAILABLE.isWaiting()) {
+                // #1182: even when backoff skips sending a new DELETE, an in-flight POST for the
+                // lost endpoint must still be superseded so it enters #923 cleanup instead of
+                // committing SUCCESS after the endpoint disappeared.
+                if (wasInFlight) {
+                    wlanUpdateInFlight = false;
+                    ++currentOpGeneration;
+                }
                 return;
             }
             wlanUpdateInFlight = false;
