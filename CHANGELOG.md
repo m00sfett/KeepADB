@@ -56,6 +56,20 @@ are retrospective issue-version records and were never published as separate rel
   other. The GitHub release workflow is unchanged.
 
 ### Fixed
+- **Webhook URLs keep percent-encoded characters intact** (#1175). `WebhookUrlCodec.sanitize()`
+  now assembles the sanitized URL from `getRawPath()` and `getRawQuery()` instead of re-running
+  the 7-argument `URI` constructor, preserving `%2B`, `%26`, `%3D`, `%2F`, and `%25` in tokens,
+  signatures, and paths across reads and writes.
+- **Settings backup import preserves omitted protection defaults and rejects malformed inputs**
+  (#1179). Importing an older or minimal file that omits `open_network_shutdown_enabled` or
+  `trusted_network_security_check` now keeps the device's current stored values instead of turning
+  them off, and notes this in the confirmation dialog and `docs/settings-backup.md`. Import
+  validation also rejects JSON nested deeper than 8 levels before parsing (with `job.finish`
+  guaranteed in `finally`), caps imported `*_next_id` values at `999_999_999`, and guards
+  `KeepADBTrustedNetwork.addBssid()` / `addSsid()` against ID overflow.
+- **Periodic webhook refresh no longer runs without Keep-Alive when the fixed-port watcher is
+  active** (#1182). `KeepADBPeriodicReport.isEligible()` and the periodic alarm receiver now check
+  `KeepADBPreferences.isKeepAliveEffective()` directly instead of `KeepADBService.shouldRun()`.
 - **Activating a profile with Keep-Alive off no longer crashes the app** (#1172). When the
   Keep-Alive service was stopped, the profile's toggle requested a foreground-service start and the
   bundle stopped the service in the same main-thread turn
