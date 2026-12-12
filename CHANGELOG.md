@@ -39,12 +39,13 @@ are retrospective issue-version records and were never published as separate rel
   timeout (#1120).
 
 ### Security
-- **Fixed TCP port no longer acts as an ADB signing oracle for local apps** (#1171). The
+- **Fixed TCP port activation no longer signs ADB challenges from local apps** (#1171). The
   activation check (`FixedPortClient.verifyChallenge`) only waits for adbd's `A_AUTH` challenge and
   never signs it, a reply without authentication (`A_CNXN` without `A_AUTH`) no longer counts as
   active, and `FixedPortEngine` refuses to send `tcpip:` when the target port already answers.
   Teardown sends `usb:` over the TLS Wifi-ADB connection whenever Wifi-ADB is on; the signing
-  plain-TCP teardown remains only as a documented fallback while Wifi-ADB is off. Threat model and
+  plain-TCP teardown remains as a documented fallback when Wifi-ADB is off or no TLS port can be
+  reached. Threat model and
   residual risk are documented in `SECURITY.md` and `docs/fixed-port.md`.
 - **`bin/build-signed-release.sh` keeps signing secrets out of Gradle and argv** (#1173). The Gradle
   build and tests run first, with `--no-daemon` and without `BW_SESSION`; the keystore is restored
