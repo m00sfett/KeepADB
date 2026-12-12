@@ -64,6 +64,21 @@ public class KeepADBKeepAliveReceiverContractTest {
         assertEquals(context.getPackageName(), intent.getComponent().getPackageName());
     }
 
+    @Test
+    public void keepAliveOnRequiresAuthenticationWhileKeepAliveOffDoesNot() {
+        Context context = RuntimeEnvironment.getApplication();
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        Notification.Action enableAction = KeepADBNotification.keepAliveAction(context);
+        assertTrue("turning Keep-Alive on from notification must require unlock on API 31+ (#1183)",
+                enableAction.isAuthenticationRequired());
+
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        Notification.Action disableAction = KeepADBNotification.keepAliveAction(context);
+        org.junit.Assert.assertFalse(
+                "turning Keep-Alive off from notification stays available on lockscreen (#1183)",
+                disableAction.isAuthenticationRequired());
+    }
+
     private static String read(String relativePath) throws IOException {
         Path directory = Paths.get("").toAbsolutePath();
         while (directory != null && !Files.exists(directory.resolve("settings.gradle"))) {

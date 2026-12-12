@@ -79,4 +79,27 @@ public class KeepADBAutomationSectionTest {
         assertEquals(true, rejected(activity).startsWith(
                 context.getString(R.string.settings_automation_rejected, 1, "").split("\\(")[0]));
     }
+
+    @Test
+    public void revealingTokenProtectsRecentsAndDoesNotLeakTokenIntoContentDescription() {
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        String token = KeepADBPreferences.getAutomationToken(context);
+        TextView tokenText = activity.findViewById(R.id.settings_automation_token);
+        String expectedLabel = activity.getString(R.string.settings_automation_token_label);
+
+        org.junit.Assert.assertFalse(KeepADBPrivacy.isRecentsProtected(activity));
+        assertEquals(expectedLabel, String.valueOf(tokenText.getContentDescription()));
+
+        activity.findViewById(R.id.settings_automation_token_reveal).performClick();
+        assertEquals(token, String.valueOf(tokenText.getText()));
+        assertEquals("raw automation token must not appear in contentDescription (#1183)",
+                expectedLabel, String.valueOf(tokenText.getContentDescription()));
+        org.junit.Assert.assertTrue("revealing automation token must enable Recents protection (#1183)",
+                KeepADBPrivacy.isRecentsProtected(activity));
+
+        controller.pause();
+        org.junit.Assert.assertFalse("leaving screen clears Recents protection (#1183)",
+                KeepADBPrivacy.isRecentsProtected(activity));
+    }
 }

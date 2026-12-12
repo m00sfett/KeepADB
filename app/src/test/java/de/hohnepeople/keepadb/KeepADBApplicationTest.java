@@ -138,4 +138,31 @@ public class KeepADBApplicationTest {
                 KeepADBOnboarding.isExistingInstall(context));
         main.destroy();
     }
+
+    @Test
+    @Config(sdk = 31)
+    public void revealTogglesFlagSecureOnApi31To32AndClearsWhenConcealed() {
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<NetworkListActivity> controller = Robolectric.buildActivity(
+                NetworkListActivity.class, NetworkListActivity.intent(context)).setup();
+        Activity screen = controller.get();
+        int flagSecure = android.view.WindowManager.LayoutParams.FLAG_SECURE;
+
+        assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
+        KeepADBPrivacy.reveal(screen, LIST);
+        assertTrue(KeepADBPrivacy.isRecentsProtected(screen));
+        assertEquals(flagSecure, screen.getWindow().getAttributes().flags & flagSecure);
+
+        KeepADBPrivacy.conceal(screen, LIST);
+        assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
+        assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
+
+        KeepADBPrivacy.setScreenMasked(screen, false);
+        assertTrue(KeepADBPrivacy.isRecentsProtected(screen));
+        assertEquals(flagSecure, screen.getWindow().getAttributes().flags & flagSecure);
+
+        controller.pause().stop().destroy();
+        assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
+        assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
+    }
 }

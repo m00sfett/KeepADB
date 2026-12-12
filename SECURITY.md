@@ -188,7 +188,9 @@ require its own confirmation; if the state is not confirmed, KeepADB waits inste
 trying to enable it.
 
 A locked device must be unlocked before enabling Wifi-ADB through the Quick Settings
-tile or the launcher shortcut. Turning it off through the tile remains possible from the lock
+tile or the launcher shortcut, and before turning Keep-Alive on through the status
+notification action (#1183). Turning Wifi-ADB or Keep-Alive off through the tile or
+notification remains possible from the lock
 screen. The widgets have no lock check of their own and declare only the home-screen category, so
 whether a launcher or Android version shows them on the lock screen is not guaranteed. Approving an unknown network through a notice also requires unlocking and shows the access
 point name in KeepADB when the notification privacy switch is on.
@@ -343,7 +345,11 @@ every part of that screen until it is left and never changes a stored switch; a 
 menu with the four stored switches and a link to Settings → Privacy. Shared
 diagnostics and toasts that name a network stay masked under any
 “Show”, because they can outlive the screen; they are masked whenever the app switch is on or the
-screen is hidden. In the trust dialog and on the Protection page, trusting needs a “Show”
+screen is hidden. While a part is revealed under the app privacy switch, “Show on this screen”
+unmasks it, or the automation token is shown in Settings, KeepADB blocks Android Recents task
+snapshots (`setRecentsScreenshotEnabled(false)` on Android 13 and later; `FLAG_SECURE` on
+Android 11–12) until the reveal ends, and never places the raw automation token in the token
+field's `contentDescription` (#1183). In the trust dialog and on the Protection page, trusting needs a “Show”
 while the network is masked; blocking does not.
 
 **Change in #904 (deliberate):** earlier versions hid connection details in notifications by

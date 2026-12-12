@@ -263,13 +263,22 @@ public final class KeepADBReceiver extends BroadcastReceiver {
     }
 
     /**
-     * #734: flips the real Keep-Alive setting, lets the service/widgets follow and redraws the card
-     * so its status line and the action label match the new state. Turning Keep-Alive on only
-     * lets the service's normal guarded path (Wi-Fi, trust, backoff) act; nothing is written to
-     * Wireless Debugging here.
+     * #734/#1183: flips the real Keep-Alive setting, lets the service/widgets follow and redraws the
+     * card so its status line and the action label match the new state. Turning Keep-Alive on from
+     * the notification requires an unlocked device (defense in depth alongside {@code
+     * setAuthenticationRequired} on API 31+); turning it off remains immediate.
      */
     static boolean handleToggleKeepAliveAction(Context context) {
         boolean want = !KeepADBPreferences.isKeepAliveEnabled(context);
+        if (want) {
+            KeyguardManager keyguardManager = context.getSystemService(KeyguardManager.class);
+            if (keyguardManager != null && keyguardManager.isDeviceLocked()) {
+                KeepADBDiagnostics.event(context, "user_action", "notification", "blocked",
+                        "keep_alive_on device_locked");
+                KeepADBEndpointCoordinator.refresh(context);
+                return false;
+            }
+        }
         KeepADBDiagnostics.event(context, "user_action", "notification",
                 want ? "enable" : "disable", "keep_alive_action");
         KeepADBPreferences.setKeepAliveEnabled(context, want);
