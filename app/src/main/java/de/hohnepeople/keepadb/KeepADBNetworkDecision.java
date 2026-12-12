@@ -15,8 +15,9 @@ import android.content.Context;
  * is only ever lifted explicitly, and trusting a blocked network is refused (#760).
  *
  * <p>The network a decision is about is the access point the prompt was raised for, resolved from
- * the app's own record by BSSID ({@link KeepADBNetworkTrustPrompt#pendingConfirmation}), never from
- * an intent label and never from the current connection: a roam in between changes nothing.
+ * the app's own record by BSSID ({@link #resolve(Context, String)}, using the prompt record of
+ * {@link KeepADBNetworkTrustPrompt}), never from an intent label and never from the current
+ * connection: a roam in between changes nothing.
  */
 final class KeepADBNetworkDecision {
 

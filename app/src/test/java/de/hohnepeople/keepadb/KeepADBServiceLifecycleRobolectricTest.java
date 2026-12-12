@@ -88,6 +88,80 @@ public class KeepADBServiceLifecycleRobolectricTest {
     }
 
     @Test
+    public void stopWaitsForAPendingStartButNotBeyondTheForegroundTimeout() {
+        // #1172: Keep-Alive off and nothing else to watch, so sync() means stop.
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBService.setForegroundRunningForTests(false);
+        assertTrue(KeepADBService.start(context));
+        while (shadowOf((Application) context).getNextStoppedService() != null) { /* drain */ }
+
+        KeepADBService.sync(context);
+        assertNull("no stop before onStartCommand()",
+                shadowOf((Application) context).getNextStoppedService());
+
+        // Android kills an app whose start was never promoted, so the wait has an end.
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(21));
+        KeepADBService.sync(context);
+        assertNotNull(shadowOf((Application) context).getNextStoppedService());
+    }
+
+    /** #1172: a worker thread asks for a stop while onStartCommand() is still promoting. */
+    private static class StopDuringPromotionService extends KeepADBService {
+        Intent stoppedDuringPromotion;
+        boolean throwOnPromotion;
+
+        @Override
+        void promoteToForeground(int serviceType) {
+            Context app = getApplicationContext();
+            Thread worker = new Thread(() -> KeepADBService.sync(app));
+            worker.start();
+            try {
+                worker.join(5_000L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            stoppedDuringPromotion = shadowOf((Application) app).getNextStoppedService();
+            if (throwOnPromotion) throw new IllegalStateException("test promotion failure");
+            super.promoteToForeground(serviceType);
+        }
+    }
+
+    @Test
+    public void pendingStartGuardHoldsUntilForegroundPromotionRan() {
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBService.setForegroundRunningForTests(false);
+        assertTrue(KeepADBService.start(context));
+        while (shadowOf((Application) context).getNextStoppedService() != null) { /* drain */ }
+
+        StopDuringPromotionService service = Robolectric.buildService(
+                StopDuringPromotionService.class).create().startCommand(0, 1).get();
+
+        assertNull("a stop from another thread before startForeground() must wait",
+                service.stoppedDuringPromotion);
+        assertTrue("onStartCommand() stops the service itself", shadowOf(service).isStoppedBySelf());
+        KeepADBService.sync(context);
+        assertNotNull("after promotion a stop goes through",
+                shadowOf((Application) context).getNextStoppedService());
+    }
+
+    @Test
+    public void failedForegroundPromotionReleasesThePendingStartGuard() {
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBService.setForegroundRunningForTests(false);
+        assertTrue(KeepADBService.start(context));
+        while (shadowOf((Application) context).getNextStoppedService() != null) { /* drain */ }
+
+        ServiceController<StopDuringPromotionService> controller =
+                Robolectric.buildService(StopDuringPromotionService.class).create();
+        controller.get().throwOnPromotion = true;
+        controller.startCommand(0, 1);
+
+        KeepADBService.sync(context);
+        assertNotNull("a failed promotion must not leave stop() deferred",
+                shadowOf((Application) context).getNextStoppedService());
+    }
+
+    @Test
     public void bootReceiverSkipsServiceStartWhenKeepAliveEnabledButLastExplicitIntentOff() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBPreferences.setLastDesiredOn(context, false);

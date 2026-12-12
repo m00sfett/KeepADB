@@ -20,7 +20,7 @@ Features:
 * 19 interface languages and right-to-left layout support
 * No advertising, analytics, tracking, or third-party runtime libraries
 
-On fresh installs, Keep-Alive re-enables Wifi-ADB automatically only at access points you have trusted; existing installations keep their previous network setting. Recognizing trusted networks requires precise Android location access, which KeepADB uses only to identify the Wi-Fi network; it does not read or store your location. If location is approximate or off, or Keep-Alive was started only in the background, recovery can pause until you open the app or allow location “all the time”.
+On fresh installs, Keep-Alive is off until you turn it on; then it re-enables Wifi-ADB automatically only at access points you have trusted. Existing installations keep their settings. Recognizing trusted networks requires precise Android location access, which KeepADB uses only to identify the Wi-Fi network; it does not read or store your location. If location is approximate or off, or Keep-Alive was started only in the background, recovery can pause until you open the app or allow location “all the time”.
 
 KeepADB does not require root. Android protects the Wifi-ADB setting with the WRITE_SECURE_SETTINGS permission, so setup grants it once: directly on the phone via self-pairing in the setup assistant (Android 11+, no computer needed), in a computer browser at https://keepadb.roteson.de/setup (Chrome/Edge over WebUSB), or manually over USB with ADB:
 

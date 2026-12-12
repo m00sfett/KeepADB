@@ -553,6 +553,8 @@ public class KeepADBTimerTest {
         gateway.setEnabledByUser(false); // left the trusted Wi-Fi: Android dropped it, the timer waits
         clock.advance(16 * MINUTE);
         shadowOf((Application) context).clearStartedServices();
+        // #1172: the timer's service start reached onStartCommand() long ago.
+        KeepADBService.resetStartPendingForTests();
 
         assertTrue(KeepADBTimer.finishIfExpired(context));
 

@@ -65,9 +65,10 @@ final class ScriptedAdbServer implements AutoCloseable {
 
     /**
      * How the server answers the client's key. In TLS mode GARBAGE sends a malformed ServerHello
-     * after STLS and SILENT sends nothing, both before the client's key is ever presented.
+     * after STLS and SILENT sends nothing, both before the client's key is ever presented. In
+     * plain mode NONE answers CNXN with CNXN and never asks for a key (#1171).
      */
-    enum Auth { ACCEPT, REJECT, GARBAGE, SILENT }
+    enum Auth { ACCEPT, REJECT, GARBAGE, SILENT, NONE }
 
     /** How the server answers a service request. */
     enum Reply {
@@ -162,7 +163,7 @@ final class ScriptedAdbServer implements AutoCloseable {
                 }
                 return;
             }
-        } else if (!authenticate(in, out)) {
+        } else if (auth != Auth.NONE && !authenticate(in, out)) {
             return;
         }
         write(out, A_CNXN, 0x01000000, 4096, Bytes.ascii("device::\0"));

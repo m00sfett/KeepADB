@@ -5,13 +5,16 @@ package de.hohnepeople.keepadb.selfpair;
  * Wifi-ADB off: the engine only talks to adbd and leaves the TLS server as it was.
  *
  * <p>A result describes one call only. An activation failure says nothing about a port that an
- * earlier call opened, and {@link Reason#NOT_VERIFIED} means {@code tcpip:} may have gone out, so
+ * earlier call opened, and {@link Reason#NOT_VERIFIED} means the port may be open, so
  * {@link #portMayBeOpen()} is true for it. The caller keeps the fixed-port state and clears it
  * only after a teardown that ends in {@link Status#TEARDOWN_OK}.
  */
 public final class FixedPortResult {
     public enum Status {
-        /** {@code tcpip:<port>} was sent and the port accepted this app's key afterwards. */
+        /**
+         * {@code tcpip:<port>} was sent over TLS to a port that was closed before, and the port
+         * then answered with adbd's token challenge (#1171: unsigned, so not proof of the key).
+         */
         ACTIVE,
         ACTIVATION_FAILED,
         /** Every address refuses connections to the port, after {@code usb:} or before. */
@@ -30,7 +33,10 @@ public final class FixedPortResult {
         NOT_REACHABLE,
         /** adbd answered the service with an error. */
         REFUSED,
-        /** {@code tcpip:} went out but the port did not accept the key in time; it may be open. */
+        /**
+         * {@code tcpip:} went out but the port did not answer like adbd in time, or the port was
+         * already open before (then nothing was sent, #1171); it may be open.
+         */
         NOT_VERIFIED,
         /** {@code usb:} went out but the port still accepts connections. */
         STILL_OPEN,

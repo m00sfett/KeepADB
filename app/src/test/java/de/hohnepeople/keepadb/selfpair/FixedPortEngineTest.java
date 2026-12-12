@@ -228,18 +228,60 @@ public class FixedPortEngineTest {
         assertTrue(result.portMayBeOpen());
     }
 
+    /**
+     * #1171: another app already listens on the target port and hands out adbd tokens (relayed
+     * or made up). Nothing is sent, nothing is signed, and the port is not reported ACTIVE.
+     */
     @Test(timeout = 30_000)
-    public void keyRefusedOnTheNewPortStopsAfterOneAttempt() throws Exception {
+    public void foreignListenerOnTheTargetPortGetsNoSignatureAndNoActive() throws Exception {
         keys.create();
         int target = freePort(LOOPBACK);
-        ScriptedAdbServer plain = startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.REJECT);
+        ScriptedAdbServer foreign = startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.ACCEPT);
         ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
                 ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART, service -> { }));
         FixedPortResult result = engine.activate(target, Collections.singletonList(tls.port()),
                 null);
+        assertEquals(FixedPortResult.Status.ACTIVATION_FAILED, result.status);
         assertEquals(FixedPortResult.Reason.NOT_VERIFIED, result.reason);
-        assertEquals(1, plain.connections);
-        assertEquals(Collections.singletonList(2), plain.authTypes);
+        assertTrue("something listens there", result.portMayBeOpen());
+        assertEquals("no tcpip: went out", Collections.emptyList(), tls.services);
+        assertTrue("no token was ever signed", foreign.authTypes.isEmpty());
+        assertTrue(foreign.signatureValid.isEmpty());
+    }
+
+    /**
+     * #1171: a listener that grabs the port while adbd restarts can still look like adbd, but it
+     * never gets a signature from the verification.
+     */
+    @Test(timeout = 30_000)
+    public void listenerAppearingAfterTcpipGetsNoSignature() throws Exception {
+        keys.create();
+        int target = freePort(LOOPBACK);
+        java.util.concurrent.atomic.AtomicReference<ScriptedAdbServer> foreign =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                service -> foreign.set(startPlain(LOOPBACK, target,
+                        ScriptedAdbServer.Auth.ACCEPT))));
+        engine.activate(target, Collections.singletonList(tls.port()), null);
+        assertTrue("the verification connected", foreign.get().connections > 0);
+        assertTrue("no token was ever signed", foreign.get().authTypes.isEmpty());
+        assertTrue(foreign.get().signatureValid.isEmpty());
+    }
+
+    /** #1171: a peer that skips authentication (CNXN without AUTH) is never ACTIVE. */
+    @Test(timeout = 30_000)
+    public void listenerWithoutAuthenticationIsNotVerified() throws Exception {
+        keys.create();
+        int target = freePort(LOOPBACK);
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                service -> startPlain(LOOPBACK, target, ScriptedAdbServer.Auth.NONE)));
+        FixedPortResult result = engine.activate(target, Collections.singletonList(tls.port()),
+                null);
+        assertEquals(FixedPortResult.Status.ACTIVATION_FAILED, result.status);
+        assertEquals(FixedPortResult.Reason.NOT_VERIFIED, result.reason);
+        assertTrue(result.portMayBeOpen());
     }
 
     @Test(timeout = 30_000)
@@ -325,6 +367,47 @@ public class FixedPortEngineTest {
         assertEquals(FixedPortResult.Status.TEARDOWN_OK, result.status);
         assertEquals(Collections.singletonList("usb:\0"), plain.services);
         assertFalse(result.portMayBeOpen());
+    }
+
+    /** #1171: while Wifi-ADB is on, usb: goes over TLS and the fixed port is never signed on. */
+    @Test(timeout = 30_000)
+    public void teardownGoesOverTlsWhileATlsPortIsKnown() throws Exception {
+        keys.create();
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
+                service -> close(plain)));
+        FixedPortResult result = engine.teardown(plain.port(),
+                Arrays.asList(freePort(LOOPBACK), tls.port()), null);
+        assertEquals(FixedPortResult.Status.TEARDOWN_OK, result.status);
+        assertEquals(Collections.singletonList("usb:\0"), tls.services);
+        assertEquals("the fixed port was never connected to", 0, plain.connections);
+    }
+
+    /** #1171: a TLS rejection means the pairing is gone; no plain-TCP signing afterwards. */
+    @Test(timeout = 30_000)
+    public void rejectedTlsKeyFailsTeardownWithoutPlainFallback() throws Exception {
+        keys.create();
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
+                ScriptedAdbServer.Auth.REJECT, ScriptedAdbServer.Reply.RESTART, service -> { }));
+        FixedPortResult result = engine.teardown(plain.port(),
+                Collections.singletonList(tls.port()), null);
+        assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, result.status);
+        assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, result.reason);
+        assertEquals(0, plain.connections);
+    }
+
+    /** No reachable TLS port (Wifi-ADB off or stale ports): the documented plain fallback. */
+    @Test(timeout = 30_000)
+    public void unreachableTlsPortsFallBackToPlainTeardown() throws Exception {
+        keys.create();
+        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        plain.closeAfterService = true;
+        FixedPortResult result = engine.teardown(plain.port(),
+                Collections.singletonList(freePort(LOOPBACK)), null);
+        assertEquals(FixedPortResult.Status.TEARDOWN_OK, result.status);
+        assertEquals(Collections.singletonList("usb:\0"), plain.services);
     }
 
     @Test(timeout = 30_000)
@@ -435,6 +518,14 @@ public class FixedPortEngineTest {
         try {
             return start(ScriptedAdbServer.plain(bind, port, auth, key.publicKey,
                     ScriptedAdbServer.Reply.RESTART));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void close(ScriptedAdbServer server) {
+        try {
+            server.close();
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }

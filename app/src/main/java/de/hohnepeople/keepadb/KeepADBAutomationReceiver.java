@@ -6,9 +6,10 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * #998: the one exported entry point of the automation interface. Any installed app can send to
- * it, so it decides nothing itself: {@link KeepADBAutomation} checks the opt-in, the token and the
- * network protection. Every other receiver of the app stays non-exported.
+ * #998: the exported entry point of the automation interface, one of the app's three exported
+ * receivers (the Tasker/Locale plugin has the other two). Any installed app can send to it, so it
+ * decides nothing itself: {@link KeepADBAutomation} checks the opt-in, the token and the network
+ * protection. The app's other receivers stay non-exported.
  */
 public class KeepADBAutomationReceiver extends BroadcastReceiver {
     private static final String TAG = "KeepADBAutomation";

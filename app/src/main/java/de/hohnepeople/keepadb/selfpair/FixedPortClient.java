@@ -25,9 +25,12 @@ import java.util.function.BooleanSupplier;
  * client never reads more than adbd's short status line.
  *
  * <p>Two transports: TLS over Wifi-ADB's port with the paired key (as {@link AdbGrantClient}),
- * and classic plain-TCP ADB with {@code A_AUTH} token signing on the fixed port, which also works
- * while Wifi-ADB is off. If adbd rejects the signature the client gives up: it never offers its
- * public key ({@code AUTH RSAPUBLICKEY}), because that raises Android's "Allow USB debugging?"
+ * and classic plain-TCP ADB with {@code A_AUTH} token signing on the fixed port. Plain TCP does not
+ * authenticate the peer, so a local app that holds the port first could relay adbd's token and
+ * use the signature (#1171). The plain path is therefore only the teardown fallback for when no
+ * TLS port is reachable (Wifi-ADB off); verifying a freshly opened port never signs anything
+ * ({@link #verifyChallenge}). If adbd rejects the signature the client gives up: it never offers
+ * its public key ({@code AUTH RSAPUBLICKEY}), because that raises Android's "Allow USB debugging?"
  * dialog on every attempt.
  *
  * <p>Both services restart adbd, which drops every connection, this one included. Once the
@@ -154,7 +157,11 @@ class FixedPortClient {
         }
     }
 
-    /** Opens {@code service} through a classic plain-TCP ADB port with token signing. */
+    /**
+     * Opens {@code service} through a classic plain-TCP ADB port with token signing. Only the
+     * teardown fallback without a reachable TLS port uses this (#1171): the peer is not
+     * authenticated, so whoever holds the port could relay the signature to adbd.
+     */
     void sendPlain(InetAddress host, int port, AdbIdentity identity, Service service)
             throws IOException {
         try (Socket socket = connect(host, port);
@@ -164,11 +171,22 @@ class FixedPortClient {
         }
     }
 
-    /** Logs in on a plain-TCP ADB port and disconnects: proves the port takes this key. */
-    void verifyPlain(InetAddress host, int port, AdbIdentity identity) throws IOException {
+    /**
+     * #1171: checks that the port answers {@code CNXN} with an adbd-style {@code A_AUTH} token and
+     * disconnects without answering it. It takes no key, so it can never sign a token for a
+     * foreign listener; a peer that skips authentication is not accepted either.
+     */
+    void verifyChallenge(InetAddress host, int port) throws IOException {
         try (Socket socket = connect(host, port);
                 Deadline deadline = Deadline.closeAfter(socket, operationTimeoutMs)) {
-            authenticatePlain(socket.getInputStream(), socket.getOutputStream(), identity);
+            AdbGrantClient.write(socket.getOutputStream(), AdbGrantClient.A_CNXN,
+                    AdbGrantClient.A_VERSION, AdbGrantClient.MAX_DATA,
+                    AdbGrantClient.nulTerminated("host::"));
+            AdbGrantClient.Message reply = AdbGrantClient.read(socket.getInputStream());
+            if (reply.command != A_AUTH || reply.arg0 != AUTH_TOKEN
+                    || reply.data.length != TOKEN_SIZE) {
+                throw new IOException("no adbd token challenge on the port");
+            }
         }
     }
 
@@ -227,9 +245,7 @@ class FixedPortClient {
         AdbGrantClient.write(out, AdbGrantClient.A_CNXN, AdbGrantClient.A_VERSION,
                 AdbGrantClient.MAX_DATA, AdbGrantClient.nulTerminated("host::"));
         AdbGrantClient.Message reply = AdbGrantClient.read(in);
-        if (reply.command == AdbGrantClient.A_CNXN) {
-            return; // adbd without authentication (ro.adb.secure=0)
-        }
+        // #1171: a CNXN without AUTH proves nothing about the peer, so it is not accepted.
         if (reply.command != A_AUTH || reply.arg0 != AUTH_TOKEN) {
             throw new IOException("not a plain ADB port");
         }

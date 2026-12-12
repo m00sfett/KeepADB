@@ -30,6 +30,8 @@ final class KeepADBNetworkResetRule extends ExternalResource {
         // home screen's tests are about the home screen, so they start without that hand-over; the
         // assistant's own tests switch it back on.
         KeepADBOnboarding.setAutoStartEnabledForTesting(false);
+        // #1172: Robolectric never runs onStartCommand() for a requested start.
+        KeepADBService.resetStartPendingForTests();
     }
 
     @Override
@@ -37,5 +39,6 @@ final class KeepADBNetworkResetRule extends ExternalResource {
         KeepADBNetwork.resetForTesting();
         KeepADBNetworkTrustPrompt.resetForTesting();
         KeepADBOnboarding.setAutoStartEnabledForTesting(true);
+        KeepADBService.resetStartPendingForTests();
     }
 }

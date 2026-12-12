@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Builds and signs the KeepADB release APK exactly the way .github/workflows/release.yml
-# does it, so a local run and the CI run produce byte-for-byte comparable results.
+# does it, so a local run and the CI run follow the same build and signing path. As
+# CONTRIBUTING.md notes, a successful local run alone does not prove that two independently
+# signed artifacts are byte-identical.
 #
 # Mirrors, step for step:
 #   - JDK 21 (release.yml: actions/setup-java with java-version 21)
 #   - Android build-tools 34.0.0 (release.yml: sdkmanager "build-tools;34.0.0")
-#   - "$VERSION_ROOT/gradlew" testDebugUnitTest lintDebug assembleRelease (release.yml: "Build unsigned release APK")
+#   - "$VERSION_ROOT/gradlew" --no-daemon testDebugUnitTest lintDebug assembleRelease
+#     (release.yml: "Build unsigned release APK")
 #   - apksigner sign --v1-signing-enabled false --v2-signing-enabled true
 #     --v3-signing-enabled true --v4-signing-enabled false (release.yml: "Sign and verify release APK")
 #   - apksigner verify --verbose --print-certs
@@ -14,11 +17,18 @@
 # Fail-closed keystore verification (not present in CI, which trusts the GitHub Secret):
 #   - keystore SHA-256 checked against the resolved signing document BEFORE it is used to sign
 #   - resulting APK's certificate SHA-256 checked against the resolved signing document AFTER signing
-# A mismatch at either point aborts before anything is written outside the temp workspace.
+# The APK is signed inside the temp workspace and moved to the output directory only after
+# every check passed, so a failure never leaves an unverified APK behind.
 #
-# Secrets are never printed: passwords stay in shell variables scoped to this script's
-# subshell, and the recovered keystore + vault notes are shredded in a trap on every exit path.
+# Secrets never reach the Gradle build: it runs first, without a daemon and with BW_SESSION
+# removed from the environment; the keystore is restored only afterwards for signing. Secrets
+# are never printed or put on a command line: passwords reach apksigner via env: references,
+# and the recovered keystore + vault notes are shredded in a trap on every exit path.
 set -euo pipefail
+
+# Keep a caller-provided session unexported so Gradle and its workers never inherit it.
+CALLER_BW_SESSION="${BW_SESSION:-}"
+unset BW_SESSION
 
 VERSION_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 METADATA_ROOT="$(cd "$VERSION_ROOT/../.." && pwd)"
@@ -65,10 +75,24 @@ if [[ -z "$EXPECTED_KEYSTORE_SHA256" || -z "$EXPECTED_CERT_SHA256" ]]; then
   exit 1
 fi
 
+OUT_DIR="$VERSION_ROOT/app/build/outputs/apk/release"
+# versionCode in the name keeps RC and stable builds of one versionName apart.
+FINAL_APK="$OUT_DIR/KeepADB-v${VERSION_NAME}-vc${VERSION_CODE}.apk"
+
+echo "==> [1/6] Building unsigned release APK (JDK 21, matches release.yml)..."
+JAVA_HOME="$JAVA_HOME_RELEASE" "$VERSION_ROOT/gradlew" --no-daemon testDebugUnitTest lintDebug assembleRelease
+
+UNSIGNED_APK=$(find "$OUT_DIR" -maxdepth 1 -name "*-unsigned.apk" | head -1)
+if [[ -z "$UNSIGNED_APK" ]]; then
+  echo "FATAL: no unsigned release APK found under $OUT_DIR/." >&2
+  exit 1
+fi
+
 WORKDIR=$(mktemp -d)
 chmod 700 "$WORKDIR"
 KEYSTORE="$WORKDIR/keepadb-release.p12"
 NOTES="$WORKDIR/vault-notes.txt"
+SIGNED_APK="$WORKDIR/signed.apk"
 
 cleanup() {
   shred -u "$KEYSTORE" "$NOTES" 2>/dev/null || rm -f "$KEYSTORE" "$NOTES"
@@ -76,9 +100,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "==> [1/6] Restoring signing keystore from Vaultwarden ($VAULT_ENTRY)..."
-export BW_SESSION="${BW_SESSION:-$(~/agent/bin/vault-session)}"
-~/agent/bin/vault-get "$VAULT_ENTRY" notes > "$NOTES"
+echo "==> [2/6] Restoring signing keystore from Vaultwarden ($VAULT_ENTRY)..."
+# vault-get obtains its own session when none is passed; the session stays scoped to this call.
+BW_SESSION="$CALLER_BW_SESSION" ~/agent/bin/vault-get "$VAULT_ENTRY" notes > "$NOTES"
+unset CALLER_BW_SESSION
 chmod 600 "$NOTES"
 
 STORE_PASSWORD=$(grep '^store_password=' "$NOTES" | head -1 | cut -d= -f2-)
@@ -87,7 +112,7 @@ KEY_ALIAS=$(grep '^alias=' "$NOTES" | head -1 | cut -d= -f2-)
 grep '^keystore_base64=' "$NOTES" | cut -d= -f2- | base64 -d > "$KEYSTORE"
 chmod 600 "$KEYSTORE"
 
-echo "==> [2/6] Verifying keystore fingerprint (fail-closed)..."
+echo "==> [3/6] Verifying keystore fingerprint (fail-closed)..."
 ACTUAL_KEYSTORE_SHA256=$(sha256sum "$KEYSTORE" | cut -d' ' -f1)
 if [[ "$ACTUAL_KEYSTORE_SHA256" != "$EXPECTED_KEYSTORE_SHA256" ]]; then
   echo "FATAL: keystore SHA-256 mismatch." >&2
@@ -98,50 +123,39 @@ if [[ "$ACTUAL_KEYSTORE_SHA256" != "$EXPECTED_KEYSTORE_SHA256" ]]; then
 fi
 echo "    OK: keystore matches documented fingerprint."
 
-echo "==> [3/6] Building unsigned release APK (JDK 21, matches release.yml)..."
-JAVA_HOME="$JAVA_HOME_RELEASE" "$VERSION_ROOT/gradlew" testDebugUnitTest lintDebug assembleRelease
-
-UNSIGNED_APK=$(find "$VERSION_ROOT/app/build/outputs/apk/release" -maxdepth 1 -name "*-unsigned.apk" | head -1)
-if [[ -z "$UNSIGNED_APK" ]]; then
-  echo "FATAL: no unsigned release APK found under $VERSION_ROOT/app/build/outputs/apk/release/." >&2
-  exit 1
-fi
-
-OUT_DIR="$VERSION_ROOT/app/build/outputs/apk/release"
-FINAL_APK="$OUT_DIR/KeepADB-v${VERSION_NAME}.apk"
-
 echo "==> [4/6] Signing with apksigner (v2+v3 only, matches release.yml)..."
-"$BUILD_TOOLS/apksigner" sign \
+# env: keeps the passwords off argv (/proc/<pid>/cmdline, ps); the environment is owner-only.
+KEEPADB_KS_PASS="$STORE_PASSWORD" KEEPADB_KEY_PASS="$KEY_PASSWORD" "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
   --ks-type PKCS12 \
-  --ks-pass "pass:$STORE_PASSWORD" \
+  --ks-pass env:KEEPADB_KS_PASS \
   --ks-key-alias "$KEY_ALIAS" \
-  --key-pass "pass:$KEY_PASSWORD" \
+  --key-pass env:KEEPADB_KEY_PASS \
   --v1-signing-enabled false \
   --v2-signing-enabled true \
   --v3-signing-enabled true \
   --v4-signing-enabled false \
-  --out "$FINAL_APK" \
+  --out "$SIGNED_APK" \
   "$UNSIGNED_APK"
 unset STORE_PASSWORD KEY_PASSWORD
 
 echo "==> [5/6] Verifying signature and certificate fingerprint (fail-closed)..."
-"$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$FINAL_APK" \
+"$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED_APK" \
   | grep -v "^WARNING: A restricted\|^WARNING: java.lang\|^WARNING: Use --enable\|^WARNING: Restricted methods"
 
-ACTUAL_CERT_SHA256=$("$BUILD_TOOLS/apksigner" verify --print-certs "$FINAL_APK" 2>/dev/null \
+ACTUAL_CERT_SHA256=$("$BUILD_TOOLS/apksigner" verify --print-certs "$SIGNED_APK" 2>/dev/null \
   | grep "SHA-256 digest" | head -1 | grep -oE '[0-9a-f]{64}')
 if [[ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
   echo "FATAL: signed APK's certificate SHA-256 does not match the resolved signing document." >&2
   echo "  expected: $EXPECTED_CERT_SHA256" >&2
   echo "  actual:   $ACTUAL_CERT_SHA256" >&2
-  rm -f "$FINAL_APK"
   exit 1
 fi
 echo "    OK: signed APK certificate matches documented upstream identity."
 
-echo "==> [6/6] Writing checksum..."
-sha256sum "$FINAL_APK" | sed "s|$OUT_DIR/||" > "$FINAL_APK.sha256"
+echo "==> [6/6] Moving verified APK and writing checksum..."
+mv -f "$SIGNED_APK" "$FINAL_APK"
+(cd "$OUT_DIR" && sha256sum "$(basename "$FINAL_APK")") > "$FINAL_APK.sha256"
 
 echo ""
 echo "==> Done."

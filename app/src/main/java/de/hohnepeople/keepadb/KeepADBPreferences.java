@@ -454,7 +454,7 @@ final class KeepADBPreferences {
     /**
      * #997: whether Wifi-ADB is turned off (and not recovered) in an open Wi-Fi or behind a
      * captive portal, trusted access points included. An absent key reads as off; the stored
-     * default comes from {@link #migrateOpenNetworkShutdown}.
+     * default comes from {@link KeepADBPreferencesMigrations#migrateOpenNetworkShutdown}.
      */
     static boolean isOpenNetworkShutdownEnabled(Context context) {
         if (context == null) return false;

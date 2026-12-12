@@ -31,9 +31,10 @@ updated with the Wi-Fi networks list (#762).
   including a network whose identity cannot be read, **unless it is blocked**. Existing
   installations keep this setting unchanged; it is neither Force mode nor one of the protection
   levels (see Migration).
-- **Legacy name allowlist:** the previous SSID list with its “Also allow by Wi-Fi name (SSID)”
-  switch. It stays in effect as saved and applies only in allowlist mode. SSIDs can be chosen
-  freely and copied, so this is weaker than trusting a BSSID.
+- **Legacy name allowlist:** the previous SSID list. It is shown as “Wi-Fi name list (previous
+  setting)” on the Protection page while it is in effect; the list has had no switch since #959. It
+  stays in effect as saved and applies only in allowlist mode. SSIDs can be chosen freely and
+  copied, so this is weaker than trusting a BSSID.
 
 **Precedence** (top to bottom; the first match decides, implemented in one place,
 `KeepADBTrustedNetwork.evaluate`):
@@ -131,7 +132,7 @@ turn it back on, while the phone is on a Wi-Fi without secure password protectio
   sign-in page is still pending. After you sign in, Android drops it and only the security type
   counts.
 - **Precedence:** below Force mode and above every list. Neither a trusted access point, a trusted
-  name nor the legacy “all networks” setting allows such a network; a running **Force mode**
+  name nor the previous “In all Wi-Fi networks” setting allows such a network; a running **Force mode**
   overrides the rule (with its usual warning on the home screen and in the notification). The
   Wi-Fi networks list and the trust prompts judge the access point, not the connection, so they do
   not show the rule.
@@ -202,8 +203,8 @@ forms and one tap target.
 - **Tap:** opens the “Trust this network?” dialog (`NetworkDecisionActivity`: a dialog screen,
   absent from the recent-apps list and never shown over the lock screen). It shows the Wi-Fi name
   and access-point BSSID, masked while the app privacy switch is on (#904; a “Show” button in the
-  dialog lifts that for the dialog until it is left or the screen stops), and offers: Trust, “Block this access
-  point only,” “Always block Wi-Fi name…” (unavailable if the name is hidden or unreadable), and
+  dialog lifts that for the dialog until it is left or the screen stops), and offers: Trust, “Block only this access
+  point,” “Always block Wi-Fi name…” (unavailable if the name is hidden or unreadable), and
   “Decide later.” If trust by name (“Balanced”) is on, a note explains that other access points with
   this name will also be accepted. The dialog is built as a reusable view
   (`NetworkDecisionView`) that the Wi-Fi networks list (#762), assistant (#761), and home screen (#764)
@@ -307,7 +308,7 @@ example after the notice was swiped away while logging in to a shop's Wi-Fi — 
 “Recently asked”, newest first, with the time the access point was last detected. The source is the prompt record
 (“recently prevented” history, at most 10 entries). Access points trusted or blocked in the meantime
 and the current network (asked in its own card) are left out. “Decide…” opens the decision dialog
-of the notice for that access point (Trust, “Block this access point only,” “Always block Wi-Fi
+of the notice for that access point (Trust, “Block only this access point,” “Always block Wi-Fi
 name…”); “Remove” deletes only the record and decides nothing. The section exists
 only while the list is shown, so the privacy mode hides it like everything else.
 
@@ -432,13 +433,18 @@ Keep-Alive or a Wi-Fi connection, and a manual switch-off of Wifi-ADB remains in
 Adding trust to a blocked network remains impossible even in Force mode; Force mode changes neither
 blocks nor trust.
 
-**Starting and ending.** Force mode can be started only through the confirmation dialog
-(Settings → Protection → Force mode), with a required duration: 1 hour (preselected), 24 hours,
-7 days, 30 days, or “No end time.” The dialog gives staged warnings (a general warning; an
+**Starting and ending.** Force mode can be started only through the confirmation dialog. It opens
+from Settings → Protection → Force mode, from the “Maximum convenience (force)” card of the setup
+assistant's protection step, and from a profile tile whose profile includes force mode (see
+[profile switches](profile-switches.md)). The dialog requires a duration: 1 hour (preselected), 24
+hours, 7 days, 30 days, or “No end time.” The dialog gives staged warnings (a general warning; an
 additional warning about using it while away from trusted networks for 7 days or longer; and, with
 no expiry, an additional warning that it persists through reboots and updates). “No end time” can
-be confirmed only after checking its box. Keep-Alive is also enabled if it was off (the dialog
-says so). Choosing another duration is a new full start through the same dialog. The user can end
+be confirmed only after checking its box. If Keep-Alive is off, starting Force mode switches it on
+(the dialog says so). That counts as an explicit “on” and overrides an earlier manual “off” of
+Wifi-ADB or an ended timer. If Keep-Alive is already on, starting Force mode leaves it untouched, so
+an earlier manual “off” of Wifi-ADB stays respected. Choosing another duration is a new full start
+through the same dialog. The user can end
 Force mode at any time without confirmation: the card on the home screen, the row in Settings, the
 notification's "End force mode", or any manual switch-off of Wifi-ADB (#1000: whoever switches off
 wants it off; the self-pairing cleanup's switch-off does not count).

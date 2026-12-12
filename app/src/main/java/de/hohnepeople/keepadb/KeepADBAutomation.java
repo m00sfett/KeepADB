@@ -18,8 +18,8 @@ import java.util.regex.Pattern;
 
 /**
  * #998: the opt-in automation interface. Automation apps (Tasker, MacroDroid, Automate, ...) send
- * explicit broadcasts to {@link KeepADBAutomationReceiver}, the only exported receiver of the app;
- * this class decides what such a request may do. The public contract (action and extra names, the
+ * explicit broadcasts to {@link KeepADBAutomationReceiver}, one of the app's three exported
+ * receivers; this class decides what such a request may do. The public contract (action and extra names, the
  * result values) is documented in {@code docs/automation.md} and frozen from 1.15 (first stable
  * release: 1.16.0): later changes are additive only.
  *

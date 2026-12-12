@@ -483,8 +483,8 @@ final class KeepADBTaskerPlugin {
      * #1026: the host's completion intent for {@code fireIntent}, carrying {@code outcome}, or
      * null when the host sent none or an unusable one. The URI comes from whoever sent the fire
      * broadcast, so it is only ever sent as a broadcast, only to an explicit component of another
-     * app (never to KeepADB itself, whose own receivers are not exported), and with every URI
-     * grant, selector and clip data stripped.
+     * app (never to KeepADB itself, so the completion cannot reach its own receivers), and with
+     * every URI grant, selector and clip data stripped.
      */
     static Intent completionIntent(Context app, Intent fireIntent, Outcome outcome) {
         String uri;

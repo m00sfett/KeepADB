@@ -6,9 +6,9 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * Listens for device boot and package replacement and initiates keep-alive monitoring. It also
- * re-evaluates the force mode (#763) after a restart, an app update and a clock change: alarms do
- * not survive a reboot or an update, and a clock set moves the effective deadline.
+ * Listens for device boot, package replacement and clock changes and initiates keep-alive
+ * monitoring. It also re-evaluates the force mode (#763) and the Wifi-ADB timer (#1000) on the same
+ * events: alarms do not survive a reboot or an update, and a clock set moves the effective deadline.
  */
 public class BootReceiver extends BroadcastReceiver {
     private static final String TAG = "BootReceiver";

@@ -137,6 +137,40 @@ public class FixedPortClientTest {
         }
     }
 
+    /** #1171: the activation check sees adbd's token challenge but never answers it. */
+    @Test(timeout = 20_000)
+    public void verifyChallengeNeverSignsTheToken() throws Exception {
+        try (ScriptedAdbServer adbd = ScriptedAdbServer.plain(LOOPBACK, 0,
+                ScriptedAdbServer.Auth.ACCEPT, key.publicKey, ScriptedAdbServer.Reply.RESTART)) {
+            client.verifyChallenge(LOOPBACK, adbd.port());
+            Thread.sleep(200);
+            assertEquals(1, adbd.connections);
+            assertTrue(adbd.authTypes.isEmpty());
+            assertTrue(adbd.services.isEmpty());
+        }
+    }
+
+    /** #1171: CNXN without AUTH is neither a verified port nor a plain login. */
+    @Test(timeout = 20_000)
+    public void peerWithoutAuthenticationIsNotAccepted() throws Exception {
+        try (ScriptedAdbServer peer = ScriptedAdbServer.plain(LOOPBACK, 0,
+                ScriptedAdbServer.Auth.NONE, key.publicKey, ScriptedAdbServer.Reply.RESTART)) {
+            try {
+                client.verifyChallenge(LOOPBACK, peer.port());
+                fail("expected no verification");
+            } catch (IOException expected) {
+                // fine
+            }
+            try {
+                client.sendPlain(LOOPBACK, peer.port(), key, FixedPortClient.Service.USB);
+                fail("expected no login");
+            } catch (IOException expected) {
+                // fine
+            }
+            assertTrue(peer.services.isEmpty());
+        }
+    }
+
     @Test(timeout = 20_000)
     public void tlsPathOpensTheService() throws Exception {
         try (ScriptedAdbServer adbd = ScriptedAdbServer.tls(LOOPBACK,

@@ -160,6 +160,39 @@ public class KeepADBProfilesTest {
     }
 
     @Test
+    public void keepAliveOffProfileDoesNotStopTheServiceBeforeItsRequestedStart() {
+        // #1172: Keep-Alive on, Wifi-ADB last switched off: the service is stopped. The "on"
+        // starts it, the profile's Keep-Alive off would stop it again in the same main-thread
+        // turn -- before onStartCommand(), which Android punishes with a crash.
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADB.recordExplicitIntent(context, false);
+        KeepADB.setSurfaceRefresherForTesting(new KeepADBAndroidSurfaceRefresher());
+        KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.OFF, null, null));
+        Application app = (Application) context;
+        while (shadowOf(app).getNextStartedService() != null) { /* drain */ }
+        while (shadowOf(app).getNextStoppedService() != null) { /* drain */ }
+
+        assertTrue(KeepADBProfiles.activate(context, 1).isSuccess());
+
+        Intent started = shadowOf(app).getNextStartedService();
+        assertNotNull("the \"on\" requests the foreground service", started);
+        assertEquals(KeepADBService.class.getName(), started.getComponent().getClassName());
+        assertNull("no stopService() before the requested start reached onStartCommand()",
+                shadowOf(app).getNextStoppedService());
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertFalse(KeepADBService.shouldRun(context));
+
+        // The system delivers the start: the service goes foreground and stops itself.
+        KeepADBService service = Robolectric.buildService(KeepADBService.class, started)
+                .create().startCommand(0, 1).get();
+        assertTrue(shadowOf(service).isStoppedBySelf());
+
+        // Once the start arrived, a stop goes through again.
+        KeepADBService.sync(context);
+        assertNotNull(shadowOf(app).getNextStoppedService());
+    }
+
+    @Test
     public void offIsExplicitAndStopsTimerAndForceMode() {
         KeepADBProfiles.save(context, profile(1, KeepADBProfiles.Choice.ON,
                 KeepADBTimer.Duration.HOUR_1, null));

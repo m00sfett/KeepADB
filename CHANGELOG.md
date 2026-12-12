@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.0` (`versionCode 343`) is the minor release that follows `1.16.0`; release candidate `v1.17.0-rc.1` was published as a GitHub prerelease on 2026-12-10, the stable `v1.17.0` is not yet released. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases. The final stable `v1.17.0` release will carry a `versionCode` above `343`.
+`1.17.0` (`versionCode 344`) is the minor release that follows `1.16.0`; release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`) and `v1.17.0-rc.2` (GitHub prereleases) precede the stable `v1.17.0` release, which is not yet published. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases. The final stable `v1.17.0` release will carry a `versionCode` above `344`.
 
 `1.16.0` (versionCode 309, tag `v1.16.0`) is the latest published stable release, following `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
 `1.14.1` (versionCode 277, tag `v1.14.1`) is the stable release that follows `1.11.0`. It combines the unreleased `1.11.1` through `1.11.9`, `1.12.0` through `1.12.8`, `1.13.0` and `1.14.0` candidates below, one section each; none of them was published on its own. `1.11.0` is the stable release that follows `v1.8.38` (tag `v1.11.0`, GitHub release 2026-11-02). `1.11.0` combines the unreleased `1.9.1` through `1.9.52` and `1.10.0` through `1.10.18` candidates below, one section each (`1.9.1` was never published on its own); of these, only `v1.10.5-beta.1` and `v1.10.15-beta.2` were published, as GitHub prereleases. `v1.4.5` was the
@@ -38,9 +38,34 @@ are retrospective issue-version records and were never published as separate rel
 - Settings → Computer pairings: notice and shortcut for Android's 7-day ADB authorization
   timeout (#1120).
 
+### Security
+- **Fixed TCP port activation no longer signs ADB challenges from local apps** (#1171). The
+  activation check (`FixedPortClient.verifyChallenge`) only waits for adbd's `A_AUTH` challenge and
+  never signs it, a reply without authentication (`A_CNXN` without `A_AUTH`) no longer counts as
+  active, and `FixedPortEngine` refuses to send `tcpip:` when the target port already answers.
+  Teardown sends `usb:` over the TLS Wifi-ADB connection whenever Wifi-ADB is on; the signing
+  plain-TCP teardown remains as a documented fallback when Wifi-ADB is off or no TLS port can be
+  reached. Threat model and
+  residual risk are documented in `SECURITY.md` and `docs/fixed-port.md`.
+- **`bin/build-signed-release.sh` keeps signing secrets out of Gradle and argv** (#1173). The Gradle
+  build and tests run first, with `--no-daemon` and without `BW_SESSION`; the keystore is restored
+  only afterwards, the Vaultwarden session is scoped to the single `vault-get` call, and passwords
+  reach `apksigner` via `env:` instead of `pass:`. The APK is signed inside the temporary workspace
+  and moved to the output directory only after verification succeeds. The local artifact is named
+  `KeepADB-v<versionName>-vc<versionCode>.apk`, so RC and stable builds no longer overwrite each
+  other. The GitHub release workflow is unchanged.
+
+### Fixed
+- **Activating a profile with Keep-Alive off no longer crashes the app** (#1172). When the
+  Keep-Alive service was stopped, the profile's toggle requested a foreground-service start and the
+  bundle stopped the service in the same main-thread turn
+  (`ForegroundServiceDidNotStartInTimeException`). `KeepADBService.stop()` now defers while a
+  requested start has not reached `onStartCommand()` (bounded to 20 s); the service then calls
+  `startForeground()` and stops itself.
+
 ### Changed
-- Version `1.17.0` (`versionCode 343`) combines the unreleased `1.16.1` through `1.16.33`
-  candidates below; the final stable `v1.17.0` will bump `versionCode` above `343`.
+- Version `1.17.0` (`versionCode 344` for `v1.17.0-rc.2`) combines the unreleased `1.16.1` through `1.16.33`
+  candidates below; the final stable `v1.17.0` will bump `versionCode` above `344`.
 - **Release workflow & notes:** `.github/workflows/release.yml` and `bin/release-notes` now
   support `vX.Y.Z-rc.N` release-candidate prerelease tags (PR #1166).
 
@@ -48,6 +73,12 @@ are retrospective issue-version records and were never published as separate rel
 - Version references name `1.17.0` (beta-tested as `1.16.x`) instead of unreleased `1.16.x`
   candidate versions across `SECURITY.md`, `docs/fixed-port.md`, `docs/profile-switches.md`,
   `docs/trusted-networks.md`, and `KeepADBNetworkSecurityTest`.
+- Corrected documentation and Javadoc inaccuracies found in the `v1.17.0-rc.1` review (#1174):
+  `SECURITY.md` (Wifi-ADB timer range 15 minutes to 24 hours, webhook URL copy and privacy display,
+  self-pairing key wording, also in `README.md`), Force mode and Keep-Alive behavior, the defaults
+  audit and profile keys in `docs/defaults.md`, trust-prompt labels, the store description
+  (Keep-Alive is off on fresh installs), optional milliseconds in webhook `observed_at`, and code
+  comments on exported receivers, migrations, timer keys and network security tiers.
 - `CONTRIBUTING.md` notes `-rc.N` release-candidate tags in the `bin/release-notes` description.
 - README release badges are dynamic shields.io GitHub release badges (stable, and betas/RCs via
   the `*-*` tag filter), so a release no longer needs a separate README update (#1169).
