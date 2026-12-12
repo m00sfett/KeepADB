@@ -120,7 +120,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
         Runnable safeFinish = finishBroadcast != null ? finishBroadcast : () -> {};
         if (!KeepADBPeriodicReport.isEligible(app)) {
             KeepADBPeriodicReport.cancel(app);
-            String reason = !KeepADBService.shouldRun(app) ? "service_not_running"
+            String reason = !KeepADBPreferences.isKeepAliveEffective(app) ? "keep_alive_off"
                     : !KeepADBPreferences.isRegisterWebhookEnabled(app) ? "webhook_off"
                     : !KeepADBPreferences.isPeriodicWebhookReportEnabled(app) ? "periodic_off"
                     : "invalid_url";

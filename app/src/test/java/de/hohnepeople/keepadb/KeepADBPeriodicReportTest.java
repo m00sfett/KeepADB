@@ -488,4 +488,30 @@ public class KeepADBPeriodicReportTest {
         assertFalse(KeepADBPeriodicReport.isArmed(context));
         assertNull(shadowOf(alarms).peekNextScheduledAlarm());
     }
+
+    @Test
+    public void periodicRefreshIsNotEligibleWhenOnlyFixedPortWatchRuns() {
+        // #1182: Keep-Alive is off, but the fixed-port watcher keeps KeepADBService.shouldRun() true.
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        KeepADBPreferences.setRegisterWebhookUrl(context, URL);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        KeepADBPreferences.setPeriodicWebhookReportEnabled(context, true);
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .commit();
+        assertTrue(KeepADBFixedPort.needsWatch(context));
+        assertTrue(KeepADBService.shouldRun(context));
+
+        assertFalse(KeepADBPeriodicReport.isEligible(context));
+        KeepADBPeriodicReport.ensureArmed(context);
+        assertFalse(KeepADBPeriodicReport.isArmed(context));
+        assertNull(shadowOf(alarms).peekNextScheduledAlarm());
+
+        AtomicBoolean finished = new AtomicBoolean(false);
+        KeepADBRegisterClient.ReportNowResult result = KeepADBReceiver.handlePeriodicReportAction(
+                context, () -> finished.set(true));
+        assertEquals(KeepADBRegisterClient.ReportNowResult.SYNC_OFF, result);
+        assertTrue(finished.get());
+        assertEquals(0, transport.recordedRequests.size());
+    }
 }
