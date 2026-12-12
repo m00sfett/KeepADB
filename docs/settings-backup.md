@@ -87,11 +87,13 @@ The import reads at most 256 KiB and validates the whole file before it writes a
   non-empty and at most 1024 characters. Network names may contain any character the app itself
   accepted; JSON escapes them.
 - The trusted and blocked entries must be consistent: every listed entry has its address or name, no field
-  belongs to an unlisted entry, and the next free ID is above every listed one.
+  belongs to an unlisted entry, and the next free ID is above every listed one and at most `999999999`.
+- Deeply nested JSON (more than 8 levels of objects or arrays) is rejected as not a settings file before
+  parsing.
 
 Any violation rejects the file and nothing changes. After a confirmation that shows the number of
 trusted access points and blocked networks, the file replaces every managed key in one
-`SharedPreferences` commit: keys the file does not name return to their defaults. Two exceptions:
+`SharedPreferences` commit: keys the file does not name return to their defaults. Three exceptions:
 
 - Without a webhook URL in the file, the stored URL and its on/off state stay as they are.
 - A webhook URL that differs from the stored one replaces it only while nothing may be
@@ -101,6 +103,10 @@ trusted access points and blocked networks, the file replaces every managed key 
   file's URL is left out, the stored webhook stays as it is, and the import says so; changing the
   URL in the webhook settings keeps the existing withdrawal and retry rules in charge. After a
   reinstall nothing is stored, so the file's URL applies.
+- When `open_network_shutdown_enabled` or `trusted_network_security_check` is absent from the file
+  (for example, an export from an older KeepADB version), the device keeps its current stored value
+  for that protection instead of turning it off; the confirmation dialog notes this when a file
+  omits either key.
 
 If the preference file cannot be written to storage, Android has still applied the values in
 memory; KeepADB reconciles everything with them as below and then reports that they may not

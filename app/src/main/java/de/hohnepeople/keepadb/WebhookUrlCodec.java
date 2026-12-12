@@ -42,18 +42,28 @@ final class WebhookUrlCodec {
             String scheme = uri.getScheme();
             String host = uri.getHost();
             if (scheme != null && host != null) {
-                String path = uri.getPath();
-                if (path != null && path.isEmpty()) {
-                    path = null;
+                // #1175: assemble directly from raw path/query so percent-encoded reserved
+                // characters (%2B, %26, %3D, %2F, %25) are preserved instead of decoded and
+                // left unescaped by the 7-arg URI constructor.
+                StringBuilder sanitized = new StringBuilder(trimmed.length());
+                sanitized.append(scheme.toLowerCase(java.util.Locale.ROOT)).append("://");
+                if (host.indexOf(':') >= 0 && !host.startsWith("[")) {
+                    sanitized.append('[').append(host).append(']');
+                } else {
+                    sanitized.append(host);
                 }
-                java.net.URI sanitized = new java.net.URI(
-                        scheme.toLowerCase(java.util.Locale.ROOT),
-                        null,
-                        host,
-                        uri.getPort(),
-                        path,
-                        uri.getQuery(),
-                        null);
+                int port = uri.getPort();
+                if (port != -1) {
+                    sanitized.append(':').append(port);
+                }
+                String rawPath = uri.getRawPath();
+                if (rawPath != null && !rawPath.isEmpty()) {
+                    sanitized.append(rawPath);
+                }
+                String rawQuery = uri.getRawQuery();
+                if (rawQuery != null) {
+                    sanitized.append('?').append(rawQuery);
+                }
                 return sanitized.toString();
             }
         } catch (Exception ignored) {

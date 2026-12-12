@@ -796,6 +796,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="settings_backup_import_message">Je huidige instellingen worden vervangen door die uit het bestand (vertrouwde access points: %1$d, geblokkeerde netwerken: %2$d). Keep-Alive, de systeemmachtiging en Wifi-ADB blijven zoals ze zijn.</string>
     <string name="settings_backup_import_webhook_included">Staat Webhook-synchronisatie uit, dan vervangt de Webhook-URL uit het bestand de jouwe en blijft synchronisatie uit tot je die aanzet. Staat ze aan, dan blijft je huidige Webhook-URL.</string>
     <string name="settings_backup_import_webhook_absent">Het bestand bevat geen Webhook-URL; je huidige Webhook-instelling blijft.</string>
+    <string name="settings_backup_import_protection_kept">Beveiligingsinstellingen die niet in het bestand staan, behouden hun huidige waarde op dit apparaat.</string>
     <string name="settings_backup_import_confirm">Importeren</string>
     <string name="settings_backup_import_done">Instellingen geïmporteerd</string>
     <string name="settings_backup_import_done_webhook_off">Instellingen geïmporteerd. Webhook-synchronisatie staat uit tot je die aanzet.</string>
