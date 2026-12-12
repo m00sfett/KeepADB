@@ -1227,4 +1227,70 @@ public class KeepADBTimerTest {
         assertFalse("self-pair claim is superseded once debounced manual on is applied (#1176)",
                 KeepADBSelfPairCleanup.hasClaim(context));
     }
+
+    // ---- #1178: shutdown retry backoff and unreadable-readback settlement --------------------
+
+    @Test
+    public void shutdownRetryBacksOffExponentiallyUpToSixtyMinutesAndResetsOnSettle() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+        gateway.setWriteSuccess(false);
+
+        long[] expectedMinutes = {1, 2, 4, 8, 16, 32, 60, 60};
+        ShadowAlarmManager alarms = shadowOf(context.getSystemService(AlarmManager.class));
+        for (int i = 0; i < expectedMinutes.length; i++) {
+            alarms.getScheduledAlarms().clear();
+            KeepADBTimer.finishIfExpired(context);
+            assertTrue(KeepADBTimer.isShutdownPending(context));
+            ShadowAlarmManager.ScheduledAlarm scheduled = alarms.getNextScheduledAlarm();
+            assertNotNull("retry alarm must be scheduled on attempt " + (i + 1), scheduled);
+            assertEquals("backoff mismatch on attempt " + (i + 1),
+                    clock.elapsedMs() + expectedMinutes[i] * MINUTE, scheduled.triggerAtTime);
+        }
+
+        // Settling clears the pending flag and resets the retry counter.
+        gateway.setWriteSuccess(true);
+        KeepADBTimer.settleShutdown(context);
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertFalse(prefs().contains(KeepADBTimer.KEY_SHUTDOWN_RETRY_COUNT));
+    }
+
+    @Test
+    public void acceptedShutdownWriteWithUnreadableReadbackSettlesImmediately() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+
+        // Simulate OEM read-lock where reading adb_wifi_enabled throws SecurityException while
+        // writing adb_wifi_enabled = 0 succeeds.
+        List<Boolean> writes = new ArrayList<>();
+        KeepADB.setGatewayForTesting(new KeepADBSettingsGateway() {
+            @Override
+            public boolean isEnabled(Context ctx) {
+                throw new SecurityException("OEM read restriction");
+            }
+
+            @Override
+            public boolean write(Context appContext, boolean on) {
+                writes.add(on);
+                return true;
+            }
+        });
+
+        assertTrue(KeepADBTimer.finishIfExpired(context));
+
+        assertEquals(java.util.Collections.singletonList(false), writes);
+        assertFalse("accepted write with unreadable readback settles shutdown_pending (#1178)",
+                KeepADBTimer.isShutdownPending(context));
+        assertTrue("Keep-Alive is no longer permanently suppressed (#1178)",
+                KeepADBPreferences.isKeepAliveEffective(context));
+        assertEquals(java.util.Collections.singletonList("deadline"), notices);
+        assertNull("no retry alarm left armed after settling (#1178)",
+                shadowOf(context.getSystemService(AlarmManager.class)).getNextScheduledAlarm());
+        assertTrue(KeepADBDiagnostics.export(context)
+                .contains("reason=write_accepted_readback_unreadable"));
+    }
 }

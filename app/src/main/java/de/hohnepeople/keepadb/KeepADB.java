@@ -858,9 +858,11 @@ final class KeepADB {
             }
             if (isManualSource(source) || SOURCE_TIMER_EXPIRY.equals(source)) {
                 // #1000: a manual "on", or an "off" the readback shows (manual or the timer's own,
-                // also when it was debounced), settles a timer's outstanding switch-off. A
+                // also when it was debounced), settles a timer's outstanding switch-off. #1178: an
+                // accepted timer-expiry off write with an unreadable readback also settles it. A
                 // preference write only, safe under this lock.
-                KeepADBManualToggle.onWriteApplied(appContext, source, on, actualConfirmed && !actual);
+                KeepADBManualToggle.onWriteApplied(appContext, source, on,
+                        actualConfirmed ? !actual : (SOURCE_TIMER_EXPIRY.equals(source) && !on));
             }
             if (!on) {
                 // #1069: tcpip:<port> outlives adb_wifi_enabled=0, so every accepted off from any
