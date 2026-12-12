@@ -1896,6 +1896,52 @@ public class KeepADBServiceLifecycleRobolectricTest {
         }
     }
 
+    @Test
+    public void onCapabilitiesChangedWithinFiveSecondsStillRunsTrustShutdownWhileThrottlingEndpointReverify() {
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setLastDesiredOn(context, true);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "Home");
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        connectTo("Home", "aa:bb:cc:dd:ee:01");
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        Network network = ShadowNetwork.newInstance(99);
+        ServiceController<KeepADBService> controller = Robolectric.buildService(KeepADBService.class);
+        try {
+            controller.create();
+            controller.get().onStartCommand(new Intent(context, KeepADBService.class), 0, 1);
+            ShadowLooper.idleMainLooper();
+
+            // First capabilities callback on trusted AP (after >5 s uptime) starts the 5 s
+            // endpoint-health throttle.
+            ShadowLooper.idleMainLooper(6_000, TimeUnit.MILLISECONDS);
+            deliverCapabilitiesChanged(manager, network);
+            ShadowLooper.idleMainLooper();
+            assertEquals(1, countOccurrences(KeepADBDiagnostics.export(context),
+                    "outcome=capabilities_changed"));
+            assertTrue(gateway.isEnabled(context));
+
+            // Within 5 seconds (< CAPABILITIES_RECHECK_MIN_INTERVAL_MS), roam to untrusted AP.
+            ShadowLooper.idleMainLooper(1_000, TimeUnit.MILLISECONDS);
+            connectTo("Cafe", "aa:bb:cc:dd:ee:99");
+            deliverCapabilitiesChanged(manager, network);
+            ShadowLooper.idleMainLooper();
+
+            assertFalse("trust shutdown must run without waiting for the 5 s endpoint throttle (#1180)",
+                    gateway.isEnabled(context));
+            assertEquals("endpoint health reverify stays throttled inside 5 s (#1180)",
+                    1, countOccurrences(KeepADBDiagnostics.export(context),
+                            "outcome=capabilities_changed"));
+        } finally {
+            controller.destroy();
+        }
+    }
+
     private static int countOccurrences(String text, String needle) {
         int count = 0;
         for (int idx = text.indexOf(needle); idx >= 0; idx = text.indexOf(needle, idx + needle.length())) {

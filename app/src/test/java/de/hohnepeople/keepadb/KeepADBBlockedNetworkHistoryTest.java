@@ -162,6 +162,22 @@ public class KeepADBBlockedNetworkHistoryTest {
         assertTrue(KeepADBBlockedNetworkHistory.getEntries(context).isEmpty());
     }
 
+    @Test
+    public void preservesLeadingAndTrailingSpacesInSsidForExactBlockMatching() {
+        KeepADBBlockedNetworkHistory.record(context, identity("Cafe ", "aa:bb:cc:dd:ee:01"), 1_000L);
+
+        List<KeepADBBlockedNetworkHistory.Entry> entries =
+                KeepADBBlockedNetworkHistory.getEntries(context);
+        assertEquals(1, entries.size());
+        assertEquals("Cafe ", entries.get(0).ssid);
+
+        assertEquals(KeepADBNetworkDecision.Outcome.BLOCKED_NAME,
+                KeepADBNetworkDecision.blockName(context, "Cafe "));
+        assertTrue("blocklist must match the exact SSID with trailing space (#1180)",
+                KeepADBNetworkBlocklist.isSsidBlocked(context, "Cafe "));
+        assertFalse(KeepADBNetworkBlocklist.isSsidBlocked(context, "Cafe"));
+    }
+
     private static boolean containsBssid(List<KeepADBBlockedNetworkHistory.Entry> entries,
             String bssid) {
         for (KeepADBBlockedNetworkHistory.Entry entry : entries) {
