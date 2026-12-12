@@ -217,8 +217,14 @@ final class KeepADBSettingsBackupController {
                 snapshot = KeepADBSettingsBackup.parse(read(app, uri));
             } catch (KeepADBSettingsBackup.ImportException e) {
                 error = e.error;
+            } catch (RuntimeException | StackOverflowError e) {
+                error = KeepADBSettingsBackup.Error.NOT_A_SETTINGS_FILE;
+            } finally {
+                if (snapshot == null && error == null) {
+                    error = KeepADBSettingsBackup.Error.UNREADABLE;
+                }
+                job.finish(snapshot, error);
             }
-            job.finish(snapshot, error);
         }, "keepadb-settings-import").start();
     }
 
@@ -321,6 +327,9 @@ final class KeepADBSettingsBackupController {
                 + "\n\n" + activity.getString(snapshot.hasWebhookUrl()
                         ? R.string.settings_backup_import_webhook_included
                         : R.string.settings_backup_import_webhook_absent);
+        if (snapshot.omitsPreservedProtectionKeys()) {
+            message += "\n\n" + activity.getString(R.string.settings_backup_import_protection_kept);
+        }
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.settings_backup_import_title)
                 .setMessage(message)

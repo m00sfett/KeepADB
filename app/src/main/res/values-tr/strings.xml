@@ -796,6 +796,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="settings_backup_import_message">Mevcut ayarların dosyadakilerle değiştirilecek (güvenilen erişim noktaları: %1$d, engellenen ağlar: %2$d). Keep-Alive, sistem izni ve Wifi-ADB olduğu gibi kalır.</string>
     <string name="settings_backup_import_webhook_included">Webhook senkronizasyonu kapalıysa dosyadaki Webhook URL’si seninkinin yerini alır ve sen açana kadar senkronizasyon kapalı kalır. Açıksa mevcut Webhook URL’n korunur.</string>
     <string name="settings_backup_import_webhook_absent">Dosyada Webhook URL’si yok; mevcut Webhook ayarın korunur.</string>
+    <string name="settings_backup_import_protection_kept">Dosyada yer almayan koruma ayarları bu cihazdaki mevcut değerlerini korur.</string>
     <string name="settings_backup_import_confirm">İçe aktar</string>
     <string name="settings_backup_import_done">Ayarlar içe aktarıldı</string>
     <string name="settings_backup_import_done_webhook_off">Ayarlar içe aktarıldı. Sen açana kadar Webhook senkronizasyonu kapalı.</string>

@@ -798,6 +798,7 @@
     <string name="settings_backup_import_message">Текущие настройки будут заменены настройками из файла (доверенные точки доступа: %1$d, заблокированные сети: %2$d). Keep-Alive, системное разрешение и Wifi-ADB не меняются.</string>
     <string name="settings_backup_import_webhook_included">Если синхронизация Webhook выключена, URL Webhook из файла заменит ваш, а синхронизация останется выключенной, пока вы её не включите. Если она включена, текущий URL Webhook сохраняется.</string>
     <string name="settings_backup_import_webhook_absent">В файле нет URL Webhook; ваша текущая настройка Webhook сохраняется.</string>
+    <string name="settings_backup_import_protection_kept">Настройки защиты, отсутствующие в файле, сохраняют свои текущие значения на этом устройстве.</string>
     <string name="settings_backup_import_confirm">Импортировать</string>
     <string name="settings_backup_import_done">Настройки импортированы</string>
     <string name="settings_backup_import_done_webhook_off">Настройки импортированы. Синхронизация Webhook выключена, пока вы её не включите.</string>

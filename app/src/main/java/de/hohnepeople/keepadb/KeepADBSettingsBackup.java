@@ -48,6 +48,10 @@ final class KeepADBSettingsBackup {
     static final String MIME_TYPE = "application/json";
     /** Upper bound for a file the import reads; a real export is a few kilobytes. */
     static final int MAX_FILE_BYTES = 256 * 1024;
+    /** #1179: reject deeply nested JSON before org.json recurses into a StackOverflowError. */
+    static final int MAX_JSON_DEPTH = 8;
+    /** #1179: upper bound matching the 1..9 digit ID patterns so imported IDs stay exportable. */
+    static final int MAX_NEXT_ID = 999_999_999;
     private static final int MAX_STRING_LENGTH = 1024;
     private static final int MAX_SET_SIZE = 2000;
 
@@ -178,6 +182,12 @@ final class KeepADBSettingsBackup {
 
         boolean hasWebhookUrl() {
             return values.containsKey(KEY_WEBHOOK_URL);
+        }
+
+        /** #1179: true when a protection default key is absent and will keep its device value. */
+        boolean omitsPreservedProtectionKeys() {
+            return !values.containsKey(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN)
+                    || !values.containsKey(KeepADBTrustedNetwork.KEY_SECURITY_CHECK);
         }
 
         Snapshot withoutWebhookUrl() {
@@ -332,10 +342,13 @@ final class KeepADBSettingsBackup {
     static Snapshot parse(String content) throws ImportException {
         if (content == null) throw new ImportException(Error.UNREADABLE, "no content");
         if (content.length() > MAX_FILE_BYTES) throw new ImportException(Error.TOO_LARGE, "size");
+        if (exceedsJsonDepth(content, MAX_JSON_DEPTH)) {
+            throw new ImportException(Error.NOT_A_SETTINGS_FILE, "nesting");
+        }
         JSONObject root;
         try {
             root = new JSONObject(content);
-        } catch (JSONException e) {
+        } catch (JSONException | RuntimeException | StackOverflowError e) {
             throw new ImportException(Error.NOT_A_SETTINGS_FILE, "not JSON");
         }
         if (!FORMAT.equals(root.opt("format"))) {
@@ -473,10 +486,39 @@ final class KeepADBSettingsBackup {
         checkNextId(values, KEY_SSID_NEXT_ID, ssids);
     }
 
+    private static boolean exceedsJsonDepth(String content, int maxDepth) {
+        boolean inString = false;
+        boolean escaped = false;
+        int depth = 0;
+        for (int i = 0; i < content.length(); i++) {
+            char c = content.charAt(i);
+            if (inString) {
+                if (escaped) {
+                    escaped = false;
+                } else if (c == '\\') {
+                    escaped = true;
+                } else if (c == '"') {
+                    inString = false;
+                }
+            } else if (c == '"') {
+                inString = true;
+            } else if (c == '{' || c == '[') {
+                depth++;
+                if (depth > maxDepth) return true;
+            } else if (c == '}' || c == ']') {
+                if (depth > 0) depth--;
+            }
+        }
+        return false;
+    }
+
     private static void checkNextId(Map<String, Object> values, String key, Set<Integer> ids)
             throws ImportException {
-        if (ids.isEmpty()) return;
         Object next = values.get(key);
+        if (next instanceof Integer && (Integer) next > MAX_NEXT_ID) {
+            throw new ImportException(Error.INVALID_VALUE, key);
+        }
+        if (ids.isEmpty()) return;
         if (!(next instanceof Integer) || (Integer) next <= Collections.max(ids)) {
             throw new ImportException(Error.INVALID_VALUE, key);
         }
@@ -495,8 +537,10 @@ final class KeepADBSettingsBackup {
 
     /**
      * Replaces the managed settings with {@code snapshot} in one commit. A key the file does not
-     * name returns to its default, with one exception: without a webhook URL in the file the stored
-     * URL and its on/off state stay as they are.
+     * name returns to its default, with two exceptions: without a webhook URL in the file the
+     * stored URL and its on/off state stay as they are, and omitted protection-default keys
+     * ({@code open_network_shutdown_enabled}, {@code trusted_network_security_check}) keep their
+     * current stored values on the device (#1179).
      *
      * <p>A different URL replaces the stored one only while nothing may be registered at the stored
      * one: synchronization off and no withdrawal outstanding ({@link
@@ -520,6 +564,11 @@ final class KeepADBSettingsBackup {
                 && !snapshot.values.get(KEY_WEBHOOK_URL).equals(prefs.getString(KEY_WEBHOOK_URL, null));
     }
 
+    private static boolean isPreservedWhenOmitted(String key) {
+        return KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN.equals(key)
+                || KeepADBTrustedNetwork.KEY_SECURITY_CHECK.equals(key);
+    }
+
     /** The single write of {@link #apply}, separate so tests can run it on a plain preference file. */
     static boolean commit(SharedPreferences prefs, Snapshot snapshot) {
         boolean urlChanged = webhookUrlChanges(prefs, snapshot);
@@ -527,6 +576,7 @@ final class KeepADBSettingsBackup {
         for (String key : prefs.getAll().keySet()) {
             if (ruleFor(key) == null) continue;
             if (KEY_WEBHOOK_URL.equals(key) && !snapshot.hasWebhookUrl()) continue;
+            if (isPreservedWhenOmitted(key) && !snapshot.values.containsKey(key)) continue;
             editor.remove(key);
         }
         for (Map.Entry<String, Object> entry : snapshot.values.entrySet()) {

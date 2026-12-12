@@ -798,6 +798,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="settings_backup_import_message">Bieżące ustawienia zostaną zastąpione ustawieniami z pliku (zaufane punkty dostępowe: %1$d, zablokowane sieci: %2$d). Keep-Alive, uprawnienie systemowe i Wifi-ADB pozostają bez zmian.</string>
     <string name="settings_backup_import_webhook_included">Jeśli synchronizacja Webhook jest wyłączona, adres URL Webhook z pliku zastąpi Twój, a synchronizacja pozostanie wyłączona, dopóki jej nie włączysz. Gdy jest włączona, obecny adres URL Webhook pozostaje.</string>
     <string name="settings_backup_import_webhook_absent">Plik nie zawiera adresu URL Webhook; obecne ustawienie Webhook pozostaje.</string>
+    <string name="settings_backup_import_protection_kept">Ustawienia ochrony niewymienione w pliku zachowają swoją obecną wartość na tym urządzeniu.</string>
     <string name="settings_backup_import_confirm">Importuj</string>
     <string name="settings_backup_import_done">Ustawienia zaimportowane</string>
     <string name="settings_backup_import_done_webhook_off">Ustawienia zaimportowane. Synchronizacja Webhook jest wyłączona, dopóki jej nie włączysz.</string>
