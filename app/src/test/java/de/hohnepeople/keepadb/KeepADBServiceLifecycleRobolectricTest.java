@@ -88,6 +88,24 @@ public class KeepADBServiceLifecycleRobolectricTest {
     }
 
     @Test
+    public void stopWaitsForAPendingStartButNotBeyondTheForegroundTimeout() {
+        // #1172: Keep-Alive off and nothing else to watch, so sync() means stop.
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBService.setForegroundRunningForTests(false);
+        assertTrue(KeepADBService.start(context));
+        while (shadowOf((Application) context).getNextStoppedService() != null) { /* drain */ }
+
+        KeepADBService.sync(context);
+        assertNull("no stop before onStartCommand()",
+                shadowOf((Application) context).getNextStoppedService());
+
+        // Android kills an app whose start was never promoted, so the wait has an end.
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(21));
+        KeepADBService.sync(context);
+        assertNotNull(shadowOf((Application) context).getNextStoppedService());
+    }
+
+    @Test
     public void bootReceiverSkipsServiceStartWhenKeepAliveEnabledButLastExplicitIntentOff() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBPreferences.setLastDesiredOn(context, false);

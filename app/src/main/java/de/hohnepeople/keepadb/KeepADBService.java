@@ -132,6 +132,26 @@ public class KeepADBService extends Service {
         setForegroundRunning(running);
     }
 
+    /**
+     * #1172: a startForegroundService() for a service that is not in the foreground has not
+     * reached onStartCommand() yet. Stopping it now crashes the process (startForeground() was
+     * never called), so stop() leaves it to onStartCommand(), which stops itself when the service
+     * should not run. Static, so a process restart cannot leave it set, and bounded: Android
+     * kills the app anyway when a requested start is not promoted within its 10 s timeout.
+     */
+    private static final long START_PENDING_MAX_MS = 20_000L;
+    /** elapsedRealtime() of the pending start request, or -1 when none is pending. */
+    private static volatile long startPendingSinceMs = -1L;
+
+    private static boolean isStartPending() {
+        long since = startPendingSinceMs;
+        return since >= 0 && SystemClock.elapsedRealtime() - since < START_PENDING_MAX_MS;
+    }
+
+    static void resetStartPendingForTests() {
+        startPendingSinceMs = -1L;
+    }
+
     /** #1103: minimum interval between refused-background-start hint toasts. */
     static final long BACKGROUND_HINT_COOLDOWN_MS = 30_000L;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
@@ -173,11 +193,15 @@ public class KeepADBService extends Service {
 
     static boolean start(Context context, boolean showRefusalHint) {
         Intent intent = new Intent(context, KeepADBService.class);
+        long previousStartPendingSinceMs = startPendingSinceMs;
+        // Set before the request so an onStartCommand() that runs at once cannot be overtaken.
+        if (!isForegroundRunning()) startPendingSinceMs = SystemClock.elapsedRealtime();
         try {
             context.startForegroundService(intent);
             KeepADBDiagnostics.event(context, "service_start", "system", "requested", "foreground=true");
             return true;
         } catch (RuntimeException e) {
+            startPendingSinceMs = previousStartPendingSinceMs;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                     && e instanceof android.app.ForegroundServiceStartNotAllowedException) {
                 // #1099: Android 12+ refuses a start from the background unless KeepADB is exempt
@@ -215,6 +239,12 @@ public class KeepADBService extends Service {
             // which syncs the service again.
             KeepADBDiagnostics.event(context, "service_stop", "state_change", "deferred",
                     "fixed_port_may_be_open");
+            return;
+        }
+        if (isStartPending()) {
+            // #1172: onStartCommand() re-checks shouldRun() and stops the service itself.
+            KeepADBDiagnostics.event(context, "service_stop", "state_change", "deferred",
+                    "start_pending");
             return;
         }
         KeepADBPeriodicReport.cancel(context);
@@ -410,6 +440,7 @@ public class KeepADBService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        startPendingSinceMs = -1L;
         KeepADBDiagnostics.event(this, "service_start_command", "lifecycle", "received",
                 "startId=" + startId + " flags=" + flags);
         Log.d(TAG, "onStartCommand startId=" + startId + " flags=" + flags);
