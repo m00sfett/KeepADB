@@ -323,6 +323,28 @@ public class KeepADBNotificationWebhookStatusTest {
                 context.getString(R.string.notification_text_keepalive_on)));
     }
 
+    @Test
+    public void keepAliveOnFromNotificationIsBlockedWhenDeviceLockedWhileOffRemainsImmediate() {
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        postCard();
+        android.app.KeyguardManager km = context.getSystemService(android.app.KeyguardManager.class);
+        shadowOf(km).setIsDeviceLocked(true);
+
+        new KeepADBReceiver().onReceive(context, new Intent(KeepADBReceiver.ACTION_TOGGLE_KEEP_ALIVE));
+        assertFalse("Keep-Alive must not turn on while device is locked (#1183)",
+                KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue(KeepADBDiagnostics.export(context)
+                .contains("detail=keep_alive_on device_locked"));
+        assertNotNull("notification card stays posted after blocked lockscreen tap",
+                currentNotification());
+
+        // Turning Keep-Alive off remains immediate even while locked.
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        new KeepADBReceiver().onReceive(context, new Intent(KeepADBReceiver.ACTION_TOGGLE_KEEP_ALIVE));
+        assertFalse("Keep-Alive off must still work while device is locked (#1183)",
+                KeepADBPreferences.isKeepAliveEnabled(context));
+    }
+
     // --- helpers ----------------------------------------------------------------------------
 
     private void enableWebhook() {

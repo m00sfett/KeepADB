@@ -75,12 +75,14 @@ public class KeepADBTimerTest {
 
     private void resetState() {
         prefs().edit().clear().commit();
+        context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE).edit().clear().commit();
         context.getSharedPreferences("keepadb_diagnostics", Context.MODE_PRIVATE).edit().clear().commit();
         KeepADBTimer.resetForTesting();
         KeepADBForceMode.resetForTesting();
         KeepADBEndpointCoordinator.resetForTesting();
         KeepADBEndpoint.resetForTesting();
         KeepADB.resetForTesting();
+        KeepADBSelfPairCleanup.supersede(context);
         KeepADBRegisterClient.resetForTesting();
         context.getSystemService(NotificationManager.class).cancelAll();
         ShadowAlarmManager.reset();
@@ -1133,4 +1135,192 @@ public class KeepADBTimerTest {
         assertNotNull("The running timer is restored", status);
         assertEquals(30 * MINUTE, status.remainingMs);
     }
+
+    // ---- #1176: manual "on" side effects wait until permission/guard/write succeed -----------
+
+    @Test
+    public void manualOnPermissionMissingKeepsActiveTimerAndSelfPairClaim() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176"));
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+
+        assertEquals(KeepADB.ToggleResult.PERMISSION_MISSING,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+
+        assertTrue("active timer must survive failed manual on (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim must survive failed manual on (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176"));
+    }
+
+    @Test
+    public void manualOnWriteRejectedAndGuardAbortedKeepActiveTimerAndSelfPairClaim() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176-b");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-b"));
+
+        assertEquals(KeepADB.ToggleResult.GUARD_ABORTED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_AUTOMATION, ctx -> false));
+        assertTrue(KeepADBTimer.isActive(context));
+        assertTrue(KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(false);
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertTrue(KeepADBTimer.isActive(context));
+        assertTrue(KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(true);
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertFalse("applied manual on retires active timer", KeepADBTimer.isActive(context));
+        assertFalse("applied manual on supersedes self-pair claim",
+                KeepADBSelfPairCleanup.hasClaim(context));
+        assertEquals(KeepADBSelfPairCleanup.Claim.SUPERSEDED,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-b"));
+    }
+
+    @Test
+    public void debouncedManualOnRetiresTimerAndSelfPairClaimOnlyWhenApplied() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        android.provider.Settings.Global.putInt(context.getContentResolver(),
+                android.provider.Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.authorize("run-1176-c");
+        assertEquals(KeepADBSelfPairCleanup.Claim.HELD,
+                KeepADBSelfPairCleanup.claim(context, "run-1176-c"));
+
+        // Make a manual "on" hit the 100 ms re-enable gap while timer & self-pair claim are active.
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        assertTrue("timer stays active while manual on is only scheduled (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim stays held while manual on is only scheduled (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(false);
+        drainToggles();
+        assertTrue("timer stays active when debounced manual on is rejected (#1176)",
+                KeepADBTimer.isActive(context));
+        assertTrue("self-pair claim stays held when debounced manual on is rejected (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+
+        gateway.setWriteSuccess(true);
+        // Re-apply an intent so the next manual "on" hits the 100 ms re-enable gap again.
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+        drainToggles();
+        assertFalse("timer retires once debounced manual on is applied (#1176)",
+                KeepADBTimer.isActive(context));
+        assertFalse("self-pair claim is superseded once debounced manual on is applied (#1176)",
+                KeepADBSelfPairCleanup.hasClaim(context));
+    }
+
+    // ---- #1178: shutdown retry backoff and unreadable-readback settlement --------------------
+
+    @Test
+    public void shutdownRetryBacksOffExponentiallyUpToSixtyMinutesAndResetsOnSettle() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+        gateway.setWriteSuccess(false);
+
+        long[] expectedMinutes = {1, 2, 4, 8, 16, 32, 60, 60};
+        ShadowAlarmManager alarms = shadowOf(context.getSystemService(AlarmManager.class));
+        for (int i = 0; i < expectedMinutes.length; i++) {
+            alarms.getScheduledAlarms().clear();
+            KeepADBTimer.finishIfExpired(context);
+            assertTrue(KeepADBTimer.isShutdownPending(context));
+            ShadowAlarmManager.ScheduledAlarm scheduled = alarms.getNextScheduledAlarm();
+            assertNotNull("retry alarm must be scheduled on attempt " + (i + 1), scheduled);
+            assertEquals("backoff mismatch on attempt " + (i + 1),
+                    clock.elapsedMs() + expectedMinutes[i] * MINUTE, scheduled.triggerAtTime);
+        }
+
+        // Settling clears the pending flag and resets the retry counter.
+        gateway.setWriteSuccess(true);
+        KeepADBTimer.settleShutdown(context);
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertFalse(prefs().contains(KeepADBTimer.KEY_SHUTDOWN_RETRY_COUNT));
+    }
+
+    @Test
+    public void acceptedShutdownWriteWithUnreadableReadbackSettlesImmediately() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+
+        // Simulate OEM read-lock where reading adb_wifi_enabled throws SecurityException while
+        // writing adb_wifi_enabled = 0 succeeds.
+        List<Boolean> writes = new ArrayList<>();
+        KeepADB.setGatewayForTesting(new KeepADBSettingsGateway() {
+            @Override
+            public boolean isEnabled(Context ctx) {
+                throw new SecurityException("OEM read restriction");
+            }
+
+            @Override
+            public boolean write(Context appContext, boolean on) {
+                writes.add(on);
+                return true;
+            }
+        });
+
+        assertTrue(KeepADBTimer.finishIfExpired(context));
+
+        assertEquals(java.util.Collections.singletonList(false), writes);
+        assertFalse("accepted write with unreadable readback settles shutdown_pending (#1178)",
+                KeepADBTimer.isShutdownPending(context));
+        assertTrue("Keep-Alive is no longer permanently suppressed (#1178)",
+                KeepADBPreferences.isKeepAliveEffective(context));
+        assertEquals(java.util.Collections.singletonList("deadline"), notices);
+        assertNull("no retry alarm left armed after settling (#1178)",
+                shadowOf(context.getSystemService(AlarmManager.class)).getNextScheduledAlarm());
+        assertTrue(KeepADBDiagnostics.export(context)
+                .contains("reason=write_accepted_readback_unreadable"));
+    }
+
+    @Test
+    public void acceptedShutdownWriteThatReadsBackOnKeepsTheObligation() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+        KeepADB.setGatewayForTesting(new KeepADBSettingsGateway() {
+            private boolean wrote;
+            private boolean checkedWrite;
+
+            @Override
+            public boolean isEnabled(Context ctx) {
+                if (checkedWrite) throw new SecurityException("Later read unavailable");
+                checkedWrite = wrote;
+                return true;
+            }
+
+            @Override
+            public boolean write(Context appContext, boolean on) {
+                wrote = true;
+                return true;
+            }
+        });
+
+        assertTrue(KeepADBTimer.finishIfExpired(context));
+
+        assertTrue(KeepADBTimer.isShutdownPending(context));
+        assertNotNull(shadowOf(context.getSystemService(AlarmManager.class)).getNextScheduledAlarm());
+    }
+
 }

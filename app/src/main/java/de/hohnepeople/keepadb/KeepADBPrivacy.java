@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 
 import java.util.Collections;
@@ -58,6 +61,9 @@ final class KeepADBPrivacy {
     /** Screen override of the eye menu: TRUE = hidden on this screen, FALSE = shown on it. */
     private static final Map<Activity, Boolean> SCREEN_OVERRIDE =
             Collections.synchronizedMap(new WeakHashMap<>());
+    /** #1183: screen-local sensitive reveals (such as the automation token). */
+    private static final Set<Activity> SENSITIVE_REVEALS =
+            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     /** Ends every reveal of a screen that stops; registered once by the application. */
     static final Application.ActivityLifecycleCallbacks LIFECYCLE =
@@ -135,6 +141,7 @@ final class KeepADBPrivacy {
         // afterwards still works.
         if (masked) REVEALED.remove(screen);
         SCREEN_OVERRIDE.put(screen, masked);
+        syncRecentsProtection(screen);
     }
 
     /** Whether {@code screen} has an eye-menu override or a revealed part. */
@@ -190,6 +197,7 @@ final class KeepADBPrivacy {
             }
             scopes.add(scope);
         }
+        syncRecentsProtection(screen);
     }
 
     /** Masks {@code scope} on {@code screen} again (its page or dialog ended). */
@@ -201,6 +209,7 @@ final class KeepADBPrivacy {
             scopes.remove(scope);
             if (scopes.isEmpty()) REVEALED.remove(screen);
         }
+        syncRecentsProtection(screen);
     }
 
     /**
@@ -211,6 +220,47 @@ final class KeepADBPrivacy {
         if (screen == null) return;
         REVEALED.remove(screen);
         SCREEN_OVERRIDE.remove(screen);
+        SENSITIVE_REVEALS.remove(screen);
+        syncRecentsProtection(screen);
+    }
+
+    /** #1183: marks whether a screen-local sensitive reveal (e.g. automation token) is active. */
+    static void setSensitiveRevealActive(Activity screen, boolean active) {
+        if (screen == null) return;
+        if (active) {
+            SENSITIVE_REVEALS.add(screen);
+        } else {
+            SENSITIVE_REVEALS.remove(screen);
+        }
+        syncRecentsProtection(screen);
+    }
+
+    /** #1183: whether Recents snapshots must be blocked while a sensitive value is shown. */
+    static boolean isRecentsProtected(Activity screen) {
+        if (screen == null) return false;
+        if (SENSITIVE_REVEALS.contains(screen)) return true;
+        synchronized (REVEALED) {
+            Set<String> scopes = REVEALED.get(screen);
+            if (scopes != null && !scopes.isEmpty()) return true;
+        }
+        return Boolean.FALSE.equals(SCREEN_OVERRIDE.get(screen))
+                && KeepADBPreferences.isAppPrivacyEnabled(screen);
+    }
+
+    private static void syncRecentsProtection(Activity screen) {
+        if (screen == null) return;
+        boolean protect = isRecentsProtected(screen);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            screen.setRecentsScreenshotEnabled(!protect);
+            return;
+        }
+        Window window = screen.getWindow();
+        if (window == null) return;
+        if (protect) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
     }
 
     /** Whether the user chose "Show" for {@code scope} on {@code screen} and it still holds. */

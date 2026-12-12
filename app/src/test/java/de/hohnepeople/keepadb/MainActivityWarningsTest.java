@@ -661,19 +661,87 @@ public class MainActivityWarningsTest {
         shadowOf(android.os.Looper.getMainLooper()).idleFor(duration);
     }
 
-    /** #1027 (Codex review): a process death during the pause; the next start finishes it. */
+    /** #1027 (Codex review): a process death during the pause; the next start finishes it on the same BSSID. */
     @Test
     public void aRestartInterruptedByAProcessDeathIsFinishedAtTheNextStart() {
         KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
         KeepADB.setGatewayForTesting(gateway);
+        connectTo(BSSID);
         KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
         withRestartClock(clock, () -> {
-            KeepADBRuntimeMarkers.setRestartOnPending(context, clock.elapsed - 300, clock.boot);
+            KeepADBRuntimeMarkers.setRestartOnPending(
+                    context, clock.elapsed - 300, clock.boot, BSSID);
             KeepADBRestart.resumeAfterProcessStart(context);
             idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
         });
         assertEquals(java.util.Arrays.asList(true), gateway.writes);
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+    }
+
+    /** #1177: process death + restart on a different Wi-Fi BSSID must abort without enabling or exempting. */
+    @Test
+    public void anInterruptedRestartIsDroppedWhenTheNetworkChanged() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        connectTo("11:22:33:44:55:66");
+        KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+        withRestartClock(clock, () -> {
+            KeepADBRuntimeMarkers.setRestartOnPending(
+                    context, clock.elapsed - 300, clock.boot, BSSID);
+            KeepADBRestart.resumeAfterProcessStart(context);
+            idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+        });
+        assertTrue("resumed restart on another AP must not write true (#1177)",
+                gateway.writes.isEmpty());
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+        assertNull("must not record manual untrusted exemption on AP B (#1177)",
+                KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+    }
+
+    /** #1177: unknown BSSID stored -> abort on untrusted network; no manual exemption on trusted network. */
+    @Test
+    public void anInterruptedRestartWithUnknownBssidGuardsAgainstUntrustedAndGrantsNoExemption() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        connectTo("11:22:33:44:55:66");
+        KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+        withRestartClock(clock, () -> {
+            KeepADBRuntimeMarkers.setRestartOnPending(context, clock.elapsed - 300, clock.boot, "");
+            KeepADBRestart.resumeAfterProcessStart(context);
+            idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+        });
+        assertTrue("unknown stored BSSID must abort on untrusted network (#1177)",
+                gateway.writes.isEmpty());
+        assertNull(KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+
+        KeepADBTrustedNetwork.addBssid(context, "11:22:33:44:55:66", "Trusted");
+        withRestartClock(clock, () -> {
+            KeepADBRuntimeMarkers.setRestartOnPending(context, clock.elapsed - 300, clock.boot, "");
+            KeepADBRestart.resumeAfterProcessStart(context);
+            idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+        });
+        assertEquals(java.util.Arrays.asList(true), gateway.writes);
+        assertNull("unverified-BSSID resume must not grant manual untrusted exemption (#1177)",
+                KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+    }
+
+    /** #1181: unreadable Intent extra from a foreign app must not crash MainActivity. */
+    @Test
+    public void unreadableIntentExtraDoesNotCrashMainActivity() {
+        Intent bad = new Intent(context, MainActivity.class) {
+            @Override
+            public boolean getBooleanExtra(String name, boolean defaultValue) {
+                throw new android.os.BadParcelableException("ClassNotFoundException");
+            }
+        };
+        org.robolectric.android.controller.ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class, bad).setup();
+        assertNotNull(controller.get());
+        controller.destroy();
     }
 
     @Test

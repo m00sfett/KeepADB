@@ -204,4 +204,46 @@ public class KeepADBRegisterEpisodeReattemptTest {
         assertEquals("the heartbeat re-attempts after the restart", 3, posts());
         assertEquals(0L, WebhookReportPrefs.getWebhookFailureSince(context));
     }
+
+    @Test
+    public void returningToLastConfirmedEndpointRepairsADifferentDispatchAfterRestart() {
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT);
+        advance(0);
+        transport.setPostSuccess(false);
+        KeepADBRegisterClient.setRetryBudgetForTesting(0);
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT + 1);
+        advance(0);
+        assertEquals(2, posts());
+
+        KeepADBRegisterClient.resetForTesting();
+        KeepADBRegisterClient.setHttpTransport(transport);
+        transport.setPostSuccess(true);
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT);
+        advance(0);
+
+        assertEquals(3, posts());
+        assertEquals(0L, WebhookReportPrefs.getWebhookFailureSince(context));
+    }
+
+    @Test
+    public void interruptedDispatchIsReportedAgainEvenWithAnOlderFailureEpisode() {
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT);
+        advance(0);
+        transport.setPostSuccess(false);
+        KeepADBRegisterClient.setRetryBudgetForTesting(0);
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT + 1);
+        advance(0);
+        assertEquals(2, posts());
+
+        WebhookReportPrefs.setDispatchMarker(context, new WebhookReportPrefs.DispatchMarker(
+                URL, HOST + ":" + PORT, false));
+        KeepADBRegisterClient.resetForTesting();
+        KeepADBRegisterClient.setHttpTransport(transport);
+        transport.setPostSuccess(true);
+        KeepADBRegisterClient.updateEndpointAsync(context, HOST, PORT);
+        advance(0);
+
+        assertEquals(3, posts());
+        assertEquals(0L, WebhookReportPrefs.getWebhookFailureSince(context));
+    }
 }

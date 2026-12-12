@@ -65,7 +65,9 @@ final class KeepADBBlockedNetworkHistory {
         if (identity == null || !identity.isKnown()) return;
         String bssid = clean(identity.bssid);
         if (bssid.isEmpty()) return;
-        String ssid = clean(identity.displaySsid());
+        // #1180: preserve leading/trailing spaces in Wi-Fi names so blocklist comparisons match.
+        String rawSsid = identity.displaySsid();
+        String ssid = KeepADBNetworkBlocklist.isUsableSsid(rawSsid) ? rawSsid : "";
 
         SharedPreferences preferences = prefs(context);
         List<Entry> entries = getEntries(context);

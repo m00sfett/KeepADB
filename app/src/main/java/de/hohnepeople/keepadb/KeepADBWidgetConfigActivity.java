@@ -51,7 +51,7 @@ public class KeepADBWidgetConfigActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Standard configuration contract: cancelled unless saved, with the id echoed back.
-        appWidgetId = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,
+        appWidgetId = safeIntExtra(getIntent(), AppWidgetManager.EXTRA_APPWIDGET_ID,
                 AppWidgetManager.INVALID_APPWIDGET_ID);
         setResult(RESULT_CANCELED, resultIntent());
         if (!isOurWidget(appWidgetId)) {
@@ -245,5 +245,14 @@ public class KeepADBWidgetConfigActivity extends Activity {
 
     private int dp(int value) {
         return KeepADBUiKit.dp(this, value);
+    }
+
+    private static int safeIntExtra(Intent intent, String name, int defaultValue) {
+        if (intent == null) return defaultValue;
+        try {
+            return intent.getIntExtra(name, defaultValue);
+        } catch (RuntimeException ignored) {
+            return defaultValue;
+        }
     }
 }

@@ -191,7 +191,8 @@ final class PendingCleanupCoordinator {
 
     /**
      * The canonical resource a URL registers at: lower-case scheme and host, explicit default
-     * port, raw path without trailing slashes, no userinfo, query or fragment.
+     * port, raw path without trailing slashes, and raw query (if present), without userinfo or
+     * fragment.
      */
     static String registrationResourceKey(String rawUrl) {
         String sanitizedUrl = sanitize(rawUrl);
@@ -215,7 +216,9 @@ final class PendingCleanupCoordinator {
             while (path.length() > 1 && path.endsWith("/")) {
                 path = path.substring(0, path.length() - 1);
             }
-            return scheme + "://" + host + ":" + port + path;
+            String query = uri.getRawQuery();
+            String base = scheme + "://" + host + ":" + port + path;
+            return (query != null && !query.isEmpty()) ? base + "?" + query : base;
         } catch (Exception ignored) {
             return sanitizedUrl;
         }

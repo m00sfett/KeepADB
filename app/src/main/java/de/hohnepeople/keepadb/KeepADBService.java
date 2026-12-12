@@ -668,6 +668,12 @@ public class KeepADBService extends Service {
                         // #1068: also an off in Android's settings ends the active profile.
                         KeepADBProfiles.onWifiAdbOff(KeepADBService.this);
                     }
+                    if (Boolean.FALSE.equals(adbEnabledOrNull) && KeepADB.isRecoveryPulseActive()) {
+                        // #1177: keep the off bookkeeping, but let the pulse handle re-enabling.
+                        KeepADBDiagnostics.event(KeepADBService.this, "recovery_or_stop",
+                                "content_observer", "skipped", "reason=recovery_pulse_active");
+                        return;
+                    }
                     if (Boolean.TRUE.equals(adbEnabledOrNull)) {
                         // #496: the readback now reflects "on" -- e.g. the user confirmed
                         // Android's pairing dialog independently -- so the automatic-enable
@@ -870,6 +876,10 @@ public class KeepADBService extends Service {
                     } else {
                         lastAccessPointWakeupBssid = null;
                     }
+                    // #1180: run trust checks on every capabilities callback (not behind the 5 s
+                    // endpoint-health throttle) so roaming onto an untrusted AP is never delayed by
+                    // an earlier RSSI update.
+                    checkNetworkTrustWhileActive();
                     long now = SystemClock.elapsedRealtime();
                     if (now - lastCapabilitiesRecheckTime < CAPABILITIES_RECHECK_MIN_INTERVAL_MS) return;
                     lastCapabilitiesRecheckTime = now;
@@ -877,7 +887,6 @@ public class KeepADBService extends Service {
                     KeepADBDiagnostics.event(KeepADBService.this, "wifi_change", "network_callback",
                             "capabilities_changed", "reverify_triggered");
                     KeepADBEndpointCoordinator.verifyEndpointHealth(KeepADBService.this);
-                    checkNetworkTrustWhileActive();
                 }
             };
             cm.registerNetworkCallback(request, networkCallback, new Handler(Looper.getMainLooper()));

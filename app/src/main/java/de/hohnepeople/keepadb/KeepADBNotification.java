@@ -596,7 +596,12 @@ final class KeepADBNotification {
         return action.build();
     }
 
-    /** #734: toggles Keep-Alive; labelled with what it will do, the status line states what is. */
+    /**
+     * #734/#1183: toggles Keep-Alive; labelled with what it will do, the status line states what is.
+     * Turning Keep-Alive on extends exposure indefinitely on trusted networks, so it requires an
+     * unlocked device (API 31+; the receiver checks again on every API level). Turning it off stays
+     * immediate.
+     */
     static Notification.Action keepAliveAction(Context context) {
         Intent intent = new Intent(context, KeepADBReceiver.class)
                 .setAction(KeepADBReceiver.ACTION_TOGGLE_KEEP_ALIVE);
@@ -605,11 +610,16 @@ final class KeepADBNotification {
                 1,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Action.Builder(
+        boolean currentlyOn = KeepADBPreferences.isKeepAliveEnabled(context);
+        Notification.Action.Builder action = new Notification.Action.Builder(
                 null,
-                context.getString(KeepADBPreferences.isKeepAliveEnabled(context)
+                context.getString(currentlyOn
                         ? R.string.notification_action_keepalive_off : R.string.notification_action_keepalive_on),
-                pendingIntent).build();
+                pendingIntent);
+        if (!currentlyOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            action.setAuthenticationRequired(true);
+        }
+        return action.build();
     }
 
     static Notification.Action disableAction(Context context) {

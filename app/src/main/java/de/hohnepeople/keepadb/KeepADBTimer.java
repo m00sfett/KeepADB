@@ -74,11 +74,17 @@ final class KeepADBTimer {
      * seen off since. Written in the same commit that ends the timer, together with the "off"
      * intent, so a process death before the off write cannot leave Wifi-ADB on with an "on" intent.
      * While set, Keep-Alive is suppressed ({@link KeepADBPreferences#isKeepAliveEffective}) and
-     * every driver retries the off ({@link #settleShutdown}) until a readback shows it off.
+     * Every driver retries the off ({@link #settleShutdown}) until a readback shows it off (or,
+     * #1178, an accepted timer-expiry write hits an unreadable readback) with exponential backoff
+     * up to {@link #SHUTDOWN_RETRY_MAX_MS}.
      */
     static final String KEY_SHUTDOWN_PENDING = "timer_shutdown_pending";
-    /** Retry of a pending off when no other driver runs (the service stops after an end). */
+    /** #1178: consecutive failed/unconfirmed shutdown retries, cleared when settled or reset. */
+    static final String KEY_SHUTDOWN_RETRY_COUNT = "timer_shutdown_retry_count";
+    /** Initial retry delay of a pending off when no other driver runs (1 min -> 2, 4, ..., 60 min). */
     static final long SHUTDOWN_RETRY_MS = 60_000L;
+    /** #1178: cap on exponential backoff between shutdown retry alarms (60 minutes). */
+    static final long SHUTDOWN_RETRY_MAX_MS = 60L * 60_000L;
     static final String REASON_SAFETY = "safety";
     static final String REASON_WHILE_OFF = "while_off";
     private static final String STATE_VERSION = "1";
@@ -456,7 +462,9 @@ final class KeepADBTimer {
             SharedPreferences.Editor editor = prefs(app).edit().remove(KEY_STATE);
             // Codex review: a manual off that then fails must not leave Wifi-ADB on without the
             // timer that would have ended it; the off stays an obligation until it is seen.
-            if (!on) editor.putBoolean(KEY_SHUTDOWN_PENDING, true);
+            if (!on) {
+                editor.putBoolean(KEY_SHUTDOWN_PENDING, true).remove(KEY_SHUTDOWN_RETRY_COUNT);
+            }
             cleared = editor.commit();
         }
         if (!cleared) return;
@@ -481,6 +489,7 @@ final class KeepADBTimer {
             SharedPreferences preferences = prefs(app);
             if (preferences.getString(KEY_STATE, null) == null) return;
             retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
+                    .remove(KEY_SHUTDOWN_RETRY_COUNT)
                     .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
         }
         if (!retired) return;
@@ -525,6 +534,7 @@ final class KeepADBTimer {
                             .remove(KEY_STATE)
                             .putBoolean(KEY_NOTICE_PENDING, true)
                             .putBoolean(KEY_SHUTDOWN_PENDING, true)
+                            .remove(KEY_SHUTDOWN_RETRY_COUNT)
                             .putBoolean(KeepADBPreferences.KEY_LAST_DESIRED_ON, false);
                     if (reason != null) {
                         ended.putString(KEY_NOTICE_REASON, reason);
@@ -594,16 +604,16 @@ final class KeepADBTimer {
             return;
         }
         KeepADB.ToggleResult result = KeepADB.setEnabled(app, false, KeepADB.SOURCE_TIMER_EXPIRY);
-        if (result == KeepADB.ToggleResult.APPLIED
-                && Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, "timer_shutdown"))) {
-            clearShutdownPending(app);
-        } else if (isShutdownPending(app)) {
+        // applyNow owns the write readback and clears the obligation when appropriate.
+        if (isShutdownPending(app)) {
+            int retryCount = result == KeepADB.ToggleResult.SCHEDULED
+                    ? shutdownRetryCount(app) : incrementShutdownRetryCount(app);
             // #1014: a SUPERSEDED off whose obligation was settled meanwhile is not "pending".
             KeepADBDiagnostics.event(app, "timer", "timer", "shutdown_pending",
-                    "result=" + result);
+                    "result=" + result + " retryCount=" + retryCount);
             if (result == KeepADB.ToggleResult.SCHEDULED) {
                 // A debounced off: look again right after its window, so the obligation and the
-                // notice settle in seconds rather than at the minute alarm.
+                // notice settle in seconds rather than at the retry alarm.
                 new Handler(Looper.getMainLooper()).postDelayed(() -> finishIfExpired(app),
                         KeepADB.TOGGLE_COOLDOWN_MS + 500L);
             }
@@ -646,8 +656,11 @@ final class KeepADBTimer {
         synchronized (LOCK) {
             SharedPreferences preferences = prefs(app);
             if (preferences.getBoolean(KEY_SHUTDOWN_PENDING, false)
-                    || preferences.getBoolean(KEY_NOTICE_PENDING, false)) {
-                preferences.edit().remove(KEY_SHUTDOWN_PENDING).remove(KEY_NOTICE_PENDING)
+                    || preferences.getBoolean(KEY_NOTICE_PENDING, false)
+                    || preferences.contains(KEY_SHUTDOWN_RETRY_COUNT)) {
+                preferences.edit().remove(KEY_SHUTDOWN_PENDING)
+                        .remove(KEY_SHUTDOWN_RETRY_COUNT)
+                        .remove(KEY_NOTICE_PENDING)
                         .remove(KEY_NOTICE_REASON).commit();
             }
         }
@@ -655,10 +668,32 @@ final class KeepADBTimer {
 
     private static void clearShutdownPending(Context app) {
         synchronized (LOCK) {
-            if (prefs(app).getBoolean(KEY_SHUTDOWN_PENDING, false)) {
-                prefs(app).edit().remove(KEY_SHUTDOWN_PENDING).commit();
+            SharedPreferences preferences = prefs(app);
+            if (preferences.getBoolean(KEY_SHUTDOWN_PENDING, false)
+                    || preferences.contains(KEY_SHUTDOWN_RETRY_COUNT)) {
+                preferences.edit().remove(KEY_SHUTDOWN_PENDING)
+                        .remove(KEY_SHUTDOWN_RETRY_COUNT).commit();
             }
         }
+    }
+
+    private static int shutdownRetryCount(Context app) {
+        return Math.max(0, prefs(app).getInt(KEY_SHUTDOWN_RETRY_COUNT, 0));
+    }
+
+    private static int incrementShutdownRetryCount(Context app) {
+        synchronized (LOCK) {
+            int next = shutdownRetryCount(app) + 1;
+            prefs(app).edit().putInt(KEY_SHUTDOWN_RETRY_COUNT, next).commit();
+            return next;
+        }
+    }
+
+    /** #1178: exponential backoff (1, 2, 4, 8, 16, 32, 60 min) for shutdown retry alarms. */
+    static long shutdownRetryDelayMs(Context app) {
+        int attempts = shutdownRetryCount(app);
+        int shift = Math.min(Math.max(attempts - 1, 0), 6);
+        return Math.min(SHUTDOWN_RETRY_MAX_MS, SHUTDOWN_RETRY_MS << shift);
     }
 
     private static void deliverPendingNotice(Context app) {
@@ -691,9 +726,9 @@ final class KeepADBTimer {
         State state = readState(app);
         if (state == null) {
             if (isShutdownPending(app)) {
-                // No timer left, but its off is outstanding: try again in a minute.
+                // No timer left, but its off is outstanding: retry with exponential backoff (#1178).
                 alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                        clock.elapsedMs() + SHUTDOWN_RETRY_MS, expiryAlarmIntent(app));
+                        clock.elapsedMs() + shutdownRetryDelayMs(app), expiryAlarmIntent(app));
             } else {
                 alarms.cancel(expiryAlarmIntent(app));
             }

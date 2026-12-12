@@ -304,6 +304,13 @@ final class KeepADBSelfPairCleanup {
         }
     }
 
+    /** #1176: invalidates pending settlement UI epochs when a manual "on" is scheduled, without clearing a held claim. */
+    static void invalidateEpoch() {
+        synchronized (LOCK) {
+            decisionEpoch++;
+        }
+    }
+
     /**
      * Records that {@code runId} is about to send the grant command. Blocks until the record is
      * on disk; call it off the main thread.

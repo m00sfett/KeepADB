@@ -1,0 +1,7 @@
+Security:
+- Require device unlock before enabling Keep-Alive from the status notification; disabling stays immediate.
+- Block Recents snapshots while revealed networks, webhook URLs, or automation tokens are shown.
+
+Fixes:
+- Guard resumed Wifi-ADB restarts by Wi-Fi network and keep recovery pulses uninterrupted.
+- Keep timers/setup claims on failed enables, back off shutdown retries, keep SSID spaces, throttle no-op automation off floods, and fix webhook/onboarding edge cases.

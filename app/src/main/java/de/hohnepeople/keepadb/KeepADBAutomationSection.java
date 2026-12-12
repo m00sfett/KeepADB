@@ -75,8 +75,10 @@ final class KeepADBAutomationSection {
         String token = KeepADBPreferences.getAutomationToken(activity);
         boolean show = enabled && revealed && token != null;
         tokenText.setText(show ? token : MASK);
-        tokenText.setContentDescription(show ? token
-                : activity.getString(R.string.settings_automation_token_label));
+        // #1183: keep the raw automation token out of contentDescription and Recents snapshots.
+        tokenText.setContentDescription(
+                activity.getString(R.string.settings_automation_token_label));
+        KeepADBPrivacy.setSensitiveRevealActive(activity, show);
         revealButton.setText(show ? R.string.settings_automation_token_hide
                 : R.string.settings_automation_token_show);
         long[] rejections = KeepADBAutomation.rejectionsForDisplay(activity);

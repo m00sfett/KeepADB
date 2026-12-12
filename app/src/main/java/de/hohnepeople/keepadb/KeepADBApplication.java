@@ -44,6 +44,9 @@ public class KeepADBApplication extends Application {
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(this);
         KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(this);
         KeepADBPreferencesMigrations.migratePrivacySplit(this);
+        // #1184: freeze existing/new classification right after first-start migrations so opening
+        // Settings, Networks, or a Quick Settings tile first cannot misclassify a fresh install.
+        KeepADBOnboarding.isExistingInstall(this);
         KeepADBPreferencesMigrations.removeObsoleteUsbKeys(this);
         KeepADBPreferencesMigrations.removeObsoleteWebhookRetryKeys(this);
         KeepADBPreferencesMigrations.removeObsoleteAdviceBannerKey(this);

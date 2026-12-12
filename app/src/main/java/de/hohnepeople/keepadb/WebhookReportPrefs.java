@@ -24,6 +24,8 @@ final class WebhookReportPrefs {
     private static final String KEY_WEBHOOK_LAST_SUCCESS_URL = "register_webhook_last_success_url";
     /** #923: the URL of a registering POST whose outcome is not settled yet (see the accessor). */
     private static final String KEY_WEBHOOK_DISPATCHED_URL = "register_webhook_dispatched_url";
+    private static final String KEY_WEBHOOK_DISPATCHED_ENDPOINT = "register_webhook_dispatched_endpoint";
+    private static final String KEY_WEBHOOK_DISPATCH_FAILED = "register_webhook_dispatch_failed";
     private static final String KEY_WEBHOOK_FAILURE_SINCE = "register_webhook_failure_since";
     private static final String KEY_WEBHOOK_ALERTS_SHOWN = "register_webhook_alerts_shown";
 
@@ -162,7 +164,8 @@ final class WebhookReportPrefs {
         SharedPreferences.Editor editor = prefs.edit();
         // #923: every snapshot is written by a settled register transaction, which also settles
         // the dispatch marker; in the same editor transaction, so no crash can split the two.
-        editor.remove(KEY_WEBHOOK_DISPATCHED_URL);
+        editor.remove(KEY_WEBHOOK_DISPATCHED_URL).remove(KEY_WEBHOOK_DISPATCHED_ENDPOINT)
+                .remove(KEY_WEBHOOK_DISPATCH_FAILED);
         String sanitizedUrl = WebhookUrlCodec.sanitize(url);
         if (sanitizedUrl == null) {
             editor.remove(KEY_WEBHOOK_LAST_URL);
@@ -243,21 +246,39 @@ final class WebhookReportPrefs {
      * cleanups, the raw URL is kept (the DELETE needs it) and sanitized only where it is used.
      */
     static String getWebhookDispatchedUrl(Context context) {
-        if (context == null) return null;
-        String url = KeepADBPreferences.prefs(context)
-                .getString(KEY_WEBHOOK_DISPATCHED_URL, null);
-        return url == null || url.trim().isEmpty() ? null : url;
+        DispatchMarker marker = getDispatchMarker(context);
+        return marker == null ? null : marker.url();
     }
 
-    /** Writes or clears the #923 dispatch marker with {@code commit()}: it must land before the POST. */
+    record DispatchMarker(String url, String endpoint, boolean failed) {}
+
+    static DispatchMarker getDispatchMarker(Context context) {
+        if (context == null) return null;
+        SharedPreferences prefs = KeepADBPreferences.prefs(context);
+        String url = prefs.getString(KEY_WEBHOOK_DISPATCHED_URL, null);
+        return url == null || url.trim().isEmpty() ? null
+                : new DispatchMarker(url, prefs.getString(KEY_WEBHOOK_DISPATCHED_ENDPOINT, null),
+                        prefs.getBoolean(KEY_WEBHOOK_DISPATCH_FAILED, false));
+    }
+
+    /** Updates a cleanup marker with only a known URL, preserving the endpoint when available. */
     static void setWebhookDispatchedUrl(Context context, String url) {
+        DispatchMarker current = getDispatchMarker(context);
+        if (current != null && current.url().equals(url)) return;
+        setDispatchMarker(context, url == null ? null : new DispatchMarker(url, null, false));
+    }
+
+    /** The URL and endpoint must land together before the POST or be restored together. */
+    static void setDispatchMarker(Context context, DispatchMarker marker) {
         if (context == null) return;
-        SharedPreferences.Editor editor =
-                KeepADBPreferences.prefs(context).edit();
-        if (url == null || url.trim().isEmpty()) {
-            editor.remove(KEY_WEBHOOK_DISPATCHED_URL);
+        SharedPreferences.Editor editor = KeepADBPreferences.prefs(context).edit();
+        if (marker == null || marker.url().trim().isEmpty()) {
+            editor.remove(KEY_WEBHOOK_DISPATCHED_URL).remove(KEY_WEBHOOK_DISPATCHED_ENDPOINT)
+                    .remove(KEY_WEBHOOK_DISPATCH_FAILED);
         } else {
-            editor.putString(KEY_WEBHOOK_DISPATCHED_URL, url);
+            editor.putString(KEY_WEBHOOK_DISPATCHED_URL, marker.url())
+                    .putString(KEY_WEBHOOK_DISPATCHED_ENDPOINT, marker.endpoint())
+                    .putBoolean(KEY_WEBHOOK_DISPATCH_FAILED, marker.failed());
         }
         editor.commit();
     }

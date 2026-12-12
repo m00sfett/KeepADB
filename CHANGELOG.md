@@ -17,7 +17,9 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.0` (versionCode 346, tag `v1.17.0`) is the latest published stable release, following `1.16.0`. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases, followed by release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`), `v1.17.0-rc.2` (2026-12-12, `versionCode 344`), and `v1.17.0-rc.3` (2026-12-12, `versionCode 345`).
+`1.17.1` (versionCode 347) is the stable patch for `1.17.0`. Its publication tag is `v1.17.1`.
+
+`1.17.0` (versionCode 346, tag `v1.17.0`) is the stable release that follows `1.16.0`. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases, followed by release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`), `v1.17.0-rc.2` (2026-12-12, `versionCode 344`), and `v1.17.0-rc.3` (2026-12-12, `versionCode 345`).
 
 `1.16.0` (versionCode 309, tag `v1.16.0`) is the stable release that follows `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
 `1.14.1` (versionCode 277, tag `v1.14.1`) is the stable release that follows `1.11.0`. It combines the unreleased `1.11.1` through `1.11.9`, `1.12.0` through `1.12.8`, `1.13.0` and `1.14.0` candidates below, one section each; none of them was published on its own. `1.11.0` is the stable release that follows `v1.8.38` (tag `v1.11.0`, GitHub release 2026-11-02). `1.11.0` combines the unreleased `1.9.1` through `1.9.52` and `1.10.0` through `1.10.18` candidates below, one section each (`1.9.1` was never published on its own); of these, only `v1.10.5-beta.1` and `v1.10.15-beta.2` were published, as GitHub prereleases. `v1.4.5` was the
@@ -25,6 +27,58 @@ latest public release before `v1.8.38` was published. Sections from `1.4.6` thro
 record development snapshots; their dates describe implementation history, not publication proof.
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
+
+## [1.17.1] - 2026-12-12
+
+### Security
+- **Lockscreen & Recents snapshot hardening** (#1183). Turning Keep-Alive on from the status
+  notification now requires device authentication on Android 12+ (`setAuthenticationRequired(true)`)
+  and is rejected in `KeepADBReceiver.handleToggleKeepAliveAction()` when `KeyguardManager.isDeviceLocked()`
+  is true (re-posting the notification and logging diagnostics; turning Keep-Alive off stays
+  immediate). While sensitive values are revealed via "Show", "Show on this screen", or the
+  Settings automation token reveal, `KeepADBPrivacy` blocks Recents task snapshots
+  (`setRecentsScreenshotEnabled(false)` on Android 13+; `FLAG_SECURE` on Android 11–12), and
+  `KeepADBAutomationSection` no longer copies the raw token into `contentDescription`.
+- **Automation flood damping & exported activity extra guards** (#1181). Unauthenticated no-op
+  `WIFI_ADB_OFF` and `KEEP_ALIVE_OFF` automation requests now log at most one throttled journal
+  line per flood window and skip redundant `KeepADB.setEnabled()` / `refreshSurfaces()` work so a
+  local flood cannot evict the 128-entry diagnostics ring buffer. `MainActivity` and
+  `KeepADBWidgetConfigActivity` now guard Intent extra unparceling against foreign-app
+  `BadParcelableException` crashes.
+
+### Fixed
+- **Manual "on" side effects wait for permission and guard checks** (#1176). `KeepADB.setEnabled()`
+  now defers retiring a running Wifi-ADB timer (`KeepADBManualToggle.onManualOnApplied()`) and
+  superseding a self-pairing cleanup claim (`KeepADBSelfPairCleanup.supersede()`) until the manual
+  "on" write returns `ToggleResult.APPLIED`, so `PERMISSION_MISSING`, `GUARD_ABORTED`,
+  `WRITE_REJECTED`, and `SECURITY_EXCEPTION` failures leave timers and setup claims intact.
+- **Network-guarded `KeepADBRestart` resume & recovery pulse observer isolation** (#1177).
+  `KeepADBRestart` now persists the starting Wi-Fi BSSID (`restart_on_pending_bssid`) and aborts
+  process-death resume if the device moved to a different AP (or requires a trusted network without
+  granting a manual untrusted exemption when the starting BSSID was unreadable). `KeepADB` tracks
+  an active recovery pulse token so `KeepADBService`'s `ContentObserver` does not attempt to
+  re-enable Wifi-ADB during the 800 ms off-stage pause.
+- **Exponential backoff and OEM read-lock settlement for pending timer shutdowns** (#1178).
+  `KeepADBTimer.settleShutdown()` now backs off retry alarms exponentially (1, 2, 4, 8, 16, 32,
+  capped at 60 min) instead of waking every 60 s indefinitely, and settles `timer_shutdown_pending`
+  when an accepted shutdown write hits an unreadable `Settings.Global` readback.
+- **SSID edge spaces preserved and trust checks run on throttled capabilities** (#1180).
+  `KeepADBBlockedNetworkHistory` and `KeepADBTrustedNetwork` no longer trim leading/trailing
+  spaces from usable SSIDs on save, and `KeepADBService` runs `checkNetworkTrustWhileActive()` on
+  every `onCapabilitiesChanged` callback instead of gating it behind the 5 s `verifyEndpointHealth`
+  throttle.
+- **Webhook cleanup key, DELETE-backoff race, and retry dedupe** (#1182).
+  `PendingCleanupCoordinator.registrationResourceKey()` includes `rawQuery` so query-only URL
+  changes retain pending DELETE cleanups; `KeepADBRegisterClient.markUnavailableAsync()` bumps
+  `currentOpGeneration` and clears `wlanUpdateInFlight` for in-flight POSTs even during DELETE
+  backoff. Returning to the last registered endpoint refreshes a report if a different endpoint
+  was being reported. After a restart, a failed re-report of the same endpoint still waits for the
+  normal failure-episode heartbeat. Periodic refresh requires effective Keep-Alive even when the
+  fixed-port watcher keeps the service running.
+- **Onboarding classification frozen at `KeepADBApplication.onCreate()`** (#1184). Calling
+  `KeepADBOnboarding.isExistingInstall()` right after first-start migrations prevents a fresh
+  install opened via Settings shortcuts or Quick Settings tiles from being misclassified as an
+  existing install.
 
 ## [1.17.0] - 2026-12-12
 

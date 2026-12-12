@@ -1646,6 +1646,124 @@ public class KeepADBRegisterClientTest {
         assertNull(KeepADBRegisterClient.getLastRegisteredUrlForTesting());
     }
 
+    @Test
+    public void queryOnlyWebhookUrlChangeKeepsOldUrlPendingCleanup() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        String oldUrl = "https://example.com/register?device=phone";
+        String newUrl = "https://example.com/register?device=tablet";
+        KeepADBPreferences.setRegisterWebhookUrl(context, newUrl);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        WebhookReportPrefs.setWebhookLastReportedUrl(context, oldUrl);
+        WebhookReportPrefs.setWebhookLastReportedEndpoint(context, "192.168.1.50:41234");
+        KeepADBRegisterClient.setWlanStateForTesting(oldUrl, "192.168.1.50:41234");
+
+        KeepADBFakeHttpTransport transport = new KeepADBFakeHttpTransport();
+        transport.setDeleteSuccess(false);
+        transport.setPostSuccess(true);
+        KeepADBRegisterClient.setHttpTransport(transport);
+
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.50", 41234);
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+
+        assertEquals(newUrl, WebhookReportPrefs.getWebhookLastReportedUrl(context));
+        assertTrue("query-only change must preserve pending DELETE for old query (#1182)",
+                PendingWebhookCleanupStore.get(context).contains(oldUrl));
+        assertFalse(PendingCleanupCoordinator.sameRegistrationResource(oldUrl, newUrl));
+    }
+
+    @Test
+    public void endpointLossDuringDeleteBackoffSupersedesInFlightPost() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        String url = "http://register.example/register";
+        KeepADBPreferences.setRegisterWebhookUrl(context, url);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        KeepADBRegisterClient.setMarkUnavailableNowForTesting(1_000L);
+        KeepADBRegisterClient.setWlanStateForTesting(url, "192.168.1.50:41234");
+
+        KeepADBFakeHttpTransport transport = new KeepADBFakeHttpTransport();
+        transport.setDeleteSuccess(false);
+        KeepADBRegisterClient.setHttpTransport(transport);
+
+        // Engage DELETE backoff (#562).
+        KeepADBRegisterClient.markUnavailableAsync(context);
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+        assertEquals(1, KeepADBRegisterClient.getMarkUnavailableRetryAttemptsForTesting());
+
+        // Start a new POST and lose the endpoint while it is in flight during DELETE backoff.
+        CountDownLatch postStarted = new CountDownLatch(1);
+        CountDownLatch releasePost = new CountDownLatch(1);
+        transport.setPostSuccess(true);
+        transport.setRequestCallback(req -> {
+            if ("POST".equals(req.method) && postStarted.getCount() > 0) {
+                postStarted.countDown();
+                try {
+                    releasePost.await(3, TimeUnit.SECONDS);
+                } catch (InterruptedException ignored) {
+                }
+            }
+        });
+
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.51", 41235);
+        assertTrue(postStarted.await(3, TimeUnit.SECONDS));
+
+        KeepADBRegisterClient.markUnavailableAsync(context);
+        assertFalse("in-flight flag must be cleared on endpoint loss during backoff (#1182)",
+                KeepADBRegisterClient.isWlanUpdateInFlightForTesting());
+
+        releasePost.countDown();
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+
+        assertFalse("superseded POST must not commit SUCCESS after endpoint loss (#1182)",
+                WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS.equals(
+                        WebhookReportPrefs.getWebhookLastReportStatus(context)));
+        assertEquals("superseded POST must not overwrite last registered endpoint (#1182)",
+                "192.168.1.50:41234", KeepADBRegisterClient.getLastRegisteredEndpointForTesting());
+        assertNull("superseded POST cleared dispatch marker because registeredUrl still covers it",
+                WebhookReportPrefs.getWebhookDispatchedUrl(context));
+    }
+
+    @Test
+    public void returningToLastRegisteredEndpointAfterFailedPostReDispatchesAndClosesEpisode()
+            throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        String url = "http://register.example/register";
+        KeepADBPreferences.setRegisterWebhookUrl(context, url);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+
+        KeepADBFakeHttpTransport transport = new KeepADBFakeHttpTransport();
+        KeepADBRegisterClient.setHttpTransport(transport);
+
+        // 1. E1 succeeds.
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.50", 41234);
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+        ShadowLooper.idleMainLooper();
+        assertEquals(WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS,
+                WebhookReportPrefs.getWebhookLastReportStatus(context));
+
+        // 2. E2 fails, opening a failure episode and leaving lastRegisteredEndpoint on E1.
+        transport.setPostSuccess(false);
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.50", 41235);
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+        ShadowLooper.idleMainLooper();
+        assertEquals(WebhookReportPrefs.WEBHOOK_STATUS_FAILED,
+                WebhookReportPrefs.getWebhookLastReportStatus(context));
+        assertTrue("failure episode must be open",
+                WebhookReportPrefs.getWebhookFailureSince(context) > 0L);
+
+        // 3. adbd returns to E1 while transport recovers: must NOT deduplicate!
+        transport.setPostSuccess(true);
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.50", 41234);
+        KeepADBRegisterClient.awaitIdleForTesting(3000);
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS,
+                WebhookReportPrefs.getWebhookLastReportStatus(context));
+        assertEquals("returning to E1 must close the failure episode (#1182)",
+                0L, WebhookReportPrefs.getWebhookFailureSince(context));
+        assertFalse("retry series must be cancelled (#1182)",
+                KeepADBRegisterClient.hasPendingPostRetryForTesting());
+    }
+
     private static void waitUntil(Callable<Boolean> condition, long timeoutMs) throws Exception {
         long deadline = System.currentTimeMillis() + timeoutMs;
         while (System.currentTimeMillis() < deadline) {

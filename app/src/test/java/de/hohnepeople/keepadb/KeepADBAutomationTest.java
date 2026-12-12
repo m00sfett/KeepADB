@@ -133,6 +133,7 @@ public class KeepADBAutomationTest {
     public void offWorksWithoutToken() {
         enable();
         fake.wifiOn = true;
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBAutomation.Response wifiOff =
                 KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
         KeepADBAutomation.Response keepAliveOff =
@@ -399,6 +400,68 @@ public class KeepADBAutomationTest {
         }
         assertEquals(3, occurrences(KeepADBDiagnostics.export(context),
                 "request=STATUS endpoint=true"));
+    }
+
+    @Test
+    public void unauthenticatedNoopWifiAdbOffFloodDoesNotOverwriteDiagnosticsRingBuffer() {
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.resetForTesting();
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBAutomation.setActionsForTesting(null);
+        enable();
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_TILE);
+        KeepADBDiagnosticJournal.resetForTesting();
+        KeepADBDiagnostics.event(context, "sentinel_event", "test", "marker", "preserve_me");
+        int writesBefore = gateway.writes.size();
+
+        for (int i = 0; i < 100; i++) {
+            KeepADBAutomation.Response res = KeepADBAutomation.process(
+                    context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+            assertEquals(KeepADBAutomation.Result.OK, res.result);
+        }
+
+        assertEquals("no-op WIFI_ADB_OFF flood must not write Settings.Global (#1181)",
+                writesBefore, gateway.writes.size());
+        String export = KeepADBDiagnostics.export(context);
+        assertTrue("prior diagnostics history must survive 100-call no-op flood (#1181)",
+                export.contains("sentinel_event"));
+        assertEquals("throttled to one journal line per flood window (#1181)",
+                1, occurrences(export, "request=WIFI_ADB_OFF desired=false noop=true"));
+    }
+
+    @Test
+    public void unauthenticatedWifiAdbOffCancelsPendingRestartEvenWhileAlreadyOff() {
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.resetForTesting();
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBAutomation.setActionsForTesting(null);
+        enable();
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_TILE);
+        KeepADBRuntimeMarkers.setRestartOnPending(context, 1000L, 1);
+
+        KeepADBAutomation.Response response = KeepADBAutomation.process(
+                context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+
+        assertEquals(KeepADBAutomation.Result.OK, response.result);
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+    }
+
+    @Test
+    public void unauthenticatedNoopKeepAliveOffSkipsRefreshAndThrottles() {
+        enable();
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        for (int i = 0; i < 20; i++) {
+            KeepADBAutomation.Response res = KeepADBAutomation.process(
+                    context, KeepADBAutomation.ACTION_KEEP_ALIVE_OFF, null);
+            assertEquals(KeepADBAutomation.Result.OK, res.result);
+        }
+        assertTrue("no-op KEEP_ALIVE_OFF must not invoke setKeepAlive (#1181)",
+                fake.calls.isEmpty());
+        assertEquals(1, occurrences(KeepADBDiagnostics.export(context),
+                "request=KEEP_ALIVE_OFF noop=true"));
     }
 
     @Test

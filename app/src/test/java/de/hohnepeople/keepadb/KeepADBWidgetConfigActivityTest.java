@@ -291,4 +291,18 @@ public class KeepADBWidgetConfigActivityTest {
             }
         }
     }
+
+    @Test
+    public void unreadableIntentExtraFinishesCancelledWithoutCrashing() {
+        Intent bad = new Intent(context, KeepADBWidgetConfigActivity.class) {
+            @Override
+            public int getIntExtra(String name, int defaultValue) {
+                throw new android.os.BadParcelableException("ClassNotFoundException");
+            }
+        };
+        ActivityController<KeepADBWidgetConfigActivity> controller =
+                Robolectric.buildActivity(KeepADBWidgetConfigActivity.class, bad).setup();
+        assertTrue(controller.get().isFinishing());
+        assertEquals(Activity.RESULT_CANCELED, shadowOf(controller.get()).getResultCode());
+    }
 }

@@ -376,21 +376,56 @@ final class KeepADBAutomation {
         }
 
         Result result;
+        boolean skipRefresh = false;
         if (ACTION_KEEP_ALIVE_ON.equals(action) || ACTION_KEEP_ALIVE_OFF.equals(action)) {
             boolean on = ACTION_KEEP_ALIVE_ON.equals(action);
-            journal(app, "accepted", "request=" + request, !tokenValid);
-            act.setKeepAlive(app, on);
-            result = Result.OK;
+            if (!on && !tokenValid && !KeepADBPreferences.isKeepAliveEnabled(app)
+                    && !KeepADBSelfPairCleanup.hasClaim(app)) {
+                // #1181: unauthenticated no-op KEEP_ALIVE_OFF must be throttled and skip side effects.
+                journal(app, "accepted", "request=" + request + " noop=true", true);
+                result = Result.OK;
+                skipRefresh = true;
+            } else {
+                journal(app, "accepted", "request=" + request, !tokenValid);
+                act.setKeepAlive(app, on);
+                result = Result.OK;
+            }
         } else {
             // #1019: a toggle flips the newest intent; an "on" still waiting in its re-enable gap
             // counts as on, or two quick toggles after an "off" would both request "on".
             boolean on = ACTION_WIFI_ADB_ON.equals(action)
                     || (ACTION_WIFI_ADB_TOGGLE.equals(action) && !act.isWifiAdbOn(app)
                             && !act.isEnablePending());
-            result = switchWifiAdb(app, act, request, on, tokenValid);
+            if (!on && !tokenValid && isNoopWifiAdbOff(app)) {
+                // #1181: unauthenticated no-op WIFI_ADB_OFF must not rewrite KeepADB diagnostics
+                // or Settings.Global in a loop and evict the 128-entry ring buffer.
+                journal(app, "accepted", "request=" + request + " desired=false noop=true", true);
+                result = Result.OK;
+                skipRefresh = true;
+            } else {
+                result = switchWifiAdb(app, act, request, on, tokenValid);
+            }
         }
-        act.refreshSurfaces(app);
+        if (!skipRefresh) {
+            act.refreshSurfaces(app);
+        }
         return response(app, act, request, result, tokenValid);
+    }
+
+    private static boolean isNoopWifiAdbOff(Context app) {
+        return KeepADB.wasLastExplicitIntentOff(app)
+                && KeepADB.hasPermission(app)
+                && Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_AUTOMATION))
+                && !KeepADB.isTogglePending()
+                && !KeepADB.isRecoveryPulseActive()
+                && KeepADBRuntimeMarkers.getRestartOnPendingAt(app) < 0
+                && !KeepADBTimer.isActive(app)
+                && !KeepADBTimer.isExpiryPending(app)
+                && !KeepADBTimer.isShutdownPending(app)
+                && !KeepADBForceMode.isActive(app)
+                && !KeepADBFixedPort.needsWatch(app)
+                && KeepADBProfiles.activeSlot(app) == 0
+                && !KeepADBSelfPairCleanup.hasClaim(app);
     }
 
     private static Result switchWifiAdb(Context app, Actions act, String request, boolean on,

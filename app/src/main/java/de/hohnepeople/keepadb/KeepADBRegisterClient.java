@@ -125,7 +125,8 @@ final class KeepADBRegisterClient {
         synchronized (KeepADBRegisterClient.class) {
             ensureStateInitializedLocked(appContext);
             if (targetUrl.equals(lastRegisteredUrl) && endpoint.equals(lastRegisteredEndpoint)
-                    && java.util.Objects.equals(fixed, lastRegisteredFixed)) {
+                    && java.util.Objects.equals(fixed, lastRegisteredFixed)
+                    && !needsReplacementReportLocked(appContext, targetUrl, endpoint)) {
                 return;
             }
             // #866: the same report is already queued, running, waiting for its retry or was given
@@ -138,6 +139,17 @@ final class KeepADBRegisterClient {
         }
 
         dispatchUpdate(appContext, targetUrl, endpoint, opGen);
+    }
+
+    private static boolean needsReplacementReportLocked(Context appContext,
+            String targetUrl, String endpoint) {
+        if (wlanUpdateInFlight || SERIES.hasDifferentTarget(targetUrl, endpoint)) return true;
+        WebhookReportPrefs.DispatchMarker dispatched = WebhookReportPrefs.getDispatchMarker(appContext);
+        // #884: let the heartbeat resume a failed re-report of the same endpoint after restart.
+        // A different or legacy dispatch could have replaced the last confirmed registration.
+        return dispatched != null && (!targetUrl.equals(dispatched.url())
+                || !endpoint.equals(dispatched.endpoint()) || !dispatched.failed()
+                || WebhookReportPrefs.getWebhookFailureSince(appContext) <= 0L);
     }
 
     /**
@@ -493,12 +505,17 @@ final class KeepADBRegisterClient {
                 return;
             }
             // #562: rapid-fire refreshes and network callbacks must not re-issue the DELETE on
-            // every call once an attempt failed.
-            if (UNAVAILABLE.isWaiting()) {
+            // every call once an attempt failed. #1182: if a POST was in flight for the lost
+            // endpoint during DELETE backoff, still supersede it so it enters #923 cleanup.
+            boolean backoffWaiting = UNAVAILABLE.isWaiting();
+            if (backoffWaiting && !wasInFlight) {
                 return;
             }
             wlanUpdateInFlight = false;
             opGen = ++currentOpGeneration;
+            if (backoffWaiting) {
+                return;
+            }
             UNAVAILABLE.dispatched(opGen);
         }
 

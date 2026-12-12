@@ -191,6 +191,7 @@ public class KeepADBDefaultsAuditTest {
             "register_webhook_last_url", "register_webhook_last_status",
             "register_webhook_last_success_at", "register_webhook_last_success_url",
             "register_webhook_pending_cleanup", "register_webhook_dispatched_url",
+            "register_webhook_dispatched_endpoint", "register_webhook_dispatch_failed",
             "register_webhook_pending_cleanup_retry_state", "service_last_heartbeat",
             "register_webhook_failure_since", "register_webhook_alerts_shown",
             "trusted_network_next_id", "trusted_network_ids", "trusted_network_mode_initialized",
@@ -204,9 +205,9 @@ public class KeepADBDefaultsAuditTest {
             "events", "entries", "location_permission_requested", "location_asked", "notification_permission_requested",
             "force_state", "force_expired_notice_pending", "force_expired_reason", "observation_history_discarded",
             // #1000: the running Wifi-ADB timer and its one-time expiry notice (KeepADBTimer).
-            "timer_state", "timer_expired_notice_pending", "timer_expired_reason", "timer_shutdown_pending",
+            "timer_state", "timer_expired_notice_pending", "timer_expired_reason", "timer_shutdown_pending", "timer_shutdown_retry_count",
             "onboarding_completed_version", "onboarding_existing_install", "upgrade_notice_1_10_shown",
-            "untrusted_shutdown_manual_bssid", "untrusted_shutdown_manual_at", "restart_on_pending_at", "restart_on_pending_boot", "last_adb_port", "last_adb_port_boot",
+            "untrusted_shutdown_manual_bssid", "untrusted_shutdown_manual_at", "restart_on_pending_at", "restart_on_pending_boot", "restart_on_pending_bssid", "last_adb_port", "last_adb_port_boot",
             // #904: bookkeeping of the one-time privacy split, and the retired #592 key (read only
             // by that migration, never written any more)
             "privacy_split_initialized", "notification_details_enabled",

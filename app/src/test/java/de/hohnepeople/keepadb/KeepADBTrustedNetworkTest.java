@@ -290,7 +290,7 @@ public class KeepADBTrustedNetworkTest {
         // Two names differing only in case are two different networks.
         KeepADBTrustedNetwork.addSsid(context, "meshhome");
         assertEquals(2, KeepADBTrustedNetwork.getSsidEntries(context).size());
-        assertNull(KeepADBTrustedNetwork.addSsid(context, "  "));
+        assertNull(KeepADBTrustedNetwork.addSsid(context, ""));
         assertNull(KeepADBTrustedNetwork.addSsid(context, null));
         assertFalse(KeepADBTrustedNetwork.removeSsid(context, 9999));
         assertEquals(2, KeepADBTrustedNetwork.getSsidEntries(context).size());
@@ -523,6 +523,43 @@ public class KeepADBTrustedNetworkTest {
         }
         assertEquals("Trust decisions must not write preferences", before,
                 context.getSharedPreferences("keepadb_prefs", 0).getAll());
+    }
+
+    @Test
+    public void ssidsWithLeadingOrTrailingSpacesArePreservedAcrossSaveAndDerivedTrust() {
+        FakeContext context = new FakeContext();
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.setTrustByNameEnabled(context, true);
+
+        KeepADBTrustedNetwork.Entry ap =
+                KeepADBTrustedNetwork.addBssid(context, "aa:00:00:00:00:01", " Home ", " Home ");
+        assertEquals(" Home ", ap.label);
+        assertEquals(" Home ", ap.ssid());
+        assertTrue("derived name trust must match exact SSID with edge spaces (#1180)",
+                KeepADBTrustedNetwork.isTrustedForTesting(context,
+                        new KeepADBNetworkIdentity(" Home ", "aa:00:00:00:00:02")));
+        assertFalse(KeepADBTrustedNetwork.isTrustedForTesting(context,
+                new KeepADBNetworkIdentity("Home", "aa:00:00:00:00:02")));
+
+        KeepADBTrustedNetwork.setSsidMatchingEnabled(context, true);
+        KeepADBTrustedNetwork.SsidEntry legacySsid = KeepADBTrustedNetwork.addSsid(context, "Cafe ");
+        assertEquals("Cafe ", legacySsid.ssid);
+        assertTrue(KeepADBTrustedNetwork.isTrustedForTesting(context,
+                new KeepADBNetworkIdentity("Cafe ", "aa:00:00:00:00:03")));
+        assertFalse(KeepADBTrustedNetwork.isTrustedForTesting(context,
+                new KeepADBNetworkIdentity("Cafe", "aa:00:00:00:00:03")));
+    }
+
+    @Test
+    public void spaceOnlyAndBssidLikeSsidsArePreserved() {
+        FakeContext context = new FakeContext();
+        assertEquals("   ", KeepADBTrustedNetwork.addSsid(context, "   ").ssid);
+
+        String bssid = "aa:00:00:00:00:01";
+        String ssid = " " + bssid + " ";
+        KeepADBTrustedNetwork.Entry ap = KeepADBTrustedNetwork.addBssid(context, bssid, ssid, ssid);
+        assertEquals(ssid, ap.label);
+        assertEquals(ssid, ap.ssid());
     }
 
     private static final class FakeContext extends android.content.ContextWrapper {

@@ -107,8 +107,9 @@ final class RegisterTransactions {
         int maxRetries = KeepADBRegisterClient.retryBudget();
         // #923: persisted before the request, settled after it (below), so a registration made by
         // a POST whose transaction went stale, or whose process died, is still withdrawn later.
-        String markerBefore = WebhookReportPrefs.getWebhookDispatchedUrl(context);
-        WebhookReportPrefs.setWebhookDispatchedUrl(context, targetUrl);
+        WebhookReportPrefs.DispatchMarker markerBefore = WebhookReportPrefs.getDispatchMarker(context);
+        WebhookReportPrefs.setDispatchMarker(context,
+                new WebhookReportPrefs.DispatchMarker(targetUrl, targetEndpoint, false));
         // #1069: the fixed-port revision this POST carries; committed with it on success.
         String sentFixed = KeepADBFixedPortSurfaces.snapshot(context).fixedEndpoint(targetEndpoint);
         TransportResult post = RegisterTransport.postEndpoint(targetUrl, targetEndpoint, sentFixed);
@@ -116,7 +117,7 @@ final class RegisterTransactions {
         // can come after the body was delivered, so the marker stays as evidence then. A definite
         // rejection restores the marker this POST found (an earlier, unsettled one stays).
         if (!post.ok && post.isHttpAnswer()) {
-            WebhookReportPrefs.setWebhookDispatchedUrl(context, markerBefore);
+            WebhookReportPrefs.setDispatchMarker(context, markerBefore);
         }
         recordReportOutcome(context, "post", targetEndpoint, post, failingBefore, opGen, retry,
                 maxRetries);
@@ -184,6 +185,10 @@ final class RegisterTransactions {
                     KeepADBRegisterClient.schedulePostRetryLocked(context, targetUrl, targetEndpoint,
                             opGen);
                     KeepADBWebhookAlert.onReportFailed(context);
+                    if (!post.isHttpAnswer()) {
+                        WebhookReportPrefs.setDispatchMarker(context,
+                                new WebhookReportPrefs.DispatchMarker(targetUrl, targetEndpoint, true));
+                    }
                     RegisterStateNotifier.notifyChanged(context);
                 }
             }

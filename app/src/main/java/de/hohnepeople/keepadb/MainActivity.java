@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         // #761: the first time (and again after a newer assistant version), the setup assistant
         // takes the place of the home screen; it opens the home screen when it is closed. The
         // existing/new decision is stored here, before anything else on this screen writes.
-        if (!getIntent().getBooleanExtra(EXTRA_SKIP_ASSISTANT_ONCE, false)
+        if (!safeBooleanExtra(getIntent(), EXTRA_SKIP_ASSISTANT_ONCE, false)
                 && KeepADBOnboarding.shouldAutoStart(this)) {
             KeepADBOnboarding.isExistingInstall(this);
             startActivity(OnboardingActivity.autoStartIntent(this));
@@ -470,5 +470,15 @@ public class MainActivity extends Activity {
             return;
         }
         Toast.makeText(this, getString(R.string.toggle_failed_toast), Toast.LENGTH_LONG).show();
+    }
+
+    private static boolean safeBooleanExtra(android.content.Intent intent, String name,
+            boolean defaultValue) {
+        if (intent == null) return defaultValue;
+        try {
+            return intent.getBooleanExtra(name, defaultValue);
+        } catch (RuntimeException ignored) {
+            return defaultValue;
+        }
     }
 }
