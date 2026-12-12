@@ -26,9 +26,6 @@ only on networks you trust.
 
 KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Regular endpoint discovery uses Android mDNS (`_adb-tls-connect._tcp`) without scanning arbitrary network hosts. When mDNS finds nothing while Wifi-ADB is on (some devices stop announcing the port after a while), KeepADB first checks the port it last saw in this boot and, if that fails, checks local loopback ports for `adbd` at most once a minute; the optional on-device self-pairing setup uses the same loopback check. A port counts only when it answers ADB's connect message with adbd's TLS upgrade request. Android still requires its own TLS pairing before a new ADB client can connect.
 
-The optional fixed TCP port and profile tiles are available in the pre-release, not in the
-current stable release.
-
 ## Known issues: manufacturer restrictions
 
 Some Android builds block the initial `WRITE_SECURE_SETTINGS` grant in the ADB shell.
