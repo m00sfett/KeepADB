@@ -36,15 +36,18 @@ public class KeepADBApplicationTest {
     public void theManifestApplicationDerivesThePrivacySwitchesBeforeAnythingElseWrites() {
         assertTrue(RuntimeEnvironment.getApplication() instanceof KeepADBApplication);
 
-        assertEquals("a new installation stores the marker, the open-network default (#997)"
-                        + " and the trusted-AP security check default (#1139) and nothing else"
-                        + " after its first start",
+        assertEquals("a new installation stores the marker, the open-network default (#997),"
+                        + " the trusted-AP security check default (#1139), and the frozen"
+                        + " onboarding classification (#1184) and nothing else after its first start",
                 new TreeSet<>(Arrays.asList(
                         "privacy_split_initialized",
                         "open_network_shutdown_enabled",
-                        "trusted_network_security_check")),
+                        "trusted_network_security_check",
+                        "onboarding_existing_install")),
                 new TreeSet<>(context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE)
                         .getAll().keySet()));
+        assertFalse("#1184: frozen as a new installation at Application.onCreate",
+                KeepADBOnboarding.isExistingInstall(context));
         assertFalse(KeepADBPreferences.isAppPrivacyEnabled(context));
         assertFalse(KeepADBPreferences.isNotificationPrivacyEnabled(context));
         assertFalse(KeepADBPreferences.isWidgetPrivacyEnabled(context));
@@ -116,5 +119,23 @@ public class KeepADBApplicationTest {
         KeepADBPrivacy.concealAll(screen);
         assertTrue(KeepADBPrivacy.isMasked(screen, WEBHOOK));
         controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void firstStartViaSettingsShortcutStillClassifiesFreshInstallAsNew() {
+        assertFalse(KeepADBOnboarding.isExistingInstall(context));
+        ActivityController<SettingsActivity> settings = Robolectric.buildActivity(
+                SettingsActivity.class).setup();
+        settings.pause().stop().destroy();
+        KeepADBPreferences.setLastDesiredOn(context, true);
+
+        assertFalse("#1184: non-MainActivity first launch must not reclassify fresh install",
+                KeepADBOnboarding.isExistingInstall(context));
+
+        ActivityController<MainActivity> main = Robolectric.buildActivity(
+                MainActivity.class).create();
+        assertFalse("frozen classification survives into MainActivity launch",
+                KeepADBOnboarding.isExistingInstall(context));
+        main.destroy();
     }
 }
