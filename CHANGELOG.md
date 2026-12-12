@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.0` (`versionCode 344`) is the minor release that follows `1.16.0`; release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`) and `v1.17.0-rc.2` (GitHub prereleases) precede the stable `v1.17.0` release, which is not yet published. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases. The final stable `v1.17.0` release will carry a `versionCode` above `344`.
+`1.17.0` (`versionCode 345` for `v1.17.0-rc.3`) is the minor release that follows `1.16.0`; release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`), `v1.17.0-rc.2` (2026-12-12, `versionCode 344`), and `v1.17.0-rc.3` (GitHub prereleases) precede the stable `v1.17.0` release, which is not yet published. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases. The final stable `v1.17.0` release will carry a `versionCode` above `345` and `versionName` `1.17.0`.
 
 `1.16.0` (versionCode 309, tag `v1.16.0`) is the latest published stable release, following `1.14.1`. It ships the code of `v1.15.27-beta.2` unchanged and combines the unreleased `1.14.2` through `1.14.3` and `1.15.0` through `1.15.27` candidates below, one section each; of these, only `v1.15.15-beta.1` and `v1.15.27-beta.2` were published, as GitHub prereleases. The minor step from `1.14.1` was approved on 2026-11-29: new user-visible features (Wifi-ADB timer, automation interface with Tasker/Locale plugin, settings backup) and a changed protection default (turn off on open Wi-Fi for new installations).
 `1.14.1` (versionCode 277, tag `v1.14.1`) is the stable release that follows `1.11.0`. It combines the unreleased `1.11.1` through `1.11.9`, `1.12.0` through `1.12.8`, `1.13.0` and `1.14.0` candidates below, one section each; none of them was published on its own. `1.11.0` is the stable release that follows `v1.8.38` (tag `v1.11.0`, GitHub release 2026-11-02). `1.11.0` combines the unreleased `1.9.1` through `1.9.52` and `1.10.0` through `1.10.18` candidates below, one section each (`1.9.1` was never published on its own); of these, only `v1.10.5-beta.1` and `v1.10.15-beta.2` were published, as GitHub prereleases. `v1.4.5` was the
@@ -56,6 +56,20 @@ are retrospective issue-version records and were never published as separate rel
   other. The GitHub release workflow is unchanged.
 
 ### Fixed
+- **Webhook URLs keep percent-encoded characters intact** (#1175). `WebhookUrlCodec.sanitize()`
+  now assembles the sanitized URL from `getRawPath()` and `getRawQuery()` instead of re-running
+  the 7-argument `URI` constructor, preserving `%2B`, `%26`, `%3D`, `%2F`, and `%25` in tokens,
+  signatures, and paths across reads and writes.
+- **Settings backup import preserves omitted protection defaults and rejects malformed inputs**
+  (#1179). Importing an older or minimal file that omits `open_network_shutdown_enabled` or
+  `trusted_network_security_check` now keeps the device's current stored values instead of turning
+  them off, and notes this in the confirmation dialog and `docs/settings-backup.md`. Import
+  validation also rejects JSON nested deeper than 8 levels before parsing (with `job.finish`
+  guaranteed in `finally`), caps imported `*_next_id` values at `999_999_999`, and guards
+  `KeepADBTrustedNetwork.addBssid()` / `addSsid()` against ID overflow.
+- **Periodic webhook refresh no longer runs without Keep-Alive when the fixed-port watcher is
+  active** (#1182). `KeepADBPeriodicReport.isEligible()` and the periodic alarm receiver now check
+  `KeepADBPreferences.isKeepAliveEffective()` directly instead of `KeepADBService.shouldRun()`.
 - **Activating a profile with Keep-Alive off no longer crashes the app** (#1172). When the
   Keep-Alive service was stopped, the profile's toggle requested a foreground-service start and the
   bundle stopped the service in the same main-thread turn
@@ -64,8 +78,14 @@ are retrospective issue-version records and were never published as separate rel
   `startForeground()` and stops itself.
 
 ### Changed
-- Version `1.17.0` (`versionCode 344` for `v1.17.0-rc.2`) combines the unreleased `1.16.1` through `1.16.33`
-  candidates below; the final stable `v1.17.0` will bump `versionCode` above `344`.
+- Version `1.17.0-rc.3` (`versionCode 345`) combines the unreleased `1.16.1` through `1.16.33`
+  candidates below; the final stable `v1.17.0` will drop the `-rc.3` suffix and bump `versionCode`
+  above `345`.
+- **Prerelease builds show their `-rc.N`/`-beta.N` suffix in `versionName`:** `app/build.gradle`
+  now carries the full prerelease `versionName` (for example `1.17.0-rc.3`), so Settings → Version,
+  Android App Info, bug reports, and settings backups distinguish RCs and betas from stable builds.
+  `.github/workflows/release.yml` strictly verifies `versionName` against the full tag without `v`
+  while continuing to match `CHANGELOG.md` against the base `X.Y.Z` version.
 - **Release workflow & notes:** `.github/workflows/release.yml` and `bin/release-notes` now
   support `vX.Y.Z-rc.N` release-candidate prerelease tags (PR #1166).
 

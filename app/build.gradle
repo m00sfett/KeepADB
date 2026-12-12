@@ -11,8 +11,8 @@ android {
         applicationId 'de.hohnepeople.keepadb'
         minSdk 30
         targetSdk 35
-        versionCode 344
-        versionName '1.17.0'
+        versionCode 345
+        versionName '1.17.0-rc.3'
     }
 
     buildTypes {

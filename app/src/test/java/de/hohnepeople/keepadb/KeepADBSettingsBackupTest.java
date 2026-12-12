@@ -374,6 +374,105 @@ public class KeepADBSettingsBackupTest {
         assertNull(snapshot.values.get("keep_alive_enabled"));
     }
 
+    @Test
+    public void importPreservesProtectionDefaultsWhenOmittedFromFile() throws Exception {
+        // Fresh 1.17.0 install starts with both protection defaults enabled.
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, true);
+
+        // Minimal / 1.16.0 export omitting both protection keys.
+        String legacyFile = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_mode\":\"allowlist\"}}";
+        KeepADBSettingsBackup.Snapshot snapshot = KeepADBSettingsBackup.parse(legacyFile);
+        assertTrue(snapshot.omitsPreservedProtectionKeys());
+
+        KeepADBSettingsBackup.apply(context, snapshot);
+        assertTrue(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+
+        // Existing device with both switched off also keeps its stored values when omitted.
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, false);
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, false);
+        KeepADBSettingsBackup.apply(context, snapshot);
+        assertFalse(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
+        assertFalse(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+
+        // Omitting only one of the two protection keys still preserves it and flags omitsPreservedProtectionKeys().
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, false);
+        String onlyOpenOmitted = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_security_check\":true}}";
+        KeepADBSettingsBackup.Snapshot partial = KeepADBSettingsBackup.parse(onlyOpenOmitted);
+        assertTrue(partial.omitsPreservedProtectionKeys());
+        KeepADBSettingsBackup.apply(context, partial);
+        assertTrue(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+
+        // Explicit values in the file still override the device state.
+        String explicitFile = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"open_network_shutdown_enabled\":true,"
+                + "\"trusted_network_security_check\":true}}";
+        KeepADBSettingsBackup.Snapshot explicit = KeepADBSettingsBackup.parse(explicitFile);
+        assertFalse(explicit.omitsPreservedProtectionKeys());
+        KeepADBSettingsBackup.apply(context, explicit);
+        assertTrue(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
+        assertTrue(KeepADBTrustedNetwork.isSecurityCheckEnabled(context));
+    }
+
+    @Test
+    public void rejectsDeeplyNestedJsonBeforeRecursion() throws Exception {
+        StringBuilder nested = new StringBuilder("{\"format\":\"keepadb-settings\",\"version\":1,\"a\":");
+        for (int i = 0; i < 32; i++) nested.append('[');
+        for (int i = 0; i < 32; i++) nested.append(']');
+        nested.append('}');
+        assertRejected(nested.toString(), KeepADBSettingsBackup.Error.NOT_A_SETTINGS_FILE);
+
+        // Exact depth boundary: depth 8 is accepted (unknown key ignored), depth 9 is rejected.
+        String depth8 = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{},"
+                + "\"extra\":[[[[[[[1]]]]]]]}";
+        assertEquals(0, KeepADBSettingsBackup.parse(depth8).trustedAccessPointCount());
+        String depth9 = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{},"
+                + "\"extra\":[[[[[[[[1]]]]]]]]}";
+        assertRejected(depth9, KeepADBSettingsBackup.Error.NOT_A_SETTINGS_FILE);
+
+        // Braces, brackets, and escaped quotes inside JSON strings must not affect nesting depth.
+        String bracketsInString = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_ids\":\"1\",\"trusted_network_next_id\":2,"
+                + "\"trusted_network_1_bssid\":\"aa:bb:cc:dd:ee:01\","
+                + "\"trusted_network_1_label\":\"\\\"[[[[[[[[[[\\\\\\\"{{{{}}}}]]]]]]]]\"}}";
+        KeepADBSettingsBackup.Snapshot parsed = KeepADBSettingsBackup.parse(bracketsInString);
+        assertEquals(1, parsed.trustedAccessPointCount());
+    }
+
+    @Test
+    public void capsImportedNextIdAndGuardsTrustedNetworkOverflow() throws Exception {
+        assertInvalid("\"trusted_network_next_id\":0");
+        assertInvalid("\"trusted_ssid_next_id\":0");
+        assertInvalid("\"trusted_network_next_id\":1000000000");
+        assertInvalid("\"trusted_ssid_next_id\":1000000000");
+        assertInvalid("\"trusted_network_next_id\":" + Integer.MAX_VALUE);
+        assertInvalid("\"trusted_ssid_next_id\":" + Integer.MAX_VALUE);
+        assertInvalid("\"trusted_network_ids\":\"1\",\"trusted_network_1_bssid\":\"aa:bb:cc:dd:ee:01\","
+                + "\"trusted_network_next_id\":1000000000");
+
+        // Boundary 999_999_999 is still accepted by import validation.
+        String atCap = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_ids\":\"1\",\"trusted_network_1_bssid\":\"aa:bb:cc:dd:ee:01\","
+                + "\"trusted_network_next_id\":999999999}}";
+        KeepADBSettingsBackup.Snapshot parsed = KeepADBSettingsBackup.parse(atCap);
+        assertEquals(Integer.valueOf(999_999_999), parsed.values.get("trusted_network_next_id"));
+
+        // addBssid / addSsid refuse to overflow or exceed the 9-digit export bound.
+        prefs.edit()
+                .putInt("trusted_network_next_id", Integer.MAX_VALUE)
+                .putInt("trusted_ssid_next_id", KeepADBSettingsBackup.MAX_NEXT_ID)
+                .commit();
+        assertNull(KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:99", "Overflow"));
+        assertNull(KeepADBTrustedNetwork.addSsid(context, "OverflowWifi"));
+        assertEquals(Integer.MAX_VALUE, prefs.getInt("trusted_network_next_id", -1));
+        assertEquals(KeepADBSettingsBackup.MAX_NEXT_ID, prefs.getInt("trusted_ssid_next_id", -1));
+    }
+
     private static void assertInvalid(String settingsBody) {
         assertRejected("{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
                 + settingsBody + "}}", KeepADBSettingsBackup.Error.INVALID_VALUE);

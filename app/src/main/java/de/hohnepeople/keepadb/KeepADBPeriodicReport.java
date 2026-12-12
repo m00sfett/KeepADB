@@ -64,7 +64,9 @@ final class KeepADBPeriodicReport {
     static boolean isEligible(Context context) {
         if (context == null) return false;
         Context app = context.getApplicationContext();
-        return KeepADBService.shouldRun(app)
+        // #1182: require Keep-Alive itself, not KeepADBService.shouldRun() which also includes
+        // the fixed-port watcher when Keep-Alive is off.
+        return KeepADBPreferences.isKeepAliveEffective(app)
                 && KeepADBPreferences.isRegisterWebhookEnabled(app)
                 && KeepADBPreferences.isPeriodicWebhookReportEnabled(app)
                 && WebhookUrlCodec.isValid(

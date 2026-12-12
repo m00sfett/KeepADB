@@ -436,6 +436,8 @@ final class KeepADBTrustedNetwork {
         }
         SharedPreferences preferences = prefs(context);
         int id = preferences.getInt(KEY_SSID_NEXT_ID, 1);
+        // #1179: refuse to overflow or produce an ID whose next_id exceeds the 9-digit export bound.
+        if (id < 1 || id >= KeepADBSettingsBackup.MAX_NEXT_ID) return null;
         String ids = preferences.getString(KEY_SSID_IDS, "");
         preferences.edit()
                 .putString(SSID_PREFIX + id + "_ssid", cleanSsid)
@@ -556,6 +558,8 @@ final class KeepADBTrustedNetwork {
         }
         SharedPreferences preferences = prefs(context);
         int id = preferences.getInt(KEY_NEXT_ID, 1);
+        // #1179: refuse to overflow or produce an ID whose next_id exceeds the 9-digit export bound.
+        if (id < 1 || id >= KeepADBSettingsBackup.MAX_NEXT_ID) return null;
         String cleanLabel = clean(label);
         if (cleanLabel.isEmpty()) cleanLabel = cleanBssid;
         String savedSsid = KeepADBNetworkBlocklist.isUsableSsid(ssid) ? ssid

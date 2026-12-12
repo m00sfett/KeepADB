@@ -797,6 +797,7 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="settings_backup_import_message">Suas configurações atuais serão substituídas pelas do arquivo (pontos de acesso fiáveis: %1$d, redes bloqueadas: %2$d). Keep-Alive, a permissão do sistema e o Wifi-ADB continuam como estão.</string>
     <string name="settings_backup_import_webhook_included">Se a sincronização Webhook estiver desativada, a URL de Webhook do arquivo substitui a sua e a sincronização continua desativada até você ativá-la. Se estiver ativada, sua URL de Webhook atual é mantida.</string>
     <string name="settings_backup_import_webhook_absent">O arquivo não tem URL de Webhook; sua configuração de Webhook atual é mantida.</string>
+    <string name="settings_backup_import_protection_kept">As configurações de proteção ausentes no arquivo mantêm seus valores atuais neste dispositivo.</string>
     <string name="settings_backup_import_confirm">Importar</string>
     <string name="settings_backup_import_done">Configurações importadas</string>
     <string name="settings_backup_import_done_webhook_off">Configurações importadas. A sincronização Webhook está desativada até você ativá-la.</string>

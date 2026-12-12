@@ -796,6 +796,7 @@
     <string name="settings_backup_import_message">आपकी मौजूदा सेटिंग्स फ़ाइल की सेटिंग्स से बदल दी जाएंगी (भरोसेमंद ऐक्सेस पॉइंट: %1$d, ब्लॉक किए गए नेटवर्क: %2$d)। Keep-Alive, सिस्टम अनुमति और Wifi-ADB जैसे हैं वैसे ही रहेंगे।</string>
     <string name="settings_backup_import_webhook_included">अगर Webhook सिंक बंद है, तो फ़ाइल का Webhook URL आपके URL की जगह ले लेगा और सिंक तब तक बंद रहेगा जब तक आप इसे चालू नहीं करते। सिंक चालू होने पर आपका मौजूदा Webhook URL बना रहेगा।</string>
     <string name="settings_backup_import_webhook_absent">फ़ाइल में कोई Webhook URL नहीं है; आपकी मौजूदा Webhook सेटिंग बनी रहेगी।</string>
+    <string name="settings_backup_import_protection_kept">फ़ाइल में शामिल न की गई सुरक्षा सेटिंग्स इस डिवाइस पर अपने मौजूदा मान पर बनी रहेंगी।</string>
     <string name="settings_backup_import_confirm">इम्पोर्ट करें</string>
     <string name="settings_backup_import_done">सेटिंग्स इम्पोर्ट हो गईं</string>
     <string name="settings_backup_import_done_webhook_off">सेटिंग्स इम्पोर्ट हो गईं। Webhook सिंक तब तक बंद है जब तक आप इसे चालू नहीं करते।</string>

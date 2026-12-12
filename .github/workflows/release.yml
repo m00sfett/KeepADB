@@ -41,9 +41,13 @@ jobs:
             exit 1
           fi
 
-          # Prerelease tags look like v1.17.0-beta.1 or v1.17.0-rc.1; compare the base version against build metadata.
+          # Prerelease tags look like v1.17.0-beta.1 or v1.17.0-rc.1.
+          # app/build.gradle versionName must match the full tag without 'v' (so the app UI,
+          # Android App Info, and reports show the exact prerelease suffix), while CHANGELOG.md
+          # tracks the base X.Y.Z version.
           if [[ "$ref_name" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-(beta|rc)\.[0-9]+)?$ ]]; then
-            tag_version="${BASH_REMATCH[1]}"
+            tag_full="${ref_name#v}"
+            tag_base="${BASH_REMATCH[1]}"
           else
             echo "::error::Release tag must be vX.Y.Z, vX.Y.Z-beta.N, or vX.Y.Z-rc.N: $ref_name"
             exit 1
@@ -68,17 +72,17 @@ jobs:
             exit 1
           fi
 
-          echo "Release tag: $RELEASE_TAG (version: $tag_version)"
+          echo "Release tag: $RELEASE_TAG (full: $tag_full, base: $tag_base)"
           echo "app/build.gradle: versionName=$version_name, versionCode=$version_code"
           echo "CHANGELOG.md: latest version=$changelog_version"
 
-          if [[ "$tag_version" != "$version_name" ]]; then
-            echo "::error::Release tag version ($tag_version) does not match app/build.gradle versionName ($version_name)"
+          if [[ "$tag_full" != "$version_name" ]]; then
+            echo "::error::Release tag version ($tag_full) does not match app/build.gradle versionName ($version_name)"
             exit 1
           fi
 
-          if [[ "$tag_version" != "$changelog_version" ]]; then
-            echo "::error::Release tag version ($tag_version) does not match CHANGELOG.md latest version ($changelog_version)"
+          if [[ "$tag_base" != "$changelog_version" ]]; then
+            echo "::error::Release tag base version ($tag_base) does not match CHANGELOG.md latest version ($changelog_version)"
             exit 1
           fi
 

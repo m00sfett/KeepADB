@@ -795,6 +795,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="settings_backup_import_message">Cài đặt hiện tại sẽ được thay bằng cài đặt trong tệp (điểm truy cập tin cậy: %1$d, mạng bị chặn: %2$d). Keep-Alive, quyền hệ thống và Wifi-ADB giữ nguyên.</string>
     <string name="settings_backup_import_webhook_included">Nếu đồng bộ Webhook đang tắt, URL Webhook trong tệp sẽ thay thế URL của bạn và đồng bộ vẫn tắt cho đến khi bạn bật. Nếu đang bật, URL Webhook hiện tại được giữ nguyên.</string>
     <string name="settings_backup_import_webhook_absent">Tệp không có URL Webhook; cài đặt Webhook hiện tại được giữ nguyên.</string>
+    <string name="settings_backup_import_protection_kept">Các cài đặt bảo vệ không có trong tệp sẽ giữ nguyên giá trị hiện tại trên thiết bị này.</string>
     <string name="settings_backup_import_confirm">Nhập</string>
     <string name="settings_backup_import_done">Đã nhập cài đặt</string>
     <string name="settings_backup_import_done_webhook_off">Đã nhập cài đặt. Đồng bộ Webhook đang tắt cho đến khi bạn bật.</string>

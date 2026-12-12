@@ -795,6 +795,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="settings_backup_import_message">Pengaturan saat ini akan diganti dengan yang ada di file (titik akses yang dipercaya: %1$d, jaringan diblokir: %2$d). Keep-Alive, izin sistem, dan Wifi-ADB tetap seperti semula.</string>
     <string name="settings_backup_import_webhook_included">Jika sinkronisasi Webhook mati, URL Webhook di file menggantikan milikmu dan sinkronisasi tetap mati sampai kamu menyalakannya. Jika menyala, URL Webhook saat ini tetap.</string>
     <string name="settings_backup_import_webhook_absent">File tidak berisi URL Webhook; pengaturan Webhook saat ini tetap.</string>
+    <string name="settings_backup_import_protection_kept">Pengaturan perlindungan yang tidak tercantum dalam file tetap menggunakan nilainya saat ini di perangkat ini.</string>
     <string name="settings_backup_import_confirm">Impor</string>
     <string name="settings_backup_import_done">Pengaturan diimpor</string>
     <string name="settings_backup_import_done_webhook_off">Pengaturan diimpor. Sinkronisasi Webhook mati sampai kamu menyalakannya.</string>
