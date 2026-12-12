@@ -423,13 +423,13 @@ final class KeepADBTrustedNetwork {
     }
 
     /**
-     * Adds an SSID to the SSID allowlist. Returns null if {@code ssid} is null/blank; an
+     * Adds an SSID to the SSID allowlist. Returns null if {@code ssid} is unavailable; an
      * already-listed SSID is returned unchanged, matching {@link #addBssid}'s dedup behavior.
      * Matching is exact and case-sensitive, so dedup is too: SSIDs are byte strings and two
      * names differing only in case are two different networks.
      */
     static SsidEntry addSsid(Context context, String ssid) {
-        if (!KeepADBNetworkBlocklist.isUsableSsid(ssid) || ssid.trim().isEmpty()) return null;
+        if (!KeepADBNetworkBlocklist.isUsableSsid(ssid)) return null;
         for (SsidEntry entry : getSsidEntries(context)) {
             if (entry.ssid.equals(ssid)) return entry;
         }
@@ -523,7 +523,7 @@ final class KeepADBTrustedNetwork {
         KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(context);
         if (!identity.isKnown()) return null;
         // #1180: preserve leading/trailing spaces in SSIDs used as labels.
-        String cleanLabel = (label == null || label.trim().isEmpty()) ? "" : label;
+        String cleanLabel = KeepADBNetworkBlocklist.isUsableSsid(label) ? label : "";
         if (cleanLabel.isEmpty()) {
             String ssid = identity.displaySsid();
             cleanLabel = (ssid == null || ssid.isEmpty()) ? identity.bssid : ssid;
@@ -561,8 +561,7 @@ final class KeepADBTrustedNetwork {
         // #1179: refuse to overflow or produce an ID whose next_id exceeds the 9-digit export bound.
         if (id < 1 || id >= KeepADBSettingsBackup.MAX_NEXT_ID) return null;
         // #1180: preserve leading/trailing spaces in SSID labels so derived name trust matches.
-        String cleanLabel = (label == null || label.trim().isEmpty()) ? cleanBssid : label;
-        if (cleanLabel.trim().equalsIgnoreCase(cleanBssid)) cleanLabel = cleanBssid;
+        String cleanLabel = KeepADBNetworkBlocklist.isUsableSsid(label) ? label : cleanBssid;
         String savedSsid = KeepADBNetworkBlocklist.isUsableSsid(ssid) ? ssid
                 : ssidFromLabel(cleanLabel, cleanBssid);
         if (!KeepADBNetworkBlocklist.isUsableSsid(savedSsid)) savedSsid = null;

@@ -432,6 +432,24 @@ public class KeepADBAutomationTest {
     }
 
     @Test
+    public void unauthenticatedWifiAdbOffCancelsPendingRestartEvenWhileAlreadyOff() {
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.resetForTesting();
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBAutomation.setActionsForTesting(null);
+        enable();
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_TILE);
+        KeepADBRuntimeMarkers.setRestartOnPending(context, 1000L, 1);
+
+        KeepADBAutomation.Response response = KeepADBAutomation.process(
+                context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+
+        assertEquals(KeepADBAutomation.Result.OK, response.result);
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+    }
+
+    @Test
     public void unauthenticatedNoopKeepAliveOffSkipsRefreshAndThrottles() {
         enable();
         KeepADBPreferences.setKeepAliveEnabled(context, false);

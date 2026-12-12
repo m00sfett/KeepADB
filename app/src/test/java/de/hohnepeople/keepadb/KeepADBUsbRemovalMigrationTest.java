@@ -178,19 +178,19 @@ public class KeepADBUsbRemovalMigrationTest {
 
     @Test
     public void aNewInstallationGetsNoWriteFromTheCleanup() {
-        // The application's own first start already ran for this test; a new installation keeps
-        // exactly the privacy marker, and a later start adds nothing (in particular not the
-        // assistant's existing/new decision, which must stay open for the first real question).
+        // #1184: KeepADBApplication.onCreate() freezes onboarding_existing_install=false right
+        // after first-start migrations; the USB cleanup itself adds nothing else.
         prefs().edit().clear().commit();
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
         KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);
-        Map<String, ?> before = prefs().getAll();
+        Map<String, Object> expected = new TreeMap<>(prefs().getAll());
+        expected.put("onboarding_existing_install", false);
 
         nextProcessStart();
 
-        assertEquals(new TreeMap<>(before), new TreeMap<>(prefs().getAll()));
-        assertFalse(prefs().contains("onboarding_existing_install"));
+        assertEquals(expected, new TreeMap<>(prefs().getAll()));
+        assertFalse(KeepADBOnboarding.isExistingInstall(app));
     }
 
     @Test

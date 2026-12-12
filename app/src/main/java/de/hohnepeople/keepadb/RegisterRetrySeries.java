@@ -48,6 +48,11 @@ final class RegisterRetrySeries {
                 && (inFlight || pendingRetry != null || exhausted);
     }
 
+    /** #1182: true when an active or exhausted series targeted a different URL or endpoint. */
+    boolean hasDifferentTarget(String targetUrl, String targetEndpoint) {
+        return url != null && (!url.equals(targetUrl) || !endpoint.equals(targetEndpoint));
+    }
+
     /** #866: starts a new series for the pair; drops the scheduled retry of the previous one. */
     void start(Handler handler, String url, String endpoint) {
         cancel(handler);

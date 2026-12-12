@@ -659,13 +659,6 @@ public class KeepADBService extends Service {
                     Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(KeepADBService.this, "content_observer");
                     KeepADBDiagnostics.event(KeepADBService.this, "state_observed", "content_observer",
                             "changed", "adbWifi=" + adbEnabledOrNull);
-                    if (Boolean.FALSE.equals(adbEnabledOrNull) && KeepADB.isRecoveryPulseActive()) {
-                        // #1177: let the in-flight recovery pulse finish its on-stage instead of
-                        // preempting it, tearing down state, or consuming a recovery backoff attempt.
-                        KeepADBDiagnostics.event(KeepADBService.this, "recovery_or_stop",
-                                "content_observer", "skipped", "reason=recovery_pulse_active");
-                        return;
-                    }
                     if (Boolean.FALSE.equals(adbEnabledOrNull)) {
                         // #1069: tcpip:<port> outlives this off, also one made in Android's
                         // settings: close the fixed port before any recovery or stop below.
@@ -674,6 +667,12 @@ public class KeepADBService extends Service {
                         KeepADBUntrustedShutdown.onSessionEnded(KeepADBService.this);
                         // #1068: also an off in Android's settings ends the active profile.
                         KeepADBProfiles.onWifiAdbOff(KeepADBService.this);
+                    }
+                    if (Boolean.FALSE.equals(adbEnabledOrNull) && KeepADB.isRecoveryPulseActive()) {
+                        // #1177: keep the off bookkeeping, but let the pulse handle re-enabling.
+                        KeepADBDiagnostics.event(KeepADBService.this, "recovery_or_stop",
+                                "content_observer", "skipped", "reason=recovery_pulse_active");
+                        return;
                     }
                     if (Boolean.TRUE.equals(adbEnabledOrNull)) {
                         // #496: the readback now reflects "on" -- e.g. the user confirmed

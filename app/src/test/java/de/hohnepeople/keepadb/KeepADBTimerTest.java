@@ -1293,4 +1293,34 @@ public class KeepADBTimerTest {
         assertTrue(KeepADBDiagnostics.export(context)
                 .contains("reason=write_accepted_readback_unreadable"));
     }
+
+    @Test
+    public void acceptedShutdownWriteThatReadsBackOnKeepsTheObligation() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        clock.advance(15 * MINUTE);
+        KeepADB.setGatewayForTesting(new KeepADBSettingsGateway() {
+            private boolean wrote;
+            private boolean checkedWrite;
+
+            @Override
+            public boolean isEnabled(Context ctx) {
+                if (checkedWrite) throw new SecurityException("Later read unavailable");
+                checkedWrite = wrote;
+                return true;
+            }
+
+            @Override
+            public boolean write(Context appContext, boolean on) {
+                wrote = true;
+                return true;
+            }
+        });
+
+        assertTrue(KeepADBTimer.finishIfExpired(context));
+
+        assertTrue(KeepADBTimer.isShutdownPending(context));
+        assertNotNull(shadowOf(context.getSystemService(AlarmManager.class)).getNextScheduledAlarm());
+    }
+
 }

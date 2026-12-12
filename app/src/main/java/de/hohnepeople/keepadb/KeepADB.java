@@ -602,6 +602,11 @@ final class KeepADB {
         ToggleResult result = setEnabledInternal(ctx, on, source, guard, settled);
         if (result == ToggleResult.APPLIED) {
             runManualOnAppliedSideEffects(ctx, on, source);
+        } else if (result == ToggleResult.SCHEDULED && on && isManualSource(source)
+                && !SOURCE_SELF_PAIRING.equals(source)) {
+            // #1176: invalidate stale settlement UI epochs at once without clearing a held claim
+            // until the debounced write actually succeeds.
+            KeepADBSelfPairCleanup.invalidateEpoch();
         }
         if (settled != null && result != ToggleResult.SCHEDULED) settled.accept(result);
         return result;
@@ -861,8 +866,14 @@ final class KeepADB {
                 // also when it was debounced), settles a timer's outstanding switch-off. #1178: an
                 // accepted timer-expiry off write with an unreadable readback also settles it. A
                 // preference write only, safe under this lock.
+                boolean acceptedTimerOffWithoutReadback = !actualConfirmed && !on
+                        && SOURCE_TIMER_EXPIRY.equals(source);
                 KeepADBManualToggle.onWriteApplied(appContext, source, on,
-                        actualConfirmed ? !actual : (SOURCE_TIMER_EXPIRY.equals(source) && !on));
+                        (actualConfirmed && !actual) || acceptedTimerOffWithoutReadback);
+                if (acceptedTimerOffWithoutReadback) {
+                    KeepADBDiagnostics.event(appContext, "timer", "timer", "shutdown_settled",
+                            "reason=write_accepted_readback_unreadable");
+                }
             }
             if (!on) {
                 // #1069: tcpip:<port> outlives adb_wifi_enabled=0, so every accepted off from any

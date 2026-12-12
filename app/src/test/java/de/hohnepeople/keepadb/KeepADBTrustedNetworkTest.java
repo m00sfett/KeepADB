@@ -290,7 +290,7 @@ public class KeepADBTrustedNetworkTest {
         // Two names differing only in case are two different networks.
         KeepADBTrustedNetwork.addSsid(context, "meshhome");
         assertEquals(2, KeepADBTrustedNetwork.getSsidEntries(context).size());
-        assertNull(KeepADBTrustedNetwork.addSsid(context, "  "));
+        assertNull(KeepADBTrustedNetwork.addSsid(context, ""));
         assertNull(KeepADBTrustedNetwork.addSsid(context, null));
         assertFalse(KeepADBTrustedNetwork.removeSsid(context, 9999));
         assertEquals(2, KeepADBTrustedNetwork.getSsidEntries(context).size());
@@ -548,6 +548,18 @@ public class KeepADBTrustedNetworkTest {
                 new KeepADBNetworkIdentity("Cafe ", "aa:00:00:00:00:03")));
         assertFalse(KeepADBTrustedNetwork.isTrustedForTesting(context,
                 new KeepADBNetworkIdentity("Cafe", "aa:00:00:00:00:03")));
+    }
+
+    @Test
+    public void spaceOnlyAndBssidLikeSsidsArePreserved() {
+        FakeContext context = new FakeContext();
+        assertEquals("   ", KeepADBTrustedNetwork.addSsid(context, "   ").ssid);
+
+        String bssid = "aa:00:00:00:00:01";
+        String ssid = " " + bssid + " ";
+        KeepADBTrustedNetwork.Entry ap = KeepADBTrustedNetwork.addBssid(context, bssid, ssid, ssid);
+        assertEquals(ssid, ap.label);
+        assertEquals(ssid, ap.ssid());
     }
 
     private static final class FakeContext extends android.content.ContextWrapper {

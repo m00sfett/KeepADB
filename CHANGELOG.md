@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.1` (versionCode 347, tag `v1.17.1`) is the latest published stable release, following `1.17.0`.
+`1.17.1` (versionCode 347) is the stable patch for `1.17.0`. Its publication tag is `v1.17.1`.
 
 `1.17.0` (versionCode 346, tag `v1.17.0`) is the stable release that follows `1.16.0`. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases, followed by release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`), `v1.17.0-rc.2` (2026-12-12, `versionCode 344`), and `v1.17.0-rc.3` (2026-12-12, `versionCode 345`).
 
@@ -56,8 +56,8 @@ are retrospective issue-version records and were never published as separate rel
   `KeepADBRestart` now persists the starting Wi-Fi BSSID (`restart_on_pending_bssid`) and aborts
   process-death resume if the device moved to a different AP (or requires a trusted network without
   granting a manual untrusted exemption when the starting BSSID was unreadable). `KeepADB` tracks
-  an active recovery pulse token so `KeepADBService`'s `ContentObserver` skips tearing down or
-  re-enabling Wifi-ADB during the 800 ms off-stage pause.
+  an active recovery pulse token so `KeepADBService`'s `ContentObserver` does not attempt to
+  re-enable Wifi-ADB during the 800 ms off-stage pause.
 - **Exponential backoff and OEM read-lock settlement for pending timer shutdowns** (#1178).
   `KeepADBTimer.settleShutdown()` now backs off retry alarms exponentially (1, 2, 4, 8, 16, 32,
   capped at 60 min) instead of waking every 60 s indefinitely, and settles `timer_shutdown_pending`
@@ -71,8 +71,10 @@ are retrospective issue-version records and were never published as separate rel
   `PendingCleanupCoordinator.registrationResourceKey()` includes `rawQuery` so query-only URL
   changes retain pending DELETE cleanups; `KeepADBRegisterClient.markUnavailableAsync()` bumps
   `currentOpGeneration` and clears `wlanUpdateInFlight` for in-flight POSTs even during DELETE
-  backoff; and `KeepADBRegisterClient.updateEndpointAsync()` no longer deduplicates returning to the
-  last registered endpoint while a failure episode, failed status, or retry series is active.
+  backoff. Returning to the last registered endpoint refreshes a report if a different endpoint
+  was being reported. After a restart, a failed re-report of the same endpoint still waits for the
+  normal failure-episode heartbeat. Periodic refresh requires effective Keep-Alive even when the
+  fixed-port watcher keeps the service running.
 - **Onboarding classification frozen at `KeepADBApplication.onCreate()`** (#1184). Calling
   `KeepADBOnboarding.isExistingInstall()` right after first-start migrations prevents a fresh
   install opened via Settings shortcuts or Quick Settings tiles from being misclassified as an

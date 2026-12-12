@@ -604,22 +604,8 @@ final class KeepADBTimer {
             return;
         }
         KeepADB.ToggleResult result = KeepADB.setEnabled(app, false, KeepADB.SOURCE_TIMER_EXPIRY);
-        if (result == KeepADB.ToggleResult.APPLIED) {
-            Boolean readback = KeepADB.isEnabledOrNull(app, "timer_shutdown");
-            if (Boolean.FALSE.equals(readback) || readback == null) {
-                clearShutdownPending(app);
-                if (readback == null) {
-                    // #1178: on OEM read-lock devices where the write succeeded but readback
-                    // throws/is unreadable, settle instead of looping every minute forever.
-                    KeepADBDiagnostics.event(app, "timer", "timer", "shutdown_settled",
-                            "reason=write_accepted_readback_unreadable");
-                }
-            } else if (isShutdownPending(app)) {
-                int retryCount = incrementShutdownRetryCount(app);
-                KeepADBDiagnostics.event(app, "timer", "timer", "shutdown_pending",
-                        "result=" + result + " retryCount=" + retryCount);
-            }
-        } else if (isShutdownPending(app)) {
+        // applyNow owns the write readback and clears the obligation when appropriate.
+        if (isShutdownPending(app)) {
             int retryCount = result == KeepADB.ToggleResult.SCHEDULED
                     ? shutdownRetryCount(app) : incrementShutdownRetryCount(app);
             // #1014: a SUPERSEDED off whose obligation was settled meanwhile is not "pending".

@@ -379,7 +379,8 @@ final class KeepADBAutomation {
         boolean skipRefresh = false;
         if (ACTION_KEEP_ALIVE_ON.equals(action) || ACTION_KEEP_ALIVE_OFF.equals(action)) {
             boolean on = ACTION_KEEP_ALIVE_ON.equals(action);
-            if (!on && !tokenValid && !KeepADBPreferences.isKeepAliveEnabled(app)) {
+            if (!on && !tokenValid && !KeepADBPreferences.isKeepAliveEnabled(app)
+                    && !KeepADBSelfPairCleanup.hasClaim(app)) {
                 // #1181: unauthenticated no-op KEEP_ALIVE_OFF must be throttled and skip side effects.
                 journal(app, "accepted", "request=" + request + " noop=true", true);
                 result = Result.OK;
@@ -395,7 +396,7 @@ final class KeepADBAutomation {
             boolean on = ACTION_WIFI_ADB_ON.equals(action)
                     || (ACTION_WIFI_ADB_TOGGLE.equals(action) && !act.isWifiAdbOn(app)
                             && !act.isEnablePending());
-            if (!on && !tokenValid && isNoopWifiAdbOff(app, act)) {
+            if (!on && !tokenValid && isNoopWifiAdbOff(app)) {
                 // #1181: unauthenticated no-op WIFI_ADB_OFF must not rewrite KeepADB diagnostics
                 // or Settings.Global in a loop and evict the 128-entry ring buffer.
                 journal(app, "accepted", "request=" + request + " desired=false noop=true", true);
@@ -411,13 +412,20 @@ final class KeepADBAutomation {
         return response(app, act, request, result, tokenValid);
     }
 
-    private static boolean isNoopWifiAdbOff(Context app, Actions act) {
-        return !act.isWifiAdbOn(app)
-                && !act.isEnablePending()
-                && KeepADB.wasLastExplicitIntentOff(app)
+    private static boolean isNoopWifiAdbOff(Context app) {
+        return KeepADB.wasLastExplicitIntentOff(app)
+                && KeepADB.hasPermission(app)
+                && Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_AUTOMATION))
+                && !KeepADB.isTogglePending()
+                && !KeepADB.isRecoveryPulseActive()
+                && KeepADBRuntimeMarkers.getRestartOnPendingAt(app) < 0
                 && !KeepADBTimer.isActive(app)
+                && !KeepADBTimer.isExpiryPending(app)
                 && !KeepADBTimer.isShutdownPending(app)
-                && !KeepADBForceMode.isActive(app);
+                && !KeepADBForceMode.isActive(app)
+                && !KeepADBFixedPort.needsWatch(app)
+                && KeepADBProfiles.activeSlot(app) == 0
+                && !KeepADBSelfPairCleanup.hasClaim(app);
     }
 
     private static Result switchWifiAdb(Context app, Actions act, String request, boolean on,
