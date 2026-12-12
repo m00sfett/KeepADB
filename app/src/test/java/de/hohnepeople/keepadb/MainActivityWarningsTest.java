@@ -729,6 +729,21 @@ public class MainActivityWarningsTest {
                 KeepADBPreferences.getUntrustedShutdownManualBssid(context));
     }
 
+    /** #1181: unreadable Intent extra from a foreign app must not crash MainActivity. */
+    @Test
+    public void unreadableIntentExtraDoesNotCrashMainActivity() {
+        Intent bad = new Intent(context, MainActivity.class) {
+            @Override
+            public boolean getBooleanExtra(String name, boolean defaultValue) {
+                throw new android.os.BadParcelableException("ClassNotFoundException");
+            }
+        };
+        org.robolectric.android.controller.ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class, bad).setup();
+        assertNotNull(controller.get());
+        controller.destroy();
+    }
+
     @Test
     public void aStaleInterruptedRestartIsDroppedAndLeavesWifiAdbOff() {
         KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
