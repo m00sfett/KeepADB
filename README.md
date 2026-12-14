@@ -1,4 +1,4 @@
-# KeepADB
+<h1 align="center"><img src="docs/banner.png" alt="KeepADB: Wifi-ADB, always reachable" width="100%"></h1>
 
 [![Current Stable](https://img.shields.io/github/v/release/m00sfett/KeepADB?label=Current%20Stable&color=brightgreen)](https://github.com/m00sfett/KeepADB/releases/latest)
 [![Current Pre-release](https://img.shields.io/github/v/release/m00sfett/KeepADB?include_prereleases&filter=*-*&label=Current%20Pre-release&color=orange)](https://github.com/m00sfett/KeepADB/releases)
