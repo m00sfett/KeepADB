@@ -19,6 +19,12 @@ port** keeps ADB reachable on a port you choose (default 5555), so a script can 
 receiver or a port lookup. Both are off by default. The fixed port uses unencrypted TCP, so use it
 only on networks you trust.
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Home screen with the KeepADB controls and overview widgets">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="KeepADB main screen with Wifi-ADB, Keep-Alive and Webhook">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Quick Settings with the KeepADB tile showing the port">
+</p>
+
 - Android 11 or newer (API 30+)
 - No root required
 - No runtime dependencies in the shipped app
@@ -50,6 +56,23 @@ See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details
 - **Network Protection & Force mode:** Keep-Alive recovers Wifi-ADB only where your protection level permits (**Maximum security** by BSSID or **Balanced** by Wi-Fi name), optionally turns off on untrusted Wi-Fi, turns off on open Wi-Fi and behind captive portals (on by default for new installations), checks for security-tier downgrades on Android 12+ (on by default for new installations), and offers timed or unlimited **Force mode**.
 - **Zero bloat & four privacy switches:** No runtime dependencies, no ads, no analytics, and independent switches to mask names and addresses in the app, notifications, lock screen, and widgets/tile.
 - **19 languages:** English, Arabic, Chinese (Simplified), Chinese (Traditional), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese.
+
+## Screenshots
+
+<details>
+<summary>Setup, network protection and settings (7 more screenshots)</summary>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="200" alt="Setup assistant: five short steps">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Setup assistant: choose the protection level">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Self-pairing: enter the pairing code in the notification">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.png" width="200" alt="Setup complete: connect a computer">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="200" alt="Trust prompt for a new Wi-Fi network">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="Wi-Fi networks: trusted and blocked entries">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="200" alt="Settings overview">
+</p>
+
+</details>
 
 ## Why KeepADB?
 
