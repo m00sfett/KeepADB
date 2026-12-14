@@ -258,6 +258,14 @@ classic unencrypted TCP instead of TLS 1.3, a dedicated ADB key stored in the An
 block the loopback path, and Android 12 can ask once after a reboot. While it is active, every
 endpoint surface marks it “TCP (unencrypted)”. Details: [fixed TCP port](docs/fixed-port.md).
 
+## Architecture
+
+Every surface and automation switches Wifi-ADB through one toggle logic (`KeepADB.setEnabled`),
+which writes `Settings.Global.adb_wifi_enabled` and reads it back. The diagram follows the light
+or dark color scheme of your browser.
+
+![KeepADB architecture: surfaces, Keep-Alive and automation switch Wifi-ADB through one toggle logic](docs/architecture.svg)
+
 ## Contributing
 
 Bug reports, device- and OEM-specific findings, translations, and pull requests are welcome:
