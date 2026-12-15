@@ -316,8 +316,9 @@ final class KeepADBEndpointCoordinator {
      * #1192 review: the recovery pulse writes 0 and then 1. On Android 17 a Wi-Fi drop between the
      * two writes leaves the setting off, and without Keep-Alive nothing restores it, while the
      * system would have restarted the listener by itself. So no pulse there, whichever search.
+     * Checked when a search starts and again by the endpoint right before it pulses.
      */
-    private static boolean recoveryPulseAllowed(Context appContext) {
+    static boolean recoveryPulseAllowed(Context appContext) {
         return !KeepADB.systemRestartsWifiAdb() || KeepADBPreferences.isKeepAliveEffective(appContext);
     }
 

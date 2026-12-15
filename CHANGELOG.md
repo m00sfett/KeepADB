@@ -44,8 +44,9 @@ are retrospective issue-version records and were never published as separate rel
   its own process-wide owner: closing the Quick Settings tile cannot cancel it (a running tile
   discovery is adopted after an observed loss, not on the tracker's first snapshot). On API 37+
   without Keep-Alive no discovery sends the recovery pulse, which could leave the setting off if
-  the next Wi-Fi drop interrupted it and nothing would restore it. On API 37+ without Wi-Fi and without Keep-Alive the
-  status notification is removed instead of keeping the last endpoint, as after a failed
+  the next Wi-Fi drop interrupted it and nothing would restore it; the endpoint checks this again
+  right before it pulses, as Keep-Alive may have been turned off since the search started. On
+  API 37+ without Wi-Fi and without Keep-Alive the status notification is removed instead of keeping the last endpoint, as after a failed
   discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
   says Android restarts Wifi-ADB on networks where it was allowed permanently, and without an
   endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all

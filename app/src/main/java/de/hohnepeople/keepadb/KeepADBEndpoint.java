@@ -312,6 +312,11 @@ final class KeepADBEndpoint {
             if (now - lastRecoveryPulseAtMs < RECOVERY_PULSE_COOLDOWN_MS) return;
         }
         if (startPrePulseScan(generation)) return;
+        // #1192: the pulse was armed when the search started; Keep-Alive may be off by now.
+        if (!KeepADBEndpointCoordinator.recoveryPulseAllowed(appContext)) {
+            Log.i(TAG, "gen=" + generation + " skipping recovery pulse: the system restarts Wifi-ADB itself");
+            return;
+        }
         synchronized (KeepADBEndpoint.class) {
             if (now - lastRecoveryPulseAtMs < RECOVERY_PULSE_COOLDOWN_MS) return;
             lastRecoveryPulseAtMs = now;

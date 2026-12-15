@@ -153,6 +153,17 @@ public class KeepADBWifiTransitionRobolectricTest {
         assertTrue(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
     }
 
+    @Test
+    public void belowAndroid17AGlobalSearchStillArmsThePulseWithoutKeepAlive() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = false;
+        wifiUp();
+
+        KeepADBEndpointCoordinator.refresh(context);
+
+        assertEquals(1, nsdProbe.discoverServicesCallCount);
+        assertTrue(endpoint.isRecoveryPulseEnabledForTesting());
+    }
+
     private ConnectivityManager.NetworkCallback callback() {
         return KeepADBNetwork.get(context).wifiCallbackForTesting();
     }
