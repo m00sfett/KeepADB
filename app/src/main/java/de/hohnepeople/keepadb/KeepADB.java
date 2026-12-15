@@ -407,7 +407,11 @@ final class KeepADB {
      */
     private static final Object LAST_DESIRED_LOCK = new Object();
 
-    /** #1186: the only writer of the last-desired-on preference; keeps the memory copy equal. */
+    /**
+     * #1186: writes the last-desired-on preference and keeps the memory copy equal. The one other
+     * writer is the timer's expiry ({@code KeepADBTimer.finishIfExpired}): it only ever writes
+     * "off" in one atomic commit with its own state, and the reader copies "off" into memory.
+     */
     private static void persistLastDesiredOn(Context ctx, boolean on) {
         synchronized (LAST_DESIRED_LOCK) {
             KeepADBPreferences.setLastDesiredOn(ctx, on);

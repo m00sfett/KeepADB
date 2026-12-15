@@ -60,8 +60,9 @@ are retrospective issue-version records and were never published as separate rel
 - **Last-intent bookkeeping under its own lock** (#1186). `KeepADB.wasLastExplicitIntentOff(Context)`
   copies a persisted "off" into memory. A newer "on" recorded between that read and the copy
   could be overwritten, so Keep-Alive treated Wifi-ADB as switched off by the user until the
-  next toggle. The read-and-copy and every write of the last-intent preference now share one
-  small lock that calls nothing else, so it cannot deadlock with the `KeepADB` monitor.
+  next toggle. The read-and-copy and every write of the last-intent preference in `KeepADB` now
+  share one small lock that calls nothing else, so it cannot deadlock with the `KeepADB` monitor.
+  The timer's expiry keeps its own atomic commit; it only ever writes "off".
 
 ### Fixed
 - **Android 17: status, endpoint and notification follow the system's own Wifi-ADB restarts**
