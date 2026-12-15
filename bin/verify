@@ -5,12 +5,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "==> [1/5] Checking git diff..."
-# #1185: HEAD covers staged and unstaged changes, the merge base the branch's own commits. A CI
-# pull request checks out a shallow merge commit, so diff it against the fetched base tip there.
+# #1185: HEAD covers staged and unstaged changes, the base comparison the branch's own commits.
+# A CI pull request checks out a shallow merge commit; its first parent is the base it was built
+# on, so that is fetched and compared (a newer base tip could blame the PR for its own fixes).
+# shortcut: a CI push to master compares nothing extra; master only receives squash merges of
+# pull requests checked here. Upgrade if direct pushes to master become normal.
 git diff --check HEAD
 if [[ -n "${GITHUB_BASE_REF:-}" ]]; then
-    git fetch -q --no-tags --depth=1 origin "$GITHUB_BASE_REF"
-    git diff --check FETCH_HEAD HEAD
+    base="$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')"
+    git fetch -q --no-tags --depth=1 origin "$base"
+    git diff --check "$base" HEAD
 elif git rev-parse -q --verify origin/master >/dev/null; then
     git diff --check origin/master...HEAD
 fi

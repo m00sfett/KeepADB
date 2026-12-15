@@ -64,20 +64,26 @@ public class KeepADBPrivacySwitchesTest {
         KeepADBPrivacySwitches.bind(activity, root, () -> redraws++);
 
         click(R.id.privacy_switch_notifications);
-        assertTrue(KeepADBPreferences.isNotificationPrivacyEnabled(activity));
-        assertFalse(KeepADBPreferences.isAppPrivacyEnabled(activity));
-        assertFalse(KeepADBPreferences.isWidgetPrivacyEnabled(activity));
-
+        assertStored(false, true, false, false, 1);
         click(R.id.privacy_switch_app);
+        assertStored(true, true, false, false, 2);
         click(R.id.privacy_switch_widgets);
+        assertStored(true, true, true, false, 3);
         click(R.id.privacy_switch_lockscreen);
-        assertTrue(KeepADBPreferences.isAppPrivacyEnabled(activity));
-        assertTrue(KeepADBPreferences.isWidgetPrivacyEnabled(activity));
-        assertTrue(KeepADBPreferences.isLockScreenPrivacyEnabled(activity));
-        assertEquals(4, redraws);
+        assertStored(true, true, true, true, 4);
 
         click(R.id.privacy_switch_app);
-        assertFalse("a second click turns it off again", KeepADBPreferences.isAppPrivacyEnabled(activity));
+        assertStored(false, true, true, true, 5);
+    }
+
+    /** All four settings and the redraw count after every click, so no switch writes another's. */
+    private void assertStored(boolean app, boolean notifications, boolean widgets, boolean lockScreen,
+            int expectedRedraws) {
+        assertEquals(app, KeepADBPreferences.isAppPrivacyEnabled(activity));
+        assertEquals(notifications, KeepADBPreferences.isNotificationPrivacyEnabled(activity));
+        assertEquals(widgets, KeepADBPreferences.isWidgetPrivacyEnabled(activity));
+        assertEquals(lockScreen, KeepADBPreferences.isLockScreenPrivacyEnabled(activity));
+        assertEquals(expectedRedraws, redraws);
     }
 
     private boolean isChecked(int id) {
