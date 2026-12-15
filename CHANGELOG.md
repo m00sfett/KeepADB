@@ -83,6 +83,15 @@ are retrospective issue-version records and were never published as separate rel
   endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
   languages). Robolectric coverage drives the tracker's real Wi-Fi callback, with a test override
   for the Android 17 check.
+- **Android 17: an interrupted Wifi-ADB restart no longer leaves Wifi-ADB off** (#1197). When the
+  recovery pulse had already written off and Wi-Fi dropped, the network changed or trust was
+  withdrawn during its pause, the pulse cancelled its "on" write. On Android 17 nothing turned
+  Wifi-ADB back on once Keep-Alive was off before the reconnect. From API 37 the pulse now
+  restores the pre-pulse "on" in that case, as it was without the pulse; Android then starts
+  Wifi-ADB again on a network where wireless debugging is allowed. A newer explicit "off" (app,
+  tile, automation) still wins, and after every pulse the untrusted/open-network shutdown judges
+  the restored state, since an evaluation during the pause saw "off" and skipped. Below Android
+  17 the cancel stays as before.
 
 ### Testing
 - **More unit coverage** (#1187). New tests for `KeepADBToggleGate`, `KeepADBPrivacySwitches`,

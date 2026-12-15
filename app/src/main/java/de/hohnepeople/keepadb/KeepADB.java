@@ -1088,9 +1088,18 @@ final class KeepADB {
                 return PulseStage.CANCELLED;
             }
             if (!guardStillApplies(guard, appContext)) {
-                logPulseCancelled(appContext, pulseToken, stage, "preconditions_changed");
-                if (on) surfaces.refreshAll(appContext);
-                return PulseStage.CANCELLED;
+                // #1197: on Android 17 the system itself restarts Wifi-ADB on the next Wi-Fi
+                // while the setting is on, so the enable stage restores the pre-pulse value
+                // instead of leaving it off with nothing to bring it back. A newer explicit
+                // "off" was already ruled out by pulseSuperseded() above.
+                if (!on || !systemRestartsWifiAdb()) {
+                    logPulseCancelled(appContext, pulseToken, stage, "preconditions_changed");
+                    if (on) surfaces.refreshAll(appContext);
+                    return PulseStage.CANCELLED;
+                }
+                Log.i(TAG, "Recovery pulse: preconditions changed, restoring the pre-pulse state");
+                KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "restore",
+                        "intentId=" + pulseToken + " stage=enable reason=preconditions_changed");
             }
             // #1192: Keep-Alive may have been turned off since the pulse was queued. Only the
             // disable stage checks this: a pulse that already wrote off must still restore.
@@ -1208,6 +1217,11 @@ final class KeepADB {
                             "intentId=" + pulseToken + " stage=enable actual=" + enableActual
                                     + " writeAccepted=" + !enableRejected);
                     surfaces.refreshAll(appContext);
+                    // #1197: a shutdown evaluated during the pause saw "off" and skipped; judge the
+                    // restored "on" now, as it would have been without the pulse -- on the main
+                    // looper, in order with the service's network callbacks that also evaluate.
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                            () -> KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse"));
                 } finally {
                     clearActivePulseToken(pulseToken);
                 }

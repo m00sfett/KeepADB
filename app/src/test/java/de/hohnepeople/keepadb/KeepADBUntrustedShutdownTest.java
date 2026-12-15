@@ -510,6 +510,38 @@ public class KeepADBUntrustedShutdownTest {
         shadowOf(wifiManager).setConnectionInfo(info);
     }
 
+    /**
+     * #1197: on Android 17 a recovery pulse interrupted by a roam to an untrusted network
+     * restores "on"; the shutdown that skipped while the pulse held "off" must still apply.
+     */
+    @Test
+    public void aPulseRestoredOnAndroid17AfterARoamIsStillShutDownOnTheUntrustedNetwork() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            connectTo("Home", HOME);
+            KeepADBFakeScheduler pulseScheduler = new KeepADBFakeScheduler() {
+                @Override
+                public void sleep(long delayMs) {
+                    connectTo("Cafe", CAFE);
+                    KeepADB.noteNetworkChanged();
+                    KeepADBUntrustedShutdown.evaluate(context, "roam");
+                }
+            };
+            KeepADB.setSchedulerForTesting(pulseScheduler);
+            long generation = KeepADB.currentNetworkGeneration();
+
+            KeepADB.performRecoveryPulse(context,
+                    ctx -> KeepADB.currentNetworkGeneration() == generation);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+
+            assertEquals(Arrays.asList(false, true, false), gateway.writes);
+            assertFalse(gateway.isEnabled(context));
+            assertNotNull(posted());
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
     private void connectTo(String ssid, String bssid) {
         WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
         WifiInfo info = ShadowWifiInfo.newInstance();

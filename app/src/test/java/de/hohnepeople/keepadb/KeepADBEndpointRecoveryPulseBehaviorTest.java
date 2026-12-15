@@ -318,6 +318,64 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         assertRecoveryRestoreIsCancelled(gateway, scheduler);
     }
 
+    /**
+     * #1197: on Android 17 the system restarts Wifi-ADB on the next Wi-Fi while the setting is
+     * on, so a pulse interrupted after its off write restores on instead of leaving Wifi-ADB off
+     * until a manual toggle -- whatever changed during the pause.
+     */
+    @Test
+    public void onAndroid17ANetworkChangeDuringThePulseStillRestores() {
+        assertRestoredOnAndroid17(KeepADB::noteNetworkChanged);
+    }
+
+    @Test
+    public void onAndroid17AWifiDropDuringThePulseStillRestores() {
+        assertRestoredOnAndroid17(() -> KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false));
+    }
+
+    @Test
+    public void onAndroid17WithdrawnTrustDuringThePulseStillRestores() {
+        assertRestoredOnAndroid17(
+                () -> KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST));
+    }
+
+    private void assertRestoredOnAndroid17(Runnable change) {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            assertEquals(Arrays.asList(false, true), interruptedPulseWrites(change));
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    /** #1197 Gegenprobe: an explicit "off" during the pause still wins on Android 17. */
+    @Test
+    public void onAndroid17AnExplicitOffDuringThePulseIsNotUndone() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            List<Boolean> writes = interruptedPulseWrites(() -> {
+                KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+                KeepADB.setEnabled(context, false, "app");
+            });
+            assertFalse("the explicit off must not be followed by a restore: " + writes,
+                    writes.get(writes.size() - 1));
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    private List<Boolean> interruptedPulseWrites(Runnable change) {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        NetworkChangingScheduler scheduler = new NetworkChangingScheduler(change);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+
+        new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(), scheduler).maybeSendRecoveryPulse(0L);
+        ShadowLooper.idleMainLooper();
+        return new ArrayList<>(gateway.writes);
+    }
+
     @Test
     public void networkGenerationChangeCannotInterleaveWithRestoreWrite() throws Exception {
         AtomicGenerationGateway gateway = new AtomicGenerationGateway();
