@@ -4,5 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
-export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}"
+# #1185: the Arch path is only a default where it exists; elsewhere Gradle finds Java itself.
+if [[ -z "${JAVA_HOME:-}" && -d /usr/lib/jvm/java-17-openjdk ]]; then
+    export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+fi
 exec ./gradlew "$@"

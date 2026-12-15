@@ -388,7 +388,13 @@ final class KeepADB {
         return state.wasLastExplicitIntentOff();
     }
 
-    static boolean wasLastExplicitIntentOff(Context ctx) {
+    /**
+     * #1186: synchronized like {@link #recordExplicitIntent}, which writes the preference and the
+     * in-memory flag under this monitor; otherwise a stale "off" read here could overwrite a
+     * newer "on" recorded in between. Nothing holding this monitor waits on another lock that a
+     * caller of this method holds (the endpoint coordinator only posts into here).
+     */
+    static synchronized boolean wasLastExplicitIntentOff(Context ctx) {
         if (ctx == null) return wasLastExplicitIntentOff();
         boolean prefOn = KeepADBPreferences.getLastDesiredOn(ctx.getApplicationContext());
         if (!prefOn) {

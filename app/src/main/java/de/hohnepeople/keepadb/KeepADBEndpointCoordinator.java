@@ -230,8 +230,12 @@ final class KeepADBEndpointCoordinator {
         }
     }
 
-    static synchronized void clearEndpointListener() {
-        endpointListener = null;
+    /**
+     * #1186: clears only {@code oldListener}, like {@link RegisterStateNotifier#clearListener}, so a
+     * screen pausing after another one took over the slot does not remove the newer listener.
+     */
+    static synchronized void clearEndpointListener(EndpointListener oldListener) {
+        if (endpointListener == oldListener) endpointListener = null;
     }
 
     /**

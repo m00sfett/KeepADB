@@ -195,7 +195,6 @@
     <string name="settings_version_value">Uygulama sürümü: %1$s</string>
     <string name="settings_version_code_value">Sürüm kodu: %1$d</string>
     <string name="settings_version_unavailable">Sürüm bilgisi kullanılamıyor</string>
-    <string name="settings_version_debug_badge" translatable="false">⚠ DEBUG BUILD</string>
     <string name="settings_issue_report_button">Sorun veya çeviri bildir</string>
     <string name="settings_issue_report_accessibility">Bir sorun veya çeviri hakkında geri bildirim açın</string>
     <string name="settings_issue_report_dialog_title">Bildirim raporunu incele</string>

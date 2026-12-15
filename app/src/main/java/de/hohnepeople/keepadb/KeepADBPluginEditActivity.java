@@ -199,6 +199,9 @@ public class KeepADBPluginEditActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         activeDialog.show();
+        // #1186: the confirmation hands the automation token to an unknown caller, so an overlay
+        // must not be able to click it through (Save does the same in the layout).
+        activeDialog.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
     }
 
     private void save() {

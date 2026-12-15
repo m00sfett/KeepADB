@@ -52,7 +52,7 @@ def brand_values(resources):
     return result
 
 
-def check(aapt2, apk, expected_label, must_contain_dbg):
+def check(aapt2, apk, expected_label, must_contain_dbg, expected_package, debuggable):
     problems = []
     name = os.path.basename(apk)
     strings = dump(aapt2, "strings", apk)
@@ -70,6 +70,14 @@ def check(aapt2, apk, expected_label, must_contain_dbg):
                 problems.append("%s: string/%s [%s] = %r (expected %r)"
                                 % (name, key, config, value, expected_label))
     badging = dump(aapt2, "badging", apk)
+    # #1187: the variant also differs in its package (applicationIdSuffix) and debuggable flag.
+    package = re.search(r"^package: name='([^']*)'", badging, re.M)
+    if not package or package.group(1) != expected_package:
+        problems.append("%s: package %r (expected %r)"
+                        % (name, package.group(1) if package else None, expected_package))
+    if bool(re.search(r"^application-debuggable$", badging, re.M)) != debuggable:
+        problems.append("%s: application-debuggable %s"
+                        % (name, "missing" if debuggable else "present"))
     labels = re.findall(r"^application-label(?:-[^:]+)?:'(.*)'$", badging, re.M)
     if not labels or any(label != expected_label for label in labels):
         problems.append("%s: application labels %r (expected only %r)"
@@ -83,17 +91,18 @@ def main():
     if not os.path.exists(DEBUG_APK):
         problems.append("missing debug APK: " + DEBUG_APK)
     else:
-        problems += check(aapt2, DEBUG_APK, "(DBG) KeepADB", True)
+        problems += check(aapt2, DEBUG_APK, "(DBG) KeepADB", True, "de.hohnepeople.keepadb.debug", True)
     if not RELEASE_APKS:
         problems.append("missing release APK in app/build/outputs/apk/release")
     for apk in RELEASE_APKS:
-        problems += check(aapt2, apk, "KeepADB", False)
+        problems += check(aapt2, apk, "KeepADB", False, "de.hohnepeople.keepadb", False)
     if problems:
         print("check-variant-labels: FAILED", file=sys.stderr)
         for p in problems:
             print("  - " + p, file=sys.stderr)
         sys.exit(1)
-    print("check-variant-labels: debug carries (DBG) everywhere, release carries none.")
+    print("check-variant-labels: debug carries (DBG) everywhere, release carries none;"
+          " packages and debuggable flags match.")
 
 
 if __name__ == "__main__":

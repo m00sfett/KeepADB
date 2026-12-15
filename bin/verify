@@ -5,14 +5,25 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "==> [1/5] Checking git diff..."
-git diff --check
+# #1185: HEAD covers staged and unstaged changes, the merge base the branch's own commits. A CI
+# pull request checks out a shallow merge commit, so diff it against the fetched base tip there.
+git diff --check HEAD
+if [[ -n "${GITHUB_BASE_REF:-}" ]]; then
+    git fetch -q --no-tags --depth=1 origin "$GITHUB_BASE_REF"
+    git diff --check FETCH_HEAD HEAD
+elif git rev-parse -q --verify origin/master >/dev/null; then
+    git diff --check origin/master...HEAD
+fi
 
 echo "==> [2/5] Checking i18n (copy-pasted-instead-of-translated strings) and release notes..."
 python3 bin/check-i18n
 python3 bin/release-notes --self-test
 
 echo "==> [3/5] Running tests, lint and debug build..."
-export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}"
+# #1185: the Arch path is only a default where it exists; elsewhere Gradle finds Java itself.
+if [[ -z "${JAVA_HOME:-}" && -d /usr/lib/jvm/java-17-openjdk ]]; then
+    export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+fi
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 
 echo "==> [4/5] Building release APK..."

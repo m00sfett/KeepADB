@@ -71,6 +71,8 @@ public class OnboardingActivity extends Activity {
     private KeepADBSettingsBackupController backupController;
     private android.app.AlertDialog activeConnectHelpDialog;
     private boolean followingEndpoint;
+    /** #1186: kept so stopFollowingEndpoint() clears only its own listener. */
+    private KeepADBEndpointCoordinator.EndpointListener endpointListener;
 
     private TextView headerTitle;
     private TextView headerCounter;
@@ -214,8 +216,7 @@ public class OnboardingActivity extends Activity {
     private void followEndpoint() {
         if (activeConnectHelpDialog == null || followingEndpoint) return;
         followingEndpoint = true;
-        KeepADBEndpointCoordinator.setEndpointListener(
-                new KeepADBEndpointCoordinator.EndpointListener() {
+        endpointListener = new KeepADBEndpointCoordinator.EndpointListener() {
                     @Override
                     public void onEndpoint(String host, int port) {
                         runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
@@ -225,13 +226,14 @@ public class OnboardingActivity extends Activity {
                     public void onUnavailable() {
                         runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
                     }
-                });
+                };
+        KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
     }
 
     private void stopFollowingEndpoint() {
         if (!followingEndpoint) return;
         followingEndpoint = false;
-        KeepADBEndpointCoordinator.clearEndpointListener();
+        KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);
     }
 
     @Override

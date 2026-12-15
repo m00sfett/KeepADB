@@ -760,8 +760,12 @@ final class KeepADBTimer {
         stateListener = listener;
     }
 
-    static void clearStateListener() {
-        stateListener = null;
+    /**
+     * #1186: clears only {@code oldListener}, like {@link RegisterStateNotifier#clearListener}, so a
+     * screen pausing after another one took over the slot does not remove the newer listener.
+     */
+    static void clearStateListener(Runnable oldListener) {
+        if (stateListener == oldListener) stateListener = null;
     }
 
     static void setNoticeSink(NoticeSink sink) {

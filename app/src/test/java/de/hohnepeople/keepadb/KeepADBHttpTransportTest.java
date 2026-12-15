@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -48,6 +49,7 @@ public class KeepADBHttpTransportTest {
     private final Map<String, Integer> statusByPath = new ConcurrentHashMap<>();
     private final Map<String, String> locationByPath = new ConcurrentHashMap<>();
     private final Set<String> hangingPaths = ConcurrentHashMap.newKeySet();
+    private final Set<String> tricklingPaths = ConcurrentHashMap.newKeySet();
     private final List<Req> requests = new CopyOnWriteArrayList<>();
     private final CountDownLatch release = new CountDownLatch(1);
 
@@ -125,6 +127,16 @@ public class KeepADBHttpTransportTest {
                 release.await(6, TimeUnit.SECONDS);
                 return;
             }
+            if (tricklingPaths.contains(req.path)) {
+                // #1186: one header byte every 500 ms, so no single read ever times out.
+                OutputStream out = s.getOutputStream();
+                out.write("HTTP/1.1 200 X\r\nX-Slow: ".getBytes(StandardCharsets.ISO_8859_1));
+                for (int i = 0; i < 24 && !release.await(500, TimeUnit.MILLISECONDS); i++) {
+                    out.write('a');
+                    out.flush();
+                }
+                return;
+            }
             int code = statusByPath.getOrDefault(req.path, 200);
             String location = locationByPath.get(req.path);
             String response = "HTTP/1.1 " + code + " X\r\nContent-Length: 0\r\nConnection: close\r\n"
@@ -196,6 +208,27 @@ public class KeepADBHttpTransportTest {
         assertEquals(0, req.body.length);
         String length = req.headers.get("content-length");
         assertTrue(length == null || "0".equals(length));
+    }
+
+    @Test
+    public void aTricklingServerIsGivenUpOnAtTheTotalDeadline() throws Exception {
+        tricklingPaths.add("/trickle");
+        try {
+            for (String kind : new String[] {"POST", "DELETE"}) {
+                long start = System.nanoTime();
+                boolean ok = kind.equals("POST")
+                        ? transport.postJson(url("/trickle"), "{}", "x").ok
+                        : transport.delete(url("/trickle")).ok;
+                long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+                assertFalse(kind, ok);
+                assertTrue(kind + " gave up too early: " + elapsedMs,
+                        elapsedMs >= KeepADBHttpDeadline.TOTAL_MS - 200);
+                assertTrue(kind + " gave up too late: " + elapsedMs,
+                        elapsedMs < KeepADBHttpDeadline.TOTAL_MS + 2000);
+            }
+        } finally {
+            release.countDown();
+        }
     }
 
     @Test
