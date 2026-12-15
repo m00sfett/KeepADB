@@ -597,8 +597,12 @@ final class KeepADBForceMode {
         stateListener = listener;
     }
 
-    static void clearStateListener() {
-        stateListener = null;
+    /**
+     * #1186: clears only {@code oldListener}, like {@link RegisterStateNotifier#clearListener}, so a
+     * screen pausing after another one took over the slot does not remove the newer listener.
+     */
+    static void clearStateListener(Runnable oldListener) {
+        if (stateListener == oldListener) stateListener = null;
     }
 
     private static void refreshSurfaces(Context app, boolean restartService) {

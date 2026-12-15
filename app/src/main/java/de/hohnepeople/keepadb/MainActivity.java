@@ -16,6 +16,9 @@ import android.widget.Toast;
  * panel ({@link HomeWebhookCard}) and the timer row ({@link KeepADBTimerSection}) draw themselves.
  */
 public class MainActivity extends Activity {
+    /** #1186: one instance each, so onPause() clears exactly what onResume() set. */
+    private final Runnable refreshListener = this::refresh;
+    private KeepADBEndpointCoordinator.EndpointListener endpointListener;
     /**
      * #782: set by a single assistant step opened from a notification when it leaves for the home
      * screen: this start does not hand over to the full assistant (the next plain start does).
@@ -277,7 +280,7 @@ public class MainActivity extends Activity {
             }
         }
         final long listenerGeneration = endpointSection.resume();
-        KeepADBEndpointCoordinator.setEndpointListener(new KeepADBEndpointCoordinator.EndpointListener() {
+        endpointListener = new KeepADBEndpointCoordinator.EndpointListener() {
             @Override
             public void onEndpoint(String host, int port) {
                 postEndpointAvailable(listenerGeneration, host, port);
@@ -287,7 +290,8 @@ public class MainActivity extends Activity {
             public void onUnavailable() {
                 postEndpointUnavailable(listenerGeneration);
             }
-        });
+        };
+        KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
         // Register before refreshing the notification: a cached endpoint can trigger a webhook
         // report during refresh(), and the completed background report must reach this screen.
         RegisterStateNotifier.setListener(webhookStateListener);
@@ -308,10 +312,10 @@ public class MainActivity extends Activity {
         }
         // #763: finish an expired force mode before drawing, and redraw when it starts or ends.
         KeepADBForceMode.finishIfExpired(this);
-        KeepADBForceMode.setStateListener(this::refresh);
+        KeepADBForceMode.setStateListener(refreshListener);
         // #1000: the same for the timer, plus the redraw of its time left.
         KeepADBTimer.finishIfExpired(this);
-        KeepADBTimer.setStateListener(this::refresh);
+        KeepADBTimer.setStateListener(refreshListener);
         // #1069: the fixed port's label and its teardown warning follow its state.
         KeepADBFixedPort.setListener(fixedPortListener);
         timerSection.resume();
@@ -328,13 +332,13 @@ public class MainActivity extends Activity {
         // #224: explicit clear on top of Android's own release when the window loses visibility,
         // per the acceptance requirement that the flag is reliably released on leaving the app.
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        KeepADBForceMode.clearStateListener();
-        KeepADBTimer.clearStateListener();
+        KeepADBForceMode.clearStateListener(refreshListener);
+        KeepADBTimer.clearStateListener(refreshListener);
         KeepADBFixedPort.clearListener(fixedPortListener);
         timerSection.pause();
         // #538: the endpoint callbacks and an in-flight transport snapshot no longer draw.
         endpointSection.pause();
-        KeepADBEndpointCoordinator.clearEndpointListener();
+        KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);
         RegisterStateNotifier.clearListener(webhookStateListener);
         if (adbContentObserver != null) {
             try {

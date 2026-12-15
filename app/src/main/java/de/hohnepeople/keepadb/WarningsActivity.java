@@ -19,6 +19,8 @@ import android.widget.TextView;
 public final class WarningsActivity extends Activity {
     static final String EXTRA_MUTES = "warning_mutes";
     private LinearLayout content;
+    /** #1186: one instance, so onPause() clears exactly what onResume() set. */
+    private final Runnable renderListener = this::render;
     private TextView heading;
     private String returnReason;
     private boolean reviewing;
@@ -44,11 +46,11 @@ public final class WarningsActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         KeepADBForceMode.finishIfExpired(this);
-        KeepADBForceMode.setStateListener(this::render);
+        KeepADBForceMode.setStateListener(renderListener);
         render();
     }
     @Override protected void onPause() {
-        KeepADBForceMode.clearStateListener();
+        KeepADBForceMode.clearStateListener(renderListener);
         super.onPause();
     }
     @Override protected void onSaveInstanceState(Bundle out) {

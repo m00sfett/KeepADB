@@ -150,7 +150,8 @@ ALLOWLIST = {
     "network_band_24": {"hi", "ja", "ko", "zh-rCN", "zh-rTW"},  # these keep the decimal point
 }
 
-STRING_RE = re.compile(r'<string\b([^>]*)>(.*?)</string>', re.S)
+# #1185: not \b, which also matches the hyphen in <string-array>.
+STRING_RE = re.compile(r'<string(?=[\s>])([^>]*)>(.*?)</string>', re.S)
 PLURALS_RE = re.compile(r'<plurals\b([^>]*)>(.*?)</plurals>', re.S)
 STRING_ARRAY_RE = re.compile(r'<string-array\b([^>]*)>(.*?)</string-array>', re.S)
 ITEM_RE = re.compile(r'<item\s+quantity="([^"]+)"[^>]*>(.*?)</item>', re.S)
@@ -206,7 +207,15 @@ def base_key(display_key: str) -> str:
     return display_key.split("[", 1)[0]
 
 
+def self_check():
+    """#1185: a <string-array> must not swallow the <string> after it."""
+    sample = ('<string-array name="a"><item>x</item></string-array>'
+              '<string name="b">y</string><string>z</string>')
+    assert STRING_RE.findall(sample) == [(' name="b"', 'y'), ('', 'z')], STRING_RE.findall(sample)
+
+
 def main() -> int:
+    self_check()
     if not REFERENCE.exists():
         print(f"Referenzdatei fehlt: {REFERENCE}", file=sys.stderr)
         return 2

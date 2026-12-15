@@ -10,7 +10,8 @@ import java.nio.charset.StandardCharsets;
 /**
  * #700: the default {@link RegisterTransport.HttpTransport}, the only place that opens an
  * {@link HttpURLConnection}. It bundles the HTTP configuration (no redirects, 2000 ms connect and
- * read timeout, UTF-8 body with a fixed length) and the release of the connection, and reports
+ * read timeout, a total deadline from {@link KeepADBHttpDeadline} (#1186), UTF-8 body with a fixed
+ * length) and the release of the connection, and reports
  * success for a 2xx response only, together with how the request ended (#1049: returned, no
  * longer noted on the client). It is a stateless adapter: no executor, queue, timer, retry or
  * operation generation lives here; {@link KeepADBRegisterClient} still owns all of them and
@@ -37,15 +38,18 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn.setDoOutput(true);
             conn.setFixedLengthStreamingMode(bytes.length);
 
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(bytes);
-                os.flush();
-            }
+            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn::disconnect)) {
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(bytes);
+                    os.flush();
+                }
 
-            int code = conn.getResponseCode();
-            Log.d(TAG, "Register update for " + KeepADBAddressMask.maskEndpointForDisplay(logLabel)
-                    + " returned HTTP " + code);
-            return TransportResult.http(code);
+                int code = conn.getResponseCode();
+                if (deadline.fired()) throw new IOException("total request deadline exceeded");
+                Log.d(TAG, "Register update for " + KeepADBAddressMask.maskEndpointForDisplay(logLabel)
+                        + " returned HTTP " + code);
+                return TransportResult.http(code);
+            }
         } catch (IOException e) {
             // #881: the exception class only -- its message can carry the host or the URL.
             Log.w(TAG, "Could not update register at " + KeepADBRegisterClient.sanitizeUrl(targetUrl)
@@ -69,9 +73,12 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn.setConnectTimeout(TIMEOUT_MS);
             conn.setReadTimeout(TIMEOUT_MS);
 
-            int code = conn.getResponseCode();
-            Log.d(TAG, "Register delete returned HTTP " + code);
-            return TransportResult.http(code);
+            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn::disconnect)) {
+                int code = conn.getResponseCode();
+                if (deadline.fired()) throw new IOException("total request deadline exceeded");
+                Log.d(TAG, "Register delete returned HTTP " + code);
+                return TransportResult.http(code);
+            }
         } catch (IOException e) {
             Log.w(TAG, "Could not reach register to unregister at "
                     + KeepADBRegisterClient.sanitizeUrl(targetUrl) + " (" + e.getClass().getSimpleName() + ")");

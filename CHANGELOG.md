@@ -30,6 +30,34 @@ are retrospective issue-version records and were never published as separate rel
 
 ## [1.17.2] - Unreleased
 
+### Security
+- **Plugin editor save controls ignore touches through overlays** (#1186). The Tasker/Locale
+  plugin editor's save button and the positive button of its confirmation dialog set
+  `filterTouchesWhenObscured`, like the other controls that change Wifi-ADB state, so an overlay
+  cannot click them through.
+- **Optional webhook requests end at a total deadline** (#1186). Connect and read timeouts only
+  bound single socket operations, so a server that trickles bytes could hold a request open
+  indefinitely. `KeepADBHttpDeadline` now disconnects a request after twice the per-operation
+  timeout, and a response that arrives after that point is treated as a failure; response and
+  deadline settle this once, so only the watchdog disconnects on expiry. A stalled DNS
+  lookup is not covered by the deadline.
+
+### Changed
+- **Build and verification hardening** (#1185). The Gradle wrapper pins the distribution with
+  `distributionSha256Sum`. `bin/verify` checks whitespace errors of the whole branch against its
+  base (in a CI pull request the merge commit's own base, locally `origin/master`) instead of
+  only unstaged changes, and
+  `bin/verify` and `bin/gradlew` keep a `JAVA_HOME` that is already set. `keystoreTest` in
+  `settings.gradle` is off unless the Gradle property says otherwise. `bin/check-i18n` matches
+  `<string>` elements without attributes and checks its own pattern at start.
+  `bin/check-variant-labels` also checks each APK's package name and whether it is debuggable.
+  The translations of the non-translatable `settings_version_debug_badge` stay: the resource
+  contract tests require every key in every locale.
+- **Listener cleanup** (#1186). Activities clear the timer, Force mode and endpoint listeners
+  only if they are still the registered ones, so a closing activity cannot remove the listener
+  of the one that replaced it. Synchronizing `KeepADB.wasLastExplicitIntentOff(Context)` on the
+  `KeepADB` monitor was dropped after review: it could deadlock with the endpoint coordinator.
+
 ### Fixed
 - **Android 17: status, endpoint and notification follow the system's own Wifi-ADB restarts**
   (#1192). From Android 17 (API 37, "ADB Wi-Fi 2.0") the system stops the Wifi-ADB listener when
@@ -55,6 +83,12 @@ are retrospective issue-version records and were never published as separate rel
   endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
   languages). Robolectric coverage drives the tracker's real Wi-Fi callback, with a test override
   for the Android 17 check.
+
+### Testing
+- **More unit coverage** (#1187). New tests for `KeepADBToggleGate`, `KeepADBPrivacySwitches`,
+  the pure logic of `KeepADBFixedPortPairService`, `KeepADBHttpDeadline` and endpoint listener
+  ownership; more `AdbIdentity` tests (key pair import, distinct keys, encoded lengths); a
+  webhook test with a server that trickles its response until the total deadline ends it.
 
 ## [1.17.1] - 2026-12-12
 

@@ -23,6 +23,8 @@ import android.widget.ScrollView;
  * notifications that were posted by an older version and still carry them.
  */
 public class ProtectionActivity extends Activity {
+    /** #1186: one instance, so onPause() clears exactly what onResume() set. */
+    private final Runnable refreshListener = this::refresh;
     /** The force row, scrolled into view with its button focused (#763). */
     public static final String EXTRA_FOCUS_FORCE = "focus_protection_force";
     /**
@@ -99,7 +101,7 @@ public class ProtectionActivity extends Activity {
         KeepADBPrivacyToggle.update(this);
         // #763: finish an expired force mode before drawing, and redraw when it starts or ends.
         KeepADBForceMode.finishIfExpired(this);
-        KeepADBForceMode.setStateListener(this::refresh);
+        KeepADBForceMode.setStateListener(refreshListener);
         refresh();
 
         if (consumeFocus(EXTRA_FOCUS_FORCE)) {
@@ -112,7 +114,7 @@ public class ProtectionActivity extends Activity {
 
     @Override
     protected void onPause() {
-        KeepADBForceMode.clearStateListener();
+        KeepADBForceMode.clearStateListener(refreshListener);
         super.onPause();
     }
 
