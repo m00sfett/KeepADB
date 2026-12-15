@@ -55,7 +55,9 @@ final class KeepADBHttpDeadline {
 
     static Armed arm(Runnable disconnect, long totalMs) {
         // RUNNING -> DONE (request finished first) or RUNNING -> EXPIRED (deadline first); the
-        // single transition makes the watchdog the only one that disconnects on expiry.
+        // single transition makes the watchdog the only one that disconnects on expiry. The
+        // request thread's own final disconnect() may overlap it; a disconnect from another thread
+        // is the platform's way to abort a blocked request, and a second call does nothing more.
         AtomicInteger state = new AtomicInteger(RUNNING);
         long deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(totalMs);
         ScheduledFuture<?> deadline = WATCHDOG.schedule(() -> {

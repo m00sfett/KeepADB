@@ -62,18 +62,14 @@ public class KeepADBPrivacySwitchesTest {
     @Test
     public void eachSwitchStoresOnlyItsOwnSettingAndRedrawsTheHost() {
         KeepADBPrivacySwitches.bind(activity, root, () -> redraws++);
-
-        click(R.id.privacy_switch_notifications);
-        assertStored(false, true, false, false, 1);
-        click(R.id.privacy_switch_app);
-        assertStored(true, true, false, false, 2);
-        click(R.id.privacy_switch_widgets);
-        assertStored(true, true, true, false, 3);
-        click(R.id.privacy_switch_lockscreen);
-        assertStored(true, true, true, true, 4);
-
-        click(R.id.privacy_switch_app);
-        assertStored(false, true, true, true, 5);
+        int[] ids = {R.id.privacy_switch_app, R.id.privacy_switch_notifications,
+                R.id.privacy_switch_widgets, R.id.privacy_switch_lockscreen};
+        for (int i = 0; i < ids.length; i++) {
+            click(ids[i]);
+            assertStored(i == 0, i == 1, i == 2, i == 3, 2 * i + 1);
+            click(ids[i]);
+            assertStored(false, false, false, false, 2 * i + 2);
+        }
     }
 
     /** All four settings and the redraw count after every click, so no switch writes another's. */

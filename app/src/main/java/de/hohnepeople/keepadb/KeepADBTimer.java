@@ -842,6 +842,10 @@ final class KeepADBTimer {
         return noticeSink != null;
     }
 
+    static boolean hasStateListenerForTesting() {
+        return stateListener != null;
+    }
+
     static void resetForTesting() {
         clock = KeepADBDeadline.SYSTEM_CLOCK;
         stateListener = null;
