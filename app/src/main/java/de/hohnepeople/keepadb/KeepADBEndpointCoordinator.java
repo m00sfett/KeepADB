@@ -252,6 +252,34 @@ final class KeepADBEndpointCoordinator {
         postSurfaceRefresh(context.getApplicationContext());
     }
 
+    /**
+     * #1192: Android 17 stops the Wifi-ADB listener when Wi-Fi goes and restarts it, on a new
+     * port, when Wi-Fi returns, while {@link KeepADB#KEY} stays 1 throughout. Without Keep-Alive
+     * nothing else notices, so the cached endpoint went stale and no new one was searched for.
+     * Keep-Alive's service watches Wi-Fi itself and does more on each change, so it keeps that job.
+     */
+    static void onWifiTransition(Context context, boolean connected) {
+        Context appContext = context.getApplicationContext();
+        if (!KeepADB.systemRestartsWifiAdb() || KeepADBService.isForegroundRunning()) return;
+        if (!Boolean.TRUE.equals(KeepADB.isEnabledOrNull(appContext, "wifi_transition"))) return;
+        if (connected) {
+            synchronized (KeepADBEndpointCoordinator.class) {
+                // Already known or being searched for: nothing to restart.
+                if (currentHost != null || activeDiscoveryOwner != null) return;
+            }
+            KeepADBDiagnostics.event(appContext, "wifi_change", "system_listener", "available",
+                    "rediscover");
+            refresh(appContext);
+            return;
+        }
+        KeepADBDiagnostics.event(appContext, "wifi_change", "system_listener", "lost",
+                "endpoint_cleared");
+        // Same order as the service's onLost(): local state first, then the webhook, then render.
+        invalidateEndpoint(appContext);
+        KeepADBRegisterClient.markUnavailableAsync(appContext);
+        refresh(appContext);
+    }
+
     static synchronized void verifyEndpointHealth(Context context) {
         Context appContext = KeepADBLocaleHelper.wrapContext(context.getApplicationContext());
         // #594: behavior-preserving -- the former KeepADBNotification.verifyEndpointHealth()
@@ -323,8 +351,20 @@ final class KeepADBEndpointCoordinator {
             activeDiscoveryOwner = null;
             KeepADBDiagnostics.event(appContext, "endpoint_discovery_skipped", "network", "skipped",
                     "wifi_disconnected");
+            removeNotificationWithoutKeepAlive(appContext);
         }
         postSurfaceRefresh(appContext);
+    }
+
+    /**
+     * #1192: without Wi-Fi there is no endpoint to show. Keep-Alive renders "searching" instead;
+     * without it the notification goes, as after a failed discovery, instead of keeping the
+     * last endpoint. Caller holds the class monitor.
+     */
+    private static void removeNotificationWithoutKeepAlive(Context appContext) {
+        if (!KeepADBPreferences.isKeepAliveEffective(appContext)) {
+            KeepADBNotification.remove(appContext);
+        }
     }
 
     private static void verifyCachedEndpointAsync(Context appContext,
@@ -398,6 +438,7 @@ final class KeepADBEndpointCoordinator {
                     }
                     KeepADBDiagnostics.event(appContext, "endpoint_discovery_skipped", "network",
                             "skipped", "wifi_disconnected");
+                    removeNotificationWithoutKeepAlive(appContext);
                     KeepADBRegisterClient.markUnavailableAsync(appContext);
                 }
             }

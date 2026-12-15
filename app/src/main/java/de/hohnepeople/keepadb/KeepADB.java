@@ -327,6 +327,15 @@ final class KeepADB {
     private static volatile long lastReadFailedDiagnosticAtMs = Long.MIN_VALUE / 2;
 
     /**
+     * #1192: from Android 17 (API 37, "ADB Wi-Fi 2.0") the system keeps {@link #KEY} at 1 across
+     * Wi-Fi loss and reboot and stops or restarts the listener itself, so 1 means "wanted", not
+     * "listening". Before that, losing Wi-Fi reset the setting to 0.
+     */
+    static boolean systemRestartsWifiAdb() {
+        return android.os.Build.VERSION.SDK_INT >= 37;
+    }
+
+    /**
      * Safe wrapper around {@link #isEnabled(Context)} for read paths that must not crash when
      * the platform throws instead of returning a value (#580). AOSP normally permits reading
      * {@code adb_wifi_enabled} without {@code WRITE_SECURE_SETTINGS}, but {@link

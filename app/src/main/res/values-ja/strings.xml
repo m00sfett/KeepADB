@@ -282,6 +282,8 @@
     <string name="home_reason_no_endpoint">アドレスが見つかりません</string>
     <string name="home_action_restart_wifi_adb">Wifi-ADB を再起動</string>
     <string name="status_on_no_endpoint">Wifi-ADB はオンですが、この Wi-Fi では Android がポートを通知しないため、KeepADB が見つけられません。Wifi-ADB を再起動すると Android が再び通知します。接続中のコンピュータは一時的に切断され、ポートが変わります。再起動は通常のオフとオンです。動作中のタイマーや強制モードは終了します。</string>
+    <string name="status_on_no_endpoint_system">Wifi-ADB はオンですが、Android はこの Wi-Fi でまだ待ち受けていません。Android が Wifi-ADB のネットワークダイアログを表示したら確認してください。Wifi-ADB を再起動するとダイアログが再表示されます。接続中のコンピュータは一時的に切断され、ポートが変わり、動作中のタイマーや強制モードは終了します。</string>
+    <string name="status_on_no_wifi_system">Wi-Fi がなくても Android は Wifi-ADB をオンのままにしますが、接続はできません。Wifi-ADB を常に許可した Wi-Fi では、Android が自動的に再開します。</string>
     <string name="home_reason_stays_off_untrusted">ここでは Keep-Alive はオフのまま:Wi-Fi は信頼されていません</string>
     <string name="home_reason_stays_off_blocked">ここでは Keep-Alive はオフのまま:Wi-Fi はブロックされています</string>
     <string name="home_action_networks">Wi-Fiネットワーク</string>

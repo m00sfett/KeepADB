@@ -1,0 +1,2 @@
+Fixes:
+- Android 17: when Wi-Fi drops, the old address no longer stays on screen or in the notification, and the new port is found by itself after Android restarts Wifi-ADB, also without Keep-Alive. The Home status explains what Android does while Wi-Fi is off or its network dialog is open.

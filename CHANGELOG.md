@@ -28,6 +28,23 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.2] - Unreleased
+
+### Fixed
+- **Android 17: status, endpoint and notification follow the system's own Wifi-ADB restarts**
+  (#1192). From Android 17 (API 37, "ADB Wi-Fi 2.0") the system stops the Wifi-ADB listener when
+  Wi-Fi goes and restarts it on a new port when Wi-Fi returns, while `adb_wifi_enabled` stays `1`,
+  so no settings observer fires. Without Keep-Alive the app kept the dead endpoint and never
+  searched again. `KeepADBNetwork`'s process-wide Wi-Fi callback now reports connected/disconnected
+  transitions on API 37+ to `KeepADBEndpointCoordinator.onWifiTransition()`, which clears the
+  endpoint and tells the webhook on loss, and starts a new discovery (with the existing bounded
+  retry) when Wi-Fi returns. While the Keep-Alive service runs, its own Wi-Fi callback keeps that
+  job. Without Wi-Fi and without Keep-Alive the status notification is removed instead of
+  keeping the last endpoint, as after a failed discovery. On Android 17 the Home status explains
+  that "on" means "wanted": without Wi-Fi it says Android restarts Wifi-ADB on networks where it
+  was allowed permanently, and without an endpoint it points to Android's Wifi-ADB network dialog
+  (two new strings, all languages).
+
 ## [1.17.1] - 2026-12-12
 
 ### Security
