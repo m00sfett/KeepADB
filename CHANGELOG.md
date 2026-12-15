@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.17.2` (versionCode 348) is the stable patch for `1.17.1`. Its publication tag is `v1.17.2`.
+
 `1.17.1` (versionCode 347) is the stable patch for `1.17.0`. Its publication tag is `v1.17.1`.
 
 `1.17.0` (versionCode 346, tag `v1.17.0`) is the stable release that follows `1.16.0`. It combines the unreleased `1.16.1` through `1.16.33` candidates below, one section each; of these, `v1.16.25-beta.1`, `v1.16.26-beta.2`, `v1.16.28-beta.3`, and `v1.16.31-beta.4` were published as GitHub prereleases, followed by release candidates `v1.17.0-rc.1` (2026-12-10, `versionCode 343`), `v1.17.0-rc.2` (2026-12-12, `versionCode 344`), and `v1.17.0-rc.3` (2026-12-12, `versionCode 345`).
@@ -28,7 +30,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.17.2] - Unreleased
+## [1.17.2] - 2026-12-15
 
 ### Security
 - **Plugin editor save controls ignore touches through overlays** (#1186). The Tasker/Locale
@@ -98,6 +100,17 @@ are retrospective issue-version records and were never published as separate rel
   tile, automation) still wins, and after every pulse the untrusted/open-network shutdown judges
   the restored state, since an evaluation during the pause saw "off" and skipped. Below Android
   17 the cancel stays as before.
+
+### Documentation
+- **Android 17 (API 37, "ADB Wi-Fi 2.0")** (#1193). README, `SECURITY.md`,
+  `docs/trusted-networks.md` and the store description say that from Android 17 the system keeps
+  `adb_wifi_enabled` across Wi-Fi loss and reboots and restarts Wifi-ADB by itself on networks
+  confirmed with "Always allow on this network", so Keep-Alive's recovery matters mainly on
+  Android 11–16. They name what KeepADB still adds there and warn that the protection rules act
+  only while Keep-Alive runs: a manual "on" without Keep-Alive persists across reboots. The texts
+  rest on emulator measurements; no physical Android 17 device was available. The store
+  description drops the sentence on backing off after an unconfirmed enable to stay within the
+  4000-character limit; the README keeps it.
 
 ### Testing
 - **More unit coverage** (#1187). New tests for `KeepADBToggleGate`, `KeepADBPrivacySwitches`,

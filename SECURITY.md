@@ -81,6 +81,12 @@ points included. It reacts on the same best-effort basis while Keep-Alive runs; 
 session switched on manually in KeepADB override it. Android 11 cannot report whether a Wi-Fi has a
 password, so there only captive portals are detected, and an unreadable security type is not
 treated as open.
+On Android 17 (API 37) the system no longer resets `adb_wifi_enabled` on Wi-Fi loss or reboot, and
+it restarts Wifi-ADB by itself on networks the user confirmed with "Always allow on this network"
+(#1193, measured on the Android 17 emulator). The switch-off rules above still apply, but only while
+Keep-Alive runs: without it, a manual "on" stays on across reboots and comes back on every
+always-allowed network, where Android 11–16 turned it off. Use Keep-Alive's protection rules or the
+timer if Wifi-ADB should end when the phone leaves a network.
 The setting "Check Wi-Fi security of trusted access points" (#860, Android 12 and later; on for new
 installations since 1.17.0, beta-tested as 1.16.x; off for existing ones until switched on, #1139) compares the
 connection's security tier with the one recorded when the access point was trusted and blocks

@@ -10,7 +10,8 @@
 KeepADB switches **Wifi-ADB**, Android's “Wireless debugging” setting, from the app, a home-screen
 widget, or a Quick Settings tile. The optional Keep-Alive service can turn it back on after a
 network interruption or reboot, subject to Android, the selected network rule, and the user's most
-recently saved intent.
+recently saved intent. From Android 17 the system does this itself on networks you always allow;
+what KeepADB adds there is listed under Keep-Alive and recovery below.
 
 For scripts and automation, KeepADB solves the changing port in two ways: **Webhook Sync** sends
 the current endpoint to your own HTTP(S) receiver whenever it changes, and the opt-in **fixed TCP
@@ -98,6 +99,17 @@ What sets KeepADB apart:
   On Android 12 and 12L the system forgets “Always allow on this network” on every reboot (an AOSP
   bug fixed in Android 13), so after each boot Android asks once more and Wifi-ADB stays off until
   you tap Allow. No app can answer that dialog; Android 13 and later remember the network.
+
+  **Android 17 (API 37, “ADB Wi-Fi 2.0”):** the system no
+  longer turns Wifi-ADB off when Wi-Fi drops or the phone reboots. On networks you confirmed with
+  “Always allow on this network” it restarts Wifi-ADB by itself (on a new port each time); on other
+  networks it asks again. Keep-Alive's recovery therefore matters mainly on Android 11–16. On
+  Android 17 KeepADB still adds the webhook for the changing endpoint, the fixed port, the timer,
+  blocked access points and “Turn off on open Wi-Fi”, Force mode, the tile, widgets and automation.
+  The protection rules act only while Keep-Alive runs: a manual “on” without Keep-Alive now stays on
+  across reboots and comes back on every always-allowed network. If Wifi-ADB should end when you
+  leave a network, turn on Keep-Alive with its protection rules or use the timer. This behavior was
+  measured on the Android 17 emulator, not yet on a physical device.
 - **Network protection:** automatic recovery runs only where the selected rule allows it (trusted
   access points by default on new installations), with an optional switch-off on untrusted Wi-Fi
   and, by default on new installations, switch-off on open Wi-Fi / captive portals and
