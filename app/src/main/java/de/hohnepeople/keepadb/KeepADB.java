@@ -1218,8 +1218,10 @@ final class KeepADB {
                                     + " writeAccepted=" + !enableRejected);
                     surfaces.refreshAll(appContext);
                     // #1197: a shutdown evaluated during the pause saw "off" and skipped; judge the
-                    // restored "on" now, as it would have been without the pulse.
-                    KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse");
+                    // restored "on" now, as it would have been without the pulse -- on the main
+                    // looper, in order with the service's network callbacks that also evaluate.
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                            () -> KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse"));
                 } finally {
                     clearActivePulseToken(pulseToken);
                 }

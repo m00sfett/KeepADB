@@ -532,6 +532,7 @@ public class KeepADBUntrustedShutdownTest {
 
             KeepADB.performRecoveryPulse(context,
                     ctx -> KeepADB.currentNetworkGeneration() == generation);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
             assertEquals(Arrays.asList(false, true, false), gateway.writes);
             assertFalse(gateway.isEnabled(context));
