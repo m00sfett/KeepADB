@@ -390,12 +390,33 @@ final class KeepADB {
 
     static boolean wasLastExplicitIntentOff(Context ctx) {
         if (ctx == null) return wasLastExplicitIntentOff();
-        boolean prefOn = KeepADBPreferences.getLastDesiredOn(ctx.getApplicationContext());
-        if (!prefOn) {
-            state.forceLastDesiredOn(false);
-            return true;
+        synchronized (LAST_DESIRED_LOCK) {
+            if (!KeepADBPreferences.getLastDesiredOn(ctx.getApplicationContext())) {
+                state.forceLastDesiredOn(false);
+                return true;
+            }
         }
         return state.wasLastExplicitIntentOff();
+    }
+
+    /**
+     * #1186: guards the persisted last-desired-on preference together with its in-memory copy,
+     * so the sync in {@link #wasLastExplicitIntentOff(Context)} cannot overwrite a newer intent
+     * with a stale "off". Not the {@code KeepADB} monitor: readers run where taking that monitor
+     * can deadlock with {@link KeepADBEndpointCoordinator}. Nothing is called out while it is held.
+     */
+    private static final Object LAST_DESIRED_LOCK = new Object();
+
+    /**
+     * #1186: writes the last-desired-on preference and keeps the memory copy equal. The one other
+     * writer is the timer's expiry ({@code KeepADBTimer.finishIfExpired}): it only ever writes
+     * "off" in one atomic commit with its own state, and the reader copies "off" into memory.
+     */
+    private static void persistLastDesiredOn(Context ctx, boolean on) {
+        synchronized (LAST_DESIRED_LOCK) {
+            KeepADBPreferences.setLastDesiredOn(ctx, on);
+            state.forceLastDesiredOn(on);
+        }
     }
 
     /**
@@ -405,7 +426,7 @@ final class KeepADB {
     static synchronized void recordExplicitIntent(Context ctx, boolean on) {
         state.forceLastDesiredOn(on);
         if (ctx != null) {
-            KeepADBPreferences.setLastDesiredOn(ctx.getApplicationContext(), on);
+            persistLastDesiredOn(ctx.getApplicationContext(), on);
         }
     }
 
@@ -714,7 +735,7 @@ final class KeepADB {
             networkGeneration = decision.networkGeneration;
             // Persist the requested intent while it is pending; applyNow() rolls it back if the
             // actual Settings.Global write is rejected.
-            KeepADBPreferences.setLastDesiredOn(appContext, on);
+            persistLastDesiredOn(appContext, on);
             if (pendingToggle != null) {
                 scheduler.removeCallbacks(pendingToggle.runnable);
                 Consumer<ToggleResult> replaced = pendingToggle.settled;
@@ -780,7 +801,7 @@ final class KeepADB {
             KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                     "intentId=" + token + " reason=timer_off_settled");
             state.rollbackIntent(previousLastDesiredOn);
-            KeepADBPreferences.setLastDesiredOn(appContext, previousLastDesiredOn);
+            persistLastDesiredOn(appContext, previousLastDesiredOn);
             surfaces.refreshAll(appContext);
             return ToggleResult.SUPERSEDED;
         }
@@ -799,7 +820,7 @@ final class KeepADB {
                 KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                         "intentId=" + token + " reason=network_changed");
                 state.rollbackIntent(previousLastDesiredOn);
-                KeepADBPreferences.setLastDesiredOn(appContext, previousLastDesiredOn);
+                persistLastDesiredOn(appContext, previousLastDesiredOn);
                 surfaces.refreshAll(appContext);
                 return ToggleResult.GUARD_ABORTED;
             }
@@ -810,7 +831,7 @@ final class KeepADB {
                 KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                         "intentId=" + token + " reason=preconditions_changed");
                 state.rollbackIntent(previousLastDesiredOn);
-                KeepADBPreferences.setLastDesiredOn(appContext, previousLastDesiredOn);
+                persistLastDesiredOn(appContext, previousLastDesiredOn);
                 surfaces.refreshAll(appContext);
                 return ToggleResult.GUARD_ABORTED;
             }
@@ -825,7 +846,7 @@ final class KeepADB {
                 KeepADBDiagnostics.event(appContext, eventName, source, "failed",
                         "intentId=" + token + " desired=" + on + " reason=write_rejected");
                 state.rollbackIntent(previousLastDesiredOn);
-                KeepADBPreferences.setLastDesiredOn(appContext, previousLastDesiredOn);
+                persistLastDesiredOn(appContext, previousLastDesiredOn);
                 // #318: clear the pending indicator the surfaces are showing; a rejected write
                 // must end in the real state, not in a pending state that never resolves.
                 if (SOURCE_TIMER.equals(source)) {
@@ -836,7 +857,7 @@ final class KeepADB {
                 return ToggleResult.WRITE_REJECTED;
             }
             state.recordApplied(on, scheduler.elapsedRealtimeMs());
-            KeepADBPreferences.setLastDesiredOn(appContext, on);
+            persistLastDesiredOn(appContext, on);
             // #582: this readback used to be the bare isEnabled(), which threw straight into the
             // catch below and made a write that actually succeeded get reported as a permission
             // failure (misleading message, and the automatic-attempt bookkeeping two lines below
@@ -903,7 +924,7 @@ final class KeepADB {
             KeepADBDiagnostics.event(appContext, eventName, source, "failed",
                     "intentId=" + token + " reason=security_exception");
             state.rollbackIntent(previousLastDesiredOn);
-            KeepADBPreferences.setLastDesiredOn(appContext, previousLastDesiredOn);
+            persistLastDesiredOn(appContext, previousLastDesiredOn);
             if (SOURCE_TIMER.equals(source)) {
                 KeepADBManualToggle.onTimerStartFailed(appContext, "SECURITY_EXCEPTION"); // #1016
             }
@@ -1296,7 +1317,7 @@ final class KeepADB {
     static synchronized void resetForTesting(Context ctx) {
         resetForTesting();
         if (ctx != null) {
-            KeepADBPreferences.setLastDesiredOn(ctx.getApplicationContext(), true);
+            persistLastDesiredOn(ctx.getApplicationContext(), true);
         }
     }
 }
