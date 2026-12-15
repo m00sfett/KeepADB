@@ -361,7 +361,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void teardownSendsUsbAndWaitsUntilThePortIsClosed() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         plain.closeAfterService = true;
         FixedPortResult result = engine.teardown(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_OK, result.status);
@@ -373,7 +373,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void teardownGoesOverTlsWhileATlsPortIsKnown() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
                 ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.RESTART,
                 service -> close(plain)));
@@ -388,7 +388,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void rejectedTlsKeyFailsTeardownWithoutPlainFallback() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
                 ScriptedAdbServer.Auth.REJECT, ScriptedAdbServer.Reply.RESTART, service -> { }));
         FixedPortResult result = engine.teardown(plain.port(),
@@ -402,7 +402,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void unreachableTlsPortsFallBackToPlainTeardown() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         plain.closeAfterService = true;
         FixedPortResult result = engine.teardown(plain.port(),
                 Collections.singletonList(freePort(LOOPBACK)), null);
@@ -413,7 +413,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void droppedConnectionDuringTeardownIsNormal() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = start(ScriptedAdbServer.plain(LOOPBACK, 0,
+        ScriptedAdbServer plain = start(ScriptedAdbServer.plain(LOOPBACK, freePort(LOOPBACK),
                 ScriptedAdbServer.Auth.ACCEPT, key.publicKey, ScriptedAdbServer.Reply.DROP));
         plain.closeAfterService = true;
         assertEquals(FixedPortResult.Status.TEARDOWN_OK,
@@ -439,7 +439,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void unclearAddressFailsTheClosingCheck() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         plain.closeAfterService = true;
         FixedPortResult result = unclearLan.teardown(plain.port(), "127.0.0.2");
         assertEquals(Collections.singletonList("usb:\0"), plain.services);
@@ -451,7 +451,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void revokedKeyFailsTeardownWithoutRetries() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.REJECT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.REJECT);
         FixedPortResult result = engine.teardown(plain.port(), "127.0.0.2");
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, result.status);
         assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, result.reason);
@@ -463,7 +463,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void portThatStaysOpenFailsTeardown() throws Exception {
         keys.create();
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         FixedPortResult result = engine.teardown(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, result.status);
         assertEquals(FixedPortResult.Reason.STILL_OPEN, result.reason);
@@ -472,7 +472,7 @@ public class FixedPortEngineTest {
 
     @Test(timeout = 30_000)
     public void teardownWithoutAKeyFailsOnlyWhileThePortIsOpen() throws Exception {
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         FixedPortResult open = engine.teardown(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
         assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, open.reason);
@@ -484,7 +484,7 @@ public class FixedPortEngineTest {
 
     @Test(timeout = 30_000)
     public void recheckWithoutAKeyOnlyProbes_andSkipsWhileAKeyExists() throws Exception {
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         FixedPortResult open = engine.recheckWithoutKey(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
         assertTrue("no AUTH, no service", plain.authTypes.isEmpty() && plain.services.isEmpty());
@@ -532,10 +532,27 @@ public class FixedPortEngineTest {
     }
 
     /** A port nothing listens on right now. */
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_PORT =
+            new java.util.concurrent.atomic.AtomicInteger(20_000);
+
+    /**
+     * A free port below the default ephemeral ranges (#1199): once closed, nothing that binds
+     * port 0 can take it, and a probe to it cannot connect to itself, so a closed port stays
+     * refused. A few tries only, so an address this host cannot bind fails fast with its own
+     * error instead of using up the range for the other tests.
+     */
     private static int freePort(InetAddress bind) throws IOException {
-        try (ServerSocket probe = new ServerSocket(0, 1, bind)) {
-            return probe.getLocalPort();
+        IOException last = new IOException("no free port below the ephemeral range");
+        for (int tries = 0; tries < 50; tries++) {
+            int port = NEXT_PORT.getAndIncrement();
+            if (port >= 32_000) break;
+            try (ServerSocket probe = new ServerSocket(port, 1, bind)) {
+                return port;
+            } catch (IOException taken) {
+                last = taken;
+            }
         }
+        throw last;
     }
 
     private static void sleep(long millis) {
