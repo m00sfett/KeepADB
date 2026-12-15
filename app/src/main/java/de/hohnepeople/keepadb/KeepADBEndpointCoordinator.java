@@ -31,6 +31,19 @@ final class KeepADBEndpointCoordinator {
     private static final int MAX_RETRY_ATTEMPTS = 5;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static final Object GLOBAL_DISCOVERY_OWNER = new Object();
+    /**
+     * #1192: discovery after Android 17 restarted Wifi-ADB on a returning Wi-Fi. Process-wide like
+     * the global owner, so closing a tile cannot cancel it, but without the recovery pulse: the
+     * system owns the listener there, and a pulse interrupted by the next Wi-Fi drop could leave
+     * the setting off.
+     */
+    private static final Object WIFI_RETURN_OWNER = new Object();
+    /**
+     * #1192 review: a loss was seen since the last return. Only then is a "connected" callback a
+     * return that may adopt a running tile search; the tracker's first snapshot after process
+     * start also reports "connected" and must not keep a tile-only search alive.
+     */
+    private static boolean wifiLossObserved;
 
     private static KeepADBEndpoint endpoint;
     private static String currentHost;
@@ -195,6 +208,7 @@ final class KeepADBEndpointCoordinator {
         currentEndpointVerifiedAtMs = 0;
         endpointListener = null;
         lastOffEvent = null;
+        wifiLossObserved = false;
         resetReachableConfirmed();
         verificationInFlight = false;
         verificationWorkerStartCountForTesting = 0;
@@ -250,6 +264,66 @@ final class KeepADBEndpointCoordinator {
             endpointListener.onUnavailable();
         }
         postSurfaceRefresh(context.getApplicationContext());
+    }
+
+    /**
+     * #1192: Android 17 stops the Wifi-ADB listener when Wi-Fi goes and restarts it, on a new
+     * port, when Wi-Fi returns, while {@link KeepADB#KEY} stays 1 throughout. Without Keep-Alive
+     * nothing else notices, so the cached endpoint went stale and no new one was searched for.
+     * Keep-Alive's service watches Wi-Fi itself and does more on each change, so it keeps that job.
+     */
+    static void onWifiTransition(Context context, boolean connected) {
+        Context appContext = context.getApplicationContext();
+        if (!KeepADB.systemRestartsWifiAdb()) return;
+        if (!Boolean.TRUE.equals(KeepADB.isEnabledOrNull(appContext, "wifi_transition"))) return;
+        if (connected) {
+            // Also while the service runs: its onAvailable() may have read this tracker before it
+            // saw the new network and skipped discovery (Codex review). Idempotent otherwise.
+            synchronized (KeepADBEndpointCoordinator.class) {
+                boolean returned = wifiLossObserved;
+                wifiLossObserved = false;
+                if (currentHost != null || isProcessOwner(activeDiscoveryOwner)) return;
+                if (activeDiscoveryOwner != null) {
+                    // A tile's discovery is already running: after a real return keep it, but
+                    // out of the tile's reach.
+                    if (returned) activeDiscoveryOwner = WIFI_RETURN_OWNER;
+                    return;
+                }
+            }
+            KeepADBDiagnostics.event(appContext, "wifi_change", "system_listener", "available",
+                    "rediscover");
+            refreshInternal(appContext, WIFI_RETURN_OWNER);
+            return;
+        }
+        synchronized (KeepADBEndpointCoordinator.class) {
+            wifiLossObserved = true;
+        }
+        // The service's own onLost() does all of this and more while it runs.
+        if (KeepADBService.isForegroundRunning()) return;
+        KeepADBDiagnostics.event(appContext, "wifi_change", "system_listener", "lost",
+                "endpoint_cleared");
+        // Same order as the service's onLost(): local state first, then the webhook, then render.
+        invalidateEndpoint(appContext);
+        synchronized (KeepADBEndpointCoordinator.class) {
+            // Wi-Fi may already be back, so refresh() would start a discovery without this.
+            removeNotificationWithoutKeepAlive(appContext);
+        }
+        KeepADBRegisterClient.markUnavailableAsync(appContext);
+        refresh(appContext);
+    }
+
+    /**
+     * #1192 review: the recovery pulse writes 0 and then 1. On Android 17 a Wi-Fi drop between the
+     * two writes leaves the setting off, and without Keep-Alive nothing restores it, while the
+     * system would have restarted the listener by itself. So no pulse there, whichever search.
+     * Checked when a search starts and again by the endpoint right before it pulses.
+     */
+    static boolean recoveryPulseAllowed(Context appContext) {
+        return !KeepADB.systemRestartsWifiAdb() || KeepADBPreferences.isKeepAliveEffective(appContext);
+    }
+
+    private static boolean isProcessOwner(Object owner) {
+        return owner == GLOBAL_DISCOVERY_OWNER || owner == WIFI_RETURN_OWNER;
     }
 
     static synchronized void verifyEndpointHealth(Context context) {
@@ -323,8 +397,21 @@ final class KeepADBEndpointCoordinator {
             activeDiscoveryOwner = null;
             KeepADBDiagnostics.event(appContext, "endpoint_discovery_skipped", "network", "skipped",
                     "wifi_disconnected");
+            removeNotificationWithoutKeepAlive(appContext);
         }
         postSurfaceRefresh(appContext);
+    }
+
+    /**
+     * #1192: without Wi-Fi there is no endpoint to show. Keep-Alive renders "searching" instead;
+     * without it the notification goes, as after a failed discovery, instead of keeping the
+     * last endpoint. Caller holds the class monitor.
+     */
+    private static void removeNotificationWithoutKeepAlive(Context appContext) {
+        // Android 11-16 turn the setting off with Wi-Fi themselves; leave that path as it was.
+        if (KeepADB.systemRestartsWifiAdb() && !KeepADBPreferences.isKeepAliveEffective(appContext)) {
+            KeepADBNotification.remove(appContext);
+        }
     }
 
     private static void verifyCachedEndpointAsync(Context appContext,
@@ -398,6 +485,7 @@ final class KeepADBEndpointCoordinator {
                     }
                     KeepADBDiagnostics.event(appContext, "endpoint_discovery_skipped", "network",
                             "skipped", "wifi_disconnected");
+                    removeNotificationWithoutKeepAlive(appContext);
                     KeepADBRegisterClient.markUnavailableAsync(appContext);
                 }
             }
@@ -585,13 +673,15 @@ final class KeepADBEndpointCoordinator {
                         "no_live_endpoint");
                 postSurfaceRefresh(appContext);
             }
-        }, activeDiscoveryOwner == GLOBAL_DISCOVERY_OWNER);
+        }, activeDiscoveryOwner == GLOBAL_DISCOVERY_OWNER && recoveryPulseAllowed(appContext));
     }
 
     private static void claimDiscoveryOwnerLocked(Object discoveryOwner) {
-        // A Tile can replace another Tile owner, and a global caller can promote a Tile run.
-        // A Tile must never adopt an active global discovery or its pending retry.
-        if (activeDiscoveryOwner == null || activeDiscoveryOwner != GLOBAL_DISCOVERY_OWNER) {
+        // A Tile can replace another Tile owner, and a global caller can promote any run.
+        // A Tile must never adopt an active process-wide discovery or its pending retry, and the
+        // Wi-Fi return (#1192) does not demote a global one.
+        if (activeDiscoveryOwner == null || discoveryOwner == GLOBAL_DISCOVERY_OWNER
+                || !isProcessOwner(activeDiscoveryOwner)) {
             activeDiscoveryOwner = discoveryOwner;
         }
     }

@@ -150,7 +150,7 @@ final class HomeStatusController {
             }
         }
         return KeepADBHomeStatus.of(appState, pending, waiting, network,
-                KeepADBService.isWifiConnected(activity));
+                KeepADBService.isWifiConnected(activity), KeepADB.systemRestartsWifiAdb());
     }
 
     /** #790: a network the user blocked is not "not trusted yet". */

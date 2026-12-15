@@ -282,6 +282,8 @@
     <string name="home_reason_no_endpoint">Adresse introuvable</string>
     <string name="home_action_restart_wifi_adb">Redémarrer Wifi-ADB</string>
     <string name="status_on_no_endpoint">Wifi-ADB est activé, mais Android n’annonce pas son port sur ce Wi-Fi, donc KeepADB ne le trouve pas. Redémarrer Wifi-ADB fait qu’Android l’annonce de nouveau. Un ordinateur connecté est brièvement déconnecté et le port change. Le redémarrage est une désactivation puis une activation ordinaires : un minuteur en cours ou le Mode forcé prend fin.</string>
+    <string name="status_on_no_endpoint_system">Wifi-ADB est activé, mais KeepADB n’a pas encore trouvé son adresse sur ce Wi-Fi. Android peut d’abord demander s’il faut autoriser Wifi-ADB sur ce réseau ; si la boîte de dialogue s’affiche, confirmez-la. Après un redémarrage de Wifi-ADB, Android redemande si nécessaire et annonce l’adresse dès que Wifi-ADB est autorisé : un ordinateur connecté est brièvement déconnecté, le port change, et un minuteur en cours ou le Mode forcé prend fin.</string>
+    <string name="status_on_no_wifi_system">Android garde Wifi-ADB activé sans Wi-Fi, mais rien ne peut s’y connecter. Sur un Wi-Fi où vous avez autorisé Wifi-ADB de façon permanente, Android le relance de lui-même.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive reste désactivé ici : Wi-Fi non approuvé</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive reste désactivé ici : Wi-Fi bloqué</string>
     <string name="home_action_networks">Réseaux Wi-Fi</string>

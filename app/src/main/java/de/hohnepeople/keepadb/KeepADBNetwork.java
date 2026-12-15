@@ -9,6 +9,8 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.net.Inet4Address;
 import java.net.Inet6Address;
@@ -121,8 +123,10 @@ final class KeepADBNetwork {
         wifiCallback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
+                boolean wasConnected = trackedWifiConnected();
                 wifiCapabilities.put(network, capabilities);
                 wifiCallbackObserved = true;
+                notifyWifiTransition(wasConnected);
             }
 
             @Override
@@ -133,9 +137,11 @@ final class KeepADBNetwork {
 
             @Override
             public void onLost(Network network) {
+                boolean wasConnected = trackedWifiConnected();
                 wifiCapabilities.remove(network);
                 wifiLinkProperties.remove(network);
                 wifiCallbackObserved = true;
+                notifyWifiTransition(wasConnected);
             }
         };
         defaultCallback = new ConnectivityManager.NetworkCallback() {
@@ -225,6 +231,11 @@ final class KeepADBNetwork {
         instance = null;
         wifiConnectivityOverride = null;
         wifiCallbackRegisteredOverride = null;
+    }
+
+    /** Test-only seam (#1192): the Wi-Fi callback, so tests can deliver Wi-Fi transitions to it. */
+    ConnectivityManager.NetworkCallback wifiCallbackForTesting() {
+        return wifiCallback;
     }
 
     /** Test-only seam (#676): the VPN callback, so tests can deliver VPN network events to it alone. */
@@ -331,12 +342,29 @@ final class KeepADBNetwork {
         if (override != null) {
             return override.isWifiConnected();
         }
+        return trackedWifiConnected();
+    }
+
+    private boolean trackedWifiConnected() {
         for (NetworkCapabilities capabilities : wifiCapabilities.values()) {
             if (isEligibleWifiTransport(capabilities)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * #1192: on Android 17 the system stops and restarts the Wifi-ADB listener with Wi-Fi while
+     * the setting stays on, so no settings observer fires. This process-wide callback is the one
+     * Wi-Fi watch that also runs without Keep-Alive; it hands only real connected/disconnected
+     * transitions to the endpoint owner.
+     */
+    private void notifyWifiTransition(boolean wasConnected) {
+        boolean connected = trackedWifiConnected();
+        if (connected == wasConnected || !KeepADB.systemRestartsWifiAdb()) return;
+        new Handler(Looper.getMainLooper()).post(
+                () -> KeepADBEndpointCoordinator.onWifiTransition(appContext, connected));
     }
 
     /**

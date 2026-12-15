@@ -128,6 +128,21 @@ public class KeepADBHomeStatusTest {
     }
 
     @Test
+    public void androidSeventeenExplainsWhatTheSystemDoesInstead() {
+        // #1192: on Android 17 "on" only means "wanted"; the lines say what Android does.
+        assertModel(KeepADBHomeStatus.of(KeepADB.State.ENABLED_DISCONNECTED, false, null,
+                        Network.NONE, false, true),
+                R.string.home_state_on, R.string.home_reason_no_wifi,
+                R.string.status_on_no_wifi_system, Action.NONE);
+        assertModel(KeepADBHomeStatus.of(KeepADB.State.ENABLED_DISCONNECTED, false, null,
+                        Network.NONE, true, true),
+                R.string.home_state_on, R.string.home_reason_no_endpoint,
+                R.string.status_on_no_endpoint_system, Action.RESTART);
+        assertModel(KeepADBHomeStatus.of(KeepADB.State.ENABLED_CONNECTED, false, null,
+                Network.NONE, true, true), R.string.home_state_on, 0, 0, Action.NONE);
+    }
+
+    @Test
     public void wifiOnlyMattersWhileTheEndpointIsMissing() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.ENABLED_CONNECTED, false, null,
                 Network.NONE, true), R.string.home_state_on, 0, 0, Action.NONE);

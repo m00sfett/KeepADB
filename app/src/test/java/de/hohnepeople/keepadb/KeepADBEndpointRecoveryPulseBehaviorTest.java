@@ -10,6 +10,7 @@ import android.content.Context;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -149,6 +150,69 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         assertTrue("a trusted network alone must not be enough to send a recovery pulse without "
                         + "an active Wi-Fi transport for adbd to ever listen on",
                 gateway.writes.isEmpty());
+    }
+
+    /**
+     * #1192: a search armed with Keep-Alive on must not pulse on Android 17 once Keep-Alive is
+     * off; a Wi-Fi drop between the two writes would leave the setting off with nothing to restore
+     * it. Below Android 17 the same state still pulses.
+     */
+    @Test
+    public void pulseIsSkippedOnAndroid17OnceKeepAliveIsOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            assertEquals(Collections.emptyList(), pulseWritesWithKeepAliveOff());
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    @Test
+    public void pulseIsStillSentBelowAndroid17WithKeepAliveOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = false;
+        try {
+            assertEquals(Arrays.asList(false, true), pulseWritesWithKeepAliveOff());
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    /** The pulse passed every check with Keep-Alive on; Keep-Alive goes off before it runs. */
+    @Test
+    public void aQueuedPulseDoesNotWriteOffOnAndroid17OnceKeepAliveIsOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+            KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler() {
+                @Override
+                public void runAsync(Runnable runnable) {
+                    KeepADBPreferences.setKeepAliveEnabled(context, false);
+                    super.runAsync(runnable);
+                }
+            };
+            KeepADB.setGatewayForTesting(gateway);
+            KeepADB.setSchedulerForTesting(scheduler);
+            KeepADBPreferences.setKeepAliveEnabled(context, true);
+
+            new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(), scheduler).maybeSendRecoveryPulse(0L);
+            ShadowLooper.idleMainLooper();
+
+            assertEquals(Collections.emptyList(), gateway.writes);
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    private List<Boolean> pulseWritesWithKeepAliveOff() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+
+        new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(), scheduler).maybeSendRecoveryPulse(0L);
+        ShadowLooper.idleMainLooper();
+        return gateway.writes;
     }
 
     /** See {@link #pulseIsNeverSentWithoutAnActiveWifiConnectionEvenOnATrustedNetwork()}'s javadoc. */

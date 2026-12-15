@@ -282,6 +282,8 @@
     <string name="home_reason_no_endpoint">Endereço não encontrado</string>
     <string name="home_action_restart_wifi_adb">Reiniciar Wifi-ADB</string>
     <string name="status_on_no_endpoint">O Wifi-ADB está ligado, mas o Android não anuncia a porta nesta rede Wi-Fi, então o KeepADB não a encontra. Reiniciar o Wifi-ADB faz o Android anunciá-la de novo. Um computador conectado é desconectado por um instante e a porta muda. O reinício é um desligar e ligar comuns: um temporizador em andamento ou o Modo forçado termina.</string>
+    <string name="status_on_no_endpoint_system">O Wifi-ADB está ligado, mas o KeepADB ainda não encontrou o endereço dele nesta rede Wi-Fi. O Android pode perguntar primeiro se permite o Wifi-ADB nesta rede; se a caixa de diálogo aparecer, confirme-a. Ao reiniciar o Wifi-ADB, o Android pergunta de novo se necessário e anuncia o endereço assim que o Wifi-ADB for permitido: um computador conectado é desconectado por um instante, a porta muda e um temporizador em andamento ou o Modo forçado termina.</string>
+    <string name="status_on_no_wifi_system">O Android mantém o Wifi-ADB ligado sem Wi-Fi, mas nada consegue se conectar. Numa rede Wi-Fi em que você permitiu o Wifi-ADB permanentemente, o Android o inicia de novo sozinho.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive continua desativado aqui: Wi-Fi não fiável</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive continua desativado aqui: Wi-Fi bloqueado</string>
     <string name="home_action_networks">Redes Wi-Fi</string>

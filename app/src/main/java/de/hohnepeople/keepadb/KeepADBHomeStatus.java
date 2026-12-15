@@ -101,6 +101,17 @@ final class KeepADBHomeStatus {
     static Model of(KeepADB.State appState, boolean togglePending,
                     HomeStatusController.KeepAliveWaitingDetail waiting, Network network,
                     boolean wifiConnected) {
+        return of(appState, togglePending, waiting, network, wifiConnected, false);
+    }
+
+    /**
+     * @param systemRestartsWifiAdb whether Android itself keeps Wifi-ADB wanted across Wi-Fi loss
+     *        and restarts the listener (Android 17, #1192); "on" then only means "wanted", so the
+     *        no-Wi-Fi and no-endpoint lines explain what Android does instead
+     */
+    static Model of(KeepADB.State appState, boolean togglePending,
+                    HomeStatusController.KeepAliveWaitingDetail waiting, Network network,
+                    boolean wifiConnected, boolean systemRestartsWifiAdb) {
         if (appState == KeepADB.State.PERMISSION_MISSING) {
             return new Model(R.string.home_state_setup, R.string.home_reason_permission, 0,
                     Action.INSTRUCTIONS);
@@ -128,10 +139,12 @@ final class KeepADBHomeStatus {
             // #1027: Wi-Fi is up but discovery found no endpoint. Saying "no Wi-Fi" was wrong;
             // the restart is the one thing that brings the announcement back.
             return new Model(R.string.home_state_on, R.string.home_reason_no_endpoint,
-                    R.string.status_on_no_endpoint, Action.RESTART);
+                    systemRestartsWifiAdb ? R.string.status_on_no_endpoint_system
+                            : R.string.status_on_no_endpoint, Action.RESTART);
         }
-        return new Model(R.string.home_state_on,
-                connected ? 0 : R.string.home_reason_no_wifi, 0, Action.NONE);
+        if (connected) return new Model(R.string.home_state_on, 0, 0, Action.NONE);
+        return new Model(R.string.home_state_on, R.string.home_reason_no_wifi,
+                systemRestartsWifiAdb ? R.string.status_on_no_wifi_system : 0, Action.NONE);
     }
 
     private static Model waitingModel(HomeStatusController.KeepAliveWaitingDetail waiting, Network network) {

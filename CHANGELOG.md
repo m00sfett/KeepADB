@@ -28,6 +28,34 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.2] - Unreleased
+
+### Fixed
+- **Android 17: status, endpoint and notification follow the system's own Wifi-ADB restarts**
+  (#1192). From Android 17 (API 37, "ADB Wi-Fi 2.0") the system stops the Wifi-ADB listener when
+  Wi-Fi goes and restarts it on a new port when Wi-Fi returns, while `adb_wifi_enabled` stays `1`,
+  so no settings observer fires. Without Keep-Alive the app kept the dead endpoint and never
+  searched again. `KeepADBNetwork`'s process-wide Wi-Fi callback now reports connected/disconnected
+  transitions on API 37+ to `KeepADBEndpointCoordinator.onWifiTransition()`. On loss (without the
+  Keep-Alive service, whose own callback does this) it clears the endpoint, removes the status
+  notification and tells the webhook. On return it starts a new discovery with the existing
+  bounded retry, also while the service runs (its callback may have read the tracker before the
+  new network), unless an endpoint is known or a process-wide discovery runs. That discovery has
+  its own process-wide owner: closing the Quick Settings tile cannot cancel it (a running tile
+  discovery is adopted after an observed loss, not on the tracker's first snapshot). On API 37+
+  without Keep-Alive no discovery sends the recovery pulse, which could leave the setting off if
+  the next Wi-Fi drop interrupted it and nothing would restore it; the endpoint checks this again
+  right before it pulses and the pulse's disable stage once more under its write lock (which the Keep-Alive setter now also
+  takes), as
+  Keep-Alive may have been turned off since the search started (a pulse that already wrote off
+  still restores). On
+  API 37+ without Wi-Fi and without Keep-Alive the status notification is removed instead of keeping the last endpoint, as after a failed
+  discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
+  says Android restarts Wifi-ADB on networks where it was allowed permanently, and without an
+  endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
+  languages). Robolectric coverage drives the tracker's real Wi-Fi callback, with a test override
+  for the Android 17 check.
+
 ## [1.17.1] - 2026-12-12
 
 ### Security
