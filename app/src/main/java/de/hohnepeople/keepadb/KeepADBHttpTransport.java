@@ -38,7 +38,7 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn.setDoOutput(true);
             conn.setFixedLengthStreamingMode(bytes.length);
 
-            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn)) {
+            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn::disconnect)) {
                 try (OutputStream os = conn.getOutputStream()) {
                     os.write(bytes);
                     os.flush();
@@ -73,7 +73,7 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn.setConnectTimeout(TIMEOUT_MS);
             conn.setReadTimeout(TIMEOUT_MS);
 
-            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn)) {
+            try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn::disconnect)) {
                 int code = conn.getResponseCode();
                 if (deadline.fired()) throw new IOException("total request deadline exceeded");
                 Log.d(TAG, "Register delete returned HTTP " + code);

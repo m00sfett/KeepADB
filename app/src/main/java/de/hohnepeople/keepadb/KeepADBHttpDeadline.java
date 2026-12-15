@@ -1,6 +1,5 @@
 package de.hohnepeople.keepadb;
 
-import java.net.HttpURLConnection;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -43,15 +42,16 @@ final class KeepADBHttpDeadline {
 
     private KeepADBHttpDeadline() {}
 
-    static Armed arm(HttpURLConnection connection) {
-        return arm(connection, TOTAL_MS);
+    /** {@code disconnect} is the request's own {@code disconnect()}; no connection is opened here. */
+    static Armed arm(Runnable disconnect) {
+        return arm(disconnect, TOTAL_MS);
     }
 
-    static Armed arm(HttpURLConnection connection, long totalMs) {
+    static Armed arm(Runnable disconnect, long totalMs) {
         AtomicBoolean fired = new AtomicBoolean();
         ScheduledFuture<?> deadline = WATCHDOG.schedule(() -> {
             fired.set(true);
-            connection.disconnect();
+            disconnect.run();
         }, totalMs, TimeUnit.MILLISECONDS);
         return new Armed() {
             @Override

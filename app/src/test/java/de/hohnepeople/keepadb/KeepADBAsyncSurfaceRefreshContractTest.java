@@ -133,8 +133,10 @@ public class KeepADBAsyncSurfaceRefreshContractTest {
     @Test
     public void activityRefreshesStateOnBothEndpointListenerDirections() throws IOException {
         String activity = read("app/src/main/java/de/hohnepeople/keepadb/MainActivity.java");
-        int listenerStart = activity.indexOf("KeepADBEndpointCoordinator.setEndpointListener(");
-        int listenerEnd = activity.indexOf("\n        });", listenerStart);
+        // #1186: the listener is a field, so onPause() can clear exactly this one.
+        int listenerStart = activity.indexOf(
+                "endpointListener = new KeepADBEndpointCoordinator.EndpointListener() {");
+        int listenerEnd = activity.indexOf("\n        };", listenerStart);
         assertTrue(listenerStart >= 0);
         assertTrue(listenerEnd > listenerStart);
         String listener = activity.substring(listenerStart, listenerEnd);
