@@ -177,6 +177,32 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         }
     }
 
+    /** The pulse passed every check with Keep-Alive on; Keep-Alive goes off before it runs. */
+    @Test
+    public void aQueuedPulseDoesNotWriteOffOnAndroid17OnceKeepAliveIsOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+            KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler() {
+                @Override
+                public void runAsync(Runnable runnable) {
+                    KeepADBPreferences.setKeepAliveEnabled(context, false);
+                    super.runAsync(runnable);
+                }
+            };
+            KeepADB.setGatewayForTesting(gateway);
+            KeepADB.setSchedulerForTesting(scheduler);
+            KeepADBPreferences.setKeepAliveEnabled(context, true);
+
+            new KeepADBEndpoint(context, new KeepADBFakeNsdProbe(), scheduler).maybeSendRecoveryPulse(0L);
+            ShadowLooper.idleMainLooper();
+
+            assertEquals(Collections.emptyList(), gateway.writes);
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
     private List<Boolean> pulseWritesWithKeepAliveOff() {
         KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
         KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();

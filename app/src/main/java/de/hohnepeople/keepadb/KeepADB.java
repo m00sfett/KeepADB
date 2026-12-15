@@ -1092,6 +1092,12 @@ final class KeepADB {
                 if (on) surfaces.refreshAll(appContext);
                 return PulseStage.CANCELLED;
             }
+            // #1192: Keep-Alive may have been turned off since the pulse was queued. Only the
+            // disable stage checks this: a pulse that already wrote off must still restore.
+            if (!on && !KeepADBEndpointCoordinator.recoveryPulseAllowed(appContext)) {
+                logPulseCancelled(appContext, pulseToken, stage, "system_restarts_wifi_adb");
+                return PulseStage.CANCELLED;
+            }
             try {
                 boolean rejected = !gateway.write(appContext, on);
                 state.recordAppliedTime(scheduler.elapsedRealtimeMs());
