@@ -89,9 +89,10 @@ are retrospective issue-version records and were never published as separate rel
   the pure logic of `KeepADBFixedPortPairService`, `KeepADBHttpDeadline` and endpoint listener
   ownership; more `AdbIdentity` tests (key pair import, distinct keys, encoded lengths); a
   webhook test with a server that trickles its response until the total deadline ends it.
-- **Stable fixed-port engine tests** (#1199). Closed-port checks in `FixedPortEngineTest` use
-  ports below the ephemeral range, so another socket can no longer take the freed port (or
-  connect to itself on it) and make a closed port look open.
+- **Stable fixed-port engine tests** (#1199). `FixedPortEngineTest` binds its plain test servers
+  and closed-port checks to ports below the default ephemeral ranges, so a socket that asks the
+  system for any free port can no longer take a just-freed port (or connect to itself on it) and
+  make a closed port look open.
 
 ## [1.17.1] - 2026-12-12
 
