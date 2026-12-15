@@ -472,7 +472,7 @@ public class FixedPortEngineTest {
 
     @Test(timeout = 30_000)
     public void teardownWithoutAKeyFailsOnlyWhileThePortIsOpen() throws Exception {
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         FixedPortResult open = engine.teardown(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
         assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, open.reason);
@@ -484,7 +484,7 @@ public class FixedPortEngineTest {
 
     @Test(timeout = 30_000)
     public void recheckWithoutAKeyOnlyProbes_andSkipsWhileAKeyExists() throws Exception {
-        ScriptedAdbServer plain = startPlain(LOOPBACK, 0, ScriptedAdbServer.Auth.ACCEPT);
+        ScriptedAdbServer plain = startPlain(LOOPBACK, freePort(LOOPBACK), ScriptedAdbServer.Auth.ACCEPT);
         FixedPortResult open = engine.recheckWithoutKey(plain.port(), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_FAILED, open.status);
         assertTrue("no AUTH, no service", plain.authTypes.isEmpty() && plain.services.isEmpty());
@@ -532,10 +532,23 @@ public class FixedPortEngineTest {
     }
 
     /** A port nothing listens on right now. */
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_PORT =
+            new java.util.concurrent.atomic.AtomicInteger(20_000);
+
+    /**
+     * A free port below the ephemeral range (#1199): once closed, nothing that binds port 0 can
+     * take it, and a probe to it cannot connect to itself, so a closed port stays refused.
+     */
     private static int freePort(InetAddress bind) throws IOException {
-        try (ServerSocket probe = new ServerSocket(0, 1, bind)) {
-            return probe.getLocalPort();
+        for (int port = NEXT_PORT.getAndIncrement(); port < 32_000;
+                port = NEXT_PORT.getAndIncrement()) {
+            try (ServerSocket probe = new ServerSocket(port, 1, bind)) {
+                return port;
+            } catch (IOException taken) {
+                // In use elsewhere: try the next one.
+            }
         }
+        throw new IOException("no free port below the ephemeral range");
     }
 
     private static void sleep(long millis) {
