@@ -109,8 +109,9 @@ are retrospective issue-version records and were never published as separate rel
   Android 11–16. They name what KeepADB still adds there and warn that the protection rules act
   only while Keep-Alive runs: a manual "on" without Keep-Alive persists across reboots. The texts
   rest on emulator measurements; no physical Android 17 device was available. The store
-  description drops the sentence on backing off after an unconfirmed enable to stay within the
-  4000-character limit; the README keeps it.
+  description replaces its sentence on "Always allow on this network" with the Android 17 sentence
+  and drops the one on backing off after an unconfirmed enable to stay within the 4000-character
+  limit; the README keeps the latter.
 
 ### Testing
 - **More unit coverage** (#1187). New tests for `KeepADBToggleGate`, `KeepADBPrivacySwitches`,

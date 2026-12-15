@@ -105,7 +105,8 @@ What sets KeepADB apart:
   “Always allow on this network” it restarts Wifi-ADB by itself (on a new port each time); on other
   networks it asks again. Keep-Alive's recovery therefore matters mainly on Android 11–16. On
   Android 17 KeepADB still adds the webhook for the changing endpoint, the fixed port, the timer,
-  blocked access points and “Turn off on open Wi-Fi”, Force mode, the tile, widgets and automation.
+  “Turn off on untrusted Wi-Fi” (which also covers blocked access points) and “Turn off on open
+  Wi-Fi”, Force mode, the tile, widgets and automation.
   The protection rules act only while Keep-Alive runs: a manual “on” without Keep-Alive now stays on
   across reboots and comes back on every always-allowed network. If Wifi-ADB should end when you
   leave a network, turn on Keep-Alive with its protection rules or use the timer. This behavior was

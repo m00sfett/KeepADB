@@ -563,9 +563,10 @@ recovery also depend on Android, the manufacturer, and permission state.
 
 On Android 17 (API 37) `adb_wifi_enabled` stays `1` across Wi-Fi loss and reboots, and the system
 restarts Wifi-ADB by itself on networks confirmed with "Always allow on this network" (#1193). The
-trust rule, blocked access points and the open-Wi-Fi rule still decide only while Keep-Alive runs.
-Without Keep-Alive, a manual "on" therefore survives a reboot and returns on every always-allowed
-network; turn on Keep-Alive or use the timer if it should end when you leave a network.
+open-Wi-Fi rule acts only while Keep-Alive runs; the trust rule and blocked access points stop such
+a system restart only while Keep-Alive runs with "Turn off on untrusted Wi-Fi" on. Without
+Keep-Alive, a manual "on" therefore survives a reboot and returns on every always-allowed network;
+turn on Keep-Alive or use the timer if it should end when you leave a network.
 
 The trust rule applies to automatic recovery. Manual toggles in the app, widget, or Quick Settings
 remain deliberate user actions and are not blocked by the allowlist. Lock-screen rules for the
