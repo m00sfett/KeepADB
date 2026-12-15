@@ -1217,6 +1217,9 @@ final class KeepADB {
                             "intentId=" + pulseToken + " stage=enable actual=" + enableActual
                                     + " writeAccepted=" + !enableRejected);
                     surfaces.refreshAll(appContext);
+                    // #1197: a shutdown evaluated during the pause saw "off" and skipped; judge the
+                    // restored "on" now, as it would have been without the pulse.
+                    KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse");
                 } finally {
                     clearActivePulseToken(pulseToken);
                 }
