@@ -1,6 +1,6 @@
 KeepADB helps keep Wifi-ADB, Android’s “Wireless debugging”, available across device restarts, Wi-Fi reconnects, access-point changes, and idle periods.
 
-Toggle Wifi-ADB from the main screen, a Quick Settings tile, or a home-screen widget. An optional foreground service monitors the connection and attempts recovery when Android disables it. Android may ask you to approve Wifi-ADB on Wi-Fi; approve only expected prompts on a network you trust. “Always allow on this network” lets Android enable Wifi-ADB automatically when you reconnect. KeepADB cannot grant that approval itself, and its trusted-network rule only controls where automatic recovery may run. If Android does not confirm an automatic enable, KeepADB backs off instead of retrying rapidly.
+Toggle Wifi-ADB from the main screen, a Quick Settings tile, or a home-screen widget. An optional foreground service monitors the connection and attempts recovery when Android disables it. Android may ask you to approve Wifi-ADB on Wi-Fi; approve only expected prompts on a network you trust. KeepADB cannot grant that approval itself, and its trusted-network rule only controls where automatic recovery may run. On Android 17 the system re-enables Wifi-ADB itself on networks set to “Always allow on this network”; protection rules then act only while Keep-Alive runs.
 
 Features:
 * Quick Settings tile, up to three profile tiles (Keep-Alive, timer, Force, webhook, fixed port), main controls, and launcher shortcuts (Toggle Wifi-ADB, timer, Wi-Fi networks, Settings)

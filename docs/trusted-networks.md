@@ -561,6 +561,13 @@ contradict the start. It responds to completed system boot and app updates. Andr
 normal boot event until the first unlock when device storage is encrypted. Start timing and
 recovery also depend on Android, the manufacturer, and permission state.
 
+On Android 17 (API 37) `adb_wifi_enabled` stays `1` across Wi-Fi loss and reboots, and the system
+restarts Wifi-ADB by itself on networks confirmed with "Always allow on this network" (#1193). The
+open-Wi-Fi rule acts only while Keep-Alive runs; the trust rule and blocked access points stop such
+a system restart only while Keep-Alive runs with "Turn off on untrusted Wi-Fi" on. Without
+Keep-Alive, a manual "on" therefore survives a reboot and returns on every always-allowed network;
+turn on Keep-Alive or use the timer if it should end when you leave a network.
+
 The trust rule applies to automatic recovery. Manual toggles in the app, widget, or Quick Settings
 remain deliberate user actions and are not blocked by the allowlist. Lock-screen rules for the
 tile and notification actions are in the [security policy](../SECURITY.md).
@@ -594,7 +601,7 @@ is available, no band appears. Band is display-only and never contributes to a t
 
 Measurements on AOSP emulators and the Galaxy S20 FE support the cases described above for the
 Android versions tested. They do not cover all manufacturers, Wi-Fi drivers, permission flows, or
-reboot variants. The [measurement summary](trusted-networks-measurement.md) separates measured
+reboot variants. Android 17 was measured on the emulator only. The [measurement summary](trusted-networks-measurement.md) separates measured
 results from open questions; the [full archive](archive/trusted-networks-measurements-2026-09.md)
 preserves the original logs. The current code and manifest are authoritative if a historical
 measurement note conflicts with today's implementation.

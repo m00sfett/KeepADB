@@ -1,2 +1,8 @@
+Security:
+- Webhook requests end at a fixed total deadline; the Tasker plugin's save buttons ignore touches through overlays.
+
 Fixes:
-- Android 17: when Wi-Fi drops, the old address no longer stays on screen or in the notification, and the new port is found by itself after Android restarts Wifi-ADB, also without Keep-Alive. The Home status explains what Android does while Wi-Fi is off or its network dialog is open.
+- Android 17: the endpoint and notification follow Android's own Wifi-ADB restarts, also without Keep-Alive, and an interrupted restart no longer leaves Wifi-ADB off.
+- Keep-Alive no longer mistakes a fresh "on" for a user "off" after a rare race.
+
+Docs: what Android 17 changes and what KeepADB still adds there.
