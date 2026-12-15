@@ -167,8 +167,10 @@ public class KeepADBTileDiscoveryContractTest {
         assertTrue(retryBody.contains("startDiscoveryDirectLocked(appContext, activeDiscoveryOwner);"));
         assertTrue(startBody.contains("claimDiscoveryOwnerLocked(discoveryOwner);"));
         assertTrue(startBody.contains("}, activeDiscoveryOwner == GLOBAL_DISCOVERY_OWNER);"));
+        // #1192: the Wi-Fi return owner is process-wide too; a Tile adopts neither.
         assertTrue(claimBody.contains(
-                "activeDiscoveryOwner == null || activeDiscoveryOwner != GLOBAL_DISCOVERY_OWNER"));
+                "activeDiscoveryOwner == null || discoveryOwner == GLOBAL_DISCOVERY_OWNER"));
+        assertTrue(claimBody.contains("|| !isProcessOwner(activeDiscoveryOwner)"));
         assertTrue(claimBody.contains("activeDiscoveryOwner = discoveryOwner;"));
         assertTrue(discoverBody.contains("!allowRecoveryPulse || recoveryPulseEnabled"));
         assertTrue(discoverBody.contains("stop();"));

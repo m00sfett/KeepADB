@@ -282,7 +282,7 @@
     <string name="home_reason_no_endpoint">주소를 찾을 수 없음</string>
     <string name="home_action_restart_wifi_adb">Wifi-ADB 다시 시작</string>
     <string name="status_on_no_endpoint">Wifi-ADB가 켜져 있지만 이 Wi-Fi에서 Android가 포트를 알리지 않아 KeepADB가 찾을 수 없습니다. Wifi-ADB를 다시 시작하면 Android가 다시 알립니다. 연결된 컴퓨터는 잠시 연결이 끊기고 포트가 바뀝니다. 다시 시작은 일반적인 끄기와 켜기입니다. 실행 중인 타이머나 강제 모드가 끝납니다.</string>
-    <string name="status_on_no_endpoint_system">Wifi-ADB가 켜져 있지만 Android가 아직 이 Wi-Fi에서 대기하지 않습니다. Android가 Wifi-ADB 네트워크 대화상자를 표시하면 확인하세요. Wifi-ADB를 다시 시작하면 대화상자가 다시 표시됩니다. 연결된 컴퓨터는 잠시 연결이 끊기고 포트가 바뀌며, 실행 중인 타이머나 강제 모드가 끝납니다.</string>
+    <string name="status_on_no_endpoint_system">Wifi-ADB가 켜져 있지만 KeepADB가 이 Wi-Fi에서 아직 주소를 찾지 못했습니다. Android가 먼저 이 네트워크에서 Wifi-ADB를 허용할지 물을 수 있습니다. 대화상자가 표시되면 확인하세요. Wifi-ADB를 다시 시작하면 Android가 주소를 다시 알리고 필요하면 다시 묻습니다. 연결된 컴퓨터는 잠시 연결이 끊기고 포트가 바뀌며, 실행 중인 타이머나 강제 모드가 끝납니다.</string>
     <string name="status_on_no_wifi_system">Wi-Fi가 없어도 Android는 Wifi-ADB를 켜 둔 상태로 두지만 연결할 수는 없습니다. Wifi-ADB를 항상 허용한 Wi-Fi에서는 Android가 자동으로 다시 시작합니다.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive가 여기서는 꺼진 상태 유지: Wi-Fi를 신뢰할 수 없음</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive가 여기서는 꺼진 상태 유지: Wi-Fi 차단됨</string>

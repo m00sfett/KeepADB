@@ -332,8 +332,12 @@ final class KeepADB {
      * "listening". Before that, losing Wi-Fi reset the setting to 0.
      */
     static boolean systemRestartsWifiAdb() {
-        return android.os.Build.VERSION.SDK_INT >= 37;
+        Boolean override = systemRestartsWifiAdbOverrideForTesting;
+        return override != null ? override : android.os.Build.VERSION.SDK_INT >= 37;
     }
+
+    /** Test-only (#1192): Robolectric has no API 37 runtime. null in production. */
+    static volatile Boolean systemRestartsWifiAdbOverrideForTesting;
 
     /**
      * Safe wrapper around {@link #isEnabled(Context)} for read paths that must not crash when

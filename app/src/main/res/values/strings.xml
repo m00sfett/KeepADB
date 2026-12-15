@@ -302,7 +302,7 @@
     <string name="home_reason_no_endpoint">Address not found</string>
     <string name="home_action_restart_wifi_adb">Restart Wifi-ADB</string>
     <string name="status_on_no_endpoint">Wifi-ADB is on, but Android does not announce its port on this Wi-Fi, so KeepADB cannot find it. Restarting Wifi-ADB makes Android announce it again. A connected computer is disconnected briefly, and the port changes. The restart is an ordinary off and on: a running timer or Force mode ends.</string>
-    <string name="status_on_no_endpoint_system">Wifi-ADB is switched on, but Android is not listening on this Wi-Fi yet. If Android shows its Wifi-ADB network dialog, confirm it. Restarting Wifi-ADB shows the dialog again: a connected computer is disconnected briefly, the port changes, and a running timer or Force mode ends.</string>
+    <string name="status_on_no_endpoint_system">Wifi-ADB is switched on, but KeepADB has not found its address on this Wi-Fi yet. Android may first ask whether to allow Wifi-ADB on this network; if its dialog shows, confirm it. Restarting Wifi-ADB makes Android announce the address again and ask again where needed: a connected computer is disconnected briefly, the port changes, and a running timer or Force mode ends.</string>
     <string name="status_on_no_wifi_system">Android keeps Wifi-ADB switched on without Wi-Fi, but nothing can connect. On a Wi-Fi where you allowed Wifi-ADB permanently, Android starts it again by itself.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive stays off here: Wi-Fi not trusted</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive stays off here: Wi-Fi blocked</string>

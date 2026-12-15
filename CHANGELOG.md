@@ -36,14 +36,19 @@ are retrospective issue-version records and were never published as separate rel
   Wi-Fi goes and restarts it on a new port when Wi-Fi returns, while `adb_wifi_enabled` stays `1`,
   so no settings observer fires. Without Keep-Alive the app kept the dead endpoint and never
   searched again. `KeepADBNetwork`'s process-wide Wi-Fi callback now reports connected/disconnected
-  transitions on API 37+ to `KeepADBEndpointCoordinator.onWifiTransition()`, which clears the
-  endpoint and tells the webhook on loss, and starts a new discovery (with the existing bounded
-  retry) when Wi-Fi returns. While the Keep-Alive service runs, its own Wi-Fi callback keeps that
-  job. Without Wi-Fi and without Keep-Alive the status notification is removed instead of
-  keeping the last endpoint, as after a failed discovery. On Android 17 the Home status explains
-  that "on" means "wanted": without Wi-Fi it says Android restarts Wifi-ADB on networks where it
-  was allowed permanently, and without an endpoint it points to Android's Wifi-ADB network dialog
-  (two new strings, all languages).
+  transitions on API 37+ to `KeepADBEndpointCoordinator.onWifiTransition()`. On loss (without the
+  Keep-Alive service, whose own callback does this) it clears the endpoint, removes the status
+  notification and tells the webhook. On return it starts a new discovery with the existing
+  bounded retry, also while the service runs (its callback may have read the tracker before the
+  new network), unless an endpoint is known or a process-wide discovery runs. That discovery has
+  its own process-wide owner: closing the Quick Settings tile cannot cancel it (a running tile
+  discovery is adopted), and it never sends the recovery pulse, which could leave the setting off
+  if the next Wi-Fi drop interrupted it. On API 37+ without Wi-Fi and without Keep-Alive the
+  status notification is removed instead of keeping the last endpoint, as after a failed
+  discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
+  says Android restarts Wifi-ADB on networks where it was allowed permanently, and without an
+  endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
+  languages). Robolectric coverage through a test override for the Android 17 check.
 
 ## [1.17.1] - 2026-12-12
 
