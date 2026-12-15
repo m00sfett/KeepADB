@@ -79,14 +79,13 @@ are retrospective issue-version records and were never published as separate rel
   new network), unless an endpoint is known or a process-wide discovery runs. That discovery has
   its own process-wide owner: closing the Quick Settings tile cannot cancel it (a running tile
   discovery is adopted after an observed loss, not on the tracker's first snapshot). On API 37+
-  without Keep-Alive no discovery sends the recovery pulse, which could leave the setting off if
-  the next Wi-Fi drop interrupted it and nothing would restore it; the endpoint checks this again
-  right before it pulses and the pulse's disable stage once more under its write lock (which the Keep-Alive setter now also
-  takes), as
-  Keep-Alive may have been turned off since the search started (a pulse that already wrote off
-  still restores). On
-  API 37+ without Wi-Fi and without Keep-Alive the status notification is removed instead of keeping the last endpoint, as after a failed
-  discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
+  without Keep-Alive no discovery sends the recovery pulse: the next Wi-Fi drop could interrupt it
+  and leave the setting off with nothing to restore it. The endpoint checks this right before it
+  pulses, and the pulse's disable stage checks it again under its write lock, which the Keep-Alive
+  setter now also takes, because Keep-Alive may have been turned off since the search started. A
+  pulse that has already written off still restores. On API 37+ without Wi-Fi and without
+  Keep-Alive the status notification is removed instead of showing the last endpoint, as after a
+  failed discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
   says Android restarts Wifi-ADB on networks where it was allowed permanently, and without an
   endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
   languages). Robolectric coverage drives the tracker's real Wi-Fi callback, with a test override
