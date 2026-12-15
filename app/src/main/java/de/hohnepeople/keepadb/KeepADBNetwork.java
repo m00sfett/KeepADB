@@ -233,6 +233,11 @@ final class KeepADBNetwork {
         wifiCallbackRegisteredOverride = null;
     }
 
+    /** Test-only seam (#1192): the Wi-Fi callback, so tests can deliver Wi-Fi transitions to it. */
+    ConnectivityManager.NetworkCallback wifiCallbackForTesting() {
+        return wifiCallback;
+    }
+
     /** Test-only seam (#676): the VPN callback, so tests can deliver VPN network events to it alone. */
     ConnectivityManager.NetworkCallback vpnCallbackForTesting() {
         return vpnCallback;

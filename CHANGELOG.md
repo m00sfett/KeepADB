@@ -42,13 +42,15 @@ are retrospective issue-version records and were never published as separate rel
   bounded retry, also while the service runs (its callback may have read the tracker before the
   new network), unless an endpoint is known or a process-wide discovery runs. That discovery has
   its own process-wide owner: closing the Quick Settings tile cannot cancel it (a running tile
-  discovery is adopted), and it never sends the recovery pulse, which could leave the setting off
-  if the next Wi-Fi drop interrupted it. On API 37+ without Wi-Fi and without Keep-Alive the
+  discovery is adopted after an observed loss, not on the tracker's first snapshot). On API 37+
+  without Keep-Alive no discovery sends the recovery pulse, which could leave the setting off if
+  the next Wi-Fi drop interrupted it and nothing would restore it. On API 37+ without Wi-Fi and without Keep-Alive the
   status notification is removed instead of keeping the last endpoint, as after a failed
   discovery. On Android 17 the Home status explains that "on" means "wanted": without Wi-Fi it
   says Android restarts Wifi-ADB on networks where it was allowed permanently, and without an
   endpoint that Android may first ask in its Wifi-ADB network dialog (two new strings, all
-  languages). Robolectric coverage through a test override for the Android 17 check.
+  languages). Robolectric coverage drives the tracker's real Wi-Fi callback, with a test override
+  for the Android 17 check.
 
 ## [1.17.1] - 2026-12-12
 

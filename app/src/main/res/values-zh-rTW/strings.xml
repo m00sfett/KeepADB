@@ -282,7 +282,7 @@
     <string name="home_reason_no_endpoint">找不到位址</string>
     <string name="home_action_restart_wifi_adb">重新啟動 Wifi-ADB</string>
     <string name="status_on_no_endpoint">Wifi-ADB 已開啟，但 Android 沒有在此 Wi-Fi 上公布其連接埠，因此 KeepADB 找不到它。重新啟動 Wifi-ADB 會讓 Android 再次公布連接埠。已連線的電腦會短暫中斷，連接埠也會改變。重新啟動就是一般的關閉再開啟：正在執行的計時器或強制模式會結束。</string>
-    <string name="status_on_no_endpoint_system">Wifi-ADB 已開啟，但 KeepADB 尚未在此 Wi-Fi 上找到它的位址。Android 可能會先詢問是否在此網路上允許 Wifi-ADB；如果出現對話方塊，請確認。重新啟動 Wifi-ADB 會讓 Android 再次公布位址，並在需要時再次詢問：已連線的電腦會短暫中斷，連接埠會改變，正在執行的計時器或強制模式會結束。</string>
+    <string name="status_on_no_endpoint_system">Wifi-ADB 已開啟，但 KeepADB 尚未在此 Wi-Fi 上找到它的位址。Android 可能會先詢問是否在此網路上允許 Wifi-ADB；如果出現對話方塊，請確認。重新啟動 Wifi-ADB 後，Android 會在需要時再次詢問，並在允許 Wifi-ADB 後公布位址：已連線的電腦會短暫中斷，連接埠會改變，正在執行的計時器或強制模式會結束。</string>
     <string name="status_on_no_wifi_system">沒有 Wi-Fi 時 Android 仍保持 Wifi-ADB 開啟，但無法連線。在你已永久允許 Wifi-ADB 的 Wi-Fi 上，Android 會自行重新啟動它。</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive 在此保持關閉：Wi-Fi 未信任</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive 在此保持關閉：Wi-Fi 已被封鎖</string>

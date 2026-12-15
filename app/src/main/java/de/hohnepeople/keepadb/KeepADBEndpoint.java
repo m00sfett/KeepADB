@@ -370,6 +370,11 @@ final class KeepADBEndpoint {
         return true;
     }
 
+    /** Test-only (#1192): whether the running discovery may send the recovery pulse. */
+    synchronized boolean isRecoveryPulseEnabledForTesting() {
+        return recoveryPulseEnabled;
+    }
+
     static synchronized void resetForTesting() {
         lastRecoveryPulseAtMs = -RECOVERY_PULSE_COOLDOWN_MS;
     }

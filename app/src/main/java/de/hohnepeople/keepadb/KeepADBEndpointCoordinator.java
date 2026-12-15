@@ -38,6 +38,12 @@ final class KeepADBEndpointCoordinator {
      * the setting off.
      */
     private static final Object WIFI_RETURN_OWNER = new Object();
+    /**
+     * #1192 review: a loss was seen since the last return. Only then is a "connected" callback a
+     * return that may adopt a running tile search; the tracker's first snapshot after process
+     * start also reports "connected" and must not keep a tile-only search alive.
+     */
+    private static boolean wifiLossObserved;
 
     private static KeepADBEndpoint endpoint;
     private static String currentHost;
@@ -202,6 +208,7 @@ final class KeepADBEndpointCoordinator {
         currentEndpointVerifiedAtMs = 0;
         endpointListener = null;
         lastOffEvent = null;
+        wifiLossObserved = false;
         resetReachableConfirmed();
         verificationInFlight = false;
         verificationWorkerStartCountForTesting = 0;
@@ -273,10 +280,13 @@ final class KeepADBEndpointCoordinator {
             // Also while the service runs: its onAvailable() may have read this tracker before it
             // saw the new network and skipped discovery (Codex review). Idempotent otherwise.
             synchronized (KeepADBEndpointCoordinator.class) {
+                boolean returned = wifiLossObserved;
+                wifiLossObserved = false;
                 if (currentHost != null || isProcessOwner(activeDiscoveryOwner)) return;
                 if (activeDiscoveryOwner != null) {
-                    // A tile's discovery is already running: keep it, but out of the tile's reach.
-                    activeDiscoveryOwner = WIFI_RETURN_OWNER;
+                    // A tile's discovery is already running: after a real return keep it, but
+                    // out of the tile's reach.
+                    if (returned) activeDiscoveryOwner = WIFI_RETURN_OWNER;
                     return;
                 }
             }
@@ -284,6 +294,9 @@ final class KeepADBEndpointCoordinator {
                     "rediscover");
             refreshInternal(appContext, WIFI_RETURN_OWNER);
             return;
+        }
+        synchronized (KeepADBEndpointCoordinator.class) {
+            wifiLossObserved = true;
         }
         // The service's own onLost() does all of this and more while it runs.
         if (KeepADBService.isForegroundRunning()) return;
@@ -297,6 +310,15 @@ final class KeepADBEndpointCoordinator {
         }
         KeepADBRegisterClient.markUnavailableAsync(appContext);
         refresh(appContext);
+    }
+
+    /**
+     * #1192 review: the recovery pulse writes 0 and then 1. On Android 17 a Wi-Fi drop between the
+     * two writes leaves the setting off, and without Keep-Alive nothing restores it, while the
+     * system would have restarted the listener by itself. So no pulse there, whichever search.
+     */
+    private static boolean recoveryPulseAllowed(Context appContext) {
+        return !KeepADB.systemRestartsWifiAdb() || KeepADBPreferences.isKeepAliveEffective(appContext);
     }
 
     private static boolean isProcessOwner(Object owner) {
@@ -650,7 +672,7 @@ final class KeepADBEndpointCoordinator {
                         "no_live_endpoint");
                 postSurfaceRefresh(appContext);
             }
-        }, activeDiscoveryOwner == GLOBAL_DISCOVERY_OWNER);
+        }, activeDiscoveryOwner == GLOBAL_DISCOVERY_OWNER && recoveryPulseAllowed(appContext));
     }
 
     private static void claimDiscoveryOwnerLocked(Object discoveryOwner) {

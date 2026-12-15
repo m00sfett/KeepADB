@@ -34,7 +34,7 @@ public class KeepADBTimerContractTest {
     private static final Map<String, Integer> EFFECTIVE_SITES = new LinkedHashMap<>();
 
     static {
-        EFFECTIVE_SITES.put("KeepADBEndpointCoordinator.java", 4);
+        EFFECTIVE_SITES.put("KeepADBEndpointCoordinator.java", 5);
         EFFECTIVE_SITES.put("KeepADBWidgetState.java", 1);
         EFFECTIVE_SITES.put("KeepADBSelfPairCleanup.java", 1);
         EFFECTIVE_SITES.put("KeepADBNetworkTrustPrompt.java", 1);
