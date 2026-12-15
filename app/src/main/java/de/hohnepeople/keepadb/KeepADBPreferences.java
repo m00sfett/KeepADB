@@ -302,7 +302,10 @@ final class KeepADBPreferences {
         // #962: a decision about Keep-Alive voids a pending self-pairing cleanup.
         KeepADBSelfPairCleanup.supersede(context);
         SharedPreferences prefs = prefs(context);
-        prefs.edit().putBoolean(KEY_KEEP_ALIVE, enabled).apply();
+        // #1192: under the lock in which the recovery pulse checks Keep-Alive and writes off.
+        synchronized (KeepADB.class) {
+            prefs.edit().putBoolean(KEY_KEEP_ALIVE, enabled).apply();
+        }
         KeepADBWarningState.observe(context);
         refreshWidgetState(context);
     }
