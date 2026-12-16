@@ -691,6 +691,9 @@ public class KeepADBResourceContractTest {
         result.put("network_ap_removed_toast", new Object[] {stringWitness});
         result.put("network_ap_rename_title", new Object[] {integerWitness});
         result.put("settings_backup_import_message", new Object[] {integerWitness, integerWitness});
+        result.put("settings_backup_import_level", new Object[] {stringWitness});
+        result.put("settings_backup_import_switches_off", new Object[] {stringWitness});
+        result.put("settings_backup_import_webhook_host", new Object[] {stringWitness});
         result.put("settings_automation_rejected", new Object[] {integerWitness, stringWitness});
         result.put("plugin_caller", new Object[] {stringWitness});
         result.put("plugin_unknown_message", new Object[] {stringWitness});

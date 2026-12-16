@@ -275,8 +275,7 @@ final class KeepADBTaskerPlugin {
         Outcome outcome = outcome(response);
         boolean mayComplete = config.token == null
                 ? response.result != KeepADBAutomation.Result.REJECTED_TOKEN
-                : KeepADBAutomation.tokenMatches(KeepADBPreferences.getAutomationToken(app),
-                        config.token);
+                : KeepADBAutomation.isValidToken(app, config.token);
         return new Outcome(outcome.resultCode, outcome.variables, mayComplete);
     }
 

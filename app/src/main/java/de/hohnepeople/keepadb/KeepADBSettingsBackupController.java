@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Toast;
@@ -341,7 +342,9 @@ final class KeepADBSettingsBackupController {
         // Same order as KeepADBSettingsBackup.PROTECTION_SWITCHES.
         int[] titles = {R.string.untrusted_shutdown_title, R.string.open_network_shutdown_title,
                 R.string.security_check_title};
-        for (int i = 0; i < titles.length; i++) {
+        // The security check exists on Android 12+ only (#860).
+        int count = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? titles.length : titles.length - 1;
+        for (int i = 0; i < count; i++) {
             if (!Boolean.TRUE.equals(after.get(KeepADBSettingsBackup.PROTECTION_SWITCHES[i]))) {
                 off.add(activity.getString(titles[i]));
             }

@@ -663,7 +663,7 @@ final class KeepADBSettingsBackup {
 
     /**
      * True when {@code after} trusts a network {@code before} does not (wider level, a new access
-     * point or name, a lifted block) or turns a protection switch off.
+     * point or name, a lifted block, a lower security baseline) or turns a protection switch off.
      */
     static boolean weakensProtection(Map<String, ?> before, Map<String, ?> after) {
         for (String key : PROTECTION_SWITCHES) {
@@ -673,7 +673,26 @@ final class KeepADBSettingsBackup {
         }
         Set<String> granted = grants(before);
         if (!granted.contains("*") && !granted.containsAll(grants(after))) return true;
+        // A lower or missing security baseline lets a weaker twin of a trusted access point pass.
+        Map<String, Integer> was = baselines(before);
+        for (Map.Entry<String, Integer> entry : baselines(after).entrySet()) {
+            Integer previous = was.get(entry.getKey());
+            if (previous != null && entry.getValue() < previous) return true;
+        }
         return !blocked(after).containsAll(blocked(before));
+    }
+
+    /** Trusted address to its recorded security tier, 0 (unknown) without one. */
+    private static Map<String, Integer> baselines(Map<String, ?> prefs) {
+        Map<String, Integer> baselines = new HashMap<>();
+        for (Integer id : ids(stringOrNull(prefs.get(KEY_TRUSTED_IDS)))) {
+            Object bssid = prefs.get("trusted_network_" + id + "_bssid");
+            Object tier = prefs.get("trusted_network_" + id + "_security");
+            if (!(bssid instanceof String)) continue;
+            baselines.putIfAbsent(((String) bssid).toLowerCase(java.util.Locale.ROOT),
+                    tier instanceof Integer ? (Integer) tier : KeepADBNetworkSecurity.TIER_UNKNOWN);
+        }
+        return baselines;
     }
 
     /** What the policy trusts: "*" for every unblocked network, else access points and names. */

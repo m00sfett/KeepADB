@@ -959,7 +959,7 @@ public class KeepADBTaskerPluginTest {
     }
 
     @Test
-    public void fireReceiverReportsATokenRejectionThroughTheCompletionIntentToo() {
+    public void aValidTokenCompletesEvenWhenTheActionDoesNotSucceed() {
         installHosts();
         String token = enable();
         // A valid token whose action is refused still ends through the completion.

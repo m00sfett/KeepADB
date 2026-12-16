@@ -77,8 +77,9 @@ Enable Tasker's *Continue Task After Error* if you want to handle errors in your
 > broadcast and does not populate the variables — set a timeout above *None* or re-save the action.
 >
 > A request with a wrong token, or without the token that its action needs, gets no completion
-> intent (#1205): Tasker still ends the action at once through the ordered broadcast result, while
-> MacroDroid waits for its timeout. The "off" actions and the status need no token and are answered
+> intent (#1205), and neither does a request that ends as `disabled` (interface off) or
+> `invalid_config`: Tasker still ends the action at once through the ordered broadcast result,
+> while MacroDroid waits for its timeout. The "off" actions and the status need no token and are answered
 > through the completion intent as usual.
 
 ### Plugin condition (Tasker, Automate)

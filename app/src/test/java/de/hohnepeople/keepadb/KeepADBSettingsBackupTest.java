@@ -486,6 +486,7 @@ public class KeepADBSettingsBackupTest {
     @Test
     public void importPreviewFlagsEveryWeakerProtection() throws Exception {
         configureDevice();
+        prefs.edit().putInt("trusted_network_1_security", KeepADBNetworkSecurity.TIER_PERSONAL).commit();
         assertFalse("own export", weakens(s -> { }));
         assertTrue("all networks", weakens(s -> put(s, "trusted_network_mode", "all_wifi")));
         assertTrue("untrusted shutdown off", weakens(s -> put(s, "untrusted_shutdown_enabled", false)));
@@ -495,6 +496,9 @@ public class KeepADBSettingsBackupTest {
         assertTrue("renamed under trust by name",
                 weakens(s -> put(s, "trusted_network_1_label", "Neighbour")));
         assertTrue("lifted block", weakens(s -> put(s, "blocked_ssids", new org.json.JSONArray())));
+        assertTrue("lower security baseline", weakens(s -> put(s, "trusted_network_1_security", 1)));
+        assertTrue("dropped security baseline", weakens(s -> s.remove("trusted_network_1_security")));
+        assertFalse("address case only", weakens(s -> put(s, "trusted_network_1_bssid", "AA:BB:CC:DD:EE:01")));
         // Stricter or unchanged protection is no warning.
         assertFalse("trust by name off", weakens(s -> put(s, "trust_by_name", false)));
         assertFalse("omitted protection defaults stay", weakens(s -> {

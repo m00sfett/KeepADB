@@ -278,6 +278,11 @@ final class KeepADBAutomation {
         return Base64.encodeToString(bytes, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
     }
 
+    /** Whether {@code presented} is the stored token (#1205: the plugin's completion gate). */
+    static boolean isValidToken(Context app, String presented) {
+        return tokenMatches(KeepADBPreferences.getAutomationToken(app), presented);
+    }
+
     /** Constant-time comparison; a missing stored or presented token never matches. */
     static boolean tokenMatches(String stored, String presented) {
         if (stored == null || stored.isEmpty() || presented == null || presented.isEmpty()) {

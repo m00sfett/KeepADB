@@ -114,7 +114,8 @@ Wi-Fi, security check), and the host and port of the file's webhook URL, without
 When the import would weaken the protection compared with the device, the dialog opens with a
 warning. Weaker means any of: a protection switch goes from on to off; the file trusts a network
 the device does not (the "all Wi-Fi networks" level, a new trusted access point address, a new name
-under trust by name or the legacy name list); or it lifts a block. A stricter or equal file shows
+under trust by name or the legacy name list); it lowers or drops the security baseline of an
+access point that stays trusted; or it lifts a block. A stricter or equal file shows
 no warning. The comparison is `KeepADBSettingsBackup.weakensProtection` over the stored values and
 `afterImport`, the values the commit would leave.
 
