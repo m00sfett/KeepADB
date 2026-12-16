@@ -30,6 +30,18 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.3] - Unreleased
+
+### Security
+- **Settings import shows the protection it leaves and warns when a file weakens it** (#1206,
+  extends #1179). The confirmation dialog now names the protection level after the import, the
+  protection switches that will be off (untrusted Wi-Fi, open Wi-Fi, security check) and the host
+  and port of an included webhook URL. It opens with a warning when the file would weaken the
+  device's protection: a protection switch going from on to off, a wider level, a new trusted
+  access point address or name, or a lifted block. `KeepADBSettingsBackup.afterImport` computes
+  the values the commit would leave (sharing the key replacement rule with `commit`), and
+  `weakensProtection` compares them with the stored ones.
+
 ## [1.17.2] - 2026-12-15
 
 ### Security

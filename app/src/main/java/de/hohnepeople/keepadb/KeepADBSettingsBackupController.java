@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
@@ -15,8 +16,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * #1001: the Settings card that exports and imports the settings file
@@ -322,17 +326,43 @@ final class KeepADBSettingsBackupController {
     private void confirmImport(Uri uri, KeepADBSettingsBackup.Snapshot snapshot) {
         final int generation = readGeneration;
         pendingImport = uri;
-        String message = activity.getString(R.string.settings_backup_import_message,
-                snapshot.trustedAccessPointCount(), snapshot.blockedCount())
-                + "\n\n" + activity.getString(snapshot.hasWebhookUrl()
-                        ? R.string.settings_backup_import_webhook_included
-                        : R.string.settings_backup_import_webhook_absent);
+        Map<String, ?> before = KeepADBSettingsBackup.currentSettings(activity);
+        Map<String, Object> after = KeepADBSettingsBackup.afterImport(before, snapshot);
+        StringBuilder message = new StringBuilder();
+        // #1206: a file from elsewhere can widen the trust or turn protection off; say so first.
+        if (KeepADBSettingsBackup.weakensProtection(before, after)) {
+            message.append(activity.getString(R.string.settings_backup_import_weaker)).append("\n\n");
+        }
+        message.append(activity.getString(R.string.settings_backup_import_message,
+                snapshot.trustedAccessPointCount(), snapshot.blockedCount()));
+        message.append("\n\n").append(activity.getString(R.string.settings_backup_import_level,
+                KeepADBForceNotice.levelLabel(activity, KeepADBSettingsBackup.protectionLevel(after))));
+        List<String> off = new ArrayList<>();
+        // Same order as KeepADBSettingsBackup.PROTECTION_SWITCHES.
+        int[] titles = {R.string.untrusted_shutdown_title, R.string.open_network_shutdown_title,
+                R.string.security_check_title};
+        for (int i = 0; i < titles.length; i++) {
+            if (!Boolean.TRUE.equals(after.get(KeepADBSettingsBackup.PROTECTION_SWITCHES[i]))) {
+                off.add(activity.getString(titles[i]));
+            }
+        }
+        if (!off.isEmpty()) {
+            message.append("\n").append(activity.getString(R.string.settings_backup_import_switches_off,
+                    TextUtils.join(", ", off)));
+        }
+        message.append("\n\n").append(activity.getString(snapshot.hasWebhookUrl()
+                ? R.string.settings_backup_import_webhook_included
+                : R.string.settings_backup_import_webhook_absent));
+        String host = KeepADBSettingsBackup.webhookHost(snapshot);
+        if (host != null) {
+            message.append("\n").append(activity.getString(R.string.settings_backup_import_webhook_host, host));
+        }
         if (snapshot.omitsPreservedProtectionKeys()) {
-            message += "\n\n" + activity.getString(R.string.settings_backup_import_protection_kept);
+            message.append("\n\n").append(activity.getString(R.string.settings_backup_import_protection_kept));
         }
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.settings_backup_import_title)
-                .setMessage(message)
+                .setMessage(message.toString())
                 .setPositiveButton(R.string.settings_backup_import_confirm,
                         (d, w) -> {
                             if (generation == readGeneration) applyImport(snapshot);

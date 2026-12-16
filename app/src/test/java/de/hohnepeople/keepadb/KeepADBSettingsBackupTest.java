@@ -473,6 +473,67 @@ public class KeepADBSettingsBackupTest {
         assertEquals(KeepADBSettingsBackup.MAX_NEXT_ID, prefs.getInt("trusted_ssid_next_id", -1));
     }
 
+    /** #1206: imports the edited export of the configured device into a preview, nothing written. */
+    private boolean weakens(java.util.function.Consumer<JSONObject> edit) throws Exception {
+        JSONObject root = new JSONObject(exportNow(true));
+        edit.accept(root.getJSONObject("settings"));
+        KeepADBSettingsBackup.Snapshot snapshot = KeepADBSettingsBackup.parse(root.toString());
+        Map<String, ?> before = KeepADBSettingsBackup.currentSettings(context);
+        return KeepADBSettingsBackup.weakensProtection(before,
+                KeepADBSettingsBackup.afterImport(before, snapshot));
+    }
+
+    @Test
+    public void importPreviewFlagsEveryWeakerProtection() throws Exception {
+        configureDevice();
+        assertFalse("own export", weakens(s -> { }));
+        assertTrue("all networks", weakens(s -> put(s, "trusted_network_mode", "all_wifi")));
+        assertTrue("untrusted shutdown off", weakens(s -> put(s, "untrusted_shutdown_enabled", false)));
+        assertTrue("open shutdown off", weakens(s -> put(s, "open_network_shutdown_enabled", false)));
+        assertTrue("security check off", weakens(s -> put(s, "trusted_network_security_check", false)));
+        assertTrue("new access point", weakens(s -> put(s, "trusted_network_1_bssid", "aa:bb:cc:dd:ee:77")));
+        assertTrue("renamed under trust by name",
+                weakens(s -> put(s, "trusted_network_1_label", "Neighbour")));
+        assertTrue("lifted block", weakens(s -> put(s, "blocked_ssids", new org.json.JSONArray())));
+        // Stricter or unchanged protection is no warning.
+        assertFalse("trust by name off", weakens(s -> put(s, "trust_by_name", false)));
+        assertFalse("omitted protection defaults stay", weakens(s -> {
+            s.remove("open_network_shutdown_enabled");
+            s.remove("trusted_network_security_check");
+        }));
+        assertFalse("fewer access points", weakens(s -> {
+            put(s, "trusted_network_ids", "1");
+            for (String field : new String[]{"label", "bssid", "name", "ssid", "security"}) {
+                s.remove("trusted_network_2_" + field);
+            }
+        }));
+    }
+
+    @Test
+    public void importPreviewNamesLevelAndWebhookHostOnly() throws Exception {
+        configureDevice();
+        JSONObject root = new JSONObject(exportNow(true));
+        root.getJSONObject("settings").put("trusted_network_mode", "all_wifi")
+                .put("register_webhook_url", "http://127.0.0.1:8080/hook?token=abc");
+        KeepADBSettingsBackup.Snapshot snapshot = KeepADBSettingsBackup.parse(root.toString());
+        Map<String, Object> after = KeepADBSettingsBackup.afterImport(
+                KeepADBSettingsBackup.currentSettings(context), snapshot);
+        assertEquals(KeepADBTrustedNetwork.ProtectionLevel.LEGACY_ALL_WIFI,
+                KeepADBSettingsBackup.protectionLevel(after));
+        assertEquals("127.0.0.1:8080", KeepADBSettingsBackup.webhookHost(snapshot));
+        assertEquals(KeepADBTrustedNetwork.ProtectionLevel.BALANCED,
+                KeepADBSettingsBackup.protectionLevel(KeepADBSettingsBackup.currentSettings(context)));
+        assertNull(KeepADBSettingsBackup.webhookHost(KeepADBSettingsBackup.parse(exportNow(false))));
+    }
+
+    private static void put(JSONObject settings, String key, Object value) {
+        try {
+            settings.put(key, value);
+        } catch (org.json.JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private static void assertInvalid(String settingsBody) {
         assertRejected("{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
                 + settingsBody + "}}", KeepADBSettingsBackup.Error.INVALID_VALUE);

@@ -799,6 +799,10 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="settings_backup_import_webhook_included">Staat Webhook-synchronisatie uit, dan vervangt de Webhook-URL uit het bestand de jouwe en blijft synchronisatie uit tot je die aanzet. Staat ze aan, dan blijft je huidige Webhook-URL.</string>
     <string name="settings_backup_import_webhook_absent">Het bestand bevat geen Webhook-URL; je huidige Webhook-instelling blijft.</string>
     <string name="settings_backup_import_protection_kept">Beveiligingsinstellingen die niet in het bestand staan, behouden hun huidige waarde op dit apparaat.</string>
+    <string name="settings_backup_import_weaker">Let op: dit bestand verlaagt je bescherming. Keep-Alive zou dan meer wifinetwerken vertrouwen of Wifi-ADB in minder netwerken uitschakelen. Importeer alleen een bestand dat je zelf hebt gemaakt.</string>
+    <string name="settings_backup_import_level">Beschermingsniveau na het importeren: %1$s</string>
+    <string name="settings_backup_import_switches_off">Uit na het importeren: %1$s</string>
+    <string name="settings_backup_import_webhook_host">Webhook-bestemming in het bestand: %1$s</string>
     <string name="settings_backup_import_confirm">Importeren</string>
     <string name="settings_backup_import_done">Instellingen geïmporteerd</string>
     <string name="settings_backup_import_done_webhook_off">Instellingen geïmporteerd. Webhook-synchronisatie staat uit tot je die aanzet.</string>

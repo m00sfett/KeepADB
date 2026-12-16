@@ -801,6 +801,10 @@
     <string name="settings_backup_import_webhook_included">Якщо синхронізацію Webhook вимкнено, URL Webhook із файлу замінить ваш, а синхронізація залишиться вимкненою, доки ви її не ввімкнете. Якщо вона ввімкнена, поточний URL Webhook залишається.</string>
     <string name="settings_backup_import_webhook_absent">У файлі немає URL Webhook; ваше поточне налаштування Webhook залишається.</string>
     <string name="settings_backup_import_protection_kept">Налаштування захисту, яких немає у файлі, зберігають свої поточні значення на цьому пристрої.</string>
+    <string name="settings_backup_import_weaker">Увага: цей файл знижує захист. Keep-Alive довірятиме більшій кількості мереж Wi-Fi або вимикатиме Wifi-ADB у меншій кількості мереж. Імпортуйте лише файл, створений вами.</string>
+    <string name="settings_backup_import_level">Рівень захисту після імпорту: %1$s</string>
+    <string name="settings_backup_import_switches_off">Вимкнено після імпорту: %1$s</string>
+    <string name="settings_backup_import_webhook_host">Адреса вебхука у файлі: %1$s</string>
     <string name="settings_backup_import_confirm">Імпортувати</string>
     <string name="settings_backup_import_done">Налаштування імпортовано</string>
     <string name="settings_backup_import_done_webhook_off">Налаштування імпортовано. Синхронізація Webhook вимкнена, доки ви її не ввімкнете.</string>

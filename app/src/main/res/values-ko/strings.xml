@@ -798,6 +798,10 @@
     <string name="settings_backup_import_webhook_included">Webhook 동기화가 꺼져 있으면 파일의 Webhook URL이 현재 URL을 대체하고, 직접 켤 때까지 동기화는 꺼진 상태로 유지됩니다. 동기화가 켜져 있으면 현재 Webhook URL이 유지됩니다.</string>
     <string name="settings_backup_import_webhook_absent">파일에 Webhook URL이 없습니다. 현재 Webhook 설정은 그대로 유지됩니다.</string>
     <string name="settings_backup_import_protection_kept">파일에 없는 보호 설정은 이 기기의 현재 값이 그대로 유지됩니다.</string>
+    <string name="settings_backup_import_weaker">경고: 이 파일은 보호 수준을 낮춥니다. Keep-Alive가 더 많은 Wi-Fi를 신뢰하거나 더 적은 네트워크에서 Wifi-ADB를 끕니다. 직접 만든 파일만 가져오세요.</string>
+    <string name="settings_backup_import_level">가져온 후 보호 수준: %1$s</string>
+    <string name="settings_backup_import_switches_off">가져온 후 꺼짐: %1$s</string>
+    <string name="settings_backup_import_webhook_host">파일의 웹훅 대상: %1$s</string>
     <string name="settings_backup_import_confirm">가져오기</string>
     <string name="settings_backup_import_done">설정을 가져왔습니다</string>
     <string name="settings_backup_import_done_webhook_off">설정을 가져왔습니다. 직접 켤 때까지 Webhook 동기화는 꺼져 있습니다.</string>

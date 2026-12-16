@@ -92,7 +92,7 @@ The import reads at most 256 KiB and validates the whole file before it writes a
   parsing.
 
 Any violation rejects the file and nothing changes. After a confirmation that shows the number of
-trusted access points and blocked networks, the file replaces every managed key in one
+trusted access points and blocked networks and the protection after the import (below), the file replaces every managed key in one
 `SharedPreferences` commit: keys the file does not name return to their defaults. Three exceptions:
 
 - Without a webhook URL in the file, the stored URL and its on/off state stay as they are.
@@ -107,6 +107,16 @@ trusted access points and blocked networks, the file replaces every managed key 
   (for example, an export from an older KeepADB version), the device keeps its current stored value
   for that protection instead of turning it off; the confirmation dialog notes this when a file
   omits either key.
+
+The confirmation also shows what the protection will be after the import (#1206): the protection
+level, the protection switches that will be off (turn off on untrusted Wi-Fi, turn off on open
+Wi-Fi, security check), and the host and port of the file's webhook URL, without path or query.
+When the import would weaken the protection compared with the device, the dialog opens with a
+warning. Weaker means any of: a protection switch goes from on to off; the file trusts a network
+the device does not (the "all Wi-Fi networks" level, a new trusted access point address, a new name
+under trust by name or the legacy name list); or it lifts a block. A stricter or equal file shows
+no warning. The comparison is `KeepADBSettingsBackup.weakensProtection` over the stored values and
+`afterImport`, the values the commit would leave.
 
 If the preference file cannot be written to storage, Android has still applied the values in
 memory; KeepADB reconciles everything with them as below and then reports that they may not
