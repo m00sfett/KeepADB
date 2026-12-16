@@ -239,10 +239,21 @@ final class KeepADBTaskerPlugin {
     static final class Outcome {
         final int resultCode;
         final Bundle variables;
+        /**
+         * #1205: whether the host's completion intent may carry this outcome: a valid bundle with
+         * the valid token, or with no token for a request that needs none (the "off" requests and
+         * the status, whose saved configurations hold no token).
+         */
+        final boolean mayComplete;
 
         Outcome(int resultCode, Bundle variables) {
+            this(resultCode, variables, false);
+        }
+
+        Outcome(int resultCode, Bundle variables, boolean mayComplete) {
             this.resultCode = resultCode;
             this.variables = variables;
+            this.mayComplete = mayComplete;
         }
     }
 
@@ -261,7 +272,12 @@ final class KeepADBTaskerPlugin {
         KeepADBAutomation.Response response =
                 KeepADBAutomation.process(app, config.request.action, config.token);
         if (response == null) return failure(RESULT_DISABLED);
-        return outcome(response);
+        Outcome outcome = outcome(response);
+        boolean mayComplete = config.token == null
+                ? response.result != KeepADBAutomation.Result.REJECTED_TOKEN
+                : KeepADBAutomation.tokenMatches(KeepADBPreferences.getAutomationToken(app),
+                        config.token);
+        return new Outcome(outcome.resultCode, outcome.variables, mayComplete);
     }
 
     static Outcome outcome(KeepADBAutomation.Response response) {
@@ -485,8 +501,18 @@ final class KeepADBTaskerPlugin {
      * broadcast, so it is only ever sent as a broadcast, only to an explicit component of another
      * app (never to KeepADB itself, so the completion cannot reach its own receivers), and with
      * every URI grant, selector and clip data stripped.
+     *
+     * <p>#1205: and only when {@link Outcome#mayComplete}: never for a broken bundle, a wrong token
+     * or a missing one that the request needs, so such a request cannot make KeepADB send a
+     * broadcast of the sender's choosing under KeepADB's identity. It gets the ordered-broadcast
+     * result only (Tasker ends the action on it; MacroDroid waits for its timeout). A valid
+     * request that needs no token still completes, so the "off" requests keep working in every
+     * host; that path stays open to any app (residual risk in SECURITY.md).
      */
     static Intent completionIntent(Context app, Intent fireIntent, Outcome outcome) {
+        if (!outcome.mayComplete) {
+            return null;
+        }
         String uri;
         try {
             uri = fireIntent.getStringExtra(EXTRA_COMPLETION_INTENT);

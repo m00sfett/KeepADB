@@ -41,6 +41,14 @@ are retrospective issue-version records and were never published as separate rel
   access point address or name, or a lifted block. `KeepADBSettingsBackup.afterImport` computes
   the values the commit would leave (sharing the key replacement rule with `commit`), and
   `weakensProtection` compares them with the stored ones.
+- **Plugin completion intents only for authenticated or tokenless-by-design requests** (#1205).
+  `KeepADBPluginFireReceiver` forwarded the host's completion intent for every outcome, so any app
+  could send `FIRE_SETTING` with an invalid bundle or a wrong token and have KeepADB broadcast an
+  intent of its choosing under KeepADB's identity. `Outcome.mayComplete` now allows the completion
+  only for a valid bundle with the valid token, or with no token for a request that needs none
+  (Wifi-ADB off, Keep-Alive off, status), so the "off" actions keep ending at once in MacroDroid.
+  Other requests get the ordered result only: Tasker ends the action on it, MacroDroid waits for
+  its timeout. The tokenless path remains a documented residual risk in `SECURITY.md`.
 - **mDNS endpoint discovery bounds its resolve queue** (#1207). Any app or LAN peer can announce
   `_adb-tls-connect._tcp` services; `KeepADBEndpoint` queued every one without limit. The queue now
   holds at most 32 services and each service name once (`offerBounded`); dropped announcements are
