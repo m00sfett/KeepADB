@@ -232,8 +232,9 @@ them again, for example after a reinstall, which otherwise loses every setting. 
 protection level, trusted and blocked networks, the network rules, the privacy, notification and
 webhook options, and the webhook URL unless you leave it out. KeepADB never uploads it; keep it
 private, since it names your networks. An import checks the whole file first and applies it
-completely or not at all. It never grants the system permission and never turns Wifi-ADB,
-Keep-Alive or webhook reporting on. The first page of the setup assistant offers the same import
+completely or not at all. Its confirmation shows the protection level and switches the file
+leaves and the webhook destination, and warns when the file would weaken your protection. It never
+grants the system permission and never turns Wifi-ADB, Keep-Alive or webhook reporting on. The first page of the setup assistant offers the same import
 before the steps start. The [settings backup guide](docs/settings-backup.md) lists
 what is and is not included.
 

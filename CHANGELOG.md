@@ -55,6 +55,16 @@ are retrospective issue-version records and were never published as separate rel
   holds at most 32 services and each service name once (`offerBounded`); dropped announcements are
   counted and logged once per discovery as the diagnostics event `mdns_resolve_queue`.
 
+### Testing
+- **Device checks for #1205-#1207** (2026-12-16). Emulator API 36.1: the import dialog in English
+  and German with a weakening file (warning, level, switches, webhook host) and an equivalent file
+  (no warning); the import applies the values and leaves Wifi-ADB and webhook sync off. Emulator
+  API 30: the security check is left out of the dialog. Endpoint discovery found the endpoint via
+  mDNS in about one second without dropped services. CUBOT P60 (Android 12) with MacroDroid 6.3.6
+  and "wait until finished": a tokenless "Keep-Alive off" and a status read with the valid token
+  each got their completion within about 30 ms; a status read with a stale token was rejected and
+  got none.
+
 ## [1.17.2] - 2026-12-15
 
 ### Security
