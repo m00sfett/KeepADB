@@ -41,6 +41,10 @@ are retrospective issue-version records and were never published as separate rel
   access point address or name, or a lifted block. `KeepADBSettingsBackup.afterImport` computes
   the values the commit would leave (sharing the key replacement rule with `commit`), and
   `weakensProtection` compares them with the stored ones.
+- **mDNS endpoint discovery bounds its resolve queue** (#1207). Any app or LAN peer can announce
+  `_adb-tls-connect._tcp` services; `KeepADBEndpoint` queued every one without limit. The queue now
+  holds at most 32 services and each service name once (`offerBounded`); dropped announcements are
+  counted and logged once per discovery as the diagnostics event `mdns_resolve_queue`.
 
 ## [1.17.2] - 2026-12-15
 
