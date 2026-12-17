@@ -202,6 +202,27 @@ def parse_strings(path: Path) -> tuple[dict, set]:
     return units, translatable_false
 
 
+RES_GLOB = str(REPO_ROOT / "app/src/main/res/values*/strings.xml")
+TEXT_RE = re.compile(r'<(string|item)(?=[\s>])[^>]*>(.*?)</\1>', re.S)
+INLINE_TAG_RE = re.compile(r'<[^>]*>')
+
+
+def unescaped_quotes(content: str) -> list[str]:
+    """#1215: visible string text with an ASCII double quote that is not escaped as \\".
+    aapt2 drops such quotes silently. Quotes inside tags (name="...", inline markup
+    attributes) are XML attributes and are ignored."""
+    found = []
+    for _tag, body in TEXT_RE.findall(content):
+        visible = INLINE_TAG_RE.sub("", body)
+        backslashes = 0
+        for ch in visible:
+            if ch == '"' and backslashes % 2 == 0:
+                found.append(visible.strip())
+                break
+            backslashes = backslashes + 1 if ch == "\\" else 0
+    return found
+
+
 def base_key(display_key: str) -> str:
     """Strips a "[quantity]"/"[index]" suffix back to the ALLOWLIST/reference key."""
     return display_key.split("[", 1)[0]
@@ -212,6 +233,15 @@ def self_check():
     sample = ('<string-array name="a"><item>x</item></string-array>'
               '<string name="b">y</string><string>z</string>')
     assert STRING_RE.findall(sample) == [(' name="b"', 'y'), ('', 'z')], STRING_RE.findall(sample)
+    # #1215: attribute quotes and escaped quotes pass, a bare quote in visible text fails.
+    ok = ('<string name="a" translatable="false">Run \\"adb devices\\"</string>'
+          '<string name="b">See <a href="https://x.test">here</a></string>'
+          '<string-array name="c"><item>\\"x\\"</item></string-array>')
+    assert unescaped_quotes(ok) == [], unescaped_quotes(ok)
+    bad = ('<string name="a">Run "adb devices"</string>'
+           '<string name="b">x \\\\"y"</string>'
+           '<plurals name="p"><item quantity="one">"one"</item></plurals>')
+    assert len(unescaped_quotes(bad)) == 3, unescaped_quotes(bad)
 
 
 def main() -> int:
@@ -266,6 +296,18 @@ def main() -> int:
                 orphans.append(f"{key}: Sprache {lang!r} erzeugt keinen Treffer mehr")
 
     exit_code = 0
+
+    quote_findings = []
+    for path_str in sorted(glob.glob(RES_GLOB)):
+        for text in unescaped_quotes(Path(path_str).read_text(encoding="utf-8")):
+            quote_findings.append((Path(path_str).parent.name, text))
+    if quote_findings:
+        exit_code = 1
+        print(f"check-i18n: {len(quote_findings)} String(s) mit unmaskiertem \" im sichtbaren Text "
+              "(aapt2 verwirft es stillschweigend, #1215):\n")
+        for folder, text in quote_findings:
+            print(f"  {folder}/strings.xml: {text[:120]!r}")
+        print('\nAls \\" maskieren oder typografische Anführungszeichen der Sprache verwenden.\n')
 
     if findings:
         exit_code = 1
