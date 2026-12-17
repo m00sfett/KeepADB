@@ -46,6 +46,14 @@ public class KeepADBServiceStartActivity extends Activity {
      * process that captured them.
      */
     private static final String PROCESS_TOKEN = java.util.UUID.randomUUID().toString();
+    /**
+     * #1219: one id per launch. The instance fields below reset when the system recreates this
+     * activity while the process (and its token) lives on, so the id is what keeps a request from
+     * acting twice: the first instance that acts on it or gives it up claims it for the process.
+     */
+    private static final String EXTRA_REQUEST = "de.hohnepeople.keepadb.extra.START_REQUEST";
+    private static final int MAX_CLAIMED = 32;
+    private static final java.util.LinkedHashSet<String> CLAIMED = new java.util.LinkedHashSet<>();
     private static final String ACTION_SYNC = "sync";
     private static final String ACTION_ENABLE = "enable";
     private static final String ACTION_PROFILE = "profile";
@@ -81,6 +89,11 @@ public class KeepADBServiceStartActivity extends Activity {
         // Never finish here: a pending keyguard callback or an async profile write still needs
         // this activity alive. Every path that sets done finishes the activity itself.
         if (done) return;
+        if (isClaimed(getIntent())) {
+            // #1219: an earlier instance of this activity already acted on it or gave it up.
+            skip("trampoline already_handled");
+            return;
+        }
         String action = getIntent().getStringExtra(EXTRA_ACTION);
         if (isEnableAction(action)
                 && !PROCESS_TOKEN.equals(getIntent().getStringExtra(EXTRA_PROCESS))) {
@@ -141,7 +154,8 @@ public class KeepADBServiceStartActivity extends Activity {
 
     /** Keyguard answer: acts only once the activity is resumed, so the start counts as foreground. */
     private void onUnlockResult(boolean succeeded) {
-        if (done) return;
+        // #1219: the answer to a destroyed instance's prompt; its recreated successor asked again.
+        if (done || isDestroyed()) return;
         unlockDone = true;
         if (!succeeded && KeepADBToggleGate.isDeviceLockedForEnable(this)) {
             skip("trampoline unlock_failed");
@@ -159,20 +173,25 @@ public class KeepADBServiceStartActivity extends Activity {
 
     /** #1109 review: a cancelled prompt ends the request, even if the device is unlocked later. */
     private void onUnlockCancelled() {
-        if (!done) skip("trampoline unlock_cancelled");
+        if (!done && !isDestroyed()) skip("trampoline unlock_cancelled");
     }
 
     private void skip(String detail) {
         KeepADBDiagnostics.event(this, "user_action", "tile", "skipped", detail);
+        claim(getIntent());
         done = true;
         finish();
     }
 
     private void run() {
         if (done) return;
+        Intent intent = getIntent();
+        if (!claim(intent)) {
+            skip("trampoline already_handled");
+            return;
+        }
         done = true;
         handler.removeCallbacks(expireResume);
-        Intent intent = getIntent();
         String action = intent.getStringExtra(EXTRA_ACTION);
         long generation = intent.getLongExtra(EXTRA_GENERATION, 0L);
         // #586, #1109 review: an unlock seen earlier does not count if the device locked again.
@@ -295,6 +314,27 @@ public class KeepADBServiceStartActivity extends Activity {
                 .putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_GENERATION, generation));
     }
 
+    /** #1219: false when another instance claimed this request already. */
+    private static boolean claim(Intent intent) {
+        String id = intent.getStringExtra(EXTRA_REQUEST);
+        if (id == null) return true;
+        synchronized (CLAIMED) {
+            if (!CLAIMED.add(id)) return false;
+            if (CLAIMED.size() > MAX_CLAIMED) {
+                CLAIMED.remove(CLAIMED.iterator().next());
+            }
+            return true;
+        }
+    }
+
+    private static boolean isClaimed(Intent intent) {
+        String id = intent.getStringExtra(EXTRA_REQUEST);
+        if (id == null) return false;
+        synchronized (CLAIMED) {
+            return CLAIMED.contains(id);
+        }
+    }
+
     private static boolean launch(TileService tile, Intent extras) {
         // A distinct action per request keeps a pending PendingIntent of another tile or slot from
         // being updated by this one (PendingIntent identity ignores extras).
@@ -303,6 +343,7 @@ public class KeepADBServiceStartActivity extends Activity {
                         + "_" + extras.getIntExtra(EXTRA_SLOT, 0))
                 .putExtras(extras)
                 .putExtra(EXTRA_PROCESS, PROCESS_TOKEN)
+                .putExtra(EXTRA_REQUEST, java.util.UUID.randomUUID().toString())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

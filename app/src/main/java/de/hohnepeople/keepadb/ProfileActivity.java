@@ -51,6 +51,8 @@ public class ProfileActivity extends Activity {
     private String fixedPortConfirmedPending;
     private boolean noTimerWarningDismissed;
     private AlertDialog fixedPortDialog;
+    /** #1220: the manual "add tile" hint of API 30-32, dismissed with the activity. */
+    private AlertDialog addTileHint;
 
     static Intent intent(Context context, int slot, boolean confirmForce) {
         return new Intent(context, ProfileActivity.class)
@@ -174,6 +176,7 @@ public class ProfileActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (forceDialog != null) forceDialog.dismiss();
+        if (addTileHint != null) addTileHint.dismiss();
         if (fixedPortDialog != null) {
             fixedPortDialog.setOnDismissListener(null);
             fixedPortDialog.dismiss();
@@ -350,6 +353,11 @@ public class ProfileActivity extends Activity {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
     }
 
+    /** Tests: the open manual "add tile" hint, or null. */
+    AlertDialog getAddTileHintForTesting() {
+        return addTileHint;
+    }
+
     /** Tests: the open fixed-port confirmation, or null. */
     AlertDialog getFixedPortDialog() {
         return fixedPortDialog;
@@ -419,10 +427,14 @@ public class ProfileActivity extends Activity {
                 return;
             }
         }
-        new AlertDialog.Builder(this)
+        if (addTileHint != null) addTileHint.dismiss();
+        addTileHint = new AlertDialog.Builder(this)
                 .setMessage(getString(R.string.profile_add_tile_manual,
                         KeepADBProfileTileService.defaultName(this, slot)))
                 .setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener(d -> {
+                    if (addTileHint == d) addTileHint = null;
+                })
                 .show();
     }
 }

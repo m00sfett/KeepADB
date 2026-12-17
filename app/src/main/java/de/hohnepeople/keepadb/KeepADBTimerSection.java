@@ -43,6 +43,8 @@ final class KeepADBTimerSection {
         }
     };
     private boolean adbOn;
+    /** #1220: the open duration chooser, dismissed on replacement and with the activity. */
+    private AlertDialog choice;
 
     KeepADBTimerSection(Activity activity, Runnable onChanged) {
         this.activity = activity;
@@ -134,6 +136,7 @@ final class KeepADBTimerSection {
     }
 
     private void showChoice() {
+        dismissChoice();
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(adbOn ? R.string.timer_dialog_title_limit : R.string.timer_dialog_title_start)
                 .setItems(KeepADBTimerText.durations(activity), (d, which) -> {
@@ -143,7 +146,22 @@ final class KeepADBTimerSection {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         dialog.setOwnerActivity(activity);
+        dialog.setOnDismissListener(d -> {
+            if (choice == d) choice = null;
+        });
+        choice = dialog;
         dialog.show();
+    }
+
+    /** #1220: called from the activity's onDestroy(), so no window outlives it. */
+    void dismissChoice() {
+        AlertDialog open = choice;
+        choice = null;
+        if (open != null) open.dismiss();
+    }
+
+    AlertDialog getChoiceForTesting() {
+        return choice;
     }
 
     private void startTimer(KeepADBTimer.Duration duration) {

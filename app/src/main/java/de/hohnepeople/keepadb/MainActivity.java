@@ -226,6 +226,7 @@ public class MainActivity extends Activity {
             settingsMenu = null;
         }
         if (activeLanguageSelectionDialog != null) activeLanguageSelectionDialog.dismiss();
+        if (timerSection != null) timerSection.dismissChoice(); // #1220
         activeLanguageSelectionDialog = null;
         if (statusController != null) statusController.destroy();
         if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
