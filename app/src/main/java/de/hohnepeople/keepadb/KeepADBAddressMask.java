@@ -112,8 +112,7 @@ final class KeepADBAddressMask {
         String[] parts = trimmed.toUpperCase(Locale.ROOT).split(":", -1);
         if (parts.length != 6) return MASKED;
         for (String part : parts) {
-            if (part.length() != 2 || Character.digit(part.charAt(0), 16) < 0
-                    || Character.digit(part.charAt(1), 16) < 0) {
+            if (part.length() != 2 || !isAsciiHex(part.charAt(0)) || !isAsciiHex(part.charAt(1))) {
                 return MASKED;
             }
         }
@@ -171,7 +170,7 @@ final class KeepADBAddressMask {
             }
             if (group.length() > 4) return false;
             for (int c = 0; c < group.length(); c++) {
-                if (Character.digit(group.charAt(c), 16) < 0) return false;
+                if (!isAsciiHex(group.charAt(c))) return false;
             }
             count++;
         }
@@ -189,17 +188,24 @@ final class KeepADBAddressMask {
         for (String part : parts) {
             if (part.isEmpty() || part.length() > 3) return null;
             for (int i = 0; i < part.length(); i++) {
-                if (!Character.isDigit(part.charAt(i))) return null;
+                // ASCII only: Character.isDigit() also takes full-width and other script digits.
+                char c = part.charAt(i);
+                if (c < '0' || c > '9') return null;
             }
             if (Integer.parseInt(part) > 255) return null;
         }
         return parts;
     }
 
+    private static boolean isAsciiHex(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    }
+
     private static boolean isDigits(String value) {
         if (value.isEmpty()) return false;
         for (int i = 0; i < value.length(); i++) {
-            if (!Character.isDigit(value.charAt(i))) return false;
+            char c = value.charAt(i);
+            if (c < '0' || c > '9') return false;
         }
         return true;
     }

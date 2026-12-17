@@ -277,6 +277,12 @@ public class KeepADBAddressMaskTest {
         assertEquals("***", KeepADBAddressMask.maskHost("1:2:3:4:5:6:7:8:9"));
         assertEquals("***", KeepADBAddressMask.maskHost("12345::1"));
         assertEquals("***", KeepADBAddressMask.maskHost("fe80::host.name"));
+        // Review: only ASCII hex digits and ASCII decimal digits make an address.
+        assertEquals("[***]:80", KeepADBAddressMask.maskEndpointForDisplay("[\uff43\uff41\uff46\uff45::1]:80"));
+        assertEquals("***", KeepADBAddressMask.maskHost("::ffff:\uff11\uff19\uff12.168.1.1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("\uff11\uff19\uff12.168.1.1"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]:\uff18\uff10"));
+        assertEquals("***", KeepADBAddressMask.maskBssid("\uff41a:bb:cc:dd:ee:01"));
     }
 
     @Test
