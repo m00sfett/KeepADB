@@ -146,7 +146,10 @@ without plugin support.
   new token resets the counter.
 - **Flood damping:** Requests without a valid token write at most one diagnostic journal line per
   kind every 10 seconds (the next line notes how many were skipped), and the rejection count is
-  saved at most once every 10 seconds.
+  saved at most once every 10 seconds. An "off" request without a token that finds the same state
+  as one that changed nothing in the last 10 seconds gets that request's result without switching
+  or refreshing again (#1211); a changed state, a request with a valid token or any "on" request
+  ends this shortcut.
 
 ### Sending a request
 
