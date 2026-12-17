@@ -800,7 +800,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="settings_backup_import_webhook_absent">Het bestand bevat geen Webhook-URL; je huidige Webhook-instelling blijft.</string>
     <string name="settings_backup_import_protection_kept">Beveiligingsinstellingen die niet in het bestand staan, behouden hun huidige waarde op dit apparaat.</string>
     <string name="settings_backup_import_weaker">Let op: dit bestand verlaagt je bescherming. Keep-Alive zou dan meer wifinetwerken vertrouwen of Wifi-ADB in minder netwerken uitschakelen. Importeer alleen een bestand dat je zelf hebt gemaakt.</string>
-    <string name="settings_backup_import_duplicates">Meerdere keren vermelde access points: %1$d. Voor elk telt alleen de eerste vermelding, net als wanneer Keep-Alive actief is.</string>
+    <string name="settings_backup_import_duplicates">Meerdere keren vermelde access points: %1$d. Voor elk gebruikt de beveiligingscontrole de eerste vermelding, net als wanneer Keep-Alive actief is.</string>
     <string name="settings_backup_import_level">Beschermingsniveau na het importeren: %1$s</string>
     <string name="settings_backup_import_switches_off">Uit na het importeren: %1$s</string>
     <string name="settings_backup_import_webhook_host">Webhook-bestemming in het bestand: %1$s</string>

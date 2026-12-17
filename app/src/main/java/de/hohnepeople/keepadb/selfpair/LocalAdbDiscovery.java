@@ -37,6 +37,10 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
         void discoverServices(String serviceType, NsdManager.DiscoveryListener listener);
         void stopServiceDiscovery(NsdManager.DiscoveryListener listener);
         void resolveService(NsdServiceInfo serviceInfo, NsdManager.ResolveListener listener);
+
+        /** #1212: Android 14+ can end a resolve that timed out; earlier releases cannot. */
+        default void stopServiceResolution(NsdManager.ResolveListener listener) {
+        }
     }
 
     private final Bridge nsd;
@@ -49,6 +53,11 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     static final long RETRY_DELAY_MS = 250;
     /** #1212: a resolve whose callback never arrives must not block the queue for the session. */
     static final long RESOLVE_TIMEOUT_MS = 5_000;
+    /** #1212: how long a queued entry waits for a timed-out resolve to free the platform slot. */
+    static final long ORPHAN_WAIT_MS = 30_000;
+    private static final int ACTIVE = 0;
+    private static final int ORPHAN = 1;
+    private static final int DONE = 2;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ArrayDeque<NsdServiceInfo> pending = new ArrayDeque<>();
@@ -62,6 +71,11 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     private final Map<String, Integer> ports = new LinkedHashMap<>();
     private boolean resolving;
     private boolean stopped;
+    /** Resolves that timed out but have not answered the platform yet (#1212). */
+    private int orphanedResolves;
+    /** The head of the queue waits for an orphan to free the platform's resolve slot (#1212). */
+    private boolean waitingForPlatform;
+    private int platformWaits;
 
     LocalAdbDiscovery(NsdManager nsd, String type, Runnable onChange) {
         this(nsd == null ? null : new Bridge() {
@@ -79,6 +93,18 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             public void resolveService(
                     NsdServiceInfo serviceInfo, NsdManager.ResolveListener listener) {
                 nsd.resolveService(serviceInfo, listener);
+            }
+
+            @Override
+            public void stopServiceResolution(NsdManager.ResolveListener listener) {
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    return;
+                }
+                try {
+                    nsd.stopServiceResolution(listener);
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "cannot stop a timed-out resolve: " + e);
+                }
             }
         }, type, onChange);
     }
@@ -154,7 +180,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
 
     /** NsdManager resolves one service at a time on older releases, so queue them. */
     private void resolveNext() {
-        if (resolving || stopped || pending.isEmpty()) {
+        if (resolving || stopped || waitingForPlatform || pending.isEmpty()) {
             return;
         }
         resolving = true;
@@ -169,128 +195,199 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             resolveNext();
             return;
         }
-        // #1212: the first of callback or timeout settles this resolve; whatever comes later is ignored.
-        final boolean[] settled = {false};
-        handler.postDelayed(() -> {
-            synchronized (LocalAdbDiscovery.this) {
-                if (settled[0] || stopped) {
+        // #1212: ACTIVE until the platform answers or the timeout frees the queue. A timed-out
+        // resolve stays an orphan until its callback arrives: on Android < 13 it still holds the
+        // platform's single resolve slot, and a late answer is still a valid candidate.
+        final int[] phase = {ACTIVE};
+        final NsdManager.ResolveListener listener = new NsdManager.ResolveListener() {
+            @Override
+            public void onResolveFailed(NsdServiceInfo info, int errorCode) {
+                int was = finish(phase);
+                if (was == DONE) {
                     return;
                 }
-                settled[0] = true;
-                Log.w(TAG, "resolve timed out for " + type);
-                if (token.equals(announced.get(name))) {
-                    announced.remove(name);
+                Log.w(TAG, "resolve failed for " + type + ": " + errorCode);
+                if (was == ORPHAN) {
+                    release();
+                    return;
                 }
+                if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE && waitForOrphan(next, token, attempt)) {
+                    return;
+                }
+                if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE
+                        && attempt < MAX_ALREADY_ACTIVE_RETRIES
+                        && requeue(next, token, attempt + 1)) {
+                    scheduleDeferredRetry();
+                    return;
+                }
+                release();
+                done(false);
+            }
+
+            @Override
+            public void onResolutionStopped(NsdServiceInfo info) {
+                // Android 14+: the answer to stopServiceResolution() after a timeout.
+                if (finish(phase) == ORPHAN) {
+                    release();
+                }
+            }
+
+            /** Re-queues when NsdManager reports FAILURE_ALREADY_ACTIVE (Android < 13 single-resolve limit). */
+            private boolean requeue(NsdServiceInfo service, Integer entryToken, int nextAttempt) {
+                synchronized (LocalAdbDiscovery.this) {
+                    if (stopped || pending.size() >= MAX_PENDING
+                            || entryToken == null || !entryToken.equals(announced.get(name))) {
+                        return false;
+                    }
+                    pending.add(service);
+                    pendingTokens.add(entryToken);
+                    pendingRetries.add(nextAttempt);
+                    return true;
+                }
+            }
+
+            /**
+             * #1212: the slot is held by a timed-out resolve, not by a competitor that finishes
+             * soon; this entry waits at the head of the queue for that orphan's answer instead of
+             * spending its retries.
+             */
+            private boolean waitForOrphan(NsdServiceInfo service, Integer entryToken, int sameAttempt) {
+                synchronized (LocalAdbDiscovery.this) {
+                    if (stopped || orphanedResolves == 0
+                            || entryToken == null || !entryToken.equals(announced.get(name))) {
+                        return false;
+                    }
+                    pending.addFirst(service);
+                    pendingTokens.addFirst(entryToken);
+                    pendingRetries.addFirst(sameAttempt);
+                    resolving = false;
+                    waitingForPlatform = true;
+                    final int wait = ++platformWaits;
+                    handler.postDelayed(() -> {
+                        synchronized (LocalAdbDiscovery.this) {
+                            if (!waitingForPlatform || wait != platformWaits || stopped) {
+                                return;
+                            }
+                            // The orphan never answered: fall back to the bounded retries.
+                            Log.w(TAG, "orphaned resolve never answered for " + type);
+                            orphanedResolves = 0;
+                            waitingForPlatform = false;
+                            resolveNext();
+                        }
+                    }, ORPHAN_WAIT_MS);
+                    return true;
+                }
+            }
+
+            private void scheduleDeferredRetry() {
+                handler.postDelayed(() -> {
+                    synchronized (LocalAdbDiscovery.this) {
+                        resolving = false;
+                        if (!stopped) {
+                            resolveNext();
+                        }
+                    }
+                }, RETRY_DELAY_MS);
+            }
+
+            /** A rejected candidate must not keep occupying one of the bounded slots. */
+            private void release() {
+                synchronized (LocalAdbDiscovery.this) {
+                    if (token != null && token.equals(announced.get(name))) {
+                        announced.remove(name);
+                    }
+                }
+            }
+
+            @Override
+            public void onServiceResolved(NsdServiceInfo info) {
+                int was = finish(phase);
+                if (was == DONE) {
+                    return;
+                }
+                boolean local = isLocalAddress(info.getHost());
+                boolean changed = false;
+                int resolved = info.getPort();
+                if (local && resolved > 0 && resolved <= 65535) {
+                    synchronized (LocalAdbDiscovery.this) {
+                        if (!stopped && token != null && token.equals(announced.get(name))) {
+                            Integer port = resolved;
+                            changed = !port.equals(ports.remove(name));
+                            ports.put(name, port);
+                        }
+                    }
+                } else {
+                    release();
+                }
+                if (was == ACTIVE) {
+                    done(changed);
+                } else {
+                    notifyIfChanged(changed);
+                }
+            }
+
+            private void done(boolean changed) {
+                synchronized (LocalAdbDiscovery.this) {
+                    resolving = false;
+                    resolveNext();
+                }
+                notifyIfChanged(changed);
+            }
+        };
+        handler.postDelayed(() -> {
+            synchronized (LocalAdbDiscovery.this) {
+                if (phase[0] != ACTIVE || stopped) {
+                    return;
+                }
+                phase[0] = ORPHAN;
+                orphanedResolves++;
+                Log.w(TAG, "resolve timed out for " + type);
                 resolving = false;
                 resolveNext();
             }
+            nsd.stopServiceResolution(listener);
         }, RESOLVE_TIMEOUT_MS);
         try {
-            nsd.resolveService(next, new NsdManager.ResolveListener() {
-                private boolean settle() {
-                    synchronized (LocalAdbDiscovery.this) {
-                        if (settled[0]) {
-                            return false;
-                        }
-                        settled[0] = true;
-                        return true;
-                    }
-                }
-
-                @Override
-                public void onResolveFailed(NsdServiceInfo info, int errorCode) {
-                    if (!settle()) {
-                        return;
-                    }
-                    Log.w(TAG, "resolve failed for " + type + ": " + errorCode);
-                    if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE
-                            && attempt < MAX_ALREADY_ACTIVE_RETRIES
-                            && requeue(next, token, attempt + 1)) {
-                        scheduleDeferredRetry();
-                        return;
-                    }
-                    release();
-                    done(false);
-                }
-
-                /** Re-queues when NsdManager reports FAILURE_ALREADY_ACTIVE (Android < 13 single-resolve limit). */
-                private boolean requeue(NsdServiceInfo service, Integer entryToken, int nextAttempt) {
-                    synchronized (LocalAdbDiscovery.this) {
-                        if (stopped || pending.size() >= MAX_PENDING
-                                || entryToken == null || !entryToken.equals(announced.get(name))) {
-                            return false;
-                        }
-                        pending.add(service);
-                        pendingTokens.add(entryToken);
-                        pendingRetries.add(nextAttempt);
-                        return true;
-                    }
-                }
-
-                private void scheduleDeferredRetry() {
-                    handler.postDelayed(() -> {
-                        synchronized (LocalAdbDiscovery.this) {
-                            resolving = false;
-                            if (!stopped) {
-                                resolveNext();
-                            }
-                        }
-                    }, RETRY_DELAY_MS);
-                }
-
-                /** A rejected candidate must not keep occupying one of the bounded slots. */
-                private void release() {
-                    synchronized (LocalAdbDiscovery.this) {
-                        if (token != null && token.equals(announced.get(name))) {
-                            announced.remove(name);
-                        }
-                    }
-                }
-
-                @Override
-                public void onServiceResolved(NsdServiceInfo info) {
-                    if (!settle()) {
-                        return;
-                    }
-                    boolean local = isLocalAddress(info.getHost());
-                    boolean changed = false;
-                    int resolved = info.getPort();
-                    if (local && resolved > 0 && resolved <= 65535) {
-                        synchronized (LocalAdbDiscovery.this) {
-                            if (!stopped && token != null && token.equals(announced.get(name))) {
-                                Integer port = resolved;
-                                changed = !port.equals(ports.remove(name));
-                                ports.put(name, port);
-                            }
-                        }
-                    } else {
-                        release();
-                    }
-                    done(changed);
-                }
-
-                private void done(boolean changed) {
-                    boolean notify;
-                    synchronized (LocalAdbDiscovery.this) {
-                        resolving = false;
-                        resolveNext();
-                        notify = changed && !stopped;
-                    }
-                    if (notify) {
-                        onChange.run();
-                    }
-                }
-            });
+            nsd.resolveService(next, listener);
         } catch (RuntimeException e) {
             Log.w(TAG, "resolve threw for " + type + ": " + e);
             synchronized (this) {
-                settled[0] = true;
+                phase[0] = DONE;
                 if (token != null && token.equals(announced.get(name))) {
                     announced.remove(name);
                 }
                 resolving = false;
                 resolveNext();
             }
+        }
+    }
+
+    /**
+     * Ends one resolve and returns the phase it was in. A late answer from an orphan lets an entry
+     * that waits for the platform slot go on.
+     */
+    private int finish(int[] phase) {
+        synchronized (this) {
+            int was = phase[0];
+            phase[0] = DONE;
+            if (was == ORPHAN) {
+                orphanedResolves = Math.max(0, orphanedResolves - 1);
+                if (orphanedResolves == 0 && waitingForPlatform) {
+                    waitingForPlatform = false;
+                    resolveNext();
+                }
+            }
+            return was;
+        }
+    }
+
+    private void notifyIfChanged(boolean changed) {
+        boolean notify;
+        synchronized (this) {
+            notify = changed && !stopped;
+        }
+        if (notify) {
+            onChange.run();
         }
     }
 

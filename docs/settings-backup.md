@@ -113,12 +113,13 @@ level, the protection switches that will be off (turn off on untrusted Wi-Fi, tu
 Wi-Fi, security check), and the host and port of the file's webhook URL, without path or query.
 When the import would weaken the protection compared with the device, the dialog opens with a
 warning. Weaker means any of: a protection switch goes from on to off; the file sets a wider
-protection preset, even with an empty allowlist (#1209); the file trusts a network the device does
-not (the "all Wi-Fi networks" level, a new trusted access point address, a new name
+Balanced protection where the device has Maximum security, even with an empty allowlist (#1209);
+the file trusts a network the device does not (the "all Wi-Fi networks" level, a new trusted access point address, a new name
 under trust by name or the legacy name list); it lowers or drops the security baseline of an
 access point that stays trusted; or it lifts a block. A stricter or equal file shows
-no warning. When an access point is listed more than once, only its first entry counts, at runtime
-and in this comparison, and the dialog says how many access points the file lists twice (#1209). The comparison is `KeepADBSettingsBackup.weakensProtection` over the stored values and
+no warning. When an access point is listed more than once, the security check uses the baseline of
+its first entry, at runtime and in this comparison (the names of all its entries still count for
+trust by name), and the dialog says how many access points the file lists twice (#1209). The comparison is `KeepADBSettingsBackup.weakensProtection` over the stored values and
 `afterImport`, the values the commit would leave.
 
 If the preference file cannot be written to storage, Android has still applied the values in

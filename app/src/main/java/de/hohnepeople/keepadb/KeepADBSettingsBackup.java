@@ -667,8 +667,13 @@ final class KeepADBSettingsBackup {
      * point or name, a lifted block, a lower security baseline) or turns a protection switch off.
      */
     static boolean weakensProtection(Map<String, ?> before, Map<String, ?> after) {
-        // #1209: a wider preset is a warning even while the allowlist is still empty.
-        if (presetRank(protectionLevel(after)) > presetRank(protectionLevel(before))) return true;
+        // #1209: Maximum security to Balanced widens the policy even while the allowlist is empty
+        // and no derived name shows up in the grants below. Other preset pairs are compared by
+        // their grants (the legacy name list can be narrower than Balanced).
+        if (protectionLevel(before) == KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY
+                && protectionLevel(after) == KeepADBTrustedNetwork.ProtectionLevel.BALANCED) {
+            return true;
+        }
         for (String key : PROTECTION_SWITCHES) {
             if (Boolean.TRUE.equals(before.get(key)) && !Boolean.TRUE.equals(after.get(key))) {
                 return true;
@@ -685,19 +690,10 @@ final class KeepADBSettingsBackup {
         return !blocked(after).containsAll(blocked(before));
     }
 
-    /** How widely a preset trusts, narrowest first. */
-    private static int presetRank(KeepADBTrustedNetwork.ProtectionLevel level) {
-        switch (level) {
-            case MAXIMUM_SECURITY: return 0;
-            case BALANCED: return 1;
-            case LEGACY_NAME_LIST: return 2;
-            default: return 3;
-        }
-    }
-
     /**
-     * #1209: how many access points the allowlist names more than once. Only the first entry of
-     * each counts while Keep-Alive runs, and the import preview compares that same entry.
+     * #1209: how many access points the allowlist names more than once. Only the security baseline
+     * of the first entry counts while Keep-Alive runs, and the import preview compares that one;
+     * the names of all entries still count for trust by name.
      */
     static int duplicateAccessPoints(Map<String, ?> prefs) {
         Set<String> seen = new HashSet<>();

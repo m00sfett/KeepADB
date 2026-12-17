@@ -818,7 +818,7 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="settings_backup_import_webhook_absent">The file has no webhook URL; your current webhook setting stays.</string>
     <string name="settings_backup_import_protection_kept">Protection settings not listed in the file keep their current values on this device.</string>
     <string name="settings_backup_import_weaker">Warning: this file lowers your protection. Keep-Alive would then trust more Wi-Fi networks or turn Wifi-ADB off in fewer of them. Import only a file you made yourself.</string>
-    <string name="settings_backup_import_duplicates">Access points listed more than once: %1$d. For each of them only the first entry counts, just as while Keep-Alive runs.</string>
+    <string name="settings_backup_import_duplicates">Access points listed more than once: %1$d. For each of them the security check uses the first entry, just as while Keep-Alive runs.</string>
     <string name="settings_backup_import_level">Protection level after the import: %1$s</string>
     <string name="settings_backup_import_switches_off">Off after the import: %1$s</string>
     <string name="settings_backup_import_webhook_host">Webhook destination in the file: %1$s</string>

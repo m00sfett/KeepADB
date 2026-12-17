@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Locale;
 
@@ -267,6 +268,27 @@ public class KeepADBAddressMaskTest {
         assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]junk"));
         assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]:12ab"));
         assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1"));
+        // Review: a hex-looking first group must not survive when the whole value is no address.
+        assertEquals("[***]", KeepADBAddressMask.maskEndpointForDisplay("[db:5432]"));
+        assertEquals("[***]:80", KeepADBAddressMask.maskEndpointForDisplay("[cafe:babe]:80"));
+        assertEquals("***", KeepADBAddressMask.maskHost("abc:def"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80::1::2"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80:::1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("1:2:3:4:5:6:7:8:9"));
+        assertEquals("***", KeepADBAddressMask.maskHost("12345::1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80::host.name"));
+    }
+
+    @Test
+    public void completeIpv6LiteralsAreRecognized() {
+        for (String ok : new String[] {"::", "::1", "fe80::", "fe80::1", "1:2:3:4:5:6:7:8",
+                "2001:db8::8a2e:370:7334", "::ffff:192.168.1.1", "64:ff9b::10.0.0.1"}) {
+            assertTrue(ok, KeepADBAddressMask.isIpv6Literal(ok));
+        }
+        for (String bad : new String[] {"", ":", ":1::", "1::2:", "1:2:3:4:5:6:7", "db:5432",
+                "1:2:3:4:5:6:7:8::", "::1.2.3", "g::1"}) {
+            assertFalse(bad, KeepADBAddressMask.isIpv6Literal(bad));
+        }
     }
 
     @Test

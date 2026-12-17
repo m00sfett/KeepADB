@@ -522,6 +522,25 @@ public class KeepADBSettingsBackupTest {
         assertTrue("maximum security to balanced", weakens(s -> put(s, "trust_by_name", true)));
     }
 
+    @Test
+    public void aNarrowerLegacyNameListInsteadOfBalancedIsNoWarning() throws Exception {
+        // #1209 review: the legacy name list is not wider than Balanced by definition.
+        configureDevice();
+        assertFalse("legacy list naming fewer networks than Balanced derives", weakens(s -> {
+            put(s, "trust_by_name", false);
+            put(s, "trusted_network_ssid_matching", true);
+            put(s, "trusted_ssid_ids", "1");
+            put(s, "trusted_ssid_1_ssid", "Home");
+            put(s, "trusted_ssid_next_id", 2);
+        }));
+        assertTrue("legacy list adding a name", weakens(s -> {
+            put(s, "trusted_network_ssid_matching", true);
+            put(s, "trusted_ssid_ids", "1");
+            put(s, "trusted_ssid_1_ssid", "Neighbour");
+            put(s, "trusted_ssid_next_id", 2);
+        }));
+    }
+
     /** Lists access point 1 a second time as entry 3, with a lower baseline, in {@code order}. */
     private static void duplicateFirstAccessPoint(JSONObject s, String order) {
         try {
@@ -545,6 +564,10 @@ public class KeepADBSettingsBackupTest {
         prefs.edit().putInt("trusted_network_1_security", KeepADBNetworkSecurity.TIER_PERSONAL).commit();
         assertFalse("stronger entry first", weakens(s -> duplicateFirstAccessPoint(s, "1,2,3")));
         assertTrue("weaker entry first", weakens(s -> duplicateFirstAccessPoint(s, "3,1,2")));
+        assertTrue("second entry adds its name under trust by name", weakens(s -> {
+            duplicateFirstAccessPoint(s, "1,2,3");
+            put(s, "trusted_network_3_label", "Guest");
+        }));
         assertTrue("first entry without tier", weakens(s -> {
             duplicateFirstAccessPoint(s, "3,1,2");
             s.remove("trusted_network_3_security");

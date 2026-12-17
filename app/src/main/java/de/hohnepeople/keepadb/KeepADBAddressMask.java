@@ -139,20 +139,47 @@ final class KeepADBAddressMask {
 
     /**
      * First group only; the rest — zone id included — collapses to {@link #MASKED}. #1213: a value
-     * whose first group is not one to four hex digits followed by a colon is not an IPv6 literal
-     * (a bracketed name, a typo) and fails closed to {@link #MASKED}.
+     * that is not a complete IPv6 literal (a bracketed name, {@code db:5432}, a typo) shows
+     * nothing and fails closed to {@link #MASKED}.
      */
     private static String maskIpv6(String address) {
         String withoutZone = address;
         int percent = withoutZone.indexOf('%');
         if (percent >= 0) withoutZone = withoutZone.substring(0, percent);
-        int colon = withoutZone.indexOf(':');
-        if (colon < 1 || colon > 4) return MASKED;
-        String first = withoutZone.substring(0, colon);
-        for (int i = 0; i < first.length(); i++) {
-            if (Character.digit(first.charAt(i), 16) < 0) return MASKED;
+        if (!isIpv6Literal(withoutZone)) return MASKED;
+        String first = withoutZone.substring(0, withoutZone.indexOf(':'));
+        return first.isEmpty() ? MASKED : first + ":" + MASKED;
+    }
+
+    /** Eight hex groups, or fewer with exactly one {@code ::}; an IPv4 tail counts as two. */
+    static boolean isIpv6Literal(String value) {
+        int compressed = value.indexOf("::");
+        if (compressed >= 0 && value.indexOf("::", compressed + 1) >= 0) return false;
+        String[] groups = value.split(":", -1);
+        int count = 0;
+        for (int i = 0; i < groups.length; i++) {
+            String group = groups[i];
+            if (group.isEmpty()) {
+                // Only the "::" itself (two empty groups at an edge, one inside) may be empty.
+                if (compressed < 0) return false;
+                continue;
+            }
+            if (i == groups.length - 1 && group.indexOf('.') >= 0) {
+                if (decimalOctets(group) == null) return false;
+                count += 2;
+                continue;
+            }
+            if (group.length() > 4) return false;
+            for (int c = 0; c < group.length(); c++) {
+                if (Character.digit(group.charAt(c), 16) < 0) return false;
+            }
+            count++;
         }
-        return first + ":" + MASKED;
+        if (compressed < 0) return count == 8;
+        // A lone ':' at either edge (":1::", "1::2:") is malformed.
+        if (value.startsWith(":") && !value.startsWith("::")) return false;
+        if (value.endsWith(":") && !value.endsWith("::")) return false;
+        return count < 8;
     }
 
     /** {@code null} unless the value is exactly four decimal octets in range. */

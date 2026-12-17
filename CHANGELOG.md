@@ -35,22 +35,24 @@ are retrospective issue-version records and were never published as separate rel
 ## [1.17.4] - Unreleased
 
 ### Security
-- **Settings import compares the access point entry that is in force and warns about a wider
-  preset** (#1209, follows #1206). When the allowlist names an access point more than once, the
-  import preview now takes the security baseline of its first entry, the one Keep-Alive uses,
+- **Settings import compares the security baseline that is in force and warns about Balanced**
+  (#1209, follows #1206). When the allowlist names an access point more than once, the import
+  preview now takes the security baseline of its first entry, the one the security check uses,
   instead of one picked by hash order, and the confirmation dialog says how many access points the
-  file lists twice. Switching to a wider protection preset (for example Maximum security to
-  Balanced) now shows the warning even while the allowlist is empty.
+  file lists twice. Switching from Maximum security to Balanced now shows the warning even while
+  the allowlist is empty; other preset changes are judged by the networks they trust.
 - **Address masking fails closed for values that are not addresses** (#1213). With the privacy
-  mode on, a bracketed value that is not an IPv6 literal (such as `[example.test]:1234`) used to be
-  shown verbatim; it is now masked completely. Only a numeric port may follow the brackets; the
-  port of a valid address stays visible.
+  mode on, a bracketed value that is not a complete IPv6 literal (such as `[example.test]:1234` or
+  `[db:5432]`) used to be shown verbatim or in part; it is now masked completely. Only a numeric
+  port may follow the brackets; the port of a valid address stays visible.
 
 ### Fixed
-- **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). Every resolve is
-  limited to 5 seconds; a callback that arrives later is ignored and the queue moves on. A device
-  that reports no network interfaces counts as having no local match instead of failing. Only
-  services resolved to a local address still count.
+- **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
+  has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
+  stopped. Before Android 13, where the platform resolves one service at a time, the next service
+  waits up to 30 seconds for the late answer instead of spending its retries, and a late answer
+  that resolves to a local address still counts. A device that reports no network interfaces
+  counts as having no local match instead of failing.
 
 ## [1.17.3] - 2026-12-17
 
