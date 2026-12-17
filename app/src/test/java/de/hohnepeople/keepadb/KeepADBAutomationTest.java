@@ -465,6 +465,88 @@ public class KeepADBAutomationTest {
     }
 
     @Test
+    public void repeatedUntokenedWifiAdbOffWithoutProgressIsCoalesced() {
+        // #1211: the first OFF does the work; identical repeats in the window add nothing.
+        enable();
+        fake.wifiOn = true;
+        fake.enablePending = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals(List.of("wifi:false"), fake.calls);
+
+        // The first OFF changed the state (Wifi-ADB off), so the next one still runs ...
+        fake.enablePending = false;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals(2, fake.calls.size());
+        // ... but repeats that find the same state again are answered from the last result.
+        for (int i = 0; i < 20; i++) {
+            KeepADBAutomation.Response res = KeepADBAutomation.process(
+                    context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+            assertEquals(KeepADBAutomation.Result.OK, res.result);
+        }
+        assertEquals(2, fake.calls.size());
+        assertEquals(1, occurrences(KeepADBDiagnostics.export(context),
+                "request=WIFI_ADB_OFF desired=false coalesced=true"));
+
+        // A pending enable appearing again is progress to act on.
+        fake.enablePending = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals(3, fake.calls.size());
+
+        // After the window the request runs once more.
+        fake.enablePending = false;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        int afterWindowStart = fake.calls.size();
+        clock.addAndGet(KeepADBAutomation.FLOOD_WINDOW_MS);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals(afterWindowStart + 1, fake.calls.size());
+    }
+
+    @Test
+    public void anOnBetweenTwoUntokenedOffsIsNotAnsweredFromTheCache() {
+        // #1211 (review): OFF (no change) -> authenticated ON -> OFF must switch off again.
+        String token = enable();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, token);
+        assertTrue(fake.wifiOn);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertFalse(fake.wifiOn);
+        assertEquals(List.of("wifi:false", "wifi:true", "wifi:false"), fake.calls);
+    }
+
+    @Test
+    public void aCoalescedOffStillVoidsAnEnableWaitingForTheUnlock() {
+        // #1211 (review): a locked tile tap captured the intent generation; a newer OFF must win
+        // after the unlock even when it is answered from the cache.
+        enable();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        long atTap = KeepADB.explicitIntentGeneration();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals("answered from the cache", 1, fake.calls.size());
+        assertTrue(KeepADBToggleGate.newerIntentSince(context, "tile", atTap));
+    }
+
+    @Test
+    public void anOffThatMadeProgressDoesNotArmTheShortcut() {
+        enable();
+        fake.wifiOn = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        // Something outside the automation turns Wifi-ADB on again, without a request.
+        fake.wifiOn = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertFalse(fake.wifiOn);
+        assertEquals(2, fake.calls.size());
+    }
+
+    @Test
+    public void tokenAuthorizedWifiAdbOffIsNeverCoalesced() {
+        String token = enable();
+        for (int i = 0; i < 3; i++) {
+            KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, token);
+        }
+        assertEquals(3, fake.calls.size());
+    }
+
+    @Test
     public void aNewTokenAlsoClearsPendingRejections() {
         String token = enable();
         KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, token + "a");

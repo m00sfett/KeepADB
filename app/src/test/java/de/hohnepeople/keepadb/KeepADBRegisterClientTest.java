@@ -1595,8 +1595,10 @@ public class KeepADBRegisterClientTest {
         canFinishDelete.countDown();
         KeepADBRegisterClient.awaitIdleForTesting(3000);
 
-        assertEquals("the first stale DELETE plus a fresh one for the second disconnect",
-                2, transport.getRequestCount());
+        // #1216: the reconnect's POST was superseded before it was sent, so it registered nothing
+        // and the second disconnect has nothing to withdraw; only the first DELETE goes out.
+        assertEquals("the first DELETE only; the queued POST was never sent",
+                1, transport.getRequestCount());
         assertNull("the device disconnected again after the fresh registration -- nothing must "
                         + "be left registered",
                 KeepADBRegisterClient.getLastRegisteredUrlForTesting());

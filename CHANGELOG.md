@@ -47,6 +47,26 @@ are retrospective issue-version records and were never published as separate rel
   port may follow the brackets; the port of a valid address stays visible.
 
 ### Fixed
+- **An endpoint loss withdraws the webhook registration only where one may exist** (#1216). When
+  the evidence for a registration belonged to the previous webhook URL (an unanswered POST or a
+  queued cleanup there), losing the endpoint after saving a new URL also sent a DELETE to the new
+  URL, which had never received a report. The previous URL is still cleaned up; the saved URL is
+  withdrawn only with a recorded registration or a cleanup of its own (a POST actually sent there
+  leaves one; a POST that was only queued sent nothing). Turning the webhook off still withdraws at
+  the saved URL.
+- **Periodic webhook refreshes stop as soon as they are no longer allowed** (#1223). When
+  Keep-Alive was turned off while the fixed-port watch kept the service running, or a service
+  start failed, the refresh alarm stayed armed until it fired and found itself ineligible. Every
+  service sync, deferred stop, failed start and shutdown now cancels an ineligible alarm, without
+  stopping the watch; an eligible alarm keeps its due time.
+- **Repeated automation "off" requests without a token no longer redo work that changed
+  nothing** (#1211). When permission was missing, the state was unreadable or watch or cleanup
+  work was outstanding, every untokened `WIFI_ADB_OFF` or `KEEP_ALIVE_OFF` ran the full toggle with
+  its diagnostics and surface refreshes. A repeat that finds the same state within 10 seconds after
+  an attempt that changed nothing is now answered with that attempt's result. The first request,
+  any request that finds a changed state (such as a pending enable to cancel), and every request
+  with a valid token or after an "on" request still run in full. A shortened "off" still voids a
+  tile or shortcut enable that waits for the unlock.
 - **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
   has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
   stopped. Before Android 13, where the platform resolves one service at a time, the next service
