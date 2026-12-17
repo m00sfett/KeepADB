@@ -19,6 +19,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 
 /** #1226: the exported receiver with valid, malformed and failing extras. */
 @RunWith(RobolectricTestRunner.class)
@@ -73,11 +74,24 @@ public class KeepADBAutomationReceiverTest {
         Intent broken = new Intent(KeepADBAutomation.ACTION_WIFI_ADB_ON) {
             @Override
             public String getStringExtra(String name) {
-                throw new RuntimeException("BadParcelableException " + token); // like a foreign extra
+                // A foreign extra fails on the first read, as the whole bundle unparcels at once.
+                throw new RuntimeException("BadParcelableException " + token);
             }
         };
         receive(broken);
         assertTrue("nothing switched", calls.isEmpty());
+        assertEquals("no reply", before, shadowOf(app).getBroadcastIntents().size());
+        for (ShadowLog.LogItem item : ShadowLog.getLogsForTag("KeepADBAutomation")) {
+            assertFalse("the log must not echo the extras", item.msg.contains(token));
+        }
+    }
+
+    @Test
+    public void anInvalidReplyPackageGetsNoReply() {
+        int before = shadowOf(app).getBroadcastIntents().size();
+        receive(new Intent(KeepADBAutomation.ACTION_WIFI_ADB_ON).putExtra("token", token)
+                .putExtra(KeepADBAutomation.EXTRA_REPLY_PACKAGE, "not a package!"));
+        assertEquals("the valid request still runs", List.of("wifi:true"), calls);
         assertEquals("no reply", before, shadowOf(app).getBroadcastIntents().size());
     }
 

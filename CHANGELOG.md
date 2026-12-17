@@ -83,7 +83,6 @@ are retrospective issue-version records and were never published as separate rel
   `wifi_adb=false` while it waits up to 100 ms, a newer off or a changed network can still stop
   it, and callers that depend on the outcome query `STATUS`. The behaviour is unchanged.
 
-
 ## [1.17.4] - 2026-12-17
 
 ### Security

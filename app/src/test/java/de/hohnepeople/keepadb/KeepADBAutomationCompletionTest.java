@@ -71,6 +71,7 @@ public class KeepADBAutomationCompletionTest {
         request(KeepADBAutomation.ACTION_WIFI_ADB_OFF);
         assertOk(request(KeepADBAutomation.ACTION_WIFI_ADB_ON), false);
         assertOk(request(KeepADBAutomation.ACTION_WIFI_ADB_OFF), false);
+        assertFalse("the off dropped the waiting on", KeepADB.isManualEnablePending());
 
         scheduler.advanceBy(KeepADB.MANUAL_REENABLE_GAP_MS);
         assertFalse(gateway.isEnabled(context));
