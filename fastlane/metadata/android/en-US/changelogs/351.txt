@@ -1,0 +1,7 @@
+Security and reliability update:
+- Switches and confirmations ignore taps through other apps' overlays and show a hint.
+- Dialogs, Recents and lock-screen cards no longer reveal addresses or tokens.
+- Import warns on Maximum security to Balanced and names duplicate access points.
+- Privacy mode fully masks values that are not addresses.
+- Webhook, automation, self-pairing and tile fixes.
+- Stale timer cards and dialogs close.
