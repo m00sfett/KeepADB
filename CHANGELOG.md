@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
+
 `1.17.2` (versionCode 348) is the stable patch for `1.17.1`. Its publication tag is `v1.17.2`.
 
 `1.17.1` (versionCode 347) is the stable patch for `1.17.0`. Its publication tag is `v1.17.1`.
@@ -30,7 +32,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.17.3] - Unreleased
+## [1.17.3] - 2026-12-17
 
 ### Security
 - **Settings import shows the protection it leaves and warns when a file weakens it** (#1206,
