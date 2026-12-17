@@ -391,6 +391,10 @@ final class KeepADBAutomation {
 
         Result result;
         boolean skipRefresh = false;
+        if (tokenValid || ACTION_WIFI_ADB_ON.equals(action) || ACTION_KEEP_ALIVE_ON.equals(action)
+                || ACTION_WIFI_ADB_TOGGLE.equals(action)) {
+            forgetOff();
+        }
         if (ACTION_KEEP_ALIVE_ON.equals(action) || ACTION_KEEP_ALIVE_OFF.equals(action)) {
             boolean on = ACTION_KEEP_ALIVE_ON.equals(action);
             if (!on && !tokenValid && !KeepADBPreferences.isKeepAliveEnabled(app)
@@ -400,9 +404,7 @@ final class KeepADBAutomation {
                 result = Result.OK;
                 skipRefresh = true;
             } else {
-                String offState = on || tokenValid ? null : "keep_alive "
-                        + KeepADBPreferences.isKeepAliveEnabled(app) + " "
-                        + KeepADBSelfPairCleanup.hasClaim(app);
+                String offState = on || tokenValid ? null : keepAliveOffState(app);
                 Result repeated = repeatedOff(offState);
                 if (repeated != null) {
                     journal(app, "accepted", "request=" + request + " coalesced=true", true);
@@ -412,7 +414,7 @@ final class KeepADBAutomation {
                     journal(app, "accepted", "request=" + request, !tokenValid);
                     act.setKeepAlive(app, on);
                     result = Result.OK;
-                    rememberOff(offState, result);
+                    rememberOff(offState, offState == null ? null : keepAliveOffState(app), result);
                 }
             }
         } else {
@@ -439,7 +441,7 @@ final class KeepADBAutomation {
                     skipRefresh = true;
                 } else {
                     result = switchWifiAdb(app, act, request, on, tokenValid);
-                    rememberOff(offState, result);
+                    rememberOff(offState, offState == null ? null : wifiAdbOffState(app, act), result);
                 }
             }
         }
@@ -468,6 +470,11 @@ final class KeepADBAutomation {
                 + " " + KeepADBSelfPairCleanup.hasClaim(app);
     }
 
+    private static String keepAliveOffState(Context app) {
+        return "keep_alive " + KeepADBPreferences.isKeepAliveEnabled(app) + " "
+                + KeepADBSelfPairCleanup.hasClaim(app);
+    }
+
     /** The result of the last untokened OFF when {@code state} repeats it within the window. */
     private static Result repeatedOff(String state) {
         if (state == null) return null;
@@ -478,12 +485,28 @@ final class KeepADBAutomation {
         }
     }
 
-    private static void rememberOff(String state, Result result) {
-        if (state == null) return;
+    /**
+     * Arms the shortcut only for an attempt that changed nothing ({@code before} equals
+     * {@code after}); an OFF that made progress must not answer a later OFF after an ON (review).
+     */
+    private static void rememberOff(String before, String after, Result result) {
+        if (before == null || !before.equals(after)) {
+            forgetOff();
+            return;
+        }
+        String state = before;
         synchronized (FLOOD_LOCK) {
             lastOffState = state;
             lastOffAt = clock.getAsLong();
             lastOffResult = result;
+        }
+    }
+
+    /** Any other handled request may have changed what an OFF would find. */
+    private static void forgetOff() {
+        synchronized (FLOOD_LOCK) {
+            lastOffState = null;
+            lastOffResult = null;
         }
     }
 

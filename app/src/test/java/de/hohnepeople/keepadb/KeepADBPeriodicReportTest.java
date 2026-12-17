@@ -536,6 +536,20 @@ public class KeepADBPeriodicReportTest {
     }
 
     @Test
+    public void serviceSyncCancelsAnIneligibleAlarmEvenWhenItStartsTheWatch() {
+        // #1223 (review): sync() takes the start path for the watch alone; a refused start never
+        // reaches onStartCommand, so the alarm must end before it.
+        enableKeepAliveAndWebhook();
+        KeepADBPeriodicReport.ensureArmed(context);
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .commit();
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        KeepADBService.sync(context);
+        assertFalse(KeepADBPeriodicReport.isArmed(context));
+    }
+
+    @Test
     public void cancelIfIneligibleKeepsAnEligibleAlarm() {
         enableKeepAliveAndWebhook();
         KeepADBPreferences.setPeriodicWebhookReportEnabled(context, true);

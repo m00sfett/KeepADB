@@ -107,6 +107,8 @@ public class KeepADBService extends Service {
 
     static void sync(Context context) {
         KeepADBWarningState.observe(context);
+        // #1223 (review): also when the start below is refused before the service runs.
+        KeepADBPeriodicReport.cancelIfIneligible(context);
         boolean shouldRun = shouldRun(context);
         Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(context, "service_sync");
         KeepADBDiagnostics.event(context, "service_sync", "state_change",

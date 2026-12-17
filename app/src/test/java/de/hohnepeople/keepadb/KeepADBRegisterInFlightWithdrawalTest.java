@@ -354,6 +354,24 @@ public class KeepADBRegisterInFlightWithdrawalTest {
     }
 
     @Test
+    public void anEndpointLossDuringAPostToTheOldUrlNeverDeletesAtTheNewOne() {
+        // #1216 (review): the POST in flight goes to A; that is no evidence for B.
+        KeepADBPreferences.setRegisterWebhookUrl(context, URL_A);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        duringFirstPostTo(URL_A, () -> {
+            KeepADBPreferences.setRegisterWebhookUrl(context, URL_B);
+            KeepADBRegisterClient.markUnavailableAsync(context);
+        });
+
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.6", 41000);
+        drain();
+
+        List<String> sent = requests();
+        assertTrue(sent.toString(), sent.contains("POST " + URL_A));
+        assertFalse(sent.toString(), sent.contains("DELETE " + URL_B));
+    }
+
+    @Test
     public void anEndpointLossRetriesAWithdrawalThatFailedUntilItSucceeds() {
         // Review R3: the lost answer moves B into the queue at the first endpoint loss; that DELETE
         // fails, and a later endpoint loss (after the backoff) must still reach it.

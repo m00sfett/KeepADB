@@ -502,6 +502,30 @@ public class KeepADBAutomationTest {
     }
 
     @Test
+    public void anOnBetweenTwoUntokenedOffsIsNotAnsweredFromTheCache() {
+        // #1211 (review): OFF (no change) -> authenticated ON -> OFF must switch off again.
+        String token = enable();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_ON, token);
+        assertTrue(fake.wifiOn);
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertFalse(fake.wifiOn);
+        assertEquals(List.of("wifi:false", "wifi:true", "wifi:false"), fake.calls);
+    }
+
+    @Test
+    public void anOffThatMadeProgressDoesNotArmTheShortcut() {
+        enable();
+        fake.wifiOn = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        // Something outside the automation turns Wifi-ADB on again, without a request.
+        fake.wifiOn = true;
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertFalse(fake.wifiOn);
+        assertEquals(2, fake.calls.size());
+    }
+
+    @Test
     public void tokenAuthorizedWifiAdbOffIsNeverCoalesced() {
         String token = enable();
         for (int i = 0; i < 3; i++) {
