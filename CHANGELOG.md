@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.5` (versionCode 351) is the stable security patch for `1.17.3`. It combines the unreleased `1.17.4` candidate below, which was never published on its own, with the `1.17.5` changes. Its publication tag is `v1.17.5`.
+`1.17.5` (versionCode 351) is the stable security and reliability patch for `1.17.3`. It combines the unreleased `1.17.4` candidate below, which was never published on its own, with the `1.17.5` changes. Its publication tag is `v1.17.5`.
 
 `1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
 
