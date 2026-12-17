@@ -50,6 +50,20 @@ are retrospective issue-version records and were never published as separate rel
   change Wifi-ADB state", which was not true; it is corrected. Saved profiles are applied through
   the tile or a shortcut, which have no touch target in the app; permission requests open
   Android's own screens.
+- **Dialogs follow the Recents and screenshot protection of their screen** (#1221). Below
+  Android 13 the screen's `FLAG_SECURE` does not reach its dialog windows: the connection help
+  and the Networks dialogs could be captured with an address revealed. They now
+  carry the same protection as the screen that opened them, for as long as it lasts. From Android
+  13 on, the Recents protection of the screen already covers its dialogs.
+- **Recents protection ends only after a masked frame** (#1222). Leaving a screen with the
+  automation token or a network address revealed masked the value and dropped the protection in
+  the same step, so a Recents snapshot of the last drawn frame could still show it. The protection
+  now stays until the screen has committed two frames without the value, also while several
+  reveals overlap; a closed screen releases it at once.
+- **Timer and status cards get a neutral lock-screen version** (#1233). While the lock screen
+  hides sensitive content, the timer companion card and the searching, waiting and
+  permission-missing cards now show their title only, without actions or a tap target, as the
+  main card's neutral version already did; the platform placeholder is no longer used.
 
 ### Testing
 - **The settings-import confirmation is tested as shown** (#1224). Robolectric tests cover the

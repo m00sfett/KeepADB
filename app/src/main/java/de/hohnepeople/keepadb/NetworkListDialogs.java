@@ -221,6 +221,7 @@ final class NetworkListDialogs {
         next.setOnDismissListener(d -> {
             if (dialog == d) dialog = null;
         });
+        KeepADBPrivacy.followScreenProtection(activity, next);
         KeepADBTouchGuard.showGuarded(next);
     }
 

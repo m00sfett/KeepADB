@@ -241,6 +241,14 @@ public class KeepADBForceNotificationTest {
                     publicVersion.actions == null || publicVersion.actions.length == 0);
             assertNull(publicVersion.contentIntent);
         }
+        // #1233: the placeholder in force mode carries "Off now" privately, never on the lock screen.
+        KeepADBNotification.renderSearching(context);
+        Notification placeholder = posted(context, KeepADBNotification.NOTIFICATION_ID);
+        assertTrue(placeholder.actions != null && placeholder.actions.length > 0);
+        assertNotNull(placeholder.publicVersion);
+        assertTrue(placeholder.publicVersion.actions == null
+                || placeholder.publicVersion.actions.length == 0);
+        assertNull(placeholder.publicVersion.contentIntent);
     }
 
     // --- The hide preference does not hide a running force mode ---------------------------------------------------------

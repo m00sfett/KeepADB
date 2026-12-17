@@ -2,10 +2,12 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.Application;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -64,6 +66,15 @@ final class KeepADBPrivacy {
     /** #1183: screen-local sensitive reveals (such as the automation token). */
     private static final Set<Activity> SENSITIVE_REVEALS =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    /** #1222: screens whose Recents protection is applied to their windows right now. */
+    private static final Set<Activity> PROTECTION_APPLIED =
+            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    /** #1222: the pending release of a screen; a new protection or release replaces it. */
+    private static final Map<Activity, Object> RELEASE_PENDING =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    /** #1221: the shown dialogs of a screen; their windows follow the screen's protection. */
+    private static final Map<Activity, Set<Dialog>> DIALOGS =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     /** Ends every reveal of a screen that stops; registered once by the application. */
     static final Application.ActivityLifecycleCallbacks LIFECYCLE =
@@ -76,6 +87,9 @@ final class KeepADBPrivacy {
                 @Override
                 public void onActivityDestroyed(Activity activity) {
                     concealAll(activity);
+                    PROTECTION_APPLIED.remove(activity);
+                    RELEASE_PENDING.remove(activity);
+                    DIALOGS.remove(activity);
                 }
 
                 @Override
@@ -247,20 +261,105 @@ final class KeepADBPrivacy {
                 && KeepADBPreferences.isAppPrivacyEnabled(screen);
     }
 
+    /**
+     * Applies {@link #isRecentsProtected} to the screen's windows. Protection starts at once; its
+     * release (#1222) waits until the screen has committed two frames, so a Recents snapshot taken
+     * while the revealed value may still be on the last shown frame (the screen was just left) is
+     * still protected. The second frame covers the time a committed frame takes to reach the
+     * display. A stopped screen draws no frame, so the release follows its next visible frames.
+     */
     private static void syncRecentsProtection(Activity screen) {
         if (screen == null) return;
-        boolean protect = isRecentsProtected(screen);
+        if (isRecentsProtected(screen)) {
+            applyProtection(screen, true);
+            return;
+        }
+        if (!PROTECTION_APPLIED.contains(screen)) return;
+        Window window = screen.getWindow();
+        View decor = window == null ? null : window.peekDecorView();
+        if (decor == null || screen.isDestroyed()) {
+            onFrameCommitted(screen);
+            return;
+        }
+        if (RELEASE_PENDING.containsKey(screen)) return;
+        Object token = new Object();
+        RELEASE_PENDING.put(screen, token);
+        releaseAfterCommit(screen, decor, token, 2);
+    }
+
+    private static void releaseAfterCommit(Activity screen, View decor, Object token, int frames) {
+        decor.getViewTreeObserver().registerFrameCommitCallback(() -> {
+            // A protection or another release since then owns the screen's state.
+            if (RELEASE_PENDING.get(screen) != token) return;
+            if (frames > 1) {
+                releaseAfterCommit(screen, decor, token, frames - 1);
+            } else {
+                onFrameCommitted(screen);
+            }
+        });
+        decor.invalidate();
+    }
+
+    /** #1222: the masked frames of {@code screen} were committed; releases unneeded protection. */
+    static void onFrameCommitted(Activity screen) {
+        if (screen == null) return;
+        RELEASE_PENDING.remove(screen);
+        if (!isRecentsProtected(screen)) applyProtection(screen, false);
+    }
+
+    /** Whether the screen's windows carry Recents protection now (lags release by a frame). */
+    static boolean isRecentsProtectionApplied(Activity screen) {
+        return screen != null && PROTECTION_APPLIED.contains(screen);
+    }
+
+    private static void applyProtection(Activity screen, boolean protect) {
+        RELEASE_PENDING.remove(screen);
+        if (protect) {
+            PROTECTION_APPLIED.add(screen);
+        } else {
+            PROTECTION_APPLIED.remove(screen);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // The task snapshot also covers the screen's dialogs; screenshots stay allowed.
             screen.setRecentsScreenshotEnabled(!protect);
             return;
         }
-        Window window = screen.getWindow();
+        setSecure(screen.getWindow(), protect);
+        synchronized (DIALOGS) {
+            Set<Dialog> dialogs = DIALOGS.get(screen);
+            if (dialogs != null) {
+                for (Dialog dialog : dialogs) setSecure(dialog.getWindow(), protect);
+            }
+        }
+    }
+
+    private static void setSecure(Window window, boolean secure) {
         if (window == null) return;
-        if (protect) {
+        if (secure) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
+    }
+
+    /**
+     * #1221: makes a dialog of {@code screen} that can show revealed addresses follow the screen's
+     * protection below API 33: the screen's {@code FLAG_SECURE} does not reach its dialog windows.
+     * From API 33 on the task-level Recents setting covers them. Call before {@link Dialog#show}. Dialogs are held weakly; a dismissed one
+     * only gets a flag on a window nobody sees.
+     */
+    static void followScreenProtection(Activity screen, Dialog dialog) {
+        if (screen == null || dialog == null
+                || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return;
+        synchronized (DIALOGS) {
+            Set<Dialog> dialogs = DIALOGS.get(screen);
+            if (dialogs == null) {
+                dialogs = Collections.newSetFromMap(new WeakHashMap<>());
+                DIALOGS.put(screen, dialogs);
+            }
+            dialogs.add(dialog);
+        }
+        setSecure(dialog.getWindow(), PROTECTION_APPLIED.contains(screen));
     }
 
     /** Whether the user chose "Show" for {@code scope} on {@code screen} and it still holds. */

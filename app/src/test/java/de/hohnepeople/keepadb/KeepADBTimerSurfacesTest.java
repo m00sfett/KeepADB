@@ -220,6 +220,13 @@ public class KeepADBTimerSurfacesTest {
                 .startsWith("Wifi-ADB timer: off at "));
         assertEquals("Off now", companion.actions[0].title.toString());
         assertEquals("+1 h", companion.actions[1].title.toString());
+        // #1233: a redacted lock screen shows the title alone: no action, no tap target.
+        Notification companionPublic = companion.publicVersion;
+        assertNotNull(companionPublic);
+        assertEquals(companion.extras.getCharSequence(Notification.EXTRA_TITLE).toString(),
+                companionPublic.extras.getCharSequence(Notification.EXTRA_TITLE).toString());
+        assertTrue(companionPublic.actions == null || companionPublic.actions.length == 0);
+        assertNull(companionPublic.contentIntent);
 
         KeepADBForceMode.endNow(context);
         Notification timerCard = card();
