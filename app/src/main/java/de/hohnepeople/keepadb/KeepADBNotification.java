@@ -263,6 +263,9 @@ final class KeepADBNotification {
             // check assumed the two always agreed, which is exactly what #445 disproves; a
             // hidden-notification user hitting that state would otherwise get a no-op cancel()
             // on the still-foreground notification instead of an update, leaving stale content.
+            // #1217: neither force nor timer runs here, so this removes a companion that both
+            // left behind when they ended together before this refresh.
+            syncTimerCompanion(context, manager);
             if (KeepADBService.shouldRun(context)) {
                 Notification notification = buildNotification(context, host, port);
                 KeepADBLockScreen.post(context, manager, NOTIFICATION_ID, notification);
@@ -285,6 +288,7 @@ final class KeepADBNotification {
                 && !KeepADBTimer.isActive(context)) {
             // #445: see the matching comment in show() -- shouldRun() is the correct gate here
             // too, for the same reason. #763: and so is the force mode exception.
+            syncTimerCompanion(context, manager); // #1217, see show()
             if (KeepADBService.shouldRun(context)) {
                 Notification notification = buildPlaceholderNotification(context, title, text,
                         target, requestCode);

@@ -190,6 +190,23 @@ public class KeepADBTimerSurfacesTest {
     }
 
     @Test
+    public void aHiddenNotificationDropsTheCompanionWhenForceAndTimerEndedTogether() {
+        // #1217: both end before the next refresh; the hidden path used to return before the
+        // companion (ID 7) was synced, leaving it behind.
+        KeepADBPreferences.setNotificationHidden(context, true);
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+        card();
+        assertNotNull(posted(context, KeepADBNotification.TIMER_NOTIFICATION_ID));
+
+        clock.advance(2 * HOUR);
+        assertFalse(KeepADBForceMode.isActive(context));
+        assertFalse(KeepADBTimer.isActive(context));
+        KeepADBNotification.renderEndpoint(context, "192.0.2.1", 40000);
+        assertNull(posted(context, KeepADBNotification.TIMER_NOTIFICATION_ID));
+    }
+
+    @Test
     public void forceAndTimerTogetherShowTheRedCardAndTheTimerOnItsOwn() {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOURS_24, false));
         KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test");

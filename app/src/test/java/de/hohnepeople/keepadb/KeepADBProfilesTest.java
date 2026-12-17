@@ -498,6 +498,53 @@ public class KeepADBProfilesTest {
         assertTrue(KeepADBProfiles.isActive(context, 2));
     }
 
+    /** #1219: a recreated trampoline must not act on a request an earlier instance acted on. */
+    @Test
+    @Config(sdk = 31)
+    public void recreatedTrampolineDoesNotActTwice() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        unlockDevice();
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Collections.singletonList(true), gateway.writes);
+
+        gateway.writes.clear();
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("the same request acted again", gateway.writes.isEmpty());
+        assertTrue(KeepADBDiagnostics.export(context).contains("already_handled"));
+    }
+
+    /** #1219: recreated while the prompt is up, the new instance acts once; the old answer is void. */
+    @Test
+    @Config(sdk = 31)
+    public void trampolineRecreatedDuringThePromptActsOnce() throws Exception {
+        Intent trampoline = lockedTapTrampoline(2);
+        org.robolectric.android.controller.ActivityController<KeepADBServiceStartActivity> first =
+                Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        KeyguardManager.KeyguardDismissCallback stale = pendingDismissCallback();
+        first.pause().stop().destroy();
+        // The shadow rejects a second request while one is pending; the system would cancel the
+        // destroyed instance's request instead.
+        java.lang.reflect.Field pending =
+                org.robolectric.shadows.ShadowKeyguardManager.class.getDeclaredField("callback");
+        pending.setAccessible(true);
+        pending.set(null, null);
+
+        Robolectric.buildActivity(KeepADBServiceStartActivity.class, trampoline).setup();
+        KeyguardManager.KeyguardDismissCallback current = pendingDismissCallback();
+        assertNotNull(current);
+        setDeviceLocked(false);
+        stale.onDismissSucceeded();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("the destroyed instance acted", gateway.writes.isEmpty());
+
+        current.onDismissSucceeded();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(KeepADBProfiles.isActive(context, 2));
+    }
+
     /** #1109 review: a cancelled prompt ends the request even if the device is unlocked later. */
     @Test
     @Config(sdk = 31)
