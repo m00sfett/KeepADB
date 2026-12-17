@@ -1,0 +1,15 @@
+Fini le détour par les options pour les développeurs après chaque redémarrage. Avec KeepADB, activez ou désactivez le débogage sans fil (Wifi-ADB) depuis les réglages rapides ou l’écran d’accueil. Keep-Alive peut le réactiver après un redémarrage ou un changement de réseau Wi-Fi.
+
+Connexion à un ordinateur
+
+Copiez la commande adb connect d’un geste. Programmez l’arrêt de Wifi-ADB après 15 minutes à 24 heures ou utilisez Tasker. Le webhook est désactivé par défaut.
+
+Réseaux et confidentialité
+
+À la première installation, Keep-Alive est désactivé. Une fois activé, il se limite par défaut aux points d’accès de confiance. Android peut demander confirmation ou activer lui-même le débogage. N’acceptez que les demandes attendues sur un réseau de confiance.
+
+Android exige l’autorisation de localisation précise pour identifier les points d’accès. KeepADB ne consulte ni n’enregistre votre position. Les notifications affichent par défaut les détails de connexion. Vous pouvez les masquer. Sans publicité ni pistage.
+
+Configuration
+
+Android 11 ou plus récent, sans root. Accordez une fois WRITE_SECURE_SETTINGS via l’association sur le téléphone avec l’assistant, via WebUSB sur https://keepadb.roteson.de/setup ou via ADB par USB.

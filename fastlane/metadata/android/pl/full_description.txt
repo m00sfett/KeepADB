@@ -1,0 +1,15 @@
+Po każdym restarcie znów szukasz opcji programistycznych? KeepADB pozwala sterować debugowaniem bezprzewodowym (Wifi-ADB) z szybkich ustawień lub ekranu głównego. Keep-Alive może je ponownie włączyć po restarcie lub zmianie sieci Wi-Fi.
+
+Łączenie z komputerem
+
+Skopiuj polecenie adb connect jednym dotknięciem. Ustaw wyłączenie Wifi-ADB po czasie od 15 minut do 24 godzin lub użyj aplikacji Tasker. Webhook jest domyślnie wyłączony.
+
+Sieci i prywatność
+
+Po nowej instalacji funkcja Keep-Alive jest wyłączona. Po włączeniu domyślnie działa tylko w zaufanych punktach dostępu. Android może poprosić o zgodę lub sam włączyć debugowanie. Akceptuj tylko spodziewane prośby w zaufanych sieciach.
+
+Aby rozpoznać punkty dostępu, Android wymaga uprawnienia do dokładnej lokalizacji. KeepADB nie odczytuje ani nie zapisuje Twojej lokalizacji. Powiadomienia domyślnie pokazują dane połączenia. Możesz je ukryć. Bez reklam i śledzenia.
+
+Konfiguracja
+
+Od Androida 11, bez roota. Nadaj jednorazowo uprawnienie WRITE_SECURE_SETTINGS przez parowanie w kreatorze na telefonie, WebUSB na https://keepadb.roteson.de/setup lub ADB przez USB.

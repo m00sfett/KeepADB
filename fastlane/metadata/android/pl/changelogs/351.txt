@@ -1,0 +1,1 @@
+KeepADB ostrzega, gdy inna aplikacja zasłania ważne przyciski, i ignoruje dotknięcia w tych miejscach. Okna dialogowe i widok ostatnich aplikacji lepiej chronią adresy i tokeny. Import podaje liczbę powielonych punktów dostępu i ostrzega przed obniżeniem ochrony. Poprawiono działanie minutników, parowania, kafelków, automatyzacji i webhooków.

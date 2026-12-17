@@ -1,0 +1,1 @@
+KeepADB cảnh báo khi ứng dụng khác che các nút điều khiển nhạy cảm và bỏ qua thao tác chạm ở đó. Hộp thoại và màn hình ứng dụng gần đây bảo vệ địa chỉ và mã thông báo tốt hơn. Khi nhập cài đặt, bạn sẽ thấy số lượng điểm truy cập trùng lặp và cảnh báo nếu mức bảo vệ sắp giảm. Đã sửa lỗi hẹn giờ, ghép nối, ô cài đặt nhanh, tự động hóa và webhook.

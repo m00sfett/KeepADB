@@ -107,7 +107,11 @@ locally before tagging to preview the notes.
 ## Documentation check before a stable release
 
 Store metadata and documentation ship with the release tag, so fix drift before tagging, not after.
-Check each point against the code of the release commit:
+Check each point against the code of the release commit. For steps 1 and 2, start with
+`en-US` and update every locale in `fastlane/metadata/android/` before tagging. Match the app
+languages (Android `in` maps to `id`, and `zh-rCN` and `zh-rTW` map to `zh-CN` and `zh-TW`).
+Check each short description (80 characters), full description (4,000) and new release note
+(500) against its limit. Keep the same version code and safety information across translations.
 
 1. `fastlane/metadata/android/en-US/full_description.txt` and `short_description.txt` describe the
    current features and the security defaults recorded in `docs/defaults.md` (network rule,

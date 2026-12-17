@@ -1,0 +1,1 @@
+KeepADB te avisa si otra aplicación cubre controles sensibles e ignora los toques sobre ellos. Los diálogos y las aplicaciones recientes protegen mejor las direcciones y los tokens. La importación indica cuántos puntos de acceso se repiten y avisa si se reduce la protección. Se han corregido fallos de temporizadores, vinculación, ajustes rápidos, automatización y webhooks.

@@ -34,6 +34,12 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## Unreleased
+
+### Documentation
+- Rewrite the F-Droid listing and provide descriptions and 1.17.5 release notes in all 19
+  app languages. Include all store locales in the release checklist (#1247).
+
 ## [1.17.5] - 2026-12-17
 
 ### Security

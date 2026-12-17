@@ -1,0 +1,15 @@
+Her yeniden başlatmada geliştirici seçeneklerini mi arıyorsunuz? KeepADB ile kablosuz hata ayıklamayı (Wifi-ADB) hızlı ayarlardan veya ana ekrandan yönetin. Keep-Alive, cihaz yeniden başladığında veya Wi-Fi ağı değiştiğinde bu özelliği tekrar açabilir.
+
+Bilgisayar bağlama
+
+adb connect komutunu tek dokunuşla kopyalayın. Wifi-ADB’yi 15 dakika ile 24 saat arasında seçtiğiniz süre sonunda kapatın veya Tasker kullanın. Webhook varsayılan olarak kapalıdır.
+
+Ağlar ve gizlilik
+
+Yeni kurulumlarda Keep-Alive kapalıdır. Açtığınızda varsayılan olarak yalnızca güvenilir erişim noktalarında çalışır. Android onay isteyebilir veya hata ayıklamayı kendisi açabilir. Yalnızca güvendiğiniz ağlarda beklediğiniz istekleri onaylayın.
+
+Android, erişim noktalarını tanımak için tam konum izni ister. KeepADB konumunuzu okumaz veya kaydetmez. Bildirimler varsayılan olarak bağlantı bilgilerini gösterir. Bu bilgileri gizleyebilirsiniz. Reklam ve izleme yoktur.
+
+Kurulum
+
+Android 11 ve üzeri, root gerekmez. WRITE_SECURE_SETTINGS iznini bir kez verin. Bunun için telefondaki eşleştirme sihirbazını, https://keepadb.roteson.de/setup adresinde WebUSB’yi veya USB üzerinden ADB’yi kullanın.

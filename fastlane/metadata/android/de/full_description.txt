@@ -1,0 +1,15 @@
+Nach jedem Neustart wieder die Entwickleroptionen öffnen? Mit KeepADB schaltest du „Drahtloses Debugging“ (Wifi-ADB) direkt in den Schnelleinstellungen oder auf dem Startbildschirm ein und aus. Keep-Alive kann es nach einem Neustart oder WLAN-Wechsel wieder einschalten.
+
+Computer verbinden
+
+Kopiere den Befehl für adb connect mit einem Tipp. Mit dem Timer schaltet sich Wifi-ADB nach 15 Minuten bis 24 Stunden wieder aus. Du kannst Wifi-ADB auch mit Tasker steuern. Der optionale Webhook ist standardmäßig aus.
+
+Netzwerke und Datenschutz
+
+Nach der Installation ist Keep-Alive zunächst aus. Wenn du es einschaltest, gilt die Automatik standardmäßig nur für WLAN-Zugangspunkte, denen du vertraust. Android kann selbst nach einer Bestätigung fragen oder das Debugging eigenständig aktivieren. Bestätige nur Anfragen, die du erwartest, und nur in vertrauenswürdigen Netzen.
+
+Zur Erkennung der Zugangspunkte verlangt Android die Berechtigung für den genauen Standort. KeepADB liest deinen Standort weder aus noch speichert es ihn. Benachrichtigungen zeigen standardmäßig Verbindungsdaten an. Du kannst sie ausblenden. Keine Werbung, kein Tracking.
+
+Einrichtung
+
+Ab Android 11, ohne Root. Erteile einmalig die Berechtigung WRITE_SECURE_SETTINGS. Der Assistent führt dich direkt auf dem Smartphone durch die Kopplung. Alternativ geht es am Computer per WebUSB unter https://keepadb.roteson.de/setup oder per ADB über USB.

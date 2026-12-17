@@ -1,0 +1,1 @@
+KeepADB waarschuwt als een andere app gevoelige bedieningselementen bedekt en negeert tikken daarop. Dialoogvensters en recente apps beschermen adressen en tokens beter. Bij het importeren zie je hoeveel toegangspunten dubbel voorkomen en krijg je een waarschuwing als de bescherming afneemt. Problemen met timers, koppelen, tegels, automatisering en webhooks zijn opgelost.
