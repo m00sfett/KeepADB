@@ -156,6 +156,7 @@ public class KeepADBApplicationTest {
         KeepADBPrivacy.conceal(screen, LIST);
         assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
         // #1222: the flag goes only once a frame without the revealed value was committed.
+        assertEquals(flagSecure, screen.getWindow().getAttributes().flags & flagSecure);
         KeepADBPrivacy.onFrameCommitted(screen);
         assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
 
