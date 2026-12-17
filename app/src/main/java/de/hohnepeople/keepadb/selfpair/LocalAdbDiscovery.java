@@ -47,6 +47,8 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     private static final int MAX_SERVICES = 16;
     private static final int MAX_ALREADY_ACTIVE_RETRIES = 4;
     static final long RETRY_DELAY_MS = 250;
+    /** #1212: a resolve whose callback never arrives must not block the queue for the session. */
+    static final long RESOLVE_TIMEOUT_MS = 5_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ArrayDeque<NsdServiceInfo> pending = new ArrayDeque<>();
@@ -167,10 +169,39 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             resolveNext();
             return;
         }
+        // #1212: the first of callback or timeout settles this resolve; whatever comes later is ignored.
+        final boolean[] settled = {false};
+        handler.postDelayed(() -> {
+            synchronized (LocalAdbDiscovery.this) {
+                if (settled[0] || stopped) {
+                    return;
+                }
+                settled[0] = true;
+                Log.w(TAG, "resolve timed out for " + type);
+                if (token.equals(announced.get(name))) {
+                    announced.remove(name);
+                }
+                resolving = false;
+                resolveNext();
+            }
+        }, RESOLVE_TIMEOUT_MS);
         try {
             nsd.resolveService(next, new NsdManager.ResolveListener() {
+                private boolean settle() {
+                    synchronized (LocalAdbDiscovery.this) {
+                        if (settled[0]) {
+                            return false;
+                        }
+                        settled[0] = true;
+                        return true;
+                    }
+                }
+
                 @Override
                 public void onResolveFailed(NsdServiceInfo info, int errorCode) {
+                    if (!settle()) {
+                        return;
+                    }
                     Log.w(TAG, "resolve failed for " + type + ": " + errorCode);
                     if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE
                             && attempt < MAX_ALREADY_ACTIVE_RETRIES
@@ -218,6 +249,9 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
 
                 @Override
                 public void onServiceResolved(NsdServiceInfo info) {
+                    if (!settle()) {
+                        return;
+                    }
                     boolean local = isLocalAddress(info.getHost());
                     boolean changed = false;
                     int resolved = info.getPort();
@@ -250,6 +284,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
         } catch (RuntimeException e) {
             Log.w(TAG, "resolve threw for " + type + ": " + e);
             synchronized (this) {
+                settled[0] = true;
                 if (token != null && token.equals(announced.get(name))) {
                     announced.remove(name);
                 }
@@ -267,7 +302,12 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             return true;
         }
         try {
-            for (NetworkInterface nic : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            // #1212: no interface list means no local match, not a crash.
+            java.util.Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
+            if (nics == null) {
+                return false;
+            }
+            for (NetworkInterface nic : Collections.list(nics)) {
                 for (InetAddress own : Collections.list(nic.getInetAddresses())) {
                     if (own.equals(address)) {
                         return true;

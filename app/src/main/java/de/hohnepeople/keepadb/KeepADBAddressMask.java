@@ -80,6 +80,11 @@ final class KeepADBAddressMask {
             int close = trimmed.indexOf(']');
             if (close < 0) return maskHost(trimmed);
             String remainder = trimmed.substring(close + 1);
+            // #1213: only a numeric port may follow the brackets; anything else fails closed.
+            if (!remainder.isEmpty()
+                    && !(remainder.charAt(0) == ':' && isDigits(remainder.substring(1)))) {
+                return MASKED;
+            }
             return maskHost(trimmed.substring(0, close + 1)) + remainder;
         }
 
@@ -132,15 +137,22 @@ final class KeepADBAddressMask {
         return sb.toString();
     }
 
-    /** First group only; the rest — zone id included — collapses to {@link #MASKED}. */
+    /**
+     * First group only; the rest — zone id included — collapses to {@link #MASKED}. #1213: a value
+     * whose first group is not one to four hex digits followed by a colon is not an IPv6 literal
+     * (a bracketed name, a typo) and fails closed to {@link #MASKED}.
+     */
     private static String maskIpv6(String address) {
         String withoutZone = address;
         int percent = withoutZone.indexOf('%');
         if (percent >= 0) withoutZone = withoutZone.substring(0, percent);
         int colon = withoutZone.indexOf(':');
-        if (colon < 0) return withoutZone.isEmpty() ? MASKED : withoutZone;
+        if (colon < 1 || colon > 4) return MASKED;
         String first = withoutZone.substring(0, colon);
-        return first.isEmpty() ? MASKED : first + ":" + MASKED;
+        for (int i = 0; i < first.length(); i++) {
+            if (Character.digit(first.charAt(i), 16) < 0) return MASKED;
+        }
+        return first + ":" + MASKED;
     }
 
     /** {@code null} unless the value is exactly four decimal octets in range. */

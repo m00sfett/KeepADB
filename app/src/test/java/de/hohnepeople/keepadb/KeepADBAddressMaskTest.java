@@ -255,4 +255,25 @@ public class KeepADBAddressMaskTest {
         assertEquals("", KeepADBAddressMask.maskBssid(""));
         assertEquals("   ", KeepADBAddressMask.maskBssid("   "));
     }
+
+    @Test
+    public void bracketedValuesThatAreNotIpv6FailClosed() {
+        // #1213: a bracketed name used to come back verbatim.
+        assertEquals("[***]:1234", KeepADBAddressMask.maskEndpointForDisplay("[example.test]:1234"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[example.test]"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[register.example:80]"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[192.168.1.100]"));
+        assertEquals("***", KeepADBAddressMask.maskHost("example:test"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]junk"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]:12ab"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1"));
+    }
+
+    @Test
+    public void validScopedIpv6KeepsItsPortAfterTheFailClosedChange() {
+        assertEquals("[fe80:***]:5555", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1%wlan0]:5555"));
+        assertEquals("[FE80:***]", KeepADBAddressMask.maskHost("[FE80::1]"));
+        assertEquals("192.*.*.*:5555", KeepADBAddressMask.maskEndpointForDisplay("192.168.1.100:5555"));
+        assertEquals("***:5555", KeepADBAddressMask.maskEndpointForDisplay("phone.local:5555"));
+    }
 }

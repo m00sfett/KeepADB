@@ -804,6 +804,7 @@
     <string name="settings_backup_import_webhook_absent">لا يحتوي الملف على عنوان Webhook؛ يبقى إعداد Webhook الحالي كما هو.</string>
     <string name="settings_backup_import_protection_kept">تحتفظ إعدادات الحماية غير المدرجة في الملف بقيمها الحالية على هذا الجهاز.</string>
     <string name="settings_backup_import_weaker">تحذير: هذا الملف يخفّض الحماية. سيثق Keep-Alive بعدد أكبر من شبكات Wi-Fi أو سيوقف Wifi-ADB في عدد أقل منها. استورد فقط ملفًا أنشأته بنفسك.</string>
+    <string name="settings_backup_import_duplicates">نقاط وصول مدرجة أكثر من مرة: %1$d. لكل منها يُحتسب الإدخال الأول فقط، كما هو الحال أثناء تشغيل Keep-Alive.</string>
     <string name="settings_backup_import_level">مستوى الحماية بعد الاستيراد: %1$s</string>
     <string name="settings_backup_import_switches_off">متوقف بعد الاستيراد: %1$s</string>
     <string name="settings_backup_import_webhook_host">وجهة webhook في الملف: %1$s</string>

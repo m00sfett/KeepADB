@@ -799,6 +799,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="settings_backup_import_webhook_absent">File tidak berisi URL Webhook; pengaturan Webhook saat ini tetap.</string>
     <string name="settings_backup_import_protection_kept">Pengaturan perlindungan yang tidak tercantum dalam file tetap menggunakan nilainya saat ini di perangkat ini.</string>
     <string name="settings_backup_import_weaker">Peringatan: file ini menurunkan perlindungan Anda. Keep-Alive akan memercayai lebih banyak jaringan Wi-Fi atau mematikan Wifi-ADB di lebih sedikit jaringan. Impor hanya file yang Anda buat sendiri.</string>
+    <string name="settings_backup_import_duplicates">Titik akses yang tercantum lebih dari sekali: %1$d. Untuk masing-masing hanya entri pertama yang berlaku, sama seperti saat Keep-Alive berjalan.</string>
     <string name="settings_backup_import_level">Tingkat perlindungan setelah impor: %1$s</string>
     <string name="settings_backup_import_switches_off">Mati setelah impor: %1$s</string>
     <string name="settings_backup_import_webhook_host">Tujuan webhook di file: %1$s</string>

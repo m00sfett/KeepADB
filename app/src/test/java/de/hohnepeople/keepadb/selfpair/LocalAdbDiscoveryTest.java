@@ -182,4 +182,37 @@ public class LocalAdbDiscoveryTest {
         assertEquals(List.of(39876), discovery.candidatePorts());
         assertEquals(1, changes.get());
     }
+
+    @Test
+    public void silentResolveTimesOutAndLateCallbackIsIgnored() {
+        // #1212: a resolve whose callback never arrives used to block the queue for the session.
+        FakeBridge bridge = new FakeBridge();
+        AtomicInteger changes = new AtomicInteger();
+        LocalAdbDiscovery discovery =
+                new LocalAdbDiscovery(bridge, LocalAdbDiscovery.PAIRING, changes::incrementAndGet);
+        discovery.start();
+
+        discovery.onServiceFound(service("adb-silent"));
+        discovery.onServiceFound(service("adb-next"));
+        assertEquals(1, bridge.resolvedRequests.size());
+        NsdManager.ResolveListener silent = bridge.listeners.poll();
+
+        Shadows.shadowOf(Looper.getMainLooper())
+                .idleFor(Duration.ofMillis(LocalAdbDiscovery.RESOLVE_TIMEOUT_MS));
+        assertEquals(2, bridge.resolvedRequests.size());
+        assertEquals("adb-next", bridge.resolvedRequests.get(1).getServiceName());
+
+        silent.onServiceResolved(resolvedService("adb-silent", 40001));
+        assertTrue(discovery.candidatePorts().isEmpty());
+        assertEquals(0, changes.get());
+
+        bridge.listeners.poll().onServiceResolved(resolvedService("adb-next", 40002));
+        assertEquals(List.of(40002), discovery.candidatePorts());
+        assertEquals(1, changes.get());
+
+        // The settled resolve's timeout must not later drop the next one.
+        Shadows.shadowOf(Looper.getMainLooper())
+                .idleFor(Duration.ofMillis(LocalAdbDiscovery.RESOLVE_TIMEOUT_MS * 2));
+        assertEquals(List.of(40002), discovery.candidatePorts());
+    }
 }

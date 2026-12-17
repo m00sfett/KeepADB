@@ -799,6 +799,7 @@
     <string name="settings_backup_import_webhook_absent">文件中没有 Webhook URL；你当前的 Webhook 设置保持不变。</string>
     <string name="settings_backup_import_protection_kept">文件中未列出的保护设置将保留此设备上的当前值。</string>
     <string name="settings_backup_import_weaker">警告：此文件会降低保护级别。Keep-Alive 将信任更多 Wi-Fi 网络，或在更少的网络中关闭 Wifi-ADB。请只导入你自己创建的文件。</string>
+    <string name="settings_backup_import_duplicates">重复列出的接入点：%1$d。与 Keep-Alive 运行时一样，每个接入点只有第一条记录生效。</string>
     <string name="settings_backup_import_level">导入后的保护级别：%1$s</string>
     <string name="settings_backup_import_switches_off">导入后关闭：%1$s</string>
     <string name="settings_backup_import_webhook_host">文件中的 Webhook 目标：%1$s</string>

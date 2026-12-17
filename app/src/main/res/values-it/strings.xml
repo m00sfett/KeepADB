@@ -801,6 +801,7 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="settings_backup_import_webhook_absent">Il file non contiene un URL Webhook; l’impostazione Webhook attuale resta.</string>
     <string name="settings_backup_import_protection_kept">Le impostazioni di protezione non presenti nel file mantengono il loro valore attuale su questo dispositivo.</string>
     <string name="settings_backup_import_weaker">Attenzione: questo file riduce la tua protezione. Keep-Alive si fiderebbe di più reti Wi-Fi o disattiverebbe Wifi-ADB in meno reti. Importa solo un file creato da te.</string>
+    <string name="settings_backup_import_duplicates">Punti di accesso elencati più volte: %1$d. Per ciascuno conta solo la prima voce, come con Keep-Alive attivo.</string>
     <string name="settings_backup_import_level">Livello di protezione dopo l\'importazione: %1$s</string>
     <string name="settings_backup_import_switches_off">Disattivato dopo l\'importazione: %1$s</string>
     <string name="settings_backup_import_webhook_host">Destinazione del webhook nel file: %1$s</string>

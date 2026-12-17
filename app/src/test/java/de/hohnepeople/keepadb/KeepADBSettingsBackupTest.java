@@ -514,6 +514,53 @@ public class KeepADBSettingsBackupTest {
     }
 
     @Test
+    public void importPreviewFlagsAWiderPresetWithAnEmptyAllowlist() throws Exception {
+        // #1209: no names to compare, but switching to Balanced still widens the policy.
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.setTrustByNameEnabled(context, false);
+        assertFalse("own export", weakens(s -> { }));
+        assertTrue("maximum security to balanced", weakens(s -> put(s, "trust_by_name", true)));
+    }
+
+    /** Lists access point 1 a second time as entry 3, with a lower baseline, in {@code order}. */
+    private static void duplicateFirstAccessPoint(JSONObject s, String order) {
+        try {
+            for (String field : new String[]{"label", "bssid", "name", "ssid"}) {
+                if (s.has("trusted_network_1_" + field)) {
+                    s.put("trusted_network_3_" + field, s.get("trusted_network_1_" + field));
+                }
+            }
+            s.put("trusted_network_3_security", 1);
+            s.put("trusted_network_ids", order);
+            s.put("trusted_network_next_id", 4);
+        } catch (org.json.JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    public void importPreviewComparesTheFirstEntryOfADuplicatedAccessPoint() throws Exception {
+        // #1209: the baseline used to depend on HashSet order; the runtime uses the first entry.
+        configureDevice();
+        prefs.edit().putInt("trusted_network_1_security", KeepADBNetworkSecurity.TIER_PERSONAL).commit();
+        assertFalse("stronger entry first", weakens(s -> duplicateFirstAccessPoint(s, "1,2,3")));
+        assertTrue("weaker entry first", weakens(s -> duplicateFirstAccessPoint(s, "3,1,2")));
+        assertTrue("first entry without tier", weakens(s -> {
+            duplicateFirstAccessPoint(s, "3,1,2");
+            s.remove("trusted_network_3_security");
+        }));
+
+        JSONObject root = new JSONObject(exportNow(true));
+        duplicateFirstAccessPoint(root.getJSONObject("settings"), "1,2,3");
+        Map<String, Object> after = KeepADBSettingsBackup.afterImport(
+                KeepADBSettingsBackup.currentSettings(context),
+                KeepADBSettingsBackup.parse(root.toString()));
+        assertEquals(1, KeepADBSettingsBackup.duplicateAccessPoints(after));
+        assertEquals(0, KeepADBSettingsBackup.duplicateAccessPoints(
+                KeepADBSettingsBackup.currentSettings(context)));
+    }
+
+    @Test
     public void importPreviewNamesLevelAndWebhookHostOnly() throws Exception {
         configureDevice();
         JSONObject root = new JSONObject(exportNow(true));

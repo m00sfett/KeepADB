@@ -800,6 +800,7 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="settings_backup_import_webhook_absent">Die Datei enthält keine Webhook-URL; deine aktuelle Webhook-Einstellung bleibt.</string>
     <string name="settings_backup_import_protection_kept">Schutzeinstellungen, die in der Datei fehlen, behalten ihren aktuellen Wert auf diesem Gerät.</string>
     <string name="settings_backup_import_weaker">Achtung: Diese Datei senkt deinen Schutz. Keep-Alive würde danach mehr WLANs vertrauen oder Wifi-ADB in weniger WLANs ausschalten. Importiere nur eine Datei, die du selbst erstellt hast.</string>
+    <string name="settings_backup_import_duplicates">Mehrfach eingetragene Access Points: %1$d. Für jeden zählt nur der erste Eintrag, so wie im laufenden Keep-Alive.</string>
     <string name="settings_backup_import_level">Schutzstufe nach dem Import: %1$s</string>
     <string name="settings_backup_import_switches_off">Aus nach dem Import: %1$s</string>
     <string name="settings_backup_import_webhook_host">Webhook-Ziel in der Datei: %1$s</string>
