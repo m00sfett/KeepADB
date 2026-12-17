@@ -72,6 +72,7 @@ public class KeepADBPluginEditActivity extends Activity {
                 new Intent(this, SettingsActivity.class)
                         .putExtra(SettingsActivity.EXTRA_FOCUS_AUTOMATION, true)));
         findViewById(R.id.plugin_save).setOnClickListener(v -> onSaveClicked());
+        KeepADBTouchGuard.guard(findViewById(R.id.plugin_save));
     }
 
     @Override
@@ -198,10 +199,9 @@ public class KeepADBPluginEditActivity extends Activity {
                 .setPositiveButton(R.string.plugin_unknown_confirm, (d, which) -> save())
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
-        activeDialog.show();
-        // #1186: the confirmation hands the automation token to an unknown caller, so an overlay
-        // must not be able to click it through (Save does the same in the layout).
-        activeDialog.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
+        // #1186/#1210: the confirmation hands the automation token to an unknown caller, so an
+        // overlay must not be able to click it through (Save is guarded the same way).
+        KeepADBTouchGuard.showGuarded(activeDialog);
     }
 
     private void save() {

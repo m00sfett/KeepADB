@@ -771,6 +771,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="plugin_unknown_title">Bilinmeyen uygulama</string>
     <string name="plugin_unknown_message">%1$s bilinen otomasyon uygulamalarından biri değil (Tasker, MacroDroid, Automate, Locale). Kaydettiğinizde bu uygulama erişim belirtecinizi alır. Yalnızca bu ekranı o uygulamadan kendiniz açtıysanız devam edin.</string>
     <string name="plugin_unknown_confirm">Yine de kaydet</string>
+    <string name="touch_obscured_ignored">Dokunma yok sayıldı: başka bir uygulama KeepADB\'nin üzerinde görüntüleniyor. Bu katmanı kapatıp tekrar deneyin.</string>
     <string name="plugin_var_result">KeepADB sonucu</string>
     <string name="plugin_var_state">Wifi-ADB durumu (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive durumu (on/off)</string>

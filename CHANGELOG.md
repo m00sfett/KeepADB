@@ -34,6 +34,25 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.5] - Unreleased
+
+### Security
+- **Sensitive controls ignore touches through overlays and say so** (#1210). The Wifi-ADB and
+  Keep-Alive switches, the automation switch and its enable and new-token confirmations, the
+  trust and block choices for networks, the settings-import and fixed-port confirmations and the
+  plugin editor's save controls now ignore a touch that reached them through another app's
+  window, and show a short hint instead of failing silently. Keyboard and accessibility actions
+  are unaffected. The 1.17.2 entry for #1186 claimed this for "the other controls that change
+  Wifi-ADB state", which was not true; it is corrected. Profiles are activated through the tile
+  or a shortcut, which have no touch target in the app; permission requests open Android's own
+  screens.
+
+### Testing
+- **The settings-import confirmation is tested as shown** (#1224). Robolectric tests cover the
+  weaker-file warning, an unchanged file without it, the order of the switches that end up off,
+  the omitted security check on Android 11, the webhook destination without credentials, path
+  or query, and that Cancel writes nothing while Import applies the file.
+
 ## [1.17.4] - 2026-12-17
 
 ### Security
@@ -143,8 +162,8 @@ are retrospective issue-version records and were never published as separate rel
 ### Security
 - **Plugin editor save controls ignore touches through overlays** (#1186). The Tasker/Locale
   plugin editor's save button and the positive button of its confirmation dialog set
-  `filterTouchesWhenObscured`, like the other controls that change Wifi-ADB state, so an overlay
-  cannot click them through.
+  `filterTouchesWhenObscured`, so an overlay cannot click them through. (Corrected in 1.17.5,
+  #1210: no other control filtered such touches at the time.)
 - **Optional webhook requests end at a total deadline** (#1186). Connect and read timeouts only
   bound single socket operations, so a server that trickles bytes could hold a request open
   indefinitely. `KeepADBHttpDeadline` now disconnects a request after twice the per-operation

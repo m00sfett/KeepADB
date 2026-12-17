@@ -36,6 +36,7 @@ final class KeepADBAutomationSection {
     KeepADBAutomationSection(Activity activity, LinkOpener links) {
         this.activity = activity;
         toggle = activity.findViewById(R.id.settings_automation_toggle);
+        KeepADBTouchGuard.guard(toggle);
         details = activity.findViewById(R.id.settings_automation_details);
         tokenText = activity.findViewById(R.id.settings_automation_token);
         revealButton = activity.findViewById(R.id.settings_automation_token_reveal);
@@ -145,6 +146,6 @@ final class KeepADBAutomationSection {
         dialog.setOnDismissListener(d -> {
             if (activeDialog == d) activeDialog = null;
         });
-        dialog.show();
+        KeepADBTouchGuard.showGuarded(dialog);
     }
 }

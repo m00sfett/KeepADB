@@ -772,6 +772,7 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="plugin_unknown_title">Appli inconnue</string>
     <string name="plugin_unknown_message">%1$s ne fait pas partie des applis d\'automatisation connues (Tasker, MacroDroid, Automate, Locale). En enregistrant, cette appli reçoit votre jeton d\'accès. Ne continuez que si vous avez ouvert cet écran vous-même depuis cette appli.</string>
     <string name="plugin_unknown_confirm">Enregistrer quand même</string>
+    <string name="touch_obscured_ignored">Appui ignoré : une autre app s\'affiche par-dessus KeepADB. Fermez cette superposition et réessayez.</string>
     <string name="plugin_var_result">Résultat KeepADB</string>
     <string name="plugin_var_state">État de Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">État de Keep-Alive (on/off)</string>

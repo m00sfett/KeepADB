@@ -770,6 +770,7 @@
     <string name="plugin_unknown_title">不明的應用程式</string>
     <string name="plugin_unknown_message">%1$s 不是已知的自動化應用程式（Tasker、MacroDroid、Automate、Locale）。儲存後，這個應用程式會取得你的存取權杖。只有在你親自從該應用程式開啟此畫面時才繼續。</string>
     <string name="plugin_unknown_confirm">仍要儲存</string>
+    <string name="touch_obscured_ignored">已忽略輕觸：另一個應用程式正顯示在 KeepADB 上方。請關閉該疊加層後再試一次。</string>
     <string name="plugin_var_result">KeepADB 結果</string>
     <string name="plugin_var_state">Wifi-ADB 狀態（on/off）</string>
     <string name="plugin_var_keep_alive">Keep-Alive 狀態（on/off）</string>

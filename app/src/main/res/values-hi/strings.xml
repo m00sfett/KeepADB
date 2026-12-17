@@ -771,6 +771,7 @@
     <string name="plugin_unknown_title">अज्ञात ऐप</string>
     <string name="plugin_unknown_message">%1$s जाने-पहचाने ऑटोमेशन ऐप (Tasker, MacroDroid, Automate, Locale) में से नहीं है। सहेजने पर इस ऐप को आपका एक्सेस टोकन मिल जाएगा। आगे तभी बढ़ें जब आपने यह स्क्रीन ख़ुद उसी ऐप से खोली हो।</string>
     <string name="plugin_unknown_confirm">फिर भी सहेजें</string>
+    <string name="touch_obscured_ignored">टैप अनदेखा किया गया: कोई दूसरा ऐप KeepADB के ऊपर दिख रहा है। उस ओवरले को बंद करें और फिर से कोशिश करें।</string>
     <string name="plugin_var_result">KeepADB परिणाम</string>
     <string name="plugin_var_state">Wifi-ADB स्थिति (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive स्थिति (on/off)</string>

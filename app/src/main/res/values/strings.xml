@@ -789,6 +789,8 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="plugin_unknown_title">Unknown app</string>
     <string name="plugin_unknown_message">%1$s is not one of the known automation apps (Tasker, MacroDroid, Automate, Locale). Saving gives this app your access token. Only continue if you opened this screen yourself from that app.</string>
     <string name="plugin_unknown_confirm">Save anyway</string>
+    <!-- #1210: toast when a sensitive control ignored a touch through an overlay. -->
+    <string name="touch_obscured_ignored">Tap ignored: another app is drawing over KeepADB. Close that overlay and try again.</string>
     <string name="plugin_var_result">KeepADB result</string>
     <string name="plugin_var_state">Wifi-ADB state (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive state (on/off)</string>

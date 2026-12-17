@@ -771,6 +771,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="plugin_unknown_title">Onbekende app</string>
     <string name="plugin_unknown_message">%1$s is geen van de bekende automatiseringsapps (Tasker, MacroDroid, Automate, Locale). Bij opslaan krijgt deze app je toegangstoken. Ga alleen verder als je dit scherm zelf vanuit die app hebt geopend.</string>
     <string name="plugin_unknown_confirm">Toch opslaan</string>
+    <string name="touch_obscured_ignored">Tik genegeerd: een andere app tekent over KeepADB heen. Sluit die overlay en probeer het opnieuw.</string>
     <string name="plugin_var_result">KeepADB-resultaat</string>
     <string name="plugin_var_state">Wifi-ADB-status (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive-status (on/off)</string>

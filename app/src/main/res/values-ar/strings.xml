@@ -775,6 +775,7 @@
     <string name="plugin_unknown_title">تطبيق غير معروف</string>
     <string name="plugin_unknown_message">%1$s ليس من تطبيقات الأتمتة المعروفة (Tasker وMacroDroid وAutomate وLocale). عند الحفظ يحصل هذا التطبيق على رمز الوصول الخاص بك. لا تتابع إلا إذا فتحت هذه الشاشة بنفسك من ذلك التطبيق.</string>
     <string name="plugin_unknown_confirm">الحفظ على أي حال</string>
+    <string name="touch_obscured_ignored">تم تجاهل النقرة: تطبيق آخر يُعرض فوق KeepADB. أغلق هذه الطبقة وحاول مرة أخرى.</string>
     <string name="plugin_var_result">نتيجة KeepADB</string>
     <string name="plugin_var_state">حالة Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">حالة Keep-Alive (on/off)</string>

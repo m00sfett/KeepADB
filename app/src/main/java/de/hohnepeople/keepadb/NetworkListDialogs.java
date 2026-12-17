@@ -205,6 +205,7 @@ final class NetworkListDialogs {
         };
         Button button = primary == null
                 ? renderer.views().plainButton(label, listener) : renderer.views().stackedButton(label, primary, listener);
+        if (primary != null) KeepADBTouchGuard.guard(button); // #1210: every choice but cancel
         content.addView(button);
     }
 
