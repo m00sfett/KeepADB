@@ -179,6 +179,7 @@ public class OnboardingActivity extends Activity {
         backButton.setOnClickListener(v -> goBack());
         secondaryButton.setOnClickListener(v -> onSecondary());
         nextButton.setOnClickListener(v -> goForward());
+        KeepADBTouchGuard.guard(nextButton); // every step commits its choice here
         arrangeBottomBar();
 
         // An import rewrites the settings behind the assistant: every page is built again from the

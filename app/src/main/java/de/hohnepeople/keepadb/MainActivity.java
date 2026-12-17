@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
                 getWindow(), findViewById(R.id.header_bar), findViewById(R.id.content_scroll));
         toggle = findViewById(R.id.toggle);
         keepAliveToggle = findViewById(R.id.keep_alive_toggle);
+        KeepADBTouchGuard.guard(toggle, keepAliveToggle);
         keepAliveSubtext = findViewById(R.id.keep_alive_subtext);
         findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
         timerSection = new KeepADBTimerSection(this, this::refresh);

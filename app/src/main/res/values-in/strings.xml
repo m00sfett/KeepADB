@@ -770,6 +770,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="plugin_unknown_title">Aplikasi tidak dikenal</string>
     <string name="plugin_unknown_message">%1$s bukan salah satu aplikasi otomatisasi yang dikenal (Tasker, MacroDroid, Automate, Locale). Saat disimpan, aplikasi ini menerima token akses Anda. Lanjutkan hanya jika Anda sendiri membuka layar ini dari aplikasi tersebut.</string>
     <string name="plugin_unknown_confirm">Tetap simpan</string>
+    <string name="touch_obscured_ignored">Ketukan diabaikan: aplikasi lain ditampilkan di atas KeepADB. Tutup overlay tersebut lalu coba lagi.</string>
     <string name="plugin_var_result">Hasil KeepADB</string>
     <string name="plugin_var_state">Status Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Status Keep-Alive (on/off)</string>

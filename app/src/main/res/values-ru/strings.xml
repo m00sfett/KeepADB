@@ -773,6 +773,7 @@
     <string name="plugin_unknown_title">Неизвестное приложение</string>
     <string name="plugin_unknown_message">%1$s не входит в число известных приложений автоматизации (Tasker, MacroDroid, Automate, Locale). При сохранении это приложение получит ваш токен доступа. Продолжайте, только если вы сами открыли этот экран из этого приложения.</string>
     <string name="plugin_unknown_confirm">Всё равно сохранить</string>
+    <string name="touch_obscured_ignored">Нажатие проигнорировано: другое приложение отображается поверх KeepADB. Закройте это наложение и повторите попытку.</string>
     <string name="plugin_var_result">Результат KeepADB</string>
     <string name="plugin_var_state">Состояние Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Состояние Keep-Alive (on/off)</string>

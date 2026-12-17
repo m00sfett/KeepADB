@@ -770,6 +770,7 @@
     <string name="plugin_unknown_title">不明なアプリ</string>
     <string name="plugin_unknown_message">%1$s は既知の自動化アプリ（Tasker、MacroDroid、Automate、Locale）ではありません。保存すると、このアプリにアクセストークンが渡ります。このアプリから自分でこの画面を開いた場合にのみ続行してください。</string>
     <string name="plugin_unknown_confirm">保存する</string>
+    <string name="touch_obscured_ignored">タップを無視しました: 別のアプリが KeepADB の上に表示されています。そのオーバーレイを閉じてからもう一度お試しください。</string>
     <string name="plugin_var_result">KeepADB の結果</string>
     <string name="plugin_var_state">Wifi-ADB の状態 (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive の状態 (on/off)</string>

@@ -381,6 +381,7 @@ final class KeepADBSettingsBackupController {
             if (generation == readGeneration) pendingImport = null;
         });
         show(dialog);
+        KeepADBTouchGuard.guard(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
     }
 
     private void applyImport(KeepADBSettingsBackup.Snapshot snapshot) {

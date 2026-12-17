@@ -74,6 +74,7 @@ final class HomeStatusController {
         reason = activity.findViewById(R.id.status_reason);
         reasonInfo = activity.findViewById(R.id.status_reason_info);
         action = activity.findViewById(R.id.status_action);
+        KeepADBTouchGuard.guard(action);
     }
 
     void destroy() {

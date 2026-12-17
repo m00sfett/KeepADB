@@ -205,6 +205,7 @@ final class NetworkListDialogs {
         };
         Button button = primary == null
                 ? renderer.views().plainButton(label, listener) : renderer.views().stackedButton(label, primary, listener);
+        if (primary != null) KeepADBTouchGuard.guard(button); // #1210: every choice but cancel
         content.addView(button);
     }
 
@@ -221,7 +222,7 @@ final class NetworkListDialogs {
             if (dialog == d) dialog = null;
         });
         KeepADBPrivacy.followScreenProtection(activity, next);
-        next.show();
+        KeepADBTouchGuard.showGuarded(next);
     }
 
     private void toast(String message, int duration) {

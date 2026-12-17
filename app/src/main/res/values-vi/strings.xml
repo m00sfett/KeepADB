@@ -770,6 +770,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="plugin_unknown_title">Ứng dụng không xác định</string>
     <string name="plugin_unknown_message">%1$s không thuộc các ứng dụng tự động hóa đã biết (Tasker, MacroDroid, Automate, Locale). Khi lưu, ứng dụng này sẽ nhận mã truy cập của bạn. Chỉ tiếp tục nếu chính bạn đã mở màn hình này từ ứng dụng đó.</string>
     <string name="plugin_unknown_confirm">Vẫn lưu</string>
+    <string name="touch_obscured_ignored">Đã bỏ qua lần chạm: một ứng dụng khác đang hiển thị đè lên KeepADB. Hãy đóng lớp phủ đó rồi thử lại.</string>
     <string name="plugin_var_result">Kết quả KeepADB</string>
     <string name="plugin_var_state">Trạng thái Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Trạng thái Keep-Alive (on/off)</string>

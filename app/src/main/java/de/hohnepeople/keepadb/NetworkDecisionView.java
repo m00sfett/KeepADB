@@ -81,6 +81,7 @@ public final class NetworkDecisionView extends LinearLayout {
         trust.setOnClickListener(v -> trust());
         findViewById(R.id.decision_block_ap).setOnClickListener(v -> blockAccessPoint());
         blockName.setOnClickListener(v -> blockName());
+        KeepADBTouchGuard.guard(trust, blockName, findViewById(R.id.decision_block_ap));
         findViewById(R.id.decision_later).setOnClickListener(v -> {
             if (pending != null && listener != null) listener.onDecideLater();
         });

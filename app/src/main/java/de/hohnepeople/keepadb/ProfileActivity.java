@@ -349,7 +349,7 @@ public class ProfileActivity extends Activity {
             }
         });
         fixedPortDialog = dialog;
-        dialog.show();
+        KeepADBTouchGuard.showGuarded(dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
     }
 

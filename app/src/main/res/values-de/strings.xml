@@ -771,6 +771,7 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="plugin_unknown_title">Unbekannte App</string>
     <string name="plugin_unknown_message">%1$s gehört nicht zu den bekannten Automatisierungs-Apps (Tasker, MacroDroid, Automate, Locale). Beim Speichern bekommt diese App dein Zugriffstoken. Fahre nur fort, wenn du diesen Bildschirm selbst aus dieser App geöffnet hast.</string>
     <string name="plugin_unknown_confirm">Trotzdem speichern</string>
+    <string name="touch_obscured_ignored">Tippen ignoriert: Eine andere App zeichnet über KeepADB. Schließe dieses Overlay und versuche es erneut.</string>
     <string name="plugin_var_result">KeepADB-Ergebnis</string>
     <string name="plugin_var_state">Wifi-ADB-Zustand (on/off)</string>
     <string name="plugin_var_keep_alive">Keep-Alive-Zustand (on/off)</string>

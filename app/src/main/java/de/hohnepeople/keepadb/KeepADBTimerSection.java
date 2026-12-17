@@ -54,6 +54,7 @@ final class KeepADBTimerSection {
         this.start = activity.findViewById(R.id.timer_start);
         this.extend = activity.findViewById(R.id.timer_extend);
         this.noLimit = activity.findViewById(R.id.timer_no_limit);
+        KeepADBTouchGuard.guard(noLimit, extend);
         start.setOnClickListener(v -> showChoice());
         extend.setOnClickListener(v -> {
             KeepADBTimer.extend(activity, KeepADB.SOURCE_APP);
@@ -151,6 +152,7 @@ final class KeepADBTimerSection {
         });
         choice = dialog;
         dialog.show();
+        KeepADBTouchGuard.guard(dialog.getListView()); // each item turns Wifi-ADB on
     }
 
     /** #1220: called from the activity's onDestroy(), so no window outlives it. */

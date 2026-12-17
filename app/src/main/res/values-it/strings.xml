@@ -772,6 +772,7 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="plugin_unknown_title">App sconosciuta</string>
     <string name="plugin_unknown_message">%1$s non è tra le app di automazione note (Tasker, MacroDroid, Automate, Locale). Salvando, questa app riceve il tuo token di accesso. Continua solo se hai aperto tu questa schermata da quell\'app.</string>
     <string name="plugin_unknown_confirm">Salva comunque</string>
+    <string name="touch_obscured_ignored">Tocco ignorato: un\'altra app è visualizzata sopra KeepADB. Chiudi quella sovrapposizione e riprova.</string>
     <string name="plugin_var_result">Risultato KeepADB</string>
     <string name="plugin_var_state">Stato Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Stato Keep-Alive (on/off)</string>
