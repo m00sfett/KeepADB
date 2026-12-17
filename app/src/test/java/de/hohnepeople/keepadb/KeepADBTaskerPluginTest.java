@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -791,7 +792,7 @@ public class KeepADBTaskerPluginTest {
     private static KeepADBTaskerPlugin.Outcome okOutcome() {
         Bundle vars = new Bundle();
         vars.putString(KeepADBTaskerPlugin.VAR_RESULT, "ok");
-        return new KeepADBTaskerPlugin.Outcome(KeepADBTaskerPlugin.RESULT_CODE_OK, vars);
+        return new KeepADBTaskerPlugin.Outcome(KeepADBTaskerPlugin.RESULT_CODE_OK, vars, true);
     }
 
     /** Registers a receiver of another app, as Android would resolve it. */
@@ -958,25 +959,84 @@ public class KeepADBTaskerPluginTest {
     }
 
     @Test
-    public void fireReceiverReportsAFailureThroughTheCompletionIntentToo() {
+    public void aValidTokenCompletesEvenWhenTheActionDoesNotSucceed() {
+        installHosts();
+        String token = enable();
+        // A valid token whose action is refused still ends through the completion.
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        Intent fire = new Intent(KeepADBTaskerPlugin.ACTION_FIRE_SETTING)
+                .putExtra(KeepADBTaskerPlugin.EXTRA_BUNDLE, KeepADBTaskerPlugin.buildBundle(
+                        KeepADBTaskerPlugin.Request.STATUS, token))
+                .putExtra(KeepADBTaskerPlugin.EXTRA_COMPLETION_INTENT, TASKER_COMPLETION);
+        KeepADBTaskerPlugin.Outcome outcome = KeepADBTaskerPlugin.fireFromIntent(context, fire);
+        assertTrue(outcome.mayComplete);
+        assertNotNull(KeepADBTaskerPlugin.completionIntent(context, fire, outcome));
+    }
+
+    /** #1205: a broken bundle, a wrong token or a missing needed one never gets the completion. */
+    @Test
+    public void unauthenticatedFireRequestsSendNoCompletionIntent() {
+        installHosts();
+        enable();
+        Bundle[] bundles = {
+                KeepADBTaskerPlugin.buildBundle(KeepADBTaskerPlugin.Request.STATUS,
+                        "wrong-token-wrong-token-wrong"),
+                KeepADBTaskerPlugin.buildBundle(KeepADBTaskerPlugin.Request.WIFI_ADB_ON, null),
+                KeepADBTaskerPlugin.buildBundle(KeepADBTaskerPlugin.Request.KEEP_ALIVE_ON, null),
+                new Bundle(),
+        };
+        for (Bundle bundle : bundles) {
+            Intent fire = new Intent(KeepADBTaskerPlugin.ACTION_FIRE_SETTING)
+                    .putExtra(KeepADBTaskerPlugin.EXTRA_BUNDLE, bundle)
+                    .putExtra(KeepADBTaskerPlugin.EXTRA_COMPLETION_INTENT, TASKER_COMPLETION);
+            KeepADBTaskerPlugin.Outcome outcome = KeepADBTaskerPlugin.fireFromIntent(context, fire);
+            assertFalse(bundle.toString(), outcome.mayComplete);
+            assertNull(bundle.toString(),
+                    KeepADBTaskerPlugin.completionIntent(context, fire, outcome));
+            new KeepADBPluginFireReceiver().onReceive(context, fire);
+        }
+        for (Intent i : shadowOf((android.app.Application) context).getBroadcastIntents()) {
+            assertNotEquals("net.dinglisch.android.tasker.ACTION_PLUGIN_FINISHED", i.getAction());
+        }
+    }
+
+    /** #1205: tokenless requests that need no token still complete in every host. */
+    @Test
+    public void fireRequestsThatNeedNoTokenStillComplete() {
+        installHosts();
+        enable();
+        for (KeepADBTaskerPlugin.Request request : new KeepADBTaskerPlugin.Request[] {
+                KeepADBTaskerPlugin.Request.WIFI_ADB_OFF, KeepADBTaskerPlugin.Request.KEEP_ALIVE_OFF,
+                KeepADBTaskerPlugin.Request.STATUS}) {
+            Intent fire = new Intent(KeepADBTaskerPlugin.ACTION_FIRE_SETTING)
+                    .putExtra(KeepADBTaskerPlugin.EXTRA_BUNDLE,
+                            KeepADBTaskerPlugin.buildBundle(request, null))
+                    .putExtra(KeepADBTaskerPlugin.EXTRA_COMPLETION_INTENT, MACRODROID_COMPLETION);
+            KeepADBTaskerPlugin.Outcome outcome = KeepADBTaskerPlugin.fireFromIntent(context, fire);
+            assertTrue(request.name(), outcome.mayComplete);
+            assertNotNull(request.name(), KeepADBTaskerPlugin.completionIntent(context, fire, outcome));
+        }
+    }
+
+    /** #1205: a host waiting for a completion still ends through the ordered result. */
+    @Test
+    public void orderedWrongTokenFireWithACompletionIntentAnswersSynchronously() {
         installHosts();
         enable();
         Intent fire = new Intent(KeepADBTaskerPlugin.ACTION_FIRE_SETTING)
+                .setComponent(new ComponentName(context, KeepADBPluginFireReceiver.class))
                 .putExtra(KeepADBTaskerPlugin.EXTRA_BUNDLE, KeepADBTaskerPlugin.buildBundle(
                         KeepADBTaskerPlugin.Request.STATUS, "wrong-token-wrong-token-wrong"))
                 .putExtra(KeepADBTaskerPlugin.EXTRA_COMPLETION_INTENT, TASKER_COMPLETION);
-        new KeepADBPluginFireReceiver().onReceive(context, fire);
-        Intent sent = null;
-        for (Intent i : shadowOf((android.app.Application) context).getBroadcastIntents()) {
-            if ("net.dinglisch.android.tasker.ACTION_PLUGIN_FINISHED".equals(i.getAction())) {
-                sent = i;
+        AtomicReference<Integer> code = new AtomicReference<>();
+        context.sendOrderedBroadcast(fire, null, new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent intent) {
+                code.set(getResultCode());
             }
-        }
-        assertNotNull("completion broadcast", sent);
-        assertEquals(KeepADBTaskerPlugin.RESULT_CODE_FAILED,
-                sent.getIntExtra(KeepADBTaskerPlugin.EXTRA_RESULT_CODE, -99));
-        assertNotNull(sent.getBundleExtra(KeepADBTaskerPlugin.EXTRA_VARIABLES)
-                .getString(KeepADBTaskerPlugin.VAR_ERROR_MESSAGE));
+        }, null, Activity.RESULT_CANCELED, null, null);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Integer.valueOf(KeepADBTaskerPlugin.RESULT_CODE_FAILED), code.get());
     }
 
     // ---- Condition edit screen --------------------------------------------------------------

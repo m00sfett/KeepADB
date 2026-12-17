@@ -76,7 +76,11 @@ final class KeepADBForceNotice {
 
     /** The stored protection level in the words of the presets, as the end and expiry texts name it. */
     static String levelLabel(Context localized) {
-        switch (KeepADBTrustedNetwork.getProtectionLevel(localized)) {
+        return levelLabel(localized, KeepADBTrustedNetwork.getProtectionLevel(localized));
+    }
+
+    static String levelLabel(Context localized, KeepADBTrustedNetwork.ProtectionLevel level) {
+        switch (level) {
             case BALANCED:
                 return localized.getString(R.string.force_level_balanced);
             case LEGACY_ALL_WIFI:

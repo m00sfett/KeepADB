@@ -799,6 +799,10 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="settings_backup_import_webhook_included">Webhook senkronizasyonu kapalıysa dosyadaki Webhook URL’si seninkinin yerini alır ve sen açana kadar senkronizasyon kapalı kalır. Açıksa mevcut Webhook URL’n korunur.</string>
     <string name="settings_backup_import_webhook_absent">Dosyada Webhook URL’si yok; mevcut Webhook ayarın korunur.</string>
     <string name="settings_backup_import_protection_kept">Dosyada yer almayan koruma ayarları bu cihazdaki mevcut değerlerini korur.</string>
+    <string name="settings_backup_import_weaker">Dikkat: Bu dosya korumanızı düşürür. Keep-Alive daha fazla Wi-Fi ağına güvenir veya Wifi-ADB\'yi daha az ağda kapatır. Yalnızca kendi oluşturduğunuz bir dosyayı içe aktarın.</string>
+    <string name="settings_backup_import_level">İçe aktarmadan sonra koruma düzeyi: %1$s</string>
+    <string name="settings_backup_import_switches_off">İçe aktarmadan sonra kapalı: %1$s</string>
+    <string name="settings_backup_import_webhook_host">Dosyadaki webhook hedefi: %1$s</string>
     <string name="settings_backup_import_confirm">İçe aktar</string>
     <string name="settings_backup_import_done">Ayarlar içe aktarıldı</string>
     <string name="settings_backup_import_done_webhook_off">Ayarlar içe aktarıldı. Sen açana kadar Webhook senkronizasyonu kapalı.</string>

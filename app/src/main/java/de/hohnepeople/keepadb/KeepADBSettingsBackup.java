@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -248,9 +249,14 @@ final class KeepADBSettingsBackup {
             String appVersion) throws JSONException {
         // Run the one-time migrations first, so the file names the level and the privacy
         // switches explicitly instead of relying on defaults.
+        return export(currentSettings(context), includeWebhookUrl, nowMillis, appVersion);
+    }
+
+    /** The stored preferences after the one-time migrations, as export and import preview read them. */
+    static Map<String, ?> currentSettings(Context context) {
         KeepADBTrustedNetwork.getMode(context);
         KeepADBPreferences.isNotificationPrivacyEnabled(context);
-        return export(prefs(context).getAll(), includeWebhookUrl, nowMillis, appVersion);
+        return prefs(context).getAll();
     }
 
     /** Pure form of {@link #export(Context, boolean, long, String)} over a preference snapshot. */
@@ -570,15 +576,19 @@ final class KeepADBSettingsBackup {
                 || KeepADBTrustedNetwork.KEY_SECURITY_CHECK.equals(key);
     }
 
+    /** Whether {@link #commit} drops the stored value of {@code key} before writing the file's. */
+    private static boolean isReplaced(String key, Snapshot snapshot) {
+        if (ruleFor(key) == null) return false;
+        if (KEY_WEBHOOK_URL.equals(key) && !snapshot.hasWebhookUrl()) return false;
+        return !(isPreservedWhenOmitted(key) && !snapshot.values.containsKey(key));
+    }
+
     /** The single write of {@link #apply}, separate so tests can run it on a plain preference file. */
     static boolean commit(SharedPreferences prefs, Snapshot snapshot) {
         boolean urlChanged = webhookUrlChanges(prefs, snapshot);
         SharedPreferences.Editor editor = prefs.edit();
         for (String key : prefs.getAll().keySet()) {
-            if (ruleFor(key) == null) continue;
-            if (KEY_WEBHOOK_URL.equals(key) && !snapshot.hasWebhookUrl()) continue;
-            if (isPreservedWhenOmitted(key) && !snapshot.values.containsKey(key)) continue;
-            editor.remove(key);
+            if (isReplaced(key, snapshot)) editor.remove(key);
         }
         for (Map.Entry<String, Object> entry : snapshot.values.entrySet()) {
             Object value = entry.getValue();
@@ -615,5 +625,126 @@ final class KeepADBSettingsBackup {
 
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    // --- #1206: what an import does to the protection -------------------------------------------
+
+    /** The switches that only ever turn Wifi-ADB off or pause turning it on. */
+    static final String[] PROTECTION_SWITCHES = {
+            "untrusted_shutdown_enabled",
+            KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN,
+            KeepADBTrustedNetwork.KEY_SECURITY_CHECK,
+    };
+
+    /** The managed preferences as {@link #commit} leaves them; the webhook URL rules aside. */
+    static Map<String, Object> afterImport(Map<String, ?> stored, Snapshot snapshot) {
+        Map<String, Object> after = new HashMap<>(stored);
+        for (String key : stored.keySet()) {
+            if (isReplaced(key, snapshot)) after.remove(key);
+        }
+        after.putAll(snapshot.values);
+        return after;
+    }
+
+    /** {@link KeepADBTrustedNetwork#getProtectionLevel} over a preference map. */
+    static KeepADBTrustedNetwork.ProtectionLevel protectionLevel(Map<String, ?> prefs) {
+        if (KeepADBTrustedNetwork.MODE_ALL_WIFI.equals(prefs.get(KEY_TRUSTED_MODE))) {
+            return KeepADBTrustedNetwork.ProtectionLevel.LEGACY_ALL_WIFI;
+        }
+        if (Boolean.TRUE.equals(prefs.get("trusted_network_ssid_matching"))
+                && !ids(stringOrNull(prefs.get(KEY_SSID_IDS))).isEmpty()) {
+            return KeepADBTrustedNetwork.ProtectionLevel.LEGACY_NAME_LIST;
+        }
+        if (Boolean.TRUE.equals(prefs.get(KeepADBTrustedNetwork.KEY_TRUST_BY_NAME))) {
+            return KeepADBTrustedNetwork.ProtectionLevel.BALANCED;
+        }
+        return KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY;
+    }
+
+    /**
+     * True when {@code after} trusts a network {@code before} does not (wider level, a new access
+     * point or name, a lifted block, a lower security baseline) or turns a protection switch off.
+     */
+    static boolean weakensProtection(Map<String, ?> before, Map<String, ?> after) {
+        for (String key : PROTECTION_SWITCHES) {
+            if (Boolean.TRUE.equals(before.get(key)) && !Boolean.TRUE.equals(after.get(key))) {
+                return true;
+            }
+        }
+        Set<String> granted = grants(before);
+        if (!granted.contains("*") && !granted.containsAll(grants(after))) return true;
+        // A lower or missing security baseline lets a weaker twin of a trusted access point pass.
+        Map<String, Integer> was = baselines(before);
+        for (Map.Entry<String, Integer> entry : baselines(after).entrySet()) {
+            Integer previous = was.get(entry.getKey());
+            if (previous != null && entry.getValue() < previous) return true;
+        }
+        return !blocked(after).containsAll(blocked(before));
+    }
+
+    /** Trusted address to its recorded security tier, 0 (unknown) without one. */
+    private static Map<String, Integer> baselines(Map<String, ?> prefs) {
+        Map<String, Integer> baselines = new HashMap<>();
+        for (Integer id : ids(stringOrNull(prefs.get(KEY_TRUSTED_IDS)))) {
+            Object bssid = prefs.get("trusted_network_" + id + "_bssid");
+            Object tier = prefs.get("trusted_network_" + id + "_security");
+            if (!(bssid instanceof String)) continue;
+            baselines.putIfAbsent(((String) bssid).toLowerCase(java.util.Locale.ROOT),
+                    tier instanceof Integer ? (Integer) tier : KeepADBNetworkSecurity.TIER_UNKNOWN);
+        }
+        return baselines;
+    }
+
+    /** What the policy trusts: "*" for every unblocked network, else access points and names. */
+    private static Set<String> grants(Map<String, ?> prefs) {
+        Set<String> grants = new HashSet<>();
+        if (KeepADBTrustedNetwork.MODE_ALL_WIFI.equals(prefs.get(KEY_TRUSTED_MODE))) {
+            grants.add("*");
+            return grants;
+        }
+        boolean byName = Boolean.TRUE.equals(prefs.get(KeepADBTrustedNetwork.KEY_TRUST_BY_NAME));
+        for (Integer id : ids(stringOrNull(prefs.get(KEY_TRUSTED_IDS)))) {
+            Object bssid = prefs.get("trusted_network_" + id + "_bssid");
+            if (!(bssid instanceof String)) continue;
+            grants.add("bssid:" + ((String) bssid).toLowerCase(java.util.Locale.ROOT));
+            if (byName) {
+                Object label = prefs.get("trusted_network_" + id + "_label");
+                String name = KeepADBTrustedNetwork.ssidFromLabel(
+                        label instanceof String ? (String) label : (String) bssid, (String) bssid);
+                if (name != null) grants.add("name:" + name);
+            }
+        }
+        if (Boolean.TRUE.equals(prefs.get("trusted_network_ssid_matching"))) {
+            for (Integer id : ids(stringOrNull(prefs.get(KEY_SSID_IDS)))) {
+                Object name = prefs.get("trusted_ssid_" + id + "_ssid");
+                if (name instanceof String) grants.add("name:" + name);
+            }
+        }
+        return grants;
+    }
+
+    private static Set<String> blocked(Map<String, ?> prefs) {
+        Set<String> blocked = new HashSet<>();
+        for (String key : new String[]{KEY_BLOCKED_BSSIDS, KeepADBNetworkBlocklist.KEY_SSIDS}) {
+            Object set = prefs.get(key);
+            if (!(set instanceof Set)) continue;
+            for (Object value : (Set<?>) set) blocked.add(key + ":" + value);
+        }
+        return blocked;
+    }
+
+    /** The host (and port) of the file's webhook URL, without path or query; null without one. */
+    static String webhookHost(Snapshot snapshot) {
+        Object url = snapshot.values.get(KEY_WEBHOOK_URL);
+        if (!(url instanceof String)) return null;
+        try {
+            java.net.URI uri = new java.net.URI((String) url);
+            String host = uri.getHost();
+            if (host == null) return null;
+            if (host.indexOf(':') >= 0 && !host.startsWith("[")) host = "[" + host + "]";
+            return uri.getPort() == -1 ? host : host + ":" + uri.getPort();
+        } catch (java.net.URISyntaxException e) {
+            return null;
+        }
     }
 }

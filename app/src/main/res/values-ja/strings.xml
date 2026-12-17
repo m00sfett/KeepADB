@@ -798,6 +798,10 @@
     <string name="settings_backup_import_webhook_included">Webhook 同期がオフの場合、ファイルの Webhook URL が現在の URL に置き換わり、オンにするまで同期はオフのままです。同期がオンの場合、現在の Webhook URL はそのままです。</string>
     <string name="settings_backup_import_webhook_absent">ファイルに Webhook URL はありません。現在の Webhook 設定はそのままです。</string>
     <string name="settings_backup_import_protection_kept">ファイルに含まれていない保護設定は、この端末の現在の値がそのまま維持されます。</string>
+    <string name="settings_backup_import_weaker">警告: このファイルは保護を弱めます。Keep-Alive がより多くの Wi-Fi を信頼するか、Wifi-ADB をオフにするネットワークが減ります。自分で作成したファイルだけをインポートしてください。</string>
+    <string name="settings_backup_import_level">インポート後の保護レベル: %1$s</string>
+    <string name="settings_backup_import_switches_off">インポート後にオフ: %1$s</string>
+    <string name="settings_backup_import_webhook_host">ファイル内の Webhook 送信先: %1$s</string>
     <string name="settings_backup_import_confirm">インポート</string>
     <string name="settings_backup_import_done">設定をインポートしました</string>
     <string name="settings_backup_import_done_webhook_off">設定をインポートしました。オンにするまで Webhook 同期はオフです。</string>

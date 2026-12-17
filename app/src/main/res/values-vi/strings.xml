@@ -798,6 +798,10 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="settings_backup_import_webhook_included">Nếu đồng bộ Webhook đang tắt, URL Webhook trong tệp sẽ thay thế URL của bạn và đồng bộ vẫn tắt cho đến khi bạn bật. Nếu đang bật, URL Webhook hiện tại được giữ nguyên.</string>
     <string name="settings_backup_import_webhook_absent">Tệp không có URL Webhook; cài đặt Webhook hiện tại được giữ nguyên.</string>
     <string name="settings_backup_import_protection_kept">Các cài đặt bảo vệ không có trong tệp sẽ giữ nguyên giá trị hiện tại trên thiết bị này.</string>
+    <string name="settings_backup_import_weaker">Cảnh báo: tệp này làm giảm mức bảo vệ. Keep-Alive sẽ tin cậy nhiều mạng Wi-Fi hơn hoặc tắt Wifi-ADB ở ít mạng hơn. Chỉ nhập tệp do chính bạn tạo.</string>
+    <string name="settings_backup_import_level">Mức bảo vệ sau khi nhập: %1$s</string>
+    <string name="settings_backup_import_switches_off">Tắt sau khi nhập: %1$s</string>
+    <string name="settings_backup_import_webhook_host">Đích webhook trong tệp: %1$s</string>
     <string name="settings_backup_import_confirm">Nhập</string>
     <string name="settings_backup_import_done">Đã nhập cài đặt</string>
     <string name="settings_backup_import_done_webhook_off">Đã nhập cài đặt. Đồng bộ Webhook đang tắt cho đến khi bạn bật.</string>

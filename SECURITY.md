@@ -326,6 +326,11 @@ Automate and Locale as visible packages for it (`<queries>`). Two risks are spec
   reachable through KeepADB; never to KeepADB itself), and strips URI grant flags, selector and clip
   data. It carries the same result and variables as the ordered reply would, so address and port
   still need a valid token.
+  Since #1205 KeepADB sends it only for a valid request that carries the valid token, or carries
+  none because it needs none (the "off" requests and the status); a broken bundle, a wrong token
+  or a missing one that the request needs gets the ordered reply only. Residual risk: any app can
+  still send a valid tokenless "off" or status request with a completion URI of its choosing and
+  so have KeepADB broadcast to an open receiver of a declared host under KeepADB's identity.
 
 Anyone who can read the token (an app the user gave it to, someone with access to the unlocked
 Settings page, or anyone with a backup or shared copy of a plugin action) can switch Wifi-ADB on

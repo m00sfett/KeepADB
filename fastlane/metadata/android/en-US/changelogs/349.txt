@@ -1,0 +1,4 @@
+Security:
+- Settings import: the confirmation shows the protection level, the protection switches that will be off and the webhook destination, and warns when the file weakens your protection.
+- Tasker/MacroDroid plugin: a request with a wrong or missing token no longer gets a completion broadcast from KeepADB.
+- Endpoint discovery keeps its mDNS queue bounded, so a flood of announcements cannot delay finding the device.

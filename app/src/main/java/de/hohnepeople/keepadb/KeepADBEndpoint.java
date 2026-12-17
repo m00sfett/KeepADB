@@ -78,6 +78,9 @@ final class KeepADBEndpoint {
     private final KeepADBMulticastLock multicastLock;
     private NsdManager.DiscoveryListener discoveryListener;
     private final Queue<NsdServiceInfo> resolveQueue = new ArrayDeque<>();
+    /** #1207: any app or LAN peer can announce services; a real device announces one or two. */
+    static final int MAX_RESOLVE_QUEUE = 32;
+    private int droppedServices;
     private boolean resolving;
     private Runnable resolveWatchdogRunnable;
     private long discoveryGeneration;
@@ -203,7 +206,10 @@ final class KeepADBEndpoint {
                     }
                     synchronized (KeepADBEndpoint.this) {
                         if (!isCurrent(generation) || endpointDelivered.get()) return;
-                        resolveQueue.offer(serviceInfo);
+                        if (!offerBounded(resolveQueue, serviceInfo)) {
+                            droppedServices++;
+                            return;
+                        }
                         processNextResolveLocked(generation);
                     }
                 }
@@ -487,6 +493,19 @@ final class KeepADBEndpoint {
         }
     }
 
+    /**
+     * #1207: queues {@code service} unless the queue is full or already holds its name, so a flood
+     * of announcements cannot grow the queue or bury the real service. Returns false when dropped.
+     */
+    static boolean offerBounded(Queue<NsdServiceInfo> queue, NsdServiceInfo service) {
+        if (queue.size() >= MAX_RESOLVE_QUEUE) return false;
+        String name = service.getServiceName();
+        for (NsdServiceInfo queued : queue) {
+            if (java.util.Objects.equals(name, queued.getServiceName())) return false;
+        }
+        return queue.offer(service);
+    }
+
     private void processNextResolveLocked(long generation) {
         if (resolving || resolveQueue.isEmpty() || !isCurrent(generation) || endpointDelivered.get()) {
             return;
@@ -603,6 +622,11 @@ final class KeepADBEndpoint {
         currentListener = null;
         cancelResolveWatchdogLocked();
         resolveQueue.clear();
+        if (droppedServices > 0) {
+            KeepADBDiagnostics.event(appContext, "mdns_resolve_queue", "nsd", "dropped",
+                    "count=" + droppedServices);
+            droppedServices = 0;
+        }
         resolving = false;
         if (recoveryPulseRunnable != null) {
             scheduler.removeCallbacks(recoveryPulseRunnable);

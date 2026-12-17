@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
+
 `1.17.2` (versionCode 348) is the stable patch for `1.17.1`. Its publication tag is `v1.17.2`.
 
 `1.17.1` (versionCode 347) is the stable patch for `1.17.0`. Its publication tag is `v1.17.1`.
@@ -29,6 +31,41 @@ latest public release before `v1.8.38` was published. Sections from `1.4.6` thro
 record development snapshots; their dates describe implementation history, not publication proof.
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
+
+## [1.17.3] - 2026-12-17
+
+### Security
+- **Settings import shows the protection it leaves and warns when a file weakens it** (#1206,
+  extends #1179). The confirmation dialog now names the protection level after the import, the
+  protection switches that will be off (untrusted Wi-Fi, open Wi-Fi, security check) and the host
+  and port of an included webhook URL. It opens with a warning when the file would weaken the
+  device's protection: a protection switch going from on to off, a wider level, a new trusted
+  access point address or name, a lower or dropped security baseline, or a lifted block. On
+  Android 11 the dialog leaves out the security check, which exists from Android 12. `KeepADBSettingsBackup.afterImport` computes
+  the values the commit would leave (sharing the key replacement rule with `commit`), and
+  `weakensProtection` compares them with the stored ones.
+- **Plugin completion intents only for authenticated or tokenless-by-design requests** (#1205).
+  `KeepADBPluginFireReceiver` forwarded the host's completion intent for every outcome, so any app
+  could send `FIRE_SETTING` with an invalid bundle or a wrong token and have KeepADB broadcast an
+  intent of its choosing under KeepADB's identity. `Outcome.mayComplete` now allows the completion
+  only for a valid bundle with the valid token, or with no token for a request that needs none
+  (Wifi-ADB off, Keep-Alive off, status), so the "off" actions keep ending at once in MacroDroid.
+  Other requests, including `disabled` and `invalid_config` outcomes, get the ordered result only:
+  Tasker ends the action on it, MacroDroid waits for its timeout. The tokenless path remains a documented residual risk in `SECURITY.md`.
+- **mDNS endpoint discovery bounds its resolve queue** (#1207). Any app or LAN peer can announce
+  `_adb-tls-connect._tcp` services; `KeepADBEndpoint` queued every one without limit. The queue now
+  holds at most 32 services and each service name once (`offerBounded`); dropped announcements are
+  counted and logged once per discovery as the diagnostics event `mdns_resolve_queue`.
+
+### Testing
+- **Device checks for #1205-#1207** (2026-12-16). Emulator API 36.1: the import dialog in English
+  and German with a weakening file (warning, level, switches, webhook host) and an equivalent file
+  (no warning); the import applies the values and leaves Wifi-ADB and webhook sync off. Emulator
+  API 30: the security check is left out of the dialog. Endpoint discovery found the endpoint via
+  mDNS in about one second without dropped services. CUBOT P60 (Android 12) with MacroDroid 6.3.6
+  and "wait until finished": a tokenless "Keep-Alive off" and a status read with the valid token
+  each got their completion within about 30 ms; a status read with a stale token was rejected and
+  got none.
 
 ## [1.17.2] - 2026-12-15
 
