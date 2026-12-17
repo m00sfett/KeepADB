@@ -155,6 +155,8 @@ public class KeepADBApplicationTest {
 
         KeepADBPrivacy.conceal(screen, LIST);
         assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
+        // #1222: the flag goes only once a frame without the revealed value was committed.
+        KeepADBPrivacy.onFrameCommitted(screen);
         assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
 
         KeepADBPrivacy.setScreenMasked(screen, false);
@@ -164,5 +166,96 @@ public class KeepADBApplicationTest {
         controller.pause().stop().destroy();
         assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
         assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void leavingARevealedScreenKeepsProtectionUntilAMaskedFrameWasCommitted() {
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<NetworkListActivity> controller = Robolectric.buildActivity(
+                NetworkListActivity.class, NetworkListActivity.intent(context)).setup();
+        Activity screen = controller.get();
+        int flagSecure = android.view.WindowManager.LayoutParams.FLAG_SECURE;
+        KeepADBPrivacy.reveal(screen, LIST);
+
+        // #1222: the snapshot of a screen being left may be taken from its last drawn frame,
+        // which still showed the value; no frame is drawn while stopped.
+        controller.pause().stop();
+        assertFalse(KeepADBPrivacy.isRecentsProtected(screen));
+        assertTrue(KeepADBPrivacy.isRecentsProtectionApplied(screen));
+        assertEquals(flagSecure, screen.getWindow().getAttributes().flags & flagSecure);
+
+        controller.restart().start().resume();
+        KeepADBPrivacy.onFrameCommitted(screen);
+        assertFalse(KeepADBPrivacy.isRecentsProtectionApplied(screen));
+        assertEquals(0, screen.getWindow().getAttributes().flags & flagSecure);
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void anotherProtectionReasonKeepsTheFlagWhenOneRevealEnds() {
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<NetworkListActivity> controller = Robolectric.buildActivity(
+                NetworkListActivity.class, NetworkListActivity.intent(context)).setup();
+        Activity screen = controller.get();
+        KeepADBPrivacy.reveal(screen, LIST);
+        KeepADBPrivacy.setSensitiveRevealActive(screen, true);
+
+        KeepADBPrivacy.conceal(screen, LIST);
+        KeepADBPrivacy.onFrameCommitted(screen);
+        assertTrue(KeepADBPrivacy.isRecentsProtectionApplied(screen));
+
+        KeepADBPrivacy.setSensitiveRevealActive(screen, false);
+        KeepADBPrivacy.onFrameCommitted(screen);
+        assertFalse(KeepADBPrivacy.isRecentsProtectionApplied(screen));
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void aDialogOfARevealedScreenIsSecureBelowApi33() {
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<NetworkListActivity> controller = Robolectric.buildActivity(
+                NetworkListActivity.class, NetworkListActivity.intent(context)).setup();
+        Activity screen = controller.get();
+        int flagSecure = android.view.WindowManager.LayoutParams.FLAG_SECURE;
+
+        android.app.AlertDialog masked = new android.app.AlertDialog.Builder(screen).create();
+        KeepADBPrivacy.followScreenProtection(screen, masked);
+        assertEquals("nothing revealed: no protection", 0,
+                masked.getWindow().getAttributes().flags & flagSecure);
+
+        // #1221: the dialog is its own window; the screen's FLAG_SECURE does not cover it.
+        KeepADBPrivacy.setScreenMasked(screen, false);
+        android.app.AlertDialog shown = new android.app.AlertDialog.Builder(screen).create();
+        KeepADBPrivacy.followScreenProtection(screen, shown);
+        shown.show();
+        assertEquals(flagSecure, shown.getWindow().getAttributes().flags & flagSecure);
+        assertEquals(flagSecure, masked.getWindow().getAttributes().flags & flagSecure);
+
+        KeepADBPrivacy.setScreenMasked(screen, true);
+        KeepADBPrivacy.onFrameCommitted(screen);
+        assertEquals(0, shown.getWindow().getAttributes().flags & flagSecure);
+        shown.dismiss();
+
+        // Reopened after the release: follows the current state again.
+        KeepADBPrivacy.setScreenMasked(screen, false);
+        android.app.AlertDialog reopened = new android.app.AlertDialog.Builder(screen).create();
+        KeepADBPrivacy.followScreenProtection(screen, reopened);
+        assertEquals(flagSecure, reopened.getWindow().getAttributes().flags & flagSecure);
+    }
+
+    @Test
+    @Config(sdk = 34)
+    public void dialogsKeepScreenshotsOnApi33AndLater() {
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
+        ActivityController<NetworkListActivity> controller = Robolectric.buildActivity(
+                NetworkListActivity.class, NetworkListActivity.intent(context)).setup();
+        Activity screen = controller.get();
+        KeepADBPrivacy.setScreenMasked(screen, false);
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(screen).create();
+        KeepADBPrivacy.followScreenProtection(screen, dialog);
+        // The task snapshot covers the dialog through setRecentsScreenshotEnabled(false).
+        assertEquals(0, dialog.getWindow().getAttributes().flags
+                & android.view.WindowManager.LayoutParams.FLAG_SECURE);
     }
 }

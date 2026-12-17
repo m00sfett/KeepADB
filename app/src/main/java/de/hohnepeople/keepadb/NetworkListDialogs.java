@@ -220,6 +220,7 @@ final class NetworkListDialogs {
         next.setOnDismissListener(d -> {
             if (dialog == d) dialog = null;
         });
+        KeepADBPrivacy.followScreenProtection(activity, next);
         next.show();
     }
 

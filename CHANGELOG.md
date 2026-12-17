@@ -34,6 +34,24 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.5] - Unreleased
+
+### Security
+- **Dialogs follow the Recents and screenshot protection of their screen** (#1221). Below
+  Android 13 a dialog is a window of its own, which the screen's `FLAG_SECURE` did not cover: the
+  connection help and the Networks dialogs could be captured with an address revealed. They now
+  carry the same protection as the screen that opened them, for as long as it lasts. From Android
+  13 on, the Recents protection of the screen already covers its dialogs.
+- **Recents protection ends only after a masked frame** (#1222). Leaving a screen with the
+  automation token or a network address revealed masked the value and dropped the protection in
+  the same step, so a Recents snapshot of the last drawn frame could still show it. The protection
+  now stays until the screen has committed a frame without the value, also while several reveals
+  overlap; a closed screen releases it at once.
+- **Timer and status cards get a neutral lock-screen version** (#1233). While the lock screen
+  hides sensitive content, the timer companion card and the searching, waiting and
+  permission-missing cards now show their title only, without actions or a tap target, like the
+  main card already did; the platform placeholder is no longer used.
+
 ## [1.17.4] - 2026-12-17
 
 ### Security
