@@ -514,6 +514,18 @@ public class KeepADBAutomationTest {
     }
 
     @Test
+    public void aCoalescedOffStillVoidsAnEnableWaitingForTheUnlock() {
+        // #1211 (review): a locked tile tap captured the intent generation; a newer OFF must win
+        // after the unlock even when it is answered from the cache.
+        enable();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        long atTap = KeepADB.explicitIntentGeneration();
+        KeepADBAutomation.process(context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+        assertEquals("answered from the cache", 1, fake.calls.size());
+        assertTrue(KeepADBToggleGate.newerIntentSince(context, "tile", atTap));
+    }
+
+    @Test
     public void anOffThatMadeProgressDoesNotArmTheShortcut() {
         enable();
         fake.wifiOn = true;

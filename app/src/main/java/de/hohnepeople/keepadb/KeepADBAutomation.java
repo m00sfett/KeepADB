@@ -437,6 +437,7 @@ final class KeepADBAutomation {
                     // it; repeating the toggle would only add diagnostics and surface refreshes.
                     journal(app, "accepted", "request=" + request + " desired=false coalesced=true",
                             true);
+                    KeepADB.voidUnlockContinuations();
                     result = repeated;
                     skipRefresh = true;
                 } else {

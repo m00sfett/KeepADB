@@ -65,7 +65,8 @@ are retrospective issue-version records and were never published as separate rel
   its diagnostics and surface refreshes. A repeat that finds the same state within 10 seconds after
   an attempt that changed nothing is now answered with that attempt's result. The first request,
   any request that finds a changed state (such as a pending enable to cancel), and every request
-  with a valid token or after another automation action still run in full.
+  with a valid token or after an "on" request still run in full. A shortened "off" still voids a
+  tile or shortcut enable that waits for the unlock.
 - **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
   has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
   stopped. Before Android 13, where the platform resolves one service at a time, the next service
