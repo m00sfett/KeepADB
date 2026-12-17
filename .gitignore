@@ -19,3 +19,4 @@ GEMINI.md
 PRODUCT.md
 DESIGN.md
 .impeccable/
+__pycache__/

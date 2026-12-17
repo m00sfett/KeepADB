@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Eerste installatie</string>
-    <string name="setup_body">Verbind dit apparaat via USB met een computer met USB-foutopsporing ingeschakeld. Voer eerst "adb devices" uit op de computer om verbonden apparaten en emulators te tonen, en gebruik daarna het exacte serienummer dat daar wordt weergegeven.</string>
+    <string name="setup_body">Verbind dit apparaat via USB met een computer met USB-foutopsporing ingeschakeld. Voer eerst \"adb devices\" uit op de computer om verbonden apparaten en emulators te tonen, en gebruik daarna het exacte serienummer dat daar wordt weergegeven.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Meerdere apparaten vermeld: geef het doel expliciet op</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">Vervang &lt;device-serial&gt; door het exacte serienummer dat "adb devices" voor dit apparaat toonde.</string>
-    <string name="setup_state_offline_title">Apparaat toont "offline"?</string>
-    <string name="setup_state_offline_body">De verbinding is verbroken. Sluit de USB-kabel opnieuw aan of schakel Wifi-ADB in de ontwikkelaarsopties opnieuw in, en voer daarna "adb devices" opnieuw uit totdat de status "device" wordt.</string>
-    <string name="setup_state_unauthorized_title">Apparaat toont "unauthorized"?</string>
-    <string name="setup_state_unauthorized_body">Bevestig de foutopsporingsautorisatiemelding op het scherm van deze telefoon en voer daarna "adb devices" opnieuw uit totdat de status "device" wordt.</string>
+    <string name="setup_multi_device_hint">Vervang &lt;device-serial&gt; door het exacte serienummer dat \"adb devices\" voor dit apparaat toonde.</string>
+    <string name="setup_state_offline_title">Apparaat toont \"offline\"?</string>
+    <string name="setup_state_offline_body">De verbinding is verbroken. Sluit de USB-kabel opnieuw aan of schakel Wifi-ADB in de ontwikkelaarsopties opnieuw in, en voer daarna \"adb devices\" opnieuw uit totdat de status \"device\" wordt.</string>
+    <string name="setup_state_unauthorized_title">Apparaat toont \"unauthorized\"?</string>
+    <string name="setup_state_unauthorized_body">Bevestig de foutopsporingsautorisatiemelding op het scherm van deze telefoon en voer daarna \"adb devices\" opnieuw uit totdat de status \"device\" wordt.</string>
     <string name="setup_refresh">Toestemming controleren</string>
     <string name="endpoint_searching">Zoeken naar eindpunt…</string>
     <string name="endpoint_unavailable">Eindpunt niet beschikbaar</string>

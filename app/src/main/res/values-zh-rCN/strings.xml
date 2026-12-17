@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">首次设置</string>
-    <string name="setup_body">请启用 USB 调试并通过 USB 将此设备连接到电脑。先在电脑上运行 "adb devices" 列出已连接的设备和模拟器，然后使用其中显示的准确序列号。</string>
+    <string name="setup_body">请启用 USB 调试并通过 USB 将此设备连接到电脑。先在电脑上运行 \"adb devices\" 列出已连接的设备和模拟器，然后使用其中显示的准确序列号。</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">列出多台设备时：明确指定目标设备</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">将 &lt;device-serial&gt; 替换为 "adb devices" 为此设备显示的准确序列号。</string>
+    <string name="setup_multi_device_hint">将 &lt;device-serial&gt; 替换为 \"adb devices\" 为此设备显示的准确序列号。</string>
     <string name="setup_state_offline_title">设备显示为“offline”？</string>
-    <string name="setup_state_offline_body">连接已断开。请重新插拔 USB 线，或在“开发者选项”中重新开启 Wifi-ADB，然后重复运行 "adb devices"，直到状态变为“device”。</string>
+    <string name="setup_state_offline_body">连接已断开。请重新插拔 USB 线，或在“开发者选项”中重新开启 Wifi-ADB，然后重复运行 \"adb devices\"，直到状态变为“device”。</string>
     <string name="setup_state_unauthorized_title">设备显示为“unauthorized”？</string>
-    <string name="setup_state_unauthorized_body">请在此手机屏幕上确认调试授权提示，然后重复运行 "adb devices"，直到状态变为“device”。</string>
+    <string name="setup_state_unauthorized_body">请在此手机屏幕上确认调试授权提示，然后重复运行 \"adb devices\"，直到状态变为“device”。</string>
     <string name="setup_refresh">检查权限</string>
     <string name="endpoint_searching">正在搜索端点…</string>
     <string name="endpoint_unavailable">端点不可用</string>
@@ -90,7 +90,7 @@
     <string name="settings_webhook_cleartext_warning">此 URL 使用未加密的 HTTP — 数据以明文形式发送。仅在已信任的局域网或 VPN 中使用。</string>
     <string name="settings_trusted_network_status_identity_unavailable">自动重新启用已暂停:当前网络无法读取。请检查定位权限/服务，如果 Keep-Alive 是在后台启动的，请重新打开应用；也可将位置信息权限设为“始终允许”以永久解决。</string>
     <string name="settings_trusted_network_add_failed_toast">无法确定当前网络。请检查 Wi-Fi 连接和位置权限。</string>
-    <string name="settings_trusted_network_added_toast">已将"%1$s"添加到已信任的网络</string>
+    <string name="settings_trusted_network_added_toast">已将\"%1$s\"添加到已信任的网络</string>
     <string name="network_prompt_channel_name">新网络询问</string>
     <string name="network_prompt_channel_desc">询问新发现的 Wi-Fi 接入点是否可用于 Keep-Alive 的信任列表。</string>
     <string name="network_prompt_title">发现新的 Wi-Fi / 接入点</string>
