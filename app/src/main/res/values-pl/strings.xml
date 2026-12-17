@@ -802,6 +802,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="settings_backup_import_webhook_absent">Plik nie zawiera adresu URL Webhook; obecne ustawienie Webhook pozostaje.</string>
     <string name="settings_backup_import_protection_kept">Ustawienia ochrony niewymienione w pliku zachowają swoją obecną wartość na tym urządzeniu.</string>
     <string name="settings_backup_import_weaker">Uwaga: ten plik obniża ochronę. Keep-Alive ufałby wtedy większej liczbie sieci Wi-Fi lub wyłączałby Wifi-ADB w mniejszej liczbie sieci. Importuj tylko plik utworzony przez siebie.</string>
+    <string name="settings_backup_import_duplicates">Punkty dostępowe wpisane więcej niż raz: %1$d. Dla każdego kontrola bezpieczeństwa używa pierwszego wpisu, tak jak podczas działania Keep-Alive.</string>
     <string name="settings_backup_import_level">Poziom ochrony po imporcie: %1$s</string>
     <string name="settings_backup_import_switches_off">Wyłączone po imporcie: %1$s</string>
     <string name="settings_backup_import_webhook_host">Cel webhooka w pliku: %1$s</string>

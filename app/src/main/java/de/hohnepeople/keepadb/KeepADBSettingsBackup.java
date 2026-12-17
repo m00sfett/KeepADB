@@ -530,8 +530,9 @@ final class KeepADBSettingsBackup {
         }
     }
 
+    /** In stored order: at runtime the first entry of an access point listed twice counts (#1209). */
     private static Set<Integer> ids(String list) {
-        Set<Integer> ids = new HashSet<>();
+        Set<Integer> ids = new java.util.LinkedHashSet<>();
         if (list == null || list.isEmpty()) return ids;
         for (String part : list.split(",")) ids.add(Integer.valueOf(part));
         return ids;
@@ -666,6 +667,13 @@ final class KeepADBSettingsBackup {
      * point or name, a lifted block, a lower security baseline) or turns a protection switch off.
      */
     static boolean weakensProtection(Map<String, ?> before, Map<String, ?> after) {
+        // #1209: Maximum security to Balanced widens the policy even while the allowlist is empty
+        // and no derived name shows up in the grants below. Other preset pairs are compared by
+        // their grants (the legacy name list can be narrower than Balanced).
+        if (protectionLevel(before) == KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY
+                && protectionLevel(after) == KeepADBTrustedNetwork.ProtectionLevel.BALANCED) {
+            return true;
+        }
         for (String key : PROTECTION_SWITCHES) {
             if (Boolean.TRUE.equals(before.get(key)) && !Boolean.TRUE.equals(after.get(key))) {
                 return true;
@@ -682,7 +690,24 @@ final class KeepADBSettingsBackup {
         return !blocked(after).containsAll(blocked(before));
     }
 
-    /** Trusted address to its recorded security tier, 0 (unknown) without one. */
+    /**
+     * #1209: how many access points the allowlist names more than once. Only the security baseline
+     * of the first entry counts while Keep-Alive runs, and the import preview compares that one;
+     * the names of all entries still count for trust by name.
+     */
+    static int duplicateAccessPoints(Map<String, ?> prefs) {
+        Set<String> seen = new HashSet<>();
+        Set<String> twice = new HashSet<>();
+        for (Integer id : ids(stringOrNull(prefs.get(KEY_TRUSTED_IDS)))) {
+            Object bssid = prefs.get("trusted_network_" + id + "_bssid");
+            if (!(bssid instanceof String)) continue;
+            String key = ((String) bssid).toLowerCase(java.util.Locale.ROOT);
+            if (!seen.add(key)) twice.add(key);
+        }
+        return twice.size();
+    }
+
+    /** Trusted address to the security tier of its first entry, 0 (unknown) without one. */
     private static Map<String, Integer> baselines(Map<String, ?> prefs) {
         Map<String, Integer> baselines = new HashMap<>();
         for (Integer id : ids(stringOrNull(prefs.get(KEY_TRUSTED_IDS)))) {

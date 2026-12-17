@@ -514,6 +514,76 @@ public class KeepADBSettingsBackupTest {
     }
 
     @Test
+    public void importPreviewFlagsAWiderPresetWithAnEmptyAllowlist() throws Exception {
+        // #1209: no names to compare, but switching to Balanced still widens the policy.
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.setTrustByNameEnabled(context, false);
+        assertFalse("own export", weakens(s -> { }));
+        assertTrue("maximum security to balanced", weakens(s -> put(s, "trust_by_name", true)));
+    }
+
+    @Test
+    public void aNarrowerLegacyNameListInsteadOfBalancedIsNoWarning() throws Exception {
+        // #1209 review: the legacy name list is not wider than Balanced by definition.
+        configureDevice();
+        assertFalse("legacy list naming fewer networks than Balanced derives", weakens(s -> {
+            put(s, "trust_by_name", false);
+            put(s, "trusted_network_ssid_matching", true);
+            put(s, "trusted_ssid_ids", "1");
+            put(s, "trusted_ssid_1_ssid", "Home");
+            put(s, "trusted_ssid_next_id", 2);
+        }));
+        assertTrue("legacy list adding a name", weakens(s -> {
+            put(s, "trusted_network_ssid_matching", true);
+            put(s, "trusted_ssid_ids", "1");
+            put(s, "trusted_ssid_1_ssid", "Neighbour");
+            put(s, "trusted_ssid_next_id", 2);
+        }));
+    }
+
+    /** Lists access point 1 a second time as entry 3, with a lower baseline, in {@code order}. */
+    private static void duplicateFirstAccessPoint(JSONObject s, String order) {
+        try {
+            for (String field : new String[]{"label", "bssid", "name", "ssid"}) {
+                if (s.has("trusted_network_1_" + field)) {
+                    s.put("trusted_network_3_" + field, s.get("trusted_network_1_" + field));
+                }
+            }
+            s.put("trusted_network_3_security", 1);
+            s.put("trusted_network_ids", order);
+            s.put("trusted_network_next_id", 4);
+        } catch (org.json.JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    public void importPreviewComparesTheFirstEntryOfADuplicatedAccessPoint() throws Exception {
+        // #1209: the baseline used to depend on HashSet order; the runtime uses the first entry.
+        configureDevice();
+        prefs.edit().putInt("trusted_network_1_security", KeepADBNetworkSecurity.TIER_PERSONAL).commit();
+        assertFalse("stronger entry first", weakens(s -> duplicateFirstAccessPoint(s, "1,2,3")));
+        assertTrue("weaker entry first", weakens(s -> duplicateFirstAccessPoint(s, "3,1,2")));
+        assertTrue("second entry adds its name under trust by name", weakens(s -> {
+            duplicateFirstAccessPoint(s, "1,2,3");
+            put(s, "trusted_network_3_label", "Guest");
+        }));
+        assertTrue("first entry without tier", weakens(s -> {
+            duplicateFirstAccessPoint(s, "3,1,2");
+            s.remove("trusted_network_3_security");
+        }));
+
+        JSONObject root = new JSONObject(exportNow(true));
+        duplicateFirstAccessPoint(root.getJSONObject("settings"), "1,2,3");
+        Map<String, Object> after = KeepADBSettingsBackup.afterImport(
+                KeepADBSettingsBackup.currentSettings(context),
+                KeepADBSettingsBackup.parse(root.toString()));
+        assertEquals(1, KeepADBSettingsBackup.duplicateAccessPoints(after));
+        assertEquals(0, KeepADBSettingsBackup.duplicateAccessPoints(
+                KeepADBSettingsBackup.currentSettings(context)));
+    }
+
+    @Test
     public void importPreviewNamesLevelAndWebhookHostOnly() throws Exception {
         configureDevice();
         JSONObject root = new JSONObject(exportNow(true));

@@ -802,6 +802,7 @@
     <string name="settings_backup_import_webhook_absent">У файлі немає URL Webhook; ваше поточне налаштування Webhook залишається.</string>
     <string name="settings_backup_import_protection_kept">Налаштування захисту, яких немає у файлі, зберігають свої поточні значення на цьому пристрої.</string>
     <string name="settings_backup_import_weaker">Увага: цей файл знижує захист. Keep-Alive довірятиме більшій кількості мереж Wi-Fi або вимикатиме Wifi-ADB у меншій кількості мереж. Імпортуйте лише файл, створений вами.</string>
+    <string name="settings_backup_import_duplicates">Точки доступу, зазначені кілька разів: %1$d. Для кожної перевірка безпеки використовує перший запис, як і під час роботи Keep-Alive.</string>
     <string name="settings_backup_import_level">Рівень захисту після імпорту: %1$s</string>
     <string name="settings_backup_import_switches_off">Вимкнено після імпорту: %1$s</string>
     <string name="settings_backup_import_webhook_host">Адреса вебхука у файлі: %1$s</string>

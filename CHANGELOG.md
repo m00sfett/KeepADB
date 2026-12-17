@@ -32,6 +32,28 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.4] - Unreleased
+
+### Security
+- **Settings import compares the security baseline that is in force and warns about Balanced**
+  (#1209, follows #1206). When the allowlist names an access point more than once, the import
+  preview now takes the security baseline of its first entry, the one the security check uses,
+  instead of one picked by hash order, and the confirmation dialog says how many access points the
+  file lists twice. Switching from Maximum security to Balanced now shows the warning even while
+  the allowlist is empty; other preset changes are judged by the networks they trust.
+- **Address masking fails closed for values that are not addresses** (#1213). With the privacy
+  mode on, a bracketed value that is not a complete IPv6 literal (such as `[example.test]:1234` or
+  `[db:5432]`) used to be shown verbatim or in part; it is now masked completely. Only a numeric
+  port may follow the brackets; the port of a valid address stays visible.
+
+### Fixed
+- **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
+  has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
+  stopped. Before Android 13, where the platform resolves one service at a time, the next service
+  waits up to 30 seconds for the late answer instead of spending its retries, and a late answer
+  that resolves to a local address still counts. A device that reports no network interfaces
+  counts as having no local match instead of failing.
+
 ## [1.17.3] - 2026-12-17
 
 ### Security

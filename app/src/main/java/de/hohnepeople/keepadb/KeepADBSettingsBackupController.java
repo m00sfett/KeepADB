@@ -336,6 +336,11 @@ final class KeepADBSettingsBackupController {
         }
         message.append(activity.getString(R.string.settings_backup_import_message,
                 snapshot.trustedAccessPointCount(), snapshot.blockedCount()));
+        int duplicates = KeepADBSettingsBackup.duplicateAccessPoints(after);
+        if (duplicates > 0) {
+            message.append("\n\n").append(activity.getString(
+                    R.string.settings_backup_import_duplicates, duplicates));
+        }
         message.append("\n\n").append(activity.getString(R.string.settings_backup_import_level,
                 KeepADBForceNotice.levelLabel(activity, KeepADBSettingsBackup.protectionLevel(after))));
         List<String> off = new ArrayList<>();

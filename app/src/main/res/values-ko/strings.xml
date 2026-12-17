@@ -799,6 +799,7 @@
     <string name="settings_backup_import_webhook_absent">파일에 Webhook URL이 없습니다. 현재 Webhook 설정은 그대로 유지됩니다.</string>
     <string name="settings_backup_import_protection_kept">파일에 없는 보호 설정은 이 기기의 현재 값이 그대로 유지됩니다.</string>
     <string name="settings_backup_import_weaker">경고: 이 파일은 보호 수준을 낮춥니다. Keep-Alive가 더 많은 Wi-Fi를 신뢰하거나 더 적은 네트워크에서 Wifi-ADB를 끕니다. 직접 만든 파일만 가져오세요.</string>
+    <string name="settings_backup_import_duplicates">두 번 이상 등록된 액세스 포인트: %1$d. Keep-Alive 실행 중과 마찬가지로 보안 검사는 각각 첫 번째 항목을 사용합니다.</string>
     <string name="settings_backup_import_level">가져온 후 보호 수준: %1$s</string>
     <string name="settings_backup_import_switches_off">가져온 후 꺼짐: %1$s</string>
     <string name="settings_backup_import_webhook_host">파일의 웹훅 대상: %1$s</string>

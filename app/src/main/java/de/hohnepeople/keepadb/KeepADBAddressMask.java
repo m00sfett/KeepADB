@@ -80,6 +80,11 @@ final class KeepADBAddressMask {
             int close = trimmed.indexOf(']');
             if (close < 0) return maskHost(trimmed);
             String remainder = trimmed.substring(close + 1);
+            // #1213: only a numeric port may follow the brackets; anything else fails closed.
+            if (!remainder.isEmpty()
+                    && !(remainder.charAt(0) == ':' && isDigits(remainder.substring(1)))) {
+                return MASKED;
+            }
             return maskHost(trimmed.substring(0, close + 1)) + remainder;
         }
 
@@ -107,8 +112,7 @@ final class KeepADBAddressMask {
         String[] parts = trimmed.toUpperCase(Locale.ROOT).split(":", -1);
         if (parts.length != 6) return MASKED;
         for (String part : parts) {
-            if (part.length() != 2 || Character.digit(part.charAt(0), 16) < 0
-                    || Character.digit(part.charAt(1), 16) < 0) {
+            if (part.length() != 2 || !isAsciiHex(part.charAt(0)) || !isAsciiHex(part.charAt(1))) {
                 return MASKED;
             }
         }
@@ -132,15 +136,49 @@ final class KeepADBAddressMask {
         return sb.toString();
     }
 
-    /** First group only; the rest — zone id included — collapses to {@link #MASKED}. */
+    /**
+     * First group only; the rest — zone id included — collapses to {@link #MASKED}. #1213: a value
+     * that is not a complete IPv6 literal (a bracketed name, {@code db:5432}, a typo) shows
+     * nothing and fails closed to {@link #MASKED}.
+     */
     private static String maskIpv6(String address) {
         String withoutZone = address;
         int percent = withoutZone.indexOf('%');
         if (percent >= 0) withoutZone = withoutZone.substring(0, percent);
-        int colon = withoutZone.indexOf(':');
-        if (colon < 0) return withoutZone.isEmpty() ? MASKED : withoutZone;
-        String first = withoutZone.substring(0, colon);
+        if (!isIpv6Literal(withoutZone)) return MASKED;
+        String first = withoutZone.substring(0, withoutZone.indexOf(':'));
         return first.isEmpty() ? MASKED : first + ":" + MASKED;
+    }
+
+    /** Eight hex groups, or fewer with exactly one {@code ::}; an IPv4 tail counts as two. */
+    static boolean isIpv6Literal(String value) {
+        int compressed = value.indexOf("::");
+        if (compressed >= 0 && value.indexOf("::", compressed + 1) >= 0) return false;
+        String[] groups = value.split(":", -1);
+        int count = 0;
+        for (int i = 0; i < groups.length; i++) {
+            String group = groups[i];
+            if (group.isEmpty()) {
+                // Only the "::" itself (two empty groups at an edge, one inside) may be empty.
+                if (compressed < 0) return false;
+                continue;
+            }
+            if (i == groups.length - 1 && group.indexOf('.') >= 0) {
+                if (decimalOctets(group) == null) return false;
+                count += 2;
+                continue;
+            }
+            if (group.length() > 4) return false;
+            for (int c = 0; c < group.length(); c++) {
+                if (!isAsciiHex(group.charAt(c))) return false;
+            }
+            count++;
+        }
+        if (compressed < 0) return count == 8;
+        // A lone ':' at either edge (":1::", "1::2:") is malformed.
+        if (value.startsWith(":") && !value.startsWith("::")) return false;
+        if (value.endsWith(":") && !value.endsWith("::")) return false;
+        return count < 8;
     }
 
     /** {@code null} unless the value is exactly four decimal octets in range. */
@@ -150,17 +188,24 @@ final class KeepADBAddressMask {
         for (String part : parts) {
             if (part.isEmpty() || part.length() > 3) return null;
             for (int i = 0; i < part.length(); i++) {
-                if (!Character.isDigit(part.charAt(i))) return null;
+                // ASCII only: Character.isDigit() also takes full-width and other script digits.
+                char c = part.charAt(i);
+                if (c < '0' || c > '9') return null;
             }
             if (Integer.parseInt(part) > 255) return null;
         }
         return parts;
     }
 
+    private static boolean isAsciiHex(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    }
+
     private static boolean isDigits(String value) {
         if (value.isEmpty()) return false;
         for (int i = 0; i < value.length(); i++) {
-            if (!Character.isDigit(value.charAt(i))) return false;
+            char c = value.charAt(i);
+            if (c < '0' || c > '9') return false;
         }
         return true;
     }
