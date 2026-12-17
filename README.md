@@ -302,6 +302,15 @@ or dark color scheme of your browser.
 
 ![KeepADB architecture: surfaces, Keep-Alive and automation switch Wifi-ADB through one toggle logic](docs/architecture.svg)
 
+## How KeepADB is built
+
+I run this project as a product lead and coordinator, not as a hands-on coder. Almost all code,
+tests, documentation, translations, reviews, and even most emulator and device test runs are
+carried out by AI agents following strict project rules and automated checks I maintain. I rarely
+read the Java source line by line; my role is setting goals, weighing trade-offs, spot-checking
+real-world behavior, and deciding what ships. Because of that, bugs or awkward code can still slip
+through, so human code reviews and outside contributions are genuinely welcome.
+
 ## Contributing
 
 Bug reports, device- and OEM-specific findings, translations, and pull requests are welcome:
