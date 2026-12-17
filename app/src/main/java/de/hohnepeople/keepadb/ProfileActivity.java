@@ -353,11 +353,12 @@ public class ProfileActivity extends Activity {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
     }
 
-    /** Tests: the open fixed-port confirmation, or null. */
+    /** Tests: the open manual "add tile" hint, or null. */
     AlertDialog getAddTileHintForTesting() {
         return addTileHint;
     }
 
+    /** Tests: the open fixed-port confirmation, or null. */
     AlertDialog getFixedPortDialog() {
         return fixedPortDialog;
     }

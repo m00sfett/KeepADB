@@ -1,0 +1,8 @@
+Security and reliability update:
+- Import warns on Maximum security to Balanced and names duplicate access points.
+- Privacy mode fully masks values that are not addresses.
+- Webhook: no withdrawal sent to a new URL that never got a report; refreshes stop when off.
+- Repeated automation "off" requests no longer redo unchanged work.
+- Self-pairing no longer stalls on a silent network lookup.
+- Translation quotes show again.
+- Tile requests act only once; stale timer cards and dialogs close.

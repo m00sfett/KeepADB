@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.17.4` (versionCode 350) is the stable security and reliability patch for `1.17.3`. Its publication tag is `v1.17.4`.
+
 `1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
 
 `1.17.2` (versionCode 348) is the stable patch for `1.17.1`. Its publication tag is `v1.17.2`.
@@ -32,7 +34,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.17.4] - Unreleased
+## [1.17.4] - 2026-12-17
 
 ### Security
 - **Settings import compares the security baseline that is in force and warns about Balanced**
@@ -79,6 +81,27 @@ are retrospective issue-version records and were never published as separate rel
   waits up to 30 seconds for the late answer instead of spending its retries, and a late answer
   that resolves to a local address still counts. A device that reports no network interfaces
   counts as having no local match instead of failing.
+- **The timer card next to the force card no longer stays behind** (#1217). With the
+  notification hidden, a force mode and a timer that both ended before the next refresh left the
+  timer's companion card (ID 7) in the shade, because the hidden path returned before the
+  companion was synced. Both hidden paths now remove it, while the foreground notification the
+  running service needs stays.
+- **A tile request acts at most once, even when Android recreates its helper screen** (#1219).
+  The invisible activity that runs a locked tile's enable or profile after the unlock kept its
+  "already done" state only in the instance, so a recreated activity could act on the same
+  request again. Every request now carries its own id, claimed by the first instance that acts on
+  it or gives it up; an answer to a destroyed instance's unlock prompt is ignored, and the unlock
+  gate is unchanged.
+- **Open dialogs close with their screen** (#1220). The timer duration chooser on the home screen
+  and the manual "add tile" hint of the profile screen (Android 11 and 12) were not tracked, so
+  they outlived a destroyed activity. Both are now dismissed on teardown and when replaced.
+
+### Testing
+- New unit tests cover both entry orders of a duplicated access point, the empty-allowlist preset
+  change, non-ASCII and non-IPv6 bracket values, a silent and an orphaned mDNS resolve, evidence
+  for the old webhook URL only, queued versus sent POSTs, the deferred stop with an armed refresh
+  alarm, coalesced and voiding automation OFF requests, the hidden companion card, a recreated
+  trampoline before and during the unlock prompt, and dialogs on activity teardown.
 
 ## [1.17.3] - 2026-12-17
 
