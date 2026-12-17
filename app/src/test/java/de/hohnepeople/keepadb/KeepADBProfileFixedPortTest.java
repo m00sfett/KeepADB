@@ -123,6 +123,23 @@ public class KeepADBProfileFixedPortTest {
         return tile;
     }
 
+    @Test
+    @org.robolectric.annotation.Config(sdk = 31)
+    public void theManualAddTileHintClosesWithTheScreen() {
+        // #1220: below API 33 the hint was a local dialog that outlived ProfileActivity.
+        KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, false));
+        org.robolectric.android.controller.ActivityController<ProfileActivity> controller =
+                Robolectric.buildActivity(ProfileActivity.class,
+                        ProfileActivity.intent(context, 1, false)).setup();
+        controller.get().findViewById(R.id.profile_add_tile).performClick();
+        AlertDialog hint = controller.get().getAddTileHintForTesting();
+        assertNotNull(hint);
+        assertTrue(hint.isShowing());
+
+        controller.pause().stop().destroy();
+        assertFalse(hint.isShowing());
+    }
+
     private ProfileActivity openScreen(int slot) {
         return Robolectric.buildActivity(ProfileActivity.class,
                 ProfileActivity.intent(context, slot, false)).setup().get();

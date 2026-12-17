@@ -414,6 +414,20 @@ public class KeepADBTimerSurfacesTest {
     // ---- Home screen ------------------------------------------------------------------------------
 
     @Test
+    public void theDurationChooserClosesWithTheHomeScreen() {
+        // #1220: the chooser was a local dialog that outlived MainActivity.
+        org.robolectric.android.controller.ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class).setup();
+        controller.get().findViewById(R.id.timer_start).performClick();
+        ShadowLooper.idleMainLooper();
+        android.app.AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(dialog.isShowing());
+
+        controller.pause().stop().destroy();
+        assertFalse(dialog.isShowing());
+    }
+
+    @Test
     public void theHomeRowStartsAShowsTheTimeLeftAndCanDropTheLimit() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         Button start = activity.findViewById(R.id.timer_start);
