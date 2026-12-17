@@ -180,6 +180,13 @@ Action: `de.hohnepeople.keepadb.action.RESULT`
 
 New extras may be added in future versions; existing names and values stay backwards-compatible.
 
+`ok` means the request was **accepted**, not that Wifi-ADB has already changed. A `WIFI_ADB_ON`
+right after an off waits up to 100 ms before the write, so its reply can say `ok` with
+`wifi_adb=false`. In that time a newer `WIFI_ADB_OFF` cancels it, and a network that no longer
+allows Wifi-ADB, or turning the interface off, stops it without a second reply. `wifi_adb` is
+always the state when the reply was sent. If your task depends on the outcome, send `STATUS` a
+moment later and read `wifi_adb` there.
+
 > **Security note:** A reply is **information, not authorization**. Any app can send a request
 > naming your automation app as `reply_package`, causing unsolicited `RESULT` broadcasts. Never
 > trigger a sensitive action from a reply alone — include a `request_id` and act only on replies

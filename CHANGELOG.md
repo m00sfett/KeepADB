@@ -52,6 +52,21 @@ are retrospective issue-version records and were never published as separate rel
   permission-missing cards now show their title only, without actions or a tap target, as the
   main card's neutral version already did; the platform placeholder is no longer used.
 
+### Testing
+- **The automation completion contract and the exported receiver are tested** (#1218, #1226).
+  Robolectric tests run an off followed at once by an on through the real toggle path, with the
+  on completing, cancelled by a newer off and stopped later by the network guard. The receiver
+  tests cover a valid request with its reply, a token of the wrong type rejected without the
+  endpoint, and extras that throw while being read, which are dropped without a crash, switch or
+  reply.
+
+### Documentation
+- **Automation replies document "accepted" versus "done"** (#1218). `docs/automation.md` now says
+  that `ok` means accepted: a `WIFI_ADB_ON` right after an off can answer `ok` with
+  `wifi_adb=false` while it waits up to 100 ms, a newer off or a changed network can still stop
+  it, and callers that depend on the outcome query `STATUS`. The behaviour is unchanged.
+
+
 ## [1.17.4] - 2026-12-17
 
 ### Security
