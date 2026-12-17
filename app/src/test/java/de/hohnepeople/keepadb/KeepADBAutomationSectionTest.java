@@ -101,5 +101,24 @@ public class KeepADBAutomationSectionTest {
         controller.pause();
         org.junit.Assert.assertFalse("leaving screen clears Recents protection (#1183)",
                 KeepADBPrivacy.isRecentsProtected(activity));
+        assertEquals("leaving the screen masks the token at once", "••••••••••••••••",
+                String.valueOf(tokenText.getText()));
+        org.junit.Assert.assertTrue("#1222: still applied until a masked frame was committed",
+                KeepADBPrivacy.isRecentsProtectionApplied(activity));
+        controller.resume();
+        KeepADBPrivacy.onFrameCommitted(activity);
+        org.junit.Assert.assertFalse(KeepADBPrivacy.isRecentsProtectionApplied(activity));
+    }
+
+    @Test
+    public void destroyingARevealedScreenReleasesItsProtection() {
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.findViewById(R.id.settings_automation_token_reveal).performClick();
+        org.junit.Assert.assertTrue(KeepADBPrivacy.isRecentsProtectionApplied(activity));
+
+        controller.pause().stop().destroy();
+        controller = null;
+        org.junit.Assert.assertFalse(KeepADBPrivacy.isRecentsProtectionApplied(activity));
     }
 }

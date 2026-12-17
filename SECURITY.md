@@ -360,7 +360,8 @@ diagnostics and toasts that name a network stay masked under any
 screen is hidden. While a part is revealed under the app privacy switch, “Show on this screen”
 unmasks it, or the automation token is shown in Settings, KeepADB blocks Android Recents task
 snapshots (`setRecentsScreenshotEnabled(false)` on Android 13 and later; `FLAG_SECURE` on
-Android 11–12) until the reveal ends, and never places the raw automation token in the token
+Android 11–12, also on the connection help and Networks dialogs of that screen, #1221) until
+the reveal ends and the screen has drawn masked frames (#1222), and never places the raw automation token in the token
 field's `contentDescription` (#1183). In the trust dialog and on the Protection page, trusting needs a “Show”
 while the network is masked; blocking does not.
 

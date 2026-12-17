@@ -81,6 +81,7 @@ final class KeepADBConnectHelp {
                         (d, which) -> openDeveloperOptions(activity))
                 .setNegativeButton(R.string.onboarding_close, null)
                 .create();
+        KeepADBPrivacy.followScreenProtection(activity, dialog);
         dialog.show();
         return dialog;
     }

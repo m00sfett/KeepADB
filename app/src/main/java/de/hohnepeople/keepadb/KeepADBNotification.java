@@ -436,6 +436,8 @@ final class KeepADBNotification {
                 .addAction(offNowAction(context));
         countdown(builder, timer.endsAtWallMs);
         if (timer.canExtend()) builder.addAction(extendAction(context, false));
+        builder.setPublicVersion(publicVersion(context,
+                context.getString(R.string.timer_notification_companion_title, end), null));
         KeepADBLockScreen.post(context, manager, TIMER_NOTIFICATION_ID, builder.build());
     }
 
@@ -522,12 +524,21 @@ final class KeepADBNotification {
      * intent and no actions: a glance at a locked screen must not be able to trigger anything.
      */
     private static Notification publicVersion(Context context, String title) {
-        return new Notification.Builder(context, CHANNEL_ID)
+        return publicVersion(context, title,
+                context.getString(R.string.notification_text_active_hidden));
+    }
+
+    /**
+     * #1233: the neutral lock-screen card of every other KeepADB card (timer companion and
+     * placeholders): their title only, or with {@code text}, never an action or content intent.
+     */
+    private static Notification publicVersion(Context context, String title, String text) {
+        Notification.Builder builder = new Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_keepadb)
                 .setContentTitle(title)
-                .setContentText(context.getString(R.string.notification_text_active_hidden))
-                .setCategory(Notification.CATEGORY_STATUS)
-                .build();
+                .setCategory(Notification.CATEGORY_STATUS);
+        if (text != null) builder.setContentText(text);
+        return builder.build();
     }
 
     private static Notification buildPlaceholderNotification(Context context, String title, String text) {
@@ -567,7 +578,7 @@ final class KeepADBNotification {
                 builder.addAction(disableAction(context));
             }
         }
-        return builder.build();
+        return builder.setPublicVersion(publicVersion(context, title, null)).build();
     }
 
     /**

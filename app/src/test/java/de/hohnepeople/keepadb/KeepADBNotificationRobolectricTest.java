@@ -113,6 +113,12 @@ public class KeepADBNotificationRobolectricTest {
         assertTrue("permission-missing placeholder must not offer a disable action the user cannot "
                         + "act on without the permission it is warning about",
                 notification.actions == null || notification.actions.length == 0);
+        // #1233: the redacted lock-screen card names the state only: no tap target, no action.
+        Notification publicVersion = notification.publicVersion;
+        assertNotNull(publicVersion);
+        assertEquals(title, publicVersion.extras.getString(Notification.EXTRA_TITLE));
+        assertNull(publicVersion.contentIntent);
+        assertTrue(publicVersion.actions == null || publicVersion.actions.length == 0);
     }
 
     @Test
