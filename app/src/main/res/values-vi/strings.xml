@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Thiết lập ban đầu</string>
-    <string name="setup_body">Kết nối thiết bị này với máy tính qua USB khi đã bật gỡ lỗi USB. Trước tiên chạy "adb devices" trên máy tính để liệt kê các thiết bị và trình giả lập đang kết nối, sau đó dùng đúng số sê-ri hiển thị ở đó.</string>
+    <string name="setup_body">Kết nối thiết bị này với máy tính qua USB khi đã bật gỡ lỗi USB. Trước tiên chạy \"adb devices\" trên máy tính để liệt kê các thiết bị và trình giả lập đang kết nối, sau đó dùng đúng số sê-ri hiển thị ở đó.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Nhiều thiết bị được liệt kê: chỉ định rõ mục tiêu</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">Thay &lt;device-serial&gt; bằng đúng số sê-ri mà "adb devices" đã hiển thị cho thiết bị này.</string>
-    <string name="setup_state_offline_title">Thiết bị hiển thị trạng thái "offline"?</string>
-    <string name="setup_state_offline_body">Kết nối đã bị mất. Cắm lại cáp USB hoặc bật lại Wifi-ADB trong Tùy chọn nhà phát triển, sau đó chạy lại "adb devices" cho đến khi trạng thái chuyển thành "device".</string>
-    <string name="setup_state_unauthorized_title">Thiết bị hiển thị trạng thái "unauthorized"?</string>
-    <string name="setup_state_unauthorized_body">Xác nhận lời nhắc cho phép gỡ lỗi trên màn hình điện thoại này, sau đó chạy lại "adb devices" cho đến khi trạng thái chuyển thành "device".</string>
+    <string name="setup_multi_device_hint">Thay &lt;device-serial&gt; bằng đúng số sê-ri mà \"adb devices\" đã hiển thị cho thiết bị này.</string>
+    <string name="setup_state_offline_title">Thiết bị hiển thị trạng thái \"offline\"?</string>
+    <string name="setup_state_offline_body">Kết nối đã bị mất. Cắm lại cáp USB hoặc bật lại Wifi-ADB trong Tùy chọn nhà phát triển, sau đó chạy lại \"adb devices\" cho đến khi trạng thái chuyển thành \"device\".</string>
+    <string name="setup_state_unauthorized_title">Thiết bị hiển thị trạng thái \"unauthorized\"?</string>
+    <string name="setup_state_unauthorized_body">Xác nhận lời nhắc cho phép gỡ lỗi trên màn hình điện thoại này, sau đó chạy lại \"adb devices\" cho đến khi trạng thái chuyển thành \"device\".</string>
     <string name="setup_refresh">Kiểm tra quyền</string>
     <string name="endpoint_searching">Đang tìm điểm cuối…</string>
     <string name="endpoint_unavailable">Điểm cuối không khả dụng</string>
@@ -799,6 +799,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="settings_backup_import_webhook_absent">Tệp không có URL Webhook; cài đặt Webhook hiện tại được giữ nguyên.</string>
     <string name="settings_backup_import_protection_kept">Các cài đặt bảo vệ không có trong tệp sẽ giữ nguyên giá trị hiện tại trên thiết bị này.</string>
     <string name="settings_backup_import_weaker">Cảnh báo: tệp này làm giảm mức bảo vệ. Keep-Alive sẽ tin cậy nhiều mạng Wi-Fi hơn hoặc tắt Wifi-ADB ở ít mạng hơn. Chỉ nhập tệp do chính bạn tạo.</string>
+    <string name="settings_backup_import_duplicates">Điểm truy cập được liệt kê nhiều lần: %1$d. Với mỗi điểm, kiểm tra bảo mật dùng mục đầu tiên, giống như khi Keep-Alive đang chạy.</string>
     <string name="settings_backup_import_level">Mức bảo vệ sau khi nhập: %1$s</string>
     <string name="settings_backup_import_switches_off">Tắt sau khi nhập: %1$s</string>
     <string name="settings_backup_import_webhook_host">Đích webhook trong tệp: %1$s</string>

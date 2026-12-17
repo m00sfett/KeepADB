@@ -107,6 +107,8 @@ public class KeepADBService extends Service {
 
     static void sync(Context context) {
         KeepADBWarningState.observe(context);
+        // #1223 (review): also when the start below is refused before the service runs.
+        KeepADBPeriodicReport.cancelIfIneligible(context);
         boolean shouldRun = shouldRun(context);
         Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(context, "service_sync");
         KeepADBDiagnostics.event(context, "service_sync", "state_change",
@@ -252,6 +254,8 @@ public class KeepADBService extends Service {
     }
 
     static void stop(Context context) {
+        // #1223: an ineligible refresh alarm ends now, also when the stop itself is deferred.
+        KeepADBPeriodicReport.cancelIfIneligible(context);
         if (KeepADBFixedPort.needsWatch(context)) {
             // #1069: the fixed port may be open; the watcher stays until its teardown settled,
             // which syncs the service again.
@@ -524,6 +528,9 @@ public class KeepADBService extends Service {
 
     private void failForegroundStart(int startId, RuntimeException cause) {
         clearStartPending();
+        // #1223: this start never reached onStartCommand's sync; an alarm armed earlier for a
+        // Keep-Alive that is now off must not outlive it.
+        KeepADBPeriodicReport.cancelIfIneligible(this);
         foregroundReady = false;
         setForegroundRunning(false);
         stopHeartbeatTicker();
@@ -556,6 +563,9 @@ public class KeepADBService extends Service {
         KeepADBUntrustedShutdown.onObservationStopped();
         if (!shouldRun(this)) {
             KeepADBPeriodicReport.cancel(this);
+        } else {
+            // #1223: shouldRun() also holds for the fixed-port watch alone.
+            KeepADBPeriodicReport.cancelIfIneligible(this);
         }
         unregisterAdbObserver();
         unregisterNetworkCallback();

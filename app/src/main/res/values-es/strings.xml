@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Configuración inicial</string>
-    <string name="setup_body">Conecta este dispositivo a un ordenador por USB con la depuración USB activada. Ejecuta primero "adb devices" en el ordenador para listar los dispositivos y emuladores conectados, y usa después el número de serie exacto que aparece ahí.</string>
+    <string name="setup_body">Conecta este dispositivo a un ordenador por USB con la depuración USB activada. Ejecuta primero \"adb devices\" en el ordenador para listar los dispositivos y emuladores conectados, y usa después el número de serie exacto que aparece ahí.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Varios dispositivos listados: indica el destino explícitamente</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">Sustituye &lt;device-serial&gt; por el número de serie exacto que "adb devices" mostró para este dispositivo.</string>
-    <string name="setup_state_offline_title">¿El dispositivo aparece como "offline"?</string>
-    <string name="setup_state_offline_body">Se perdió la conexión. Vuelve a conectar el cable USB o reactiva Wifi-ADB en las opciones para desarrolladores, luego ejecuta de nuevo "adb devices" hasta que el estado cambie a "device".</string>
-    <string name="setup_state_unauthorized_title">¿El dispositivo aparece como "unauthorized"?</string>
-    <string name="setup_state_unauthorized_body">Confirma el aviso de autorización de depuración en la pantalla de este teléfono y ejecuta de nuevo "adb devices" hasta que el estado cambie a "device".</string>
+    <string name="setup_multi_device_hint">Sustituye &lt;device-serial&gt; por el número de serie exacto que \"adb devices\" mostró para este dispositivo.</string>
+    <string name="setup_state_offline_title">¿El dispositivo aparece como \"offline\"?</string>
+    <string name="setup_state_offline_body">Se perdió la conexión. Vuelve a conectar el cable USB o reactiva Wifi-ADB en las opciones para desarrolladores, luego ejecuta de nuevo \"adb devices\" hasta que el estado cambie a \"device\".</string>
+    <string name="setup_state_unauthorized_title">¿El dispositivo aparece como \"unauthorized\"?</string>
+    <string name="setup_state_unauthorized_body">Confirma el aviso de autorización de depuración en la pantalla de este teléfono y ejecuta de nuevo \"adb devices\" hasta que el estado cambie a \"device\".</string>
     <string name="setup_refresh">Comprobar permiso</string>
     <string name="endpoint_searching">Buscando punto final…</string>
     <string name="endpoint_unavailable">Punto final no disponible</string>
@@ -801,6 +801,7 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="settings_backup_import_webhook_absent">El archivo no tiene URL de Webhook; tu configuración de Webhook actual se mantiene.</string>
     <string name="settings_backup_import_protection_kept">Los ajustes de protección que no aparecen en el archivo mantienen su valor actual en este dispositivo.</string>
     <string name="settings_backup_import_weaker">Atención: este archivo reduce tu protección. Keep-Alive confiaría en más redes Wi-Fi o desactivaría Wifi-ADB en menos de ellas. Importa solo un archivo que hayas creado tú.</string>
+    <string name="settings_backup_import_duplicates">Puntos de acceso que aparecen más de una vez: %1$d. Para cada uno, la comprobación de seguridad usa la primera entrada, igual que con Keep-Alive en marcha.</string>
     <string name="settings_backup_import_level">Nivel de protección tras la importación: %1$s</string>
     <string name="settings_backup_import_switches_off">Desactivado tras la importación: %1$s</string>
     <string name="settings_backup_import_webhook_host">Destino del webhook en el archivo: %1$s</string>

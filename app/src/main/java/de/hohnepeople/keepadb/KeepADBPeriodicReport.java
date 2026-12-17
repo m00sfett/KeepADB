@@ -127,6 +127,14 @@ final class KeepADBPeriodicReport {
                 SystemClock.elapsedRealtime() + intervalMs(app), intent);
     }
 
+    /**
+     * #1223: cancels the chain when it is no longer eligible, without arming one. For the service
+     * paths that keep the fixed-port watch or skip {@code onStartCommand}'s {@link #sync}.
+     */
+    static void cancelIfIneligible(Context context) {
+        if (context != null && !isEligible(context)) cancel(context);
+    }
+
     /** Ends the chain: cancels the pending alarm and its PendingIntent. */
     static void cancel(Context context) {
         if (context == null) return;

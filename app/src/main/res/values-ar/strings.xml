@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">الإعداد لأول مرة</string>
-    <string name="setup_body">صِل هذا الجهاز بكمبيوتر عبر USB مع تفعيل تصحيح أخطاء USB. شغّل أولاً "adb devices" على الكمبيوتر لسرد الأجهزة والمحاكيات المتصلة، ثم استخدم الرقم التسلسلي الدقيق الظاهر هناك.</string>
+    <string name="setup_body">صِل هذا الجهاز بكمبيوتر عبر USB مع تفعيل تصحيح أخطاء USB. شغّل أولاً \"adb devices\" على الكمبيوتر لسرد الأجهزة والمحاكيات المتصلة، ثم استخدم الرقم التسلسلي الدقيق الظاهر هناك.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">عدة أجهزة مدرجة: حدّد الهدف صراحةً</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">استبدل &lt;device-serial&gt; بالرقم التسلسلي الدقيق الذي أظهره "adb devices" لهذا الجهاز.</string>
-    <string name="setup_state_offline_title">الجهاز يظهر بحالة "offline"؟</string>
-    <string name="setup_state_offline_body">انقطع الاتصال. أعد توصيل كابل USB أو أعد تفعيل Wifi-ADB في خيارات المطور، ثم شغّل "adb devices" مجددًا حتى تتغير الحالة إلى "device".</string>
-    <string name="setup_state_unauthorized_title">الجهاز يظهر بحالة "unauthorized"؟</string>
-    <string name="setup_state_unauthorized_body">أكّد نافذة السماح بالتصحيح التي تظهر على شاشة الهاتف، ثم شغّل "adb devices" مجددًا حتى تتغير الحالة إلى "device".</string>
+    <string name="setup_multi_device_hint">استبدل &lt;device-serial&gt; بالرقم التسلسلي الدقيق الذي أظهره \"adb devices\" لهذا الجهاز.</string>
+    <string name="setup_state_offline_title">الجهاز يظهر بحالة \"offline\"؟</string>
+    <string name="setup_state_offline_body">انقطع الاتصال. أعد توصيل كابل USB أو أعد تفعيل Wifi-ADB في خيارات المطور، ثم شغّل \"adb devices\" مجددًا حتى تتغير الحالة إلى \"device\".</string>
+    <string name="setup_state_unauthorized_title">الجهاز يظهر بحالة \"unauthorized\"؟</string>
+    <string name="setup_state_unauthorized_body">أكّد نافذة السماح بالتصحيح التي تظهر على شاشة الهاتف، ثم شغّل \"adb devices\" مجددًا حتى تتغير الحالة إلى \"device\".</string>
     <string name="setup_refresh">فحص الإذن</string>
     <string name="endpoint_searching">جارٍ البحث عن نقطة النهاية…</string>
     <string name="endpoint_unavailable">نقطة النهاية غير متوفرة</string>
@@ -804,6 +804,7 @@
     <string name="settings_backup_import_webhook_absent">لا يحتوي الملف على عنوان Webhook؛ يبقى إعداد Webhook الحالي كما هو.</string>
     <string name="settings_backup_import_protection_kept">تحتفظ إعدادات الحماية غير المدرجة في الملف بقيمها الحالية على هذا الجهاز.</string>
     <string name="settings_backup_import_weaker">تحذير: هذا الملف يخفّض الحماية. سيثق Keep-Alive بعدد أكبر من شبكات Wi-Fi أو سيوقف Wifi-ADB في عدد أقل منها. استورد فقط ملفًا أنشأته بنفسك.</string>
+    <string name="settings_backup_import_duplicates">نقاط وصول مدرجة أكثر من مرة: %1$d. لكل منها يستخدم فحص الأمان الإدخال الأول، كما هو الحال أثناء تشغيل Keep-Alive.</string>
     <string name="settings_backup_import_level">مستوى الحماية بعد الاستيراد: %1$s</string>
     <string name="settings_backup_import_switches_off">متوقف بعد الاستيراد: %1$s</string>
     <string name="settings_backup_import_webhook_host">وجهة webhook في الملف: %1$s</string>

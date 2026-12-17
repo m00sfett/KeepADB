@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Wstępna konfiguracja</string>
-    <string name="setup_body">Podłącz to urządzenie do komputera przez USB z włączonym debugowaniem USB. Najpierw uruchom na komputerze "adb devices", aby wyświetlić listę podłączonych urządzeń i emulatorów, a następnie użyj dokładnego numeru seryjnego pokazanego tam.</string>
+    <string name="setup_body">Podłącz to urządzenie do komputera przez USB z włączonym debugowaniem USB. Najpierw uruchom na komputerze \"adb devices\", aby wyświetlić listę podłączonych urządzeń i emulatorów, a następnie użyj dokładnego numeru seryjnego pokazanego tam.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Widoczne kilka urządzeń: wskaż jawnie cel</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">Zastąp &lt;device-serial&gt; dokładnym numerem seryjnym, który "adb devices" pokazał dla tego urządzenia.</string>
-    <string name="setup_state_offline_title">Urządzenie pokazuje "offline"?</string>
-    <string name="setup_state_offline_body">Połączenie zostało przerwane. Podłącz ponownie kabel USB lub włącz ponownie Wifi-ADB w opcjach programisty, a następnie uruchamiaj "adb devices", aż stan zmieni się na "device".</string>
-    <string name="setup_state_unauthorized_title">Urządzenie pokazuje "unauthorized"?</string>
-    <string name="setup_state_unauthorized_body">Potwierdź monit o autoryzację debugowania na ekranie tego telefonu, a następnie uruchamiaj "adb devices", aż stan zmieni się na "device".</string>
+    <string name="setup_multi_device_hint">Zastąp &lt;device-serial&gt; dokładnym numerem seryjnym, który \"adb devices\" pokazał dla tego urządzenia.</string>
+    <string name="setup_state_offline_title">Urządzenie pokazuje \"offline\"?</string>
+    <string name="setup_state_offline_body">Połączenie zostało przerwane. Podłącz ponownie kabel USB lub włącz ponownie Wifi-ADB w opcjach programisty, a następnie uruchamiaj \"adb devices\", aż stan zmieni się na \"device\".</string>
+    <string name="setup_state_unauthorized_title">Urządzenie pokazuje \"unauthorized\"?</string>
+    <string name="setup_state_unauthorized_body">Potwierdź monit o autoryzację debugowania na ekranie tego telefonu, a następnie uruchamiaj \"adb devices\", aż stan zmieni się na \"device\".</string>
     <string name="setup_refresh">Sprawdź uprawnienia</string>
     <string name="endpoint_searching">Wyszukiwanie punktu końcowego…</string>
     <string name="endpoint_unavailable">Punkt końcowy niedostępny</string>
@@ -802,6 +802,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="settings_backup_import_webhook_absent">Plik nie zawiera adresu URL Webhook; obecne ustawienie Webhook pozostaje.</string>
     <string name="settings_backup_import_protection_kept">Ustawienia ochrony niewymienione w pliku zachowają swoją obecną wartość na tym urządzeniu.</string>
     <string name="settings_backup_import_weaker">Uwaga: ten plik obniża ochronę. Keep-Alive ufałby wtedy większej liczbie sieci Wi-Fi lub wyłączałby Wifi-ADB w mniejszej liczbie sieci. Importuj tylko plik utworzony przez siebie.</string>
+    <string name="settings_backup_import_duplicates">Punkty dostępowe wpisane więcej niż raz: %1$d. Dla każdego kontrola bezpieczeństwa używa pierwszego wpisu, tak jak podczas działania Keep-Alive.</string>
     <string name="settings_backup_import_level">Poziom ochrony po imporcie: %1$s</string>
     <string name="settings_backup_import_switches_off">Wyłączone po imporcie: %1$s</string>
     <string name="settings_backup_import_webhook_host">Cel webhooka w pliku: %1$s</string>

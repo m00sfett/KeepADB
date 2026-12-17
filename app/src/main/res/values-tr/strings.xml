@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">İlk kurulum</string>
-    <string name="setup_body">Bu cihazı USB hata ayıklama etkinken bir bilgisayara USB ile bağlayın. Önce bilgisayarda "adb devices" komutunu çalıştırarak bağlı cihazları ve emülatörleri listeleyin, ardından orada gösterilen tam seri numarasını kullanın.</string>
+    <string name="setup_body">Bu cihazı USB hata ayıklama etkinken bir bilgisayara USB ile bağlayın. Önce bilgisayarda \"adb devices\" komutunu çalıştırarak bağlı cihazları ve emülatörleri listeleyin, ardından orada gösterilen tam seri numarasını kullanın.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Birden fazla cihaz listeleniyorsa: hedefi açıkça belirtin</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">&lt;device-serial&gt; ifadesini bu cihaz için "adb devices" tarafından gösterilen tam seri numarasıyla değiştirin.</string>
-    <string name="setup_state_offline_title">Cihaz "offline" mi görünüyor?</string>
-    <string name="setup_state_offline_body">Bağlantı koptu. USB kablosunu yeniden takın veya Geliştirici seçeneklerinde Wifi-ADB’yi yeniden etkinleştirin, ardından durum "device" olana kadar "adb devices" komutunu tekrar çalıştırın.</string>
-    <string name="setup_state_unauthorized_title">Cihaz "unauthorized" mi görünüyor?</string>
-    <string name="setup_state_unauthorized_body">Bu telefonun ekranında görünen hata ayıklama izni istemini onaylayın, ardından durum "device" olana kadar "adb devices" komutunu tekrar çalıştırın.</string>
+    <string name="setup_multi_device_hint">&lt;device-serial&gt; ifadesini bu cihaz için \"adb devices\" tarafından gösterilen tam seri numarasıyla değiştirin.</string>
+    <string name="setup_state_offline_title">Cihaz \"offline\" mi görünüyor?</string>
+    <string name="setup_state_offline_body">Bağlantı koptu. USB kablosunu yeniden takın veya Geliştirici seçeneklerinde Wifi-ADB’yi yeniden etkinleştirin, ardından durum \"device\" olana kadar \"adb devices\" komutunu tekrar çalıştırın.</string>
+    <string name="setup_state_unauthorized_title">Cihaz \"unauthorized\" mi görünüyor?</string>
+    <string name="setup_state_unauthorized_body">Bu telefonun ekranında görünen hata ayıklama izni istemini onaylayın, ardından durum \"device\" olana kadar \"adb devices\" komutunu tekrar çalıştırın.</string>
     <string name="setup_refresh">İzni kontrol et</string>
     <string name="endpoint_searching">Uç nokta aranıyor…</string>
     <string name="endpoint_unavailable">Uç nokta kullanılamıyor</string>
@@ -800,6 +800,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="settings_backup_import_webhook_absent">Dosyada Webhook URL’si yok; mevcut Webhook ayarın korunur.</string>
     <string name="settings_backup_import_protection_kept">Dosyada yer almayan koruma ayarları bu cihazdaki mevcut değerlerini korur.</string>
     <string name="settings_backup_import_weaker">Dikkat: Bu dosya korumanızı düşürür. Keep-Alive daha fazla Wi-Fi ağına güvenir veya Wifi-ADB\'yi daha az ağda kapatır. Yalnızca kendi oluşturduğunuz bir dosyayı içe aktarın.</string>
+    <string name="settings_backup_import_duplicates">Birden fazla kez listelenen erişim noktaları: %1$d. Keep-Alive çalışırken olduğu gibi, güvenlik denetimi her biri için ilk kaydı kullanır.</string>
     <string name="settings_backup_import_level">İçe aktarmadan sonra koruma düzeyi: %1$s</string>
     <string name="settings_backup_import_switches_off">İçe aktarmadan sonra kapalı: %1$s</string>
     <string name="settings_backup_import_webhook_host">Dosyadaki webhook hedefi: %1$s</string>

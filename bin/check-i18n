@@ -202,6 +202,45 @@ def parse_strings(path: Path) -> tuple[dict, set]:
     return units, translatable_false
 
 
+RES_GLOB = str(REPO_ROOT / "app/src/main/res/values*/strings.xml")
+
+
+def android_unescaped_quotes(text: str) -> int:
+    """Counts the ASCII double quotes Android treats as quoting delimiters (and drops) in the
+    parsed text of one string: every " not escaped by an odd run of backslashes."""
+    count = 0
+    backslashes = 0
+    for ch in text:
+        if ch == '"' and backslashes % 2 == 0:
+            count += 1
+        backslashes = backslashes + 1 if ch == "\\" else 0
+    return count
+
+
+def unescaped_quotes(content: str) -> list[str]:
+    """#1215: visible string text with an ASCII double quote that is not escaped as \\".
+    aapt2 drops such quotes silently. The XML is parsed first, so CDATA and character
+    references (&quot;, &#34;) count, while comments and attributes (name="...", inline
+    markup) do not. A text wrapped as a whole in one pair of quotes is Android's
+    whitespace-preserving syntax and passes."""
+    import xml.etree.ElementTree as ET
+
+    found = []
+    root = ET.fromstring(content)
+    texts = [el for el in root.iter() if el.tag in ("string", "item")]
+    for el in texts:
+        text = "".join(el.itertext())
+        quotes = android_unescaped_quotes(text)
+        if quotes == 0:
+            continue
+        stripped = text.strip()
+        if (quotes == 2 and len(stripped) >= 2 and stripped[0] == '"' and stripped[-1] == '"'
+                and stripped[-2] != "\\"):
+            continue
+        found.append(stripped)
+    return found
+
+
 def base_key(display_key: str) -> str:
     """Strips a "[quantity]"/"[index]" suffix back to the ALLOWLIST/reference key."""
     return display_key.split("[", 1)[0]
@@ -212,6 +251,24 @@ def self_check():
     sample = ('<string-array name="a"><item>x</item></string-array>'
               '<string name="b">y</string><string>z</string>')
     assert STRING_RE.findall(sample) == [(' name="b"', 'y'), ('', 'z')], STRING_RE.findall(sample)
+    # #1215: attribute quotes, comments, escaped quotes and whole-text quoting pass; a bare
+    # quote in visible text fails, also from CDATA or a character reference.
+    ok = ('<resources>'
+          '<string name="a" translatable="false">Run \\"adb devices\\"</string>'
+          '<string name="b">See <a href="https://x.test?a=b>c">here</a></string>'
+          '<!-- <string name="old">Run "x"</string> -->'
+          '<string name="w">"  padded  "</string>'
+          '<string-array name="c"><item>\\"x\\"</item></string-array>'
+          '</resources>')
+    assert unescaped_quotes(ok) == [], unescaped_quotes(ok)
+    bad = ('<resources>'
+           '<string name="a">Run "adb devices"</string>'
+           '<string name="b">x \\\\"y"</string>'
+           '<plurals name="p"><item quantity="one">"one" and "two"</item></plurals>'
+           '<string name="c"><![CDATA[Run "adb"]]></string>'
+           '<string name="d">Run &quot;adb&quot; &#34;now&#34;</string>'
+           '</resources>')
+    assert len(unescaped_quotes(bad)) == 5, unescaped_quotes(bad)
 
 
 def main() -> int:
@@ -266,6 +323,18 @@ def main() -> int:
                 orphans.append(f"{key}: Sprache {lang!r} erzeugt keinen Treffer mehr")
 
     exit_code = 0
+
+    quote_findings = []
+    for path_str in sorted(glob.glob(RES_GLOB)):
+        for text in unescaped_quotes(Path(path_str).read_text(encoding="utf-8")):
+            quote_findings.append((Path(path_str).parent.name, text))
+    if quote_findings:
+        exit_code = 1
+        print(f"check-i18n: {len(quote_findings)} String(s) mit unmaskiertem \" im sichtbaren Text "
+              "(aapt2 verwirft es stillschweigend, #1215):\n")
+        for folder, text in quote_findings:
+            print(f"  {folder}/strings.xml: {text[:120]!r}")
+        print('\nAls \\" maskieren oder typografische Anführungszeichen der Sprache verwenden.\n')
 
     if findings:
         exit_code = 1

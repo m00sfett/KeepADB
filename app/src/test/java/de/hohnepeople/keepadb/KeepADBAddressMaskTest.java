@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Locale;
 
@@ -254,5 +255,53 @@ public class KeepADBAddressMaskTest {
         assertEquals(null, KeepADBAddressMask.maskBssid(null));
         assertEquals("", KeepADBAddressMask.maskBssid(""));
         assertEquals("   ", KeepADBAddressMask.maskBssid("   "));
+    }
+
+    @Test
+    public void bracketedValuesThatAreNotIpv6FailClosed() {
+        // #1213: a bracketed name used to come back verbatim.
+        assertEquals("[***]:1234", KeepADBAddressMask.maskEndpointForDisplay("[example.test]:1234"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[example.test]"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[register.example:80]"));
+        assertEquals("[***]", KeepADBAddressMask.maskHost("[192.168.1.100]"));
+        assertEquals("***", KeepADBAddressMask.maskHost("example:test"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]junk"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]:12ab"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1"));
+        // Review: a hex-looking first group must not survive when the whole value is no address.
+        assertEquals("[***]", KeepADBAddressMask.maskEndpointForDisplay("[db:5432]"));
+        assertEquals("[***]:80", KeepADBAddressMask.maskEndpointForDisplay("[cafe:babe]:80"));
+        assertEquals("***", KeepADBAddressMask.maskHost("abc:def"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80::1::2"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80:::1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("1:2:3:4:5:6:7:8:9"));
+        assertEquals("***", KeepADBAddressMask.maskHost("12345::1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("fe80::host.name"));
+        // Review: only ASCII hex digits and ASCII decimal digits make an address.
+        assertEquals("[***]:80", KeepADBAddressMask.maskEndpointForDisplay("[\uff43\uff41\uff46\uff45::1]:80"));
+        assertEquals("***", KeepADBAddressMask.maskHost("::ffff:\uff11\uff19\uff12.168.1.1"));
+        assertEquals("***", KeepADBAddressMask.maskHost("\uff11\uff19\uff12.168.1.1"));
+        assertEquals("***", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1]:\uff18\uff10"));
+        assertEquals("***", KeepADBAddressMask.maskBssid("\uff41a:bb:cc:dd:ee:01"));
+    }
+
+    @Test
+    public void completeIpv6LiteralsAreRecognized() {
+        for (String ok : new String[] {"::", "::1", "fe80::", "fe80::1", "1:2:3:4:5:6:7:8",
+                "2001:db8::8a2e:370:7334", "::ffff:192.168.1.1", "64:ff9b::10.0.0.1"}) {
+            assertTrue(ok, KeepADBAddressMask.isIpv6Literal(ok));
+        }
+        for (String bad : new String[] {"", ":", ":1::", "1::2:", "1:2:3:4:5:6:7", "db:5432",
+                "1:2:3:4:5:6:7:8::", "::1.2.3", "g::1"}) {
+            assertFalse(bad, KeepADBAddressMask.isIpv6Literal(bad));
+        }
+    }
+
+    @Test
+    public void validScopedIpv6KeepsItsPortAfterTheFailClosedChange() {
+        assertEquals("[fe80:***]:5555", KeepADBAddressMask.maskEndpointForDisplay("[fe80::1%wlan0]:5555"));
+        assertEquals("[FE80:***]", KeepADBAddressMask.maskHost("[FE80::1]"));
+        assertEquals("192.*.*.*:5555", KeepADBAddressMask.maskEndpointForDisplay("192.168.1.100:5555"));
+        assertEquals("***:5555", KeepADBAddressMask.maskEndpointForDisplay("phone.local:5555"));
     }
 }

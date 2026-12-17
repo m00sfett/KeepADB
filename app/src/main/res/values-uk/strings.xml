@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">Початкове налаштування</string>
-    <string name="setup_body">Підключіть цей пристрій до комп\'ютера через USB з увімкненим налагодженням USB. Спочатку виконайте на комп\'ютері команду "adb devices", щоб побачити список підключених пристроїв і емуляторів, потім використайте точний серійний номер, показаний там.</string>
+    <string name="setup_body">Підключіть цей пристрій до комп\'ютера через USB з увімкненим налагодженням USB. Спочатку виконайте на комп\'ютері команду \"adb devices\", щоб побачити список підключених пристроїв і емуляторів, потім використайте точний серійний номер, показаний там.</string>
     <string name="setup_command">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="setup_multi_device_label">Показано кілька пристроїв: вкажіть ціль явно</string>
     <string name="setup_command_multi">adb -s &lt;device-serial&gt; shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
-    <string name="setup_multi_device_hint">Замініть &lt;device-serial&gt; точним серійним номером, який команда "adb devices" показала для цього пристрою.</string>
-    <string name="setup_state_offline_title">Пристрій показує статус "offline"?</string>
-    <string name="setup_state_offline_body">З\'єднання перервалося. Підключіть USB-кабель знову або знову увімкніть Wifi-ADB в параметрах розробника, потім повторюйте "adb devices", поки статус не стане "device".</string>
-    <string name="setup_state_unauthorized_title">Пристрій показує статус "unauthorized"?</string>
-    <string name="setup_state_unauthorized_body">Підтвердіть запит на дозвіл налагодження на екрані цього телефону, потім повторюйте "adb devices", поки статус не стане "device".</string>
+    <string name="setup_multi_device_hint">Замініть &lt;device-serial&gt; точним серійним номером, який команда \"adb devices\" показала для цього пристрою.</string>
+    <string name="setup_state_offline_title">Пристрій показує статус \"offline\"?</string>
+    <string name="setup_state_offline_body">З\'єднання перервалося. Підключіть USB-кабель знову або знову увімкніть Wifi-ADB в параметрах розробника, потім повторюйте \"adb devices\", поки статус не стане \"device\".</string>
+    <string name="setup_state_unauthorized_title">Пристрій показує статус \"unauthorized\"?</string>
+    <string name="setup_state_unauthorized_body">Підтвердіть запит на дозвіл налагодження на екрані цього телефону, потім повторюйте \"adb devices\", поки статус не стане \"device\".</string>
     <string name="setup_refresh">Перевірити дозвіл</string>
     <string name="endpoint_searching">Пошук кінцевої точки…</string>
     <string name="endpoint_unavailable">Кінцева точка недоступна</string>
@@ -802,6 +802,7 @@
     <string name="settings_backup_import_webhook_absent">У файлі немає URL Webhook; ваше поточне налаштування Webhook залишається.</string>
     <string name="settings_backup_import_protection_kept">Налаштування захисту, яких немає у файлі, зберігають свої поточні значення на цьому пристрої.</string>
     <string name="settings_backup_import_weaker">Увага: цей файл знижує захист. Keep-Alive довірятиме більшій кількості мереж Wi-Fi або вимикатиме Wifi-ADB у меншій кількості мереж. Імпортуйте лише файл, створений вами.</string>
+    <string name="settings_backup_import_duplicates">Точки доступу, зазначені кілька разів: %1$d. Для кожної перевірка безпеки використовує перший запис, як і під час роботи Keep-Alive.</string>
     <string name="settings_backup_import_level">Рівень захисту після імпорту: %1$s</string>
     <string name="settings_backup_import_switches_off">Вимкнено після імпорту: %1$s</string>
     <string name="settings_backup_import_webhook_host">Адреса вебхука у файлі: %1$s</string>

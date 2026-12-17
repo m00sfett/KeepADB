@@ -32,6 +32,54 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.17.4] - Unreleased
+
+### Security
+- **Settings import compares the security baseline that is in force and warns about Balanced**
+  (#1209, follows #1206). When the allowlist names an access point more than once, the import
+  preview now takes the security baseline of its first entry, the one the security check uses,
+  instead of one picked by hash order, and the confirmation dialog says how many access points the
+  file lists twice. Switching from Maximum security to Balanced now shows the warning even while
+  the allowlist is empty; other preset changes are judged by the networks they trust.
+- **Address masking fails closed for values that are not addresses** (#1213). With the privacy
+  mode on, a bracketed value that is not a complete IPv6 literal (such as `[example.test]:1234` or
+  `[db:5432]`) used to be shown verbatim or in part; it is now masked completely. Only a numeric
+  port may follow the brackets; the port of a valid address stays visible.
+
+### Fixed
+- **An endpoint loss withdraws the webhook registration only where one may exist** (#1216). When
+  the evidence for a registration belonged to the previous webhook URL (an unanswered POST or a
+  queued cleanup there), losing the endpoint after saving a new URL also sent a DELETE to the new
+  URL, which had never received a report. The previous URL is still cleaned up; the saved URL is
+  withdrawn only with a recorded registration or a cleanup of its own (a POST actually sent there
+  leaves one; a POST that was only queued sent nothing). Turning the webhook off still withdraws at
+  the saved URL.
+- **Periodic webhook refreshes stop as soon as they are no longer allowed** (#1223). When
+  Keep-Alive was turned off while the fixed-port watch kept the service running, or a service
+  start failed, the refresh alarm stayed armed until it fired and found itself ineligible. Every
+  service sync, deferred stop, failed start and shutdown now cancels an ineligible alarm, without
+  stopping the watch; an eligible alarm keeps its due time.
+- **Repeated automation "off" requests without a token no longer redo work that changed
+  nothing** (#1211). When permission was missing, the state was unreadable or watch or cleanup
+  work was outstanding, every untokened `WIFI_ADB_OFF` or `KEEP_ALIVE_OFF` ran the full toggle with
+  its diagnostics and surface refreshes. A repeat that finds the same state within 10 seconds after
+  an attempt that changed nothing is now answered with that attempt's result. The first request,
+  any request that finds a changed state (such as a pending enable to cancel), and every request
+  with a valid token or after an "on" request still run in full. A shortened "off" still voids a
+  tile or shortcut enable that waits for the unlock.
+- **Quotation marks in translations are shown again** (#1215). 105 strings in 18 languages wrote
+  plain `"` in their text, which the Android resource compiler drops without a warning (for
+  example the French setup text lost the quotes around `adb devices`). They are escaped now, and
+  `bin/check-i18n` parses the resource XML and fails on an unescaped quote in visible string text
+  (CDATA and `&quot;` included), while ignoring comments, attributes and Android's whole-text
+  quoting that preserves whitespace.
+- **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
+  has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
+  stopped. Before Android 13, where the platform resolves one service at a time, the next service
+  waits up to 30 seconds for the late answer instead of spending its retries, and a late answer
+  that resolves to a local address still counts. A device that reports no network interfaces
+  counts as having no local match instead of failing.
+
 ## [1.17.3] - 2026-12-17
 
 ### Security

@@ -527,6 +527,14 @@ final class KeepADB {
         return explicitIntentGeneration;
     }
 
+    /**
+     * #1211 (review): an explicit "off" answered without a toggle (a repeated automation request)
+     * is still a newer decision, so it voids every unlock continuation exactly as the toggle would.
+     */
+    static synchronized void voidUnlockContinuations() {
+        ++explicitIntentGeneration;
+    }
+
     /** #1019: a direct user "on" is waiting in its re-enable gap and is still the newest intent. */
     static synchronized boolean isManualEnablePending() {
         return isManualIntentPending() && pendingToggle.on;
