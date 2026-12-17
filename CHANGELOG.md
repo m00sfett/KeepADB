@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.17.4` (versionCode 350) is the stable security and reliability patch for `1.17.3`. Its publication tag is `v1.17.4`.
+`1.17.5` (versionCode 351) is the stable security and reliability patch for `1.17.3`. It combines the unreleased `1.17.4` candidate below, which was never published on its own, with the `1.17.5` changes. Its publication tag is `v1.17.5`.
 
 `1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
 
@@ -34,7 +34,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.17.5] - Unreleased
+## [1.17.5] - 2026-12-17
 
 ### Security
 - **Sensitive controls ignore touches through overlays and say so** (#1210). The Wifi-ADB and
@@ -76,6 +76,11 @@ are retrospective issue-version records and were never published as separate rel
   tests cover a valid request with its reply, a token of the wrong type rejected without the
   endpoint, and extras that throw while being read, which are dropped without a crash, switch or
   reply.
+- **Platform behaviour checked on Android 17** (#1227). On an API 37 emulator, the fixed-port
+  Keystore key was created, loaded, used for signing and deleted under an isolated keystore
+  namespace. The Wifi-ADB endpoint was withdrawn on Wi-Fi loss and rediscovered with its new port
+  on return. Plugin hosts whose receiver inherits an application permission or declares its own
+  were rejected, while an unrestricted one was accepted. No platform defect was found.
 
 ### Documentation
 - **Automation replies document "accepted" versus "done"** (#1218). `docs/automation.md` now says
