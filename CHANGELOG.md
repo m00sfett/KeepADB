@@ -70,8 +70,9 @@ are retrospective issue-version records and were never published as separate rel
 - **Quotation marks in translations are shown again** (#1215). 105 strings in 18 languages wrote
   plain `"` in their text, which the Android resource compiler drops without a warning (for
   example the French setup text lost the quotes around `adb devices`). They are escaped now, and
-  `bin/check-i18n` fails on an unescaped quote in visible string text while ignoring XML
-  attributes.
+  `bin/check-i18n` parses the resource XML and fails on an unescaped quote in visible string text
+  (CDATA and `&quot;` included), while ignoring comments, attributes and Android's whole-text
+  quoting that preserves whitespace.
 - **Self-pairing discovery no longer stalls on a silent mDNS resolve** (#1212). A resolve that
   has not answered after 5 seconds no longer blocks the queue; on Android 14 and later it is
   stopped. Before Android 13, where the platform resolves one service at a time, the next service

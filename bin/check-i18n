@@ -203,23 +203,41 @@ def parse_strings(path: Path) -> tuple[dict, set]:
 
 
 RES_GLOB = str(REPO_ROOT / "app/src/main/res/values*/strings.xml")
-TEXT_RE = re.compile(r'<(string|item)(?=[\s>])[^>]*>(.*?)</\1>', re.S)
-INLINE_TAG_RE = re.compile(r'<[^>]*>')
+
+
+def android_unescaped_quotes(text: str) -> int:
+    """Counts the ASCII double quotes Android treats as quoting delimiters (and drops) in the
+    parsed text of one string: every " not escaped by an odd run of backslashes."""
+    count = 0
+    backslashes = 0
+    for ch in text:
+        if ch == '"' and backslashes % 2 == 0:
+            count += 1
+        backslashes = backslashes + 1 if ch == "\\" else 0
+    return count
 
 
 def unescaped_quotes(content: str) -> list[str]:
     """#1215: visible string text with an ASCII double quote that is not escaped as \\".
-    aapt2 drops such quotes silently. Quotes inside tags (name="...", inline markup
-    attributes) are XML attributes and are ignored."""
+    aapt2 drops such quotes silently. The XML is parsed first, so CDATA and character
+    references (&quot;, &#34;) count, while comments and attributes (name="...", inline
+    markup) do not. A text wrapped as a whole in one pair of quotes is Android's
+    whitespace-preserving syntax and passes."""
+    import xml.etree.ElementTree as ET
+
     found = []
-    for _tag, body in TEXT_RE.findall(content):
-        visible = INLINE_TAG_RE.sub("", body)
-        backslashes = 0
-        for ch in visible:
-            if ch == '"' and backslashes % 2 == 0:
-                found.append(visible.strip())
-                break
-            backslashes = backslashes + 1 if ch == "\\" else 0
+    root = ET.fromstring(content)
+    texts = [el for el in root.iter() if el.tag in ("string", "item")]
+    for el in texts:
+        text = "".join(el.itertext())
+        quotes = android_unescaped_quotes(text)
+        if quotes == 0:
+            continue
+        stripped = text.strip()
+        if (quotes == 2 and len(stripped) >= 2 and stripped[0] == '"' and stripped[-1] == '"'
+                and stripped[-2] != "\\"):
+            continue
+        found.append(stripped)
     return found
 
 
@@ -233,15 +251,24 @@ def self_check():
     sample = ('<string-array name="a"><item>x</item></string-array>'
               '<string name="b">y</string><string>z</string>')
     assert STRING_RE.findall(sample) == [(' name="b"', 'y'), ('', 'z')], STRING_RE.findall(sample)
-    # #1215: attribute quotes and escaped quotes pass, a bare quote in visible text fails.
-    ok = ('<string name="a" translatable="false">Run \\"adb devices\\"</string>'
-          '<string name="b">See <a href="https://x.test">here</a></string>'
-          '<string-array name="c"><item>\\"x\\"</item></string-array>')
+    # #1215: attribute quotes, comments, escaped quotes and whole-text quoting pass; a bare
+    # quote in visible text fails, also from CDATA or a character reference.
+    ok = ('<resources>'
+          '<string name="a" translatable="false">Run \\"adb devices\\"</string>'
+          '<string name="b">See <a href="https://x.test?a=b>c">here</a></string>'
+          '<!-- <string name="old">Run "x"</string> -->'
+          '<string name="w">"  padded  "</string>'
+          '<string-array name="c"><item>\\"x\\"</item></string-array>'
+          '</resources>')
     assert unescaped_quotes(ok) == [], unescaped_quotes(ok)
-    bad = ('<string name="a">Run "adb devices"</string>'
+    bad = ('<resources>'
+           '<string name="a">Run "adb devices"</string>'
            '<string name="b">x \\\\"y"</string>'
-           '<plurals name="p"><item quantity="one">"one"</item></plurals>')
-    assert len(unescaped_quotes(bad)) == 3, unescaped_quotes(bad)
+           '<plurals name="p"><item quantity="one">"one" and "two"</item></plurals>'
+           '<string name="c"><![CDATA[Run "adb"]]></string>'
+           '<string name="d">Run &quot;adb&quot; &#34;now&#34;</string>'
+           '</resources>')
+    assert len(unescaped_quotes(bad)) == 5, unescaped_quotes(bad)
 
 
 def main() -> int:
