@@ -20,6 +20,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowToast;
 
 /** #1210: guarded controls ignore touches through an overlay and say so; others are unaffected. */
@@ -51,15 +52,21 @@ public class KeepADBTouchGuardTest {
 
     @Test
     public void theMainSwitchesAndTheAutomationSwitchAreGuarded() {
+        // Without the grant both main switches are disabled and would ignore any touch anyway.
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         ActivityController<MainActivity> main = Robolectric.buildActivity(MainActivity.class,
                 new android.content.Intent(context, MainActivity.class)
                         .putExtra(MainActivity.EXTRA_SKIP_ASSISTANT_ONCE, true)).setup();
         try {
             for (int id : new int[] {R.id.toggle, R.id.keep_alive_toggle}) {
                 CompoundButton toggle = main.get().findViewById(id);
+                assertTrue("enabled " + id, toggle.isEnabled());
                 boolean before = toggle.isChecked();
+                ShadowToast.reset();
                 tap(toggle, true);
                 assertEquals("obscured tap on " + id, before, toggle.isChecked());
+                assertTrue(ShadowToast.showedToast(context.getString(R.string.touch_obscured_ignored)));
             }
         } finally {
             main.pause().stop().destroy();
@@ -68,12 +75,34 @@ public class KeepADBTouchGuardTest {
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         try {
             CompoundButton toggle = settings.get().findViewById(R.id.settings_automation_toggle);
+            ShadowToast.reset();
             tap(toggle, true);
+            assertTrue(ShadowToast.showedToast(context.getString(R.string.touch_obscured_ignored)));
+            assertNull("no consent dialog", ShadowAlertDialog.getLatestAlertDialog());
             assertFalse(toggle.isChecked());
             assertFalse(KeepADBAutomation.isEnabled(context));
         } finally {
             settings.pause().stop().destroy();
         }
+    }
+
+    @Test
+    public void showGuardedProtectsTheConfirmingButtonOnly() {
+        ActivityController<android.app.Activity> host =
+                Robolectric.buildActivity(android.app.Activity.class).setup();
+        int[] confirmed = {0};
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(host.get())
+                .setPositiveButton("OK", (d, w) -> confirmed[0]++)
+                .setNegativeButton("Cancel", null)
+                .create();
+        KeepADBTouchGuard.showGuarded(dialog);
+        tap(dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE), true);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0, confirmed[0]);
+        assertTrue(dialog.isShowing());
+        tap(dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE), true);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse("cancel stays reachable", dialog.isShowing());
     }
 
     @Test

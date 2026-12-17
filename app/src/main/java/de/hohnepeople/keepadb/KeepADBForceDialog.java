@@ -89,6 +89,7 @@ final class KeepADBForceDialog {
             if (dialog == d) dialog = null;
         });
         created.show();
+        KeepADBTouchGuard.guard(confirm);
     }
 
     void dismiss() {

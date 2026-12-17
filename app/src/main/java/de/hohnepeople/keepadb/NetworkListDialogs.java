@@ -221,7 +221,7 @@ final class NetworkListDialogs {
         next.setOnDismissListener(d -> {
             if (dialog == d) dialog = null;
         });
-        next.show();
+        KeepADBTouchGuard.showGuarded(next);
     }
 
     private void toast(String message, int duration) {

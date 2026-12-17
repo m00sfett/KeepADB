@@ -7,19 +7,24 @@ import android.view.View;
 import android.widget.Toast;
 
 /**
- * #1210: sensitive controls (Wifi-ADB and Keep-Alive switches, automation, network trust, fixed
- * port, settings import, plugin save) ignore touches that reached them through another app's
+ * #1210: sensitive controls (those that change Wifi-ADB state or weaken a protection, and the
+ * buttons that confirm such a change) ignore touches that reached them through another app's
  * window, like {@code filterTouchesWhenObscured}. Unlike that attribute they do not fail silently:
  * the lift of such a touch shows a toast, so a user with a screen filter app knows why nothing
  * happened. Keyboard and accessibility clicks are not touches and stay unaffected.
  */
 final class KeepADBTouchGuard {
+    private static Toast toast; // UI thread only
+
     @SuppressLint("ClickableViewAccessibility") // vetoes obscured touches only; clicks stay normal
     private static final View.OnTouchListener GUARD = (view, event) -> {
         if ((event.getFlags() & MotionEvent.FLAG_WINDOW_IS_OBSCURED) == 0) return false;
         if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-            Toast.makeText(view.getContext(), R.string.touch_obscured_ignored,
-                    Toast.LENGTH_LONG).show();
+            // A burst of obscured taps replaces the hint instead of queueing one toast per tap.
+            if (toast != null) toast.cancel();
+            toast = Toast.makeText(view.getContext().getApplicationContext(),
+                    R.string.touch_obscured_ignored, Toast.LENGTH_LONG);
+            toast.show();
         }
         return true;
     };

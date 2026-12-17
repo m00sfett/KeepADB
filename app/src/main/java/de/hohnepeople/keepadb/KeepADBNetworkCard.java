@@ -141,6 +141,8 @@ final class KeepADBNetworkCard {
         untrustedShutdownToggle = activity.findViewById(R.id.settings_untrusted_shutdown_toggle);
         openNetworkShutdownToggle = activity.findViewById(R.id.settings_open_network_shutdown_toggle);
         securityCheckToggle = activity.findViewById(R.id.settings_security_check_toggle);
+        KeepADBTouchGuard.guard(networkStatusAction, untrustedShutdownToggle,
+                openNetworkShutdownToggle, securityCheckToggle);
         untrustedShutdownHint = new KeepADBHelpHint(
                 activity.findViewById(R.id.protection_untrusted_shutdown_hint), null);
         openNetworkShutdownHint = new KeepADBHelpHint(

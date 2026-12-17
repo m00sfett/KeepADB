@@ -65,6 +65,7 @@ final class KeepADBProtectionLevelSection {
         OnboardingChoiceCard card = OnboardingChoiceCard.add(activity, options, title,
                 activity.getString(bodyRes), badge);
         cards.add(card);
+        KeepADBTouchGuard.guard(card.view);
         group.register(card);
     }
 

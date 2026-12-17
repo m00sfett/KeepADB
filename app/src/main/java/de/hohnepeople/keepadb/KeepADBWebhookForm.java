@@ -131,6 +131,7 @@ final class KeepADBWebhookForm {
         this.vpnHint = root.findViewById(R.id.settings_webhook_vpn_hint);
         this.periodicToggle = root.findViewById(R.id.settings_webhook_periodic_toggle);
         this.periodicIntervals = root.findViewById(R.id.settings_webhook_periodic_intervals);
+        KeepADBTouchGuard.guard(toggle, save, periodicToggle);
         root.findViewById(R.id.settings_webhook_vpn_battery).setOnClickListener(
                 v -> KeepADBBatteryOptimization.openOptimizationList(activity));
         root.findViewById(R.id.settings_webhook_vpn_settings).setOnClickListener(
