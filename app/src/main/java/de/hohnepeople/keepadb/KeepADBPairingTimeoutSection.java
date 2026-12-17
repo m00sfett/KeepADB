@@ -132,7 +132,7 @@ final class KeepADBPairingTimeoutSection {
         dialog.setOnDismissListener(d -> {
             if (activeDialog == d) activeDialog = null;
         });
-        dialog.show();
+        KeepADBTouchGuard.showGuarded(dialog);
         update.run();
     }
 

@@ -146,7 +146,6 @@
             <Button
                 android:id="@+id/plugin_save"
                 style="@style/Widget.KeepADB.Button.Primary"
-                android:filterTouchesWhenObscured="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"

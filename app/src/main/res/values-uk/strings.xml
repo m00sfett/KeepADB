@@ -773,6 +773,7 @@
     <string name="plugin_unknown_title">Невідомий застосунок</string>
     <string name="plugin_unknown_message">%1$s не належить до відомих застосунків автоматизації (Tasker, MacroDroid, Automate, Locale). Після збереження цей застосунок отримає ваш токен доступу. Продовжуйте, лише якщо ви самі відкрили цей екран із цього застосунку.</string>
     <string name="plugin_unknown_confirm">Усе одно зберегти</string>
+    <string name="touch_obscured_ignored">Дотик проігноровано: інший застосунок відображається поверх KeepADB. Закрийте це накладання й спробуйте ще раз.</string>
     <string name="plugin_var_result">Результат KeepADB</string>
     <string name="plugin_var_state">Стан Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Стан Keep-Alive (on/off)</string>

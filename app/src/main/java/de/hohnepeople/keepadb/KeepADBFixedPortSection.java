@@ -55,6 +55,7 @@ final class KeepADBFixedPortSection {
         activate = activity.findViewById(R.id.settings_fixed_port_activate);
         pair = activity.findViewById(R.id.settings_fixed_port_pair);
         delete = activity.findViewById(R.id.settings_fixed_port_delete);
+        KeepADBTouchGuard.guard(toggle, activate);
         deleteHint = activity.findViewById(R.id.settings_fixed_port_delete_hint);
         portError = activity.findViewById(R.id.settings_fixed_port_port_error);
         portField.setHint(String.valueOf(FixedPortEngine.DEFAULT_PORT));
@@ -336,6 +337,6 @@ final class KeepADBFixedPortSection {
         dialog.setOnDismissListener(d -> {
             if (activeDialog == d) activeDialog = null;
         });
-        dialog.show();
+        KeepADBTouchGuard.showGuarded(dialog);
     }
 }

@@ -773,6 +773,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="plugin_unknown_title">Nieznana aplikacja</string>
     <string name="plugin_unknown_message">%1$s nie należy do znanych aplikacji do automatyzacji (Tasker, MacroDroid, Automate, Locale). Po zapisaniu ta aplikacja otrzyma Twój token dostępu. Kontynuuj tylko wtedy, gdy sam otworzyłeś ten ekran z tej aplikacji.</string>
     <string name="plugin_unknown_confirm">Zapisz mimo to</string>
+    <string name="touch_obscured_ignored">Dotknięcie zignorowane: inna aplikacja wyświetla się nad KeepADB. Zamknij tę nakładkę i spróbuj ponownie.</string>
     <string name="plugin_var_result">Wynik KeepADB</string>
     <string name="plugin_var_state">Stan Wifi-ADB (on/off)</string>
     <string name="plugin_var_keep_alive">Stan Keep-Alive (on/off)</string>

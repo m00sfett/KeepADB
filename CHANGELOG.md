@@ -37,6 +37,19 @@ are retrospective issue-version records and were never published as separate rel
 ## [1.17.5] - Unreleased
 
 ### Security
+- **Sensitive controls ignore touches through overlays and say so** (#1210). The Wifi-ADB and
+  Keep-Alive switches, the home status action, the timer's start choices, extend and no-limit
+  buttons and the force-mode confirmation, the setup assistant's next button, the automation switch
+  and its enable and new-token confirmations, the fixed-port switch, activation and risk
+  confirmation, the pairing-timeout risk confirmation, the network card's action and shutdown and
+  security-check switches, the protection-level cards, the trust and block choices for networks and
+  their confirmations, the webhook switch, save and periodic report switch, the settings-import
+  confirmation, the profile editor's fixed-port confirmation and the plugin editor's save controls
+  now ignore a touch that reached them through another app's window, and show a short hint instead
+  of failing silently. Keyboard and accessibility actions are unaffected. The 1.17.2 entry for
+  #1186 claimed this for "the other controls that change Wifi-ADB state", which was not true; it is
+  corrected. Saved profiles are applied through the tile or a shortcut, which have no touch target
+  in the app; permission requests open Android's own screens.
 - **Dialogs follow the Recents and screenshot protection of their screen** (#1221). Below
   Android 13 the screen's `FLAG_SECURE` does not reach its dialog windows: the connection help
   and the Networks dialogs could be captured with an address revealed. They now
@@ -51,6 +64,12 @@ are retrospective issue-version records and were never published as separate rel
   hides sensitive content, the timer companion card and the searching, waiting and
   permission-missing cards now show their title only, without actions or a tap target, as the
   main card's neutral version already did; the platform placeholder is no longer used.
+
+### Testing
+- **The settings-import confirmation is tested as shown** (#1224). Robolectric tests cover the
+  weaker-file warning, an unchanged file without it, the order of the switches that end up off,
+  the omitted security check on Android 11, the webhook destination without credentials, path
+  or query, and that Cancel writes nothing while Import applies the file.
 
 ## [1.17.4] - 2026-12-17
 
@@ -161,8 +180,8 @@ are retrospective issue-version records and were never published as separate rel
 ### Security
 - **Plugin editor save controls ignore touches through overlays** (#1186). The Tasker/Locale
   plugin editor's save button and the positive button of its confirmation dialog set
-  `filterTouchesWhenObscured`, like the other controls that change Wifi-ADB state, so an overlay
-  cannot click them through.
+  `filterTouchesWhenObscured`, so an overlay cannot click them through. (Corrected in 1.17.5,
+  #1210: no other control filtered such touches at the time.)
 - **Optional webhook requests end at a total deadline** (#1186). Connect and read timeouts only
   bound single socket operations, so a server that trickles bytes could hold a request open
   indefinitely. `KeepADBHttpDeadline` now disconnects a request after twice the per-operation
