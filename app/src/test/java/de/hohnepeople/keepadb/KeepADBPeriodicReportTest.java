@@ -515,4 +515,32 @@ public class KeepADBPeriodicReportTest {
         assertEquals(0, transport.recordedRequests.size());
         assertTrue(KeepADBDiagnostics.export(context).contains("keep_alive_off"));
     }
+
+    @Test
+    public void deferredServiceStopStillCancelsAnIneligibleAlarm() {
+        // #1223: the fixed-port watch defers the stop; the refresh alarm must end anyway.
+        enableKeepAliveAndWebhook();
+        KeepADBPreferences.setPeriodicWebhookReportEnabled(context, true);
+        KeepADBPeriodicReport.ensureArmed(context);
+        assertTrue(KeepADBPeriodicReport.isArmed(context));
+
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .commit();
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        assertTrue(KeepADBFixedPort.needsWatch(context));
+        KeepADBService.stop(context);
+
+        assertFalse(KeepADBPeriodicReport.isArmed(context));
+        assertNull(shadowOf(alarms).peekNextScheduledAlarm());
+    }
+
+    @Test
+    public void cancelIfIneligibleKeepsAnEligibleAlarm() {
+        enableKeepAliveAndWebhook();
+        KeepADBPreferences.setPeriodicWebhookReportEnabled(context, true);
+        KeepADBPeriodicReport.ensureArmed(context);
+        KeepADBPeriodicReport.cancelIfIneligible(context);
+        assertTrue(KeepADBPeriodicReport.isArmed(context));
+    }
 }

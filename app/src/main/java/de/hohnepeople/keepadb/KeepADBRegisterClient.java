@@ -482,6 +482,7 @@ final class KeepADBRegisterClient {
         }
         final String targetUrl = KeepADBPreferences.getRegisterWebhookUrl(appContext);
         final long opGen;
+        final boolean targetInFlight;
         synchronized (KeepADBRegisterClient.class) {
             ensureStateInitializedLocked(appContext);
             // #866: the endpoint is gone, so a scheduled POST retry for it is obsolete.
@@ -512,6 +513,7 @@ final class KeepADBRegisterClient {
                 return;
             }
             wlanUpdateInFlight = false;
+            targetInFlight = wasInFlight;
             opGen = ++currentOpGeneration;
             if (backoffWaiting) {
                 return;
@@ -522,7 +524,7 @@ final class KeepADBRegisterClient {
         EXECUTOR.execute(() -> {
             try {
                 if (opGen != currentOpGeneration) return;
-                RegisterTransactions.delete(appContext, targetUrl, opGen, true);
+                RegisterTransactions.delete(appContext, targetUrl, opGen, true, targetInFlight);
             } finally {
                 synchronized (KeepADBRegisterClient.class) {
                     UNAVAILABLE.finished(opGen);

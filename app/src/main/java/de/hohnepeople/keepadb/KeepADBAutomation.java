@@ -109,6 +109,13 @@ final class KeepADBAutomation {
     private static long pendingLastRejectedAt;
     private static long lastRejectionSaveAt;
     private static boolean rejectionSavedOnce;
+    /**
+     * #1211: the last untokened "off" that did real work: the state it found, when, and its
+     * result. An identical repeat within {@link #FLOOD_WINDOW_MS} made no progress to build on.
+     */
+    private static String lastOffState;
+    private static long lastOffAt;
+    private static Result lastOffResult;
     /** #1146: the open Settings page, told about new rejections; at most one post is pending. */
     private static volatile Runnable rejectionListener;
     private static final AtomicBoolean rejectionPostPending = new AtomicBoolean();
@@ -232,6 +239,8 @@ final class KeepADBAutomation {
             pendingLastRejectedAt = 0L;
             lastRejectionSaveAt = 0L;
             rejectionSavedOnce = false;
+            lastOffState = null;
+            lastOffResult = null;
         }
     }
 
@@ -391,9 +400,20 @@ final class KeepADBAutomation {
                 result = Result.OK;
                 skipRefresh = true;
             } else {
-                journal(app, "accepted", "request=" + request, !tokenValid);
-                act.setKeepAlive(app, on);
-                result = Result.OK;
+                String offState = on || tokenValid ? null : "keep_alive "
+                        + KeepADBPreferences.isKeepAliveEnabled(app) + " "
+                        + KeepADBSelfPairCleanup.hasClaim(app);
+                Result repeated = repeatedOff(offState);
+                if (repeated != null) {
+                    journal(app, "accepted", "request=" + request + " coalesced=true", true);
+                    result = repeated;
+                    skipRefresh = true;
+                } else {
+                    journal(app, "accepted", "request=" + request, !tokenValid);
+                    act.setKeepAlive(app, on);
+                    result = Result.OK;
+                    rememberOff(offState, result);
+                }
             }
         } else {
             // #1019: a toggle flips the newest intent; an "on" still waiting in its re-enable gap
@@ -408,13 +428,63 @@ final class KeepADBAutomation {
                 result = Result.OK;
                 skipRefresh = true;
             } else {
-                result = switchWifiAdb(app, act, request, on, tokenValid);
+                String offState = on || tokenValid ? null : wifiAdbOffState(app, act);
+                Result repeated = repeatedOff(offState);
+                if (repeated != null) {
+                    // #1211: same state as the last untokened OFF moments ago, which did not change
+                    // it; repeating the toggle would only add diagnostics and surface refreshes.
+                    journal(app, "accepted", "request=" + request + " desired=false coalesced=true",
+                            true);
+                    result = repeated;
+                    skipRefresh = true;
+                } else {
+                    result = switchWifiAdb(app, act, request, on, tokenValid);
+                    rememberOff(offState, result);
+                }
             }
         }
         if (!skipRefresh) {
             act.refreshSurfaces(app);
         }
         return response(app, act, request, result, tokenValid);
+    }
+
+    /** #1211: every input of {@link #isNoopWifiAdbOff}, plus the pending enable an OFF cancels. */
+    private static String wifiAdbOffState(Context app, Actions act) {
+        return "wifi " + KeepADB.wasLastExplicitIntentOff(app)
+                + " " + KeepADB.hasPermission(app)
+                + " " + KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_AUTOMATION)
+                + " " + act.isWifiAdbOn(app)
+                + " " + act.isEnablePending()
+                + " " + KeepADB.isTogglePending()
+                + " " + KeepADB.isRecoveryPulseActive()
+                + " " + KeepADBRuntimeMarkers.getRestartOnPendingAt(app)
+                + " " + KeepADBTimer.isActive(app)
+                + " " + KeepADBTimer.isExpiryPending(app)
+                + " " + KeepADBTimer.isShutdownPending(app)
+                + " " + KeepADBForceMode.isActive(app)
+                + " " + KeepADBFixedPort.needsWatch(app)
+                + " " + KeepADBProfiles.activeSlot(app)
+                + " " + KeepADBSelfPairCleanup.hasClaim(app);
+    }
+
+    /** The result of the last untokened OFF when {@code state} repeats it within the window. */
+    private static Result repeatedOff(String state) {
+        if (state == null) return null;
+        synchronized (FLOOD_LOCK) {
+            boolean repeat = state.equals(lastOffState)
+                    && clock.getAsLong() - lastOffAt < FLOOD_WINDOW_MS;
+            return repeat ? lastOffResult : null;
+        }
+    }
+
+    private static void rememberOff(String state, Result result) {
+        if (state == null) return;
+        synchronized (FLOOD_LOCK) {
+            lastOffState = state;
+            lastOffAt = clock.getAsLong();
+            lastOffResult = result;
+        }
     }
 
     private static boolean isNoopWifiAdbOff(Context app) {
