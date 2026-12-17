@@ -60,8 +60,6 @@ final class KeepADBRegisterClient {
     private static volatile boolean stateInitialized = false;
     private static volatile long currentOpGeneration = 0;
     private static volatile boolean wlanUpdateInFlight = false;
-    /** #1216: the URL the in-flight POST goes to; evidence for that URL only. */
-    private static volatile String wlanUpdateInFlightUrl;
     /** #1049 review: the generation of the last report series started, to tell it from a DELETE. */
     private static volatile long lastReportOpGeneration = 0;
 
@@ -404,7 +402,6 @@ final class KeepADBRegisterClient {
     private static long startSeriesLocked(String targetUrl, String endpoint) {
         SERIES.start(mainHandler(), targetUrl, endpoint);
         wlanUpdateInFlight = true;
-        wlanUpdateInFlightUrl = targetUrl;
         lastReportOpGeneration = ++currentOpGeneration;
         return lastReportOpGeneration;
     }
@@ -458,7 +455,6 @@ final class KeepADBRegisterClient {
                 return;
             }
             wlanUpdateInFlight = true;
-            wlanUpdateInFlightUrl = targetUrl;
         }
         dispatchUpdate(context, targetUrl, endpoint, opGen);
     }
@@ -486,7 +482,6 @@ final class KeepADBRegisterClient {
         }
         final String targetUrl = KeepADBPreferences.getRegisterWebhookUrl(appContext);
         final long opGen;
-        final boolean targetInFlight;
         synchronized (KeepADBRegisterClient.class) {
             ensureStateInitializedLocked(appContext);
             // #866: the endpoint is gone, so a scheduled POST retry for it is obsolete.
@@ -517,9 +512,6 @@ final class KeepADBRegisterClient {
                 return;
             }
             wlanUpdateInFlight = false;
-            // #1216 (review): a POST to another URL is no evidence for the saved one.
-            targetInFlight = wasInFlight && targetUrl != null
-                    && targetUrl.equals(wlanUpdateInFlightUrl);
             opGen = ++currentOpGeneration;
             if (backoffWaiting) {
                 return;
@@ -530,7 +522,7 @@ final class KeepADBRegisterClient {
         EXECUTOR.execute(() -> {
             try {
                 if (opGen != currentOpGeneration) return;
-                RegisterTransactions.delete(appContext, targetUrl, opGen, true, targetInFlight);
+                RegisterTransactions.delete(appContext, targetUrl, opGen, true);
             } finally {
                 synchronized (KeepADBRegisterClient.class) {
                     UNAVAILABLE.finished(opGen);

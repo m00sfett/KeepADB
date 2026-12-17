@@ -56,16 +56,7 @@ final class RegisterTransactions {
      * count as retries in the #892 history; an explicit unregister always starts at zero.
      */
     static void delete(Context context, String targetUrl, long opGen, boolean endpointLoss) {
-        delete(context, targetUrl, opGen, endpointLoss, true);
-    }
-
-    /**
-     * @param targetInFlight #1216: a POST to {@code targetUrl} was in flight when this endpoint loss
-     *         superseded it, which is evidence that the saved URL may hold a registration
-     */
-    static void delete(Context context, String targetUrl, long opGen, boolean endpointLoss,
-            boolean targetInFlight) {
-        performDeleteTransaction(context, targetUrl, opGen, endpointLoss, targetInFlight);
+        performDeleteTransaction(context, targetUrl, opGen, endpointLoss);
     }
 
     private static void performUpdateTransaction(Context context, String targetUrl, String targetEndpoint, long opGen) {
@@ -205,23 +196,26 @@ final class RegisterTransactions {
     }
 
     private static void performDeleteTransaction(Context context, String targetUrl, long opGen,
-            boolean endpointLoss, boolean targetInFlight) {
+            boolean endpointLoss) {
         List<String> cleanupsLeftHere = PendingCleanupCoordinator.flush(context, targetUrl, true);
 
         String urlToDelete;
         synchronized (KeepADBRegisterClient.class) {
             String registered = KeepADBRegisterClient.registeredUrlLocked();
             urlToDelete = (registered != null) ? registered : targetUrl;
-            // #1216: an endpoint loss withdraws at the saved URL only on evidence for that URL (a
-            // recorded registration, a superseded POST to it or a due cleanup left to this DELETE);
-            // evidence for another URL was settled by the flush above and must not trigger a
-            // DELETE here.
-            if (endpointLoss && !targetInFlight && registered == null
+            // #1216: an endpoint loss withdraws at the saved URL only on evidence for that URL: a
+            // recorded registration or a due cleanup the flush above left to this DELETE. A POST
+            // that was actually sent there left its dispatch marker, which the flush turned into
+            // such a cleanup; one that was only queued sent nothing. Evidence for another URL was
+            // settled by the flush and must not trigger a DELETE here.
+            if (endpointLoss && registered == null
                     && KeepADBRegisterClient.registeredEndpointLocked() == null
                     && cleanupsLeftHere.isEmpty()) {
                 urlToDelete = null;
             }
             if (urlToDelete == null || urlToDelete.trim().isEmpty()) {
+                // #1216 (review): the flush can take long; a newer operation owns the state then.
+                if (!KeepADBRegisterClient.isCurrent(opGen)) return;
                 KeepADBRegisterClient.endUpdateLocked();
                 KeepADBRegisterClient.clearRegistrationLocked();
                 KeepADBRegisterClient.unavailableLocked().reset();

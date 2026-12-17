@@ -51,8 +51,9 @@ are retrospective issue-version records and were never published as separate rel
   the evidence for a registration belonged to the previous webhook URL (an unanswered POST or a
   queued cleanup there), losing the endpoint after saving a new URL also sent a DELETE to the new
   URL, which had never received a report. The previous URL is still cleaned up; the saved URL is
-  withdrawn only with a recorded registration, a superseded POST to that same URL or a cleanup of
-  its own. Turning the webhook off still withdraws at the saved URL.
+  withdrawn only with a recorded registration or a cleanup of its own (a POST actually sent there
+  leaves one; a POST that was only queued sent nothing). Turning the webhook off still withdraws at
+  the saved URL.
 - **Periodic webhook refreshes stop as soon as they are no longer allowed** (#1223). When
   Keep-Alive was turned off while the fixed-port watch kept the service running, or a service
   start failed, the refresh alarm stayed armed until it fired and found itself ineligible. Every

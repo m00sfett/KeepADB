@@ -372,6 +372,57 @@ public class KeepADBRegisterInFlightWithdrawalTest {
     }
 
     @Test
+    public void aSlowCleanupAtTheOldUrlDoesNotClearANewerReport() {
+        // #1216 (review): while the endpoint loss cleans up A, the endpoint returns (POST to B
+        // queued) and is lost again. The old transaction must not clear the newer operation's
+        // state, or the second loss is skipped and B gets the dead endpoint.
+        KeepADBPreferences.setRegisterWebhookUrl(context, URL_A);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        transport.setPostSuccess(false); // answer lost: marker A
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.6", 41000);
+        drain();
+        transport.setPostSuccess(true);
+        KeepADBPreferences.setRegisterWebhookUrl(context, URL_B);
+        transport.clearRequests();
+        AtomicBoolean done = new AtomicBoolean();
+        transport.setRequestCallback(req -> {
+            if ("DELETE".equals(req.method) && URL_A.equals(req.url) && !done.getAndSet(true)) {
+                KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.7", 42000);
+                KeepADBRegisterClient.markUnavailableAsync(context);
+            }
+        });
+
+        KeepADBRegisterClient.markUnavailableAsync(context);
+        drain();
+
+        List<String> sent = requests();
+        assertTrue(sent.toString(), sent.contains("DELETE " + URL_A));
+        assertFalse("B must not keep the lost endpoint: " + sent,
+                sent.contains("POST " + URL_B) && !sent.contains("DELETE " + URL_B));
+        assertNull(KeepADBRegisterClient.getLastRegisteredUrlForTesting());
+    }
+
+    @Test
+    public void aPostToTheNewUrlThatWasOnlyQueuedIsNoEvidenceForIt() {
+        // #1216 (review): B's POST is queued behind the blocked POST to A and superseded before
+        // it is sent; the endpoint loss must not withdraw at B.
+        KeepADBPreferences.setRegisterWebhookUrl(context, URL_A);
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        duringFirstPostTo(URL_A, () -> {
+            KeepADBPreferences.setRegisterWebhookUrl(context, URL_B);
+            KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.7", 42000);
+            KeepADBRegisterClient.markUnavailableAsync(context);
+        });
+
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.6", 41000);
+        drain();
+
+        List<String> sent = requests();
+        assertFalse(sent.toString(), sent.contains("POST " + URL_B));
+        assertFalse(sent.toString(), sent.contains("DELETE " + URL_B));
+    }
+
+    @Test
     public void anEndpointLossRetriesAWithdrawalThatFailedUntilItSucceeds() {
         // Review R3: the lost answer moves B into the queue at the first endpoint loss; that DELETE
         // fails, and a later endpoint loss (after the backoff) must still reach it.
