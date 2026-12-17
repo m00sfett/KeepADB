@@ -1,0 +1,15 @@
+Bạn phải tìm lại tùy chọn nhà phát triển sau mỗi lần khởi động lại? Với KeepADB, bạn có thể bật tắt gỡ lỗi không dây (Wifi-ADB) ngay trong phần cài đặt nhanh hoặc trên màn hình chính. Keep-Alive có thể bật lại tính năng này sau khi khởi động lại hoặc đổi mạng Wi-Fi.
+
+Kết nối máy tính
+
+Chạm một lần để sao chép lệnh adb connect. Hẹn giờ tắt Wifi-ADB sau 15 phút đến 24 giờ hoặc điều khiển bằng Tasker. Webhook mặc định bị tắt.
+
+Mạng và quyền riêng tư
+
+Khi cài mới, Keep-Alive ở trạng thái tắt. Sau khi bật, theo mặc định tính năng này chỉ hoạt động với các điểm truy cập đáng tin cậy. Android có thể yêu cầu xác nhận hoặc tự bật gỡ lỗi. Chỉ chấp thuận yêu cầu mà bạn biết trước trên mạng đáng tin cậy.
+
+Android cần quyền truy cập vị trí chính xác để nhận diện điểm truy cập. KeepADB không đọc hoặc lưu vị trí của bạn. Theo mặc định, thông báo hiển thị thông tin kết nối. Bạn có thể ẩn thông tin này. Không quảng cáo, không theo dõi.
+
+Thiết lập
+
+Android 11 trở lên, không cần root. Cấp quyền WRITE_SECURE_SETTINGS một lần bằng cách ghép nối theo hướng dẫn trên điện thoại, dùng WebUSB tại https://keepadb.roteson.de/setup hoặc dùng ADB qua USB.

@@ -1,0 +1,15 @@
+每次重启都要翻找开发者选项？使用 KeepADB，你可以直接在快捷设置或主屏幕上开关无线调试（Wifi-ADB）。重启或切换 Wi-Fi 网络后，Keep-Alive 可以帮你重新开启无线调试。
+
+连接电脑
+
+轻点即可复制 adb connect 命令。你可以设置定时器，让 Wifi-ADB 在 15 分钟至 24 小时后自动关闭，也可以通过 Tasker 控制。Webhook 默认关闭。
+
+网络与隐私
+
+首次安装时，Keep-Alive 处于关闭状态。启用后，默认仅在你信任的接入点自动开启无线调试。Android 也可能要求你确认，或自行开启无线调试。请仅在可信网络中批准你预期的请求。
+
+Android 要求授予精确位置权限才能识别接入点。KeepADB 不会读取或保存你的位置。通知默认显示连接信息，你可以将其隐藏。无广告，不跟踪用户。
+
+设置
+
+适用于 Android 11 及以上版本，无需 root。只需授予一次 WRITE_SECURE_SETTINGS 权限。你可以按照手机上的设置向导完成配对，也可以在电脑上访问 https://keepadb.roteson.de/setup 使用 WebUSB，或通过 USB 使用 ADB。

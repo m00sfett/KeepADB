@@ -1,0 +1,15 @@
+Basta cercare le opzioni sviluppatore dopo ogni riavvio. Con KeepADB controlli il debug wireless (Wifi-ADB) dalle impostazioni rapide o dalla schermata Home. Keep-Alive può riattivarlo dopo un riavvio o un cambio di rete Wi-Fi.
+
+Collega un computer
+
+Copia il comando adb connect con un tocco. Imposta un timer per spegnere Wifi-ADB dopo un intervallo da 15 minuti a 24 ore oppure usa Tasker. Il webhook è disattivato per impostazione predefinita.
+
+Reti e privacy
+
+Alla prima installazione Keep-Alive è disattivato. Quando lo attivi, per impostazione predefinita interviene solo sui punti di accesso fidati. Android può chiedere conferma o attivare il debug autonomamente. Accetta solo le richieste previste su reti fidate.
+
+Per identificare i punti di accesso Android richiede il permesso di accedere alla posizione precisa. KeepADB non legge né salva la tua posizione. Le notifiche mostrano i dati di connessione per impostazione predefinita. Puoi nasconderli. Nessuna pubblicità o tracciamento.
+
+Configurazione
+
+Da Android 11, senza root. Concedi WRITE_SECURE_SETTINGS una volta tramite l’associazione guidata sul telefono, con WebUSB su https://keepadb.roteson.de/setup o con ADB via USB.

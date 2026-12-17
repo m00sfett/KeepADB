@@ -1,0 +1,15 @@
+Cansou de procurar as opções do desenvolvedor após cada reinicialização? Com o KeepADB, você controla a depuração sem fio (Wifi-ADB) nas configurações rápidas ou na tela inicial. O Keep-Alive pode reativá-la ao reiniciar ou mudar de rede Wi-Fi.
+
+Conectar um computador
+
+Copie o comando adb connect com um toque. Programe o desligamento do Wifi-ADB para daqui a 15 minutos até 24 horas ou use o Tasker. O webhook vem desativado.
+
+Redes e privacidade
+
+Em novas instalações, o Keep-Alive vem desativado. Ao ativá-lo, por padrão ele só atua em pontos de acesso confiáveis. O Android pode pedir confirmação ou ativar a depuração por conta própria. Aceite apenas solicitações esperadas em redes confiáveis.
+
+O Android exige permissão de localização precisa para identificar os pontos de acesso. O KeepADB não lê nem armazena sua localização. Por padrão, as notificações mostram os dados de conexão. Você pode ocultá-los. Sem anúncios ou rastreamento.
+
+Configuração
+
+Android 11 ou superior, sem root. Conceda WRITE_SECURE_SETTINGS uma vez pelo assistente de pareamento no celular, via WebUSB em https://keepadb.roteson.de/setup ou via ADB por USB.

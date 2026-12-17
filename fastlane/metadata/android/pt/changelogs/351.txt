@@ -1,0 +1,1 @@
+O KeepADB avisa quando outro app cobre controles sensíveis e ignora toques sobre eles. As caixas de diálogo e os apps recentes protegem melhor endereços e tokens. A importação indica quantos pontos de acesso estão duplicados e avisa se a proteção for reduzida. Correções nos temporizadores, pareamento, blocos, automação e webhooks.

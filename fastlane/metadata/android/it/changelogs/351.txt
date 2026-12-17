@@ -1,0 +1,1 @@
+KeepADB ti avvisa se un’altra app copre i comandi sensibili e ignora i tocchi su quei comandi. Le finestre di dialogo e le app recenti proteggono meglio indirizzi e token. L’importazione indica quanti punti di accesso sono duplicati e avvisa se la protezione diminuisce. Risolti problemi con timer, associazione, riquadri, automazione e webhook.

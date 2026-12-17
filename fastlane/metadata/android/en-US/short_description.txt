@@ -1,1 +1,1 @@
-Keep Wifi-ADB active and toggle it from a tile or widget
+Toggle Wifi-ADB from a tile or widget and keep it on across restarts

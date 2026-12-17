@@ -1,0 +1,15 @@
+Sering mencari opsi developer setiap kali ponsel dimulai ulang? Dengan KeepADB, Anda bisa mengatur proses debug nirkabel (Wifi-ADB) dari Setelan Cepat atau layar utama. Keep-Alive dapat mengaktifkannya kembali setelah ponsel dimulai ulang atau jaringan Wi-Fi berganti.
+
+Menghubungkan komputer
+
+Salin perintah adb connect dengan sekali ketuk. Atur timer untuk mematikan Wifi-ADB setelah 15 menit hingga 24 jam atau gunakan Tasker. Webhook nonaktif secara default.
+
+Jaringan dan privasi
+
+Pada instalasi baru, Keep-Alive nonaktif. Setelah diaktifkan, secara default fitur ini hanya bekerja pada titik akses tepercaya. Android dapat meminta konfirmasi atau mengaktifkan proses debug sendiri. Setujui hanya permintaan yang Anda harapkan di jaringan tepercaya.
+
+Android memerlukan izin lokasi akurat untuk mengenali titik akses. KeepADB tidak membaca atau menyimpan lokasi Anda. Secara default, notifikasi menampilkan detail koneksi. Anda dapat menyembunyikannya. Tanpa iklan atau pelacakan.
+
+Penyiapan
+
+Android 11 atau lebih baru, tanpa root. Berikan izin WRITE_SECURE_SETTINGS satu kali melalui penyambungan dengan panduan di ponsel, WebUSB di https://keepadb.roteson.de/setup atau ADB melalui USB.

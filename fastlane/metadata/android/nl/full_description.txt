@@ -1,0 +1,15 @@
+Na elke herstart weer naar de ontwikkelaarsopties? Met KeepADB bedien je draadloze foutopsporing (Wifi-ADB) vanuit de snelle instellingen of vanaf je startscherm. Keep-Alive kan dit na een herstart of wisseling van wifi-netwerk weer inschakelen.
+
+Een computer verbinden
+
+Kopieer de opdracht adb connect met één tik. Laat Wifi-ADB na 15 minuten tot 24 uur automatisch uitschakelen of gebruik Tasker. De webhook staat standaard uit.
+
+Netwerken en privacy
+
+Bij een nieuwe installatie staat Keep-Alive uit. Na inschakeling werkt het standaard alleen op vertrouwde toegangspunten. Android kan om bevestiging vragen of foutopsporing zelf inschakelen. Accepteer alleen verwachte verzoeken op vertrouwde netwerken.
+
+Android vereist toestemming voor je exacte locatie om toegangspunten te herkennen. KeepADB leest je locatie niet uit en slaat die ook niet op. Meldingen tonen standaard verbindingsgegevens. Je kunt die verbergen. Geen advertenties of tracking.
+
+Instellen
+
+Vanaf Android 11, zonder root. Geef eenmalig de toestemming WRITE_SECURE_SETTINGS door op je telefoon te koppelen met de wizard, via WebUSB op https://keepadb.roteson.de/setup of via ADB over USB.

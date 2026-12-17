@@ -1,0 +1,1 @@
+Başka bir uygulama hassas kontrolleri örttüğünde KeepADB sizi uyarır ve bu alanlara yapılan dokunuşları yok sayar. İletişim kutuları ve son uygulamalar adresleri ve belirteçleri daha iyi korur. İçe aktarma sırasında yinelenen erişim noktalarının sayısı gösterilir ve koruma azalacaksa uyarı verilir. Zamanlayıcı, eşleştirme, kutucuk, otomasyon ve webhook sorunları giderildi.
