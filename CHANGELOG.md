@@ -38,18 +38,18 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Security
 - **Sensitive controls ignore touches through overlays and say so** (#1210). The Wifi-ADB and
-  Keep-Alive switches, the home status action, the timer's "no limit" choice and the force-mode
-  confirmation, the automation switch and its enable and new-token confirmations, the fixed-port
-  switch, activation and risk confirmation, the pairing-timeout risk confirmation, the network
-  card's action and shutdown and security-check switches, the protection-level cards, the trust
-  and block choices for networks and their confirmations, the webhook switch, save and periodic
-  report switch, the settings-import confirmation, the profile editor's fixed-port confirmation
-  and the plugin editor's save controls now ignore a touch that reached them through another
-  app's window, and show a short hint instead of failing silently. Keyboard and accessibility
-  actions are unaffected. The 1.17.2 entry for #1186 claimed this for "the other controls that
-  change Wifi-ADB state", which was not true; it is corrected. Saved profiles are applied through
-  the tile or a shortcut, which have no touch target in the app; permission requests open
-  Android's own screens.
+  Keep-Alive switches, the home status action, the timer's start choices, extend and no-limit
+  buttons and the force-mode confirmation, the setup assistant's next button, the automation switch
+  and its enable and new-token confirmations, the fixed-port switch, activation and risk
+  confirmation, the pairing-timeout risk confirmation, the network card's action and shutdown and
+  security-check switches, the protection-level cards, the trust and block choices for networks and
+  their confirmations, the webhook switch, save and periodic report switch, the settings-import
+  confirmation, the profile editor's fixed-port confirmation and the plugin editor's save controls
+  now ignore a touch that reached them through another app's window, and show a short hint instead
+  of failing silently. Keyboard and accessibility actions are unaffected. The 1.17.2 entry for
+  #1186 claimed this for "the other controls that change Wifi-ADB state", which was not true; it is
+  corrected. Saved profiles are applied through the tile or a shortcut, which have no touch target
+  in the app; permission requests open Android's own screens.
 - **Dialogs follow the Recents and screenshot protection of their screen** (#1221). Below
   Android 13 the screen's `FLAG_SECURE` does not reach its dialog windows: the connection help
   and the Networks dialogs could be captured with an address revealed. They now

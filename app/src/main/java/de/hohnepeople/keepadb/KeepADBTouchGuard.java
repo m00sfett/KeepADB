@@ -18,7 +18,10 @@ final class KeepADBTouchGuard {
 
     @SuppressLint("ClickableViewAccessibility") // vetoes obscured touches only; clicks stay normal
     private static final View.OnTouchListener GUARD = (view, event) -> {
-        if ((event.getFlags() & MotionEvent.FLAG_WINDOW_IS_OBSCURED) == 0) return false;
+        if ((event.getFlags() & MotionEvent.FLAG_WINDOW_IS_OBSCURED) == 0
+                || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            return false; // a cancel clears the pressed state and never clicks
+        }
         if (event.getActionMasked() == MotionEvent.ACTION_UP) {
             // A burst of obscured taps replaces the hint instead of queueing one toast per tap.
             if (toast != null) toast.cancel();
