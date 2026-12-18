@@ -2,7 +2,8 @@
 
 This document records the starting values of a **newly installed** KeepADB app, why they are
 used, and what happens to existing installations. It is the result of the audit in #765 (part of
-#758) and applies from version 1.9.30.
+#758) and applies from the first stable release that contains it, 1.11.0 (the audit landed in the
+internal candidate 1.9.30).
 
 ## Principles
 
@@ -60,7 +61,7 @@ reason for each documented here.
 | Hide notification | `hide_notification_enabled` | off | The visible ongoing notification shows that the service is running; hiding it is a deliberate choice. A running Force mode or Wifi-ADB timer keeps it visible (#763, #1000) |
 | Notification channels | none (Android stores them) | status `keepadb_status` default importance, Force mode `keepadb_force_active` high, timer `keepadb_timer` default; all silent | #1000: user decision 2026-11-18 to place KeepADB's notifications as high as possible. The former low-importance channel `keepadb_endpoint` is deleted; Android does not allow raising a channel's importance, so changes a user made to the old channel do not carry over. The notification has no "Copy" action since #1000 |
 | Keep display on | `keep_display_on_enabled` | off | Convenience with battery cost; turning it on adds no protection |
-| Timer shortcut duration | `timer_default_duration` | `1h` | #1000: the duration the launcher shortcut "Wifi-ADB with timer" starts (15 min, 30 min, 1 h, 2 h, 4 h, 8 h or 24 h); the home screen's "Timer" button always asks (#1032). No timer runs unless the user starts one; a running timer only limits how long Wifi-ADB stays on and ends as a manual off. The running timer itself (`timer_state`, `timer_expired_notice_pending`, `timer_expired_reason`) and its outstanding switch-off (`timer_shutdown_pending`) are runtime state, not settings, and are not exported |
+| Timer shortcut duration | `timer_default_duration` | `1h` | #1000: the duration the launcher shortcut "Wifi-ADB with timer" starts (15 min, 30 min, 1 h, 2 h, 4 h, 8 h or 24 h); the home screen's "Timer" button always asks (#1032). No timer runs unless the user starts one; a running timer only limits how long Wifi-ADB stays on and ends as a manual off. The running timer itself (`timer_state`, `timer_expired_notice_pending`, `timer_expired_reason`) and its outstanding switch-off (`timer_shutdown_pending`, with its retry counter `timer_shutdown_retry_count`) are runtime state, not settings, and are not exported |
 | Profile switches | `profile_<1-3>_label`, `_keep_alive`, `_timer`, `_force`, `_webhook`, `_fixed_port`, `_fixed_port_confirmed`; `profile_fixed_port_consent_generation` | none set up | #1068: a tile that is not set up only opens its setup screen. A set-up profile acts only on a tap; enabling from the lock screen needs an unlock, its force mode needs the force dialog every time, and it never changes the protection settings. The fixed-port option `_fixed_port` is exported; its confirmation `_fixed_port_confirmed` is never exported or imported, and `profile_fixed_port_consent_generation` counts the settings imports that invalidate those confirmations (not in the backup). Which profile was activated last (`profile_active`) is runtime state and not exported |
 | App language | `app_language` | empty (system language) | No security impact |
 | Periodic webhook interval | `register_webhook_periodic_interval` | `4h` (labelled 4 hours, runs every 3 h 59 min) | Preset duration used once Periodic refresh is turned on (#976); hour-based intervals repeat one minute before the full hour so a refresh lands before a same-length expiry window, and the labels show whole hours (#1035); does not arm any alarm while `register_webhook_periodic_enabled` is off |
@@ -99,7 +100,7 @@ are cleared on first start. The advice stays readable under Settings → Setup a
 
 `last_adb_port` and `last_adb_port_boot` (#1030) are absent until an endpoint was found; they hold that port and the boot counter, so a later search can check the port with one ADB handshake when adbd no longer announces it over mDNS. A different or unreadable boot counter drops them. Bookkeeping, not a setting.
 
-`restart_on_pending_at` and `restart_on_pending_boot` (#1027) are absent unless Home's "Restart Wifi-ADB" switched Wifi-ADB off and its "on" one second later is still owed; they hold the elapsed realtime and the boot counter of that off so a process death during the pause can be finished at the next process start (within 60 seconds, same boot only; an unreadable boot counter drops it). Any manual decision clears them. Bookkeeping, not a setting.
+`restart_on_pending_at` and `restart_on_pending_boot` (#1027) are absent unless Home's "Restart Wifi-ADB" switched Wifi-ADB off and its "on" one second later is still owed; they hold the elapsed realtime and the boot counter of that off so a process death during the pause can be finished at the next process start (within 60 seconds, same boot only; an unreadable boot counter drops it). `restart_on_pending_bssid` (#1177), written with them, holds the access point the restart started on (empty when unknown); the resumed "on" is dropped when Wi-Fi is gone or the device is now on another access point, and with an empty value it runs only on a trusted network. Any manual decision clears all three. Bookkeeping, not a setting: never exported or imported, and resetting the app deletes them with all other app data.
 
 The webhook warning has no wording switch any more (#893): it always names when the disruption
 started and when a report last got through. A stored `register_webhook_freshness_warning` from an
@@ -227,6 +228,6 @@ and recorded in the changelog.
   strings rather than using setters, so a renamed key—which would reset every installation to its
   default—is detected.
 
-The network rule is also covered in `KeepADBTrustMigrationTest` (the decision matches version
-1.9.28 for every saved state) and `KeepADBTrustPrecedenceTest`; see
+The network rule is also covered in `KeepADBTrustMigrationTest` (the decision matches the internal
+candidate 1.9.28, the last one before the unified trust model, for every saved state) and `KeepADBTrustPrecedenceTest`; see
 [Trusted Wi-Fi networks](trusted-networks.md).

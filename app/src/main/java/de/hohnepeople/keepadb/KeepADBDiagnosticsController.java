@@ -4,11 +4,9 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.os.Bundle;
 import android.os.Build;
-import android.os.PersistableBundle;
 import android.text.InputType;
 import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
@@ -156,9 +154,7 @@ final class KeepADBDiagnosticsController {
             if (clipboard == null) throw new IllegalStateException("Clipboard unavailable");
             ClipData clip = ClipData.newPlainText(activity.getString(R.string.issue_report_title), body);
             // Free text may contain private details: hide Android's clipboard preview.
-            PersistableBundle extras = new PersistableBundle();
-            extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
-            clip.getDescription().setExtras(extras);
+            KeepADBClipboard.markSensitive(clip);
             clipboard.setPrimaryClip(clip);
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                 Toast.makeText(activity, R.string.feedback_draft_copied, Toast.LENGTH_LONG).show();

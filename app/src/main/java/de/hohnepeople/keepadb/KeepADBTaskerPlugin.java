@@ -241,8 +241,11 @@ final class KeepADBTaskerPlugin {
         final Bundle variables;
         /**
          * #1205: whether the host's completion intent may carry this outcome: a valid bundle with
-         * the valid token, or with no token for a request that needs none (the "off" requests and
-         * the status, whose saved configurations hold no token).
+         * the valid token, or with no token for a request that needs none. #1230: a saved status
+         * configuration does store the token ({@link Request#storesToken}) and then gets the
+         * authenticated status with address and port; a status bundle without a token still
+         * completes with the basic status. The two "off" requests never store one. A wrong or
+         * outdated token, or a missing token where one is needed, never completes.
          */
         final boolean mayComplete;
 

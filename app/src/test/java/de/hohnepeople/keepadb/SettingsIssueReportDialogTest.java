@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -724,7 +725,11 @@ public class SettingsIssueReportDialogTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         assertEquals(controller.get().getString(R.string.feedback_draft_copied),
                 ShadowToast.getTextOfLatestToast());
-        assertNotNull(clipboard(controller.get()).getPrimaryClip());
+        ClipData clip = clipboard(controller.get()).getPrimaryClip();
+        assertNotNull(clip);
+        // #1234: the shared marker sets the compatibility key below API 33 as well.
+        assertTrue(clip.getDescription().getExtras().getBoolean(KeepADBClipboard.EXTRA_IS_SENSITIVE));
+        assertEquals(Toast.LENGTH_LONG, ShadowToast.getLatestToast().getDuration());
         controller.pause().stop().destroy();
     }
 

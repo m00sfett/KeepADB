@@ -368,8 +368,8 @@ choice in the assistant (#761) or list (#762).
 The mode is persisted on its first read so a later default change cannot shift an installation. A
 saved mode remains unchanged; only the exact value `all_wifi` means the previous setting, and any
 other value (missing or corrupt) is treated as allowlist mode. An installation with no saved mode
-(new installation or a very old installation that has not evaluated the rule since 1.8.9) starts in
-allowlist mode.
+(new installation or a very old installation that has not evaluated the rule since the default change
+in the internal candidate 1.8.9, first released in 1.8.38) starts in allowlist mode.
 
 The “recently prevented” history and observation list have never decided trust and are not part of
 the model. During cleanup (#769), **no key was deleted or rewritten**; both views were removed.
@@ -416,7 +416,8 @@ them only while the app privacy switch is off or the screen was revealed with �
 replaces the whole list, including custom names for blocks).
 
 Code evidence: `KeepADBTrustPrecedenceTest` (precedence in both directions),
-`KeepADBTrustMigrationTest` (same decision as 1.9.28 for every saved state, no rewrite, rollback),
+`KeepADBTrustMigrationTest` (same decision as the internal candidate 1.9.28 for every saved state,
+no rewrite, rollback),
 and `KeepADBBlockedNetworkCallPathTest` (blocks apply to the actual action paths).
 
 Allowlist mode needs the location permission described in the next section. Without a readable

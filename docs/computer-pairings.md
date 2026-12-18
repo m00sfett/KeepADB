@@ -87,8 +87,8 @@ Turn it on only if you know every computer that was ever paired with the phone.
 
 While the timeout is off, whoever turned it off, the home screen shows the "less secure" warning
 card with the reason **Paired computers never expire**. Like the other reasons on that card it can
-be closed (it returns when the timeout is turned off again) and muted under Settings → Muted
-warnings. Its action opens Settings → Computer pairings.
+be closed (it returns when the timeout is turned off again) and muted under Settings → Other →
+Muted warnings. Its action opens Settings → Computer pairings.
 
 ## Stored data
 

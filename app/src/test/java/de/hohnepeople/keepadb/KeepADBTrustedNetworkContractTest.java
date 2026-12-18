@@ -34,7 +34,7 @@ public class KeepADBTrustedNetworkContractTest {
         assertTrue(service.contains("AutoEnableBlock block = autoEnableBlock(this);"));
         String block = service.substring(service.indexOf("static AutoEnableBlock autoEnableBlock(Context context) {"));
         block = block.substring(0, block.indexOf("\n    }\n") + 6);
-        assertTrue(block, block.indexOf("KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)")
+        assertTrue(block, block.indexOf("KeepADBTrustedNetwork.evaluateCurrent(context)")
                 < block.indexOf("KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context)"));
         assertTrue(endpoint.contains("KeepADBTrustedNetwork.isCurrentNetworkTrusted(appContext)"));
     }
