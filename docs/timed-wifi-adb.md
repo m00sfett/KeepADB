@@ -53,7 +53,8 @@ Android may batch idle alarms by many minutes.
 **The switch-off is an obligation.** The end is stored in one commit together with the "off" intent
 and an outstanding switch-off (`timer_shutdown_pending`). Until a readback shows Wifi-ADB off,
 Keep-Alive stays suppressed and every driver (and the next process start, retried every minute by
-the alarm) asserts the "off" intent again and writes the off. A process death before the write, or a
+the alarm, backing off to 2, 4, … up to 60 minutes; the counter `timer_shutdown_retry_count` is
+cleared once the off is settled) asserts the "off" intent again and writes the off. A process death before the write, or a
 write Android rejects, therefore cannot leave Wifi-ADB on with Keep-Alive allowed. A manual off that
 fails while a timer runs leaves the same obligation; a deliberate manual "on" clears it.
 
@@ -84,7 +85,7 @@ names or addresses are recorded.
 
 ## Rollback
 
-Four additive keys (`timer_state`, `timer_expired_notice_pending`, `timer_expired_reason`,
-`timer_shutdown_pending`) plus the
+Five additive keys (`timer_state`, `timer_expired_notice_pending`, `timer_expired_reason`,
+`timer_shutdown_pending`, `timer_shutdown_retry_count`) plus the
 exported `timer_default_duration`. An older app version ignores them: the limit is gone, and
 Wifi-ADB behaves as Keep-Alive and the last intent say.

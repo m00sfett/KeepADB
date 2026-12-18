@@ -58,7 +58,7 @@ up in the file.
   "format": "keepadb-settings",
   "version": 1,
   "exportedAt": 1795000000000,
-  "appVersion": "1.15.1",
+  "appVersion": "1.17.5",
   "settings": {
     "trusted_network_mode": "allowlist",
     "blocked_ssids": ["Airport"],

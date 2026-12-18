@@ -46,6 +46,18 @@ are retrospective issue-version records and were never published as separate rel
   `https://` case-insensitively (RFC 3986 section 3.1); host, path, query and percent-encoding stay
   unchanged, and other schemes, hostless URLs and control characters are still rejected. Settings
   and the setup assistant already normalized the scheme before validating (#1232).
+- The issue-report draft copy now uses the shared `KeepADBClipboard.markSensitive` marker instead of
+  setting `ClipDescription.EXTRA_IS_SENSITIVE` itself. Content, toast and failure handling are
+  unchanged; a test checks the marker on Android 11 as well (#1234).
+- The pending webhook cleanup comparison key no longer double-brackets an IPv6 host
+  (`[[::1]]`): `URI.getHost()` already returns the brackets. Comparison results do not change;
+  tests cover implicit and explicit default ports, paths and queries (#1231).
+
+### Fixed
+- When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
+  `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
+  identity is now reported as `identity_unavailable` and an open network as `open_network`; a
+  readable, untrusted or blocked network stays `untrusted_network`. Behavior is unchanged (#1245).
 
 ### Testing
 - **The mDNS resolve queue bound is tested through discovery and stop** (#1225). A Robolectric
@@ -57,6 +69,14 @@ are retrospective issue-version records and were never published as separate rel
 ### Documentation
 - Rewrite the F-Droid listing and provide descriptions and 1.17.5 release notes in all 19
   app languages. Include all store locales in the release checklist (#1247).
+- Public docs name the first stable release instead of internal candidates: the defaults audit
+  applies from 1.11.0, the allowlist default change from 1.8.38, and the backup JSON example shows
+  `1.17.5`. Migration test references keep the candidate numbers, labelled as internal (#1228).
+- Computer pairings: muted warnings are under Settings → Other → Muted warnings. Defaults and timer
+  docs now describe the runtime markers `restart_on_pending_bssid` and
+  `timer_shutdown_retry_count` (#1229).
+- Correct the `KeepADBTaskerPlugin.Outcome.mayComplete` comment: a saved status configuration does
+  store the token; without one the basic status still completes (#1230).
 
 ## [1.17.5] - 2026-12-17
 

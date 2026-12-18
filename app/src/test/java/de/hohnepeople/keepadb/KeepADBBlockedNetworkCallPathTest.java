@@ -174,6 +174,20 @@ public class KeepADBBlockedNetworkCallPathTest {
         assertEquals(1, KeepADBBlockedNetworkHistory.getEntries(context).size());
     }
 
+    @Test
+    public void anUnreadableIdentityIsNotReportedAsAnUntrustedNetwork() {
+        // #1245: during a Wi-Fi reassociation the identity reads as unknown for a moment.
+        KeepADBTrustedNetwork.addBssid(context, BSSID, SSID);
+        connectTo("<unknown ssid>", "02:00:00:00:00:00");
+
+        heartbeat();
+        observerFires();
+
+        assertTrue("An unreadable identity does not enable", gateway.writes.isEmpty());
+        assertTrue(diagnostics(), diagnostics().contains("detail=identity_unavailable"));
+        assertFalse(diagnostics(), diagnostics().contains("untrusted_network"));
+    }
+
     // --- Content observer ---------------------------------------------------------------------------
 
     @Test

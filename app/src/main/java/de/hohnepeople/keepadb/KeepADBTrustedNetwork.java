@@ -271,9 +271,9 @@ final class KeepADBTrustedNetwork {
      * every mode read and writes at most once per installation.
      *
      * <p>A stored mode is an explicit decision and is kept verbatim: every installation that
-     * evaluated the rule since the #492 default flip (1.8.9) holds one, so an existing
-     * "all networks" installation stays on the legacy open policy and an allowlist installation on
-     * the allowlist. Only an installation that has no stored mode yet receives the default, which
+     * evaluated the rule since the #492 default flip (internal candidate 1.8.9, first released in
+     * 1.8.38) holds one, so an existing "all networks" installation stays on the legacy open
+     * policy and an allowlist installation on the allowlist. Only an installation that has no stored mode yet receives the default, which
      * is now {@link #MODE_ALLOWLIST} (trusted access points only). That covers new installations
      * and an installation that predates the flip and never evaluated the rule since -- which, under
      * the pre-#492 reading, ran an allowlist anyway.

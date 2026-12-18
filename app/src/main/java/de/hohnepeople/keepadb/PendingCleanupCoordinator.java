@@ -204,7 +204,8 @@ final class PendingCleanupCoordinator {
             if (scheme == null || host == null) return sanitizedUrl;
             scheme = scheme.toLowerCase(Locale.ROOT);
             host = host.toLowerCase(Locale.ROOT);
-            if (host.indexOf(':') >= 0) {
+            // #1231: URI.getHost() already returns an IPv6 literal in brackets; wrap only a bare one.
+            if (host.indexOf(':') >= 0 && !host.startsWith("[")) {
                 host = "[" + host + "]";
             }
             int port = uri.getPort();

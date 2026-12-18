@@ -31,11 +31,7 @@ final class KeepADBClipboard {
             ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
             if (clipboard == null) throw new IllegalStateException("Clipboard unavailable");
             ClipData clip = ClipData.newPlainText(label, text);
-            if (sensitive) {
-                PersistableBundle extras = new PersistableBundle();
-                extras.putBoolean(sensitiveKey(), true);
-                clip.getDescription().setExtras(extras);
-            }
+            if (sensitive) markSensitive(clip);
             clipboard.setPrimaryClip(clip);
             // From Android 13 the system confirms a copy itself.
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
@@ -46,6 +42,16 @@ final class KeepADBClipboard {
             Toast.makeText(context, R.string.feedback_copy_failed, Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    /**
+     * Flags {@code clip} so the system's clipboard preview does not print it. #1234: shared with
+     * the issue-report draft copy, which keeps its own feedback.
+     */
+    static void markSensitive(ClipData clip) {
+        PersistableBundle extras = new PersistableBundle();
+        extras.putBoolean(sensitiveKey(), true);
+        clip.getDescription().setExtras(extras);
     }
 
     private static String sensitiveKey() {

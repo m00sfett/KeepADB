@@ -364,6 +364,22 @@ public class KeepADBService extends Service {
     }
 
     /**
+     * #1245: the log and diagnostics detail for an {@link AutoEnableBlock#UNTRUSTED_NETWORK} block.
+     * An unreadable identity (for example while Wi-Fi reassociates) or an open network is not an
+     * "untrusted" one, so those keep their own wording; the decision itself is unchanged.
+     */
+    static String untrustedBlockDetail(Context context) {
+        switch (KeepADBTrustedNetwork.getBlockReason(context)) {
+            case IDENTITY_UNAVAILABLE:
+                return "identity_unavailable";
+            case OPEN_NETWORK:
+                return "open_network";
+            default:
+                return "untrusted_network";
+        }
+    }
+
+    /**
      * #1052: what both callers do with the result of their automatic re-enable (each calls
      * {@code KeepADB.setEnabled} with its own literal source and {@link
      * #isAutoEnableStillPermitted} as the write-time guard). A missing {@code WRITE_SECURE_SETTINGS}
@@ -714,14 +730,16 @@ public class KeepADBService extends Service {
                                 return;
                             } else {
                                 switch (autoEnableBlock(KeepADBService.this)) {
-                                    case UNTRUSTED_NETWORK:
-                                        Log.i(TAG, "Wireless Debugging dropped on an untrusted Wi-Fi network; not auto re-enabling");
+                                    case UNTRUSTED_NETWORK: {
+                                        String reason = untrustedBlockDetail(KeepADBService.this);
+                                        Log.i(TAG, "Wireless Debugging dropped; not auto re-enabling (" + reason + ")");
                                         KeepADBDiagnostics.event(KeepADBService.this, "recovery_or_stop", "content_observer",
-                                                "blocked", "untrusted_network");
+                                                "blocked", reason);
                                         // #446: the block used to be silent. Ask once per access
                                         // point instead; the prompt itself never trusts anything.
                                         KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(KeepADBService.this);
                                         break;
+                                    }
                                     case RECOVERY_BACKOFF:
                                         // #496: the previous automatic attempt's write was accepted
                                         // but its readback never flipped on -- wait for one of the
@@ -1016,8 +1034,9 @@ public class KeepADBService extends Service {
                 if (Boolean.FALSE.equals(adbEnabledOrNull)) {
                     AutoEnableBlock block = autoEnableBlock(this);
                     if (block == AutoEnableBlock.UNTRUSTED_NETWORK) {
-                        Log.i(TAG, "Wi-Fi connected but network is untrusted; not auto-enabling");
-                        KeepADBDiagnostics.heartbeatEvent(this, "recheck_result", "keep_alive_check", "service", "blocked", "untrusted_network");
+                        String reason = untrustedBlockDetail(this);
+                        Log.i(TAG, "Wi-Fi connected but automatic enable is blocked (" + reason + ")");
+                        KeepADBDiagnostics.heartbeatEvent(this, "recheck_result", "keep_alive_check", "service", "blocked", reason);
                         // #446: same prompt as the content-observer path above. It is throttled
                         // per access point, so the 60s heartbeat cannot turn it into spam.
                         KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(this);
