@@ -32,7 +32,9 @@ only on networks you trust.
 
 KeepADB controls Android's global `Settings.Global.adb_wifi_enabled` setting. Regular endpoint discovery uses Android mDNS (`_adb-tls-connect._tcp`) without scanning arbitrary network hosts. When mDNS finds nothing while Wifi-ADB is on (some devices stop announcing the port after a while), KeepADB first checks the port it last saw in this boot and, if that fails, checks local loopback ports for `adbd` at most once a minute; the optional on-device self-pairing setup uses the same loopback check. A port counts only when it answers ADB's connect message with adbd's TLS upgrade request. Android still requires its own TLS pairing before a new ADB client can connect.
 
-## Known issues: manufacturer restrictions
+## Known issues
+
+### Manufacturer restrictions
 
 Some Android builds block the initial `WRITE_SECURE_SETTINGS` grant in the ADB shell.
 All three setup methods rely on that same grant, so switching methods may not help.
@@ -45,6 +47,24 @@ All three setup methods rely on that same grant, so switching methods may not he
 
 These reports are build-specific. KeepADB cannot override a restriction enforced by the system.
 See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details.
+
+### Android 11–12L: “Always allow on this network” is forgotten on every reboot
+
+On **Android 11, 12, and 12L (API 30–32)**, Android's `AdbDebuggingManager` fails to parse its own
+trusted-network keystore (`adb_temp_keys.xml`) on boot (`Expected keyStore, but got tag=null` on
+Android 11; `tag=adbKey` on Android 12/12L) and discards all saved `<wifiAP>` entries.
+
+- **Effect:** After every reboot (including a power loss or empty battery), Android shows its
+  per-network confirmation dialog again for the same access point (same BSSID), and Wifi-ADB stays
+  off until you tap **Allow**.
+- **Scope:** Confirmed on Google AOSP emulators for Android 11, 12, and 12L (API 30–32) and on
+  physical devices (Android 11 / Fire OS 8 and Android 12).
+- **Fixed in Android 13+:** Starting with Android 13 (API 33), AOSP fixed the parser bug and
+  remembers “Always allow on this network” across reboots (confirmed on Android 13–17 emulators,
+  API 33–37).
+- **No app workaround:** No unrooted app can preserve Android's per-network approval or answer the
+  system dialog automatically. Keeping always-on devices powered (avoiding battery-empty reboots)
+  avoids triggering the bug.
 
 ## Highlights
 
@@ -96,9 +116,10 @@ What sets KeepADB apart:
 - **Keep-Alive and recovery:** the optional service turns Wifi-ADB back on after a reboot or a
   network interruption, honors the user's last saved intent, and backs off when Android does not
   confirm the change.
-  On Android 12 and 12L the system forgets “Always allow on this network” on every reboot (an AOSP
-  bug fixed in Android 13), so after each boot Android asks once more and Wifi-ADB stays off until
-  you tap Allow. No app can answer that dialog; Android 13 and later remember the network.
+  On Android 11, 12, and 12L the system forgets “Always allow on this network” on every reboot (an
+  AOSP bug fixed in Android 13; see [known issues](#known-issues)), so after each boot Android asks
+  once more and Wifi-ADB stays off until you tap Allow. No app can answer that dialog; Android 13
+  and later remember the network.
 
   **Android 17 (API 37, “ADB Wi-Fi 2.0”):** the system no
   longer turns Wifi-ADB off when Wi-Fi drops or the phone reboots. On networks you confirmed with
@@ -148,7 +169,7 @@ This Android permission applies to the installed app and survives a reboot. It m
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the
 background and guides you through all three options in the setup assistant while the permission is missing.
 
-If Android rejects the grant, see [known manufacturer restrictions](#known-issues-manufacturer-restrictions).
+If Android rejects the grant, see [known manufacturer restrictions](#manufacturer-restrictions).
 
 ## Use KeepADB
 
@@ -291,7 +312,7 @@ Off by default. Under **Settings → Fixed TCP port (advanced)** KeepADB can ope
 classic unencrypted TCP instead of TLS 1.3, a dedicated ADB key stored in the Android Keystore
 (never in backups), Android ends the pairing after 7 days without a reconnect (see
 [computer pairings](docs/computer-pairings.md)), some manufacturers
-block the loopback path, and Android 12 can ask once after a reboot. While it is active, every
+block the loopback path, and Android 11–12L ask once after every reboot. While it is active, every
 endpoint surface marks it “TCP (unencrypted)”. Details: [fixed TCP port](docs/fixed-port.md).
 
 ## Architecture
