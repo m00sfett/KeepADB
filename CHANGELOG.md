@@ -42,6 +42,13 @@ are retrospective issue-version records and were never published as separate rel
   `KeepADB` label without `DBG`, and no debuggable flag. Before, only `bin/verify` ran the check,
   on a separate CI build (#1214).
 
+### Testing
+- **The mDNS resolve queue bound is tested through discovery and stop** (#1225). A Robolectric
+  test floods the discovery callbacks with duplicate and excess services while a resolve is
+  stalled. It checks that only the in-flight resolve plus a full queue of 32 get resolved, that
+  stop writes one `mdns_resolve_queue` diagnostic with the correct drop count, and that a
+  restarted discovery counts from zero.
+
 ### Documentation
 - Rewrite the F-Droid listing and provide descriptions and 1.17.5 release notes in all 19
   app languages. Include all store locales in the release checklist (#1247).
