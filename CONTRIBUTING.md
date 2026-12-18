@@ -91,7 +91,9 @@ manually through `workflow_dispatch`. The workflow uses JDK 17, Android Platform
 
 The separate release workflow is triggered by tags prefixed with `v`. Its build and signing path
 uses JDK 21; signing invokes `apksigner` from Android Build Tools 34.0.0. That apksigner version
-is part of the signing path and does not replace the app project's Build Tools 35.0.0 setting. A
+is part of the signing path and does not replace the app project's Build Tools 35.0.0 setting.
+Before upload, `bin/check-variant-labels --release` checks package, label and debuggable state of
+the signed APK that gets published. A
 successful local build or CI run alone does not prove that two independently signed store artifacts
 are byte-identical. A tag prefixed with `v` can trigger the real release workflow; create or push
 one only after explicit release approval. A release publishes artifacts and starts the planned

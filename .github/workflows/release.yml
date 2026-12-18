@@ -177,6 +177,10 @@ jobs:
             shred --remove=unlink "$RUNNER_TEMP/keepadb-release.p12"
           fi
 
+      # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
+      - name: Check variant identity of the published APK
+        run: python3 bin/check-variant-labels --release KeepADB-${{ github.ref_name }}.apk
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
