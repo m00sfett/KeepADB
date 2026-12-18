@@ -36,6 +36,12 @@ are retrospective issue-version records and were never published as separate rel
 
 ## Unreleased
 
+### Changed
+- The release workflow now checks the signed APK it publishes, before upload, with the new
+  `bin/check-variant-labels --release <apk>` mode: package `de.hohnepeople.keepadb`, the plain
+  `KeepADB` label without `DBG`, and no debuggable flag. Before, only `bin/verify` ran the check,
+  on a separate CI build (#1214).
+
 ### Documentation
 - Rewrite the F-Droid listing and provide descriptions and 1.17.5 release notes in all 19
   app languages. Include all store locales in the release checklist (#1247).

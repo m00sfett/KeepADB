@@ -4,6 +4,8 @@
 Debug must carry "(DBG) KeepADB" for app_name/title_keepadb/tile_label in every locale bucket
 and in the manifest; release must not contain "DBG" anywhere (resource table, manifest) and
 must use plain "KeepADB" everywhere. Run by bin/verify after assembleDebug/assembleRelease.
+With --release APK..., only the given APKs are checked as release artifacts; the release workflow
+uses this on the signed APK it publishes (#1214).
 Needs aapt2 from the Android SDK build-tools (ANDROID_HOME / ANDROID_SDK_ROOT / ~/Android/Sdk).
 """
 import glob
@@ -85,9 +87,31 @@ def check(aapt2, apk, expected_label, must_contain_dbg, expected_package, debugg
     return problems
 
 
+def report(problems):
+    if problems:
+        print("check-variant-labels: FAILED", file=sys.stderr)
+        for p in problems:
+            print("  - " + p, file=sys.stderr)
+        sys.exit(1)
+
+
 def main():
+    release = sys.argv[1:2] == ["--release"]
+    if (release and not sys.argv[2:]) or (not release and sys.argv[1:]):
+        sys.exit("usage: check-variant-labels [--release APK...]")
     aapt2 = find_aapt2()
     problems = []
+    if release:
+        apks = sys.argv[2:]
+        for apk in apks:
+            if not os.path.isfile(apk):
+                problems.append("missing release APK: " + apk)
+            else:
+                problems += check(aapt2, apk, "KeepADB", False, "de.hohnepeople.keepadb", False)
+        report(problems)
+        print("check-variant-labels: release APK(s) carry no DBG, package de.hohnepeople.keepadb,"
+              " not debuggable.")
+        return
     if not os.path.exists(DEBUG_APK):
         problems.append("missing debug APK: " + DEBUG_APK)
     else:
@@ -96,11 +120,7 @@ def main():
         problems.append("missing release APK in app/build/outputs/apk/release")
     for apk in RELEASE_APKS:
         problems += check(aapt2, apk, "KeepADB", False, "de.hohnepeople.keepadb", False)
-    if problems:
-        print("check-variant-labels: FAILED", file=sys.stderr)
-        for p in problems:
-            print("  - " + p, file=sys.stderr)
-        sys.exit(1)
+    report(problems)
     print("check-variant-labels: debug carries (DBG) everywhere, release carries none;"
           " packages and debuggable flags match.")
 
