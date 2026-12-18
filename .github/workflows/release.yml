@@ -179,7 +179,9 @@ jobs:
 
       # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
       - name: Check variant identity of the published APK
-        run: python3 bin/check-variant-labels --release KeepADB-${{ github.ref_name }}.apk
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 bin/check-variant-labels --release "KeepADB-$RELEASE_TAG.apk"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

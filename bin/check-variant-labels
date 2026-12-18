@@ -96,12 +96,13 @@ def report(problems):
 
 
 def main():
+    release = sys.argv[1:2] == ["--release"]
+    if (release and not sys.argv[2:]) or (not release and sys.argv[1:]):
+        sys.exit("usage: check-variant-labels [--release APK...]")
     aapt2 = find_aapt2()
     problems = []
-    if sys.argv[1:2] == ["--release"]:
+    if release:
         apks = sys.argv[2:]
-        if not apks:
-            sys.exit("usage: check-variant-labels [--release APK...]")
         for apk in apks:
             if not os.path.isfile(apk):
                 problems.append("missing release APK: " + apk)
@@ -111,8 +112,6 @@ def main():
         print("check-variant-labels: release APK(s) carry no DBG, package de.hohnepeople.keepadb,"
               " not debuggable.")
         return
-    if sys.argv[1:]:
-        sys.exit("usage: check-variant-labels [--release APK...]")
     if not os.path.exists(DEBUG_APK):
         problems.append("missing debug APK: " + DEBUG_APK)
     else:
