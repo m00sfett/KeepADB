@@ -41,6 +41,11 @@ are retrospective issue-version records and were never published as separate rel
   `bin/check-variant-labels --release <apk>` mode: package `de.hohnepeople.keepadb`, the plain
   `KeepADB` label without `DBG`, and no debuggable flag. Before, only `bin/verify` ran the check,
   on a separate CI build (#1214).
+- Settings import now accepts a webhook URL whose scheme is not lower-case, such as a hand-edited
+  `HTTPS://`, and stores it with a lower-case scheme. `WebhookUrlCodec.isValid` matches `http://` and
+  `https://` case-insensitively (RFC 3986 section 3.1); host, path, query and percent-encoding stay
+  unchanged, and other schemes, hostless URLs and control characters are still rejected. Settings
+  and the setup assistant already normalized the scheme before validating (#1232).
 
 ### Testing
 - **The mDNS resolve queue bound is tested through discovery and stop** (#1225). A Robolectric

@@ -81,7 +81,8 @@ The import reads at most 256 KiB and validates the whole file before it writes a
   coming from a newer KeepADB.
 - Unknown keys are ignored, so a file from a newer version with extra settings still imports.
 - Every known key must have the right type and an allowed value: the protection level and the
-  refresh interval must be one of their fixed values, the webhook URL must be a valid `http(s)` URL,
+  refresh interval must be one of their fixed values, the webhook URL must be a valid `http(s)` URL
+  (the scheme in any case, stored lower-cased; host, path and query stay as written, #1232),
   blocked addresses and names must be in the blocklist's canonical form (trimmed, lower-case
   addresses; no empty or unknown-network name), and strings must be
   non-empty and at most 1024 characters. Network names may contain any character the app itself
