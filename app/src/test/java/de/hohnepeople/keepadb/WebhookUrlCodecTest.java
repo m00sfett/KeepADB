@@ -1,7 +1,9 @@
 package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -42,6 +44,36 @@ public class WebhookUrlCodecTest {
                 WebhookUrlCodec.sanitize("https://hooks.example.test/?#frag"));
         assertEquals("https://hooks.example.test",
                 WebhookUrlCodec.sanitize("https://hooks.example.test#frag"));
+    }
+
+    @Test
+    public void mixedCaseSchemeIsValidAndOnlyTheSchemeIsLowerCased() {
+        // #1232: RFC 3986 schemes are case-insensitive; host, path and query stay byte-identical.
+        String raw = "HTTPS://Hooks.Example.TEST/A%2fB/c?Tok=ab%2Bcd%3D&X=Y";
+        assertTrue(WebhookUrlCodec.isValid(raw));
+        assertTrue(WebhookUrlCodec.isValid("Http://hooks.example.test/hook"));
+        assertTrue(WebhookUrlCodec.isValid("hTtPs://hooks.example.test"));
+        String sanitized = WebhookUrlCodec.sanitize(raw);
+        assertEquals("https://Hooks.Example.TEST/A%2fB/c?Tok=ab%2Bcd%3D&X=Y", sanitized);
+        assertTrue(WebhookUrlCodec.isValid(sanitized));
+        assertEquals("http://hooks.example.test/hook",
+                WebhookUrlCodec.sanitize("Http://hooks.example.test/hook"));
+    }
+
+    @Test
+    public void otherSchemesAndHostlessUrlsStayInvalid() {
+        assertFalse(WebhookUrlCodec.isValid("ftp://hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("FTP://hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("HTTPSX://hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("httpx://hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("javascript:alert(1)"));
+        assertFalse(WebhookUrlCodec.isValid("JAVASCRIPT://hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("HTTPS:/hooks.example.test"));
+        assertFalse(WebhookUrlCodec.isValid("HTTPS://"));
+        assertFalse(WebhookUrlCodec.isValid("https:///path"));
+        assertFalse(WebhookUrlCodec.isValid("HTTPS://hooks.example.test/a b"));
+        assertFalse(WebhookUrlCodec.isValid(null));
+        assertFalse(WebhookUrlCodec.isValid("   "));
     }
 
     @Test

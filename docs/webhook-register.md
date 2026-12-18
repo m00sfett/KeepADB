@@ -13,7 +13,10 @@ synchronization; in the assistant, "Next" applies a newly typed URL the same way
 through Android cloud backup or device transfer. They must be entered again after reinstalling,
 unless the URL was part of a settings export (#1001, [settings backup](settings-backup.md)); an
 import restores the URL but never switches synchronization on.
-KeepADB sends only to the URL saved by the user.
+KeepADB sends only to the URL saved by the user. The URL must use `http` or `https`; the scheme
+may be written in any case (`HTTPS://`, also in an imported file) and is stored lower-cased, while
+host, path, query and percent-encoding stay unchanged (#1232). User info and fragment are removed
+before the URL is stored (#377).
 
 ## Current sender path
 

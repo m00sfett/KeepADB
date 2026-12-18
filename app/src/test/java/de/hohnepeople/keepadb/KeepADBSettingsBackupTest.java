@@ -600,6 +600,35 @@ public class KeepADBSettingsBackupTest {
         assertNull(KeepADBSettingsBackup.webhookHost(KeepADBSettingsBackup.parse(exportNow(false))));
     }
 
+    @Test
+    public void importAcceptsAMixedCaseSchemeAndStoresItLowerCased() throws Exception {
+        // #1232: a hand-edited file may spell the scheme in upper case; only the scheme changes.
+        configureDevice();
+        KeepADBPreferences.setRegisterWebhookEnabled(context, false);
+        JSONObject root = new JSONObject(exportNow(true));
+        root.getJSONObject("settings")
+                .put("register_webhook_url", "HTTPS://Hooks.Example.test/a%2Fb?token=ab%2Bcd%3D");
+        KeepADBSettingsBackup.Snapshot snapshot = KeepADBSettingsBackup.parse(root.toString());
+        String expected = "https://Hooks.Example.test/a%2Fb?token=ab%2Bcd%3D";
+        assertEquals(expected, snapshot.values.get("register_webhook_url"));
+        KeepADBSettingsBackup.apply(context, snapshot);
+        assertEquals(expected, prefs.getString("register_webhook_url", null));
+
+        root.getJSONObject("settings").put("register_webhook_url", "Http://127.0.0.1:8080/hook");
+        assertEquals("http://127.0.0.1:8080/hook", KeepADBSettingsBackup.parse(root.toString())
+                .values.get("register_webhook_url"));
+    }
+
+    @Test
+    public void importStillRejectsOtherSchemesAndUnsafeUrls() {
+        assertInvalid("\"register_webhook_url\":\"FTP://example.test\"");
+        assertInvalid("\"register_webhook_url\":\"HTTPSX://example.test\"");
+        assertInvalid("\"register_webhook_url\":\"javascript:alert(1)\"");
+        assertInvalid("\"register_webhook_url\":\"HTTPS://\"");
+        assertInvalid("\"register_webhook_url\":\"HTTPS://example.test/a\\nb\"");
+        assertInvalid("\"register_webhook_url\":\"HTTPS://example.test/a b\"");
+    }
+
     private static void put(JSONObject settings, String key, Object value) {
         try {
             settings.put(key, value);
