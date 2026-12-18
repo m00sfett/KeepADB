@@ -68,6 +68,6 @@ stored on the phone.
 - KeepADB first reaches `adbd` over the loopback address and falls back to the phone's own Wi-Fi
   address. Some manufacturers block one of these paths; see
   [manufacturer restrictions](oem-setup.md).
-- Android 12 and 12L forget “Always allow on this network” on every reboot, so activating the
-  port after a reboot can need one tap on Android's dialog there. Android 13 and later are not
+- Android 11, 12, and 12L forget “Always allow on this network” on every reboot, so activating the
+  port after a reboot needs one tap on Android's dialog there. Android 13 and later are not
   affected.
