@@ -341,11 +341,27 @@ public class KeepADBService extends Service {
     /** #1052: why an automatic re-enable may not run right now, shared by both callers. */
     enum AutoEnableBlock {
         /** Nothing blocks it: an attempt is due. */
-        NONE,
+        NONE(null),
         /** The current Wi-Fi network is not trusted (#446 prompt is the caller's to show). */
-        UNTRUSTED_NETWORK,
+        UNTRUSTED_NETWORK("untrusted_network"),
+        /** #1245: the trust gate blocked because the identity is unreadable (e.g. reassociating). */
+        IDENTITY_UNAVAILABLE("identity_unavailable"),
+        /** #1245: the trust gate blocked an open network or captive portal (#997). */
+        OPEN_NETWORK("open_network"),
         /** #496/#536: the previous automatic write was accepted but never read back as on. */
-        RECOVERY_BACKOFF
+        RECOVERY_BACKOFF(null);
+
+        /** #1245: the log and diagnostics detail of a trust-gate block; null for the others. */
+        final String trustDetail;
+
+        AutoEnableBlock(String trustDetail) {
+            this.trustDetail = trustDetail;
+        }
+
+        /** Whether the trust gate, not the readback backoff, blocked the attempt. */
+        boolean isTrustBlock() {
+            return trustDetail != null;
+        }
     }
 
     /**
@@ -354,29 +370,22 @@ public class KeepADBService extends Service {
      * keep their own logs, diagnostics and refreshes.
      */
     static AutoEnableBlock autoEnableBlock(Context context) {
-        if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(context)) {
-            return AutoEnableBlock.UNTRUSTED_NETWORK;
+        // #1245: one evaluation both decides the block and names its reason, so a network that
+        // changes between two reads cannot be logged as something it was not.
+        switch (KeepADBTrustedNetwork.blockReason(KeepADBTrustedNetwork.evaluateCurrent(context))) {
+            case IDENTITY_UNAVAILABLE:
+                return AutoEnableBlock.IDENTITY_UNAVAILABLE;
+            case OPEN_NETWORK:
+                return AutoEnableBlock.OPEN_NETWORK;
+            case UNTRUSTED_NETWORK:
+                return AutoEnableBlock.UNTRUSTED_NETWORK;
+            default:
+                break;
         }
         if (KeepADB.isAutomaticEnableBackoffBlockedForCurrentAccessPoint(context)) {
             return AutoEnableBlock.RECOVERY_BACKOFF;
         }
         return AutoEnableBlock.NONE;
-    }
-
-    /**
-     * #1245: the log and diagnostics detail for an {@link AutoEnableBlock#UNTRUSTED_NETWORK} block.
-     * An unreadable identity (for example while Wi-Fi reassociates) or an open network is not an
-     * "untrusted" one, so those keep their own wording; the decision itself is unchanged.
-     */
-    static String untrustedBlockDetail(Context context) {
-        switch (KeepADBTrustedNetwork.getBlockReason(context)) {
-            case IDENTITY_UNAVAILABLE:
-                return "identity_unavailable";
-            case OPEN_NETWORK:
-                return "open_network";
-            default:
-                return "untrusted_network";
-        }
     }
 
     /**
@@ -729,9 +738,12 @@ public class KeepADBService extends Service {
                                 KeepADBWidget.refreshAll(KeepADBService.this);
                                 return;
                             } else {
-                                switch (autoEnableBlock(KeepADBService.this)) {
-                                    case UNTRUSTED_NETWORK: {
-                                        String reason = untrustedBlockDetail(KeepADBService.this);
+                                AutoEnableBlock block = autoEnableBlock(KeepADBService.this);
+                                switch (block) {
+                                    case UNTRUSTED_NETWORK:
+                                    case IDENTITY_UNAVAILABLE:
+                                    case OPEN_NETWORK: {
+                                        String reason = block.trustDetail;
                                         Log.i(TAG, "Wireless Debugging dropped; not auto re-enabling (" + reason + ")");
                                         KeepADBDiagnostics.event(KeepADBService.this, "recovery_or_stop", "content_observer",
                                                 "blocked", reason);
@@ -1033,8 +1045,8 @@ public class KeepADBService extends Service {
             if (isWifiConnected(this)) {
                 if (Boolean.FALSE.equals(adbEnabledOrNull)) {
                     AutoEnableBlock block = autoEnableBlock(this);
-                    if (block == AutoEnableBlock.UNTRUSTED_NETWORK) {
-                        String reason = untrustedBlockDetail(this);
+                    if (block.isTrustBlock()) {
+                        String reason = block.trustDetail;
                         Log.i(TAG, "Wi-Fi connected but automatic enable is blocked (" + reason + ")");
                         KeepADBDiagnostics.heartbeatEvent(this, "recheck_result", "keep_alive_check", "service", "blocked", reason);
                         // #446: same prompt as the content-observer path above. It is throttled

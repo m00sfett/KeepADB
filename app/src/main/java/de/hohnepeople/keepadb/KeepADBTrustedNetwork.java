@@ -675,7 +675,11 @@ final class KeepADBTrustedNetwork {
 
     /** Why automatic re-enable is currently blocked, for Settings UI messaging. */
     static BlockReason getBlockReason(Context context) {
-        Decision decision = evaluateCurrent(context);
+        return blockReason(evaluateCurrent(context));
+    }
+
+    /** #1245: {@link #getBlockReason} for a decision the caller already holds. */
+    static BlockReason blockReason(Decision decision) {
         if (decision.allowsAutomaticEnable) return BlockReason.NONE;
         if (decision.isOpenNetwork()) return BlockReason.OPEN_NETWORK;
         // Not allowed: distinguish "readable but not trusted (or blocked)" from "identity unknown".
