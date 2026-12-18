@@ -5,7 +5,8 @@ package de.hohnepeople.keepadb;
  * {@link KeepADBPreferences}. Pure functions of their argument: no preferences, no context.
  *
  * <ul>
- *   <li>{@link #isValid}: an {@code http://} or {@code https://} URL with a host.</li>
+ *   <li>{@link #isValid}: an {@code http://} or {@code https://} URL with a host; the scheme
+ *       may be in any case (#1232).</li>
  *   <li>{@link #sanitize}: the stored form -- trimmed, scheme lower-cased, userinfo and fragment
  *       removed (#377); {@code null} for a value with control characters, {@code ""} for a blank
  *       one. A value {@link java.net.URI} rejects (e.g. an IPv6 zone id) is stripped by hand.</li>
@@ -18,7 +19,9 @@ final class WebhookUrlCodec {
         if (url == null) return false;
         String trimmed = url.trim();
         if (trimmed.isEmpty()) return false;
-        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+        // #1232: schemes are case-insensitive (RFC 3986 3.1); sanitize stores them lower-cased.
+        if (!trimmed.regionMatches(true, 0, "http://", 0, 7)
+                && !trimmed.regionMatches(true, 0, "https://", 0, 8)) {
             return false;
         }
         try {
