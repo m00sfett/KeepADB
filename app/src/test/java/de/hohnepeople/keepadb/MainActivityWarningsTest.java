@@ -647,6 +647,56 @@ public class MainActivityWarningsTest {
         assertFalse(gateway.isEnabled(context));
     }
 
+    /** #1254: a switch to another access point during the in-process pause drops the on. */
+    @Test
+    public void aRestartIsDroppedWhenTheAccessPointChangesDuringThePause() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        connectTo(BSSID);
+
+        assertTrue(KeepADBRestart.restart(context).isSuccess());
+        connectTo("11:22:33:44:55:66");
+        idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+
+        assertEquals(java.util.Arrays.asList(false), gateway.writes);
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+        assertNull("must not record a manual untrusted exemption on AP B",
+                KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+    }
+
+    /** #1254: losing Wi-Fi during the in-process pause drops the on. */
+    @Test
+    public void aRestartIsDroppedWhenWifiIsLostDuringThePause() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        connectTo(BSSID);
+
+        assertTrue(KeepADBRestart.restart(context).isSuccess());
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+        idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+
+        assertEquals(java.util.Arrays.asList(false), gateway.writes);
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+    }
+
+    /** #1254: an in-process on dispatched far past the resume window is dropped. */
+    @Test
+    public void aRestartIsDroppedWhenThePauseRunsPastTheResumeWindow() {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        connectTo(BSSID);
+        KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+        withRestartClock(clock, () -> {
+            assertTrue(KeepADBRestart.restart(context).isSuccess());
+            clock.advance(KeepADBRestart.RESUME_WINDOW_MS + 1);
+            idle(java.time.Duration.ofMillis(KeepADBRestart.PAUSE_MS));
+        });
+
+        assertEquals(java.util.Arrays.asList(false), gateway.writes);
+        assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+    }
+
     /** Runs {@code body} with a test clock for KeepADBRestart and restores the real one. */
     private void withRestartClock(KeepADBForceTestSupport.TestClock clock, Runnable body) {
         KeepADBRestart.setClockForTesting(clock);

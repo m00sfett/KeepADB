@@ -59,6 +59,12 @@ are retrospective issue-version records and were never published as separate rel
   a timer whose time is up or whose shutdown is still pending, and cancels with
   `stage=enable reason=timer_expired`. This also covers the Android 17 restore path, which
   otherwise writes on even when the network preconditions changed (#1255).
+- Home's "Restart Wifi-ADB" no longer switches Wifi-ADB back on when the device moved to another
+  access point or lost Wi-Fi during the one-second pause. The access point is now read before the
+  off, and the in-process "on" uses the same checks as a restart resumed after process death:
+  same access point, Wi-Fi connected, at most 60 seconds since the off, and a write-time guard.
+  With an unknown access point the "on" runs only on a trusted network and grants no manual
+  untrusted-network exemption (#1254).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a
