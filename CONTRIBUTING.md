@@ -130,7 +130,9 @@ same version code and safety information across translations.
    released, and no released version is still called a candidate.
 4. Every Settings path or label quoted in `README.md`, `SECURITY.md`, and `docs/` matches
    `app/src/main/res/values/strings.xml`.
-5. `docs/README.md` links every file under `docs/`.
+5. `docs/README.md` links every Markdown document under `docs/`, archived ones included. Media assets
+   are exempt: `banner.png` and `architecture.svg` are linked from `README.md`, and an archived
+   screenshot folder is linked once as a directory.
 6. Statements about external state (F-Droid metadata, merge requests, website links in
    `docs/package-id.md`) are current.
 7. No text names a version that was never released as stable as if it were public. Search

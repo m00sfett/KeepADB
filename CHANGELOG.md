@@ -104,6 +104,11 @@ are retrospective issue-version records and were never published as separate rel
   `timer_shutdown_retry_count` (#1229).
 - Correct the `KeepADBTaskerPlugin.Outcome.mayComplete` comment: a saved status configuration does
   store the token; without one the basic status still completes (#1230).
+- The timer docs and `SECURITY.md` name the one exception to the timer's switch-off obligation: an
+  accepted timer off write with an unreadable readback settles it (#1178). The self-pairing cleanup
+  comment explains why its claim stays scoped to one boot although Wifi-ADB can survive a reboot on
+  Android 17. The docs index rule in `CONTRIBUTING.md` covers Markdown documents and names the media
+  exemption (#1261).
 
 ## [1.17.5] - 2026-12-17
 

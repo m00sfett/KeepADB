@@ -31,8 +31,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       A run settles only its own claim; the next process start may settle whatever claim it
  *       finds.</li>
  *   <li>It is valid for a short time within the same boot, measured on the monotonic clock,
- *       and only if the boot can be identified. Wireless debugging does not survive a reboot,
- *       so there is nothing to clean up after one.</li>
+ *       and only if the boot can be identified. Up to Android 16 wireless debugging does not
+ *       survive a reboot, so there is nothing to clean up after one. On Android 17 (API 37) it
+ *       can stay on across a reboot, but the claim deliberately stays scoped to the same boot:
+ *       after a reboot the device cannot attribute the on state to this setup any more, and
+ *       Keep-Alive's protection rules and the timer govern it instead (#1261).</li>
  *   <li>A run that found Wifi-ADB already on records none (#982): the user did not switch it on
  *       for this setup. Unless an earlier run of this boot found it off within the last half
  *       hour and nothing was granted since, or that run's claim is still pending: then the

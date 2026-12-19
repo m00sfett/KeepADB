@@ -405,7 +405,9 @@ switch-off itself is best effort without a fixed upper bound: an inexact alarm, 
 check and opening the app trigger it, usually within seconds, but deep sleep and Doze can delay it
 (Android may batch such alarms by many minutes). The end is stored together with the "off" intent
 and an outstanding switch-off that every driver and the next process start retry until Wifi-ADB is
-seen off, so a crash or a rejected write cannot leave it on with Keep-Alive allowed. After a reboot
+seen off, so a crash or a rejected write cannot leave it on with Keep-Alive allowed. Only an off write
+Android accepted whose readback is unreadable settles the obligation without that readback (#1178),
+so an unreadable setting does not cause endless retries. After a reboot
 the remaining time continues; if it ran out while the phone was off, Wifi-ADB stays off. A clock that
 cannot be trusted (unreadable boot count, wall clock before the timer's start after a reboot) ends
 the timer at once. "+1 h" on its notification needs an unlocked device. Details:
