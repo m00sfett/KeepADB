@@ -388,7 +388,11 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
             ShadowLooper.idleMainLooper();
             assertTrue("timer must be running before the pulse", KeepADBTimer.isActive(context));
 
-            List<Boolean> writes = interruptedPulseWrites(() -> clock.advance(31L * 60_000L));
+            // On Android 17 the network also changes, so the restore path (guard failed) is taken.
+            List<Boolean> writes = interruptedPulseWrites(() -> {
+                clock.advance(31L * 60_000L);
+                if (android17) KeepADB.noteNetworkChanged();
+            });
 
             assertEquals("no enable write after the deadline: " + writes,
                     Collections.singletonList(false), writes);
