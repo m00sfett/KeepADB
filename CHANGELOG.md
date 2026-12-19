@@ -65,6 +65,16 @@ are retrospective issue-version records and were never published as separate rel
   tests cover implicit and explicit default ports, paths and queries (#1231).
 
 ### Fixed
+- The fixed TCP port now checks every Wi-Fi connection when Android 12 or later is connected to
+  two Wi-Fi networks at once (STA/STA). Before, only the connection reported by
+  `WifiManager.getConnectionInfo()` counted, so an open second connection could neither block an
+  activation nor close the port, although the plain-TCP listener binds on every interface. With
+  two or more Wi-Fi networks in `ConnectivityManager` (VPN networks excluded), an open, captive,
+  unknown or unreadable security tier on any of them now blocks activation and tears the port
+  down, trusted access points included; the teardown diagnostics event adds `concurrent_wifi=1`.
+  With a single Wi-Fi connection nothing changes. The second connection is not matched against the
+  trust lists, since its access point is redacted. Real-device STA/STA verification is pending
+  (#1257).
 - A recovery pulse no longer switches Wifi-ADB back on when a running timer's deadline passes
   during its 800 ms off pause. The enable stage now checks, under the same lock as its write, for
   a timer whose time is up or whose shutdown is still pending, and cancels with

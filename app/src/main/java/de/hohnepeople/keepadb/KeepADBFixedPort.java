@@ -316,10 +316,13 @@ final class KeepADBFixedPort {
      * captive portal never allows it, even while the open-network rule is off, and the force mode
      * does not count: it is not a trust decision. Unknown security fails closed except at an
      * explicitly trusted access point. Android 11 (API 30) never reports the security, so there
-     * only trusted access points allow the fixed port. An unreadable network fails closed.
+     * only trusted access points allow the fixed port. An unreadable network fails closed. With a
+     * second concurrent Wi-Fi association (#1257), every association must be known to be
+     * protected; a trusted access point does not override that.
      */
     static boolean networkAllows(Context app) {
-        if (KeepADBOpenNetwork.currentRegardlessOfSetting(app) != KeepADBOpenNetwork.Reason.NONE) {
+        if (KeepADBOpenNetwork.currentRegardlessOfSetting(app) != KeepADBOpenNetwork.Reason.NONE
+                || KeepADBOpenNetwork.concurrentWifiUnsafe(app)) {
             return false;
         }
         Integer tier = KeepADBOpenNetwork.currentSecurityTier(app);
@@ -539,7 +542,8 @@ final class KeepADBFixedPort {
         String reason = blockReason(app);
         if (reason == null) return;
         KeepADBDiagnostics.event(app, SOURCE, trigger, "teardown_requested",
-                "reason=" + reason.toLowerCase(Locale.ROOT));
+                "reason=" + reason.toLowerCase(Locale.ROOT)
+                        + (KeepADBOpenNetwork.concurrentWifiUnsafe(app) ? " concurrent_wifi=1" : ""));
         requestTeardown(app, trigger);
     }
 

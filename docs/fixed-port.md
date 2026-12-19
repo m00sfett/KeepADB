@@ -13,7 +13,11 @@ stored on the phone.
   key still stops strangers from sending commands, but anyone on the same network can read the
   traffic. Use it only on networks you trust; by default it is opened only in trusted Wi-Fi
   networks, and “All Wi-Fi networks” needs its own confirmation. Open Wi-Fi and captive portals
-  never allow it.
+  never allow it. On Android 12 and later a phone can be connected to two Wi-Fi networks at once
+  (STA/STA); then every connection must have known password protection and no captive portal,
+  otherwise the port stays closed or is closed, trusted access points included (#1257). The
+  second connection is not checked against the trusted networks, because Android does not show
+  KeepADB its access point.
 - **Other apps on the phone can take the port.** Plain ADB does not prove who listens on a port,
   and any app may listen on ports from 1024 upward (#1171). KeepADB sends `tcpip:` and, while
   Wifi-ADB is on, `usb:` only over Wifi-ADB's TLS connection, and it never signs `adbd`'s login

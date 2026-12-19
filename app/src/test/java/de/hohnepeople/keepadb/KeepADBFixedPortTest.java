@@ -259,6 +259,39 @@ public class KeepADBFixedPortTest {
         }
     }
 
+    /** #1257: a second, open Wi-Fi association (STA/STA) blocks and tears down the port. */
+    @Test
+    public void aSecondOpenWifiAssociation_blocksActivationAndTearsDown() {
+        android.net.ConnectivityManager cm =
+                context.getSystemService(android.net.ConnectivityManager.class);
+        shadowOf(cm).clearAllNetworks();
+        activate();
+        android.net.Network primary = org.robolectric.shadows.ShadowNetwork.newInstance(9201);
+        android.net.Network second = org.robolectric.shadows.ShadowNetwork.newInstance(9202);
+        android.net.NetworkInfo info = org.robolectric.shadows.ShadowNetworkInfo.newInstance(
+                android.net.NetworkInfo.DetailedState.CONNECTED,
+                android.net.ConnectivityManager.TYPE_WIFI, 0, true,
+                android.net.NetworkInfo.State.CONNECTED);
+        shadowOf(cm).addNetwork(primary, info);
+        shadowOf(cm).addNetwork(second, info);
+        shadowOf(cm).setNetworkCapabilities(primary, wifiCaps(4)); // SAE
+        shadowOf(cm).setNetworkCapabilities(second, wifiCaps(0)); // open
+        KeepADBFixedPort.evaluate(context, "test");
+        assertEquals(Collections.singletonList("teardown:5555"), engine.calls);
+        engine.calls.clear();
+        KeepADBFixedPort.requestActivation(context);
+        assertEquals(Collections.emptyList(), engine.calls);
+        assertEquals(KeepADBFixedPort.REASON_NETWORK, KeepADBFixedPort.lastReason(context));
+    }
+
+    private static android.net.NetworkCapabilities wifiCaps(int securityType) {
+        android.net.NetworkCapabilities caps =
+                org.robolectric.shadows.ShadowNetworkCapabilities.newInstance();
+        shadowOf(caps).addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI);
+        shadowOf(caps).setTransportInfo(KeepADBConcurrentWifiTest.wifiInfo(securityType));
+        return caps;
+    }
+
     // ---- Watcher, persistence and the last go-ahead -----------------------------------------
 
     @Test

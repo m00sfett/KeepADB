@@ -4,6 +4,12 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.TransportInfo;
+import android.net.wifi.WifiInfo;
+import android.os.Build;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * #997: whether the current Wi-Fi is open or sits behind a captive portal. While the rule is on
@@ -88,6 +94,45 @@ final class KeepADBOpenNetwork {
             }
         } catch (RuntimeException ignored) {
             // No answer is no evidence: the rule does not apply.
+        }
+        return false;
+    }
+
+    /**
+     * #1257: with two or more Wi-Fi associations at once (STA/STA, Android 12 and later), whether
+     * any of them is open, behind a captive portal, or of unknown or unreadable security. The
+     * fixed port listens on every interface, so each association must be known to be protected.
+     * With a single association this returns false and the per-connection rules decide as before.
+     * VPN networks also carry the Wi-Fi transport of their underlying network and are skipped.
+     */
+    static boolean concurrentWifiUnsafe(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+        List<NetworkCapabilities> wifi = new ArrayList<>();
+        try {
+            ConnectivityManager cm = context.getApplicationContext()
+                    .getSystemService(ConnectivityManager.class);
+            if (cm == null) return false;
+            for (Network network : cm.getAllNetworks()) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                        && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    wifi.add(caps);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // No list is no evidence of a second association: the single-connection rules apply.
+            return false;
+        }
+        if (wifi.size() < 2) return false;
+        for (NetworkCapabilities caps : wifi) {
+            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)) return true;
+            TransportInfo info = caps.getTransportInfo();
+            Integer tier = info instanceof WifiInfo
+                    ? KeepADBNetworkSecurity.tierOf((WifiInfo) info) : null;
+            if (tier == null || tier == KeepADBNetworkSecurity.TIER_UNKNOWN
+                    || tier == KeepADBNetworkSecurity.TIER_OPEN) {
+                return true;
+            }
         }
         return false;
     }
