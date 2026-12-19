@@ -337,7 +337,10 @@ Settings page, or anyone with a backup or shared copy of a plugin action) can sw
 within these limits. Android's TLS pairing still protects
 the debugging session itself over Wifi-ADB. While the opt-in [fixed TCP port](docs/fixed-port.md)
 is active, a session on that port is plain TCP: the ADB key still blocks unknown hosts, but the
-traffic is not encrypted.
+traffic is not encrypted. The port listens on every interface; with two concurrent Wi-Fi
+connections (STA/STA, Android 12 and later) it opens only while each has known password protection
+and no captive portal, but the second connection is not matched against the trusted networks
+(#1257).
 
 ## Notifications, webhook, and local data
 
