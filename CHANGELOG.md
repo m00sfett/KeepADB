@@ -41,6 +41,10 @@ are retrospective issue-version records and were never published as separate rel
   `bin/check-variant-labels --release <apk>` mode: package `de.hohnepeople.keepadb`, the plain
   `KeepADB` label without `DBG`, and no debuggable flag. Before, only `bin/verify` ran the check,
   on a separate CI build (#1214).
+- The release workflow and `KeepADBFastlaneChangelogContractTest` now check the Fastlane release
+  note for the current `versionCode` in every locale under `fastlane/metadata/android/`, not only
+  `en-US`: it must exist, must not be empty and must stay within F-Droid's 500-character limit
+  (#1260).
 - Settings import now accepts a webhook URL whose scheme is not lower-case, such as a hand-edited
   `HTTPS://`, and stores it with a lower-case scheme. `WebhookUrlCodec.isValid` matches `http://` and
   `https://` case-insensitively (RFC 3986 section 3.1); host, path, query and percent-encoding stay

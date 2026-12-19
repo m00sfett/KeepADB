@@ -5,44 +5,60 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.Test;
 
-/** Static contract requiring a Fastlane "what's new" entry for the current versionCode. */
+/**
+ * Static contract requiring a Fastlane "what's new" entry for the current versionCode in every
+ * Fastlane locale (#1260: all locale directories, not only en-US).
+ */
 public class KeepADBFastlaneChangelogContractTest {
     @Test
-    public void fastlaneChangelogExistsForCurrentVersionCode() throws IOException {
-        String buildGradle = read("app/build.gradle");
-        Matcher matcher = Pattern.compile("versionCode\\s+(\\d+)").matcher(buildGradle);
-        assertTrue("Could not find versionCode in app/build.gradle", matcher.find());
-        String versionCode = matcher.group(1);
-
-        Path changelog = projectPath(
-                "fastlane/metadata/android/en-US/changelogs/" + versionCode + ".txt");
-        assertTrue(
-                "Missing fastlane changelog for versionCode " + versionCode + ": " + changelog,
-                Files.exists(changelog));
-        assertTrue(
-                "Fastlane changelog for versionCode " + versionCode + " is empty",
-                Files.size(changelog) > 0);
+    public void fastlaneChangelogExistsForCurrentVersionCodeInEveryLocale() throws IOException {
+        String versionCode = currentVersionCode();
+        List<Path> locales = fastlaneLocales();
+        assertTrue("en-US must be among the Fastlane locales: " + locales,
+                locales.contains(projectPath(FASTLANE_METADATA + "/en-US")));
+        for (Path locale : locales) {
+            Path changelog = locale.resolve("changelogs/" + versionCode + ".txt");
+            assertTrue("Missing fastlane changelog for versionCode " + versionCode + ": "
+                    + changelog, Files.isRegularFile(changelog));
+            String text = new String(Files.readAllBytes(changelog), StandardCharsets.UTF_8);
+            assertFalse("Fastlane changelog is empty: " + changelog, text.trim().isEmpty());
+        }
     }
 
     @Test
-    public void currentFastlaneChangelogStaysWithinFdroidLimit() throws IOException {
+    public void currentFastlaneChangelogStaysWithinFdroidLimitInEveryLocale() throws IOException {
         String versionCode = currentVersionCode();
-        Path changelog = projectPath(
-                "fastlane/metadata/android/en-US/changelogs/" + versionCode + ".txt");
-        String text = new String(Files.readAllBytes(changelog), StandardCharsets.UTF_8);
-        int length = characterCount(text);
-        assertTrue(
-                "Fastlane changelog for versionCode " + versionCode + " has " + length
-                        + " characters, limit is " + MAX_CHANGELOG_CHARACTERS,
-                isWithinLimit(text));
+        for (Path locale : fastlaneLocales()) {
+            Path changelog = locale.resolve("changelogs/" + versionCode + ".txt");
+            if (!Files.isRegularFile(changelog)) continue; // reported by the existence test
+            String text = new String(Files.readAllBytes(changelog), StandardCharsets.UTF_8);
+            assertTrue(changelog + " has " + characterCount(text) + " characters, limit is "
+                    + MAX_CHANGELOG_CHARACTERS, isWithinLimit(text));
+        }
+    }
+
+    private static final String FASTLANE_METADATA = "fastlane/metadata/android";
+
+    private static List<Path> fastlaneLocales() throws IOException {
+        List<Path> locales = new ArrayList<>();
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(projectPath(FASTLANE_METADATA),
+                Files::isDirectory)) {
+            for (Path dir : dirs) locales.add(dir);
+        }
+        Collections.sort(locales);
+        return locales;
     }
 
     @Test
