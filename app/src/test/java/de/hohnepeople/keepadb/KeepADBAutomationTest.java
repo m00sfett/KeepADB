@@ -526,6 +526,29 @@ public class KeepADBAutomationTest {
     }
 
     @Test
+    public void aNoopOffStillVoidsAnEnableWaitingForTheUnlock() {
+        // #1259: Wifi-ADB already off, a locked tile tap waits; the no-op OFF must win as well,
+        // without a settings write.
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.resetForTesting();
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBAutomation.setActionsForTesting(null);
+        enable();
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_TILE);
+        int writesBefore = gateway.writes.size();
+        long atTap = KeepADB.explicitIntentGeneration();
+
+        KeepADBAutomation.Response res = KeepADBAutomation.process(
+                context, KeepADBAutomation.ACTION_WIFI_ADB_OFF, null);
+
+        assertEquals(KeepADBAutomation.Result.OK, res.result);
+        assertEquals(writesBefore, gateway.writes.size());
+        assertTrue(KeepADBToggleGate.newerIntentSince(context, "tile", atTap));
+    }
+
+    @Test
     public void anOffThatMadeProgressDoesNotArmTheShortcut() {
         enable();
         fake.wifiOn = true;

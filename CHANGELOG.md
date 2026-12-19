@@ -69,6 +69,10 @@ are retrospective issue-version records and were never published as separate rel
   device roams during the short re-enable delay after an off. The enable now carries a write-time
   guard that re-checks the network generation, Keep-Alive, Wi-Fi and trust; the saved trust
   decision for the confirmed access point stays (#1256).
+- An unauthenticated `WIFI_ADB_OFF` automation request that finds Wifi-ADB already off now voids a
+  Quick Settings tile tap still waiting for the unlock, like the coalesced repeat already did. The
+  older tap can no longer switch Wifi-ADB on after the unlock; the no-op still writes no settings
+  and refreshes no surfaces (#1259).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a

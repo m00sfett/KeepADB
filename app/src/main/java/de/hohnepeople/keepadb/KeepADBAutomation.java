@@ -427,6 +427,8 @@ final class KeepADBAutomation {
                 // #1181: unauthenticated no-op WIFI_ADB_OFF must not rewrite KeepADB diagnostics
                 // or Settings.Global in a loop and evict the 128-entry ring buffer.
                 journal(app, "accepted", "request=" + request + " desired=false noop=true", true);
+                // #1259: an accepted off still voids a tile tap waiting for unlock, as below.
+                KeepADB.voidUnlockContinuations();
                 result = Result.OK;
                 skipRefresh = true;
             } else {
