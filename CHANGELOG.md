@@ -36,6 +36,13 @@ are retrospective issue-version records and were never published as separate rel
 
 ## Unreleased
 
+### Added
+- Home's "Restart Wifi-ADB" now shows a short hint when its "on" is skipped because the Wi-Fi
+  network could not be confirmed (another access point, Wi-Fi lost, unknown access point on an
+  untrusted network, or the pause ran too long), instead of leaving Wifi-ADB off silently. The
+  hint names no network and only appears for the restart the user just tapped, not for one
+  resumed after a process death; the guards from #1254 are unchanged (#1263).
+
 ### Changed
 - The release workflow now checks the signed APK it publishes, before upload, with the new
   `bin/check-variant-labels --release <apk>` mode: package `de.hohnepeople.keepadb`, the plain

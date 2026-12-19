@@ -281,6 +281,7 @@
     <string name="home_reason_no_wifi">Немає підключення до Wi-Fi</string>
     <string name="home_reason_no_endpoint">Адресу не знайдено</string>
     <string name="home_action_restart_wifi_adb">Перезапустити Wifi-ADB</string>
+    <string name="home_restart_stayed_off_toast">Wifi-ADB залишається вимкненим: після перезапуску KeepADB не зміг підтвердити мережу Wi-Fi. За потреби увімкніть його головним перемикачем.</string>
     <string name="status_on_no_endpoint">Wifi-ADB увімкнено, але Android не оголошує його порт у цій мережі Wi-Fi, тому KeepADB не може його знайти. Після перезапуску Wifi-ADB Android знову оголосить порт. Підключений комп’ютер ненадовго від’єднається, а порт зміниться. Перезапуск — це звичайне вимкнення й увімкнення: запущений таймер або Примусовий режим завершується.</string>
     <string name="status_on_no_endpoint_system">Wifi-ADB увімкнено, але KeepADB ще не знайшов його адресу в цій мережі Wi-Fi. Android може спершу запитати, чи дозволити Wifi-ADB у цій мережі; якщо з’явиться діалог, підтвердьте його. Після перезапуску Wifi-ADB Android за потреби запитає ще раз і оголосить адресу, щойно Wifi-ADB буде дозволено: підключений комп’ютер ненадовго від’єднається, порт зміниться, а запущений таймер або Примусовий режим завершиться.</string>
     <string name="status_on_no_wifi_system">Android залишає Wifi-ADB увімкненим без Wi-Fi, але підключитися неможливо. У мережі Wi-Fi, де ви дозволили Wifi-ADB назавжди, Android сам знову запустить його.</string>

@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
 /**
  * #1027: Home's "Restart Wifi-ADB" when Wi-Fi is up but Android does not announce the port.
@@ -31,6 +32,7 @@ final class KeepADBRestart {
     static final long PAUSE_MS = 1_000L;
     /** How long after the "off" a new process still finishes an interrupted restart. */
     static final long RESUME_WINDOW_MS = 60_000L;
+    private static final String IN_PROCESS = "in_process";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static volatile KeepADBDeadline.Clock clock = KeepADBDeadline.SYSTEM_CLOCK;
 
@@ -68,9 +70,10 @@ final class KeepADBRestart {
                 KeepADBRuntimeMarkers.clearRestartOnPending(app);
                 KeepADBDiagnostics.event(app, "user_action", "app", "restart",
                         "stage=on skipped reason=expired");
+                showStayedOff(app);
                 return;
             }
-            switchOnGuarded(app, bssid, "in_process");
+            switchOnGuarded(app, bssid, IN_PROCESS);
         }, PAUSE_MS);
         return off;
     }
@@ -133,6 +136,7 @@ final class KeepADBRestart {
         if (drop != null) {
             KeepADBDiagnostics.event(app, "user_action", "app", "restart",
                     "stage=on skipped reason=" + drop);
+            if (IN_PROCESS.equals(path)) showStayedOff(app);
             return;
         }
         boolean hasStoredBssid = storedBssid != null && !storedBssid.isEmpty();
@@ -142,7 +146,18 @@ final class KeepADBRestart {
                 : KeepADB.setEnabled(app, true, KeepADB.SOURCE_AUTOMATION, guard);
         KeepADBDiagnostics.event(app, "user_action", "app", "restart",
                 "stage=on " + path + " result=" + on);
+        // shortcut: only a guard abort reported right away is shown; one inside a delayed write
+        // is not. Upgrade if the toggle facade gets a completion callback.
+        if (IN_PROCESS.equals(path) && on == KeepADB.ToggleResult.GUARD_ABORTED) showStayedOff(app);
         KeepADBService.sync(app);
         KeepADBWidget.refreshAllState(app);
+    }
+
+    /**
+     * #1263: the user just tapped "Restart Wifi-ADB" and its "on" was skipped, so say that
+     * Wifi-ADB stayed off instead of leaving it off silently. No network names in the text.
+     */
+    private static void showStayedOff(Context app) {
+        Toast.makeText(app, R.string.home_restart_stayed_off_toast, Toast.LENGTH_LONG).show();
     }
 }

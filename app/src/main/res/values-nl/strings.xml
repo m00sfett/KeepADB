@@ -281,6 +281,7 @@
     <string name="home_reason_no_wifi">Geen wifi-verbinding</string>
     <string name="home_reason_no_endpoint">Adres niet gevonden</string>
     <string name="home_action_restart_wifi_adb">Wifi-ADB herstarten</string>
+    <string name="home_restart_stayed_off_toast">Wifi-ADB blijft uit: KeepADB kon het wifi-netwerk na de herstart niet bevestigen. Zet het desgewenst aan met de hoofdschakelaar.</string>
     <string name="status_on_no_endpoint">Wifi-ADB staat aan, maar Android kondigt de poort op deze wifi niet aan, dus KeepADB vindt hem niet. Na een herstart van Wifi-ADB kondigt Android hem weer aan. Een verbonden computer wordt kort losgekoppeld en de poort verandert. De herstart is een gewone uit- en aanschakeling: een lopende timer of de Geforceerde modus eindigt.</string>
     <string name="status_on_no_endpoint_system">Wifi-ADB staat aan, maar KeepADB heeft het adres op deze wifi nog niet gevonden. Android vraagt mogelijk eerst of Wifi-ADB op dit netwerk is toegestaan; bevestig de dialoog als die verschijnt. Na een herstart van Wifi-ADB vraagt Android het zo nodig opnieuw en kondigt het adres aan zodra Wifi-ADB is toegestaan: een verbonden computer wordt kort losgekoppeld, de poort verandert en een lopende timer of de Geforceerde modus eindigt.</string>
     <string name="status_on_no_wifi_system">Android laat Wifi-ADB zonder wifi aan staan, maar niets kan verbinden. Op een wifi waar je Wifi-ADB permanent hebt toegestaan, start Android het vanzelf weer.</string>

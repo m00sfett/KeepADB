@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -629,6 +630,8 @@ public class MainActivityWarningsTest {
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
         assertTrue(gateway.isEnabled(context));
         assertFalse(KeepADB.wasLastExplicitIntentOff(context));
+        assertNotEquals("a restart that switched back on shows no stayed-off hint (#1263)",
+                context.getString(R.string.home_restart_stayed_off_toast), org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
     }
 
     /** #1027: a newer decision during the pause wins; the restart does not switch back on. */
@@ -661,6 +664,8 @@ public class MainActivityWarningsTest {
 
         assertEquals(java.util.Arrays.asList(false), gateway.writes);
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+        assertEquals("#1263: the user is told Wifi-ADB stayed off",
+                context.getString(R.string.home_restart_stayed_off_toast), org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
         assertNull("must not record a manual untrusted exemption on AP B",
                 KeepADBPreferences.getUntrustedShutdownManualBssid(context));
     }
@@ -678,6 +683,8 @@ public class MainActivityWarningsTest {
 
         assertEquals(java.util.Arrays.asList(false), gateway.writes);
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+        assertEquals("#1263: the user is told Wifi-ADB stayed off",
+                context.getString(R.string.home_restart_stayed_off_toast), org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
     }
 
     /** #1254: an in-process on dispatched far past the resume window is dropped. */
@@ -695,6 +702,8 @@ public class MainActivityWarningsTest {
 
         assertEquals(java.util.Arrays.asList(false), gateway.writes);
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
+        assertEquals("#1263: the user is told Wifi-ADB stayed off",
+                context.getString(R.string.home_restart_stayed_off_toast), org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
     }
 
     /** Runs {@code body} with a test clock for KeepADBRestart and restores the real one. */
@@ -745,6 +754,8 @@ public class MainActivityWarningsTest {
         });
         assertTrue("resumed restart on another AP must not write true (#1177)",
                 gateway.writes.isEmpty());
+        assertNull("a resumed restart after process death shows no toast (#1263)",
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
         assertEquals(-1L, KeepADBRuntimeMarkers.getRestartOnPendingAt(context));
         assertNull("must not record manual untrusted exemption on AP B (#1177)",
                 KeepADBPreferences.getUntrustedShutdownManualBssid(context));
