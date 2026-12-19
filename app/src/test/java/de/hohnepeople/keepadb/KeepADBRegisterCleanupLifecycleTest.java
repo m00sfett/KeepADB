@@ -597,15 +597,36 @@ public class KeepADBRegisterCleanupLifecycleTest {
                 retryKeys().isEmpty());
     }
 
+    /**
+     * #1258: moving from /register to /register/ is a move between two resources. A failed DELETE
+     * of the old path stays queued after the POST to the new one succeeds.
+     */
+    @Test
+    public void aFailedDeleteOfThePathWithoutSlashSurvivesTheMoveToTheSlashedPath()
+            throws Exception {
+        String slashed = NEW_URL + "/";
+        configureWebhook(slashed);
+        KeepADBRegisterClient.setWlanStateForTesting(NEW_URL, "192.168.1.50:41234");
+        transport.setDeleteSuccess(false);
+
+        KeepADBRegisterClient.updateEndpointAsync(context, "192.168.1.51", 41235);
+        waitUntil(() -> slashed.equals(WebhookReportPrefs.getWebhookLastReportedUrl(context)), 3000);
+        Thread.sleep(100);
+
+        assertTrue("the failed DELETE of the old path stays queued: "
+                        + PendingWebhookCleanupStore.get(context),
+                PendingWebhookCleanupStore.get(context).contains(NEW_URL));
+    }
+
     // ---- #701: a cleanup never outlives or overwrites a newer registration. ----
 
     @Test
     public void aNewRegistrationDropsEveryObsoleteSpellingOfItsResourceAndOnlyThose()
             throws Exception {
         configureWebhook(NEW_URL);
-        String sameResource = "HTTP://New.Example:80/register/";
+        String sameResource = "HTTP://New.Example:80/register";
         String[] otherResources = {"http://new.example/register2", "http://new.example:8080/register",
-                "http://other.example/register"};
+                "http://other.example/register", "http://new.example/register/"};
         PendingWebhookCleanupStore.add(context, sameResource);
         for (String other : otherResources) {
             PendingWebhookCleanupStore.add(context, other);
@@ -623,13 +644,13 @@ public class KeepADBRegisterCleanupLifecycleTest {
                 new java.util.HashSet<>(java.util.Arrays.asList(otherResources)), pending);
         assertFalse("the obsolete entry leaves no retry record: " + retryKeys(),
                 retryKeys().contains(RETRY_KEY_PREFIX + sameResource));
-        assertEquals("each entry that stays queued keeps exactly its own record", 3,
+        assertEquals("each entry that stays queued keeps exactly its own record", 4,
                 retryKeys().size());
     }
 
     @Test
     public void aFlushNeverDeletesAResourceThatIsLiveAndDropsItsRetryRecord() {
-        String sameResource = "http://new.example:80/register/";
+        String sameResource = "http://new.example:80/register";
         PendingWebhookCleanupStore.add(context, sameResource);
         transport.setDeleteSuccess(false);
         flushAt(1_000L);
@@ -651,10 +672,10 @@ public class KeepADBRegisterCleanupLifecycleTest {
     public void aSuccessfulDeleteOfAResourceDropsTheObsoleteCleanupsOfThatResource()
             throws Exception {
         configureWebhook(NEW_URL);
-        String sameResource = "HTTP://New.Example:80/register/";
+        String sameResource = "HTTP://New.Example:80/register";
         PendingWebhookCleanupStore.add(context, sameResource);
         // Only the queued spelling stays unreachable; the DELETE of the webhook URL itself works.
-        transport.setFailingUrl("http://New.Example:80/register/");
+        transport.setFailingUrl("http://New.Example:80/register");
 
         KeepADBRegisterClient.unregisterAndDisableAsync(context);
         waitUntil(() -> WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(

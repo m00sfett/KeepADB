@@ -73,6 +73,10 @@ are retrospective issue-version records and were never published as separate rel
   Quick Settings tile tap still waiting for the unlock, like the coalesced repeat already did. The
   older tap can no longer switch Wifi-ADB on after the unlock; the no-op still writes no settings
   and refreshes no surfaces (#1259).
+- A failed webhook `DELETE` at `/register` is no longer dropped from the retry queue when the
+  `POST` to the new URL `/register/` succeeds. The pending-cleanup comparison key now keeps a
+  trailing slash, matching the exact paths the transport sends, so `/register` and `/register/`
+  are separate resources; an empty path still equals `/` (#1258).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a
