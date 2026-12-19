@@ -281,6 +281,7 @@
     <string name="home_reason_no_wifi">Keine WLAN-Verbindung</string>
     <string name="home_reason_no_endpoint">Adresse nicht gefunden</string>
     <string name="home_action_restart_wifi_adb">Wifi-ADB neu starten</string>
+    <string name="home_restart_stayed_off_toast">Wifi-ADB bleibt aus: KeepADB konnte das WLAN nach dem Neustart nicht bestätigen. Schalte es bei Bedarf mit dem Hauptschalter ein.</string>
     <string name="status_on_no_endpoint">Wifi-ADB ist an, aber Android kündigt seinen Port in diesem WLAN nicht an, deshalb findet KeepADB ihn nicht. Ein Neustart von Wifi-ADB lässt Android ihn wieder ankündigen. Ein verbundener Computer wird kurz getrennt, und der Port ändert sich. Der Neustart ist ein normales Aus und An: Ein laufender Timer oder der Force-Modus endet.</string>
     <string name="status_on_no_endpoint_system">Wifi-ADB ist eingeschaltet, aber KeepADB hat seine Adresse in diesem WLAN noch nicht gefunden. Android fragt eventuell zuerst, ob Wifi-ADB in diesem Netzwerk erlaubt werden soll; erscheint der Dialog, bestätige ihn. Nach einem Neustart von Wifi-ADB fragt Android bei Bedarf erneut und kündigt die Adresse an, sobald Wifi-ADB erlaubt ist: Ein verbundener Computer wird kurz getrennt, der Port ändert sich, und ein laufender Timer oder der Force-Modus endet.</string>
     <string name="status_on_no_wifi_system">Android lässt Wifi-ADB ohne WLAN eingeschaltet, aber nichts kann sich verbinden. In einem WLAN, in dem du Wifi-ADB dauerhaft erlaubt hast, startet Android es von selbst wieder.</string>

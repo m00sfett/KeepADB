@@ -281,6 +281,7 @@
     <string name="home_reason_no_wifi">Wi-Fi कनेक्शन नहीं है</string>
     <string name="home_reason_no_endpoint">पता नहीं मिला</string>
     <string name="home_action_restart_wifi_adb">Wifi-ADB फिर से शुरू करें</string>
+    <string name="home_restart_stayed_off_toast">Wifi-ADB बंद रहा: रीस्टार्ट के बाद KeepADB Wi-Fi नेटवर्क की पुष्टि नहीं कर सका। चाहें तो इसे मुख्य स्विच से चालू करें।</string>
     <string name="status_on_no_endpoint">Wifi-ADB चालू है, लेकिन Android इस Wi-Fi पर अपना पोर्ट घोषित नहीं करता, इसलिए KeepADB उसे नहीं ढूँढ पाता। Wifi-ADB को फिर से शुरू करने पर Android उसे फिर से घोषित करता है। जुड़ा हुआ कंप्यूटर थोड़ी देर के लिए डिस्कनेक्ट होता है और पोर्ट बदल जाता है। रीस्टार्ट एक सामान्य बंद और चालू है: चल रहा टाइमर या फ़ोर्स मोड समाप्त हो जाता है।</string>
     <string name="status_on_no_endpoint_system">Wifi-ADB चालू है, लेकिन KeepADB को इस Wi-Fi पर अभी उसका पता नहीं मिला है। Android पहले पूछ सकता है कि इस नेटवर्क पर Wifi-ADB की अनुमति दी जाए या नहीं; अगर संवाद दिखे, तो उसकी पुष्टि करें। Wifi-ADB को फिर से शुरू करने पर Android ज़रूरत हो तो फिर पूछता है और Wifi-ADB की अनुमति मिलते ही पता घोषित करता है: जुड़ा हुआ कंप्यूटर थोड़ी देर के लिए डिस्कनेक्ट होता है, पोर्ट बदल जाता है, और चल रहा टाइमर या फ़ोर्स मोड समाप्त हो जाता है।</string>
     <string name="status_on_no_wifi_system">Wi-Fi के बिना भी Android, Wifi-ADB को चालू रखता है, लेकिन कुछ भी कनेक्ट नहीं हो सकता। जिस Wi-Fi पर आपने Wifi-ADB को स्थायी रूप से अनुमति दी है, वहाँ Android उसे अपने आप फिर से शुरू करता है।</string>

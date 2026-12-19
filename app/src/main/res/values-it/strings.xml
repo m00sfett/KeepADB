@@ -281,6 +281,7 @@
     <string name="home_reason_no_wifi">Nessuna connessione Wi-Fi</string>
     <string name="home_reason_no_endpoint">Indirizzo non trovato</string>
     <string name="home_action_restart_wifi_adb">Riavvia Wifi-ADB</string>
+    <string name="home_restart_stayed_off_toast">Wifi-ADB resta disattivato: KeepADB non ha potuto confermare la rete Wi-Fi dopo il riavvio. Attivalo con l’interruttore principale, se vuoi.</string>
     <string name="status_on_no_endpoint">Wifi-ADB è attivo, ma Android non annuncia la sua porta su questa rete Wi-Fi, quindi KeepADB non la trova. Riavviando Wifi-ADB, Android la annuncia di nuovo. Un computer collegato viene disconnesso per poco e la porta cambia. Il riavvio è un normale spegnimento e accensione: un timer in corso o la Modalità forzata terminano.</string>
     <string name="status_on_no_endpoint_system">Wifi-ADB è attivo, ma KeepADB non ha ancora trovato il suo indirizzo su questa rete Wi-Fi. Android potrebbe chiedere prima se consentire Wifi-ADB su questa rete; se compare la finestra di dialogo, confermala. Riavviando Wifi-ADB, Android chiede di nuovo se serve e annuncia l’indirizzo appena Wifi-ADB è consentito: un computer collegato viene disconnesso per poco, la porta cambia e un timer in corso o la Modalità forzata terminano.</string>
     <string name="status_on_no_wifi_system">Android lascia Wifi-ADB attivo senza Wi-Fi, ma nessuno può collegarsi. Su una rete Wi-Fi in cui hai consentito Wifi-ADB in modo permanente, Android lo riavvia da solo.</string>
