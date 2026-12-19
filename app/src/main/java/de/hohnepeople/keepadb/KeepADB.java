@@ -1116,6 +1116,15 @@ final class KeepADB {
                 if (on) surfaces.refreshAll(appContext);
                 return PulseStage.CANCELLED;
             }
+            // #1255: a timer whose deadline passed during the pause has an end still to perform,
+            // a "manual off" not written yet. Checked before the Android 17 restore below, which
+            // would otherwise write on past the deadline. Pure prefs reads, safe under this lock.
+            if (on && (KeepADBTimer.isExpiryPending(appContext)
+                    || KeepADBTimer.isShutdownPending(appContext))) {
+                logPulseCancelled(appContext, pulseToken, stage, "timer_expired");
+                surfaces.refreshAll(appContext);
+                return PulseStage.CANCELLED;
+            }
             if (!guardStillApplies(guard, appContext)) {
                 // #1197: on Android 17 the system itself restarts Wifi-ADB on the next Wi-Fi
                 // while the setting is on, so the enable stage restores the pre-pulse value

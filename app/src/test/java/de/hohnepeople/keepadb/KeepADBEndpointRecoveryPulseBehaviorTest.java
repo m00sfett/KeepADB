@@ -364,6 +364,46 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         }
     }
 
+    /**
+     * #1255: a timer whose deadline passes during the pulse pause blocks the enable stage, before
+     * its end has run. On Android 17 the restore path must not write on past the deadline either.
+     */
+    @Test
+    public void aTimerExpiringDuringThePulseBlocksTheEnableStage() {
+        assertTimerExpiryBlocksTheEnableStage(false);
+    }
+
+    @Test
+    public void onAndroid17ATimerExpiringDuringThePulseBlocksTheRestore() {
+        assertTimerExpiryBlocksTheEnableStage(true);
+    }
+
+    private void assertTimerExpiryBlocksTheEnableStage(boolean android17) {
+        KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+        KeepADBTimer.setClockForTesting(clock);
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = android17;
+        try {
+            KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+            KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30, "test");
+            ShadowLooper.idleMainLooper();
+            assertTrue("timer must be running before the pulse", KeepADBTimer.isActive(context));
+
+            // On Android 17 the network also changes, so the restore path (guard failed) is taken.
+            List<Boolean> writes = interruptedPulseWrites(() -> {
+                clock.advance(31L * 60_000L);
+                if (android17) KeepADB.noteNetworkChanged();
+            });
+
+            assertEquals("no enable write after the deadline: " + writes,
+                    Collections.singletonList(false), writes);
+            assertTrue(KeepADBDiagnostics.export(context).contains("stage=enable reason=timer_expired"));
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+            KeepADBTimer.resetForTesting();
+            context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+        }
+    }
+
     private List<Boolean> interruptedPulseWrites(Runnable change) {
         KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
         NetworkChangingScheduler scheduler = new NetworkChangingScheduler(change);

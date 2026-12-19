@@ -86,18 +86,33 @@ jobs:
             exit 1
           fi
 
-          fastlane_file="fastlane/metadata/android/en-US/changelogs/${version_code}.txt"
-          if [[ ! -f "$fastlane_file" ]]; then
-            echo "::error::Fastlane changelog file does not exist: $fastlane_file"
+          # #1260: every Fastlane locale needs the entry, within F-Droid's 500-character limit.
+          if [[ ! -d fastlane/metadata/android/en-US ]]; then
+            echo "::error::Fastlane locale en-US is missing"
             exit 1
           fi
+          locale_count=0
+          for locale_dir in fastlane/metadata/android/*/; do
+            fastlane_file="${locale_dir}changelogs/${version_code}.txt"
+            if [[ ! -f "$fastlane_file" ]]; then
+              echo "::error::Fastlane changelog file does not exist: $fastlane_file"
+              exit 1
+            fi
 
-          if [[ ! -s "$fastlane_file" || -z "$(tr -d '[:space:]' < "$fastlane_file")" ]]; then
-            echo "::error::Fastlane changelog file is empty: $fastlane_file"
-            exit 1
-          fi
+            if [[ ! -s "$fastlane_file" || -z "$(tr -d '[:space:]' < "$fastlane_file")" ]]; then
+              echo "::error::Fastlane changelog file is empty: $fastlane_file"
+              exit 1
+            fi
 
-          echo "Fastlane changelog verified: $fastlane_file"
+            chars="$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read()))' "$fastlane_file")"
+            if (( chars > 500 )); then
+              echo "::error::Fastlane changelog file has $chars characters, limit is 500: $fastlane_file"
+              exit 1
+            fi
+            locale_count=$((locale_count + 1))
+          done
+
+          echo "Fastlane changelogs verified for $locale_count locales (versionCode $version_code)"
           echo "Release version metadata consistency check passed!"
 
       - name: Build release notes from CHANGELOG.md

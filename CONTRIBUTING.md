@@ -113,7 +113,9 @@ Check each point against the code of the release commit. For steps 1 and 2, star
 `en-US` and update every locale in `fastlane/metadata/android/` before tagging. Match the app
 languages (Android `in` maps to `id`, and `zh-rCN` and `zh-rTW` map to `zh-CN` and `zh-TW`).
 Check each short description (80 characters), full description (4,000) and new release note
-(500) against its limit. Keep the same version code and safety information across translations.
+(500) against its limit; `KeepADBFastlaneChangelogContractTest` and the release workflow fail when
+any locale lacks the new release note, has an empty one or exceeds 500 characters (#1260). Keep the
+same version code and safety information across translations.
 
 1. `fastlane/metadata/android/en-US/full_description.txt` and `short_description.txt` describe the
    current features and the security defaults recorded in `docs/defaults.md` (network rule,
@@ -128,7 +130,9 @@ Check each short description (80 characters), full description (4,000) and new r
    released, and no released version is still called a candidate.
 4. Every Settings path or label quoted in `README.md`, `SECURITY.md`, and `docs/` matches
    `app/src/main/res/values/strings.xml`.
-5. `docs/README.md` links every file under `docs/`.
+5. `docs/README.md` links every Markdown document under `docs/`, archived ones included. Media assets
+   are exempt: `banner.png` and `architecture.svg` are linked from `README.md`, and an archived
+   screenshot folder is linked once as a directory.
 6. Statements about external state (F-Droid metadata, merge requests, website links in
    `docs/package-id.md`) are current.
 7. No text names a version that was never released as stable as if it were public. Search

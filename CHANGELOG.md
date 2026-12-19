@@ -41,6 +41,10 @@ are retrospective issue-version records and were never published as separate rel
   `bin/check-variant-labels --release <apk>` mode: package `de.hohnepeople.keepadb`, the plain
   `KeepADB` label without `DBG`, and no debuggable flag. Before, only `bin/verify` ran the check,
   on a separate CI build (#1214).
+- The release workflow and `KeepADBFastlaneChangelogContractTest` now check the Fastlane release
+  note for the current `versionCode` in every locale under `fastlane/metadata/android/`, not only
+  `en-US`: it must exist, must not be empty and must stay within F-Droid's 500-character limit
+  (#1260).
 - Settings import now accepts a webhook URL whose scheme is not lower-case, such as a hand-edited
   `HTTPS://`, and stores it with a lower-case scheme. `WebhookUrlCodec.isValid` matches `http://` and
   `https://` case-insensitively (RFC 3986 section 3.1); host, path, query and percent-encoding stay
@@ -54,6 +58,29 @@ are retrospective issue-version records and were never published as separate rel
   tests cover implicit and explicit default ports, paths and queries (#1231).
 
 ### Fixed
+- A recovery pulse no longer switches Wifi-ADB back on when a running timer's deadline passes
+  during its 800 ms off pause. The enable stage now checks, under the same lock as its write, for
+  a timer whose time is up or whose shutdown is still pending, and cancels with
+  `stage=enable reason=timer_expired`. This also covers the Android 17 restore path, which
+  otherwise writes on even when the network preconditions changed (#1255).
+- Home's "Restart Wifi-ADB" no longer switches Wifi-ADB back on when the device moved to another
+  access point or lost Wi-Fi during the one-second pause. The access point is now read before the
+  off, and the in-process "on" uses the same checks as a restart resumed after process death:
+  same access point, Wi-Fi connected, at most 60 seconds since the off, and a write-time guard.
+  With an unknown access point the "on" runs only on a trusted network and grants no manual
+  untrusted-network exemption (#1254).
+- Allowing an access point from the network trust prompt no longer switches Wifi-ADB on when the
+  device roams during the short re-enable delay after an off. The enable now carries a write-time
+  guard that re-checks the network generation, Keep-Alive, Wi-Fi and trust; the saved trust
+  decision for the confirmed access point stays (#1256).
+- An unauthenticated `WIFI_ADB_OFF` automation request that finds Wifi-ADB already off now voids a
+  Quick Settings tile tap still waiting for the unlock, like the coalesced repeat already did. The
+  older tap can no longer switch Wifi-ADB on after the unlock; the no-op still writes no settings
+  and refreshes no surfaces (#1259).
+- A failed webhook `DELETE` at `/register` is no longer dropped from the retry queue when the
+  `POST` to the new URL `/register/` succeeds. The pending-cleanup comparison key now keeps a
+  trailing slash, matching the exact paths the transport sends, so `/register` and `/register/`
+  are separate resources; an empty path still equals `/` (#1258).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a
@@ -77,6 +104,11 @@ are retrospective issue-version records and were never published as separate rel
   `timer_shutdown_retry_count` (#1229).
 - Correct the `KeepADBTaskerPlugin.Outcome.mayComplete` comment: a saved status configuration does
   store the token; without one the basic status still completes (#1230).
+- The timer docs and `SECURITY.md` name the one exception to the timer's switch-off obligation: an
+  accepted timer off write with an unreadable readback settles it (#1178). The self-pairing cleanup
+  comment explains why its claim stays scoped to one boot although Wifi-ADB can survive a reboot on
+  Android 17. The docs index rule in `CONTRIBUTING.md` covers Markdown documents and names the media
+  exemption (#1261).
 
 ## [1.17.5] - 2026-12-17
 

@@ -14,7 +14,9 @@ import android.os.Looper;
  * against every network, timer and exemption edge case did not converge (Codex reviews of #1029).
  *
  * <p>The "on" follows after {@link #PAUSE_MS} and is dropped when any newer explicit decision was
- * accepted meanwhile ({@link KeepADB#explicitIntentGeneration()}), so a tap elsewhere wins.
+ * accepted meanwhile ({@link KeepADB#explicitIntentGeneration()}), so a tap elsewhere wins. #1254:
+ * it also passes the same network and elapsed-time checks as a resumed restart, so a switch to
+ * another access point or a lost Wi-Fi during the pause leaves Wifi-ADB off.
  *
  * <p>The owed "on" is also stored ({@link KeepADBRuntimeMarkers#getRestartOnPendingAt}, Codex review
  * of #1029): if the process dies during the pause, the next process start finishes the restart
@@ -41,6 +43,9 @@ final class KeepADBRestart {
     /** Switches Wifi-ADB off now and on again after the pause; returns the result of the off. */
     static KeepADB.ToggleResult restart(Context context) {
         Context app = context.getApplicationContext();
+        // #1254: the network the user restarted on, read before the first state change.
+        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(app);
+        String bssid = identity.isKnown() ? identity.bssid : "";
         KeepADBDiagnostics.event(app, "user_action", "app", "restart", "stage=off");
         KeepADB.ToggleResult off = KeepADB.setEnabled(app, false, "app");
         KeepADBService.sync(app);
@@ -49,8 +54,6 @@ final class KeepADBRestart {
         }
         // After the off: its own manual-decision hook must not clear the record it precedes.
         long at = clock.elapsedMs();
-        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(app);
-        String bssid = identity.isKnown() ? identity.bssid : "";
         KeepADBRuntimeMarkers.setRestartOnPending(app, at, clock.bootCount(app), bssid);
         final long generation = KeepADB.explicitIntentGeneration();
         MAIN.postDelayed(() -> {
@@ -60,7 +63,14 @@ final class KeepADBRestart {
                         "stage=on skipped reason=newer_decision");
                 return;
             }
-            switchOn(app);
+            long elapsed = clock.elapsedMs() - at;
+            if (elapsed < 0 || elapsed > RESUME_WINDOW_MS) {
+                KeepADBRuntimeMarkers.clearRestartOnPending(app);
+                KeepADBDiagnostics.event(app, "user_action", "app", "restart",
+                        "stage=on skipped reason=expired");
+                return;
+            }
+            switchOnGuarded(app, bssid, "in_process");
         }, PAUSE_MS);
         return off;
     }
@@ -95,7 +105,7 @@ final class KeepADBRestart {
         long delay = Math.max(0L, at + PAUSE_MS - now);
         MAIN.postDelayed(() -> {
             if (KeepADBRuntimeMarkers.getRestartOnPendingAt(app) != at) return; // decided meanwhile
-            switchOnResumed(app, storedBssid);
+            switchOnGuarded(app, storedBssid, "resumed");
         }, delay);
     }
 
@@ -111,22 +121,13 @@ final class KeepADBRestart {
         return KeepADBTrustedNetwork.isCurrentNetworkTrusted(app) ? null : "network_untrusted";
     }
 
-    private static void switchOn(Context app) {
-        // Cleared first: the "on" below is itself a manual decision and must not be repeated.
-        KeepADBRuntimeMarkers.clearRestartOnPending(app);
-        KeepADB.ToggleResult on = KeepADB.setEnabled(app, true, "app");
-        KeepADBDiagnostics.event(app, "user_action", "app", "restart",
-                "stage=on in_process result=" + on);
-        KeepADBService.sync(app);
-        KeepADBWidget.refreshAllState(app);
-    }
-
     /**
-     * #1177: resumed after process death. Guards against switching Wi-Fi networks during the death
-     * gap, and when the original BSSID could not be recorded it requires a trusted network and
-     * uses {@link KeepADB#SOURCE_AUTOMATION} so no manual untrusted-network exemption is granted.
+     * #1177: the owed "on", in process after the pause or resumed after process death (#1254: both
+     * paths). Guards against switching Wi-Fi networks during the gap, also at write time, and when
+     * the original BSSID could not be recorded it requires a trusted network and uses
+     * {@link KeepADB#SOURCE_AUTOMATION} so no manual untrusted-network exemption is granted.
      */
-    private static void switchOnResumed(Context app, String storedBssid) {
+    private static void switchOnGuarded(Context app, String storedBssid, String path) {
         KeepADBRuntimeMarkers.clearRestartOnPending(app);
         String drop = resumeNetworkDropReason(app, storedBssid);
         if (drop != null) {
@@ -140,7 +141,7 @@ final class KeepADBRestart {
                 ? KeepADB.setEnabled(app, true, "app", guard)
                 : KeepADB.setEnabled(app, true, KeepADB.SOURCE_AUTOMATION, guard);
         KeepADBDiagnostics.event(app, "user_action", "app", "restart",
-                "stage=on resumed result=" + on);
+                "stage=on " + path + " result=" + on);
         KeepADBService.sync(app);
         KeepADBWidget.refreshAllState(app);
     }

@@ -55,7 +55,10 @@ and an outstanding switch-off (`timer_shutdown_pending`). Until a readback shows
 Keep-Alive stays suppressed and every driver (and the next process start, retried every minute by
 the alarm, backing off to 2, 4, … up to 60 minutes; the counter `timer_shutdown_retry_count` is
 cleared once the off is settled) asserts the "off" intent again and writes the off. A process death before the write, or a
-write Android rejects, therefore cannot leave Wifi-ADB on with Keep-Alive allowed. A manual off that
+write Android rejects, therefore cannot leave Wifi-ADB on with Keep-Alive allowed. One exception
+(#1178): when Android accepts the timer's own off write but the readback cannot be read, the
+obligation is settled anyway (diagnostic `shutdown_settled reason=write_accepted_readback_unreadable`),
+so an unreadable setting does not cause endless retries. A manual off that
 fails while a timer runs leaves the same obligation; a deliberate manual "on" clears it.
 
 ## Reboot, process death, clock changes
