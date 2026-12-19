@@ -54,6 +54,11 @@ are retrospective issue-version records and were never published as separate rel
   tests cover implicit and explicit default ports, paths and queries (#1231).
 
 ### Fixed
+- A recovery pulse no longer switches Wifi-ADB back on when a running timer's deadline passes
+  during its 800 ms off pause. The enable stage now checks, under the same lock as its write, for
+  a timer whose time is up or whose shutdown is still pending, and cancels with
+  `stage=enable reason=timer_expired`. This also covers the Android 17 restore path, which
+  otherwise writes on even when the network preconditions changed (#1255).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a
