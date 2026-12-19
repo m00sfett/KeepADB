@@ -701,6 +701,38 @@ public class KeepADBNetworkTrustPromptTest {
                 KeepADB.isAutomaticEnableBackoffBlocked());
     }
 
+    /**
+     * #1256: right after an off, the allow's enable waits out the re-enable delay. A roam to an
+     * untrusted access point in that window must stop the write and grant no exemption there.
+     */
+    @Test
+    public void aRoamDuringTheDelayedEnableAfterAllowingStopsTheWrite() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        connectTo("Cafe-WLAN", BSSID);
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(100_000);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        assertTrue(KeepADB.setEnabled(context, false, "app").isSuccess());
+
+        KeepADBReceiver.trustBssidAndAttemptConnect(context, BSSID, "Cafe-WLAN");
+        assertEquals("the enable must wait for the re-enable delay",
+                java.util.Arrays.asList(false), gateway.writes);
+        connectTo("Other-WLAN", OTHER_BSSID);
+        KeepADB.noteNetworkChanged();
+        scheduler.advanceBy(KeepADB.TOGGLE_COOLDOWN_MS);
+
+        assertEquals(java.util.Arrays.asList(false), gateway.writes);
+        assertNull("no manual exemption for the access point the user never saw",
+                KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+        assertEquals("the trust decision for the confirmed access point stays",
+                1, KeepADBTrustedNetwork.getEntries(context).size());
+    }
+
     /** #670: ignoring the backoff must not weaken the other guard conditions. */
     @Test
     public void allowingDuringTheBackoffStillDoesNotEnableWhenWifiIsGone() {

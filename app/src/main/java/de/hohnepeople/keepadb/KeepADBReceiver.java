@@ -379,10 +379,15 @@ public final class KeepADBReceiver extends BroadcastReceiver {
 
         boolean enabled = false;
         boolean permissionFailure = false;
+        // #1256: the write may run after the re-enable delay; re-check at write time that the
+        // network is still the one the pre-check below saw and the rule still allows it.
+        long networkGeneration = KeepADB.currentNetworkGeneration();
+        KeepADB.EnableGuard guard = guarded -> KeepADB.currentNetworkGeneration() == networkGeneration
+                && KeepADBService.isAutoEnableStillPermittedIgnoringBackoff(guarded);
         // #670: the explicit tap must not be blocked by the automatic-retry backoff.
         if (KeepADBService.isAutoEnableStillPermittedIgnoringBackoff(context)) {
             KeepADB.ToggleResult result = KeepADB.setEnabled(context, true,
-                    KeepADB.SOURCE_NETWORK_TRUST_PROMPT);
+                    KeepADB.SOURCE_NETWORK_TRUST_PROMPT, guard);
             enabled = result.isSuccess();
             // #795: a rejected or superseded write is no reason to show the permission hint.
             permissionFailure = result.isPermissionFailure();

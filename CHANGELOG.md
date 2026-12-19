@@ -65,6 +65,10 @@ are retrospective issue-version records and were never published as separate rel
   same access point, Wi-Fi connected, at most 60 seconds since the off, and a write-time guard.
   With an unknown access point the "on" runs only on a trusted network and grants no manual
   untrusted-network exemption (#1254).
+- Allowing an access point from the network trust prompt no longer switches Wifi-ADB on when the
+  device roams during the short re-enable delay after an off. The enable now carries a write-time
+  guard that re-checks the network generation, Keep-Alive, Wi-Fi and trust; the saved trust
+  decision for the confirmed access point stays (#1256).
 - When Wi-Fi briefly drops during a reconnect, the log and the `recovery_or_stop` /
   `recheck_result` diagnostics no longer call the network "untrusted". An unreadable network
   identity is now reported as `identity_unavailable` and an open network as `open_network`; a
