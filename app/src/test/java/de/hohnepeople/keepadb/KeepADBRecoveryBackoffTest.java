@@ -210,4 +210,20 @@ public class KeepADBRecoveryBackoffTest {
                         + "debounce loop it replaces",
                 KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS > KeepADBToggleState.TOGGLE_COOLDOWN_MS * 50);
     }
+
+    @Test
+    public void onlyAKnownDifferentAccessPointRestartsTheRetryWindow() {
+        assertFalse(backoff.hasAttemptedBssid());
+        assertFalse(backoff.recordAttempt(100, "aa:bb:cc:dd:ee:01"));
+        assertTrue(backoff.hasAttemptedBssid());
+        assertFalse(backoff.isDifferentAccessPoint(null));
+        assertFalse(backoff.isDifferentAccessPoint("AA:BB:CC:DD:EE:01"));
+        long retry = 100 + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS;
+        assertFalse(backoff.recordAttempt(retry, "AA:BB:CC:DD:EE:01"));
+        assertTrue(backoff.isBlocked(retry + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS));
+        long roam = retry + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS + 1;
+        assertTrue(backoff.recordAttempt(roam, "aa:bb:cc:dd:ee:02"));
+        assertTrue(backoff.isBlocked(roam + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS - 1));
+        assertFalse(backoff.isBlocked(roam + KeepADBRecoveryBackoff.FIRST_RETRY_DELAY_MS));
+    }
 }

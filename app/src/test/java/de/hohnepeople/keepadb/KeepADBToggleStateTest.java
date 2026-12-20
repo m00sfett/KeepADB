@@ -210,4 +210,32 @@ public class KeepADBToggleStateTest {
         assertTrue("the debounce clock must be cleared too",
                 state.requestToggle(true, 10_499, true).isImmediate());
     }
+
+    @Test
+    public void manualReenableWaitsOnlyForTheRemainingGap() {
+        state.recordApplied(false, 100_000);
+        long end = 100_000 + KeepADBToggleState.MANUAL_REENABLE_GAP_MS;
+        assertEquals(1, state.requestToggle(true, end - 1, false).delayMs);
+    }
+
+    @Test
+    public void rollbackRestoresOffWithoutRevivingEarlierTokens() {
+        state.recordApplied(false, 100_000);
+        boolean previous = state.lastDesiredOn();
+        assertFalse(previous);
+        long older = state.beginPulse();
+        long pulse = state.beginPulse();
+        long replacement = state.supersedeIntents();
+        assertFalse(state.isCurrentIntent(pulse));
+        assertFalse(state.isCurrentIntent(older));
+        assertTrue(state.isCurrentIntent(replacement));
+        state.requestToggle(true, 101_000, false);
+        assertTrue(state.lastDesiredOn());
+        state.rollbackIntent(previous);
+        assertTrue(state.isUserDisabled());
+        assertFalse(state.lastDesiredOn());
+        assertFalse(state.isCurrentIntent(pulse));
+        assertFalse(state.isCurrentIntent(replacement));
+        assertEquals(state.noteNetworkChanged(), state.currentNetworkGeneration());
+    }
 }

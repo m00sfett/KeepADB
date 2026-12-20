@@ -379,6 +379,11 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
     }
 
     @Test
+    public void beforeAndroid17AValidTimerAllowsRestoreJustBeforeExpiry() {
+        assertTimedPulse(false, 30 * 60_000L - 1, false);
+    }
+
+    @Test
     public void onAndroid17AValidTimerStillAllowsRestoreJustBeforeExpiry() {
         assertTimedPulse(true, 30 * 60_000L - 1, false);
     }

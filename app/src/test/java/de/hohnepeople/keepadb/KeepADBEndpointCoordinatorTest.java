@@ -192,6 +192,25 @@ public class KeepADBEndpointCoordinatorTest {
         assertFalse(warning, warning.contains("192.0.2.1"));
     }
 
+    @Test
+    public void cancelledTileResultCannotReplaceANewerPublishedEndpoint() throws Exception {
+        Object tile = new Object();
+        installFakeEndpoint();
+        KeepADBEndpointCoordinator.refreshForTile(context, tile);
+        KeepADBEndpoint.Listener stale = capturedListener();
+        KeepADBEndpointCoordinator.cancelTileDiscovery(tile);
+
+        KeepADBEndpointCoordinator.refresh(context);
+        deliver(capturedListener(), "192.0.2.2", 41000);
+        assertEquals("192.0.2.2", KeepADBEndpointCoordinator.snapshot().host);
+
+        // The old session already stopped. Only its callback was delayed.
+        stale.onEndpoint("192.0.2.1", 40000);
+        KeepADBEndpointCoordinator.Snapshot snapshot = KeepADBEndpointCoordinator.snapshot();
+        assertEquals("192.0.2.2", snapshot.host);
+        assertEquals(41000, snapshot.port);
+    }
+
     /** Owner cancellation: a Tile cancels its own discovery and a late Tile result is dropped. */
     @Test
     public void tileCancellationStopsItsOwnDiscoveryAndDropsItsLateResult() throws Exception {

@@ -95,6 +95,15 @@ public class KeepADBEndpointResolveQueueTest {
 
     @Test
     public void lateResolutionAfterWatchdogCannotConsumeTheNextAttemptsSlot() {
+        assertLateCallbackIgnored(false);
+    }
+
+    @Test
+    public void lateFailureAfterWatchdogCannotConsumeTheNextAttemptsSlot() {
+        assertLateCallbackIgnored(true);
+    }
+
+    private void assertLateCallbackIgnored(boolean failure) {
         KeepADBFakeNsdProbe probe = new KeepADBFakeNsdProbe();
         KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
         KeepADBEndpoint endpoint = new KeepADBEndpoint(RuntimeEnvironment.getApplication(), probe, scheduler);
@@ -111,7 +120,8 @@ public class KeepADBEndpointResolveQueueTest {
         NsdManager.ResolveListener current = probe.resolveListener;
 
         // A result without a host advances the queue only for the current attempt.
-        timedOut.onServiceResolved(first);
+        if (failure) timedOut.onResolveFailed(first, NsdManager.FAILURE_INTERNAL_ERROR);
+        else timedOut.onServiceResolved(first);
         assertEquals(2, probe.resolveServiceCallCount);
         assertSame(second, probe.lastResolveRequest);
         current.onServiceResolved(second);
