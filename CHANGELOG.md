@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.17.6` (versionCode 352) is the stable security and reliability patch for `1.17.5`. Its publication tag is `v1.17.6`.
+
 `1.17.5` (versionCode 351) is the stable security and reliability patch for `1.17.3`. It combines the unreleased `1.17.4` candidate below, which was never published on its own, with the `1.17.5` changes. Its publication tag is `v1.17.5`.
 
 `1.17.3` (versionCode 349) is the stable security patch for `1.17.2`. Its publication tag is `v1.17.3`.
@@ -34,7 +36,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## Unreleased
+## [1.17.6] - 2026-12-20
 
 ### Added
 - Home's "Restart Wifi-ADB" now shows a short hint when its "on" is skipped because the Wi-Fi
