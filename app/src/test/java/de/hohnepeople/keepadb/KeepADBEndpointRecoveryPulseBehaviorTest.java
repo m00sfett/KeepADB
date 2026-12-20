@@ -370,15 +370,25 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
      */
     @Test
     public void aTimerExpiringDuringThePulseBlocksTheEnableStage() {
-        assertTimerExpiryBlocksTheEnableStage(false);
+        assertTimedPulse(false, 30 * 60_000L, false);
     }
 
     @Test
     public void onAndroid17ATimerExpiringDuringThePulseBlocksTheRestore() {
-        assertTimerExpiryBlocksTheEnableStage(true);
+        assertTimedPulse(true, 30 * 60_000L, false);
     }
 
-    private void assertTimerExpiryBlocksTheEnableStage(boolean android17) {
+    @Test
+    public void onAndroid17AValidTimerStillAllowsRestoreJustBeforeExpiry() {
+        assertTimedPulse(true, 30 * 60_000L - 1, false);
+    }
+
+    @Test
+    public void onAndroid17ManualOffWinsEvenWithOneMillisecondOfTimerLeft() {
+        assertTimedPulse(true, 30 * 60_000L - 1, true);
+    }
+
+    private void assertTimedPulse(boolean android17, long elapsedMs, boolean manualOff) {
         KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
         KeepADBTimer.setClockForTesting(clock);
         KeepADB.systemRestartsWifiAdbOverrideForTesting = android17;
@@ -390,13 +400,21 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
 
             // On Android 17 the network also changes, so the restore path (guard failed) is taken.
             List<Boolean> writes = interruptedPulseWrites(() -> {
-                clock.advance(31L * 60_000L);
+                clock.advance(elapsedMs);
+                if (manualOff) KeepADB.setEnabled(context, false, "app");
                 if (android17) KeepADB.noteNetworkChanged();
             });
 
-            assertEquals("no enable write after the deadline: " + writes,
-                    Collections.singletonList(false), writes);
-            assertTrue(KeepADBDiagnostics.export(context).contains("stage=enable reason=timer_expired"));
+            if (manualOff) {
+                assertFalse("the pulse must have started", writes.isEmpty());
+                assertFalse("no transient restore after manual off: " + writes, writes.contains(true));
+                assertFalse(KeepADBTimer.isActive(context));
+            } else if (elapsedMs < 30 * 60_000L) {
+                assertEquals(Arrays.asList(false, true), writes);
+            } else {
+                assertEquals("no enable write at the deadline", Collections.singletonList(false), writes);
+                assertTrue(KeepADBDiagnostics.export(context).contains("stage=enable reason=timer_expired"));
+            }
         } finally {
             KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
             KeepADBTimer.resetForTesting();

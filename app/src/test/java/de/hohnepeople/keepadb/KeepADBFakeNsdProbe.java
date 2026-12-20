@@ -7,17 +7,13 @@ import android.net.nsd.NsdServiceInfo;
  * Records what {@link KeepADBEndpoint} asks of mDNS discovery, so a test can assert call counts
  * and drive {@code stop()} without a real {@code NsdManager} or a real mDNS responder (#249).
  *
- * <p>This fake deliberately does not attempt to simulate a successful resolve with real host/
- * port data: {@link NsdServiceInfo} is a {@code final} platform class whose setters are no-ops
- * under the project's JVM-only, Robolectric-free unit test setup (see AGP's mockable-android.jar
- * with {@code returnDefaultValues=true}), so a resolved instance's {@code getHost()}/{@code
- * getPort()}/{@code getServiceType()} cannot be made to return real data here. Tests instead
- * cover what's independent of that data: call counts, listener replacement, and cancellation.
+ * <p>Tests drive the captured callbacks. Use Robolectric for populated service records.
  */
 final class KeepADBFakeNsdProbe implements KeepADBNsdProbe {
     NsdManager.DiscoveryListener discoveryListener;
     NsdManager.ResolveListener resolveListener;
     NsdServiceInfo lastResolveRequest;
+    int resolveServiceCallCount;
     int discoverServicesCallCount;
     int stopServiceDiscoveryCallCount;
 
@@ -29,6 +25,7 @@ final class KeepADBFakeNsdProbe implements KeepADBNsdProbe {
 
     @Override
     public void resolveService(NsdServiceInfo serviceInfo, NsdManager.ResolveListener listener) {
+        resolveServiceCallCount++;
         lastResolveRequest = serviceInfo;
         resolveListener = listener;
     }

@@ -2,14 +2,10 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.net.nsd.NsdManager;
-import android.net.nsd.NsdServiceInfo;
 
 import org.junit.Test;
 
@@ -20,15 +16,7 @@ import org.junit.Test;
  * independent of {@link KeepADB}'s static toggle state, which is covered separately in {@link
  * KeepADBToggleSchedulingTest} and {@link KeepADBRecoveryPulseInterruptionTest}.
  *
- * <p>Two of the issue's listed scenarios -- an mDNS endpoint that cannot be reached, and
- * endpoint invalidation during verification -- are NOT covered here. Both require a resolved
- * {@link NsdServiceInfo} whose {@code getHost()}/{@code getPort()}/{@code getServiceType()}
- * return real data, but {@code NsdServiceInfo} is a {@code final} platform class whose setters
- * are no-ops under this project's Robolectric-free, JVM-only unit test setup (AGP's mockable
- * android.jar with {@code returnDefaultValues=true} strips every method body uniformly, and a
- * final class can't be subclassed to work around it). Exercising those two paths would need
- * either Robolectric or an instrumented/emulator test, both outside this project's current
- * testing approach.
+ * <p>See {@link KeepADBEndpointResolveQueueTest} for populated service callbacks under Robolectric.
  */
 public class KeepADBEndpointDiscoveryTest {
 
@@ -57,15 +45,13 @@ public class KeepADBEndpointDiscoveryTest {
     }
 
     @Test
-    public void stopTearsDownCleanlyAndIgnoresStaleCallbacksAfterward() {
+    public void stopCancelsScheduledWorkAndStopsDiscovery() {
         KeepADBFakeNsdProbe nsdProbe = new KeepADBFakeNsdProbe();
         KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
         KeepADBEndpoint endpoint = new KeepADBEndpoint(new FakeContext(), nsdProbe, scheduler);
         RecordingListener listener = new RecordingListener();
 
         endpoint.discover(listener, false);
-        NsdManager.DiscoveryListener staleDiscoveryListener = nsdProbe.discoveryListener;
-        assertNotNull(staleDiscoveryListener);
 
         // Simulates e.g. Wi-Fi loss: something external (KeepADBEndpointCoordinator.invalidateEndpoint)
         // calls stop() while discovery is still in progress.
@@ -73,12 +59,6 @@ public class KeepADBEndpointDiscoveryTest {
         assertEquals(1, nsdProbe.stopServiceDiscoveryCallCount);
         assertFalse("stop() must cancel the pending overall-timeout/watchdog callbacks",
                 scheduler.hasAnyPending());
-
-        // A stale mDNS callback arriving after stop() (generation now mismatched) must be a
-        // safe no-op, not attempt to resolve a service from an abandoned discovery session.
-        staleDiscoveryListener.onServiceFound(new NsdServiceInfo());
-        assertNull("a stale onServiceFound after stop() must never trigger a resolve",
-                nsdProbe.lastResolveRequest);
     }
 
     @Test
