@@ -1,4 +1,4 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.endpoint.discovery;
 
 import android.net.wifi.WifiManager;
 

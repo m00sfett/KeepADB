@@ -7,6 +7,8 @@ import static org.junit.Assert.assertNotNull;
 import android.content.Context;
 import android.content.ContextWrapper;
 
+import de.hohnepeople.keepadb.endpoint.discovery.KeepADBMulticastLock;
+
 import org.junit.Test;
 
 /**

@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 
+import de.hohnepeople.keepadb.endpoint.discovery.KeepADBNsdProbe;
+
 /**
  * Records what {@link KeepADBEndpoint} asks of mDNS discovery, so a test can assert call counts
  * and drive {@code stop()} without a real {@code NsdManager} or a real mDNS responder (#249).

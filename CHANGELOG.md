@@ -36,6 +36,12 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [Unreleased]
+
+### Changed
+
+- Isolate Android discovery adapters behind the endpoint discovery interfaces (#1246).
+
 ## [1.17.6] - 2026-12-20
 
 ### Added

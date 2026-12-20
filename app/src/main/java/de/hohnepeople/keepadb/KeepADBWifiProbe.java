@@ -2,7 +2,7 @@ package de.hohnepeople.keepadb;
 
 /**
  * Test-only override for {@link KeepADBNetwork#isWifiConnected()} (#303), matching the existing
- * {@link KeepADBNsdProbe}/{@link KeepADBScheduler} seam pattern {@link KeepADBEndpointDiscoveryTest}
+ * {@code KeepADBNsdProbe}/{@link KeepADBScheduler} seam pattern {@link KeepADBEndpointDiscoveryTest}
  * already uses: production always runs the real transport-capability check in {@link
  * KeepADBNetwork}, and only a test replaces it, via {@link
  * KeepADBNetwork#setWifiConnectivityOverrideForTesting(KeepADBWifiProbe)}, to drive every caller
