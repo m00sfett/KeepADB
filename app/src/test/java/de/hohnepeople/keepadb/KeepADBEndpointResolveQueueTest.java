@@ -14,6 +14,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.net.InetAddress;
 import java.util.ArrayDeque;
 import java.util.Queue;
 
@@ -94,16 +95,23 @@ public class KeepADBEndpointResolveQueueTest {
     }
 
     @Test
-    public void lateResolutionAfterWatchdogCannotConsumeTheNextAttemptsSlot() {
-        assertLateCallbackIgnored(false);
+    public void lateResolutionAfterWatchdogCannotConsumeTheNextAttemptsSlot() throws Exception {
+        assertLateCallbackIgnored(Callback.HOSTLESS);
     }
 
     @Test
-    public void lateFailureAfterWatchdogCannotConsumeTheNextAttemptsSlot() {
-        assertLateCallbackIgnored(true);
+    public void lateFailureAfterWatchdogCannotConsumeTheNextAttemptsSlot() throws Exception {
+        assertLateCallbackIgnored(Callback.FAILURE);
     }
 
-    private void assertLateCallbackIgnored(boolean failure) {
+    @Test
+    public void latePopulatedResultCannotDisplaceTheCurrentResolve() throws Exception {
+        assertLateCallbackIgnored(Callback.FOREIGN_HOST);
+    }
+
+    private enum Callback { HOSTLESS, FAILURE, FOREIGN_HOST }
+
+    private void assertLateCallbackIgnored(Callback callback) throws Exception {
         KeepADBFakeNsdProbe probe = new KeepADBFakeNsdProbe();
         KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
         KeepADBEndpoint endpoint = new KeepADBEndpoint(RuntimeEnvironment.getApplication(), probe, scheduler);
@@ -119,12 +127,20 @@ public class KeepADBEndpointResolveQueueTest {
         assertSame(second, probe.lastResolveRequest);
         NsdManager.ResolveListener current = probe.resolveListener;
 
-        // A result without a host advances the queue only for the current attempt.
-        if (failure) timedOut.onResolveFailed(first, NsdManager.FAILURE_INTERNAL_ERROR);
+        // A foreign address rejects the current candidate before any socket is opened.
+        // The stale callback must not advance the queue through that rejection.
+        if (callback == Callback.FOREIGN_HOST) {
+            for (NsdServiceInfo record : new NsdServiceInfo[] { first, second }) {
+                record.setHost(InetAddress.getByName("192.0.2.7"));
+                record.setPort(41000);
+            }
+        }
+        if (callback == Callback.FAILURE) timedOut.onResolveFailed(first, NsdManager.FAILURE_INTERNAL_ERROR);
         else timedOut.onServiceResolved(first);
         assertEquals(2, probe.resolveServiceCallCount);
         assertSame(second, probe.lastResolveRequest);
-        current.onServiceResolved(second);
+        if (callback == Callback.FAILURE) current.onResolveFailed(second, NsdManager.FAILURE_INTERNAL_ERROR);
+        else current.onServiceResolved(second);
         assertEquals(3, probe.resolveServiceCallCount);
         assertSame(third, probe.lastResolveRequest);
         endpoint.stop();

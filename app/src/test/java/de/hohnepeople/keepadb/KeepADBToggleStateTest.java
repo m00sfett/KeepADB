@@ -231,11 +231,12 @@ public class KeepADBToggleStateTest {
         assertTrue(state.isCurrentIntent(replacement));
         state.requestToggle(true, 101_000, false);
         assertTrue(state.lastDesiredOn());
+        long generation = state.noteNetworkChanged();
         state.rollbackIntent(previous);
         assertTrue(state.isUserDisabled());
         assertFalse(state.lastDesiredOn());
         assertFalse(state.isCurrentIntent(pulse));
         assertFalse(state.isCurrentIntent(replacement));
-        assertEquals(state.noteNetworkChanged(), state.currentNetworkGeneration());
+        assertEquals(generation, state.currentNetworkGeneration());
     }
 }

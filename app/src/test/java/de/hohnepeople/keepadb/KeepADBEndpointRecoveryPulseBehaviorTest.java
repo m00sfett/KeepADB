@@ -429,7 +429,11 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
 
     private List<Boolean> interruptedPulseWrites(Runnable change) {
         KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
-        NetworkChangingScheduler scheduler = new NetworkChangingScheduler(change);
+        NetworkChangingScheduler scheduler = new NetworkChangingScheduler(() -> {
+            assertEquals("pulse must switch off before the interruption",
+                    Collections.singletonList(false), gateway.writes);
+            change.run();
+        });
         KeepADB.setGatewayForTesting(gateway);
         KeepADB.setSchedulerForTesting(scheduler);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
