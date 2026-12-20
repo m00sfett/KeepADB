@@ -3,6 +3,14 @@
 Thank you for your interest. Before changing permissions, network behavior, notifications, or
 Keep-Alive, also read the [security policy](SECURITY.md).
 
+## Endpoint discovery boundary
+
+Only `KeepADBEndpoint` uses `endpoint.discovery` in production. It owns callbacks,
+timeouts, cancellation and lock lifetime. The package wraps Android NSD and multicast
+locks behind two interfaces and creates them through `DiscoveryAdapters`. Keep concrete
+adapters package-private and dependencies one-way. The shared scheduler and port
+fallback stay outside this package. Keep coordinator fakes beside their root-package tests.
+
 ## Development environment
 
 The standard local verification requires:

@@ -6,6 +6,11 @@ import android.net.nsd.NsdServiceInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.util.Log;
+
+import de.hohnepeople.keepadb.endpoint.discovery.DiscoveryAdapters;
+import de.hohnepeople.keepadb.endpoint.discovery.KeepADBMulticastLock;
+import de.hohnepeople.keepadb.endpoint.discovery.KeepADBNsdProbe;
+
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -104,7 +109,8 @@ final class KeepADBEndpoint {
     private long prePulseScanGeneration = -1;
 
     KeepADBEndpoint(Context context) {
-        this(context, defaultNsdProbe(context), new KeepADBAndroidScheduler(), null, true);
+        this(context, DiscoveryAdapters.nsdProbe(context.getApplicationContext()),
+                new KeepADBAndroidScheduler(), null, true);
     }
 
     /** Package-visible so tests can substitute a fake probe/scheduler (#249). */
@@ -125,24 +131,8 @@ final class KeepADBEndpoint {
         appContext = context.getApplicationContext();
         this.nsdProbe = nsdProbe;
         this.scheduler = scheduler;
-        if (multicastLockOverride != null) {
-            multicastLock = multicastLockOverride;
-        } else {
-            WifiManager wifiManager = (WifiManager) appContext.getSystemService(Context.WIFI_SERVICE);
-            if (wifiManager != null) {
-                WifiManager.MulticastLock lock =
-                        wifiManager.createMulticastLock("de.hohnepeople.keepadb.KeepADBEndpoint");
-                lock.setReferenceCounted(false);
-                multicastLock = new KeepADBAndroidMulticastLock(lock);
-            } else {
-                multicastLock = null;
-            }
-        }
-    }
-
-    private static KeepADBNsdProbe defaultNsdProbe(Context context) {
-        NsdManager nsdManager = (NsdManager) context.getApplicationContext().getSystemService(Context.NSD_SERVICE);
-        return nsdManager == null ? null : new KeepADBAndroidNsdProbe(nsdManager);
+        multicastLock = multicastLockOverride != null
+                ? multicastLockOverride : DiscoveryAdapters.multicastLock(appContext);
     }
 
     synchronized void discover(Listener listener, boolean allowRecoveryPulse) {
