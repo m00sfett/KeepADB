@@ -1323,4 +1323,36 @@ public class KeepADBTimerTest {
         assertNotNull(shadowOf(context.getSystemService(AlarmManager.class)).getNextScheduledAlarm());
     }
 
+
+    @Test
+    public void permissionFailureAtExpirySurvivesProcessRecreationUntilOffSucceeds() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_15, "test");
+        drainToggles();
+        assertTrue(gateway.isEnabled(context));
+        gateway.writes.clear();
+        // Preflight still sees a grant, but the platform rejects the actual write.
+        gateway.setWriteThrowsSecurityException(true);
+        clock.advance(15 * MINUTE);
+        assertTrue(KeepADBTimer.finishIfExpired(context));
+        drainToggles();
+        assertTrue(gateway.writes.contains(false));
+        assertTrue(gateway.isEnabled(context));
+        assertTrue(KeepADBTimer.isShutdownPending(context));
+        assertTrue(notices.isEmpty());
+
+        KeepADB.resetForTesting();
+        KeepADBTimer.resetForTesting();
+        KeepADBTimer.setClockForTesting(clock);
+        KeepADB.setGatewayForTesting(gateway);
+        assertTrue(KeepADBTimer.isShutdownPending(context));
+        assertFalse(KeepADBPreferences.isKeepAliveEffective(context));
+        gateway.setWriteThrowsSecurityException(false);
+        KeepADBTimer.settleShutdown(context);
+        drainToggles();
+        assertFalse(gateway.isEnabled(context));
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertFalse(gateway.writes.contains(true));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
 }

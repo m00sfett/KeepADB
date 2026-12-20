@@ -495,4 +495,23 @@ public class KeepADBTrustMigrationTest {
     private SharedPreferences prefs() {
         return context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE);
     }
+
+    @Test
+    public void retryingLegacyInitializationPreservesTheAllowlistAndItsDecisions() {
+        Legacy legacy = new Legacy("allowlist", false, true, false);
+        legacy.seed(prefs(), false);
+        Map<String, Object> expected = new HashMap<>(prefs().getAll());
+        expected.put("trusted_network_mode_initialized", true);
+        for (int pass = 0; pass < 2; pass++) {
+            // Simulate losing the marker while the old installation's data survives.
+            prefs().edit().remove("trusted_network_mode_initialized").commit();
+            assertEquals(KeepADBTrustedNetwork.MODE_ALLOWLIST, KeepADBTrustedNetwork.getMode(context));
+            for (String[] network : NETWORKS) {
+                connectTo(network[0], network[1]);
+                assertEquals(legacy.oldTrusted(network[0], network[1]),
+                        KeepADBTrustedNetwork.isCurrentNetworkTrusted(context));
+            }
+            assertEquals(expected, prefs().getAll());
+        }
+    }
 }

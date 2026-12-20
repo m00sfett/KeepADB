@@ -81,4 +81,18 @@ public class KeepADBDeadlineTest {
         assertFalse(KeepADBDeadline.isSameBoot(base, ELAPSED - 1L, BOOT));
         assertTrue(KeepADBDeadline.isSameBoot(base, ELAPSED, BOOT));
     }
+
+    @Test
+    public void bootZeroIsReadableEvenAtTheFirstTick() {
+        KeepADBDeadline.Base first = new KeepADBDeadline.Base(HOUR, WALL, ELAPSED, 0);
+        assertTrue(KeepADBDeadline.isSameBoot(first, ELAPSED, 0));
+        assertEquals(HOUR, KeepADBDeadline.remainingMs(first, WALL, ELAPSED, 0));
+        assertFalse(KeepADBDeadline.endedForSafety(first, WALL + HOUR, ELAPSED + HOUR, 0));
+        assertFalse(KeepADBDeadline.isSameBoot(first, ELAPSED, -1));
+    }
+
+    @Test
+    public void equalWallTimeAfterRestartIsNotAClockRollback() {
+        assertEquals(HOUR, KeepADBDeadline.remainingMs(base, WALL, 0L, BOOT + 1));
+    }
 }
