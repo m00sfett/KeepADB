@@ -29,7 +29,6 @@ public class KeepADBTest {
     public void constantsArePlausible() {
         assertTrue(KeepADB.TOGGLE_COOLDOWN_MS >= 1000);
         assertTrue(KeepADB.RECOVERY_PULSE_OFF_MS >= 500);
-        assertEquals("adb_wifi_enabled", KeepADB.KEY);
     }
 
     @Test

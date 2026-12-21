@@ -25,7 +25,6 @@ import java.util.function.Consumer;
  */
 final class KeepADB {
     private static final String TAG = "KeepADB";
-    static final String KEY = "adb_wifi_enabled";
 
     // Kept on KeepADB as the public names callers and tests already use; the values (and the
     // reasoning behind them) live with the state machine that applies them.
@@ -327,7 +326,7 @@ final class KeepADB {
     private static volatile long lastReadFailedDiagnosticAtMs = Long.MIN_VALUE / 2;
 
     /**
-     * #1192: from Android 17 (API 37, "ADB Wi-Fi 2.0") the system keeps {@link #KEY} at 1 across
+     * #1192: from Android 17 (API 37, "ADB Wi-Fi 2.0") the system keeps {@code adb_wifi_enabled} at 1 across
      * Wi-Fi loss and reboot and stops or restarts the listener itself, so 1 means "wanted", not
      * "listening". Before that, losing Wi-Fi reset the setting to 0.
      */

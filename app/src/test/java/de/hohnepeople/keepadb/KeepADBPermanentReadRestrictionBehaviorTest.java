@@ -184,7 +184,7 @@ public class KeepADBPermanentReadRestrictionBehaviorTest {
 
             // Must not throw.
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             // Past the TOGGLE_COOLDOWN_MS debounce, short of the first 60s heartbeat tick.
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(5_000));
 

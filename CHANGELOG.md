@@ -40,6 +40,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Keep the Wifi-ADB setting key and observer URI lookup together in the Android settings adapter (#1246).
 - Isolate address masking and webhook URL redaction in the privacy package (#1246).
 - Share widget text formatting and keep legacy overview sizing in the renderer (#1246).
 - Share Keep-Alive waiting reasons between the home status and timer without coupling their controllers (#1246).

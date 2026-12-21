@@ -686,7 +686,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
 
             // Trigger content observer
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             Notification prompt = postedPrompt();
@@ -819,7 +819,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             assertTrue(KeepADB.isManualIntentPending());
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             assertTrue("the observer's re-enable must have been refused because of the pending tap",
@@ -874,7 +874,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             assertFalse(permissionMissingPosted());
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             assertFalse(KeepADB.isManualIntentPending());
@@ -932,7 +932,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             gateway.writes.clear();
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             assertEquals("the observer must really have attempted the write",
@@ -986,7 +986,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             assertFalse(permissionMissingPosted());
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             assertTrue(KeepADBDiagnostics.export(context).contains("reason=security_exception"));
@@ -1018,7 +1018,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
                             : () -> KeepADB.setEnabled(context, false, "app"))) {
                 if (viaObserver) {
                     controller.get().getAdbContentObserverForTesting()
-                            .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                            .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
                 } else {
                     controller.get().recheckAndEnable();
                 }
@@ -1280,7 +1280,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             // relying on onStartCommand's own initial recheckAndEnable() here -- it lands inside
             // its own 300ms internal throttle in this test environment and is a no-op.)
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             android.os.SystemClock.sleep(1600);
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600));
 
@@ -1290,7 +1290,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             // The exact real-world trigger from #496: the OS reverts the accepted write, which
             // re-fires this very ContentObserver.
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
 
             assertEquals("the ContentObserver must not retry into a blocked backoff either",
@@ -1325,7 +1325,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             ShadowLooper.idleMainLooper();
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             android.os.SystemClock.sleep(1600);
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600));
 
@@ -1338,7 +1338,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
             // the real world: the momentary "on" of our own write and the revert back to "off".
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper();
             assertEquals("the revert must not start a fresh unbounded cycle",
                     1, gateway.writes.size());
@@ -1350,7 +1350,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
                     KeepADB.isAutomaticEnableBackoffBlocked());
 
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             android.os.SystemClock.sleep(1600);
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600));
             assertEquals("exactly one automatic attempt per cycle, as #496 specifies",
@@ -1873,7 +1873,7 @@ public class KeepADBServiceLifecycleRobolectricTest {
 
             // Simulate the system ContentObserver firing during the pulse's 800 ms off pause.
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS);
             assertEquals("ContentObserver must not schedule or preempt during pulse (#1177)",
                     java.util.Arrays.asList(false), gateway.writes);

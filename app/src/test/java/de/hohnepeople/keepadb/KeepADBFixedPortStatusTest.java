@@ -131,7 +131,7 @@ public class KeepADBFixedPortStatusTest {
                 text(activity, R.id.settings_fixed_port_status));
 
         gateway.setEnabledByUser(false);
-        android.provider.Settings.Global.putInt(context.getContentResolver(), KeepADB.KEY, 0);
+        android.provider.Settings.Global.putInt(context.getContentResolver(), "adb_wifi_enabled", 0);
         shadowOf(Looper.getMainLooper()).idle();
 
         assertEquals(context.getString(R.string.fixed_port_status_wifi_adb_off),
