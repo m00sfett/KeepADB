@@ -151,7 +151,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
      * FLAG_RECEIVER_FOREGROUND), whose window is 60 s; the hold stays well below it.
      */
     static final long REPORT_NOW_MAX_HOLD_MS =
-            (PendingWebhookCleanupStore.MAX_PENDING_CLEANUPS + 2) * 2L * KeepADBHttpTransport.TIMEOUT_MS
+            (PendingWebhookCleanupStore.MAX_PENDING_CLEANUPS + 2) * KeepADBHttpDeadline.TOTAL_MS
                     + 4_000L;
 
     /**

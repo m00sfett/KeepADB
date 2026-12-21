@@ -18,8 +18,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * lookups show up in diagnostics.
  */
 final class KeepADBHttpDeadline {
+    static final int TIMEOUT_MS = 2_000;
+
     /** The connect plus one read, the per-request bound the callers already plan with. */
-    static final long TOTAL_MS = 2L * KeepADBHttpTransport.TIMEOUT_MS;
+    static final long TOTAL_MS = 2L * TIMEOUT_MS;
 
     private static final ScheduledExecutorService WATCHDOG =
             Executors.newSingleThreadScheduledExecutor(runnable -> {

@@ -51,7 +51,7 @@ public class KeepADBHttpTransportContractTest {
                     Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers));
             fields.add(field.getName());
         }
-        assertEquals(new HashSet<>(Arrays.asList("TAG", "TIMEOUT_MS")), fields);
+        assertEquals(java.util.Collections.singleton("TAG"), fields);
 
         Set<String> methods = new HashSet<>();
         for (Method method : type.getDeclaredMethods()) {
@@ -80,16 +80,18 @@ public class KeepADBHttpTransportContractTest {
     }
 
     @Test
+    public void requestTimeoutsMatchTheWebhookBudget() {
+        assertEquals(2_000, KeepADBHttpDeadline.TIMEOUT_MS);
+        assertEquals(4_000L, KeepADBHttpDeadline.TOTAL_MS);
+    }
+
+    @Test
     public void everyRequestKeepsTheHttpConfigurationAndReleasesTheConnection() throws IOException {
         String code = withoutComments(read(SOURCE_DIRECTORY + ADAPTER));
 
-        // Package-private since #893: the report-now hold is derived from it.
-        assertEquals(1, count(code, "    static final int TIMEOUT_MS = 2000;"));
         assertEquals("redirects are disabled for POST and DELETE", 2,
                 count(code, "conn.setInstanceFollowRedirects(false);"));
         assertEquals("redirects are never enabled", 0, count(code, "FollowRedirects(true"));
-        assertEquals(2, count(code, "conn.setConnectTimeout(TIMEOUT_MS);"));
-        assertEquals(2, count(code, "conn.setReadTimeout(TIMEOUT_MS);"));
         assertEquals("every HTTP answer of POST and DELETE is judged by TransportResult.http", 2,
                 count(code, "return TransportResult.http(code);"));
         // #1049: the 2xx rule lives in the result type, once.
@@ -106,6 +108,8 @@ public class KeepADBHttpTransportContractTest {
 
         for (String signature : new String[] {"public TransportResult postJson(", "public TransportResult delete("}) {
             String body = bodyOf(code, signature);
+            assertEquals(1, count(body, "conn.setConnectTimeout(KeepADBHttpDeadline.TIMEOUT_MS);"));
+            assertEquals(1, count(body, "conn.setReadTimeout(KeepADBHttpDeadline.TIMEOUT_MS);"));
             assertTrue(signature + " must release the connection in a finally block",
                     Pattern.compile("finally\\s*\\{\\s*if\\s*\\(\\s*conn\\s*!=\\s*null\\s*\\)\\s*\\{\\s*"
                             + "conn\\.disconnect\\(\\);\\s*\\}\\s*\\}").matcher(body).find());

@@ -315,7 +315,8 @@ public class KeepADBWebhookAlertTest {
      */
     @Test
     public void reportNowHoldCoversTheRequestsBeforeThePostWithinTheBroadcastWindow() {
-        long perRequest = 2L * KeepADBHttpTransport.TIMEOUT_MS;
+        assertEquals(28_000L, KeepADBReceiver.REPORT_NOW_MAX_HOLD_MS);
+        long perRequest = KeepADBHttpDeadline.TOTAL_MS;
         long beforeAndIncludingPost = (PendingWebhookCleanupStore.MAX_PENDING_CLEANUPS + 2) * perRequest;
         assertTrue("the POST is dispatched before the broadcast is released",
                 KeepADBReceiver.REPORT_NOW_MAX_HOLD_MS > beforeAndIncludingPost);
