@@ -23,14 +23,6 @@ import android.text.format.DateUtils;
  */
 final class KeepADBOverviewContent {
 
-    /** Masks a withheld value; the same five dots as the control widget's port. */
-    static final String HIDDEN = "•••••";
-
-    /** Joins a state and its detail ("Waiting · no Wi-Fi"); a symbol, not a word to translate. */
-    static String withDetail(String state, String detail) {
-        return state + " · " + detail;
-    }
-
     /** One informational row: a value and the full sentence TalkBack reads for it. */
     static final class Row {
         final String label;
@@ -133,7 +125,8 @@ final class KeepADBOverviewContent {
                         KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
             }
             String value = p.detailsHidden
-                    ? withDetail(ctx.getString(R.string.tile_state_connected), HIDDEN)
+                    ? KeepADBWidgetContent.withDetail(ctx.getString(R.string.tile_state_connected),
+                            KeepADBWidgetContent.HIDDEN)
                     : ctx.getString(R.string.tile_state_connected);
             return new Row(label, p.fixedPort.label(ctx, value), p.fixedPort.shortLabel(ctx, value),
                     KeepADBWidgetContent.Style.ON, R.drawable.ic_widget_adb);
@@ -158,7 +151,7 @@ final class KeepADBOverviewContent {
         }
         String value;
         if (p.detailsHidden) {
-            value = HIDDEN;
+            value = KeepADBWidgetContent.HIDDEN;
         } else if (p.wifiName == null || p.wifiName.trim().isEmpty()) {
             value = ctx.getString(R.string.overview_wifi_name_unavailable);
         } else {
@@ -192,7 +185,7 @@ final class KeepADBOverviewContent {
         String state = ctx.getString(stateRes);
         int reasonRes = reasonText(reason);
         return reasonRes == 0 ? state
-                : withDetail(state, ctx.getString(reasonRes));
+                : KeepADBWidgetContent.withDetail(state, ctx.getString(reasonRes));
     }
 
     /** A short reason, or 0 when there is none to name. */

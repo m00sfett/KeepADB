@@ -35,6 +35,9 @@ final class KeepADBOverviewViews {
         }
     }
 
+    /** Legacy fallback when the launcher supplies no usable width. */
+    private static final int DEFAULT_WIDTH_DP = 152;
+
     /** From this width (scaled with the font size) the labelled wide shape fits. */
     static final float WIDE_DP = 250f;
 
@@ -49,7 +52,7 @@ final class KeepADBOverviewViews {
         int width = options == null ? 0 : options.getInt(landscape
                 ? android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
                 : android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-        return choose(width > 0 ? width : KeepADBOverviewWidget.DEFAULT_WIDTH_DP, fontScale);
+        return choose(width > 0 ? width : DEFAULT_WIDTH_DP, fontScale);
     }
 
     /** @param ctx a localized context */

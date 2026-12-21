@@ -187,8 +187,8 @@ public class KeepADBOverviewWidgetTest {
         gateway = new KeepADBFakeSettingsGateway(false);
         KeepADB.setGatewayForTesting(gateway);
         wifi.set(false);
-        assertEquals(KeepADBOverviewContent.withDetail(name(R.string.widget_state_waiting),
-                name(R.string.overview_reason_no_wifi)), content(false).keepAlive.value);
+        assertEquals(name(R.string.widget_state_waiting) + " · "
+                + name(R.string.overview_reason_no_wifi), content(false).keepAlive.value);
         assertEquals(name(R.string.overview_wifi_none), content(false).wifi.value);
     }
 
@@ -247,8 +247,8 @@ public class KeepADBOverviewWidgetTest {
 
         KeepADBOverviewContent c = content(false);
         assertEquals(Click.OPEN_NETWORK, c.cardClick);
-        assertEquals(KeepADBOverviewContent.withDetail(name(R.string.widget_state_paused),
-                name(R.string.overview_reason_untrusted)), c.keepAlive.value);
+        assertEquals(name(R.string.widget_state_paused) + " · "
+                + name(R.string.overview_reason_untrusted), c.keepAlive.value);
         // #959: the Protection page, at the level (before: the network card of Settings).
         assertEquals(ProtectionActivity.class.getName(), shadowOf(
                 KeepADBWidgetActions.forClick(context, c.cardClick)).getSavedIntent()
@@ -382,13 +382,16 @@ public class KeepADBOverviewWidgetTest {
         for (boolean global : new boolean[] {false, true}) {
             KeepADBPreferences.setWidgetPrivacyEnabled(context, global);
             boolean perWidget = !global;
+            KeepADBOverviewContent hidden = content(perWidget);
+            assertEquals("•••••", hidden.wifi.value);
+            assertEquals(name(R.string.tile_state_connected) + " · •••••", hidden.adb.value);
             for (Shape shape : Shape.values()) {
                 String text = allText(render(shape, perWidget));
                 assertFalse(shape + ": host", text.contains(HOST));
                 assertFalse(shape + ": port", text.contains(String.valueOf(PORT)));
                 assertFalse(shape + ": Wi-Fi name", text.contains(SSID));
                 assertFalse(shape + ": URL", text.contains("register.example"));
-                assertTrue(shape + ": masked", text.contains(KeepADBOverviewContent.HIDDEN));
+                assertTrue(shape + ": masked", text.contains("•••••"));
             }
         }
         // Visible by default, and the URL never at all.

@@ -26,9 +26,6 @@ import android.widget.RemoteViews;
  * never collide.
  */
 public class KeepADBOverviewWidget extends AppWidgetProvider {
-    /** The declared default size (Android 11 without options): about 2x2. */
-    static final int DEFAULT_WIDTH_DP = 152;
-
     /**
      * Placement and boot. Renders, keeps the setting watched and asks the endpoint coordinator for
      * one refresh, for the same reason as the control widget ({@link KeepADBWidget#onUpdate}).
