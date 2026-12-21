@@ -2,7 +2,6 @@ package de.hohnepeople.keepadb;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -52,15 +50,10 @@ final class NetworkListRenderer {
     private final LinearLayout root;
     private final Runnable onChanged;
     private final Set<String> expandedGroups = new HashSet<>();
-    /** #767: the current-network card drawn for the setup assistant, see {@link #renderCurrentForAssistant}. */
-    private boolean assistantMode;
-    /** #904: the reveal scope of the part this renderer draws (the list screen or the assistant page). */
-    private String scope = KeepADBPrivacy.SCOPE_NETWORK_LIST;
     private boolean glossaryOpen;
     private final NetworkListDialogs dialogs;
     private final NetworkListViews views;
 
-    private Map<String, Integer> frequencies;
     /** #799: the access point to highlight once, and the view drawn for it by the last render. */
     private String highlightBssid;
     private View highlightView;
@@ -70,12 +63,8 @@ final class NetworkListRenderer {
         this.activity = activity;
         this.root = root;
         this.onChanged = onChanged;
-        this.views = new NetworkListViews(activity, this);
-        this.dialogs = new NetworkListDialogs(activity, this, onChanged);
-    }
-
-    Context shown() {
-        return KeepADBPrivacy.scoped(activity, scope);
+        this.views = new NetworkListViews(activity);
+        this.dialogs = new NetworkListDialogs(activity, views, onChanged);
     }
 
     /** Dismisses the open dialog, if any; derived from live data and never restored. */
@@ -103,11 +92,11 @@ final class NetworkListRenderer {
         highlightView = null;
         root.removeAllViews();
         root.setVisibility(View.VISIBLE);
-        frequencies = KeepADBAccessPointBand.read(activity);
+        views.refreshBands();
 
         // #949: the networks come first, the settings and the glossary after them, so the place
         // to act on the current or a recently asked network is at the top of the page.
-        if (KeepADBNetworkDisplay.hidden(shown())) {
+        if (KeepADBNetworkDisplay.hidden(views.shown())) {
             highlightBssid = null;
             addHiddenPlaceholder();
         } else {
@@ -152,12 +141,11 @@ final class NetworkListRenderer {
      * #758 is gone.
      */
     void renderCurrentForAssistant() {
-        assistantMode = true;
-        scope = KeepADBPrivacy.SCOPE_ASSISTANT;
+        views.useAssistantMode();
         dismissDialog();
         root.removeAllViews();
         root.setVisibility(View.VISIBLE);
-        frequencies = KeepADBAccessPointBand.read(activity);
+        views.refreshBands();
         KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(activity);
         boolean wifiConnected = identity.isKnown() || KeepADBService.isWifiConnected(activity);
         KeepADBNetworkList.Snapshot snapshot =
@@ -243,7 +231,7 @@ final class NetworkListRenderer {
         Button show = views.stackedButton(activity.getString(R.string.networks_hidden_show), false,
                 v -> {
                     // #904: "Show" reveals this screen until it is left; the switch stays on.
-                    KeepADBPrivacy.reveal(activity, scope);
+                    KeepADBPrivacy.reveal(activity, views.scope());
                     onChanged.run();
                 });
         card.addView(show);
@@ -253,7 +241,7 @@ final class NetworkListRenderer {
     // --- Current network ---------------------------------------------------------------------
 
     private void addCurrent(KeepADBNetworkList.Current current, KeepADBNetworkIdentity identity) {
-        if (!assistantMode) root.addView(views.sectionHeading(R.string.networks_section_current, 16));
+        if (!views.assistantMode()) root.addView(views.sectionHeading(R.string.networks_section_current, 16));
         LinearLayout card = views.panel(R.drawable.bg_panel);
         views.setTopMargin(card, 8);
 
@@ -279,7 +267,7 @@ final class NetworkListRenderer {
         card.addView(views.text(activity.getString(R.string.network_cause_no_wifi), 13, R.color.night_muted));
         card.addView(views.stackedButton(activity.getString(R.string.network_action_wifi_settings), false,
                 v -> KeepADBNetworkActions.openWifiSettings(activity)));
-        if (assistantMode) addRecheck(card);
+        if (views.assistantMode()) addRecheck(card);
     }
 
     /** #767: the state changes outside this screen, so the assistant offers to read it again. */
@@ -311,7 +299,7 @@ final class NetworkListRenderer {
                         v -> KeepADBNetworkActions.openLocationSettings(activity)));
                 break;
             case SET_UP_BACKGROUND:
-                if (assistantMode) {
+                if (views.assistantMode()) {
                     // The identity is masked although everything is allowed: the lasting fix is
                     // the background grant, which only the app's system page can give.
                     card.addView(views.stackedButton(activity.getString(
@@ -323,15 +311,14 @@ final class NetworkListRenderer {
                 // The background grant is set up in the Settings card; the cause text names it.
                 break;
         }
-        if (assistantMode) addRecheck(card);
+        if (views.assistantMode()) addRecheck(card);
     }
 
     private void addReadableCurrent(LinearLayout card, KeepADBNetworkList.Current current) {
         // #904: masked while the app privacy switch is on and the screen has no "Show".
-        String name = KeepADBNetworkDisplay.ssid(shown(), current.ssid, null);
+        String name = KeepADBNetworkDisplay.ssid(views.shown(), current.ssid, null);
         KeepADBNetworkList.Row row = current.row;
-        int band = KeepADBAccessPointBand.bandOf(frequencies, current.bssid);
-        String bssidLine = KeepADBNetworkDisplay.bssidWithBand(shown(), current.bssid, band);
+        String bssidLine = views.bssidLine(current.bssid);
 
         card.addView(views.titleLine(name, false, views.statusBadge(current.status), 18));
         card.addView(views.monoLine(bssidLine));
@@ -339,11 +326,11 @@ final class NetworkListRenderer {
         boolean decide = current.status == KeepADBNetworkList.Status.UNKNOWN
                 || current.status == KeepADBNetworkList.Status.TRUSTED_BY_NAME
                 || current.legacyOnly;
-        if (KeepADBNetworkDisplay.hidden(shown()) && !decide) {
+        if (KeepADBNetworkDisplay.hidden(views.shown()) && !decide) {
             // A decision view brings its own "Show"; a card without one needs this.
             card.addView(views.stackedButton(activity.getString(R.string.networks_hidden_show), false,
                     v -> {
-                        KeepADBPrivacy.reveal(activity, scope);
+                        KeepADBPrivacy.reveal(activity, views.scope());
                         onChanged.run();
                     }));
         }
@@ -368,7 +355,7 @@ final class NetworkListRenderer {
         if (decide) {
             // The question is the one of the notification dialog (#766), not a dialog of this list.
             NetworkDecisionView decision = new NetworkDecisionView(activity);
-            decision.setPrivacyScope(scope);
+            decision.setPrivacyScope(views.scope());
             decision.setDecideLaterVisible(false);
             decision.bind(new KeepADBNetworkDecision.Pending(current.bssid, current.ssid),
                     new NetworkDecisionView.Listener() {
@@ -392,7 +379,7 @@ final class NetworkListRenderer {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             params.topMargin = views.dp(12);
             card.addView(decision, params);
-        } else if (assistantMode) {
+        } else if (views.assistantMode()) {
             if (current.status == KeepADBNetworkList.Status.BLOCKED) {
                 card.addView(views.stackedButton(activity.getString(R.string.onboarding_network_open_list),
                         false, v -> activity.startActivity(NetworkListActivity.intent(activity))));
@@ -457,9 +444,8 @@ final class NetworkListRenderer {
         views.setTopMargin(card, 8);
 
         boolean named = entry.ssid != null && !entry.ssid.isEmpty();
-        int band = KeepADBAccessPointBand.bandOf(frequencies, entry.bssid);
-        String bssidLine = KeepADBNetworkDisplay.bssidWithBand(shown(), entry.bssid, band);
-        String title = named ? KeepADBNetworkDisplay.ssid(shown(), entry.ssid, null) : bssidLine;
+        String bssidLine = views.bssidLine(entry.bssid);
+        String title = named ? KeepADBNetworkDisplay.ssid(views.shown(), entry.ssid, null) : bssidLine;
         card.addView(views.titleLine(title, !named, views.statusBadge(KeepADBNetworkList.Status.UNKNOWN), 15));
         if (named) card.addView(views.monoLine(bssidLine));
         // An absolute date and time: a relative span ("Vor 9 Stunden") starts upper case in some
@@ -626,9 +612,8 @@ final class NetworkListRenderer {
         views.setTopMargin(view, 8);
 
         String custom = row.customName == null ? null
-                : KeepADBNetworkDisplay.customName(shown(), row.customName);
-        int band = KeepADBAccessPointBand.bandOf(frequencies, row.bssid);
-        String bssidLine = KeepADBNetworkDisplay.bssidWithBand(shown(), row.bssid, band);
+                : KeepADBNetworkDisplay.customName(views.shown(), row.customName);
+        String bssidLine = views.bssidLine(row.bssid);
         String title = custom != null ? custom : bssidLine;
         view.addView(views.titleLine(title, custom == null, views.statusBadge(row.status), 15));
         if (custom != null) view.addView(views.monoLine(bssidLine));
@@ -647,21 +632,6 @@ final class NetworkListRenderer {
                 custom != null ? bssidLine : null, views.statusLabel(row.status), reason));
         view.setOnClickListener(v -> dialogs.showAccessPointDialog(row));
         return view;
-    }
-
-    /** The address of {@code bssid} with its band, as the list shows it (#1051: also for the dialog). */
-    String bssidLine(String bssid) {
-        int band = KeepADBAccessPointBand.bandOf(frequencies, bssid);
-        return KeepADBNetworkDisplay.bssidWithBand(shown(), bssid, band);
-    }
-
-    /** #767: whether this renderer draws the assistant's current-network card. */
-    boolean isAssistantMode() {
-        return assistantMode;
-    }
-
-    NetworkListViews views() {
-        return views;
     }
 
     // --- Location ----------------------------------------------------------------------------

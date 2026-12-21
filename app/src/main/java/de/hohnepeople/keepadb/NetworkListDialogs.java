@@ -13,17 +13,17 @@ import android.widget.Toast;
  * #1051: the dialogs of the "Networks" list, split out of {@link NetworkListRenderer}: what a tap
  * on a saved access point or on the Wi-Fi name of a group offers, the confirmation before a name
  * block is lifted, and the toast that says what an answer did. They only change what is already
- * saved (#762); the texts, badges and the privacy scope come from the renderer.
+ * saved (#762); the texts, badges and the privacy scope come from the shared views.
  */
 final class NetworkListDialogs {
     private final Activity activity;
-    private final NetworkListRenderer renderer;
+    private final NetworkListViews views;
     private final Runnable onChanged;
     private AlertDialog dialog;
 
-    NetworkListDialogs(Activity activity, NetworkListRenderer renderer, Runnable onChanged) {
+    NetworkListDialogs(Activity activity, NetworkListViews views, Runnable onChanged) {
         this.activity = activity;
-        this.renderer = renderer;
+        this.views = views;
         this.onChanged = onChanged;
     }
 
@@ -38,24 +38,24 @@ final class NetworkListDialogs {
     /** What a tap on a saved access point offers: only what changes something in its state. */
     void showAccessPointDialog(KeepADBNetworkList.Row row) {
         LinearLayout content = dialogContent();
-        String bssidLine = renderer.bssidLine(row.bssid);
+        String bssidLine = views.bssidLine(row.bssid);
         String custom = row.customName == null ? null
-                : KeepADBNetworkDisplay.customName(renderer.shown(), row.customName);
+                : KeepADBNetworkDisplay.customName(views.shown(), row.customName);
 
-        TextView title = renderer.views().condensed(custom != null ? custom : bssidLine, 18, R.color.title_yellow);
+        TextView title = views.condensed(custom != null ? custom : bssidLine, 18, R.color.title_yellow);
         title.setAccessibilityHeading(true);
         content.addView(title);
         if (row.ssid != null) {
-            content.addView(renderer.views().text(row.ssid, 15, R.color.night_text));
+            content.addView(views.text(row.ssid, 15, R.color.night_text));
         }
-        if (custom != null) content.addView(renderer.views().monoLine(bssidLine));
+        if (custom != null) content.addView(views.monoLine(bssidLine));
         LinearLayout status = new LinearLayout(activity);
         status.setOrientation(LinearLayout.VERTICAL);
         status.setPadding(0, KeepADBUiKit.dp(activity, 8), 0, 0);
-        status.addView(renderer.views().statusBadge(row.status));
+        status.addView(views.statusBadge(row.status));
         content.addView(status);
         if (row.status == KeepADBNetworkList.Status.BLOCKED) {
-            content.addView(renderer.views().text(renderer.views().reasonText(row.reason, row.ssid, row.entry != null), 13,
+            content.addView(views.text(views.reasonText(row.reason, row.ssid, row.entry != null), 13,
                     R.color.night_text));
         }
 
@@ -114,17 +114,17 @@ final class NetworkListDialogs {
     /** What a tap on the Wi-Fi name of a group offers. */
     void showNameDialog(String ssid, KeepADBNetworkList.Group group) {
         LinearLayout content = dialogContent();
-        TextView title = renderer.views().condensed(activity.getString(R.string.networks_group_dialog_head, ssid), 18,
+        TextView title = views.condensed(activity.getString(R.string.networks_group_dialog_head, ssid), 18,
                 R.color.title_yellow);
         title.setAccessibilityHeading(true);
         content.addView(title);
         if (group != null && !group.rows.isEmpty()) {
-            content.addView(renderer.views().text(activity.getString(R.string.networks_group_saved, group.rows.size()),
+            content.addView(views.text(activity.getString(R.string.networks_group_saved, group.rows.size()),
                     13, R.color.night_muted));
         }
         boolean blocked = KeepADBNetworkBlocklist.isSsidBlocked(activity, ssid);
         if (!blocked && KeepADBTrustedNetwork.isTrustByNameEnabled(activity)) {
-            TextView note = renderer.views().text(activity.getString(R.string.networks_group_comfort), 13,
+            TextView note = views.text(activity.getString(R.string.networks_group_comfort), 13,
                     R.color.text_yellow);
             note.setPadding(0, KeepADBUiKit.dp(activity, 8), 0, 0);
             content.addView(note);
@@ -153,7 +153,7 @@ final class NetworkListDialogs {
 
     /** Tells the user what an answer did, then redraws. */
     private void answer(KeepADBNetworkListActions.Outcome outcome, String ssid) {
-        String quoted = ssid == null ? "" : KeepADBNetworkDisplay.toastLabel(renderer.shown(), ssid, null);
+        String quoted = ssid == null ? "" : KeepADBNetworkDisplay.toastLabel(views.shown(), ssid, null);
         switch (outcome) {
             case TRUSTED:
                 toast(activity.getString(R.string.network_ap_allowed_toast,
@@ -204,7 +204,7 @@ final class NetworkListDialogs {
             if (action != null) action.run();
         };
         Button button = primary == null
-                ? renderer.views().plainButton(label, listener) : renderer.views().stackedButton(label, primary, listener);
+                ? views.plainButton(label, listener) : views.stackedButton(label, primary, listener);
         if (primary != null) KeepADBTouchGuard.guard(button); // #1210: every choice but cancel
         content.addView(button);
     }

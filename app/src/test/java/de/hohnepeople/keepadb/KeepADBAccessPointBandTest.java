@@ -201,7 +201,7 @@ public class KeepADBAccessPointBandTest {
             boolean allowedUser = name.equals("KeepADBAccessPointBand.java")
                     || name.equals("KeepADBNetworkDisplay.java")
                     || name.equals("NetworkListActivity.java")
-                    || name.equals("NetworkListRenderer.java")
+                    || name.equals("NetworkListViews.java")
                     || name.equals("KeepADBNetworkCard.java");
             if (!allowedUser) {
                 assertFalse(name + " must not use the display-only band data",
