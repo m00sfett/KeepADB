@@ -394,7 +394,7 @@ URL. The userinfo (anything before the host, such as a user name and password) a
 removed when the URL is saved (#377), but whatever stands in the path or the query is copied as it is.
 The path stays visible on screen in both states of the app switch, because
 `KeepADBUrlRedaction.forDisplay` keeps it; only the query is replaced by `?***`. Put a secret, such as
-a token, in the query string rather than in the path. Logs use the shorter `KeepADBUrlRedaction.forLog`
+a token, in the query string rather than in the path. Logs use the shorter `KeepADBUrlRedaction.forWebhookLog`
 form, which has neither the path nor the query marker.
 
 **Wifi-ADB timer (#1000):** a timer switches Wifi-ADB on for 15 minutes to 24 hours (at most 24 hours

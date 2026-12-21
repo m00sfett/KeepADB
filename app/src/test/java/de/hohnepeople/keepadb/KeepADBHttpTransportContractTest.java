@@ -64,7 +64,10 @@ public class KeepADBHttpTransportContractTest {
         Set<String> imports = new HashSet<>();
         Matcher matcher = Pattern.compile("(?m)^import\\s+(?:static\\s+)?([\\w.]+);").matcher(code);
         while (matcher.find()) imports.add(matcher.group(1));
-        assertEquals(new HashSet<>(Arrays.asList("android.util.Log", "java.io.IOException",
+        assertEquals(new HashSet<>(Arrays.asList("android.util.Log",
+                "de.hohnepeople.keepadb.privacy.KeepADBAddressMask",
+                "de.hohnepeople.keepadb.privacy.KeepADBUrlRedaction",
+                "java.io.IOException",
                 "java.io.OutputStream", "java.net.HttpURLConnection", "java.net.URL",
                 "java.nio.charset.StandardCharsets")), imports);
 

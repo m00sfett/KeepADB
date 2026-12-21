@@ -5,6 +5,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
+
 /**
  * #594: process-wide owner of the Wireless Debugging endpoint and its lifecycle.
  *

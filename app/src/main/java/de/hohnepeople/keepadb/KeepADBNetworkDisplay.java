@@ -2,6 +2,8 @@ package de.hohnepeople.keepadb;
 
 import android.content.Context;
 
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;

@@ -10,6 +10,8 @@ import android.net.LinkAddress;
 import android.net.LinkProperties;
 import android.net.NetworkCapabilities;
 
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;

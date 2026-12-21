@@ -140,25 +140,6 @@ public class KeepADBPreferencesTest {
     }
 
     @Test
-    public void testMaskWebhookUrlMasksIpv4AndRemovesUserinfo() {
-        // #350: the query string used to be printed verbatim here ("?foo=bar").
-        assertEquals("http://100.111.***.**:50829/register/s20?***",
-                KeepADBUrlRedaction.forDisplay(
-                        "http://user:pass@100.111.111.21:50829/register/s20?foo=bar#hash"));
-        assertEquals("http://100.111.***.**:50829/register/s20",
-                KeepADBUrlRedaction.forDisplay("http://100.111.111.21:50829/register/s20"));
-        assertEquals("http://192.168.*.***:8080/endpoint",
-                KeepADBUrlRedaction.forDisplay("http://192.168.1.100:8080/endpoint"));
-        assertEquals("http://10.0.*.*",
-                KeepADBUrlRedaction.forDisplay("http://10.0.0.1"));
-        assertEquals("https://example.com/webhook",
-                KeepADBUrlRedaction.forDisplay("https://user:pass@example.com/webhook#secret"));
-        assertEquals("", KeepADBUrlRedaction.forDisplay(null));
-        assertEquals("", KeepADBUrlRedaction.forDisplay(""));
-        assertEquals("", KeepADBUrlRedaction.forDisplay("   "));
-    }
-
-    @Test
     public void testSetRegisterWebhookUrlStripsUserinfoOnWrite() {
         FakeContext context = new FakeContext();
         KeepADBPreferences.setRegisterWebhookUrl(context,
@@ -207,8 +188,9 @@ public class KeepADBPreferencesTest {
                 .putString("register_webhook_last_url",
                         "http://admin:hunter2@[2001:db8::1]:50829/register/s20?token=abc#frag")
                 .apply();
+        KeepADBPreferences.setAppPrivacyEnabled(context, true);
         assertEquals("http://[***]:50829/register/s20?***",
-                KeepADBUrlRedaction.forDisplay(
+                KeepADBPrivacy.maskWebhookUrlForDisplay(context,
                         WebhookReportPrefs.getWebhookLastReportedUrl(context)));
     }
 

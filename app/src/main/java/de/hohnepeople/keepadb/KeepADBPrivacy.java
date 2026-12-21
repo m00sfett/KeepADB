@@ -12,6 +12,9 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
+import de.hohnepeople.keepadb.privacy.KeepADBUrlRedaction;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;

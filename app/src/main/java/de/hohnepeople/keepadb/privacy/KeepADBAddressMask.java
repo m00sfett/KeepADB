@@ -1,4 +1,4 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.privacy;
 
 import java.util.Locale;
 
@@ -31,7 +31,7 @@ import java.util.Locale;
  * userinfo, query and fragment handling stay in {@link KeepADBUrlRedaction}, which calls
  * {@link #maskIpv4Octets(String[], int)} for the host part so both surfaces share one rule.
  */
-final class KeepADBAddressMask {
+public final class KeepADBAddressMask {
 
     /** Stands in for every address part that is not the first one. */
     static final String MASKED = "***";
@@ -44,7 +44,7 @@ final class KeepADBAddressMask {
      * @param host may be {@code null}, a hostname, an IPv4 literal, or an IPv6 literal with or
      *             without surrounding brackets and with or without a zone id.
      */
-    static String maskHost(String host) {
+    public static String maskHost(String host) {
         if (host == null) return null;
         String trimmed = host.trim();
         if (trimmed.isEmpty()) return host;
@@ -66,12 +66,12 @@ final class KeepADBAddressMask {
 
     /**
      * Masks the host inside a {@code host:port} / {@code [v6]:port} endpoint as produced by
-     * {@link KeepADBEndpoint#formatEndpoint(String, int)}; the port stays visible.
+     * {@code KeepADBEndpoint.formatEndpoint}; the port stays visible.
      *
      * <p>A value that carries no recognisable port is masked as a bare host, so a partially
      * written or legacy stored endpoint is never rendered unmasked by accident.
      */
-    static String maskEndpointForDisplay(String hostOrIpWithPort) {
+    public static String maskEndpointForDisplay(String hostOrIpWithPort) {
         if (hostOrIpWithPort == null) return null;
         String trimmed = hostOrIpWithPort.trim();
         if (trimmed.isEmpty()) return hostOrIpWithPort;
@@ -105,7 +105,7 @@ final class KeepADBAddressMask {
      * value, a placeholder, a different notation -- is masked entirely to {@link #MASKED} rather
      * than shown as-is, so an unexpected format can never leak through the masking.
      */
-    static String maskBssid(String bssid) {
+    public static String maskBssid(String bssid) {
         if (bssid == null) return null;
         String trimmed = bssid.trim();
         if (trimmed.isEmpty()) return bssid;
