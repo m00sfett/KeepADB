@@ -346,8 +346,7 @@ final class OnboardingSystemPermissionHelp {
                                 == OnboardingPermissions.Action.OPEN_SETTINGS
                                 ? R.string.location_permission_settings_button
                                 : R.string.location_permission_panel_grant_button),
-                        false, v -> OnboardingPermissions.requestLocation(host,
-                                NetworkListRenderer.REQUEST_LOCATION)));
+                        false, v -> OnboardingPermissions.requestLocation(host)));
             }
         }
         if (requested.contains(OptionalGrant.BACKGROUND_LOCATION)) {

@@ -93,7 +93,7 @@ public class NetworkListActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == NetworkListRenderer.REQUEST_LOCATION) {
+        if (requestCode == OnboardingPermissions.REQUEST_LOCATION) {
             // Re-read from the platform; the result arrays are not trusted (they can be empty).
             render();
         }

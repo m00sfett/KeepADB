@@ -278,13 +278,13 @@ public class OnboardingActivityNetworkTest {
                 .performClick();
         assertEquals(Manifest.permission.ACCESS_FINE_LOCATION,
                 shadowOf(assistant).getLastRequestedPermission().requestedPermissions[0]);
-        assertEquals(NetworkListRenderer.REQUEST_LOCATION,
+        assertEquals(762,
                 shadowOf(assistant).getLastRequestedPermission().requestCode);
 
         // The user allowed it and the network can be read now: the callback redraws the step.
         shadowOf((Application) context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
         connectTo(HOME, KITCHEN);
-        assistant.onRequestPermissionsResult(NetworkListRenderer.REQUEST_LOCATION,
+        assistant.onRequestPermissionsResult(762,
                 new String[0], new int[0]);
         assertNotNull(findDecision(assistant));
         assertFalse(allText(assistant).contains(

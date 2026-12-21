@@ -724,10 +724,10 @@ public class OnboardingActivityPermissionsTest {
         ShadowActivity.PermissionsRequest request = shadowOf(assistant).getLastRequestedPermission();
         assertEquals(Manifest.permission.ACCESS_FINE_LOCATION, request.requestedPermissions[0]);
         assertEquals(Manifest.permission.ACCESS_COARSE_LOCATION, request.requestedPermissions[1]);
-        assertEquals(NetworkListRenderer.REQUEST_LOCATION, request.requestCode);
+        assertEquals(762, request.requestCode);
 
         shadowOf((Application) context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
-        assistant.onRequestPermissionsResult(NetworkListRenderer.REQUEST_LOCATION,
+        assistant.onRequestPermissionsResult(762,
                 new String[0], new int[0]);
         assertEquals("Done", status(assistant, R.string.onboarding_perm_location_title));
     }
@@ -740,7 +740,7 @@ public class OnboardingActivityPermissionsTest {
         button(assistant, context.getString(R.string.location_permission_panel_grant_button))
                 .performClick();
         ShadowActivity.PermissionsRequest first = shadowOf(assistant).getLastRequestedPermission();
-        assistant.onRequestPermissionsResult(NetworkListRenderer.REQUEST_LOCATION,
+        assistant.onRequestPermissionsResult(762,
                 new String[0], new int[0]);
 
         // Android still shows a rationale: the same button asks again, it does not open settings.
@@ -757,7 +757,7 @@ public class OnboardingActivityPermissionsTest {
         button(assistant, context.getString(R.string.location_permission_panel_grant_button))
                 .performClick();
         // Asked, denied, no rationale any more: the dialog will not come again.
-        assistant.onRequestPermissionsResult(NetworkListRenderer.REQUEST_LOCATION,
+        assistant.onRequestPermissionsResult(762,
                 new String[0], new int[0]);
 
         assertNull(findButton(assistant,
@@ -873,12 +873,12 @@ public class OnboardingActivityPermissionsTest {
     @Test
     public void onlyARowThatChangedItsStatusWordIsAnnounced() {
         Map<String, String> before = new HashMap<>();
-        before.put(OnboardingPermissionsStep.ITEM_SYSTEM, "Missing");
-        before.put(OnboardingPermissionsStep.ITEM_LOCATION, "Missing");
+        before.put("system", "Missing");
+        before.put("location", "Missing");
         Map<String, String> after = new HashMap<>();
-        after.put(OnboardingPermissionsStep.ITEM_SYSTEM, "Done");
-        after.put(OnboardingPermissionsStep.ITEM_LOCATION, "Missing");
-        after.put(OnboardingPermissionsStep.ITEM_BATTERY, "Done");
+        after.put("system", "Done");
+        after.put("location", "Missing");
+        after.put("battery", "Done");
 
         assertEquals(List.of(context.getString(R.string.onboarding_perm_system_title) + ": Done"),
                 OnboardingPermissionsStep.changedRows(before, after, context));
@@ -926,10 +926,21 @@ public class OnboardingActivityPermissionsTest {
     }
 
     @Test
+    public void permissionNavigationKeepsItsPublishedIdentifiers() {
+        assertEquals("system", KeepADBOnboarding.ITEM_SYSTEM);
+        assertEquals("notifications", KeepADBOnboarding.ITEM_NOTIFICATIONS);
+        assertEquals("location", KeepADBOnboarding.ITEM_LOCATION);
+        assertEquals("background_location", KeepADBOnboarding.ITEM_BACKGROUND_LOCATION);
+        assertEquals("battery", KeepADBOnboarding.ITEM_BATTERY);
+        assertEquals("unused_app", KeepADBOnboarding.ITEM_UNUSED_APP);
+        assertEquals(762, OnboardingPermissions.REQUEST_LOCATION);
+    }
+
+    @Test
     public void aDeepLinkBringsTheNamedRowIntoFocusAndAnUnknownItemChangesNothing() {
         OnboardingActivity assistant = open(OnboardingActivity.notificationIntent(context,
                 KeepADBOnboarding.Step.PERMISSIONS,
-                OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION));
+                "background_location"));
         View focused = focusOf(assistant);
         assertNotNull("the named row has the focus", focused);
         assertTrue(allText(focused).contains(
@@ -1020,9 +1031,9 @@ public class OnboardingActivityPermissionsTest {
                 shadowOf(manager).getNotification(KeepADBNetworkTrustPrompt.NOTIFICATION_ID);
         assertNotNull(missing);
         assertNotNull(unreadable);
-        assertEquals(OnboardingPermissionsStep.ITEM_SYSTEM, shadowOf(missing.contentIntent)
+        assertEquals("system", shadowOf(missing.contentIntent)
                 .getSavedIntent().getStringExtra(OnboardingActivity.EXTRA_FOCUS_ITEM));
-        assertEquals(OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION,
+        assertEquals("background_location",
                 shadowOf(unreadable.contentIntent).getSavedIntent()
                         .getStringExtra(OnboardingActivity.EXTRA_FOCUS_ITEM));
         assertTrue("each card needs a request code of its own",

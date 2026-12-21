@@ -29,13 +29,6 @@ import java.util.Map;
  * service that was started from the background.
  */
 final class OnboardingPermissionsStep extends OnboardingStep {
-    static final String ITEM_SYSTEM = "system";
-    static final String ITEM_NOTIFICATIONS = "notifications";
-    static final String ITEM_LOCATION = "location";
-    static final String ITEM_BACKGROUND_LOCATION = "background_location";
-    static final String ITEM_BATTERY = "battery";
-    static final String ITEM_UNUSED_APP = "unused_app";
-
     private Activity host;
     private ViewGroup content;
     private String focusItem;
@@ -135,7 +128,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
         // System permission.
         boolean system = OnboardingPermissions.isSystemPermissionGranted(host);
-        LinearLayout row = row(rows, status, ITEM_SYSTEM,
+        LinearLayout row = row(rows, status, KeepADBOnboarding.ITEM_SYSTEM,
                 R.string.onboarding_perm_system_title,
                 system ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.MISSING);
         if (system) {
@@ -147,7 +140,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
         // Notifications: a runtime permission from API 33 on, nothing to ask before.
         if (OnboardingPermissions.hasNotificationPermission()) {
             boolean granted = !OnboardingPermissions.isNotificationMissing(host);
-            row = row(rows, status, ITEM_NOTIFICATIONS,
+            row = row(rows, status, KeepADBOnboarding.ITEM_NOTIFICATIONS,
                     R.string.notification_permission_panel_title,
                     granted ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.MISSING);
             if (!granted) {
@@ -163,7 +156,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
         // Location, to read the Wi-Fi name and access point.
         boolean location = OnboardingPermissions.isLocationGranted(host);
-        row = row(rows, status, ITEM_LOCATION, R.string.onboarding_perm_location_title,
+        row = row(rows, status, KeepADBOnboarding.ITEM_LOCATION, R.string.onboarding_perm_location_title,
                 location ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.MISSING);
         if (!location) {
             row.addView(OnboardingActionSteps.body(host, host.getString(R.string.onboarding_perm_location_body)));
@@ -172,8 +165,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                             == OnboardingPermissions.Action.OPEN_SETTINGS
                             ? R.string.location_permission_settings_button
                             : R.string.location_permission_panel_grant_button),
-                    true, v -> OnboardingPermissions.requestLocation(host,
-                            NetworkListRenderer.REQUEST_LOCATION)));
+                    true, v -> OnboardingPermissions.requestLocation(host)));
         }
         // #1134: a location that was there before may have been removed by Android as unused.
         boolean unusedExempt = KeepADBUnusedAppExemption.isExempt(host);
@@ -184,7 +176,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
         // Background detection: "Allow all the time".
         boolean background = KeepADBBackgroundLocation.isGranted(host);
-        row = row(rows, status, ITEM_BACKGROUND_LOCATION,
+        row = row(rows, status, KeepADBOnboarding.ITEM_BACKGROUND_LOCATION,
                 R.string.onboarding_perm_background_title,
                 background ? OnboardingActionSteps.Tone.DONE : keepAlive ? OnboardingActionSteps.Tone.RECOMMENDED : OnboardingActionSteps.Tone.OPTIONAL);
         if (!background) {
@@ -206,7 +198,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
         // Battery optimization.
         boolean exempt = KeepADBBatteryOptimization.isExempt(host);
-        row = row(rows, status, ITEM_BATTERY, R.string.onboarding_perm_battery_title,
+        row = row(rows, status, KeepADBOnboarding.ITEM_BATTERY, R.string.onboarding_perm_battery_title,
                 exempt ? OnboardingActionSteps.Tone.DONE : keepAlive ? OnboardingActionSteps.Tone.RECOMMENDED : OnboardingActionSteps.Tone.OPTIONAL);
         if (!exempt) {
             if (!keepAlive) {
@@ -223,7 +215,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
         }
 
         // #1134: keep the permissions when KeepADB is only used through the tile or widget.
-        row = row(rows, status, ITEM_UNUSED_APP, R.string.onboarding_perm_unused_title,
+        row = row(rows, status, KeepADBOnboarding.ITEM_UNUSED_APP, R.string.onboarding_perm_unused_title,
                 unusedExempt ? OnboardingActionSteps.Tone.DONE : OnboardingActionSteps.Tone.RECOMMENDED);
         if (!unusedExempt) {
             row.addView(OnboardingActionSteps.body(host, host.getString(R.string.onboarding_perm_unused_body)));
@@ -262,15 +254,15 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
     private static String rowTitle(Context context, String item) {
         switch (item) {
-            case ITEM_SYSTEM:
+            case KeepADBOnboarding.ITEM_SYSTEM:
                 return context.getString(R.string.onboarding_perm_system_title);
-            case ITEM_NOTIFICATIONS:
+            case KeepADBOnboarding.ITEM_NOTIFICATIONS:
                 return context.getString(R.string.notification_permission_panel_title);
-            case ITEM_LOCATION:
+            case KeepADBOnboarding.ITEM_LOCATION:
                 return context.getString(R.string.onboarding_perm_location_title);
-            case ITEM_BACKGROUND_LOCATION:
+            case KeepADBOnboarding.ITEM_BACKGROUND_LOCATION:
                 return context.getString(R.string.onboarding_perm_background_title);
-            case ITEM_UNUSED_APP:
+            case KeepADBOnboarding.ITEM_UNUSED_APP:
                 return context.getString(R.string.onboarding_perm_unused_title);
             default:
                 return context.getString(R.string.onboarding_perm_battery_title);

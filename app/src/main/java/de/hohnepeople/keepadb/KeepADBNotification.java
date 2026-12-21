@@ -92,7 +92,7 @@ final class KeepADBNotification {
                     appContext.getString(R.string.notification_permission_missing_text),
                     OnboardingActivity.notificationIntent(appContext,
                             KeepADBOnboarding.Step.PERMISSIONS,
-                            OnboardingPermissionsStep.ITEM_SYSTEM),
+                            KeepADBOnboarding.ITEM_SYSTEM),
                     REQUEST_CODE_PERMISSION_STEP);
         }
     }

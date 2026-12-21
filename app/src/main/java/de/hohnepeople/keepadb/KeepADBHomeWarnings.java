@@ -125,20 +125,20 @@ final class KeepADBHomeWarnings {
                 if (OnboardingPermissions.hasNotificationPermission()
                         && OnboardingPermissions.isNotificationMissing(context)) {
                     limited++;
-                    limitedItem = OnboardingPermissionsStep.ITEM_NOTIFICATIONS;
+                    limitedItem = KeepADBOnboarding.ITEM_NOTIFICATIONS;
                 }
                 // Without force: the background grant only matters where trust is decided.
                 if (!KeepADBForceMode.isActive(context)
                         && KeepADBBackgroundLocation.isSetupNeeded(context)) {
                     limited++;
                     if (limitedItem == null) {
-                        limitedItem = OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION;
+                        limitedItem = KeepADBOnboarding.ITEM_BACKGROUND_LOCATION;
                     }
                 }
                 if (!KeepADBBatteryOptimization.isExempt(context)) {
                     limited++;
                     if (limitedItem == null) {
-                        limitedItem = OnboardingPermissionsStep.ITEM_BATTERY;
+                        limitedItem = KeepADBOnboarding.ITEM_BATTERY;
                     }
                 }
             }
@@ -163,7 +163,7 @@ final class KeepADBHomeWarnings {
     static Intent systemIntent(Context context) {
         return OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.PERMISSIONS)
                 .putExtra(OnboardingActivity.EXTRA_FOCUS_ITEM,
-                        OnboardingPermissionsStep.ITEM_SYSTEM);
+                        KeepADBOnboarding.ITEM_SYSTEM);
     }
 
     /** W3: the step of the marked setting. */

@@ -40,8 +40,6 @@ import java.util.Set;
  */
 final class NetworkListRenderer {
 
-    static final int REQUEST_LOCATION = 762;
-
     /** A group with more access points than this folds to {@link #COLLAPSED_ROWS} rows. */
     static final int COLLAPSE_ABOVE = 5;
     static final int COLLAPSED_ROWS = 3;
@@ -291,7 +289,8 @@ final class NetworkListRenderer {
         switch (state.action) {
             case GRANT_LOCATION:
                 card.addView(views.stackedButton(activity.getString(
-                        KeepADBNetworkCardText.action(state.action)), true, v -> requestLocation()));
+                        KeepADBNetworkCardText.action(state.action)), true,
+                        v -> OnboardingPermissions.requestLocation(activity)));
                 break;
             case OPEN_LOCATION_SETTINGS:
                 card.addView(views.stackedButton(activity.getString(
@@ -633,11 +632,4 @@ final class NetworkListRenderer {
         view.setOnClickListener(v -> dialogs.showAccessPointDialog(row));
         return view;
     }
-
-    // --- Location ----------------------------------------------------------------------------
-
-    private void requestLocation() {
-        OnboardingPermissions.requestLocation(activity, REQUEST_LOCATION);
-    }
-
 }

@@ -31,6 +31,14 @@ final class KeepADBOnboarding {
      */
     static final int CURRENT_VERSION = 1;
 
+    // Stable EXTRA_FOCUS_ITEM values for links to permission rows.
+    static final String ITEM_SYSTEM = "system";
+    static final String ITEM_NOTIFICATIONS = "notifications";
+    static final String ITEM_LOCATION = "location";
+    static final String ITEM_BACKGROUND_LOCATION = "background_location";
+    static final String ITEM_BATTERY = "battery";
+    static final String ITEM_UNUSED_APP = "unused_app";
+
     /**
      * The steps this build knows, in the order of the concept. The ids are the {@code EXTRA_STEP}
      * values of the single-step mode (UX concept 1.7). A further step is added here and

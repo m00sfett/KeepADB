@@ -634,7 +634,7 @@ public class KeepADBNetworkTrustPromptTest {
                 OnboardingActivity.class.getName(), target.getComponent().getClassName());
         assertEquals(KeepADBOnboarding.Step.PERMISSIONS.id,
                 target.getStringExtra(OnboardingActivity.EXTRA_STEP));
-        assertEquals(OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION,
+        assertEquals("background_location",
                 target.getStringExtra(OnboardingActivity.EXTRA_FOCUS_ITEM));
     }
 

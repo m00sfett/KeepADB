@@ -44,7 +44,7 @@ public class OnboardingActivity extends Activity {
     public static final String EXTRA_STEP = "onboarding_step";
     /**
      * Single-step mode, optional: the item of that step a deep link points at (a row of the
-     * permissions step, for instance {@link OnboardingPermissionsStep#ITEM_BACKGROUND_LOCATION}).
+     * permissions step, for instance {@link KeepADBOnboarding#ITEM_BACKGROUND_LOCATION}).
      * The step brings it into view; an item the step does not know changes nothing.
      */
     public static final String EXTRA_FOCUS_ITEM = "onboarding_focus_item";
