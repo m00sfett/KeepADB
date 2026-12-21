@@ -375,7 +375,7 @@ public class KeepADBForceModeCallPathTest {
             ShadowLooper.idleMainLooper();
             android.os.SystemClock.sleep(1600);
             controller.get().getAdbContentObserverForTesting()
-                    .onChange(false, Settings.Global.getUriFor(KeepADB.KEY));
+                    .onChange(false, Settings.Global.getUriFor("adb_wifi_enabled"));
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1600));
         } finally {
             controller.destroy();

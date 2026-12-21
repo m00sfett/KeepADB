@@ -6,7 +6,6 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
-import android.provider.Settings;
 
 /**
  * #912: keeps a placed widget in step with Wireless Debugging while no KeepADB screen or service is
@@ -46,7 +45,7 @@ public class KeepADBWidgetRefreshJob extends JobService {
         if (scheduler == null) return;
         JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(app, KeepADBWidgetRefreshJob.class))
                 .addTriggerContentUri(new JobInfo.TriggerContentUri(
-                        Settings.Global.getUriFor(KeepADB.KEY),
+                        KeepADBAndroidSettingsGateway.wifiAdbUri(),
                         JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
                 .setTriggerContentUpdateDelay(UPDATE_DELAY_MS)
                 .setTriggerContentMaxDelay(MAX_DELAY_MS)

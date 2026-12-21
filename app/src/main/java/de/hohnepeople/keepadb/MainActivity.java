@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
             };
             try {
                 getContentResolver().registerContentObserver(
-                        android.provider.Settings.Global.getUriFor(KeepADB.KEY),
+                        KeepADBAndroidSettingsGateway.wifiAdbUri(),
                         false,
                         adbContentObserver);
             } catch (Exception ignored) {

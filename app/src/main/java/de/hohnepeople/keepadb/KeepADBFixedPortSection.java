@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.database.ContentObserver;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -98,7 +97,7 @@ final class KeepADBFixedPortSection {
     void onResume() {
         KeepADBFixedPort.setListener(listener);
         activity.getContentResolver().registerContentObserver(
-                Settings.Global.getUriFor(KeepADB.KEY), false, wifiAdbObserver);
+                KeepADBAndroidSettingsGateway.wifiAdbUri(), false, wifiAdbObserver);
         KeepADBFixedPort.recheckWithoutKey(activity, "app_resume"); // #1089
         refresh();
     }

@@ -17,7 +17,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.Log;
 
 import java.util.Set;
@@ -795,7 +794,7 @@ public class KeepADBService extends Service {
                 }
             };
             getContentResolver().registerContentObserver(
-                    Settings.Global.getUriFor(KeepADB.KEY),
+                    KeepADBAndroidSettingsGateway.wifiAdbUri(),
                     false,
                     adbContentObserver);
             isRegisteredObserver = true;

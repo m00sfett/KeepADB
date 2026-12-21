@@ -274,7 +274,7 @@ final class KeepADBEndpointCoordinator {
 
     /**
      * #1192: Android 17 stops the Wifi-ADB listener when Wi-Fi goes and restarts it, on a new
-     * port, when Wi-Fi returns, while {@link KeepADB#KEY} stays 1 throughout. Without Keep-Alive
+     * port, when Wi-Fi returns, while {@code adb_wifi_enabled} stays 1 throughout. Without Keep-Alive
      * nothing else notices, so the cached endpoint went stale and no new one was searched for.
      * Keep-Alive's service watches Wi-Fi itself and does more on each change, so it keeps that job.
      */
