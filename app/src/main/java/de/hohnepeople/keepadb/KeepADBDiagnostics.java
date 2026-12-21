@@ -152,7 +152,7 @@ final class KeepADBDiagnostics {
      * {@link #event}, {@link #heartbeatEvent} or {@link #snapshot} write, so the stored ring
      * buffer and journal stay exactly as recorded. A well-formed BSSID keeps its OUI (first three
      * octets, which identify the vendor rather than one physical access point) and masks the
-     * remaining three, analogous to {@link KeepADBAddressMask}'s address masking; a value that
+     * remaining three, analogous to {@code KeepADBAddressMask}'s address masking; a value that
      * does not look like a six-octet MAC is masked in full rather than risking a partial,
      * unrecognised leak. SSID is masked in full even though no current writer emits one, so a
      * future one is covered without another export-path change. {@link

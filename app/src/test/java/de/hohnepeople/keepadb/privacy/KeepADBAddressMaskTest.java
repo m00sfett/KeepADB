@@ -1,4 +1,4 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.privacy;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

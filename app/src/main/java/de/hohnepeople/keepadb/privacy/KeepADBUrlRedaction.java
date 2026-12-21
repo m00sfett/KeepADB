@@ -1,4 +1,4 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.privacy;
 
 import java.util.Locale;
 
@@ -13,7 +13,7 @@ import java.util.Locale;
  *
  * <p><b>This class never produces a transport URL.</b> Its output is display/diagnostic text only;
  * the URL that is actually requested comes from
- * {@link KeepADBPreferences#getRegisterWebhookUrl(android.content.Context)} and is untouched by
+ * {@code KeepADBPreferences.getRegisterWebhookUrl} and is untouched by
  * anything here. Redacting a URL that is about to be sent would break the webhook.
  *
  * <h2>The single rule (identical for UI and logs)</h2>
@@ -46,7 +46,7 @@ import java.util.Locale;
  * exception. A parser that throws on exactly the input that most needs redacting is the wrong tool
  * here — the fallback would either print the raw string or lose the diagnostic entirely.
  */
-final class KeepADBUrlRedaction {
+public final class KeepADBUrlRedaction {
 
     /** Stands in for a query string; shows that parameters exist without showing any of them. */
     static final String QUERY_MASK = "***";
@@ -74,11 +74,8 @@ final class KeepADBUrlRedaction {
     private static final int NO_HOST_MASK = Integer.MAX_VALUE;
 
     /**
-     * UI text: scheme, host masked to {@link #DEFAULT_VISIBLE_OCTETS}, port, path, and a marker if
-     * a query was present. Kept byte-identical to its pre-#550 behaviour; existing callers (the
-     * legacy {@code maskWebhookUrl} helper and its tests) rely on this exact masking regardless of
-     * the privacy toggle. The webhook display itself no longer goes through this overload — see
-     * {@link #forDisplay(String, boolean)}.
+     * Legacy display format retained for compatibility tests. Production callers must
+     * choose the privacy mode explicitly via {@link #forDisplay(String, boolean)}.
      */
     static String forDisplay(String rawUrl) {
         return redact(rawUrl, true, DEFAULT_VISIBLE_OCTETS);
@@ -94,7 +91,7 @@ final class KeepADBUrlRedaction {
      * masked either way: they are secret material (#350/#378), not the local-network host hint this
      * toggle governs.
      */
-    static String forDisplay(String rawUrl, boolean privacyMode) {
+    public static String forDisplay(String rawUrl, boolean privacyMode) {
         return redact(rawUrl, true, privacyMode ? PRIVACY_VISIBLE_OCTETS : NO_HOST_MASK);
     }
 
@@ -104,7 +101,7 @@ final class KeepADBUrlRedaction {
     }
 
     /** Webhook operations distinguish a missing URL from a blank or invalid one in logs. */
-    static String forWebhookLog(String rawUrl) {
+    public static String forWebhookLog(String rawUrl) {
         if (rawUrl == null) return "null";
         String redacted = forLog(rawUrl);
         return redacted.isEmpty() ? UNPARSEABLE : redacted;

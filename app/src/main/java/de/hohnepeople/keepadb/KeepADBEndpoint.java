@@ -10,6 +10,7 @@ import android.util.Log;
 import de.hohnepeople.keepadb.endpoint.discovery.DiscoveryAdapters;
 import de.hohnepeople.keepadb.endpoint.discovery.KeepADBMulticastLock;
 import de.hohnepeople.keepadb.endpoint.discovery.KeepADBNsdProbe;
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;

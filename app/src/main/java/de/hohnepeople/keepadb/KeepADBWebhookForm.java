@@ -11,6 +11,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.privacy.KeepADBUrlRedaction;
+
 import java.util.Locale;
 
 /**

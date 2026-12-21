@@ -2,6 +2,9 @@ package de.hohnepeople.keepadb;
 
 import android.content.Context;
 import android.util.Log;
+
+import de.hohnepeople.keepadb.privacy.KeepADBUrlRedaction;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

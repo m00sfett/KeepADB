@@ -40,6 +40,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Isolate address masking and webhook URL redaction in the privacy package (#1246).
 - Share widget text formatting and keep legacy overview sizing in the renderer (#1246).
 - Share Keep-Alive waiting reasons between the home status and timer without coupling their controllers (#1246).
 - Route webhook log formatting directly through the URL redactor (#1246).

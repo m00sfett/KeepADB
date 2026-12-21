@@ -11,6 +11,15 @@ locks behind two interfaces and creates them through `DiscoveryAdapters`. Keep c
 adapters package-private and dependencies one-way. The shared scheduler and port
 fallback stay outside this package. Keep coordinator fakes beside their root-package tests.
 
+## Privacy formatting boundary
+
+The `privacy` package formats text only. Keep it independent of app state, Android
+components and transport code. Use `KeepADBAddressMask` for hosts, endpoints and
+BSSIDs. Pass the current privacy mode to `KeepADBUrlRedaction.forDisplay` for UI
+text and use `forWebhookLog` for webhook logs, which must omit paths and queries.
+Keep parsers, masking primitives and legacy overloads inside this package. Test
+these rules there and test preference and UI integration alongside their callers.
+
 ## Development environment
 
 The standard local verification requires:

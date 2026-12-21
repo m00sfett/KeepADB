@@ -1,6 +1,10 @@
 package de.hohnepeople.keepadb;
 
 import android.util.Log;
+
+import de.hohnepeople.keepadb.privacy.KeepADBAddressMask;
+import de.hohnepeople.keepadb.privacy.KeepADBUrlRedaction;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
