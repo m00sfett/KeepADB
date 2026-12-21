@@ -40,6 +40,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Share Keep-Alive waiting reasons between the home status and timer without coupling their controllers (#1246).
 - Route webhook log formatting directly through the URL redactor (#1246).
 - Centralize webhook timeouts and reuse the request deadline for the report-now broadcast (#1246).
 - Separate custom access point name handling from network trust decisions (#1246).

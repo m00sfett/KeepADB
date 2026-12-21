@@ -521,18 +521,18 @@ public class KeepADBTimerSurfacesTest {
     public void theTimerWaitingReasonFollowsTheHomeStatusResolution() {
         // #1012: no longer "waiting for a trusted Wi-Fi" whatever the reason.
         assertEquals(R.string.overview_reason_no_wifi, KeepADBTimerSection.waitingReason(false,
-                HomeStatusController.KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK));
+                KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK));
         assertEquals(R.string.overview_reason_untrusted, KeepADBTimerSection.waitingReason(true,
-                HomeStatusController.KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK));
+                KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK));
         assertEquals(R.string.overview_reason_identity, KeepADBTimerSection.waitingReason(true,
-                HomeStatusController.KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE));
+                KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE));
         assertEquals(R.string.overview_reason_open_network, KeepADBTimerSection.waitingReason(true,
-                HomeStatusController.KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK));
+                KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK));
         assertEquals(R.string.overview_reason_backoff, KeepADBTimerSection.waitingReason(true,
-                HomeStatusController.KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF));
+                KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF));
         assertEquals("Connected, nothing blocks: it is switching on",
                 R.string.timer_waiting_reason_switching, KeepADBTimerSection.waitingReason(true,
-                        HomeStatusController.KeepAliveWaitingDetail.WIFI_DISCONNECTED));
+                        KeepAliveWaitingDetail.WIFI_DISCONNECTED));
     }
 
     @Test
