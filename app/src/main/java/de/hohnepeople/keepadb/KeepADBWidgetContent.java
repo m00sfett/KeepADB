@@ -16,6 +16,14 @@ import android.content.Context;
  */
 final class KeepADBWidgetContent {
 
+    /** Mask for withheld values in both widgets. */
+    static final String HIDDEN = "•••••";
+
+    /** Joins a state and its detail ("Waiting · no Wi-Fi"); a symbol, not a word to translate. */
+    static String withDetail(String state, String detail) {
+        return state + " · " + detail;
+    }
+
     /**
      * How a control is drawn: the fill and the symbol colors. The word and the symbol variant carry
      * the meaning, this only reinforces it.
@@ -197,7 +205,7 @@ final class KeepADBWidgetContent {
         if (endpointShown(p)) {
             return p.fixedPort.shortLabel(ctx, ctx.getString(R.string.endpoint_port_only, p.endpointPort));
         }
-        if (p.detailsHidden && connected(p)) return p.fixedPort.shortLabel(ctx, "•••••");
+        if (p.detailsHidden && connected(p)) return p.fixedPort.shortLabel(ctx, HIDDEN);
         return null;
     }
 
@@ -337,7 +345,7 @@ final class KeepADBWidgetContent {
             // #957: "on" and why there is no connection, not "(Disconnected)" as if a computer
             // were meant.
             // #1027: on Wi-Fi the port is just not announced; "no Wi-Fi" would be wrong.
-            return KeepADBOverviewContent.withDetail(ctx.getString(R.string.home_state_on),
+            return withDetail(ctx.getString(R.string.home_state_on),
                     ctx.getString(p.wifiConnected
                             ? R.string.home_reason_no_endpoint : R.string.home_reason_no_wifi));
         }

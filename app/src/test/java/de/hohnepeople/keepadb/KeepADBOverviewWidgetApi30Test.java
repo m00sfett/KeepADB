@@ -90,5 +90,10 @@ public class KeepADBOverviewWidgetApi30Test {
     public void withoutOptionsTheDefaultSizeIsCompact() {
         assertEquals(KeepADBOverviewViews.Shape.COMPACT,
                 KeepADBOverviewViews.choose((Bundle) null, false, 1f));
+        Bundle missingWidths = options(0, -1);
+        assertEquals(KeepADBOverviewViews.Shape.COMPACT,
+                KeepADBOverviewViews.choose(missingWidths, false, 1f));
+        assertEquals(KeepADBOverviewViews.Shape.COMPACT,
+                KeepADBOverviewViews.choose(missingWidths, true, 1f));
     }
 }
