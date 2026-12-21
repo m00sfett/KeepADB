@@ -20,7 +20,6 @@ import java.nio.charset.StandardCharsets;
 final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
     // Same tag as before the extraction, so existing log filters keep matching.
     private static final String TAG = "KeepADBRegisterClient";
-    static final int TIMEOUT_MS = 2000;
 
     @Override
     public TransportResult postJson(String targetUrl, String payload, String logLabel) {
@@ -33,8 +32,8 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn.setRequestMethod("POST");
             conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            conn.setConnectTimeout(TIMEOUT_MS);
-            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setConnectTimeout(KeepADBHttpDeadline.TIMEOUT_MS);
+            conn.setReadTimeout(KeepADBHttpDeadline.TIMEOUT_MS);
             conn.setDoOutput(true);
             conn.setFixedLengthStreamingMode(bytes.length);
 
@@ -70,8 +69,8 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("DELETE");
             conn.setInstanceFollowRedirects(false);
-            conn.setConnectTimeout(TIMEOUT_MS);
-            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setConnectTimeout(KeepADBHttpDeadline.TIMEOUT_MS);
+            conn.setReadTimeout(KeepADBHttpDeadline.TIMEOUT_MS);
 
             try (KeepADBHttpDeadline.Armed deadline = KeepADBHttpDeadline.arm(conn::disconnect)) {
                 int code = conn.getResponseCode();
