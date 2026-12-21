@@ -2,7 +2,6 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.text.TextUtils;
 import android.view.View;
@@ -27,31 +26,6 @@ final class HomeStatusController {
 
         /** Redraw the screen and every other surface. */
         void refreshEverything();
-    }
-
-    /**
-     * #458: why {@link KeepADB.State#OFF_KEEP_ALIVE_WAITING} currently applies, for the status
-     * card only. Deliberately not on {@link KeepADB} itself: {@code
-     * KeepADBTrustedNetworkContractTest#keepAdbFacadeNeverReferencesTheAllowlist} pins the toggle
-     * facade as never referencing {@link KeepADBTrustedNetwork} (issue #245) -- the trust check
-     * belongs at the call site that wants to explain a decision, not inside the facade.
-     */
-    enum KeepAliveWaitingDetail {
-        /** No Wi-Fi transport connected at all -- the literal "waiting for the network" case. */
-        WIFI_DISCONNECTED,
-        /** Wi-Fi is connected, but the network isn't on the trusted allowlist (#245). */
-        BLOCKED_UNTRUSTED_NETWORK,
-        /** Wi-Fi is connected, but its identity can't be read (missing Location permission). */
-        BLOCKED_IDENTITY_UNAVAILABLE,
-        /** #997: Wi-Fi is connected, but it is open or behind a captive portal. */
-        BLOCKED_OPEN_NETWORK,
-        /**
-         * #496: Wi-Fi is connected and trusted, but the last automatic enable's write was
-         * accepted while its readback stayed off -- most commonly because Android's own
-         * "always allow Wireless Debugging on this network" pairing dialog was never confirmed.
-         * Automatic retries are paused; see {@link KeepADBRecoveryBackoff}.
-         */
-        BLOCKED_RECOVERY_BACKOFF
     }
 
     private final Activity activity;
@@ -82,37 +56,6 @@ final class HomeStatusController {
         activeDetailsDialog = null;
     }
 
-    /**
-     * Only meaningful while {@link KeepADB#getState} returned
-     * {@link KeepADB.State#OFF_KEEP_ALIVE_WAITING}. Reuses the same connectivity/trust checks the
-     * automatic re-enable call sites already gate on ({@link KeepADBService#isWifiConnected} and
-     * {@link KeepADBTrustedNetwork#getBlockReason}), so this can never disagree with why
-     * Keep-Alive itself didn't re-enable.
-     */
-    static KeepAliveWaitingDetail resolveKeepAliveWaitingDetail(Context context) {
-        if (!KeepADBService.isWifiConnected(context)) {
-            return KeepAliveWaitingDetail.WIFI_DISCONNECTED;
-        }
-        KeepADBTrustedNetwork.BlockReason reason = KeepADBTrustedNetwork.getBlockReason(context);
-        if (reason == KeepADBTrustedNetwork.BlockReason.IDENTITY_UNAVAILABLE) {
-            return KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE;
-        }
-        if (reason == KeepADBTrustedNetwork.BlockReason.UNTRUSTED_NETWORK) {
-            return KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK;
-        }
-        if (reason == KeepADBTrustedNetwork.BlockReason.OPEN_NETWORK) {
-            return KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK;
-        }
-        // #496: trusted network, but the automatic re-enable backoff is currently blocking
-        // further attempts after an accepted-write-ineffective-readback cycle.
-        if (KeepADB.isAutomaticEnableBackoffBlocked()) {
-            return KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF;
-        }
-        // Trusted (or all-Wi-Fi mode) but still waiting -- e.g. the debounce window hasn't fired
-        // yet. Nothing wrong to explain; render the generic waiting text.
-        return KeepAliveWaitingDetail.WIFI_DISCONNECTED;
-    }
-
     /** Reads the model for {@code appState} and draws it. */
     void render(KeepADB.State appState, boolean configured) {
         render(resolve(appState, configured));
@@ -132,7 +75,7 @@ final class HomeStatusController {
             // #458: distinguish real "no Wi-Fi yet" waiting from Keep-Alive being blocked by an
             // untrusted network or an unreadable network identity, so the status never looks
             // like KeepADB simply failed to notice a live Wi-Fi connection.
-            waiting = resolveKeepAliveWaitingDetail(activity);
+            waiting = KeepAliveWaitingDetail.resolve(activity);
             if (waiting == KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK) {
                 network = currentNetworkIsBlocked()
                         ? KeepADBHomeStatus.Network.BLOCKED : KeepADBHomeStatus.Network.UNDECIDED;

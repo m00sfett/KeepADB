@@ -22,8 +22,8 @@ import org.robolectric.annotation.Config;
  * Regression tests for #458: {@link KeepADB.State#OFF_KEEP_ALIVE_WAITING} used to render one
  * message no matter why Keep-Alive hadn't re-enabled yet, which made a genuinely connected but
  * untrusted (or unreadable) network look exactly like no Wi-Fi at all. {@link
- * HomeStatusController#resolveKeepAliveWaitingDetail(Context)} is the shared resolution the status card
- * renders from; these tests pin its three outcomes directly, independent of the view layer.
+ * KeepAliveWaitingDetail#resolve(Context)} is the shared resolution the status card
+ * renders from; these tests pin its outcomes directly, independent of the view layer.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -53,8 +53,8 @@ public class KeepADBKeepAliveWaitingDetailTest {
     public void noWifiAtAllIsReportedAsWifiDisconnected() {
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
 
-        assertEquals(HomeStatusController.KeepAliveWaitingDetail.WIFI_DISCONNECTED,
-                HomeStatusController.resolveKeepAliveWaitingDetail(context));
+        assertEquals(KeepAliveWaitingDetail.WIFI_DISCONNECTED,
+                KeepAliveWaitingDetail.resolve(context));
     }
 
     @Test
@@ -65,8 +65,8 @@ public class KeepADBKeepAliveWaitingDetailTest {
         // rejects -- no extra shadow setup needed to exercise this branch.
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
 
-        assertEquals(HomeStatusController.KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE,
-                HomeStatusController.resolveKeepAliveWaitingDetail(context));
+        assertEquals(KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE,
+                KeepAliveWaitingDetail.resolve(context));
     }
 
     @Test
@@ -76,8 +76,8 @@ public class KeepADBKeepAliveWaitingDetailTest {
         setConnectedBssid("aa:bb:cc:dd:ee:ff");
         // The allowlist stays empty, so this readable BSSID is known but not trusted.
 
-        assertEquals(HomeStatusController.KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK,
-                HomeStatusController.resolveKeepAliveWaitingDetail(context));
+        assertEquals(KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK,
+                KeepAliveWaitingDetail.resolve(context));
     }
 
     @Test
@@ -90,8 +90,8 @@ public class KeepADBKeepAliveWaitingDetailTest {
         // Trusted networks don't stay in OFF_KEEP_ALIVE_WAITING in practice (Keep-Alive would
         // already be re-enabling), but the resolver must still degrade to the generic waiting
         // text rather than mislabel this transient window as a block.
-        assertEquals(HomeStatusController.KeepAliveWaitingDetail.WIFI_DISCONNECTED,
-                HomeStatusController.resolveKeepAliveWaitingDetail(context));
+        assertEquals(KeepAliveWaitingDetail.WIFI_DISCONNECTED,
+                KeepAliveWaitingDetail.resolve(context));
     }
 
     /**
@@ -102,6 +102,32 @@ public class KeepADBKeepAliveWaitingDetailTest {
      */
     @Test
     public void connectedToATrustedNetworkWithAStaleReadbackIsReportedAsRecoveryBackoff() {
+        engageRecoveryBackoff();
+
+        assertEquals(KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF,
+                KeepAliveWaitingDetail.resolve(context));
+    }
+
+    @Test
+    public void networkProtectionAndDisconnectionTakePriorityOverRecoveryBackoff() {
+        engageRecoveryBackoff();
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        KeepADBOpenNetwork.setProbeForTesting(KeepADBFixedPortTest.probe(
+                KeepADBNetworkSecurity.TIER_OPEN, false));
+        try {
+            assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
+            assertEquals(KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK,
+                    KeepAliveWaitingDetail.resolve(context));
+
+            KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+            assertEquals(KeepAliveWaitingDetail.WIFI_DISCONNECTED,
+                    KeepAliveWaitingDetail.resolve(context));
+        } finally {
+            KeepADBOpenNetwork.setProbeForTesting(null);
+        }
+    }
+
+    private void engageRecoveryBackoff() {
         shadowOf((Application) context).grantPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
@@ -116,9 +142,6 @@ public class KeepADBKeepAliveWaitingDetailTest {
         android.os.SystemClock.sleep(1600);
         shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600));
         assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
-
-        assertEquals(HomeStatusController.KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF,
-                HomeStatusController.resolveKeepAliveWaitingDetail(context));
     }
 
     private void setConnectedBssid(String bssid) {
