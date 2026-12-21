@@ -205,35 +205,35 @@ public class KeepADBTrustedNetworkNamingTest {
 
     @Test
     public void aNameIsTrimmedSingleLineAndCutAtTheLimit() {
-        assertEquals("Kitchen", KeepADBTrustedNetwork.normalizeCustomName("  Kitchen \n"));
+        assertEquals("Kitchen", NetworkCustomName.normalize("  Kitchen \n"));
         assertEquals("A line break becomes a space: a name is one line", "A B",
-                KeepADBTrustedNetwork.normalizeCustomName("A\nB"));
-        assertEquals("", KeepADBTrustedNetwork.normalizeCustomName(null));
-        assertEquals("", KeepADBTrustedNetwork.normalizeCustomName("\u0007 \n"));
+                NetworkCustomName.normalize("A\nB"));
+        assertEquals("", NetworkCustomName.normalize(null));
+        assertEquals("", NetworkCustomName.normalize("\u0007 \n"));
 
-        String exact = repeat('x', KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH);
-        assertEquals("The limit itself is allowed", exact, KeepADBTrustedNetwork.normalizeCustomName(exact));
+        String exact = repeat('x', NetworkCustomName.MAX_LENGTH);
+        assertEquals("The limit itself is allowed", exact, NetworkCustomName.normalize(exact));
         assertEquals("One more character is cut", exact,
-                KeepADBTrustedNetwork.normalizeCustomName(exact + "y"));
+                NetworkCustomName.normalize(exact + "y"));
     }
 
     @Test
     public void theNameLimitIsFortyCharacters() {
         // Literal on purpose: the other tests measure with the constant itself.
-        assertEquals(40, KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH);
+        assertEquals(40, NetworkCustomName.MAX_LENGTH);
         String forty = repeat('x', 40);
-        assertEquals(forty, KeepADBTrustedNetwork.normalizeCustomName(forty));
-        assertEquals(forty, KeepADBTrustedNetwork.normalizeCustomName(forty + "y"));
+        assertEquals(forty, NetworkCustomName.normalize(forty));
+        assertEquals(forty, NetworkCustomName.normalize(forty + "y"));
     }
 
     @Test
     public void cuttingNeverSplitsASurrogatePair() {
         String emoji = new String(Character.toChars(0x1F4F6));
-        String name = repeat('x', KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH - 1) + emoji;
+        String name = repeat('x', NetworkCustomName.MAX_LENGTH - 1) + emoji;
 
-        String cut = KeepADBTrustedNetwork.normalizeCustomName(name);
+        String cut = NetworkCustomName.normalize(name);
 
-        assertEquals(KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH - 1, cut.length());
+        assertEquals(NetworkCustomName.MAX_LENGTH - 1, cut.length());
         assertFalse("No lone high surrogate is left", Character.isHighSurrogate(cut.charAt(cut.length() - 1)));
     }
 

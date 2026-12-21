@@ -114,7 +114,7 @@ final class KeepADBNetworkBlocklist {
             // Written or cleared either way, so a leftover of an earlier block of this address (an
             // older app version may have lifted it without knowing the name keys) never resurfaces.
             putOrRemove(editor, BSSID_SSID_PREFIX + key, isUsableSsid(ssid) ? ssid : null);
-            String name = KeepADBTrustedNetwork.normalizeCustomName(customName);
+            String name = NetworkCustomName.normalize(customName);
             putOrRemove(editor, BSSID_NAME_PREFIX + key, name.isEmpty() ? null : name);
             editor.apply();
             return true;
@@ -165,7 +165,7 @@ final class KeepADBNetworkBlocklist {
             if (!preferences.getStringSet(KEY_BSSIDS, Collections.emptySet()).contains(key)) {
                 return false;
             }
-            String clean = KeepADBTrustedNetwork.normalizeCustomName(name);
+            String clean = NetworkCustomName.normalize(name);
             SharedPreferences.Editor editor = preferences.edit();
             putOrRemove(editor, BSSID_NAME_PREFIX + key, clean.isEmpty() ? null : clean);
             editor.apply();
