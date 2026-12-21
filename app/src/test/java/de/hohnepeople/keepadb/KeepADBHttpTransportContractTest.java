@@ -131,7 +131,7 @@ public class KeepADBHttpTransportContractTest {
             String normalized = statement.replaceAll("\\s+", " ");
             for (String sensitive : new String[] {"targetUrl", "logLabel", "payload", "url"}) {
                 String stripped = normalized
-                        .replace("KeepADBRegisterClient.sanitizeUrl(targetUrl)", "")
+                        .replace("KeepADBUrlRedaction.forWebhookLog(targetUrl)", "")
                         .replace("KeepADBAddressMask.maskEndpointForDisplay(logLabel)", "");
                 assertFalse("a log statement must not carry '" + sensitive + "' unredacted: "
                         + normalized, Pattern.compile("\\b" + sensitive + "\\b").matcher(stripped).find());
@@ -139,7 +139,7 @@ public class KeepADBHttpTransportContractTest {
         }
         assertEquals("one success and one failure log per request kind", 4, logLines);
         assertEquals(1, count(code, "KeepADBAddressMask.maskEndpointForDisplay(logLabel)"));
-        assertEquals(2, count(code, "KeepADBRegisterClient.sanitizeUrl(targetUrl)"));
+        assertEquals(2, count(code, "KeepADBUrlRedaction.forWebhookLog(targetUrl)"));
     }
 
     @Test

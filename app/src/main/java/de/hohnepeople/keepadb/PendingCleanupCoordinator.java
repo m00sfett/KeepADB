@@ -280,7 +280,7 @@ final class PendingCleanupCoordinator {
         PendingWebhookCleanupStore.remove(context, entry);
         PendingCleanupRetryRepository.remove(context, entry);
         Log.w(TAG, "Dropping pending register cleanup (" + reason + "): "
-                + KeepADBRegisterClient.sanitizeUrl(entry));
+                + KeepADBUrlRedaction.forWebhookLog(entry));
     }
 
     private static boolean hasLiveRegistrationAt(String cleanupUrl) {

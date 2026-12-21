@@ -87,7 +87,7 @@ final class RegisterTransactions {
                 // new target fails, the UI must still show the last endpoint that was actually
                 // reported successfully rather than losing it during this transition.
                 Log.w(TAG, "Failed to deregister from old URL "
-                        + KeepADBRegisterClient.sanitizeUrl(oldUrl)
+                        + KeepADBUrlRedaction.forWebhookLog(oldUrl)
                         + " during URL change; keeping the cleanup for a later retry");
                 unfinishedCleanupUrl = oldUrl;
             }

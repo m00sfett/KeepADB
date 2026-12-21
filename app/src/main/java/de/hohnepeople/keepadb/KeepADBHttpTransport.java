@@ -51,7 +51,7 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             }
         } catch (IOException e) {
             // #881: the exception class only -- its message can carry the host or the URL.
-            Log.w(TAG, "Could not update register at " + KeepADBRegisterClient.sanitizeUrl(targetUrl)
+            Log.w(TAG, "Could not update register at " + KeepADBUrlRedaction.forWebhookLog(targetUrl)
                     + " (" + e.getClass().getSimpleName() + ")");
             return TransportResult.error(e);
         } finally {
@@ -80,7 +80,7 @@ final class KeepADBHttpTransport implements RegisterTransport.HttpTransport {
             }
         } catch (IOException e) {
             Log.w(TAG, "Could not reach register to unregister at "
-                    + KeepADBRegisterClient.sanitizeUrl(targetUrl) + " (" + e.getClass().getSimpleName() + ")");
+                    + KeepADBUrlRedaction.forWebhookLog(targetUrl) + " (" + e.getClass().getSimpleName() + ")");
             return TransportResult.error(e);
         } finally {
             if (conn != null) {

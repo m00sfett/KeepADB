@@ -256,16 +256,17 @@ public class KeepADBHttpTransportTest {
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             closedPort = socket.getLocalPort();
         }
-        String secretUrl = "http://user:hunter2@127.0.0.1:" + closedPort + "/hook?token=s3cr3t";
+        String secretUrl = "http://user:hunter2@127.0.0.1:" + closedPort + "/hook?token=s3cr3t#private-fragment";
 
         assertFalse(transport.postJson(secretUrl, "{}", "127.0.0.1:" + closedPort).ok);
         assertFalse(transport.delete(secretUrl).ok);
 
         String logged = logs();
-        assertTrue("the failures must be logged", logged.contains("Could not update register at ")
-                && logged.contains("Could not reach register to unregister at "));
-        assertTrue(logged.contains(KeepADBRegisterClient.sanitizeUrl(secretUrl)));
-        for (String raw : new String[] {"hunter2", "s3cr3t", "user:", "/hook", "127.0.0.1:" + closedPort}) {
+        // A shared mistake in the formatter must not change the expected log output.
+        String expected = "http://127.0.*.*:" + closedPort + " (";
+        assertTrue(logged.contains("Could not update register at " + expected));
+        assertTrue(logged.contains("Could not reach register to unregister at " + expected));
+        for (String raw : new String[] {"hunter2", "s3cr3t", "private-fragment", "user:", "/hook", "127.0.0.1:" + closedPort}) {
             assertFalse("the log must not contain '" + raw + "': " + logged, logged.contains(raw));
         }
     }
