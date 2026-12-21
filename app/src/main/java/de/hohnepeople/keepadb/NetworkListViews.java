@@ -1,6 +1,7 @@
 package de.hohnepeople.keepadb;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -11,27 +12,48 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * #1051: the texts, status badges and view builders of the "Networks" list, split out of {@link
  * NetworkListRenderer} and shared with {@link NetworkListDialogs}: what a status or a block reason
  * reads as, the spoken line of a row, and the list's own wrappers around {@link KeepADBUiKit}.
- * The privacy scope and the assistant mode come from the renderer.
+ * The list and its dialogs share one frequency snapshot per render and read privacy live.
  */
 final class NetworkListViews {
     enum Badge { OK, OK_DASHED, DANGER, NEUTRAL, WARN }
 
     private final Activity activity;
-    private final NetworkListRenderer renderer;
+    private boolean assistantMode;
+    private Map<String, Integer> frequencies;
 
-    NetworkListViews(Activity activity, NetworkListRenderer renderer) {
+    NetworkListViews(Activity activity) {
         this.activity = activity;
-        this.renderer = renderer;
     }
 
-    /** #767: the assistant's card must not cut a word at a large font size (#761). */
-    private boolean assistantMode() {
-        return renderer.isAssistantMode();
+    void useAssistantMode() {
+        assistantMode = true;
+    }
+
+    boolean assistantMode() {
+        return assistantMode;
+    }
+
+    String scope() {
+        return assistantMode ? KeepADBPrivacy.SCOPE_ASSISTANT : KeepADBPrivacy.SCOPE_NETWORK_LIST;
+    }
+
+    Context shown() {
+        return KeepADBPrivacy.scoped(activity, scope());
+    }
+
+    void refreshBands() {
+        frequencies = KeepADBAccessPointBand.read(activity);
+    }
+
+    String bssidLine(String bssid) {
+        int band = KeepADBAccessPointBand.bandOf(frequencies, bssid);
+        return KeepADBNetworkDisplay.bssidWithBand(shown(), bssid, band);
     }
 
     // --- Texts and badges --------------------------------------------------------------------
@@ -39,7 +61,7 @@ final class NetworkListViews {
     String reasonText(KeepADBNetworkList.Reason reason, String ssid, boolean trustedStored) {
         if (reason == KeepADBNetworkList.Reason.NAME && ssid != null) {
             return activity.getString(trustedStored ? R.string.networks_reason_name_trusted
-                    : R.string.networks_reason_name, KeepADBNetworkDisplay.quoted(renderer.shown(), ssid));
+                    : R.string.networks_reason_name, KeepADBNetworkDisplay.quoted(shown(), ssid));
         }
         return activity.getString(R.string.networks_reason_access_point);
     }
@@ -129,7 +151,7 @@ final class NetworkListViews {
         // The word is part of the row's spoken line; a badge is no focus target of its own.
         TextView view = KeepADBUiKit.badge(activity, label, background, color);
         // The assistant must not cut a word at a large font size (#761, #767).
-        if (!assistantMode()) view.setSingleLine(true);
+        if (!assistantMode) view.setSingleLine(true);
         return view;
     }
 
@@ -142,7 +164,7 @@ final class NetworkListViews {
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
             titleView.setTextColor(activity.getColor(R.color.night_text));
         }
-        if (!assistantMode()) {
+        if (!assistantMode) {
             titleView.setMaxLines(2);
             titleView.setEllipsize(TextUtils.TruncateAt.END);
         }

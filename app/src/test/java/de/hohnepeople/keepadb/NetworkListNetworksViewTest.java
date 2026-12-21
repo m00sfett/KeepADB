@@ -146,6 +146,44 @@ public class NetworkListNetworksViewTest {
                 unmeasured.contains("GHz") || unmeasured.contains("("));
     }
 
+    @Test
+    public void dialogUsesTheSameBandAsTheRowAndRefreshesAfterResume() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
+        connectNothing();
+        KeepADBTrustedNetwork.addBssid(context, HALL, HOME);
+        WifiManager wifi = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+        shadowOf(wifi).setScanResults(java.util.Collections.singletonList(
+                ShadowScanResult.newInstance(HOME, HALL, "[WPA2-PSK-CCMP]", -50, 2412)));
+        org.robolectric.android.controller.ActivityController<NetworkListActivity> controller =
+                Robolectric.buildActivity(NetworkListActivity.class, NetworkListActivity.intent(context))
+                        .setup();
+        try {
+            NetworkListActivity activity = controller.get();
+            assertRowAndDialogBand(activity, R.string.network_band_24);
+            AlertDialog old = ShadowAlertDialog.getLatestAlertDialog();
+            controller.pause().stop();
+            shadowOf(wifi).setScanResults(java.util.Collections.singletonList(
+                    ShadowScanResult.newInstance(HOME, HALL, "[WPA2-PSK-CCMP]", -50, 5180)));
+            controller.start().resume();
+            ShadowLooper.idleMainLooper();
+            assertFalse(old.isShowing());
+            assertRowAndDialogBand(activity, R.string.network_band_5);
+        } finally {
+            controller.pause().stop().destroy();
+        }
+    }
+
+    private void assertRowAndDialogBand(NetworkListActivity activity, int bandLabel) {
+        String expected = HALL.toUpperCase(Locale.ROOT) + " (" + context.getString(bandLabel) + ")";
+        View row = rowOf(activity, HALL);
+        assertTrue(texts(row).contains(expected));
+        row.performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(dialog.isShowing());
+        String content = texts(dialog.getWindow().getDecorView());
+        assertTrue(content, content.contains(expected));
+    }
+
     /** #791 (F2): the tappable current card keeps the panel's inset, the badge stays inside it. */
     @Test
     public void theTappableCurrentCardKeepsItsInnerPaddingInTheTrustedAndTheBlockedState() {
