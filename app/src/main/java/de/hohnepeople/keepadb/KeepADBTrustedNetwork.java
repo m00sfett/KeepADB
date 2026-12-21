@@ -170,9 +170,6 @@ final class KeepADBTrustedNetwork {
         LEGACY_NAME_LIST
     }
 
-    /** Upper bound of an access point's own name (#714); longer input is cut, not rejected. */
-    static final int MAX_CUSTOM_NAME_LENGTH = 40;
-
     /**
      * One allowlisted access point. {@code id} is the stable entry number shown as {@code #id}
      * (#714): it is handed out once, never reused and never changes when other entries come or go.
@@ -633,7 +630,7 @@ final class KeepADBTrustedNetwork {
             }
         }
         if (!exists) return false;
-        String cleanName = normalizeCustomName(name);
+        String cleanName = NetworkCustomName.normalize(name);
         SharedPreferences.Editor editor = prefs(context).edit();
         if (cleanName.isEmpty()) {
             editor.remove(PREFIX + id + "_name");
@@ -642,25 +639,6 @@ final class KeepADBTrustedNetwork {
         }
         editor.apply();
         return true;
-    }
-
-    /**
-     * Trims, turns control characters such as line breaks into spaces (a name is one line) and cuts
-     * at {@link #MAX_CUSTOM_NAME_LENGTH} without splitting a surrogate pair. Returns "" for no
-     * usable name.
-     */
-    static String normalizeCustomName(String name) {
-        if (name == null) return "";
-        StringBuilder cleaned = new StringBuilder();
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            cleaned.append(Character.isISOControl(c) ? ' ' : c);
-        }
-        String trimmed = cleaned.toString().trim();
-        if (trimmed.length() <= MAX_CUSTOM_NAME_LENGTH) return trimmed;
-        int end = MAX_CUSTOM_NAME_LENGTH;
-        if (Character.isHighSurrogate(trimmed.charAt(end - 1))) end--;
-        return trimmed.substring(0, end).trim();
     }
 
     /**

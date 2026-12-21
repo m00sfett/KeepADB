@@ -258,8 +258,28 @@ public class KeepADBStoredNamesTest {
 
         String longName = new String(new char[80]).replace('\0', 'x');
         KeepADBNetworkBlocklist.setBlockedCustomName(context, CAFE_AP, longName);
-        assertEquals(KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH,
+        assertEquals(NetworkCustomName.MAX_LENGTH,
                 KeepADBNetworkBlocklist.getBlockedAccessPoint(context, CAFE_AP).customName.length());
+    }
+
+    @Test
+    public void trustedAndBlockedNamesKeepWholeEmojiAtTheSameUtf16Boundary() {
+        KeepADBTrustedNetwork.Entry trusted = KeepADBTrustedNetwork.addBssid(context, KITCHEN, HOME);
+        String prefix = "x".repeat(38);
+        String emoji = "\uD83C\uDFE0";
+        String fits = prefix + emoji;
+        assertTrue(KeepADBNetworkBlocklist.blockBssid(context, CAFE_AP, CAFE, fits + "!"));
+        assertTrue(KeepADBTrustedNetwork.setCustomName(context, trusted.id, fits + "!"));
+        assertEquals(fits, KeepADBNetworkBlocklist.getBlockedAccessPoint(context, CAFE_AP).customName);
+        assertEquals(fits, KeepADBTrustedNetwork.getEntries(context).get(0).customName);
+
+        String over = prefix + "x" + emoji;
+        assertTrue(KeepADBNetworkBlocklist.setBlockedCustomName(context, CAFE_AP, over));
+        assertTrue(KeepADBTrustedNetwork.setCustomName(context, trusted.id, over));
+        assertEquals(prefix + "x", KeepADBNetworkBlocklist.getBlockedAccessPoint(context, CAFE_AP).customName);
+        assertEquals(prefix + "x", KeepADBTrustedNetwork.getEntries(context).get(0).customName);
+        assertTrue(KeepADBNetworkBlocklist.isBssidBlocked(context, CAFE_AP));
+        assertEquals(KITCHEN, KeepADBTrustedNetwork.getEntries(context).get(0).bssid);
     }
 
     // --- The trusted entry: round trip --------------------------------------------------------

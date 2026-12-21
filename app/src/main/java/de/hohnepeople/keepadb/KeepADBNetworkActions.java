@@ -104,7 +104,7 @@ final class KeepADBNetworkActions {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setFilters(new InputFilter[] {
-                new InputFilter.LengthFilter(KeepADBTrustedNetwork.MAX_CUSTOM_NAME_LENGTH)});
+                new InputFilter.LengthFilter(NetworkCustomName.MAX_LENGTH)});
         input.setHint(R.string.network_ap_rename_hint);
         if (currentName != null) {
             input.setText(currentName);
