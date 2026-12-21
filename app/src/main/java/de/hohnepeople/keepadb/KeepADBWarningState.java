@@ -329,10 +329,10 @@ final class KeepADBWarningState {
                 return KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(context);
             default:
                 String item = reason == Reason.NOTIFICATIONS_MISSING
-                        ? OnboardingPermissionsStep.ITEM_NOTIFICATIONS
+                        ? KeepADBOnboarding.ITEM_NOTIFICATIONS
                         : reason == Reason.BACKGROUND_LOCATION_MISSING
-                        ? OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION
-                        : OnboardingPermissionsStep.ITEM_BATTERY;
+                        ? KeepADBOnboarding.ITEM_BACKGROUND_LOCATION
+                        : KeepADBOnboarding.ITEM_BATTERY;
                 return OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.PERMISSIONS)
                         .putExtra(OnboardingActivity.EXTRA_FOCUS_ITEM, item);
         }

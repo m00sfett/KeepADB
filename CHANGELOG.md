@@ -40,6 +40,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Group permission deep-link targets with onboarding step IDs and let the shared location request own its request code (#1246).
 - Keep the Wifi-ADB setting key and observer URI lookup together in the Android settings adapter (#1246).
 - Isolate address masking and webhook URL redaction in the privacy package (#1246).
 - Share widget text formatting and keep legacy overview sizing in the renderer (#1246).

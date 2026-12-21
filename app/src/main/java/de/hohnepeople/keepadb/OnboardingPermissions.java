@@ -49,6 +49,7 @@ final class OnboardingPermissions {
     private static final String SHARED_ASKS_FILE = "keepadb_permission_asks";
     private static final String KEY_LOCATION_ASKED = "location_asked";
 
+    static final int REQUEST_LOCATION = 762;
     static final int REQUEST_NOTIFICATIONS = 7671;
 
     private OnboardingPermissions() {}
@@ -127,10 +128,10 @@ final class OnboardingPermissions {
     }
 
     /**
-     * Asks for the location permission with {@code requestCode}, or opens this app's system page if
+     * Asks for the location permission or opens this app's system page if
      * asking is over. Shared by the permissions step and the networks list, so both behave alike.
      */
-    static void requestLocation(Activity activity, int requestCode) {
+    static void requestLocation(Activity activity) {
         if (locationAction(activity) == Action.OPEN_SETTINGS) {
             openAppDetails(activity);
             return;
@@ -138,7 +139,7 @@ final class OnboardingPermissions {
         prefs(activity).edit().putBoolean(PREF_LOCATION_REQUESTED, true).apply();
         markLocationAsked(activity);
         activity.requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION}, requestCode);
+                Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
     }
 
     static void openAppDetails(Activity activity) {

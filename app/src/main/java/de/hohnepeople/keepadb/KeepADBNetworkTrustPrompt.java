@@ -663,7 +663,7 @@ final class KeepADBNetworkTrustPrompt {
         // MainActivity it re-promotes the service through sync() whenever it resumes (#628), and
         // the row leads to "Allow all the time" instead of a card the user has to find.
         return OnboardingActivity.notificationIntent(context, KeepADBOnboarding.Step.PERMISSIONS,
-                OnboardingPermissionsStep.ITEM_BACKGROUND_LOCATION);
+                KeepADBOnboarding.ITEM_BACKGROUND_LOCATION);
     }
 
     private static Notification.Action action(Context context, String title, String action,

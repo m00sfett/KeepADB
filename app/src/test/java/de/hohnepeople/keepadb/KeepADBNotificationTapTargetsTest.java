@@ -100,10 +100,8 @@ public class KeepADBNotificationTapTargetsTest {
 
         Intent target = savedIntent(posted(KeepADBNotification.NOTIFICATION_ID));
         assertEquals(OnboardingActivity.class.getName(), target.getComponent().getClassName());
-        assertEquals(KeepADBOnboarding.Step.PERMISSIONS.id,
-                target.getStringExtra(OnboardingActivity.EXTRA_STEP));
-        assertEquals(OnboardingPermissionsStep.ITEM_SYSTEM,
-                target.getStringExtra(OnboardingActivity.EXTRA_FOCUS_ITEM));
+        assertEquals("permissions", target.getStringExtra("onboarding_step"));
+        assertEquals("system", target.getStringExtra("onboarding_focus_item"));
     }
 
     /** The other side: the states that do not lack a permission keep opening the home screen. */
