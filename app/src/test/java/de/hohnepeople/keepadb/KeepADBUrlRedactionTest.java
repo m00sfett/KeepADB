@@ -39,6 +39,23 @@ public class KeepADBUrlRedactionTest {
                 KeepADBUrlRedaction.forLog("https://register.example:8443/hook?token=s3cr3t"));
     }
 
+    @Test
+    public void webhookLogsPreserveOnlyTheRedactedAuthorityOrFallback() {
+        assertEquals("https://example.com:8443",
+                KeepADBUrlRedaction.forWebhookLog("https://user:password@example.com:8443/api/register?token=secret#fragment"));
+        // #350: logs now apply the same host rule as the UI, so an IPv4 literal is masked here too.
+        assertEquals("http://192.168.*.**:8080",
+                KeepADBUrlRedaction.forWebhookLog("http://192.168.1.10:8080/hook?secret=12345"));
+        // #350: an IPv6 literal used to reach the log intact -- java.net.URI even threw on an
+        // un-encoded zone id, so the whole raw string was replaced by a useless placeholder.
+        assertEquals("https://[***]:8443",
+                KeepADBUrlRedaction.forWebhookLog("https://user:pw@[fe80::1%eth0]:8443/hook?token=secret"));
+        assertEquals("null", KeepADBUrlRedaction.forWebhookLog(null));
+        assertEquals("[redacted-url]", KeepADBUrlRedaction.forWebhookLog(""));
+        assertEquals("[redacted-url]", KeepADBUrlRedaction.forWebhookLog("  \t "));
+        assertEquals("[redacted-url]", KeepADBUrlRedaction.forWebhookLog("not-a-url"));
+    }
+
     // ---- IPv4 ---------------------------------------------------------------------------------
 
     @Test

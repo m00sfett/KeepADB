@@ -103,6 +103,13 @@ final class KeepADBUrlRedaction {
         return redact(rawUrl, false, DEFAULT_VISIBLE_OCTETS);
     }
 
+    /** Webhook operations distinguish a missing URL from a blank or invalid one in logs. */
+    static String forWebhookLog(String rawUrl) {
+        if (rawUrl == null) return "null";
+        String redacted = forLog(rawUrl);
+        return redacted.isEmpty() ? UNPARSEABLE : redacted;
+    }
+
     private static String redact(String rawUrl, boolean keepPathAndQueryMarker, int visibleOctets) {
         if (rawUrl == null) return "";
         String trimmed = rawUrl.trim();

@@ -680,16 +680,6 @@ final class KeepADBRegisterClient {
         RegisterTransport.reset();
     }
 
-    /**
-     * #350: log-facing redaction. Delegates to {@link KeepADBUrlRedaction} so logs and UI apply the
-     * same rule for userinfo, host, port and fragment; the log variant additionally drops the path.
-     */
-    static String sanitizeUrl(String rawUrl) {
-        if (rawUrl == null) return "null";
-        String redacted = KeepADBUrlRedaction.forLog(rawUrl);
-        return redacted.isEmpty() ? KeepADBUrlRedaction.UNPARSEABLE : redacted;
-    }
-
     // ---- Test-only accessors: keep WLAN state verifiable. ----
 
     static synchronized void resetForTesting() {
