@@ -186,6 +186,38 @@ public class KeepADBAllowOnlyTest {
         assertEquals(1, KeepADBTrustedNetwork.getEntries(context).size());
     }
 
+    // --- #1281: a block dismisses only the prompt it covers -------------------------------------
+
+    @Test
+    public void blockingAnotherAccessPointOrNameLeavesThePostedPrompt() {
+        connectTo("Hotel-WLAN", OTHER_BSSID);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockAccessPoint(context, BSSID);
+        assertNotNull("An access point block elsewhere leaves the prompt", postedPrompt());
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+        assertNotNull("A name block that does not cover it leaves the prompt", postedPrompt());
+    }
+
+    @Test
+    public void blockingThePostedAccessPointDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockAccessPoint(context, BSSID.toUpperCase(java.util.Locale.ROOT));
+
+        assertNull(postedPrompt());
+    }
+
+    @Test
+    public void blockingTheNameOfThePostedAccessPointDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+    }
+
     @Test
     public void allowingTwiceKeepsOneEntryAndNeverTouchesTheNameOrModeSettings() {
         KeepADBTrustedNetwork.setSsidMatchingEnabled(context, true);

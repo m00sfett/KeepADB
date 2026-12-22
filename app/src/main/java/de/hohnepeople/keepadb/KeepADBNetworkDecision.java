@@ -199,8 +199,9 @@ final class KeepADBNetworkDecision {
 
     private static void afterBlock(Context context, String scope) {
         KeepADBDiagnostics.event(context, "user_action", "network_block", "blocked", scope);
-        // The question this answered is gone; the surfaces re-read their state.
-        KeepADBNetworkTrustPrompt.cancel(context);
+        // The question this answered is gone; the surfaces re-read their state. #1281: a prompt
+        // for a network the block does not cover is still open.
+        KeepADBNetworkTrustPrompt.cancelIfBlocked(context);
         KeepADBFixedPort.evaluate(context, "network_block");
         KeepADBEndpointCoordinator.refresh(context);
         KeepADBWidget.refreshAll(context);
