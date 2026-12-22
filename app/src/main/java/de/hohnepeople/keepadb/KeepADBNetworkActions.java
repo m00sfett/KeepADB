@@ -37,8 +37,11 @@ final class KeepADBNetworkActions {
             // #762: a refusal because of a block is not a failure of the app; say what holds.
             boolean blocked = KeepADBNetworkBlocklist.isBlocked(activity, bssid,
                     KeepADBTrustedNetwork.ssidFromLabel(label, bssid));
+            // #1280: with a real address and no block, only the allowlist IDs can have run out.
+            boolean blank = bssid == null || bssid.trim().isEmpty();
             Toast.makeText(activity, blocked ? R.string.network_decision_trust_refused_toast
-                            : R.string.settings_trusted_network_add_failed_toast,
+                            : blank ? R.string.settings_trusted_network_add_failed_toast
+                            : R.string.network_ap_allow_no_capacity_toast,
                     Toast.LENGTH_LONG).show();
         } else {
             Toast.makeText(activity, activity.getString(R.string.network_ap_allowed_toast,

@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Esta URL usa HTTP não criptografado — os dados são enviados em texto simples. Use apenas em uma LAN ou VPN fiável.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Reativação automática pausada: a rede atual não é legível. Verifique a permissão/serviço de localização, ou reabra o aplicativo se o Keep-Alive tiver iniciado em segundo plano. Para uma solução permanente, defina a localização como “Permitir o tempo todo”.</string>
     <string name="settings_trusted_network_add_failed_toast">Não foi possível determinar a rede atual. Verifique a conexão Wi-Fi e a permissão de localização.</string>
+    <string name="network_ap_allow_no_capacity_toast">Não foi possível considerar fiável este ponto de acesso: o KeepADB não consegue guardar mais pontos de acesso. Nada foi alterado.</string>
     <string name="settings_trusted_network_added_toast">\"%1$s\" adicionada às redes fiáveis</string>
     <string name="network_prompt_channel_name">Perguntas sobre redes novas</string>
     <string name="network_prompt_channel_desc">Pergunta se um ponto de acesso Wi-Fi recém-detetado deve ser fiável para o Keep-Alive.</string>

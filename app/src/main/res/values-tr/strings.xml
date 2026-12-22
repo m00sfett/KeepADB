@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Bu URL şifrelenmemiş HTTP kullanıyor — veriler düz metin olarak gönderilir. Yalnızca güvenilir bir LAN veya VPN üzerinde kullanın.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Otomatik yeniden etkinleştirme duraklatıldı: mevcut ağ okunamıyor. Konum izni/hizmetini kontrol edin veya Keep-Alive arka planda başladıysa uygulamayı yeniden açın. Kalıcı çözüm için konumu “Her zaman izin ver” olarak ayarlayın.</string>
     <string name="settings_trusted_network_add_failed_toast">Mevcut ağ belirlenemedi. Wi-Fi bağlantısını ve konum iznini kontrol edin.</string>
+    <string name="network_ap_allow_no_capacity_toast">Bu erişim noktası güvenilir yapılamadı: KeepADB daha fazla erişim noktası kaydedemiyor. Hiçbir şey değiştirilmedi.</string>
     <string name="settings_trusted_network_added_toast">\"%1$s\" güvenilir ağlara eklendi</string>
     <string name="network_prompt_channel_name">Yeni ağ soruları</string>
     <string name="network_prompt_channel_desc">Yeni bulunan bir Wi-Fi erişim noktasının Keep-Alive için güvenilir sayılıp sayılmayacağını sorar.</string>

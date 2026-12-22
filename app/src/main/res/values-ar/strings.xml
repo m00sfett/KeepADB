@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">يستخدم هذا الرابط بروتوكول HTTP غير المشفر — يتم إرسال البيانات كنص عادي. استخدمه فقط في شبكة محلية أو VPN موثوقة.</string>
     <string name="settings_trusted_network_status_identity_unavailable">تم إيقاف إعادة التفعيل التلقائي مؤقتًا: الشبكة الحالية غير قابلة للقراءة. تحقق من إذن/خدمة الموقع، أو أعد فتح التطبيق إذا بدأ Keep-Alive في الخلفية، أو اضبط الموقع على «السماح طوال الوقت» لحل ذلك نهائيًا.</string>
     <string name="settings_trusted_network_add_failed_toast">تعذر تحديد الشبكة الحالية. تحقق من اتصال Wi-Fi وإذن الموقع.</string>
+    <string name="network_ap_allow_no_capacity_toast">تعذّر الوثوق بنقطة الوصول هذه: لا يمكن لـ KeepADB حفظ المزيد من نقاط الوصول. لم يتم تغيير أي شيء.</string>
     <string name="settings_trusted_network_added_toast">تمت إضافة \"%1$s\" إلى الشبكات الموثوقة</string>
     <string name="network_prompt_channel_name">أسئلة حول الشبكات الجديدة</string>
     <string name="network_prompt_channel_desc">يسأل عمّا إذا كانت نقطة وصول Wi-Fi المكتشفة حديثًا موثوقة لخاصية Keep-Alive.</string>

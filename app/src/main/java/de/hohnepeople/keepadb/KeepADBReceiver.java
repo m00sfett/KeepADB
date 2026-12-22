@@ -328,7 +328,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
             KeepADBNetworkTrustPrompt.reshow(context, cleanBssid, label);
             return TrustAttempt.NOT_ATTEMPTED;
         }
-        KeepADBNetworkTrustPrompt.cancel(context);
+        KeepADBNetworkTrustPrompt.cancel(context, cleanBssid);
         // Fail closed on anything that isn't a real, matchable access point identifier: storing a
         // placeholder BSSID would make every later unidentifiable network compare equal to it.
         if (cleanBssid.isEmpty()
@@ -346,8 +346,6 @@ public final class KeepADBReceiver extends BroadcastReceiver {
                     "network_blocked");
             return TrustAttempt.NOT_ATTEMPTED;
         }
-        KeepADBDiagnostics.event(context, "user_action", "network_trust_prompt", "allowed",
-                "bssid=" + cleanBssid);
         return trustBssidAndAttemptConnect(context, cleanBssid, label);
     }
 
@@ -375,7 +373,10 @@ public final class KeepADBReceiver extends BroadcastReceiver {
      *     failed, whether the cause was the missing {@code WRITE_SECURE_SETTINGS} grant (#812).
      */
     static TrustAttempt trustBssidAndAttemptConnect(Context context, String bssid, String label) {
-        recordTrust(context, bssid, label);
+        // #1280: nothing stored (refused or no free ID) -- recordTrust logged why; never enable.
+        if (recordTrust(context, bssid, label) == null) return TrustAttempt.NOT_ATTEMPTED;
+        KeepADBDiagnostics.event(context, "user_action", "network_trust_prompt", "allowed",
+                "bssid=" + bssid);
 
         boolean enabled = false;
         boolean permissionFailure = false;
@@ -431,7 +432,8 @@ public final class KeepADBReceiver extends BroadcastReceiver {
      * {@link KeepADBService#sync} only lets that path look again (a service start ends in its
      * normal {@code recheckAndEnable()}), it does not bypass any of its guards.
      *
-     * @return the allowlist entry, or null if {@code bssid} was blank and nothing was stored.
+     * @return the allowlist entry, or null if nothing was stored (blank {@code bssid}, blocked
+     *     target or no free allowlist ID).
      */
     static KeepADBTrustedNetwork.Entry allowBssidOnly(Context context, String bssid, String label) {
         return allowBssidOnly(context, bssid, label, null);
@@ -447,8 +449,8 @@ public final class KeepADBReceiver extends BroadcastReceiver {
     static KeepADBTrustedNetwork.Entry allowBssidOnly(Context context, String bssid, String label,
                                                       String knownSsid) {
         KeepADBTrustedNetwork.Entry entry = recordTrust(context, bssid, label, knownSsid);
-        // #760: a refused (blocked) grant has already been reported as such by recordTrust.
-        if (!isBlockedTarget(context, bssid, label)) {
+        // #760/#1280: a refused or failed grant has already been reported as such by recordTrust.
+        if (entry != null) {
             KeepADBDiagnostics.event(context, "user_action", "network_allow", "allowed", "grant_only");
         }
         KeepADBService.sync(context);
@@ -483,10 +485,17 @@ public final class KeepADBReceiver extends BroadcastReceiver {
         }
         KeepADBTrustedNetwork.Entry entry =
                 KeepADBTrustedNetwork.addBssid(context, bssid, label, knownSsid);
+        // #1280: blank address or no free ID -- nothing was trusted, so the question stays open.
+        if (entry == null) {
+            KeepADBDiagnostics.event(context, "user_action", "network_allow", "failed",
+                    "not_stored");
+            return null;
+        }
         // #860: every explicit trust (re)records the security baseline of the current access point.
-        if (entry != null) KeepADBTrustedNetwork.recordSecurityBaseline(context, entry.bssid);
+        KeepADBTrustedNetwork.recordSecurityBaseline(context, entry.bssid);
         KeepADBBlockedNetworkHistory.remove(context, bssid);
-        KeepADBNetworkTrustPrompt.cancel(context);
+        // #1280: a pending prompt for a different access point is still an open question.
+        KeepADBNetworkTrustPrompt.cancel(context, bssid);
         // #474: only forget the marker for the access point just trusted -- a global clear would
         // also silently drop the anti-spam history for a different, still-untrusted access point
         // that has its own pending prompt (e.g. trusting a historical AP from MainActivity while
