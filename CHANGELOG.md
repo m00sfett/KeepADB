@@ -52,6 +52,7 @@ are retrospective issue-version records and were never published as separate rel
 - Share network labels and privacy scope between list rows and dialogs (#1246).
 - Isolate Android discovery adapters behind the endpoint discovery interfaces (#1246).
 - Share the review target focus sequence between the Settings and Protection pages (#1246).
+- Restore the previous toggle intent in one place when a guard, a settled timer or a refused write stops a switch (#1246).
 
 ### Fixed
 
