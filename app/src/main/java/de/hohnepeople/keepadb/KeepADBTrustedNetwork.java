@@ -426,6 +426,11 @@ final class KeepADBTrustedNetwork {
         return id >= 1 && id < MAX_NEXT_ID;
     }
 
+    /** Only for explaining a failed grant. Existing entries need no new ID. */
+    static boolean hasNoFreeAccessPointId(Context context) {
+        return !canAllocateId(prefs(context).getInt(KEY_NEXT_ID, 1));
+    }
+
     /**
      * Adds an SSID to the SSID allowlist. Returns null if {@code ssid} is unavailable; an
      * already-listed SSID is returned unchanged, matching {@link #addBssid}'s dedup behavior.

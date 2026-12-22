@@ -159,6 +159,9 @@ final class NetworkListDialogs {
                 toast(activity.getString(R.string.network_ap_allowed_toast,
                         ssid == null ? "" : quoted), Toast.LENGTH_SHORT);
                 break;
+            case TRUST_NO_CAPACITY:
+                toast(activity.getString(R.string.network_ap_allow_no_capacity_toast), Toast.LENGTH_LONG);
+                break;
             case TRUST_REFUSED_NAME_BLOCKED:
                 toast(activity.getString(R.string.network_decision_trust_refused_toast),
                         Toast.LENGTH_LONG);

@@ -535,6 +535,42 @@ public class NetworkListNetworksViewTest {
     }
 
     @Test
+    public void noFreeIdAfterBlockLiftedWithDialogOpenDoesNotRestoreTheOldBlock() {
+        connectNothing();
+        KeepADBNetworkBlocklist.blockBssid(context, CAFE_AP, CAFE, "Ecke");
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putInt(KeepADBTrustedNetwork.KEY_NEXT_ID, KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+        NetworkListActivity activity = open();
+        rowOf(activity, CAFE_AP).performClick();
+        KeepADBNetworkBlocklist.unblockBssid(context, CAFE_AP);
+
+        press(R.string.network_decision_trust);
+
+        assertFalse(KeepADBNetworkBlocklist.isBssidBlocked(context, CAFE_AP));
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        assertEquals(context.getString(R.string.network_ap_allow_no_capacity_toast),
+                ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
+    public void noFreeIdRestoresTheBlockAndExplainsCapacity() {
+        connectNothing();
+        KeepADBNetworkBlocklist.blockBssid(context, CAFE_AP, CAFE, "Ecke");
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putInt(KeepADBTrustedNetwork.KEY_NEXT_ID, KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+        NetworkListActivity activity = open();
+
+        rowOf(activity, CAFE_AP).performClick();
+        press(R.string.network_decision_trust);
+
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        assertTrue(KeepADBNetworkBlocklist.isBssidBlocked(context, CAFE_AP));
+        assertEquals("Ecke", KeepADBNetworkBlocklist.getBlockedAccessPoint(context, CAFE_AP).customName);
+        assertEquals(context.getString(R.string.network_ap_allow_no_capacity_toast),
+                ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
     public void trustingARenamedBlockedAccessPointKeepsItsOwnNameAndItsWifiName() {
         connectNothing();
         KeepADBNetworkBlocklist.blockBssid(context, CAFE_AP, CAFE, "Ecke");

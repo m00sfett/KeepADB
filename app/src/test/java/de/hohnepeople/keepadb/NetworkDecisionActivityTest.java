@@ -439,6 +439,23 @@ public class NetworkDecisionActivityTest {
     }
 
     @Test
+    public void noFreeIdKeepsTheQuestionOpenAndExplainsCapacity() {
+        ActivityController<NetworkDecisionActivity> controller = open(promptTap(SSID, BSSID, false));
+        prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
+                KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+
+        click(controller.get(), R.id.decision_trust);
+        ShadowLooper.idleMainLooper();
+
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        assertFalse(controller.get().isFinishing());
+        assertEquals(1, KeepADBBlockedNetworkHistory.getEntries(context).size());
+        assertEquals(context.getString(R.string.network_ap_allow_no_capacity_toast),
+                ShadowToast.getTextOfLatestToast());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void controlTheSameTrustClickWithoutABlockTrustsAndSaysSo() {
         Intent tap = promptTap(SSID, BSSID, false);
         ActivityController<NetworkDecisionActivity> controller = open(tap);
@@ -459,6 +476,17 @@ public class NetworkDecisionActivityTest {
      */
     @Test
     public void trustWhileTheDeviceReportsLockedStoresNothingAndKeepsTheQuestionOpen() {
+        assertLockedTrustStaysPending();
+    }
+
+    @Test
+    public void deviceLockTakesPrecedenceOverExhaustedIds() {
+        prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
+                KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+        assertLockedTrustStaysPending();
+    }
+
+    private void assertLockedTrustStaysPending() {
         Intent tap = promptTap(SSID, BSSID, false);
         ActivityController<NetworkDecisionActivity> controller = open(tap);
 

@@ -162,6 +162,21 @@ public class KeepADBNetworkDecisionTest {
     }
 
     @Test
+    public void noFreeIdIsDistinctFromAnInvalidAddressOrABlock() {
+        prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
+                KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+
+        assertEquals(KeepADBNetworkDecision.Outcome.TRUST_NO_CAPACITY,
+                KeepADBNetworkDecision.trust(context, pending(SSID, BSSID)).outcome);
+        assertEquals(KeepADBNetworkDecision.Outcome.TRUST_FAILED,
+                KeepADBNetworkDecision.trust(context, pending(SSID, " ")).outcome);
+        KeepADBNetworkBlocklist.blockBssid(context, BSSID);
+        assertEquals(KeepADBNetworkDecision.Outcome.TRUST_REFUSED_BLOCKED,
+                KeepADBNetworkDecision.trust(context, pending(SSID, BSSID)).outcome);
+        assertTrue(gateway.writes.isEmpty());
+    }
+
+    @Test
     public void blockThenTrustIsRefusedStoresNothingAndReportsTheBlock() {
         KeepADBNetworkDecision.Pending pending = pending(SSID, BSSID);
         KeepADBNetworkDecision.blockAccessPoint(context, BSSID);

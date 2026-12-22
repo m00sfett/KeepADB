@@ -25,6 +25,7 @@ final class KeepADBNetworkListActions {
     /** What an answer did, for the message the view shows. */
     enum Outcome {
         TRUSTED,
+        TRUST_NO_CAPACITY,
         /** The Wi-Fi name is blocked: trusting one of its access points is refused (#760). */
         TRUST_REFUSED_NAME_BLOCKED,
         STOPPED_TRUSTING,
@@ -83,7 +84,9 @@ final class KeepADBNetworkListActions {
                     KeepADBNetworkBlocklist.setBlockedCustomName(context, bssid, block.customName);
                 }
             }
-            return Outcome.FAILED;
+            return bssid != null && !bssid.trim().isEmpty()
+                    && KeepADBTrustedNetwork.hasNoFreeAccessPointId(context)
+                    ? Outcome.TRUST_NO_CAPACITY : Outcome.FAILED;
         }
         if (entry.customName == null && block != null && block.customName != null) {
             KeepADBTrustedNetwork.setCustomName(context, entry.id, block.customName);
