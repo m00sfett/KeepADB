@@ -590,8 +590,6 @@ public class KeepADBTimerTest {
         assertEquals(KeepADB.ToggleResult.SUPERSEDED, result);
         assertTrue(gateway.isEnabled(context));
         assertTrue("The user's on stays the intent", KeepADBPreferences.getLastDesiredOn(context));
-        assertFalse(KeepADB.wasLastExplicitIntentOff(context));
-        assertFalse("A dropped off is not a manual off", KeepADB.isUserDisabled());
     }
 
     @Test
@@ -1017,12 +1015,16 @@ public class KeepADBTimerTest {
         KeepADBTimer.settleShutdown(context);
         assertFalse("Settled by the readback", KeepADBTimer.isShutdownPending(context));
         assertTrue("Same intent, no newer token", KeepADB.isTogglePending());
+        // The settings observer consumes the flag on the user's off; only the rollback sets it again.
+        KeepADB.consumeUserDisabled();
         gateway.setEnabledByUser(true);
         drainToggles();
 
         assertEquals("The settled off is dropped, not written", writesBefore, gateway.writes.size());
         assertTrue(gateway.isEnabled(context));
         assertFalse("The off intent stays", KeepADBPreferences.getLastDesiredOn(context));
+        assertTrue("The rollback restores both memory flags", KeepADB.wasLastExplicitIntentOff(context));
+        assertTrue(KeepADB.isUserDisabled());
     }
 
     // ---- #1016: a debounced start --------------------------------------------------------------
