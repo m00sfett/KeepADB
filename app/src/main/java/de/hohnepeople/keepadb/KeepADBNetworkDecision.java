@@ -149,7 +149,7 @@ final class KeepADBNetworkDecision {
         if (KeepADBNetworkBlocklist.isBlocked(context, pending.bssid, pending.ssid)) {
             return new TrustResult(Outcome.TRUST_REFUSED_BLOCKED, false, false);
         }
-        // A locked device never reached storage, even if the counter is exhausted.
+        // The device gate returns NOT_ATTEMPTED even when the counter is exhausted.
         boolean full = attempt == KeepADBReceiver.TrustAttempt.NOT_STORED
                 && KeepADBTrustedNetwork.hasNoFreeAccessPointId(context);
         return new TrustResult(full ? Outcome.TRUST_NO_CAPACITY : Outcome.TRUST_FAILED, false, false);

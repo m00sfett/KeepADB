@@ -84,7 +84,8 @@ final class KeepADBNetworkListActions {
                     KeepADBNetworkBlocklist.setBlockedCustomName(context, bssid, block.customName);
                 }
             }
-            return block != null && KeepADBTrustedNetwork.hasNoFreeAccessPointId(context)
+            return bssid != null && !bssid.trim().isEmpty()
+                    && KeepADBTrustedNetwork.hasNoFreeAccessPointId(context)
                     ? Outcome.TRUST_NO_CAPACITY : Outcome.FAILED;
         }
         if (entry.customName == null && block != null && block.customName != null) {
