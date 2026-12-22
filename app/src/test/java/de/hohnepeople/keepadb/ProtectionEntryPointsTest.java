@@ -87,6 +87,29 @@ public class ProtectionEntryPointsTest {
     }
 
     @Test
+    public void lateWindowFocusRestoresTheLevelOnceAndThenLeavesTheUserAlone() {
+        ActivityController<ProtectionActivity> controller = Robolectric.buildActivity(
+                ProtectionActivity.class, ProtectionActivity.levelIntent(context)).setup();
+        ProtectionActivity page = controller.get();
+        controller.windowFocusChanged(false);
+        ShadowLooper.idleMainLooper();
+        View level = storedLevelCard(page);
+        level.clearFocus();
+        assertFalse(level.hasFocus());
+        controller.windowFocusChanged(true);
+        ShadowLooper.idleMainLooper();
+        assertTrue("A late window focus must restore the level card", level.hasFocus());
+
+        View other = page.findViewById(R.id.settings_force_activate);
+        assertTrue(other.requestFocusFromTouch());
+        controller.windowFocusChanged(false);
+        controller.windowFocusChanged(true);
+        ShadowLooper.idleMainLooper();
+        assertTrue("A later window focus must not pull the user back", other.hasFocus());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void theForceExtraFocusesTheForceButtonAndIsConsumed() {
         ProtectionActivity page = start(ProtectionActivity.forceIntent(context));
 

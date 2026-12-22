@@ -400,6 +400,13 @@ public class MainActivityWarningInteractionTest {
         controller.windowFocusChanged(true);
         shadowOf(android.os.Looper.getMainLooper()).idle();
         assertTrue("a late window-focus event must restore the exact review row", target.hasFocus());
+
+        View other = activity.findViewById(R.id.settings_webhook_header);
+        assertTrue(other.requestFocusFromTouch());
+        controller.windowFocusChanged(false);
+        controller.windowFocusChanged(true);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue("a later window focus must not pull the user back", other.hasFocus());
         controller.pause().stop().destroy();
     }
 
