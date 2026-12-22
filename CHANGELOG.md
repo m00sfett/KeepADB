@@ -51,6 +51,7 @@ are retrospective issue-version records and were never published as separate rel
 - Separate custom access point name handling from network trust decisions (#1246).
 - Share network labels and privacy scope between list rows and dialogs (#1246).
 - Isolate Android discovery adapters behind the endpoint discovery interfaces (#1246).
+- Share the review target focus sequence between the Settings and Protection pages (#1246).
 
 ### Fixed
 
