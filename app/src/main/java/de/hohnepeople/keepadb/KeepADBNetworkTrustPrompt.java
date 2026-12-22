@@ -483,13 +483,17 @@ final class KeepADBNetworkTrustPrompt {
     /**
      * #1281: after a block, cancels the posted prompt only if the block now covers its access
      * point or Wi-Fi name. A prompt for a network the block does not cover is still an open
-     * question and stays. A notification without a recorded access point is cancelled as before.
+     * question and stays. A notification without a recorded access point or label is cancelled as
+     * before. When in doubt it is cancelled: hiding a question is safe, showing one for a blocked
+     * network is not.
      */
     static void cancelIfBlocked(Context context) {
         SharedPreferences preferences = prefs(context);
         String posted = preferences.getString(KEY_POSTED_BSSID, null);
-        if (posted != null
-                && !isBlocked(context, posted, preferences.getString(KEY_POSTED_LABEL, null))) {
+        String label = preferences.getString(KEY_POSTED_LABEL, null);
+        // A label equal to the BSSID can also be a real Wi-Fi name, which ssidFromLabel drops.
+        if (posted != null && label != null && !isBlocked(context, posted, label)
+                && !KeepADBNetworkBlocklist.isSsidBlocked(context, label)) {
             return;
         }
         cancel(context);
@@ -570,7 +574,7 @@ final class KeepADBNetworkTrustPrompt {
                     false));
         }
         prefs(context).edit().putString(KEY_POSTED_BSSID, bssid.trim())
-                .putString(KEY_POSTED_LABEL, label).apply();
+                .putString(KEY_POSTED_LABEL, label == null ? "" : label).apply();
         KeepADBLockScreen.post(context, manager, NOTIFICATION_ID, builder.build());
         return true;
     }

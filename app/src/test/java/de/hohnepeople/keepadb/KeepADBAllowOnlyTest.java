@@ -219,6 +219,28 @@ public class KeepADBAllowOnlyTest {
     }
 
     @Test
+    public void aPromptPostedWithoutARecordedLabelIsDismissedByAMatchingNameBlock() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        // The state an earlier build leaves behind: posted BSSID recorded, label not.
+        prefs().edit().remove("network_prompt_posted_label").commit();
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+    }
+
+    @Test
+    public void aNameBlockDismissesThePromptOfANetworkWhoseNameEqualsItsBssid() {
+        connectTo(BSSID, BSSID);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockName(context, BSSID);
+
+        assertTrue(KeepADBNetworkBlocklist.isSsidBlocked(context, BSSID));
+        assertNull(postedPrompt());
+    }
+
+    @Test
     public void allowingTwiceKeepsOneEntryAndNeverTouchesTheNameOrModeSettings() {
         KeepADBTrustedNetwork.setSsidMatchingEnabled(context, true);
         KeepADBTrustedNetwork.addSsid(context, "Mesh");
