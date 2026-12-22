@@ -81,12 +81,14 @@ import java.util.List;
 final class KeepADBTrustedNetwork {
     private static final String PREFS_NAME = "keepadb_prefs";
     private static final String KEY_MODE = "trusted_network_mode";
-    private static final String KEY_NEXT_ID = "trusted_network_next_id";
+    /** #1179: the stored next ID must still fit the backup format's nine digits. */
+    static final int MAX_NEXT_ID = 999_999_999;
+    static final String KEY_NEXT_ID = "trusted_network_next_id";
     private static final String KEY_IDS = "trusted_network_ids";
     private static final String PREFIX = "trusted_network_";
     private static final String KEY_MODE_INITIALIZED = "trusted_network_mode_initialized";
     private static final String KEY_SSID_MATCHING = "trusted_network_ssid_matching";
-    private static final String KEY_SSID_NEXT_ID = "trusted_ssid_next_id";
+    static final String KEY_SSID_NEXT_ID = "trusted_ssid_next_id";
     private static final String KEY_SSID_IDS = "trusted_ssid_ids";
     private static final String SSID_PREFIX = "trusted_ssid_";
     /** #760: the derived comfort switch ("also trust by Wi-Fi name"), default off. */
@@ -419,6 +421,11 @@ final class KeepADBTrustedNetwork {
         return entries;
     }
 
+    /** The maximum counter can be restored, but allocating it would overflow the next counter. */
+    private static boolean canAllocateId(int id) {
+        return id >= 1 && id < MAX_NEXT_ID;
+    }
+
     /**
      * Adds an SSID to the SSID allowlist. Returns null if {@code ssid} is unavailable; an
      * already-listed SSID is returned unchanged, matching {@link #addBssid}'s dedup behavior.
@@ -432,8 +439,7 @@ final class KeepADBTrustedNetwork {
         }
         SharedPreferences preferences = prefs(context);
         int id = preferences.getInt(KEY_SSID_NEXT_ID, 1);
-        // #1179: refuse to overflow or produce an ID whose next_id exceeds the 9-digit export bound.
-        if (id < 1 || id >= KeepADBSettingsBackup.MAX_NEXT_ID) return null;
+        if (!canAllocateId(id)) return null;
         String ids = preferences.getString(KEY_SSID_IDS, "");
         preferences.edit()
                 .putString(SSID_PREFIX + id + "_ssid", ssid)
@@ -555,8 +561,7 @@ final class KeepADBTrustedNetwork {
         }
         SharedPreferences preferences = prefs(context);
         int id = preferences.getInt(KEY_NEXT_ID, 1);
-        // #1179: refuse to overflow or produce an ID whose next_id exceeds the 9-digit export bound.
-        if (id < 1 || id >= KeepADBSettingsBackup.MAX_NEXT_ID) return null;
+        if (!canAllocateId(id)) return null;
         // #1180: preserve leading/trailing spaces in SSID labels so derived name trust matches.
         String cleanLabel = KeepADBNetworkBlocklist.isUsableSsid(label) ? label : cleanBssid;
         String savedSsid = KeepADBNetworkBlocklist.isUsableSsid(ssid) ? ssid

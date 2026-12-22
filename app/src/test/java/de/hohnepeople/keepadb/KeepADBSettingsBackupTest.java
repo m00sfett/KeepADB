@@ -465,12 +465,108 @@ public class KeepADBSettingsBackupTest {
         // addBssid / addSsid refuse to overflow or exceed the 9-digit export bound.
         prefs.edit()
                 .putInt("trusted_network_next_id", Integer.MAX_VALUE)
-                .putInt("trusted_ssid_next_id", KeepADBSettingsBackup.MAX_NEXT_ID)
+                .putInt("trusted_ssid_next_id", 999_999_999)
                 .commit();
         assertNull(KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:99", "Overflow"));
         assertNull(KeepADBTrustedNetwork.addSsid(context, "OverflowWifi"));
         assertEquals(Integer.MAX_VALUE, prefs.getInt("trusted_network_next_id", -1));
-        assertEquals(KeepADBSettingsBackup.MAX_NEXT_ID, prefs.getInt("trusted_ssid_next_id", -1));
+        assertEquals(999_999_999, prefs.getInt("trusted_ssid_next_id", -1));
+    }
+
+    @Test
+    public void versionOneCountersRemainIndependentThroughTheLastAllocation() throws Exception {
+        String legacy = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_ids\":\"7,2\",\"trusted_network_next_id\":999999998,"
+                + "\"trusted_network_7_bssid\":\"aa:bb:cc:dd:ee:07\","
+                + "\"trusted_network_2_bssid\":\"aa:bb:cc:dd:ee:02\","
+                + "\"trusted_ssid_ids\":\"7\",\"trusted_ssid_7_ssid\":\"Home\","
+                + "\"trusted_ssid_next_id\":999999998}}";
+        assertTrue(KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(legacy)).saved);
+        assertEquals(999_999_998, KeepADBTrustedNetwork.addBssid(context,
+                "aa:bb:cc:dd:ee:08", "Last").id);
+        assertEquals(999_999_998, prefs.getInt("trusted_ssid_next_id", -1));
+        assertEquals(999_999_998, KeepADBTrustedNetwork.addSsid(context, "home").id);
+        assertEquals("7,2,999999998", prefs.getString("trusted_network_ids", null));
+        assertEquals("7,999999998", prefs.getString("trusted_ssid_ids", null));
+        assertEquals(999_999_999, prefs.getInt("trusted_network_next_id", -1));
+        assertEquals(999_999_999, prefs.getInt("trusted_ssid_next_id", -1));
+
+        String file = exportNow(false);
+        Map<String, Object> before = managed();
+        prefs.edit().clear().commit();
+        assertTrue(KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file)).saved);
+        assertEquals(before, managed());
+        Map<String, ?> restored = prefs.getAll();
+        assertEquals(7, KeepADBTrustedNetwork.addBssid(context, "AA:BB:CC:DD:EE:07", "Other").id);
+        assertEquals(7, KeepADBTrustedNetwork.addSsid(context, "Home").id);
+        assertNull(KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:09", "Extra"));
+        assertNull(KeepADBTrustedNetwork.addSsid(context, "Extra"));
+        assertEquals(restored, prefs.getAll());
+    }
+
+    @Test
+    public void invalidLocalCountersLeaveBothStoresUntouched() {
+        for (int id : new int[] {-1, 0, 999_999_999, 1_000_000_000, Integer.MAX_VALUE}) {
+            prefs.edit().putInt("trusted_network_next_id", id)
+                    .putInt("trusted_ssid_next_id", id).commit();
+            Map<String, ?> before = prefs.getAll();
+            assertNull(KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "Extra"));
+            assertNull(KeepADBTrustedNetwork.addSsid(context, "Extra"));
+            assertEquals("counter " + id, before, prefs.getAll());
+        }
+    }
+
+    @Test
+    public void exhaustedAccessPointCounterDoesNotLimitWifiNames() throws Exception {
+        String file = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_ids\":\"7\",\"trusted_network_7_bssid\":\"aa:bb:cc:dd:ee:07\","
+                + "\"trusted_network_next_id\":999999999,"
+                + "\"trusted_ssid_ids\":\"2\",\"trusted_ssid_2_ssid\":\"Home\","
+                + "\"trusted_ssid_next_id\":3}}";
+        assertTrue(KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file)).saved);
+        assertNull(KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:08", "Extra"));
+        assertEquals(3, KeepADBTrustedNetwork.addSsid(context, "Office").id);
+        assertEquals("2,3", prefs.getString("trusted_ssid_ids", null));
+        assertEquals(4, prefs.getInt("trusted_ssid_next_id", -1));
+        assertEquals("7", prefs.getString("trusted_network_ids", null));
+        assertEquals(999_999_999, prefs.getInt("trusted_network_next_id", -1));
+    }
+
+    @Test
+    public void exhaustedWifiNameCounterDoesNotLimitAccessPoints() throws Exception {
+        String file = "{\"format\":\"keepadb-settings\",\"version\":1,\"settings\":{"
+                + "\"trusted_network_ids\":\"2\",\"trusted_network_2_bssid\":\"aa:bb:cc:dd:ee:02\","
+                + "\"trusted_network_next_id\":3,"
+                + "\"trusted_ssid_ids\":\"7\",\"trusted_ssid_7_ssid\":\"Home\","
+                + "\"trusted_ssid_next_id\":999999999}}";
+        assertTrue(KeepADBSettingsBackup.apply(context, KeepADBSettingsBackup.parse(file)).saved);
+        assertNull(KeepADBTrustedNetwork.addSsid(context, "Office"));
+        assertEquals(3, KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:03", "Extra").id);
+        assertEquals("2,3", prefs.getString("trusted_network_ids", null));
+        assertEquals(4, prefs.getInt("trusted_network_next_id", -1));
+        assertEquals("7", prefs.getString("trusted_ssid_ids", null));
+        assertEquals(999_999_999, prefs.getInt("trusted_ssid_next_id", -1));
+    }
+
+    @Test
+    public void oneInvalidCounterRejectsTheWholeFileWithoutChangingExistingTrust() {
+        assertEquals(1, KeepADBTrustedNetwork.addSsid(context, "Original").id);
+        assertEquals(1, KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "Old").id);
+        Map<String, ?> before = prefs.getAll();
+        String lists = "\"trusted_network_ids\":\"7,2\","
+                + "\"trusted_network_7_bssid\":\"aa:bb:cc:dd:ee:07\","
+                + "\"trusted_network_2_bssid\":\"aa:bb:cc:dd:ee:02\","
+                + "\"trusted_ssid_ids\":\"7\",\"trusted_ssid_7_ssid\":\"New\"";
+        assertInvalid(lists + ",\"trusted_network_next_id\":8");
+        assertInvalid(lists + ",\"trusted_ssid_next_id\":8");
+        assertInvalid(lists + ",\"trusted_network_next_id\":7,\"trusted_ssid_next_id\":8");
+        assertInvalid(lists + ",\"trusted_network_next_id\":8,\"trusted_ssid_next_id\":7");
+        for (int invalid : new int[] {0, 1_000_000_000}) {
+            assertInvalid(lists + ",\"trusted_network_next_id\":" + invalid
+                    + ",\"trusted_ssid_next_id\":8");
+            assertInvalid(lists + ",\"trusted_network_next_id\":8,\"trusted_ssid_next_id\":" + invalid);
+        }
+        assertEquals(before, prefs.getAll());
     }
 
     /** #1206: imports the edited export of the configured device into a preview, nothing written. */

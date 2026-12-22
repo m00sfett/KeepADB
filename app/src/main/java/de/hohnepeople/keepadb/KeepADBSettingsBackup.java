@@ -51,8 +51,6 @@ final class KeepADBSettingsBackup {
     static final int MAX_FILE_BYTES = 256 * 1024;
     /** #1179: reject deeply nested JSON before org.json recurses into a StackOverflowError. */
     static final int MAX_JSON_DEPTH = 8;
-    /** #1179: upper bound matching the 1..9 digit ID patterns so imported IDs stay exportable. */
-    static final int MAX_NEXT_ID = 999_999_999;
     private static final int MAX_STRING_LENGTH = 1024;
     private static final int MAX_SET_SIZE = 2000;
 
@@ -62,9 +60,7 @@ final class KeepADBSettingsBackup {
     private static final String KEY_TRUSTED_MODE = "trusted_network_mode";
     private static final String KEY_TRUSTED_MODE_INITIALIZED = "trusted_network_mode_initialized";
     private static final String KEY_TRUSTED_IDS = "trusted_network_ids";
-    private static final String KEY_TRUSTED_NEXT_ID = "trusted_network_next_id";
     private static final String KEY_SSID_IDS = "trusted_ssid_ids";
-    private static final String KEY_SSID_NEXT_ID = "trusted_ssid_next_id";
     private static final String KEY_BLOCKED_BSSIDS = KeepADBNetworkBlocklist.KEY_BSSIDS;
 
     private static final Pattern TRUSTED_FIELD =
@@ -147,11 +143,11 @@ final class KeepADBSettingsBackup {
         rules.add(new Rule(Pattern.quote(KEY_TRUSTED_MODE), Type.STRING,
                 KeepADBTrustedNetwork.MODE_ALL_WIFI, KeepADBTrustedNetwork.MODE_ALLOWLIST));
         rules.add(new Rule(Pattern.quote(KEY_TRUSTED_IDS), Type.STRING));
-        rules.add(new Rule(Pattern.quote(KEY_TRUSTED_NEXT_ID), Type.INT));
+        rules.add(new Rule(Pattern.quote(KeepADBTrustedNetwork.KEY_NEXT_ID), Type.INT));
         rules.add(new Rule("trusted_network_\\d{1,9}_(label|bssid|name|ssid)", Type.STRING));
         rules.add(new Rule("trusted_network_\\d{1,9}_security", Type.INT));
         rules.add(new Rule(Pattern.quote(KEY_SSID_IDS), Type.STRING));
-        rules.add(new Rule(Pattern.quote(KEY_SSID_NEXT_ID), Type.INT));
+        rules.add(new Rule(Pattern.quote(KeepADBTrustedNetwork.KEY_SSID_NEXT_ID), Type.INT));
         rules.add(new Rule("trusted_ssid_\\d{1,9}_ssid", Type.STRING));
         rules.add(new Rule(Pattern.quote(KEY_BLOCKED_BSSIDS), Type.STRING_SET));
         rules.add(new Rule(Pattern.quote(KeepADBNetworkBlocklist.KEY_SSIDS), Type.STRING_SET));
@@ -488,8 +484,8 @@ final class KeepADBSettingsBackup {
                 throw new ImportException(Error.INVALID_VALUE, KEY_SSID_IDS);
             }
         }
-        checkNextId(values, KEY_TRUSTED_NEXT_ID, trusted);
-        checkNextId(values, KEY_SSID_NEXT_ID, ssids);
+        checkNextId(values, KeepADBTrustedNetwork.KEY_NEXT_ID, trusted);
+        checkNextId(values, KeepADBTrustedNetwork.KEY_SSID_NEXT_ID, ssids);
     }
 
     private static boolean exceedsJsonDepth(String content, int maxDepth) {
@@ -521,7 +517,8 @@ final class KeepADBSettingsBackup {
     private static void checkNextId(Map<String, Object> values, String key, Set<Integer> ids)
             throws ImportException {
         Object next = values.get(key);
-        if (next instanceof Integer && ((Integer) next < 1 || (Integer) next > MAX_NEXT_ID)) {
+        if (next instanceof Integer
+                && ((Integer) next < 1 || (Integer) next > KeepADBTrustedNetwork.MAX_NEXT_ID)) {
             throw new ImportException(Error.INVALID_VALUE, key);
         }
         if (ids.isEmpty()) return;
