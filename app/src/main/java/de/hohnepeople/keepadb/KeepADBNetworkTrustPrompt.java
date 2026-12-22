@@ -88,6 +88,8 @@ final class KeepADBNetworkTrustPrompt {
      * Kept in private storage, not in the notification, which listeners could read in privacy mode.
      */
     private static final String KEY_POSTED_BSSID = "network_prompt_posted_bssid";
+    /** #1281: the label of the posted prompt, so a name block can tell whether it covers it. */
+    private static final String KEY_POSTED_LABEL = "network_prompt_posted_label";
     static final String KEY_PROMPTED_HISTORY = "network_prompt_history";
 
     /** Maximum number of recently prompted BSSIDs remembered to prevent flapping (#450). */
@@ -478,6 +480,25 @@ final class KeepADBNetworkTrustPrompt {
         manager.cancel(NOTIFICATION_ID);
     }
 
+    /**
+     * #1281: after a block, cancels the posted prompt only if the block now covers its access
+     * point or Wi-Fi name. A prompt for a network the block does not cover is still an open
+     * question and stays. A notification without a recorded access point or label is cancelled as
+     * before. When in doubt it is cancelled: hiding a question is safe, showing one for a blocked
+     * network is not.
+     */
+    static void cancelIfBlocked(Context context) {
+        SharedPreferences preferences = prefs(context);
+        String posted = preferences.getString(KEY_POSTED_BSSID, null);
+        String label = preferences.getString(KEY_POSTED_LABEL, null);
+        // A label equal to the BSSID can also be a real Wi-Fi name, which ssidFromLabel drops.
+        if (posted != null && label != null && !isBlocked(context, posted, label)
+                && !KeepADBNetworkBlocklist.isSsidBlocked(context, label)) {
+            return;
+        }
+        cancel(context);
+    }
+
     private static boolean show(Context context, String bssid, String label) {
         // #760: the one place every prompt is posted through -- including #578's re-show after a
         // locked-device tap -- so a network blocked in the meantime can never be asked about.
@@ -552,7 +573,8 @@ final class KeepADBNetworkTrustPrompt {
                     KeepADBReceiver.ACTION_BLOCK_NETWORK, REQUEST_CODE_BLOCK, bssid, label,
                     false));
         }
-        prefs(context).edit().putString(KEY_POSTED_BSSID, bssid.trim()).apply();
+        prefs(context).edit().putString(KEY_POSTED_BSSID, bssid.trim())
+                .putString(KEY_POSTED_LABEL, label == null ? "" : label).apply();
         KeepADBLockScreen.post(context, manager, NOTIFICATION_ID, builder.build());
         return true;
     }
@@ -624,7 +646,7 @@ final class KeepADBNetworkTrustPrompt {
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .build();
-        prefs(context).edit().remove(KEY_POSTED_BSSID).apply();
+        prefs(context).edit().remove(KEY_POSTED_BSSID).remove(KEY_POSTED_LABEL).apply();
         KeepADBLockScreen.post(context, manager, NOTIFICATION_ID, notification);
         return true;
     }

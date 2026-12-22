@@ -186,6 +186,60 @@ public class KeepADBAllowOnlyTest {
         assertEquals(1, KeepADBTrustedNetwork.getEntries(context).size());
     }
 
+    // --- #1281: a block dismisses only the prompt it covers -------------------------------------
+
+    @Test
+    public void blockingAnotherAccessPointOrNameLeavesThePostedPrompt() {
+        connectTo("Hotel-WLAN", OTHER_BSSID);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockAccessPoint(context, BSSID);
+        assertNotNull("An access point block elsewhere leaves the prompt", postedPrompt());
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+        assertNotNull("A name block that does not cover it leaves the prompt", postedPrompt());
+    }
+
+    @Test
+    public void blockingThePostedAccessPointDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockAccessPoint(context, BSSID.toUpperCase(java.util.Locale.ROOT));
+
+        assertNull(postedPrompt());
+    }
+
+    @Test
+    public void blockingTheNameOfThePostedAccessPointDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+    }
+
+    @Test
+    public void aPromptPostedWithoutARecordedLabelIsDismissedByAMatchingNameBlock() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        // The state an earlier build leaves behind: posted BSSID recorded, label not.
+        prefs().edit().remove("network_prompt_posted_label").commit();
+
+        KeepADBNetworkDecision.blockName(context, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+    }
+
+    @Test
+    public void aNameBlockDismissesThePromptOfANetworkWhoseNameEqualsItsBssid() {
+        connectTo(BSSID, BSSID);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBNetworkDecision.blockName(context, BSSID);
+
+        assertTrue(KeepADBNetworkBlocklist.isSsidBlocked(context, BSSID));
+        assertNull(postedPrompt());
+    }
+
     @Test
     public void allowingTwiceKeepsOneEntryAndNeverTouchesTheNameOrModeSettings() {
         KeepADBTrustedNetwork.setSsidMatchingEnabled(context, true);
