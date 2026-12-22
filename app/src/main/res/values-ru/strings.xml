@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Этот URL использует незашифрованный HTTP — данные передаются в открытом виде. Используйте только в доверенной локальной сети или VPN.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Автоматическое повторное включение приостановлено: текущая сеть не читается. Проверьте разрешение/службу геолокации либо откройте приложение заново, если Keep-Alive запустился в фоновом режиме. Постоянное решение: выберите для геолокации «Разрешить в любом режиме».</string>
     <string name="settings_trusted_network_add_failed_toast">Не удалось определить текущую сеть. Проверьте подключение Wi-Fi и разрешение на геолокацию.</string>
+    <string name="network_ap_allow_no_capacity_toast">Не удалось сделать эту точку доступа доверенной: KeepADB не может сохранить больше точек доступа. Ничего не изменено.</string>
     <string name="settings_trusted_network_added_toast">«%1$s» добавлена в доверенные сети</string>
     <string name="network_prompt_channel_name">Запросы о новых сетях</string>
     <string name="network_prompt_channel_desc">Спрашивает, можно ли доверять только что обнаруженной точке доступа Wi-Fi для Keep-Alive.</string>

@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Ten adres URL używa niezaszyfrowanego HTTP — dane są wysyłane jawnym tekstem. Używaj go tylko w zaufanej sieci LAN lub VPN.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Automatyczne ponowne włączanie wstrzymane: bieżąca sieć jest nieczytelna. Sprawdź uprawnienie/usługę lokalizacji lub otwórz aplikację ponownie, jeśli Keep-Alive uruchomił się w tle. Trwale pomaga ustawienie lokalizacji na „Zezwalaj zawsze”.</string>
     <string name="settings_trusted_network_add_failed_toast">Nie można określić bieżącej sieci. Sprawdź połączenie Wi-Fi i uprawnienie lokalizacji.</string>
+    <string name="network_ap_allow_no_capacity_toast">Nie udało się uznać tego punktu dostępowego za zaufany: KeepADB nie może zapisać więcej punktów dostępowych. Nic nie zostało zmienione.</string>
     <string name="settings_trusted_network_added_toast">Dodano „%1$s” do zaufanych sieci</string>
     <string name="network_prompt_channel_name">Pytania o nowe sieci</string>
     <string name="network_prompt_channel_desc">Pyta, czy nowo wykryty punkt dostępowy Wi-Fi ma być zaufany dla Keep-Alive.</string>

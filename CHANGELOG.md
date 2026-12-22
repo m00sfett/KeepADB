@@ -52,6 +52,10 @@ are retrospective issue-version records and were never published as separate rel
 - Share network labels and privacy scope between list rows and dialogs (#1246).
 - Isolate Android discovery adapters behind the endpoint discovery interfaces (#1246).
 
+### Fixed
+
+- Report an access point grant that could not be stored (no free allowlist ID) as failed instead of allowed, keep its prompt, history and repeat marker, never attempt an enable for it, and name the actual cause in the toast. A trust action now dismisses the trust prompt only when it asks about that access point (#1280).
+
 ## [1.17.6] - 2026-12-20
 
 ### Added

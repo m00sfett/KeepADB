@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Ця URL-адреса використовує незашифрований HTTP — дані передаються у відкритому вигляді. Використовуйте лише в довіреній локальній мережі або VPN.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Автоматичне повторне ввімкнення призупинено: поточна мережа не читається. Перевірте дозвіл/службу геолокації або відкрийте застосунок знову, якщо Keep-Alive запустився у фоновому режимі. Постійне рішення: виберіть для геолокації «Дозволити завжди».</string>
     <string name="settings_trusted_network_add_failed_toast">Не вдалося визначити поточну мережу. Перевірте підключення Wi-Fi і дозвіл на геолокацію.</string>
+    <string name="network_ap_allow_no_capacity_toast">Не вдалося зробити цю точку доступу довіреною: KeepADB не може зберегти більше точок доступу. Нічого не змінено.</string>
     <string name="settings_trusted_network_added_toast">«%1$s» додано до довірених мереж</string>
     <string name="network_prompt_channel_name">Запити щодо нових мереж</string>
     <string name="network_prompt_channel_desc">Запитує, чи можна довіряти щойно виявленій точці доступу Wi-Fi для Keep-Alive.</string>

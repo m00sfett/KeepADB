@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">此 URL 使用未加密的 HTTP — 資料以明文形式傳送。僅限在已信任的區域網路或 VPN 中使用。</string>
     <string name="settings_trusted_network_status_identity_unavailable">自動重新啟用已暫停:目前網路無法讀取。請檢查定位權限/服務，如果 Keep-Alive 是在背景啟動的，請重新開啟應用程式；也可將位置存取權設為「一律允許」以永久解決。</string>
     <string name="settings_trusted_network_add_failed_toast">無法判斷目前網路。請檢查 Wi-Fi 連線與位置權限。</string>
+    <string name="network_ap_allow_no_capacity_toast">無法信任這個存取點：KeepADB 無法再儲存更多存取點。未做任何變更。</string>
     <string name="settings_trusted_network_added_toast">已將「%1$s」新增至已信任的網路</string>
     <string name="network_prompt_channel_name">新網路詢問</string>
     <string name="network_prompt_channel_desc">詢問新偵測到的 Wi-Fi 存取點是否可加入 Keep-Alive 的信任清單。</string>

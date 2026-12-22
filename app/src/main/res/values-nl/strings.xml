@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Deze URL gebruikt onversleuteld HTTP — gegevens worden als platte tekst verzonden. Gebruik dit alleen in een vertrouwd LAN of VPN.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Automatisch opnieuw inschakelen gepauzeerd: het huidige netwerk is niet leesbaar. Controleer de locatietoestemming/-service, of open de app opnieuw als Keep-Alive op de achtergrond is gestart. Blijvende oplossing: zet locatie op ‘Altijd toestaan’.</string>
     <string name="settings_trusted_network_add_failed_toast">Kan het huidige netwerk niet bepalen. Controleer de wifi-verbinding en locatietoestemming.</string>
+    <string name="network_ap_allow_no_capacity_toast">Dit access point kon niet worden vertrouwd: KeepADB kan geen access points meer opslaan. Er is niets gewijzigd.</string>
     <string name="settings_trusted_network_added_toast">\"%1$s\" toegevoegd aan vertrouwde netwerken</string>
     <string name="network_prompt_channel_name">Vragen over nieuwe netwerken</string>
     <string name="network_prompt_channel_desc">Vraagt of een net ontdekt wifi-access point vertrouwd mag worden voor Keep-Alive.</string>

@@ -114,6 +114,7 @@
     <string name="settings_webhook_cleartext_warning">Diese URL verwendet unverschlüsseltes HTTP – Daten werden im Klartext übertragen. Nur in einem vertrauenswürdigen LAN oder VPN verwenden.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Automatisches Wiedereinschalten pausiert: Das aktuelle Netzwerk ist nicht lesbar. Standortberechtigung/-dienst prüfen oder die App einmal öffnen, falls Keep-Alive im Hintergrund gestartet wurde. Dauerhaft hilft Standort auf „Immer zulassen“.</string>
     <string name="settings_trusted_network_add_failed_toast">Aktuelles Netzwerk konnte nicht ermittelt werden. WLAN-Verbindung und Standortberechtigung prüfen.</string>
+    <string name="network_ap_allow_no_capacity_toast">Access Point konnte nicht vertraut werden: KeepADB kann keine weiteren Access Points speichern. Es wurde nichts geändert.</string>
     <string name="settings_trusted_network_added_toast">„%1$s“ zu vertrauten Netzwerken hinzugefügt</string>
     <string name="network_prompt_channel_name">Nachfragen zu neuen Netzwerken</string>
     <string name="network_prompt_channel_desc">Fragt nach, ob ein neu erkannter Access Point für Keep-Alive vertraut werden soll.</string>

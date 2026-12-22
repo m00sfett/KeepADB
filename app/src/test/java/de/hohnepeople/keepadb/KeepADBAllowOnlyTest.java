@@ -102,7 +102,8 @@ public class KeepADBAllowOnlyTest {
 
         KeepADBReceiver.allowBssidOnly(context, BSSID, "Cafe-WLAN");
 
-        assertNull("The prompt of the allowed access point goes away", postedPrompt());
+        assertNotNull("#1280: the posted prompt asks about the other access point and stays",
+                postedPrompt());
         assertTrue("Its own marker is cleared",
                 KeepADBNetworkTrustPrompt.shouldPrompt(context, BSSID, now));
         assertFalse("Another access point's anti-spam marker stays (#474)",
@@ -111,6 +112,78 @@ public class KeepADBAllowOnlyTest {
                 KeepADBBlockedNetworkHistory.getEntries(context);
         assertEquals("Only the allowed access point leaves the history", 1, history.size());
         assertEquals(OTHER_BSSID, history.get(0).bssid);
+    }
+
+    @Test
+    public void allowingRemovesThePostedPromptOfThatAccessPoint() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        assertNotNull(postedPrompt());
+
+        KeepADBReceiver.allowBssidOnly(context, BSSID.toUpperCase(java.util.Locale.ROOT), "Cafe-WLAN");
+
+        assertNull("The prompt of the allowed access point goes away", postedPrompt());
+    }
+
+    @Test
+    public void allowingAnAlreadyListedAccessPointLeavesAnotherAccessPointsPrompt() {
+        KeepADBReceiver.allowBssidOnly(context, BSSID, "Cafe-WLAN");
+        connectTo("Hotel-WLAN", OTHER_BSSID);
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        assertNotNull(KeepADBReceiver.allowBssidOnly(context, BSSID, "Cafe-WLAN"));
+
+        assertNotNull("#1280: a duplicate grant leaves the unrelated prompt", postedPrompt());
+    }
+
+    @Test
+    public void aGrantWithoutAFreeIdIsReportedAsFailedAndKeepsTheOpenQuestion() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        long now = System.currentTimeMillis();
+        prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
+                KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+
+        assertNull(KeepADBReceiver.allowBssidOnly(context, BSSID, "Cafe-WLAN"));
+
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        String export = KeepADBDiagnostics.export(context);
+        assertTrue(export, export.contains("source=network_allow outcome=failed"));
+        assertFalse("#1280: never logged as allowed", export.contains("outcome=allowed"));
+        assertNotNull("The prompt stays", postedPrompt());
+        assertFalse("The marker stays", KeepADBNetworkTrustPrompt.shouldPrompt(context, BSSID, now));
+        assertEquals("The history stays", 1, KeepADBBlockedNetworkHistory.getEntries(context).size());
+        assertTrue(gateway.writes.isEmpty());
+    }
+
+    @Test
+    public void aPromptTrustWithoutAFreeIdNeverAttemptsAnEnable() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        long now = System.currentTimeMillis();
+        prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
+                KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+
+        KeepADBReceiver.TrustAttempt attempt =
+                KeepADBReceiver.trustNetworkAction(context, BSSID, "Cafe-WLAN");
+
+        assertFalse(attempt.enabled);
+        assertFalse(attempt.permissionFailure);
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        assertTrue("No enable attempt: " + gateway.writes, gateway.writes.isEmpty());
+        String export = KeepADBDiagnostics.export(context);
+        assertTrue(export, export.contains("source=network_allow outcome=failed"));
+        assertFalse("#1280: never logged as allowed", export.contains("outcome=allowed"));
+        assertNotNull("The prompt stays open", postedPrompt());
+        assertFalse("The marker stays", KeepADBNetworkTrustPrompt.shouldPrompt(context, BSSID, now));
+        assertEquals("The history stays", 1, KeepADBBlockedNetworkHistory.getEntries(context).size());
+    }
+
+    @Test
+    public void aSuccessfulPromptTrustDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBReceiver.trustNetworkAction(context, BSSID, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+        assertEquals(1, KeepADBTrustedNetwork.getEntries(context).size());
     }
 
     @Test

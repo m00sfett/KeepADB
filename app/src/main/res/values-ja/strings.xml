@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">このURLは暗号化されていないHTTPを使用します — データは平文で送信されます。信頼できるLANまたはVPN内でのみ使用してください。</string>
     <string name="settings_trusted_network_status_identity_unavailable">自動再有効化は一時停止中です:現在のネットワークを読み取れません。位置情報の権限/サービスを確認するか、Keep-Aliveがバックグラウンドで起動した場合はアプリを開き直すか、位置情報を「常に許可」にして恒久的に解決してください。</string>
     <string name="settings_trusted_network_add_failed_toast">現在のネットワークを判別できませんでした。Wi-Fi接続と位置情報の権限を確認してください。</string>
+    <string name="network_ap_allow_no_capacity_toast">このアクセスポイントを信頼済みにできませんでした。KeepADB はこれ以上アクセスポイントを保存できません。変更はありません。</string>
     <string name="settings_trusted_network_added_toast">「%1$s」を信頼済みネットワークに追加しました</string>
     <string name="network_prompt_channel_name">新しいネットワークの確認</string>
     <string name="network_prompt_channel_desc">新しく検出された Wi-Fi アクセスポイントを Keep-Alive で信頼するかどうかを確認します。</string>

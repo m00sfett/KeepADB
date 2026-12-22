@@ -90,6 +90,7 @@
     <string name="settings_webhook_cleartext_warning">Cette URL utilise HTTP non chiffré : les données sont envoyées en texte clair. À utiliser uniquement sur un réseau local ou VPN de confiance.</string>
     <string name="settings_trusted_network_status_identity_unavailable">Réactivation automatique en pause : le réseau actuel est illisible. Vérifiez l\'autorisation/le service de localisation, ou rouvrez l\'application si Keep-Alive a démarré en arrière-plan. Pour un correctif durable, réglez la localisation sur « Toujours autoriser ».</string>
     <string name="settings_trusted_network_add_failed_toast">Impossible de déterminer le réseau actuel. Vérifiez la connexion Wi-Fi et l\'autorisation de localisation.</string>
+    <string name="network_ap_allow_no_capacity_toast">Impossible d’approuver ce point d’accès : KeepADB ne peut plus enregistrer d’autres points d’accès. Rien n’a été modifié.</string>
     <string name="settings_trusted_network_added_toast">« %1$s » ajouté aux réseaux approuvés</string>
     <string name="network_prompt_channel_name">Demandes pour les nouveaux réseaux</string>
     <string name="network_prompt_channel_desc">Demande si un point d\'accès Wi-Fi nouvellement détecté doit être approuvé pour Keep-Alive.</string>

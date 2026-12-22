@@ -84,6 +84,18 @@ public class KeepADBNetworkActionsRefusalTest {
         assertEquals(1, KeepADBTrustedNetwork.getEntries(context).size());
     }
 
+    @Test
+    public void aGrantWithoutAFreeIdSaysTheListCannotTakeNewEntries() {
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putInt(KeepADBTrustedNetwork.KEY_NEXT_ID, KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
+
+        KeepADBNetworkActions.allowAccessPoint(activity(), CURRENT, SSID, null);
+
+        // #1280: not the Wi-Fi/location hint, which names a cause that does not apply.
+        assertEquals(context.getString(R.string.network_ap_allow_no_capacity_toast), lastToast());
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+    }
+
     private Activity activity() {
         return Robolectric.buildActivity(NetworkListActivity.class,
                 new Intent(context, NetworkListActivity.class)).setup().get();
