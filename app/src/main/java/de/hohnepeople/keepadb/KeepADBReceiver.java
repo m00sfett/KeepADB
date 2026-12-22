@@ -376,7 +376,9 @@ public final class KeepADBReceiver extends BroadcastReceiver {
      */
     static TrustAttempt trustBssidAndAttemptConnect(Context context, String bssid, String label) {
         // #1280: nothing stored (refused or no free ID) -- recordTrust logged why; never enable.
-        if (recordTrust(context, bssid, label) == null) return TrustAttempt.NOT_ATTEMPTED;
+        if (recordTrust(context, bssid, label) == null) {
+            return TrustAttempt.NOT_STORED;
+        }
         KeepADBDiagnostics.event(context, "user_action", "network_trust_prompt", "allowed",
                 "bssid=" + bssid);
 
@@ -415,6 +417,8 @@ public final class KeepADBReceiver extends BroadcastReceiver {
     static final class TrustAttempt {
         /** Nothing was attempted: locked device, invalid or blocked access point. */
         static final TrustAttempt NOT_ATTEMPTED = new TrustAttempt(false, false);
+        /** The device gate passed, but the grant was not stored. */
+        static final TrustAttempt NOT_STORED = new TrustAttempt(false, false);
 
         final boolean enabled;
         final boolean permissionFailure;

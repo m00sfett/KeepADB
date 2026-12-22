@@ -180,6 +180,9 @@ public final class NetworkDecisionView extends LinearLayout {
                             context.getPackageName()), Toast.LENGTH_LONG);
                 }
                 break;
+            case TRUST_NO_CAPACITY:
+                toast(context.getString(R.string.network_ap_allow_no_capacity_toast), Toast.LENGTH_LONG);
+                return;
             case TRUST_REFUSED_BLOCKED:
                 toast(context.getString(R.string.network_decision_trust_refused_toast),
                         Toast.LENGTH_LONG);

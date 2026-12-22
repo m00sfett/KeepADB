@@ -34,6 +34,7 @@ final class KeepADBNetworkDecision {
     /** What an answer did. */
     enum Outcome {
         TRUSTED,
+        TRUST_NO_CAPACITY,
         /** A block holds on this access point or its Wi-Fi name; nothing was stored (#760). */
         TRUST_REFUSED_BLOCKED,
         /** Nothing was stored (the device reported itself locked, or the BSSID was unusable). */
@@ -145,8 +146,13 @@ final class KeepADBNetworkDecision {
         if (isListedAsTrusted(context, pending.bssid)) {
             return new TrustResult(Outcome.TRUSTED, attempt.enabled, attempt.permissionFailure);
         }
-        return new TrustResult(KeepADBNetworkBlocklist.isBlocked(context, pending.bssid, pending.ssid)
-                ? Outcome.TRUST_REFUSED_BLOCKED : Outcome.TRUST_FAILED, false, false);
+        if (KeepADBNetworkBlocklist.isBlocked(context, pending.bssid, pending.ssid)) {
+            return new TrustResult(Outcome.TRUST_REFUSED_BLOCKED, false, false);
+        }
+        // A locked device never reached storage, even if the counter is exhausted.
+        boolean full = attempt == KeepADBReceiver.TrustAttempt.NOT_STORED
+                && KeepADBTrustedNetwork.hasNoFreeAccessPointId(context);
+        return new TrustResult(full ? Outcome.TRUST_NO_CAPACITY : Outcome.TRUST_FAILED, false, false);
     }
 
     /**
