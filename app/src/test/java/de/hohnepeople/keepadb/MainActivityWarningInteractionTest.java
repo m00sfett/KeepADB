@@ -397,6 +397,7 @@ public class MainActivityWarningInteractionTest {
         shadowOf(android.os.Looper.getMainLooper()).idle();
         View target = activity.findViewById(R.id.privacy_switch_notifications);
         target.clearFocus();
+        assertFalse(target.hasFocus());
         controller.windowFocusChanged(true);
         shadowOf(android.os.Looper.getMainLooper()).idle();
         assertTrue("a late window-focus event must restore the exact review row", target.hasFocus());
