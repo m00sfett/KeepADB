@@ -590,6 +590,8 @@ public class KeepADBTimerTest {
         assertEquals(KeepADB.ToggleResult.SUPERSEDED, result);
         assertTrue(gateway.isEnabled(context));
         assertTrue("The user's on stays the intent", KeepADBPreferences.getLastDesiredOn(context));
+        assertFalse(KeepADB.wasLastExplicitIntentOff(context));
+        assertFalse("A dropped off is not a manual off", KeepADB.isUserDisabled());
     }
 
     @Test

@@ -209,6 +209,18 @@ public class KeepADBRecoveryBackoffSchedulingTest {
                 KeepADB.wasLastExplicitIntentOff(ctx));
         assertFalse("the persisted last intent must be rolled back too",
                 KeepADBPreferences.getLastDesiredOn(ctx));
+        assertTrue("the manual off must still count as the user's", KeepADB.isUserDisabled());
+
+        revoked[0] = false;
+        scheduler.advanceBy(KeepADB.TOGGLE_COOLDOWN_MS + 1);
+        assertTrue(KeepADB.setEnabled(ctx, true, manual).isSuccess());
+        revoked[0] = true;
+
+        assertFalse(KeepADB.setEnabled(ctx, false, manual).isSuccess());
+
+        assertFalse(KeepADB.wasLastExplicitIntentOff(ctx));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(ctx));
+        assertFalse("a failed off must not count as a manual off", KeepADB.isUserDisabled());
     }
 
     @Test
