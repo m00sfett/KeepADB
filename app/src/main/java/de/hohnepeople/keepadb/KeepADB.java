@@ -418,6 +418,12 @@ final class KeepADB {
         }
     }
 
+    /** Undoes the intent of a toggle that was not applied: both memory flags and the preference. */
+    private static void restorePreviousIntent(Context appContext, boolean previousLastDesiredOn) {
+        state.rollbackIntent(previousLastDesiredOn);
+        persistLastDesiredOn(appContext, previousLastDesiredOn);
+    }
+
     /**
      * Records an explicit on/off intent without initiating a toggle write. Used when Keep-Alive
      * is enabled while Wi-Fi is disconnected so the standby service can auto-enable upon reconnect (#312).
@@ -807,8 +813,7 @@ final class KeepADB {
             // setEnabled(), so that baseline is already "off".
             KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                     "intentId=" + token + " reason=timer_off_settled");
-            state.rollbackIntent(previousLastDesiredOn);
-            persistLastDesiredOn(appContext, previousLastDesiredOn);
+            restorePreviousIntent(appContext, previousLastDesiredOn);
             surfaces.refreshAll(appContext);
             return ToggleResult.SUPERSEDED;
         }
@@ -826,8 +831,7 @@ final class KeepADB {
             if (!state.isCurrentNetworkGeneration(networkGeneration)) {
                 KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                         "intentId=" + token + " reason=network_changed");
-                state.rollbackIntent(previousLastDesiredOn);
-                persistLastDesiredOn(appContext, previousLastDesiredOn);
+                restorePreviousIntent(appContext, previousLastDesiredOn);
                 surfaces.refreshAll(appContext);
                 return ToggleResult.GUARD_ABORTED;
             }
@@ -837,8 +841,7 @@ final class KeepADB {
                             && !recoveryBackoff.isDifferentAccessPoint(attemptedBssid))) {
                 KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
                         "intentId=" + token + " reason=preconditions_changed");
-                state.rollbackIntent(previousLastDesiredOn);
-                persistLastDesiredOn(appContext, previousLastDesiredOn);
+                restorePreviousIntent(appContext, previousLastDesiredOn);
                 surfaces.refreshAll(appContext);
                 return ToggleResult.GUARD_ABORTED;
             }
@@ -852,8 +855,7 @@ final class KeepADB {
                 // caller (tile, widget, service) the toggle went through.
                 KeepADBDiagnostics.event(appContext, eventName, source, "failed",
                         "intentId=" + token + " desired=" + on + " reason=write_rejected");
-                state.rollbackIntent(previousLastDesiredOn);
-                persistLastDesiredOn(appContext, previousLastDesiredOn);
+                restorePreviousIntent(appContext, previousLastDesiredOn);
                 // #318: clear the pending indicator the surfaces are showing; a rejected write
                 // must end in the real state, not in a pending state that never resolves.
                 if (SOURCE_TIMER.equals(source)) {
@@ -930,8 +932,7 @@ final class KeepADB {
             Log.e(TAG, "Missing WRITE_SECURE_SETTINGS when applying toggle", e);
             KeepADBDiagnostics.event(appContext, eventName, source, "failed",
                     "intentId=" + token + " reason=security_exception");
-            state.rollbackIntent(previousLastDesiredOn);
-            persistLastDesiredOn(appContext, previousLastDesiredOn);
+            restorePreviousIntent(appContext, previousLastDesiredOn);
             if (SOURCE_TIMER.equals(source)) {
                 KeepADBManualToggle.onTimerStartFailed(appContext, "SECURITY_EXCEPTION"); // #1016
             }
