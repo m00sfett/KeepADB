@@ -328,7 +328,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
             KeepADBNetworkTrustPrompt.reshow(context, cleanBssid, label);
             return TrustAttempt.NOT_ATTEMPTED;
         }
-        KeepADBNetworkTrustPrompt.cancel(context, cleanBssid);
+        // #1280: a stored grant dismisses its prompt in recordTrust; a failed one keeps it open.
         // Fail closed on anything that isn't a real, matchable access point identifier: storing a
         // placeholder BSSID would make every later unidentifiable network compare equal to it.
         if (cleanBssid.isEmpty()
@@ -336,6 +336,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
                 || KeepADBNetworkIdentity.UNSET_BSSID.equalsIgnoreCase(cleanBssid)) {
             KeepADBDiagnostics.event(context, "user_action", "network_trust_prompt", "failed",
                     "invalid_bssid");
+            KeepADBNetworkTrustPrompt.cancel(context);
             return TrustAttempt.NOT_ATTEMPTED;
         }
         // #760: trusting never lifts a block -- only an explicit unblock does. A prompt raised
@@ -344,6 +345,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
         if (isBlockedTarget(context, cleanBssid, label)) {
             KeepADBDiagnostics.event(context, "user_action", "network_trust_prompt", "blocked",
                     "network_blocked");
+            KeepADBNetworkTrustPrompt.cancel(context, cleanBssid);
             return TrustAttempt.NOT_ATTEMPTED;
         }
         return trustBssidAndAttemptConnect(context, cleanBssid, label);

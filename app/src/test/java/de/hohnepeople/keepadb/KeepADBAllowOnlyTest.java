@@ -156,6 +156,8 @@ public class KeepADBAllowOnlyTest {
 
     @Test
     public void aPromptTrustWithoutAFreeIdNeverAttemptsAnEnable() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+        long now = System.currentTimeMillis();
         prefs().edit().putInt(KeepADBTrustedNetwork.KEY_NEXT_ID,
                 KeepADBTrustedNetwork.MAX_NEXT_ID).commit();
 
@@ -169,6 +171,19 @@ public class KeepADBAllowOnlyTest {
         String export = KeepADBDiagnostics.export(context);
         assertTrue(export, export.contains("source=network_allow outcome=failed"));
         assertFalse("#1280: never logged as allowed", export.contains("outcome=allowed"));
+        assertNotNull("The prompt stays open", postedPrompt());
+        assertFalse("The marker stays", KeepADBNetworkTrustPrompt.shouldPrompt(context, BSSID, now));
+        assertEquals("The history stays", 1, KeepADBBlockedNetworkHistory.getEntries(context).size());
+    }
+
+    @Test
+    public void aSuccessfulPromptTrustDismissesItsPrompt() {
+        assertTrue(KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(context));
+
+        KeepADBReceiver.trustNetworkAction(context, BSSID, "Cafe-WLAN");
+
+        assertNull(postedPrompt());
+        assertEquals(1, KeepADBTrustedNetwork.getEntries(context).size());
     }
 
     @Test
