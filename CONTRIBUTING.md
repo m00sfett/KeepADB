@@ -3,6 +3,38 @@
 Thank you for your interest. Before changing permissions, network behavior, notifications, or
 Keep-Alive, also read the [security policy](SECURITY.md).
 
+## Where to put Java code
+
+The root package (`de.hohnepeople.keepadb`) connects Android entry points to
+the state they share. Keep manifest component names stable. Shortcuts, widgets,
+tiles, Tasker hosts and pending intents can refer to them across upgrades.
+
+- Route Wifi-ADB changes through `KeepADB`. Keep timer, force mode, profiles,
+  service callbacks and network checks close to the same write guard. Moving
+  them separately could expose intermediate state or change the order of checks.
+- Keep trust decisions with network identity and storage. Preferences, migrations
+  and backup code share persisted keys. Export can discard orphaned fields while
+  import must report inconsistent input.
+- Keep webhook transport, retry and pending cleanup details package-private.
+  They share transaction state. Route diagnostics through the debug gate.
+- Keep screen navigation, permission results and widget updates with their
+  Android callers. Share narrow UI operations such as `ReviewTargetFocus`
+  while each screen chooses its target and scroll order.
+- Keep the pairing protocol in `selfpair`. Android service lifecycle, fixed-port
+  controls and permission handling stay in the root package.
+
+A new package should hide implementation details behind a small API. Check
+which callers would need public access and whether the package would depend
+back on its callers. Keep the existing boundary if moving code would expose
+mutable internals or introduce a cycle. The two examples below show how to
+separate adapters and pure formatting from their callers.
+
+For a move, compare dependencies and public declarations before and after.
+Move implementation tests with the code and keep integration tests with their
+callers. Check source paths, reflection, resources and build scripts as well
+as imports. Keep behavior changes separate. Run `./bin/verify`, exercise the
+affected Android paths and check upgrades if stored or external names change.
+
 ## Endpoint discovery boundary
 
 Only `KeepADBEndpoint` uses `endpoint.discovery` in production. It owns callbacks,
