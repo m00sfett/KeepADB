@@ -88,8 +88,14 @@ public final class KeepADBFixedPortPairService extends Service {
     private boolean working;
 
     static void start(Context context) {
+        KeepADBResetService.cancel();
         context.startForegroundService(new Intent(context, KeepADBFixedPortPairService.class)
                 .setAction(ACTION_START));
+    }
+
+    /** Until a cancelled attempt has ended, too. */
+    static boolean isRunning() {
+        return running;
     }
 
     /** Ends a run, if there is one, with its notification; a running attempt is cancelled. */

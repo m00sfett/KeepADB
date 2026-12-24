@@ -23,11 +23,10 @@ import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
 import de.hohnepeople.keepadb.selfpair.RevokeItem;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,7 +41,9 @@ import java.util.concurrent.Executors;
  * only when everything the user ticked is really gone the app's data. After a failure or a cancel
  * nothing was deleted, and the dialog offers how to go on.
  *
- * <p>All fields are confined to the main thread; the worker gets what it needs handed in.
+ * <p>A run is known by its id: a cancel takes effect at once in this process, not when Android
+ * delivers it, and an action of an earlier run's notification does nothing. All fields are
+ * confined to the main thread; the worker gets what it needs handed in.
  */
 public final class KeepADBResetService extends Service {
     /** A snapshot for the dialog; in memory only. */
@@ -62,7 +63,7 @@ public final class KeepADBResetService extends Service {
             this.left = Collections.unmodifiableSet(left);
         }
 
-        /** The service is at work or waits for the user. */
+        /** A run is at work or waits for the user. */
         boolean isActive() {
             return phase != Phase.IDLE && (pairing || phase != Phase.FAILED);
         }
@@ -88,8 +89,6 @@ public final class KeepADBResetService extends Service {
     private static final String ACTION_START = "de.hohnepeople.keepadb.reset.START";
     private static final String ACTION_CODE = "de.hohnepeople.keepadb.reset.CODE";
     private static final String ACTION_CANCEL = "de.hohnepeople.keepadb.reset.CANCEL";
-    private static final String EXTRA_ITEMS = "items";
-    private static final String EXTRA_PAIRING = "pairing";
     private static final String EXTRA_CODE = "code";
     static final int NOTIFICATION_ID = 1268;
     /** Nobody leaves a pairing dialog open this long; do not hold a foreground service for it. */
@@ -97,6 +96,8 @@ public final class KeepADBResetService extends Service {
     /** Android shows a change a moment after the command; and adbd may drop before it reports. */
     private static final long VERIFY_MS = 5_000;
     private static final long VERIFY_STEP_MS = 250;
+    /** How often a start looks whether a cancelled attempt of another pairing flow has ended. */
+    private static final long BUSY_STEP_MS = 250;
     /** Android's uid layout: the user id is the uid without its last five digits. */
     private static final int UIDS_PER_USER = 100_000;
 
@@ -134,11 +135,25 @@ public final class KeepADBResetService extends Service {
     /** One for the process, so a cancelled attempt has tidied up before the next one starts. */
     private static ExecutorService worker = Executors.newSingleThreadExecutor();
 
-    private final Runnable idleTimeout = this::cancel;
-    private Runner runner;
-    private Set<RevokeItem> items = EnumSet.noneOf(RevokeItem.class);
-    private boolean pairing;
-    private boolean working;
+    /** One tap on "Reset"; from there to its end nothing else can start. */
+    private static final class Run {
+        final String id = UUID.randomUUID().toString();
+        final Set<RevokeItem> items;
+        final boolean pairing;
+        /** Read by the worker too: nothing is changed, let alone deleted, from here on. */
+        volatile boolean cancelled;
+        boolean working;
+        Runner runner;
+        KeepADBResetService service;
+
+        Run(Set<RevokeItem> items, boolean pairing) {
+            this.items = items;
+            this.pairing = pairing;
+        }
+    }
+
+    private static final Runnable IDLE_TIMEOUT = KeepADBResetService::cancel;
+    private static Run current;
 
     static Status status() {
         return status;
@@ -154,29 +169,47 @@ public final class KeepADBResetService extends Service {
     }
 
     /**
-     * Takes {@code items} back and then resets the app: with the kept key at once, or with
-     * {@code pairing} once the user entered a code.
+     * Takes {@code items} back and then resets the app: with the kept key or, if no ADB is needed,
+     * without one at once, or with {@code pairing} after the user entered a code.
      */
     static void start(Context context, Set<RevokeItem> items, boolean pairing) {
-        ArrayList<String> names = new ArrayList<>();
-        for (RevokeItem item : items) names.add(item.name());
+        if (current != null) return;
         // Only one of the pairing flows can use Android's pairing window.
         KeepADBSelfPairService.cancel(context);
         KeepADBFixedPortPairService.cancel(context);
+        Run run = new Run(EnumSet.copyOf(items), pairing);
         context.startForegroundService(new Intent(context, KeepADBResetService.class)
-                .setAction(ACTION_START)
-                .putStringArrayListExtra(EXTRA_ITEMS, names)
-                .putExtra(EXTRA_PAIRING, pairing));
+                .setAction(ACTION_START).setIdentifier(run.id));
+        current = run;
+        publish(new Status(pairing ? Phase.WAITING : Phase.WORKING, pairing, null,
+                EnumSet.noneOf(RevokeItem.class)));
     }
 
-    /** Ends a run without deleting anything, and forgets the result of an ended one. */
-    static void cancel(Context context) {
-        if (status.isActive()) {
-            context.startService(new Intent(context, KeepADBResetService.class)
-                    .setAction(ACTION_CANCEL));
-        } else {
+    /**
+     * Ends a run without deleting anything, and forgets the result of an ended one. An attempt
+     * under way still puts back what it changed and reports what it took back: then the first
+     * cancel returns {@code true} and the run stays active until that is done.
+     */
+    static boolean cancel() {
+        Run run = current;
+        if (run == null) {
             publish(IDLE);
+            return false;
         }
+        boolean first = !run.cancelled;
+        run.cancelled = true;
+        if (!run.working) {
+            end(run, IDLE);
+            return false;
+        }
+        run.runner.stop();
+        return first;
+    }
+
+    /** Switching Wifi-ADB off is the one thing the app can do itself, while it may. */
+    static boolean needsAdb(Context context, Set<RevokeItem> items) {
+        return !items.equals(EnumSet.of(RevokeItem.WIFI_ADB_OFF))
+                || !KeepADB.hasPermission(context);
     }
 
     static void publishForTesting(Status next) {
@@ -188,6 +221,8 @@ public final class KeepADBResetService extends Service {
         runnerFactory = runners == null ? REAL_RUNNERS : runners;
         worker = executor == null ? Executors.newSingleThreadExecutor() : executor;
         status = IDLE;
+        current = null;
+        MAIN.removeCallbacks(IDLE_TIMEOUT);
     }
 
     private static void publish(Status next) {
@@ -208,85 +243,85 @@ public final class KeepADBResetService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
+        Run run = current != null && intent != null && current.id.equals(intent.getIdentifier())
+                ? current : null;
         if (ACTION_START.equals(action)) {
-            begin(parse(intent.getStringArrayListExtra(EXTRA_ITEMS)),
-                    intent.getBooleanExtra(EXTRA_PAIRING, false));
-        } else if (ACTION_CODE.equals(action) && runner != null && pairing) {
+            begin(run);
+        } else if (run != null && ACTION_CODE.equals(action)) {
             Bundle reply = RemoteInput.getResultsFromIntent(intent);
             CharSequence code = reply == null ? null : reply.getCharSequence(EXTRA_CODE);
             onCode(code == null ? "" : code.toString().trim());
-        } else {
+        } else if (run != null && ACTION_CANCEL.equals(action)) {
             cancel();
+        }
+        if (current == null || current.service != this) {
+            // A run that is over. A newer start still on its way has a newer id and goes on.
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf(startId);
         }
         return START_NOT_STICKY;
     }
 
-    /** Unknown names are dropped: only the enum's fixed items can ever be sent. */
-    private static Set<RevokeItem> parse(List<String> names) {
-        Set<RevokeItem> parsed = EnumSet.noneOf(RevokeItem.class);
-        for (RevokeItem item : RevokeItem.values()) {
-            if (names != null && names.contains(item.name())) parsed.add(item);
-        }
-        return parsed;
-    }
-
-    private void begin(Set<RevokeItem> ticked, boolean withPairing) {
+    /** {@code null}: cancelled before it began; Android still wants its notification. */
+    private void begin(Run run) {
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel(KeepADBSelfPairService.CHANNEL_ID,
                         getString(R.string.selfpair_channel_name),
                         NotificationManager.IMPORTANCE_HIGH));
-        if (runner != null) {
-            // Already running: a second start changes nothing.
-            KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, notification(status),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+        KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, notification(status),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+        if (run == null) return;
+        run.service = this;
+        launch(run);
+    }
+
+    /** Waits for the other pairing flows: their grant must not land after the taking back. */
+    private void launch(Run run) {
+        if (run != current) return;
+        if (KeepADBSelfPairService.status().isActive() || KeepADBFixedPortPairService.isRunning()) {
+            MAIN.postDelayed(() -> launch(run), BUSY_STEP_MS);
             return;
         }
-        items = ticked;
-        pairing = withPairing;
-        Status first = new Status(withPairing ? Phase.WAITING : Phase.WORKING, withPairing, null,
-                EnumSet.noneOf(RevokeItem.class));
-        KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, notification(first),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-        publish(first);
-        runner = runnerFactory.create(this,
-                visible -> MAIN.post(() -> onDialogChanged(visible)));
-        runner.start();
-        if (withPairing) {
-            MAIN.postDelayed(idleTimeout, IDLE_TIMEOUT_MS);
+        run.runner = runnerFactory.create(this,
+                visible -> MAIN.post(() -> onDialogChanged(run, visible)));
+        run.runner.start();
+        if (run.pairing) {
+            MAIN.postDelayed(IDLE_TIMEOUT, IDLE_TIMEOUT_MS);
         } else {
-            attempt(null);
+            attempt(run, null);
         }
     }
 
-    private void onDialogChanged(boolean visible) {
-        if (runner == null || !pairing || working) return;
+    private static void onDialogChanged(Run run, boolean visible) {
+        if (run != current || !run.pairing || run.working) return;
         Phase phase = status.phase;
         if (visible && (phase == Phase.WAITING || phase == Phase.NO_DIALOG)) {
-            show(Phase.DIALOG_FOUND);
+            show(run, Phase.DIALOG_FOUND);
         } else if (!visible && phase == Phase.DIALOG_FOUND) {
-            show(Phase.WAITING);
+            show(run, Phase.WAITING);
         }
     }
 
-    void onCode(String code) {
-        if (working || runner == null) return;
+    static void onCode(String code) {
+        Run run = current;
+        if (run == null || !run.pairing || run.working || run.runner == null) return;
         if (!SelfPairSession.isCode(code)) {
-            show(Phase.WRONG_CODE);
+            show(run, Phase.WRONG_CODE);
             return;
         }
-        attempt(code);
+        attempt(run, code);
     }
 
-    private void attempt(String code) {
-        working = true;
-        MAIN.removeCallbacks(idleTimeout);
-        show(Phase.WORKING);
-        Runner running = runner;
-        Set<RevokeItem> ticked = items;
-        Context app = getApplicationContext();
+    private static void attempt(Run run, String code) {
+        run.working = true;
+        MAIN.removeCallbacks(IDLE_TIMEOUT);
+        show(run, Phase.WORKING);
+        Runner runner = run.runner;
+        Context app = run.service.getApplicationContext();
         worker.execute(() -> {
-            Outcome outcome = takeBack(app, running, code, ticked);
-            MAIN.post(() -> onFinished(running, outcome));
+            Set<RevokeItem> before = KeepADBReset.remaining(app, run.items);
+            Outcome outcome = takeBack(app, run, runner, code);
+            MAIN.post(() -> onTakenBack(app, run, before, outcome));
         });
     }
 
@@ -300,24 +335,27 @@ public final class KeepADBResetService extends Service {
         }
     }
 
-    /** On the worker. Leaves Wifi-ADB and the user's last choice as found unless all worked. */
-    private static Outcome takeBack(Context app, Runner running, String code,
-            Set<RevokeItem> ticked) {
-        boolean intentBefore = KeepADBPreferences.getLastDesiredOn(app);
-        boolean switchedOn = false;
-        if (code == null && Boolean.FALSE.equals(
-                KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING))) {
-            switchedOn = KeepADB.setEnabled(app, true, KeepADB.SOURCE_SELF_PAIRING).isSuccess();
+    /** On the worker. What it changes besides, {@link KeepADBSelfPairCleanup#endReset} puts back. */
+    private static Outcome takeBack(Context app, Run run, Runner runner, String code) {
+        boolean needsAdb = needsAdb(app, run.items);
+        boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
+                KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
+        SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
+        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id, switchOn)) {
+            return new Outcome(failure, KeepADBReset.remaining(app, run.items));
         }
-        if (ticked.contains(RevokeItem.WIFI_ADB_OFF)) {
+        if (switchOn) KeepADB.setEnabled(app, true, KeepADB.SOURCE_SELF_PAIRING);
+        if (run.items.contains(RevokeItem.WIFI_ADB_OFF)) {
             // Keep-Alive must not switch it on again between the command and the reset.
             KeepADB.recordExplicitIntent(app, false);
         }
-        SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
-        Set<RevokeItem> left = ticked;
         try {
-            SelfPairSession.Result result = running.revoke(code, ticked);
-            failure = result.failure;
+            if (needsAdb) {
+                failure = runner.revoke(code, run.items).failure;
+            } else {
+                KeepADB.setEnabled(app, false, KeepADB.SOURCE_SELF_PAIRING);
+                failure = null;
+            }
         } catch (InterruptedException e) {
             failure = SelfPairSession.Failure.CANCELLED;
         } catch (RuntimeException e) {
@@ -328,39 +366,54 @@ public final class KeepADBResetService extends Service {
         boolean mayHaveRun = failure == null
                 || failure == SelfPairSession.Failure.GRANT_UNCONFIRMED;
         long until = SystemClock.elapsedRealtime() + (mayHaveRun ? VERIFY_MS : 0);
-        left = KeepADBReset.remaining(app, ticked);
-        while (!left.isEmpty() && SystemClock.elapsedRealtime() < until) {
+        Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
+        while (!left.isEmpty() && !run.cancelled && SystemClock.elapsedRealtime() < until) {
             SystemClock.sleep(VERIFY_STEP_MS);
-            left = KeepADBReset.remaining(app, ticked);
-        }
-        if (!left.isEmpty()) {
-            if (switchedOn && KeepADB.hasPermission(app)) {
-                KeepADB.setEnabled(app, false, KeepADB.SOURCE_SELF_PAIRING);
-                left = KeepADBReset.remaining(app, ticked);
-            }
-            KeepADB.recordExplicitIntent(app, intentBefore);
+            left = KeepADBReset.remaining(app, run.items);
         }
         return new Outcome(failure, left);
     }
 
-    private void onFinished(Runner finished, Outcome outcome) {
-        if (runner != finished) {
-            // Cancelled or destroyed meanwhile: never delete anything then.
+    /**
+     * The only place a run deletes the data. On the main thread, like every cancel, so none can
+     * come in between; and Android's state may have changed since the worker read it.
+     */
+    private static boolean clear(Context app, Run run, Outcome outcome) {
+        return !run.cancelled && outcome.left.isEmpty()
+                && KeepADBReset.remaining(app, run.items).isEmpty()
+                && KeepADBReset.clearAppData(app);
+    }
+
+    private static void onTakenBack(Context app, Run run, Set<RevokeItem> before,
+            Outcome outcome) {
+        if (clear(app, run, outcome)) return; // Android ends the process.
+        worker.execute(() -> {
+            boolean restored = KeepADBSelfPairCleanup.endReset(app, run.id);
+            Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
+            boolean takenBack = !left.containsAll(before);
+            // On only because of this reset, and out of the app's reach now.
+            if (!restored) left.add(RevokeItem.WIFI_ADB_OFF);
+            MAIN.post(() -> onSettled(app, run, new Outcome(outcome.failure, left), takenBack));
+        });
+    }
+
+    private static void onSettled(Context app, Run run, Outcome outcome, boolean takenBack) {
+        if (run != current || clear(app, run, outcome)) return;
+        run.working = false;
+        if (run.cancelled && !takenBack || outcome.left.isEmpty()) {
+            end(run, IDLE);
             return;
         }
-        working = false;
-        if (outcome.left.isEmpty() && KeepADBReset.clearAppData(getApplicationContext())) {
-            return; // Android ends the process.
-        }
-        Status failed = new Status(phaseOf(outcome.failure), pairing, outcome.failure,
-                outcome.left);
-        if (pairing) {
+        boolean again = run.pairing && !run.cancelled;
+        Status failed = new Status(again ? phaseOf(outcome.failure) : Phase.FAILED, again,
+                outcome.failure, outcome.left);
+        if (again) {
             // The pairing window can be opened again; the next code starts another attempt.
             publish(failed);
-            post(failed);
-            MAIN.postDelayed(idleTimeout, IDLE_TIMEOUT_MS);
+            run.service.post(failed);
+            MAIN.postDelayed(IDLE_TIMEOUT, IDLE_TIMEOUT_MS);
         } else {
-            finish(failed);
+            end(run, failed);
         }
     }
 
@@ -381,10 +434,10 @@ public final class KeepADBResetService extends Service {
                 ? R.string.fixed_port_pair_failed : R.string.reset_failed_connection;
     }
 
-    private void show(Phase phase) {
-        Status next = new Status(phase, pairing, null, EnumSet.noneOf(RevokeItem.class));
+    private static void show(Run run, Phase phase) {
+        Status next = new Status(phase, run.pairing, null, EnumSet.noneOf(RevokeItem.class));
         publish(next);
-        post(next);
+        run.service.post(next);
     }
 
     private void post(Status shown) {
@@ -417,45 +470,39 @@ public final class KeepADBResetService extends Service {
                             ? PendingIntent.FLAG_MUTABLE : 0);
             builder.addAction(new Notification.Action.Builder(null,
                     getString(R.string.selfpair_enter_code), PendingIntent.getService(this, 1,
-                            new Intent(this, KeepADBResetService.class).setAction(ACTION_CODE),
-                            flags))
+                            action(ACTION_CODE), flags))
                     .addRemoteInput(new RemoteInput.Builder(EXTRA_CODE)
                             .setLabel(getString(R.string.selfpair_code_label)).build())
                     .build());
         }
         builder.addAction(new Notification.Action.Builder(null,
                 getString(android.R.string.cancel), PendingIntent.getService(this, 2,
-                        new Intent(this, KeepADBResetService.class).setAction(ACTION_CANCEL),
+                        action(ACTION_CANCEL),
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .build());
         return builder.build();
     }
 
-    private void cancel() {
-        finish(IDLE);
+    /** The id makes it another action than that of an earlier run, not an update of it. */
+    private Intent action(String name) {
+        return new Intent(this, KeepADBResetService.class).setAction(name)
+                .setIdentifier(current == null ? null : current.id);
     }
 
-    /** Ends the run and the service. A cancelled attempt still puts Wifi-ADB back on the worker. */
-    private void finish(Status last) {
-        release();
+    private static void end(Run run, Status last) {
+        MAIN.removeCallbacks(IDLE_TIMEOUT);
+        if (run.runner != null) run.runner.stop();
+        current = null;
         publish(last);
-        stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
-    }
-
-    private void release() {
-        MAIN.removeCallbacks(idleTimeout);
-        if (runner != null) {
-            runner.stop();
-            runner = null;
+        if (run.service != null) {
+            run.service.stopForeground(STOP_FOREGROUND_REMOVE);
+            run.service.stopSelf();
         }
-        working = false;
     }
 
     @Override
     public void onDestroy() {
-        release();
-        if (status.isActive()) publish(IDLE);
+        if (current != null && current.service == this) cancel();
         super.onDestroy();
     }
 }

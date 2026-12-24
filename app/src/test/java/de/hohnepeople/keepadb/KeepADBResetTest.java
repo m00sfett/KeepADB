@@ -11,10 +11,12 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -77,6 +79,18 @@ public class KeepADBResetTest {
         context = ApplicationProvider.getApplicationContext();
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE)
                 .edit().clear().commit();
+        context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE)
+                .edit().clear().commit();
+        Settings.Global.putInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, 7);
+        KeepADBSelfPairCleanup.setDeferrerForTesting(new KeepADBSelfPairCleanup.Deferrer() {
+            @Override
+            public void run(Runnable task) {
+                task.run();
+            }
+
+            @Override
+            public void later(long delayMs, Runnable task) {}
+        });
         KeepADB.resetForTesting();
         gateway = new KeepADBFakeSettingsGateway(false);
         KeepADB.setGatewayForTesting(gateway);
@@ -150,6 +164,7 @@ public class KeepADBResetTest {
         KeepADBResetService.setSeamsForTesting(null, null);
         KeepADBResetKey.setStoreForTesting(null);
         KeepADBReset.setClearForTesting(null);
+        KeepADBSelfPairCleanup.setDeferrerForTesting(null);
         KeepADB.resetForTesting();
     }
 
@@ -180,21 +195,33 @@ public class KeepADBResetTest {
         };
     }
 
-    private KeepADBResetService startService(Set<RevokeItem> items, boolean pairing) {
-        ArrayList<String> names = new ArrayList<>();
-        for (RevokeItem item : items) names.add(item.name());
+    private Intent nextStart() {
+        Intent next;
+        do {
+            next = shadowOf((Application) context).getNextStartedService();
+        } while (next != null && !KeepADBResetService.class.getName()
+                .equals(next.getComponent().getClassName()));
+        return next;
+    }
+
+    private KeepADBResetService deliver(Intent intent) {
         ServiceController<KeepADBResetService> controller = Robolectric.buildService(
-                KeepADBResetService.class, new Intent(context, KeepADBResetService.class)
-                        .setAction("de.hohnepeople.keepadb.reset.START")
-                        .putStringArrayListExtra("items", names).putExtra("pairing", pairing))
-                .create().startCommand(0, 0);
+                KeepADBResetService.class, intent).create().startCommand(0, 1);
         services.add(controller);
         return controller.get();
     }
 
+    private KeepADBResetService startService(Set<RevokeItem> items, boolean pairing) {
+        KeepADBResetService.start(context, items, pairing);
+        return deliver(nextStart());
+    }
+
     private void runWorker() {
-        while (!worker.isEmpty()) worker.poll().run();
-        idle();
+        // A result goes to the main thread, which may send the worker off again to put things back.
+        while (!worker.isEmpty()) {
+            worker.poll().run();
+            idle();
+        }
     }
 
     private static void idle() {
@@ -253,34 +280,153 @@ public class KeepADBResetTest {
         assertEquals(1, cleared);
     }
 
+    /** The result of the worker is already on its way to the main thread, and all looks done. */
     @Test
-    public void aCancelDuringTheAttemptNeverDeletesTheData() {
+    public void aCancelBeforeTheResultIsHandledNeverDeletesTheData() {
         script = takesBackEverything(null);
-        KeepADBResetService service =
-                startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
-        service.onStartCommand(new Intent("de.hohnepeople.keepadb.reset.CANCEL"), 0, 0);
+        startService(EnumSet.allOf(RevokeItem.class), false);
+        worker.poll().run();
+        assertTrue("still at work", KeepADBResetService.cancel());
+        idle();
         runWorker();
         assertEquals(0, cleared);
+        assertEquals("nothing is left to report", Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void aCancelBeforeAndroidDeliversTheStartRunsNothing() {
+        KeepADBResetService.start(context, EnumSet.of(RevokeItem.BATTERY), false);
+        assertTrue("active at once", KeepADBResetService.status().isActive());
+        Intent late = nextStart();
+        assertFalse(KeepADBResetService.cancel());
         assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+
+        KeepADBResetService service = deliver(late);
+        assertTrue(shadowOf(service).isStoppedBySelf());
+        assertTrue(worker.isEmpty());
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void aCancelStillReportsWhatWasTakenBack() {
+        script = items -> {
+            KeepADBResetService.cancel();
+            active(false, true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        KeepADBResetService.Status status = KeepADBResetService.status();
+        assertEquals(Phase.FAILED, status.phase);
+        assertFalse(status.isActive());
+        assertEquals("Wifi-ADB went on for this and the app can no longer switch it off",
+                EnumSet.of(RevokeItem.BATTERY, RevokeItem.WIFI_ADB_OFF), status.left);
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void accessThatIsBackBeforeTheDeletionStopsIt() {
+        script = takesBackEverything(null);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        worker.poll().run();
+        active(true, true);
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+        assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
+    }
+
+    @Test
+    public void anUnreadableExemptionCountsAsStillActive() {
+        Context silent = new ContextWrapper(context) {
+            @Override
+            public Object getSystemService(String name) {
+                return POWER_SERVICE.equals(name) ? null : super.getSystemService(name);
+            }
+        };
+        assertEquals(EnumSet.of(RevokeItem.BATTERY),
+                KeepADBReset.remaining(silent, EnumSet.of(RevokeItem.BATTERY)));
+        assertFalse(KeepADBBatteryOptimization.isExempt(silent));
+    }
+
+    @Test
+    public void wifiAdbAloneIsSwitchedOffWithoutAdb() {
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
+        runWorker();
+        assertNull("no command was sent", asked);
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aDecisionOfTheUserDuringTheRunIsNotUndone() {
+        script = items -> {
+            KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+            gateway.setEnabledByUser(true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_ADB_SERVICE, null);
+        };
+        KeepADB.recordExplicitIntent(context, true);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertFalse("the newer choice stays", KeepADBPreferences.getLastDesiredOn(context));
+        assertTrue("not the reset's to switch any more", gateway.isEnabled(context));
+        assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
+    }
+
+    @Test
+    public void theNextProcessPutsBackWhatAKilledResetChanged() {
+        KeepADB.recordExplicitIntent(context, true);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed", true));
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING);
+        KeepADB.recordExplicitIntent(context, false);
+
+        // A new process knows nothing but the disk.
+        KeepADBSelfPairCleanup.setDeferrerForTesting(null);
+        KeepADBSelfPairCleanup.restoreResetIntent(context);
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+        assertEquals(KeepADBSelfPairCleanup.Outcome.SWITCHED_OFF,
+                KeepADBSelfPairCleanup.reconcile(context));
+        assertFalse(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+        assertTrue("nothing is left behind", context.getSharedPreferences("keepadb_selfpair",
+                Context.MODE_PRIVATE).getAll().isEmpty());
+    }
+
+    @Test
+    public void actionsOfAnEarlierRunDoNothing() {
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.BATTERY), true);
+        KeepADBResetService.cancel();
+        KeepADBResetService second = startService(EnumSet.of(RevokeItem.BATTERY), true);
+        second.onStartCommand(new Intent("de.hohnepeople.keepadb.reset.CANCEL")
+                .setIdentifier("an earlier run"), 0, 2);
+        assertEquals(Phase.WAITING, KeepADBResetService.status().phase);
+
+        android.app.Notification shown = shadowOf(second).getLastForegroundNotification();
+        Intent cancel = shadowOf(shown.actions[shown.actions.length - 1].actionIntent)
+                .getSavedIntent();
+        second.onStartCommand(cancel, 0, 3);
+        assertEquals("its own action works", Phase.IDLE, KeepADBResetService.status().phase);
     }
 
     @Test
     public void thePairingRunSurvivesAWrongCodeAndUsesTheNextOne() {
         gateway.setEnabledByUser(true);
         script = items -> new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);
-        KeepADBResetService service =
-                startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), true);
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), true);
         assertEquals(Phase.WAITING, KeepADBResetService.status().phase);
-        service.onCode("12");
+        KeepADBResetService.onCode("12");
         assertTrue("no attempt without six digits", worker.isEmpty());
-        service.onCode("111111");
+        KeepADBResetService.onCode("111111");
         runWorker();
         assertEquals(Phase.WRONG_CODE, KeepADBResetService.status().phase);
         assertTrue(KeepADBResetService.status().isActive());
         assertEquals(0, cleared);
 
         script = takesBackEverything(null);
-        service.onCode("222222");
+        KeepADBResetService.onCode("222222");
         runWorker();
         assertEquals("222222", usedCode);
         assertEquals(1, cleared);
@@ -292,8 +438,9 @@ public class KeepADBResetTest {
     @Test
     public void theStoredStateFollowsTheKeystoreAndSurvivesAnUnreadableOne() {
         assertFalse(KeepADBResetKey.isStored(context));
-        KeepADBResetKey.expect(context);
-        assertFalse("a mark is not a key", KeepADBResetKey.isStored(context));
+        assertTrue(KeepADBResetKey.expect(context));
+        assertTrue("there may be a key, so it can be deleted", KeepADBResetKey.isStored(context));
+        assertNull(KeepADBResetKey.fingerprint(context));
         storeKey();
         assertEquals("AA:BB", KeepADBResetKey.fingerprint(context));
 
@@ -327,8 +474,29 @@ public class KeepADBResetTest {
                 .export(context, false, 0L, "test").contains("reset_key"));
 
         activity.findViewById(R.id.settings_reset_key_delete).performClick();
+        waitUntil(() -> !KeepADBResetKey.isStored(context));
         assertNull(keystoreFingerprint);
         assertEquals(View.GONE, activity.findViewById(R.id.settings_reset_key).getVisibility());
+    }
+
+    @Test
+    public void aKeyWithoutAReportedGrantIsDeletedAtTheNextStart() throws Exception {
+        KeepADBResetKey.expect(context);
+        keystoreFingerprint = "AA:BB";
+        KeepADBResetKey.syncAtStart(context);
+        waitUntil(() -> !KeepADBResetKey.isStored(context));
+        assertNull(keystoreFingerprint);
+
+        storeKey();
+        KeepADBResetKey.syncAtStart(context);
+        assertEquals("AA:BB", KeepADBResetKey.fingerprint(context));
+    }
+
+    private static void waitUntil(java.util.function.BooleanSupplier done) throws Exception {
+        for (int i = 0; i < 500 && !done.getAsBoolean(); i++) Thread.sleep(10);
+        assertTrue(done.getAsBoolean());
+        Thread.sleep(50); // the thread's last step hands over to the main thread
+        idle();
     }
 
     // ---- The dialog -----------------------------------------------------------------------------
@@ -397,16 +565,67 @@ public class KeepADBResetTest {
         assertFalse("it was on before", box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
         assertEquals(context.getString(R.string.settings_reset_app_confirm), positive(dialog));
         box(dialog, RevokeItem.BATTERY).performClick();
-        while (shadowOf((Application) context).getNextStartedService() != null) {
-            // earlier starts of other services
-        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(0, cleared);
 
-        Intent started = shadowOf((Application) context).getNextStartedService();
-        assertNotNull(started);
-        assertEquals(java.util.Collections.singletonList("SYSTEM_PERMISSION"),
-                started.getStringArrayListExtra("items"));
-        assertFalse(started.getBooleanExtra("pairing", true));
+        deliver(nextStart());
+        runWorker();
+        assertEquals("with the kept key", "", usedCode);
+        assertEquals(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), asked);
+    }
+
+    @Test
+    public void wifiAdbThatIsOnCanBeTheOnlyTick() {
+        gateway.setEnabledByUser(true);
+        AlertDialog dialog = openDialog(open(null));
+        box(dialog, RevokeItem.SYSTEM_PERMISSION).performClick();
+        box(dialog, RevokeItem.BATTERY).performClick();
+        box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
+        assertEquals(context.getString(R.string.settings_reset_app_confirm), positive(dialog));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("not a plain reset", 0, cleared);
+        deliver(nextStart());
+        runWorker();
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void wifiAdbLeftOnWithoutThePermissionIsStillOffered() {
+        gateway.setEnabledByUser(true);
+        active(false, false);
+        AlertDialog dialog = openDialog(open(null));
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        assertEquals(context.getString(R.string.settings_reset_app_confirm), positive(dialog));
+        box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
+        assertEquals(context.getString(R.string.reset_action_pair), positive(dialog));
+        assertTrue(text(dialog).contains("adb shell settings put global adb_wifi_enabled 0"));
+    }
+
+    @Test
+    public void cancellingAtWorkWaitsForTheResultAndThenCloses() {
+        storeKey();
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        idle();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        assertTrue(dialog.isShowing());
+        runWorker();
+        assertNull("nothing was taken back", activity.getActiveResetAppDialog());
+
+        dialog = openDialog(activity);
+        script = items -> {
+            active(false, true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        worker.poll().run();
+        idle();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        runWorker();
+        assertTrue("part of it is gone: say what is left", text(dialog)
+                .contains(context.getString(R.string.reset_nothing_deleted)));
         assertEquals(0, cleared);
     }
 

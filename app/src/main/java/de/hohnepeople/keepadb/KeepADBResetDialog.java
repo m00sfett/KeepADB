@@ -36,6 +36,8 @@ final class KeepADBResetDialog {
     private Set<RevokeItem> ticked;
     private AlertDialog dialog;
     private LinearLayout content;
+    /** Cancelled while at work: closes once nothing is left to report. */
+    private boolean cancelling;
 
     KeepADBResetDialog(Activity activity) {
         this.activity = activity;
@@ -86,7 +88,10 @@ final class KeepADBResetDialog {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         created.setCanceledOnTouchOutside(false);
-        created.setOnCancelListener(d -> cancel());
+        created.setOnCancelListener(d -> {
+            KeepADBResetService.cancel();
+            close();
+        });
         dialog = created;
         KeepADBTouchGuard.showGuarded(created);
         KeepADBTouchGuard.guard(created.getButton(AlertDialog.BUTTON_NEUTRAL));
@@ -114,16 +119,22 @@ final class KeepADBResetDialog {
     private void close() {
         destroy();
         ticked = null;
+        cancelling = false;
     }
 
+    /** At work, the first tap waits for what the attempt still has to report. */
     private void cancel() {
-        KeepADBResetService.cancel(activity);
-        close();
+        cancelling = KeepADBResetService.cancel();
+        if (!cancelling) close();
     }
 
     private void render() {
         if (dialog == null) return;
         KeepADBResetService.Status status = KeepADBResetService.status();
+        if (cancelling && status.phase == Phase.IDLE) {
+            close();
+            return;
+        }
         content.removeAllViews();
         if (status.phase == Phase.WORKING) {
             statusLine(KeepADBResetService.text(status));
@@ -150,6 +161,7 @@ final class KeepADBResetDialog {
 
     private void renderChoice(KeepADBResetService.Status status) {
         Set<RevokeItem> offered = KeepADBReset.revocable(activity);
+        boolean on = !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"));
         boolean failed = status.phase == Phase.FAILED;
         if (failed) {
             statusLine(KeepADBResetService.text(status));
@@ -157,7 +169,7 @@ final class KeepADBResetDialog {
         } else {
             body(R.string.settings_reset_app_dialog_message);
         }
-        if (offered.isEmpty()) {
+        if (offered.isEmpty() && !on) {
             buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
             return;
         }
@@ -168,7 +180,8 @@ final class KeepADBResetDialog {
         LinearLayout plan = new LinearLayout(activity);
         plan.setOrientation(LinearLayout.VERTICAL);
         for (RevokeItem item : offered) checkBox(item, () -> renderPlan(status, offered, plan));
-        checkBox(RevokeItem.WIFI_ADB_OFF, () -> { });
+        if (on) offered.add(RevokeItem.WIFI_ADB_OFF);
+        checkBox(RevokeItem.WIFI_ADB_OFF, () -> renderPlan(status, offered, plan));
         content.addView(plan);
         renderPlan(status, offered, plan);
     }
@@ -179,10 +192,15 @@ final class KeepADBResetDialog {
         plan.removeAllViews();
         Set<RevokeItem> chosen = EnumSet.copyOf(offered);
         chosen.retainAll(ticked);
-        // Without a command to run there is no ADB connection that could switch it off either.
-        content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty());
+        // Off already, it only goes off again if the commands need it on.
+        content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty()
+                || offered.contains(RevokeItem.WIFI_ADB_OFF));
         if (chosen.isEmpty()) {
             buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
+            return;
+        }
+        if (!KeepADBResetService.needsAdb(activity, chosen)) {
+            buttons(R.string.settings_reset_app_confirm, () -> start(false), true);
             return;
         }
         boolean failed = status.phase == Phase.FAILED;
@@ -202,10 +220,6 @@ final class KeepADBResetDialog {
     }
 
     private void start(boolean pairing) {
-        if (!KeepADBService.isWifiConnected(activity)) {
-            toast(R.string.selfpair_need_wifi);
-            return;
-        }
         if (pairing && !KeepADBSelfPairService.notificationsUsable(activity)) {
             toast(R.string.fixed_port_need_notifications);
             return;
@@ -213,11 +227,16 @@ final class KeepADBResetDialog {
         Set<RevokeItem> items = KeepADBReset.revocable(activity);
         items.add(RevokeItem.WIFI_ADB_OFF);
         items.retainAll(ticked);
+        if (KeepADBResetService.needsAdb(activity, items)
+                && !KeepADBService.isWifiConnected(activity)) {
+            toast(R.string.selfpair_need_wifi);
+            return;
+        }
         KeepADBResetService.start(activity, items, pairing);
     }
 
     private void resetAppData() {
-        KeepADBResetService.cancel(activity);
+        KeepADBResetService.cancel();
         KeepADBReset.clearAppData(activity);
         close();
     }
@@ -288,6 +307,11 @@ final class KeepADBResetDialog {
         if (chosen.contains(RevokeItem.BATTERY)) {
             if (text.length() > 0) text.append("\n\n");
             text.append("adb shell cmd deviceidle whitelist -").append(activity.getPackageName());
+        }
+        if (chosen.contains(RevokeItem.WIFI_ADB_OFF)) {
+            // Last: over Wifi-ADB it ends the connection.
+            if (text.length() > 0) text.append("\n\n");
+            text.append("adb shell settings put global adb_wifi_enabled 0");
         }
         TextView view = OnboardingActionSteps.text(activity, text.toString(), 13,
                 R.color.text_yellow, 4);

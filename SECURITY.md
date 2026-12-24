@@ -200,7 +200,8 @@ remembered. With it, the run uses a separate RSA-2048 key in the Android Keystor
   Settings → Computer pairings. Code running as KeepADB can already turn on Wifi-ADB, but could not
   authenticate to it without such a key.
 - It is not shared with the fixed-port key and is used by no other feature. It is deleted again if
-  the grant run that created it does not finish cleanly. It is never part of the settings backup or
+  the grant run that created it does not finish cleanly, at the next start if the process died in
+  between. It is never part of the settings backup or
   of Android's backup and device transfer, and it goes with the app data.
 - Android forgets it after `adb_allowed_connection_time` without a connection (7 days by default).
   KeepADB never changes that value for the key's sake: it only points to the existing opt-in with
@@ -216,15 +217,21 @@ remembered. With it, the run uses a separate RSA-2048 key in the Android Keystor
 | Exemption from battery optimization | `cmd deviceidle whitelist -<own package>` |
 | Switch Wifi-ADB off afterwards (always last) | `settings put global adb_wifi_enabled 0` |
 
-**The order is fail-safe.** KeepADB reads the real system state after the commands and deletes its data
-only when every ticked item is gone. On a refused or expired key, a failed connection, a refused
+**The order is fail-safe.** KeepADB reads the real system state after the commands, and again right
+before the deletion, and deletes its data only when every ticked item is gone; a state Android does
+not report counts as still active. A cancel takes effect at once, also while a command is running.
+On a refused or expired key, a failed connection, a refused
 command or a cancel it deletes nothing, shows what is still active, and offers to pair, to delete
 only the app data, or to cancel. It never falls back to an app-data-only reset by itself, because that
 would leave the access in place without the app's screens to show it.
 
 **Wifi-ADB during a reset.** With a kept key KeepADB turns Wifi-ADB on by itself if it is off, after the
-user confirmed the reset; like the setup run, this does not check network trust. If the reset fails,
-Wifi-ADB returns to its previous state. Without a kept key the user opens Android's pairing dialog,
+user confirmed the reset; like the setup run, this does not check network trust. If the reset fails or
+is cancelled, Wifi-ADB and the user's last on/off choice return to their previous state, unless the
+user decided anew meanwhile. If the process dies, the next start does that; Wifi-ADB is then switched
+off only within three minutes of the same boot. Once the system permission is gone, KeepADB can no
+longer switch Wifi-ADB off itself: the dialog then lists it as still active. If switching Wifi-ADB off
+is the only ticked item and the permission is there, no ADB connection is used. Without a kept key the user opens Android's pairing dialog,
 and the pairing key of that run is in memory only.
 
 **Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the

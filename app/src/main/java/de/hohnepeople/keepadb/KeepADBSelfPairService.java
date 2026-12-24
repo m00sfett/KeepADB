@@ -211,6 +211,7 @@ public final class KeepADBSelfPairService extends Service {
      * with {@code keepKey}, keeps its pairing key for a later reset (#1268).
      */
     static void start(Context context, Set<OptionalGrant> optional, boolean keepKey) {
+        KeepADBResetService.cancel();
         ArrayList<String> names = new ArrayList<>();
         for (OptionalGrant grant : optional) {
             names.add(grant.name());
@@ -481,9 +482,9 @@ public final class KeepADBSelfPairService extends Service {
      * in, and its result goes back through the main thread under the id of its run.
      */
     private void attempt(Context app, Runner running, String run, String code,
-            Set<OptionalGrant> ticked, boolean keep) {
+            Set<OptionalGrant> ticked, boolean keepKey) {
         SelfPairSession.Result result = null;
-        if (keep) KeepADBResetKey.expect(app);
+        final boolean keep = keepKey && KeepADBResetKey.expect(app);
         try {
             result = running.run(code, ticked, keep, fingerprint -> {
                 rememberPaired(fingerprint);

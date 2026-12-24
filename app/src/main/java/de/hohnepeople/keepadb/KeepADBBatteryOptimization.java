@@ -13,12 +13,17 @@ final class KeepADBBatteryOptimization {
     }
 
     static boolean isExempt(Context context) {
+        return Boolean.TRUE.equals(isExemptOrNull(context));
+    }
+
+    /** {@code null}: Android did not say. */
+    static Boolean isExemptOrNull(Context context) {
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         try {
-            return powerManager != null
-                    && powerManager.isIgnoringBatteryOptimizations(context.getPackageName());
+            return powerManager == null ? null
+                    : powerManager.isIgnoringBatteryOptimizations(context.getPackageName());
         } catch (SecurityException ignored) {
-            return false;
+            return null;
         }
     }
 

@@ -203,6 +203,8 @@ public class KeepADBDefaultsAuditTest {
             "claim_run", "claim_elapsed", "claim_boot",
             // #982: a run found Wifi-ADB off, so a retry that finds it on still cleans up.
             "found_off_elapsed", "found_off_boot", "found_off_restore",
+            // #1268: the last choice a reset puts back if it does not go through.
+            "reset_intent_before",
             "wifi_aps_feature_enabled", "blocked_network_entries",
             "events", "entries", "location_permission_requested", "location_asked", "notification_permission_requested",
             "force_state", "force_expired_notice_pending", "force_expired_reason", "observation_history_discarded",

@@ -53,11 +53,18 @@ final class KeepADBPairingTimeoutSection {
         activity.findViewById(R.id.settings_pairing_open_developer).setOnClickListener(
                 v -> KeepADBConnectHelp.openDeveloperOptions(activity));
         activity.findViewById(R.id.settings_reset_key_delete).setOnClickListener(v -> {
-            Toast.makeText(activity, KeepADBResetKey.delete(activity)
-                    ? R.string.reset_key_deleted : R.string.reset_key_delete_failed,
-                    Toast.LENGTH_LONG).show();
-            refresh();
-            KeepADBWarningState.observe(activity);
+            v.setEnabled(false);
+            // The Android Keystore may take a while.
+            new Thread(() -> {
+                boolean deleted = KeepADBResetKey.delete(activity);
+                activity.runOnUiThread(() -> {
+                    v.setEnabled(true);
+                    Toast.makeText(activity, deleted ? R.string.reset_key_deleted
+                            : R.string.reset_key_delete_failed, Toast.LENGTH_LONG).show();
+                    refresh();
+                    KeepADBWarningState.observe(activity);
+                });
+            }, "keepadb-reset-key").start();
         });
     }
 
@@ -71,11 +78,9 @@ final class KeepADBPairingTimeoutSection {
                 && KeepADBPairingTimeout.read(activity) != null);
         String key = KeepADBResetKey.fingerprint(activity);
         activity.findViewById(R.id.settings_reset_key).setVisibility(
-                key == null ? View.GONE : View.VISIBLE);
-        if (key != null) {
-            ((TextView) activity.findViewById(R.id.settings_reset_key_text)).setText(
-                    activity.getString(R.string.reset_key_stored, key));
-        }
+                KeepADBResetKey.isStored(activity) ? View.VISIBLE : View.GONE);
+        ((TextView) activity.findViewById(R.id.settings_reset_key_text)).setText(
+                activity.getString(R.string.reset_key_stored, key == null ? "–" : key));
     }
 
     void onResume() {

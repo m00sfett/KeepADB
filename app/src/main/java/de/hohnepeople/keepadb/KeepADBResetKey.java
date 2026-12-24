@@ -38,22 +38,24 @@ final class KeepADBResetKey {
 
     private KeepADBResetKey() {}
 
-    /** The fingerprint as Android lists it under paired devices, or {@code null} without a key. */
+    /** The fingerprint as Android lists it under paired devices, {@code null} if not known. */
     static String fingerprint(Context context) {
         String value = prefs(context).getString(KEY_FINGERPRINT, "");
         return value.isEmpty() ? null : value;
     }
 
+    /** Also while a key may be there that could not be checked: then it can still be deleted. */
     static boolean isStored(Context context) {
-        return fingerprint(context) != null;
+        return prefs(context).contains(KEY_FINGERPRINT);
     }
 
     /**
      * Before an attempt that may keep a key: leaves a mark on disk, so a process death in between
-     * cannot leave a key behind that no screen shows; see {@link #syncAtStart}.
+     * cannot leave a key behind that nobody knows about; see {@link #syncAtStart}. Without the
+     * mark ({@code false}) no key may be kept.
      */
-    static void expect(Context context) {
-        prefs(context).edit().putString(KEY_FINGERPRINT, "").commit();
+    static boolean expect(Context context) {
+        return prefs(context).edit().putString(KEY_FINGERPRINT, "").commit();
     }
 
     /** Reads the Keystore; call it off the main thread. Unreadable: the preference stays. */
@@ -72,15 +74,27 @@ final class KeepADBResetKey {
         }
     }
 
-    /** Once per process, in the background; does nothing if no key was ever kept. */
+    /**
+     * Once per process, in the background; does nothing if no key was ever kept. A mark without a
+     * fingerprint is an attempt that never reported a grant: its key is deleted, not taken over.
+     */
     static void syncAtStart(Context context) {
         Context app = context.getApplicationContext();
-        if (prefs(app).contains(KEY_FINGERPRINT)) {
-            new Thread(() -> sync(app), "keepadb-reset-key").start();
-        }
+        if (!isStored(app)) return;
+        boolean confirmed = fingerprint(app) != null;
+        new Thread(() -> {
+            if (confirmed) {
+                sync(app);
+            } else {
+                delete(app);
+            }
+        }, "keepadb-reset-key").start();
     }
 
-    /** Deletes the key, then forgets its fingerprint; returns whether it is gone. */
+    /**
+     * Deletes the key, then forgets its fingerprint; returns whether it is gone. Call it off the
+     * main thread.
+     */
     static boolean delete(Context context) {
         try {
             store.delete();

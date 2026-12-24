@@ -53,6 +53,8 @@ public class KeepADBApplication extends Application {
         KeepADBNotification.removeObsoleteUsbNotification(this);
         // #1000: the timer posts its end notice through this sink (a seam for tests).
         KeepADBTimer.setNoticeSink(KeepADBTimerNotice.SINK);
+        // #1268: a reset that a process death interrupted. Before the timer: its "off" is newer.
+        KeepADBSelfPairCleanup.restoreResetIntent(this);
         // #1000 (Codex review): a timer's switch-off that a process death interrupted.
         KeepADBTimer.settleShutdown(this);
         // #1027: a Home restart whose "on" a process death interrupted.

@@ -33,9 +33,12 @@ final class KeepADBReset {
         return items;
     }
 
-    /** Which of {@code items} Android still shows as active; an unreadable switch counts as on. */
+    /** Which of {@code items} Android still shows as active; what is unreadable counts as such. */
     static Set<RevokeItem> remaining(Context context, Set<RevokeItem> items) {
         Set<RevokeItem> left = revocable(context);
+        if (!Boolean.FALSE.equals(KeepADBBatteryOptimization.isExemptOrNull(context))) {
+            left.add(RevokeItem.BATTERY);
+        }
         if (!Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING))) {
             left.add(RevokeItem.WIFI_ADB_OFF);
