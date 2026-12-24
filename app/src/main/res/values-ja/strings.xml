@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">編集済みの最新128件のイベントをこの端末に保持します。エクスポートするとAndroidの共有画面が開きます。</string>
     <string name="settings_diagnostics_export">診断をエクスポート</string>
     <string name="settings_diagnostics_export_subject">KeepADB診断</string>
-    <string name="settings_reset_app">アプリを完全にリセット</string>
-    <string name="settings_reset_app_dialog_title">アプリを完全にリセットしますか？</string>
-    <string name="settings_reset_app_dialog_message">保存されたすべてのネットワーク、設定、権限が削除されます。その後、アプリは終了します。</string>
+    <string name="settings_reset_app">アプリをリセット</string>
+    <string name="settings_reset_app_dialog_title">アプリをリセットしますか？</string>
+    <string name="settings_reset_app_dialog_message">KeepADB に保存されたネットワークと設定が削除され、アプリが終了します。保護されたシステム設定を変更する権限は残る場合があります。</string>
     <string name="settings_reset_app_confirm">リセット</string>
     <string name="battery_optimization_body">KeepADBがバッテリー最適化の対象外でない場合、AndroidはバックグラウンドのKeep-Aliveを制限・停止することがあります。</string>
     <string name="battery_optimization_button">バッテリー設定を開く</string>

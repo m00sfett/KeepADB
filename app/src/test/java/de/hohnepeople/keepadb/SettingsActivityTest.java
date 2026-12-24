@@ -784,6 +784,24 @@ public class SettingsActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "en")
+    public void resetWarningDistinguishesAppDataFromSystemAccess() {
+        String message = RuntimeEnvironment.getApplication().getString(R.string.settings_reset_app_dialog_message);
+        assertTrue(message.contains("networks and settings"));
+        assertTrue(message.contains("permission to change secure system settings may remain"));
+        assertFalse(message.contains("permissions will be deleted"));
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    public void resetWarningExplainsRetainedAccessInGerman() {
+        String message = RuntimeEnvironment.getApplication().getString(R.string.settings_reset_app_dialog_message);
+        assertTrue(message.contains("Netzwerke und Einstellungen"));
+        assertTrue(message.contains("geschützte Systemeinstellungen zu ändern, kann erhalten bleiben"));
+        assertFalse(message.contains("Berechtigungen werden gelöscht"));
+    }
+
+    @Test
     public void resetAppButtonShowsConfirmationDialogWithCorrectContentAndWiring() {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).setup();

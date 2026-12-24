@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Хранит на устройстве последние 128 отредактированных событий. Экспорт открывает меню «Поделиться» Android.</string>
     <string name="settings_diagnostics_export">Экспортировать диагностику</string>
     <string name="settings_diagnostics_export_subject">Диагностика KeepADB</string>
-    <string name="settings_reset_app">Полный сброс приложения</string>
-    <string name="settings_reset_app_dialog_title">Полностью сбросить приложение?</string>
-    <string name="settings_reset_app_dialog_message">Все сохраненные сети, настройки и разрешения будут удалены. После этого приложение закроется.</string>
+    <string name="settings_reset_app">Сброс приложения</string>
+    <string name="settings_reset_app_dialog_title">Сбросить приложение?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB удалит сохранённые в приложении сети и настройки и закроется. Разрешение на изменение защищённых настроек системы может сохраниться.</string>
     <string name="settings_reset_app_confirm">Сбросить</string>
     <string name="battery_optimization_body">Android может ограничить или остановить Keep-Alive в фоне, если KeepADB не исключён из оптимизации батареи.</string>
     <string name="battery_optimization_button">Открыть настройки батареи</string>

@@ -171,6 +171,18 @@ background and guides you through all three options in the setup assistant while
 
 If Android rejects the grant, see [known manufacturer restrictions](#manufacturer-restrictions).
 
+**Resetting KeepADB and revoking access.** Reset App clears the networks and settings stored
+in KeepADB and closes the app. Android may keep permissions, including `WRITE_SECURE_SETTINGS`.
+To revoke that permission for the release app on your connected device, run this from an
+authorized computer with ADB:
+
+```sh
+adb shell pm revoke de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTINGS
+```
+
+Revoking this permission does not turn off “Wireless debugging”. Turn it off separately in
+Android Developer options if you no longer need it.
+
 ## Use KeepADB
 
 - **App:** turn Wifi-ADB on or off and view its current state.

@@ -174,9 +174,9 @@
     <string name="settings_diagnostics_subtext">Speichert die letzten 128 bereinigten Ereignisse auf diesem Gerät. Der Export öffnet den Android-Teilen-Dialog.</string>
     <string name="settings_diagnostics_export">Diagnose exportieren</string>
     <string name="settings_diagnostics_export_subject">KeepADB-Diagnose</string>
-    <string name="settings_reset_app">App vollständig zurücksetzen</string>
-    <string name="settings_reset_app_dialog_title">App vollständig zurücksetzen?</string>
-    <string name="settings_reset_app_dialog_message">Alle gespeicherten Netzwerke, Einstellungen und Berechtigungen werden gelöscht. Die App schließt sich anschließend.</string>
+    <string name="settings_reset_app">App zurücksetzen</string>
+    <string name="settings_reset_app_dialog_title">App zurücksetzen?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB löscht die in der App gespeicherten Netzwerke und Einstellungen und schließt sich dann. Die Berechtigung, geschützte Systemeinstellungen zu ändern, kann erhalten bleiben.</string>
     <string name="settings_reset_app_confirm">Zurücksetzen</string>
     <string name="settings_section_misc">Sonstiges</string>
     <string name="settings_section_notification">Benachrichtigung</string>

@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">在此设备上保留最近 128 条已脱敏事件。导出会打开 Android 分享面板。</string>
     <string name="settings_diagnostics_export">导出诊断信息</string>
     <string name="settings_diagnostics_export_subject">KeepADB 诊断</string>
-    <string name="settings_reset_app">完全重置应用</string>
-    <string name="settings_reset_app_dialog_title">完全重置应用？</string>
-    <string name="settings_reset_app_dialog_message">所有保存的网络、设置和权限都将被删除。随后应用将关闭。</string>
+    <string name="settings_reset_app">重置应用</string>
+    <string name="settings_reset_app_dialog_title">重置应用？</string>
+    <string name="settings_reset_app_dialog_message">KeepADB 将删除应用内保存的网络和设置，然后关闭。修改受保护的系统设置的权限可能仍然有效。</string>
     <string name="settings_reset_app_confirm">重置</string>
     <string name="battery_optimization_body">若 KeepADB 未被排除在电池优化之外，Android 可能会限制或停止后台的 Keep-Alive。</string>
     <string name="battery_optimization_button">打开电池设置</string>

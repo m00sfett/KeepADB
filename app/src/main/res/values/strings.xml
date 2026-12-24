@@ -181,9 +181,9 @@
     <string name="settings_diagnostics_subtext">Keeps the latest 128 redacted events on this device. Export opens the Android share sheet.</string>
     <string name="settings_diagnostics_export">Export diagnostics</string>
     <string name="settings_diagnostics_export_subject">KeepADB diagnostics</string>
-    <string name="settings_reset_app">Reset App Completely</string>
-    <string name="settings_reset_app_dialog_title">Reset App Completely?</string>
-    <string name="settings_reset_app_dialog_message">All saved networks, settings, and permissions will be deleted. The app will then close.</string>
+    <string name="settings_reset_app">Reset App</string>
+    <string name="settings_reset_app_dialog_title">Reset App?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB will delete its saved networks and settings, then close. The permission to change secure system settings may remain in effect.</string>
     <string name="settings_reset_app_confirm">Reset</string>
     <string name="settings_section_misc">Other</string>
     <string name="settings_section_notification">Notification</string>

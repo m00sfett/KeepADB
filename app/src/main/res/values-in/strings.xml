@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Menyimpan 128 peristiwa tersunting terbaru di perangkat ini. Ekspor membuka lembar berbagi Android.</string>
     <string name="settings_diagnostics_export">Ekspor diagnostik</string>
     <string name="settings_diagnostics_export_subject">Diagnostik KeepADB</string>
-    <string name="settings_reset_app">Setel ulang aplikasi sepenuhnya</string>
-    <string name="settings_reset_app_dialog_title">Setel ulang aplikasi sepenuhnya?</string>
-    <string name="settings_reset_app_dialog_message">Semua jaringan tersimpan, setelan, dan izin akan dihapus. Aplikasi kemudian akan ditutup.</string>
+    <string name="settings_reset_app">Setel ulang aplikasi</string>
+    <string name="settings_reset_app_dialog_title">Setel ulang aplikasi?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB akan menghapus jaringan dan setelan yang disimpan di aplikasi, lalu ditutup. Izin untuk mengubah setelan sistem yang dilindungi mungkin tetap berlaku.</string>
     <string name="settings_reset_app_confirm">Setel ulang</string>
     <string name="battery_optimization_body">Android dapat membatasi atau menghentikan Keep-Alive di latar belakang kecuali KeepADB dikecualikan dari pengoptimalan baterai.</string>
     <string name="battery_optimization_button">Buka setelan baterai</string>
