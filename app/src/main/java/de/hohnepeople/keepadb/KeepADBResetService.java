@@ -105,7 +105,7 @@ public final class KeepADBResetService extends Service {
     private static final RunnerFactory REAL_RUNNERS = (context, onDialogChanged) -> {
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
                 context.getPackageName(), onDialogChanged);
-        int userId = Process.myUid() / UIDS_PER_USER;
+        int userId = userId();
         return new Runner() {
             @Override
             public void start() {
@@ -193,6 +193,11 @@ public final class KeepADBResetService extends Service {
     private static void publish(Status next) {
         status = next;
         for (Runnable observer : OBSERVERS) MAIN.post(observer);
+    }
+
+    /** The Android user or work profile this app runs in; each has its own grant. */
+    static int userId() {
+        return Process.myUid() / UIDS_PER_USER;
     }
 
     @Override
@@ -331,6 +336,7 @@ public final class KeepADBResetService extends Service {
         if (!left.isEmpty()) {
             if (switchedOn && KeepADB.hasPermission(app)) {
                 KeepADB.setEnabled(app, false, KeepADB.SOURCE_SELF_PAIRING);
+                left = KeepADBReset.remaining(app, ticked);
             }
             KeepADB.recordExplicitIntent(app, intentBefore);
         }

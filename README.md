@@ -171,8 +171,8 @@ background and guides you through all three options in the setup assistant while
 
 If Android rejects the grant, see [known manufacturer restrictions](#manufacturer-restrictions).
 
-**Resetting KeepADB and revoking access.** Settings → Reset App clears the networks and settings
-stored in KeepADB and closes the app. Android keeps `WRITE_SECURE_SETTINGS` and the battery
+**Resetting KeepADB and revoking access.** Settings → Diagnostics & Maintenance → Reset
+App clears the networks and settings stored in KeepADB and closes the app. Android keeps `WRITE_SECURE_SETTINGS` and the battery
 exemption through such a reset, and an app cannot give them up on its own. On Android 11+, Reset App
 can therefore take them back over Wifi-ADB first; you choose which ones, and whether Wifi-ADB is
 switched off afterwards:

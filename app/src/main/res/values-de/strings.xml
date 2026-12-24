@@ -183,7 +183,7 @@
     <string name="reset_item_battery">Ausnahme von der Akkuoptimierung</string>
     <string name="reset_item_wifi_adb_off">Wifi-ADB danach ausschalten</string>
     <string name="reset_key_ready">KeepADB nutzt dafür den gespeicherten Kopplungsschlüssel. Danach kannst du den Eintrag „KeepADB-reset“ unter den gekoppelten Geräten entfernen.</string>
-    <string name="reset_key_missing">Android lässt eine App das nicht selbst zurückgeben, und es gibt keinen brauchbaren Kopplungsschlüssel, zum Beispiel weil die Freigabe vom Computer kam oder der Schlüssel nicht behalten wurde. KeepADB kann sich jetzt einmal mit diesem Handy koppeln; den Eintrag „KeepADB“ unter den gekoppelten Geräten kannst du danach entfernen. Oder du löschst nur die App-Daten und führst das hier an einem Computer aus:</string>
+    <string name="reset_key_missing">Android lässt eine App das nicht selbst zurückgeben, und es gibt keinen brauchbaren Kopplungsschlüssel, zum Beispiel weil die Freigabe vom Computer kam oder der Schlüssel nicht behalten wurde. KeepADB kann sich jetzt einmal mit diesem Telefon koppeln; den Eintrag „KeepADB“ unter den gekoppelten Geräten kannst du danach entfernen. Oder du löschst nur die App-Daten und führst das hier an einem Computer aus:</string>
     <string name="reset_action_pair">Koppeln und zurücksetzen</string>
     <string name="reset_action_app_only">Nur App-Daten</string>
     <string name="reset_status_working">Zugriff wird zurückgenommen…</string>
@@ -191,8 +191,8 @@
     <string name="reset_failed_connection">KeepADB konnte über Wifi-ADB nicht alles zurücknehmen.</string>
     <string name="reset_nothing_deleted">Es wurde nichts gelöscht. Noch aktiv:</string>
     <string name="selfpair_keep_key">Kopplungsschlüssel für ein späteres Zurücksetzen behalten</string>
-    <string name="selfpair_keep_key_why">„App zurücksetzen“ kann diese Berechtigungen dann ohne neue Kopplung zurücknehmen. Der Schlüssel bleibt auf diesem Handy, gibt aber vollen ADB-Zugriff darauf. Ohne Haken verwirft KeepADB ihn direkt nach der Freigabe.</string>
-    <string name="reset_key_stored">Der Kopplungsschlüssel für „App zurücksetzen“ ist auf diesem Handy gespeichert. Behalte seinen Eintrag „KeepADB-reset“ unter den gekoppelten Geräten. Fingerabdruck: %1$s</string>
+    <string name="selfpair_keep_key_why">„App zurücksetzen“ kann diese Berechtigungen dann ohne neue Kopplung zurücknehmen. Der Schlüssel bleibt auf diesem Telefon, gibt aber vollen ADB-Zugriff darauf. Ohne Haken verwirft KeepADB ihn direkt nach der Freigabe.</string>
+    <string name="reset_key_stored">Der Kopplungsschlüssel für „App zurücksetzen“ ist auf diesem Telefon gespeichert. Behalte seinen Eintrag „KeepADB-reset“ unter den gekoppelten Geräten. Fingerabdruck: %1$s</string>
     <string name="reset_key_expires">Android vergisst diese Kopplung nach %1$s ohne Verbindung; zum Zurücksetzen ist dann eine neue Kopplung nötig. Du kannst Kopplungen ohne Zeitlimit behalten, das gilt dann aber für jeden jemals gekoppelten Computer.</string>
     <string name="reset_key_delete">Gespeicherten Schlüssel löschen</string>
     <string name="reset_key_deleted">Schlüssel gelöscht. Den Eintrag „KeepADB-reset“ unter den gekoppelten Geräten kannst du jetzt entfernen.</string>

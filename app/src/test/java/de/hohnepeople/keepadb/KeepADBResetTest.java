@@ -237,8 +237,8 @@ public class KeepADBResetTest {
         KeepADBResetService.Status status = KeepADBResetService.status();
         assertEquals(Phase.FAILED, status.phase);
         assertFalse(status.isActive());
-        assertEquals(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY,
-                RevokeItem.WIFI_ADB_OFF), status.left);
+        assertEquals("Wifi-ADB is off again and must not be named as still active",
+                EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), status.left);
         assertFalse("off again, as it was found", gateway.isEnabled(context));
         assertTrue("the user's last choice stays", KeepADBPreferences.getLastDesiredOn(context));
     }
@@ -378,7 +378,7 @@ public class KeepADBResetTest {
         assertTrue(box(dialog, RevokeItem.BATTERY).isChecked());
         assertTrue("it was off before", box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
         assertTrue(text(dialog).contains(context.getString(R.string.reset_key_missing)));
-        assertTrue(text(dialog).contains("adb shell pm revoke " + context.getPackageName()
+        assertTrue(text(dialog).contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertEquals(context.getString(R.string.reset_action_pair), positive(dialog));
 
