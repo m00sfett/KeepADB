@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Lưu 128 sự kiện đã biên tập gần nhất trên thiết bị này. Thao tác xuất sẽ mở bảng chia sẻ Android.</string>
     <string name="settings_diagnostics_export">Xuất dữ liệu chẩn đoán</string>
     <string name="settings_diagnostics_export_subject">Chẩn đoán KeepADB</string>
-    <string name="settings_reset_app">Đặt lại hoàn toàn ứng dụng</string>
-    <string name="settings_reset_app_dialog_title">Đặt lại hoàn toàn ứng dụng?</string>
-    <string name="settings_reset_app_dialog_message">Tất cả mạng, cài đặt và quyền đã lưu sẽ bị xóa. Ứng dụng sau đó sẽ đóng.</string>
+    <string name="settings_reset_app">Đặt lại ứng dụng</string>
+    <string name="settings_reset_app_dialog_title">Đặt lại ứng dụng?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB sẽ xóa các mạng và chế độ cài đặt đã lưu trong ứng dụng rồi đóng lại. Quyền thay đổi chế độ cài đặt được bảo vệ của hệ thống có thể vẫn còn hiệu lực.</string>
     <string name="settings_reset_app_confirm">Đặt lại</string>
     <string name="battery_optimization_body">Android có thể giới hạn hoặc dừng Keep-Alive trong nền nếu KeepADB không được miễn trừ tối ưu hóa pin.</string>
     <string name="battery_optimization_button">Mở cài đặt pin</string>

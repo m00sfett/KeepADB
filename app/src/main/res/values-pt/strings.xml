@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Mantém os últimos 128 eventos editados neste dispositivo. A exportação abre a folha de partilha do Android.</string>
     <string name="settings_diagnostics_export">Exportar diagnóstico</string>
     <string name="settings_diagnostics_export_subject">Diagnóstico do KeepADB</string>
-    <string name="settings_reset_app">Redefinir o app completamente</string>
-    <string name="settings_reset_app_dialog_title">Redefinir o app completamente?</string>
-    <string name="settings_reset_app_dialog_message">Todas as redes salvas, configurações e permissões serão excluídas. O aplicativo será fechado em seguida.</string>
+    <string name="settings_reset_app">Redefinir o app</string>
+    <string name="settings_reset_app_dialog_title">Redefinir o app?</string>
+    <string name="settings_reset_app_dialog_message">O KeepADB excluirá as redes e configurações salvas no app e será fechado. A permissão para alterar configurações protegidas do sistema pode continuar ativa.</string>
     <string name="settings_reset_app_confirm">Redefinir</string>
     <string name="battery_optimization_body">O Android pode limitar ou parar o Keep-Alive em segundo plano, a menos que o KeepADB esteja isento da otimização de bateria.</string>
     <string name="battery_optimization_button">Abrir definições da bateria</string>

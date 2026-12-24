@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Przechowuje na tym urządzeniu 128 ostatnich zredagowanych zdarzeń. Eksport otwiera arkusz udostępniania Androida.</string>
     <string name="settings_diagnostics_export">Eksportuj diagnostykę</string>
     <string name="settings_diagnostics_export_subject">Diagnostyka KeepADB</string>
-    <string name="settings_reset_app">Całkowicie zresetuj aplikację</string>
-    <string name="settings_reset_app_dialog_title">Czy całkowicie zresetować aplikację?</string>
-    <string name="settings_reset_app_dialog_message">Wszystkie zapisane sieci, ustawienia i uprawnienia zostaną usunięte. Aplikacja zostanie następnie zamknięta.</string>
+    <string name="settings_reset_app">Zresetuj aplikację</string>
+    <string name="settings_reset_app_dialog_title">Czy zresetować aplikację?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB usunie sieci i ustawienia zapisane w aplikacji, a następnie się zamknie. Uprawnienie do zmiany chronionych ustawień systemowych może pozostać aktywne.</string>
     <string name="settings_reset_app_confirm">Zresetuj</string>
     <string name="battery_optimization_body">Android może ograniczyć lub zatrzymać Keep-Alive w tle, jeśli KeepADB nie jest wyłączony z optymalizacji baterii.</string>
     <string name="battery_optimization_button">Otwórz ustawienia baterii</string>

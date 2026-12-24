@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">इस डिवाइस पर नवीनतम 128 संशोधित इवेंट रखता है। निर्यात Android शेयर शीट खोलता है।</string>
     <string name="settings_diagnostics_export">निदान निर्यात करें</string>
     <string name="settings_diagnostics_export_subject">KeepADB निदान</string>
-    <string name="settings_reset_app">ऐप को पूरी तरह से रीसेट करें</string>
-    <string name="settings_reset_app_dialog_title">क्या ऐप को पूरी तरह से रीसेट करें?</string>
-    <string name="settings_reset_app_dialog_message">सभी सहेजे गए नेटवर्क, सेटिंग्स और अनुमतियां हटा दी जाएंगी। इसके बाद ऐप बंद हो जाएगा।</string>
+    <string name="settings_reset_app">ऐप को रीसेट करें</string>
+    <string name="settings_reset_app_dialog_title">क्या ऐप को रीसेट करें?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB में सेव किए गए नेटवर्क और सेटिंग मिट जाएँगे और ऐप बंद हो जाएगा। सिस्टम की सुरक्षित सेटिंग बदलने की अनुमति बनी रह सकती है।</string>
     <string name="settings_reset_app_confirm">रीसेट करें</string>
     <string name="battery_optimization_body">यदि KeepADB को बैटरी ऑप्टिमाइज़ेशन से छूट नहीं है, तो Android बैकग्राउंड में Keep-Alive को सीमित या बंद कर सकता है।</string>
     <string name="battery_optimization_button">बैटरी सेटिंग खोलें</string>

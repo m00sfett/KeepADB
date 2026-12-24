@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">在此裝置上保留最近 128 筆已遮蔽事件。匯出會開啟 Android 分享面板。</string>
     <string name="settings_diagnostics_export">匯出診斷資訊</string>
     <string name="settings_diagnostics_export_subject">KeepADB 診斷</string>
-    <string name="settings_reset_app">完全重設應用程式</string>
-    <string name="settings_reset_app_dialog_title">完全重設應用程式？</string>
-    <string name="settings_reset_app_dialog_message">所有儲存的網路、設定和權限都將被刪除。隨後應用程式將關閉。</string>
+    <string name="settings_reset_app">重設應用程式</string>
+    <string name="settings_reset_app_dialog_title">重設應用程式？</string>
+    <string name="settings_reset_app_dialog_message">KeepADB 會刪除儲存在應用程式內的網路和設定，然後關閉。變更受保護系統設定的權限可能仍然有效。</string>
     <string name="settings_reset_app_confirm">重設</string>
     <string name="battery_optimization_body">若 KeepADB 未排除在電池最佳化之外，Android 可能會限制或停止背景中的 Keep-Alive。</string>
     <string name="battery_optimization_button">開啟電池設定</string>

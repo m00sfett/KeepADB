@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">يحتفظ بآخر 128 حدثًا منقحًا على هذا الجهاز. يفتح التصدير نافذة المشاركة في Android.</string>
     <string name="settings_diagnostics_export">تصدير بيانات التشخيص</string>
     <string name="settings_diagnostics_export_subject">بيانات تشخيص KeepADB</string>
-    <string name="settings_reset_app">إعادة ضبط التطبيق بالكامل</string>
-    <string name="settings_reset_app_dialog_title">هل تريد إعادة ضبط التطبيق بالكامل؟</string>
-    <string name="settings_reset_app_dialog_message">سيتم حذف جميع الشبكات المحفوظة والإعدادات والأذونات. سيتم إغلاق التطبيق بعد ذلك.</string>
+    <string name="settings_reset_app">إعادة ضبط التطبيق</string>
+    <string name="settings_reset_app_dialog_title">هل تريد إعادة ضبط التطبيق؟</string>
+    <string name="settings_reset_app_dialog_message">سيحذف KeepADB الشبكات والإعدادات المحفوظة فيه ثم يُغلق. قد يظل إذن تغيير إعدادات النظام المحمية ساريًا.</string>
     <string name="settings_reset_app_confirm">إعادة الضبط</string>
     <string name="battery_optimization_body">قد يقيّد Android أو الشركة المصنّعة تشغيل Keep-Alive في الخلفية أو يوقفه ما لم يكن KeepADB مستثنى من تحسين البطارية.</string>
     <string name="battery_optimization_button">فتح إعدادات البطارية</string>

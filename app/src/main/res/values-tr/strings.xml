@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">Düzenlenmiş son 128 olayı bu cihazda tutar. Dışa aktarma, Android paylaşım sayfasını açar.</string>
     <string name="settings_diagnostics_export">Tanılamayı dışa aktar</string>
     <string name="settings_diagnostics_export_subject">KeepADB tanılaması</string>
-    <string name="settings_reset_app">Uygulamayı tamamen sıfırla</string>
-    <string name="settings_reset_app_dialog_title">Uygulama tamamen sıfırlansın mı?</string>
-    <string name="settings_reset_app_dialog_message">Kaydedilen tüm ağlar, ayarlar ve izinler silinecektir. Ardından uygulama kapanacaktır.</string>
+    <string name="settings_reset_app">Uygulamayı sıfırla</string>
+    <string name="settings_reset_app_dialog_title">Uygulama sıfırlansın mı?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB uygulamada kayıtlı ağları ve ayarları silip kapanacak. Korunan sistem ayarlarını değiştirme izni geçerliliğini koruyabilir.</string>
     <string name="settings_reset_app_confirm">Sıfırla</string>
     <string name="battery_optimization_body">KeepADB pil optimizasyonundan muaf değilse Android, Keep-Alive\'ı arka planda sınırlayabilir veya durdurabilir.</string>
     <string name="battery_optimization_button">Pil ayarlarını aç</string>

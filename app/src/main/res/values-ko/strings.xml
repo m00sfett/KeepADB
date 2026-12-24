@@ -161,9 +161,9 @@
     <string name="settings_diagnostics_subtext">수정된 최신 이벤트 128개를 이 기기에 보관합니다. 내보내기를 누르면 Android 공유 화면이 열립니다.</string>
     <string name="settings_diagnostics_export">진단 내보내기</string>
     <string name="settings_diagnostics_export_subject">KeepADB 진단</string>
-    <string name="settings_reset_app">앱 완전히 초기화</string>
-    <string name="settings_reset_app_dialog_title">앱을 완전히 초기화할까요?</string>
-    <string name="settings_reset_app_dialog_message">저장된 모든 네트워크, 설정 및 권한이 삭제됩니다. 그런 다음 앱이 종료됩니다.</string>
+    <string name="settings_reset_app">앱 초기화</string>
+    <string name="settings_reset_app_dialog_title">앱을 초기화할까요?</string>
+    <string name="settings_reset_app_dialog_message">KeepADB에 저장된 네트워크와 설정이 삭제되고 앱이 종료됩니다. 보호된 시스템 설정을 변경할 권한은 유지될 수 있습니다.</string>
     <string name="settings_reset_app_confirm">초기화</string>
     <string name="battery_optimization_body">KeepADB가 배터리 최적화에서 제외되지 않으면 Android가 백그라운드의 Keep-Alive를 제한하거나 중지할 수 있습니다.</string>
     <string name="battery_optimization_button">배터리 설정 열기</string>
