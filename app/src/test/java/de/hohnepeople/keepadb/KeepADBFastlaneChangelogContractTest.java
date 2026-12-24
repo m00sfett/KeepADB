@@ -12,8 +12,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.Test;
 
@@ -88,11 +86,10 @@ public class KeepADBFastlaneChangelogContractTest {
         return builder.toString();
     }
 
-    private static String currentVersionCode() throws IOException {
-        Matcher matcher = Pattern.compile("versionCode\\s+(\\d+)")
-                .matcher(read("app/build.gradle"));
-        assertTrue("Could not find versionCode in app/build.gradle", matcher.find());
-        return matcher.group(1);
+    private static String currentVersionCode() {
+        String code = System.getProperty("keepadb.versionCode");
+        assertTrue("Missing Gradle versionCode", code != null && code.matches("[0-9]+"));
+        return code;
     }
 
     private static Path projectPath(String relativePath) {
@@ -104,9 +101,5 @@ public class KeepADBFastlaneChangelogContractTest {
             throw new IllegalStateException("Could not locate project root");
         }
         return directory.resolve(relativePath);
-    }
-
-    private static String read(String relativePath) throws IOException {
-        return new String(Files.readAllBytes(projectPath(relativePath)));
     }
 }
