@@ -37,9 +37,26 @@ android {
     testOptions {
         unitTests.returnDefaultValues = true
         unitTests.includeAndroidResources = true
-        // #1069: the JVM fallback of the fixed-port probe matches the JDK's English "Connection
-        // refused"; strerror follows the locale, so pin it as on CI.
-        unitTests.all { environment 'LC_ALL', 'C.UTF-8' }
+        unitTests.all { test ->
+            // #1069: the JVM fallback of the fixed-port probe matches the JDK's English "Connection
+            // refused"; strerror follows the locale, so pin it as on CI.
+            test.environment 'LC_ALL', 'C.UTF-8'
+
+            // Glossary, defaults and Fastlane tests read these outside the test classpath.
+            def store = 'fastlane/metadata/android'
+            def currentCode = android.defaultConfig.versionCode
+            test.inputs.files(rootProject.fileTree('.') {
+                include 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/*.md'
+                include "$store/*/title.txt", "$store/*/short_description.txt", "$store/*/full_description.txt"
+                include "$store/*/changelogs/${currentCode}.txt"
+            }).withPropertyName('contractDocuments').withPathSensitivity(PathSensitivity.RELATIVE)
+
+            // A new locale with no required files yet must also invalidate the previous result.
+            def metadata = rootProject.file(store)
+            test.inputs.property('fastlaneLocales', providers.provider {
+                metadata.listFiles().findAll { it.isDirectory() }.collect { it.name }.sort()
+            })
+        }
     }
 
     dependencies {

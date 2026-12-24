@@ -61,6 +61,10 @@ are retrospective issue-version records and were never published as separate rel
 - Report an access point grant that could not be stored (no free allowlist ID) as failed instead of allowed, keep its prompt, history and repeat marker, never attempt an enable for it, and name the actual cause in the toast. A trust action now dismisses the trust prompt only when it asks about that access point (#1280).
 - Blocking an access point or Wi-Fi name dismisses the trust prompt only when the block covers the network it asks about (#1281).
 
+### Testing
+
+- Gradle now reruns local unit tests when the documentation, store listings, locale set or current Fastlane release notes checked by the tests change.
+
 ## [1.17.6] - 2026-12-20
 
 ### Added
