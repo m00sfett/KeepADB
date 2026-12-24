@@ -45,11 +45,14 @@ android {
             // Glossary, defaults and Fastlane tests read these outside the test classpath.
             def store = 'fastlane/metadata/android'
             def currentCode = android.defaultConfig.versionCode
+            test.systemProperty 'keepadb.versionCode', currentCode.toString()
             test.inputs.files(rootProject.fileTree('.') {
                 include 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/*.md'
                 include "$store/*/title.txt", "$store/*/short_description.txt", "$store/*/full_description.txt"
                 include "$store/*/changelogs/${currentCode}.txt"
-            }).withPropertyName('contractDocuments').withPathSensitivity(PathSensitivity.RELATIVE)
+                include 'app/src/main/res/values*/strings.xml'
+                include 'app/src/main/java/de/hohnepeople/keepadb/*.java'
+            }).withPropertyName('contractFiles').withPathSensitivity(PathSensitivity.RELATIVE)
 
             // A new locale with no required files yet must also invalidate the previous result.
             def metadata = rootProject.file(store)

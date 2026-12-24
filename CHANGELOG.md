@@ -63,7 +63,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Testing
 
-- Gradle now reruns local unit tests when the documentation, store listings, locale set or current Fastlane release notes checked by the tests change.
+- Gradle now tracks the documentation, store listings, locales and raw source files read by contract tests. Fastlane checks use the configured version code to select the current release notes (#1290).
 
 ## [1.17.6] - 2026-12-20
 
