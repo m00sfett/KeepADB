@@ -173,12 +173,23 @@ If Android rejects the grant, see [known manufacturer restrictions](#manufacture
 
 **Resetting KeepADB and revoking access.** Reset App clears the networks and settings stored
 in KeepADB and closes the app. Android may keep permissions, including `WRITE_SECURE_SETTINGS`.
-To revoke that permission for the release app on your connected device, run this from an
-authorized computer with ADB:
+To revoke that permission, connect the device to an authorized computer and run
+`adb shell pm list users`. Find the Android user or work profile where you reset KeepADB.
+The number before the first colon in `UserInfo{10:Work profile:…}` is the user ID (`10` in
+this example). Replace `USER_ID` below with that number in both commands.
 
-```sh
-adb shell pm revoke de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTINGS
-```
+First check that the release app is installed in that profile:
+
+~~~sh
+adb shell pm list packages --user USER_ID de.hohnepeople.keepadb
+~~~
+
+Continue only if the output includes the exact line `package:de.hohnepeople.keepadb`
+and you are sure you selected the right profile. Each profile has its own grant.
+
+~~~sh
+adb shell pm revoke --user USER_ID de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTINGS
+~~~
 
 Revoking this permission does not turn off “Wireless debugging”. Turn it off separately in
 Android Developer options if you no longer need it.
