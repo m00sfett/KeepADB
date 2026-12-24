@@ -152,7 +152,7 @@ final class KeepADBSelfPairCleanup {
     private static String settledRun;
     private static Outcome settledOutcome;
     private static long settledEpoch;
-    /** {@link KeepADB#explicitIntentGeneration()} when the last reset began; LOCK. */
+    /** {@link KeepADB#explicitIntentGeneration()} when the user confirmed the last reset; LOCK. */
     private static long resetGeneration;
 
     /** How often an unresolved claim is looked at again after its attempt has ended. */
@@ -393,14 +393,15 @@ final class KeepADBSelfPairCleanup {
      * "off"). Whatever becomes of the process, {@link #endReset} or the next start puts both
      * back, unless the user decided anew meanwhile. A setup's cleanup that is still open passes
      * to the reset, so nobody switches Wifi-ADB off under it. Blocks until the record is on disk;
-     * {@code false}: nothing was changed, because there is no record or the user just decided.
+     * {@code false}: nothing was changed, because there is no record or the user decided anew
+     * since {@code generation}, the {@link KeepADB#explicitIntentGeneration()} of their tap.
      */
-    static boolean beginReset(Context context, String runId, boolean switchOn,
+    static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
             boolean switchOff) {
         synchronized (LOCK) {
             authorizeLocked(runId, false);
             managedRun = runId;
-            resetGeneration = KeepADB.explicitIntentGeneration();
+            resetGeneration = generation;
             try {
                 if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
                         KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
@@ -417,6 +418,16 @@ final class KeepADBSelfPairCleanup {
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot record what the reset has to put back", e);
                 return false;
+            }
+        }
+    }
+
+    /** The one item of a reset that needs no command; not against a newer decision either. */
+    static void switchOffForReset(Context context) {
+        synchronized (LOCK) {
+            synchronized (KeepADB.class) {
+                if (KeepADB.explicitIntentGeneration() != resetGeneration) return;
+                KeepADB.setEnabled(context, false, KeepADB.SOURCE_SELF_PAIRING);
             }
         }
     }

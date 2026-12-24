@@ -380,6 +380,33 @@ public class KeepADBResetTest {
         assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
     }
 
+    @Test
+    public void aDecisionAfterTheTapKeepsTheDataAndTheSwitch() {
+        script = takesBackEverything(null);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        runWorker();
+        assertNull("nothing was sent", asked);
+        assertFalse("not switched on against the user", gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        assertEquals(Phase.FAILED, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void aFailedSwitchOffAfterACancelIsReported() {
+        script = items -> {
+            KeepADBResetService.cancel();
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(EnumSet.of(RevokeItem.BATTERY, RevokeItem.WIFI_ADB_OFF),
+                KeepADBResetService.status().left);
+    }
+
     /** The user switches it off after the reset looked, but before it switches it on. */
     @Test
     public void anOffInTheMomentBeforeTheSwitchOnWins() {
@@ -400,7 +427,8 @@ public class KeepADBResetTest {
                 return super.getSharedPreferences(name, mode);
             }
         };
-        assertFalse(KeepADBSelfPairCleanup.beginReset(racing, "run", true, false));
+        assertFalse(KeepADBSelfPairCleanup.beginReset(racing, "run",
+                KeepADB.explicitIntentGeneration(), true, false));
         assertTrue(decided[0]);
         assertFalse("not switched on against the user", gateway.isEnabled(context));
         assertTrue(KeepADBSelfPairCleanup.endReset(context, "run"));
@@ -430,7 +458,8 @@ public class KeepADBResetTest {
     public void theNextProcessPutsBackWhatAKilledResetChanged() {
         KeepADB.recordExplicitIntent(context, true);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
-        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed", true, true));
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed",
+                KeepADB.explicitIntentGeneration(), true, true));
         assertTrue(gateway.isEnabled(context));
         assertFalse(KeepADBPreferences.getLastDesiredOn(context));
 
@@ -652,6 +681,35 @@ public class KeepADBResetTest {
         box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
         assertEquals(context.getString(R.string.reset_action_pair), positive(dialog));
         assertTrue(text(dialog).contains("adb shell settings put global adb_wifi_enabled 0"));
+    }
+
+    @Test
+    public void aPlainResetLooksAgainAtWhatIsTicked() {
+        AlertDialog dialog = openDialog(open(null));
+        box(dialog, RevokeItem.SYSTEM_PERMISSION).performClick();
+        box(dialog, RevokeItem.BATTERY).performClick();
+        gateway.setEnabledByUser(true); // a computer switches it on while the dialog is open
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("its box is still ticked", 0, cleared);
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isEnabled());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aFixedPortPairingThatWaitsForTheResetIsDroppedOnceItIsSwitchedOff() {
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        KeepADBFixedPortPairService.start(context);
+        KeepADBFixedPort.disable(context);
+        runWorker();
+        Intent next;
+        while ((next = shadowOf((Application) context).getNextStartedService()) != null) {
+            assertFalse(KeepADBFixedPortPairService.class.getName()
+                    .equals(next.getComponent().getClassName()));
+        }
     }
 
     /** Between the last look and the tap, Android may stop answering or change its mind. */

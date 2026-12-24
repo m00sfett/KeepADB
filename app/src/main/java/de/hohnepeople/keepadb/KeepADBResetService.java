@@ -144,6 +144,8 @@ public final class KeepADBResetService extends Service {
         final boolean pairing;
         /** Read by the worker too: nothing is changed, let alone deleted, from here on. */
         volatile boolean cancelled;
+        /** The user's decisions about Wifi-ADB up to their last tap here; a newer one wins. */
+        volatile long generation = KeepADB.explicitIntentGeneration();
         boolean working;
         Runner runner;
         KeepADBResetService service;
@@ -324,6 +326,8 @@ public final class KeepADBResetService extends Service {
             show(run, Phase.WRONG_CODE);
             return;
         }
+        // Until here the user may well have switched Wifi-ADB on in KeepADB for the pairing.
+        run.generation = KeepADB.explicitIntentGeneration();
         attempt(run, code);
     }
 
@@ -346,15 +350,15 @@ public final class KeepADBResetService extends Service {
         boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
-        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id, switchOn,
-                run.items.contains(RevokeItem.WIFI_ADB_OFF))) {
+        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id,
+                run.generation, switchOn, run.items.contains(RevokeItem.WIFI_ADB_OFF))) {
             return failure;
         }
         try {
             if (needsAdb) {
                 failure = runner.revoke(code, run.items).failure;
             } else {
-                KeepADB.setEnabled(app, false, KeepADB.SOURCE_SELF_PAIRING);
+                if (!run.cancelled) KeepADBSelfPairCleanup.switchOffForReset(app);
                 failure = null;
             }
         } catch (InterruptedException e) {
@@ -380,7 +384,8 @@ public final class KeepADBResetService extends Service {
      * come in between, and with what Android shows right now, not what the worker saw.
      */
     private static boolean clear(Context app, Run run) {
-        return !run.cancelled && KeepADBReset.remaining(app, run.items).isEmpty()
+        return !run.cancelled && KeepADB.explicitIntentGeneration() == run.generation
+                && KeepADBReset.remaining(app, run.items).isEmpty()
                 && KeepADBReset.clearAppData(app);
     }
 
@@ -398,7 +403,7 @@ public final class KeepADBResetService extends Service {
         if (run != current || clear(app, run)) return;
         run.working = false;
         Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
-        if (run.cancelled && left.containsAll(before)) {
+        if (run.cancelled && putBack && left.containsAll(before)) {
             end(run, IDLE);
             return;
         }

@@ -53,6 +53,12 @@ final class KeepADBPairingTimeoutSection {
         activity.findViewById(R.id.settings_pairing_open_developer).setOnClickListener(
                 v -> KeepADBConnectHelp.openDeveloperOptions(activity));
         activity.findViewById(R.id.settings_reset_key_delete).setOnClickListener(v -> {
+            if (KeepADBSelfPairService.status().phase == KeepADBSelfPairService.Phase.WORKING) {
+                // The setup may be about to create the key; it would outlive this deletion.
+                Toast.makeText(activity, R.string.reset_key_delete_failed, Toast.LENGTH_LONG)
+                        .show();
+                return;
+            }
             v.setEnabled(false);
             // The Android Keystore may take a while.
             new Thread(() -> {

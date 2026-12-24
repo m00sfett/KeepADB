@@ -179,7 +179,7 @@ final class KeepADBResetDialog {
             body(R.string.settings_reset_app_dialog_message);
         }
         if (offered.isEmpty() && !on) {
-            buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
+            buttons(R.string.settings_reset_app_confirm, this::plainReset, false);
             return;
         }
         TextView title = OnboardingActionSteps.label(activity,
@@ -205,7 +205,7 @@ final class KeepADBResetDialog {
         content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty()
                 || offered.contains(RevokeItem.WIFI_ADB_OFF));
         if (chosen.isEmpty()) {
-            buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
+            buttons(R.string.settings_reset_app_confirm, this::plainReset, false);
             return;
         }
         if (!KeepADBResetService.needsAdb(activity, chosen)) {
@@ -245,10 +245,22 @@ final class KeepADBResetDialog {
         KeepADBResetService.start(activity, items, pairing);
     }
 
+    /** "Reset" with nothing to take back, unless a ticked item became active meanwhile. */
+    private void plainReset() {
+        if (KeepADBReset.remaining(activity, ticked).isEmpty()) {
+            resetAppData();
+        } else {
+            render();
+        }
+    }
+
     private void resetAppData() {
         KeepADBResetService.cancel();
-        KeepADBReset.clearAppData(activity);
-        close();
+        if (KeepADBReset.clearAppData(activity)) {
+            close();
+        } else {
+            render(); // Android refused: still open, nothing is gone.
+        }
     }
 
     /** {@code positive} 0: only Cancel, and "App data only" if {@code appOnly}. */

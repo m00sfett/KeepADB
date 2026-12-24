@@ -229,8 +229,9 @@ would leave the access in place without the app's screens to show it.
 
 **Wifi-ADB during a reset.** With a kept key KeepADB turns Wifi-ADB on by itself if it is off, after the
 user confirmed the reset; like the setup run, this does not check network trust. If the reset fails or
-is cancelled, Wifi-ADB and the user's last on/off choice return to their previous state, unless the
-user decided anew meanwhile. If the process dies, the next start does that; Wifi-ADB is then switched
+is cancelled, KeepADB undoes that and restores the user's last on/off choice, unless the user decided
+anew meanwhile; then it does not delete the data either. A ticked switch-off that already took effect
+is not undone. If the process dies, the next start does that; Wifi-ADB is then switched
 off only within three minutes of the same boot. Once the system permission is gone, KeepADB can no
 longer switch Wifi-ADB off itself: the dialog then lists it as still active. If switching Wifi-ADB off
 is the only ticked item and the permission is there, no ADB connection is used.

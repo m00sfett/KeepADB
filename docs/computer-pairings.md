@@ -150,7 +150,8 @@ Then it depends on how you granted access:
 
 If anything fails or you cancel, **KeepADB deletes nothing**. After a failure it names the cause and
 what is still active, and offers the same choices again; after a cancel it does so if something was
-already taken back. Those items stay taken back. If you switched Wifi-ADB on in Android's settings to
+already taken back. Those items stay taken back, and Wifi-ADB stays off if the reset had already
+switched it off. If you switched Wifi-ADB on in Android's settings to
 pair for the reset, it stays on; switch it off in KeepADB or there.
 
 Location, notifications and the other runtime permissions are not in the list because Android takes
