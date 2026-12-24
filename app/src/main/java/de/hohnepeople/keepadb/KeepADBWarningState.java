@@ -40,6 +40,9 @@ final class KeepADBWarningState {
         // #1120: Android's ADB authorization timeout is off, so paired computers never expire.
         PAIRING_TIMEOUT_OFF("pairing_timeout_off", Card.LESS_SECURE, true, true,
                 R.string.pairing_timeout_warning_label),
+        // #1268: the user kept a pairing key for "Reset App".
+        RESET_KEY_STORED("reset_key_stored", Card.LESS_SECURE, true, true,
+                R.string.reset_key_warning_label),
         NETWORK_IDENTITY_UNAVAILABLE("network_identity_unavailable", Card.PAUSED, false, true,
                 R.string.home_warning_paused_title),
         NOTIFICATIONS_MISSING("notifications_missing", Card.LIMITED, false, true,
@@ -324,6 +327,7 @@ final class KeepADBWarningState {
             case NOTIFICATION_DETAILS: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_DETAILS, true);
             case WEBHOOK_CLEARTEXT: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true);
             case PAIRING_TIMEOUT_OFF:
+            case RESET_KEY_STORED:
                 return settings.putExtra(SettingsActivity.EXTRA_FOCUS_PAIRING_TIMEOUT, true);
             case NETWORK_IDENTITY_UNAVAILABLE:
                 return KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(context);

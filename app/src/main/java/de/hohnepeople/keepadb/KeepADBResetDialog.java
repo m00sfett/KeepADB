@@ -1,0 +1,312 @@
+package de.hohnepeople.keepadb;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
+import de.hohnepeople.keepadb.selfpair.RevokeItem;
+import de.hohnepeople.keepadb.selfpair.SelfPairSession;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * The "Reset App" dialog of the Settings page. #1268: besides the app's data it offers to take back
+ * what Android keeps after a reset, as far as it is active. The user ticks what goes; the work is
+ * done by {@link KeepADBResetService}, whose state this dialog follows. Deleting only the app's
+ * data stays possible in every state, and nothing is deleted without a tap that says so.
+ */
+final class KeepADBResetDialog {
+    private static final String STATE_SHOWING = "settings_reset_app_showing";
+    private static final String STATE_TICKED = "settings_reset_app_ticked";
+
+    private final Activity activity;
+    private final Runnable observer = this::render;
+    /** The user's choice while the dialog is open; {@code null} before the first one. */
+    private Set<RevokeItem> ticked;
+    private AlertDialog dialog;
+    private LinearLayout content;
+
+    KeepADBResetDialog(Activity activity) {
+        this.activity = activity;
+    }
+
+    void save(Bundle out) {
+        out.putBoolean(STATE_SHOWING, dialog != null);
+        if (dialog == null) return;
+        ArrayList<String> names = new ArrayList<>();
+        for (RevokeItem item : ticked) names.add(item.name());
+        out.putStringArrayList(STATE_TICKED, names);
+    }
+
+    /** Only shows the dialog again; every action still needs the user's own tap. */
+    void restore(Bundle in) {
+        if (!in.getBoolean(STATE_SHOWING, false)) return;
+        ArrayList<String> names = in.getStringArrayList(STATE_TICKED);
+        if (names != null) {
+            ticked = EnumSet.noneOf(RevokeItem.class);
+            for (RevokeItem item : RevokeItem.values()) {
+                if (names.contains(item.name())) ticked.add(item);
+            }
+        }
+        show();
+    }
+
+    void show() {
+        if (dialog != null) return;
+        if (ticked == null) {
+            ticked = KeepADBReset.revocable(activity);
+            // Off again if it was off before: a reset may have to switch it on for the commands.
+            if (Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
+                ticked.add(RevokeItem.WIFI_ADB_OFF);
+            }
+        }
+        int side = KeepADBUiKit.dp(activity, 24);
+        content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(side, 0, side, 0);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(content);
+        // The buttons get their text and their action in render(): they must not close the dialog.
+        AlertDialog created = new AlertDialog.Builder(activity)
+                .setTitle(R.string.settings_reset_app_dialog_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.settings_reset_app_confirm, null)
+                .setNeutralButton(R.string.reset_action_app_only, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        created.setCanceledOnTouchOutside(false);
+        created.setOnCancelListener(d -> cancel());
+        dialog = created;
+        KeepADBTouchGuard.showGuarded(created);
+        KeepADBTouchGuard.guard(created.getButton(AlertDialog.BUTTON_NEUTRAL));
+        created.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> cancel());
+        KeepADBResetService.observe(observer);
+        render();
+    }
+
+    /** With the activity: a run goes on and is shown again by the next instance. */
+    void destroy() {
+        KeepADBResetService.stopObserving(observer);
+        if (dialog != null) dialog.dismiss();
+        dialog = null;
+    }
+
+    /** Back from Android's settings: the state may have changed there. */
+    void refresh() {
+        if (dialog != null) render();
+    }
+
+    AlertDialog getDialog() {
+        return dialog;
+    }
+
+    private void close() {
+        destroy();
+        ticked = null;
+    }
+
+    private void cancel() {
+        KeepADBResetService.cancel(activity);
+        close();
+    }
+
+    private void render() {
+        if (dialog == null) return;
+        KeepADBResetService.Status status = KeepADBResetService.status();
+        content.removeAllViews();
+        if (status.phase == Phase.WORKING) {
+            statusLine(KeepADBResetService.text(status));
+            buttons(0, null, false);
+        } else if (status.isActive()) {
+            renderPairing(status);
+        } else {
+            renderChoice(status);
+        }
+    }
+
+    /** The pairing steps, as in the setup assistant, with the state below them. */
+    private void renderPairing(KeepADBResetService.Status status) {
+        body(R.string.selfpair_step_1);
+        content.addView(OnboardingActionSteps.button(activity,
+                activity.getString(R.string.selfpair_open_developer_options), true,
+                v -> KeepADBConnectHelp.openDeveloperOptions(activity)));
+        body(R.string.selfpair_step_2);
+        body(R.string.selfpair_step_3);
+        statusLine(KeepADBResetService.text(status));
+        if (status.phase == Phase.FAILED) stillActive(status);
+        buttons(0, null, status.phase == Phase.FAILED);
+    }
+
+    private void renderChoice(KeepADBResetService.Status status) {
+        Set<RevokeItem> offered = KeepADBReset.revocable(activity);
+        boolean failed = status.phase == Phase.FAILED;
+        if (failed) {
+            statusLine(KeepADBResetService.text(status));
+            stillActive(status);
+        } else {
+            body(R.string.settings_reset_app_dialog_message);
+        }
+        if (offered.isEmpty()) {
+            buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
+            return;
+        }
+        TextView title = OnboardingActionSteps.label(activity,
+                activity.getString(R.string.reset_revoke_title));
+        title.setAccessibilityHeading(true);
+        content.addView(title);
+        LinearLayout plan = new LinearLayout(activity);
+        plan.setOrientation(LinearLayout.VERTICAL);
+        for (RevokeItem item : offered) checkBox(item, () -> renderPlan(status, offered, plan));
+        checkBox(RevokeItem.WIFI_ADB_OFF, () -> { });
+        content.addView(plan);
+        renderPlan(status, offered, plan);
+    }
+
+    /** Below the boxes: how the ticked items are taken back, and the buttons for it. */
+    private void renderPlan(KeepADBResetService.Status status, Set<RevokeItem> offered,
+            LinearLayout plan) {
+        plan.removeAllViews();
+        Set<RevokeItem> chosen = EnumSet.copyOf(offered);
+        chosen.retainAll(ticked);
+        // Without a command to run there is no ADB connection that could switch it off either.
+        content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty());
+        if (chosen.isEmpty()) {
+            buttons(R.string.settings_reset_app_confirm, this::resetAppData, false);
+            return;
+        }
+        boolean failed = status.phase == Phase.FAILED;
+        boolean pair = !KeepADBResetKey.isStored(activity)
+                || failed && status.failure == SelfPairSession.Failure.KEY_REFUSED;
+        plan.addView(OnboardingActionSteps.body(activity, activity.getString(
+                pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
+        if (pair) {
+            plan.addView(commands(chosen));
+        } else if (failed) {
+            plan.addView(OnboardingActionSteps.button(activity,
+                    activity.getString(R.string.reset_action_pair), false, v -> start(true)));
+        }
+        buttons(pair ? R.string.reset_action_pair
+                        : failed ? R.string.home_action_retry : R.string.settings_reset_app_confirm,
+                () -> start(pair), true);
+    }
+
+    private void start(boolean pairing) {
+        if (!KeepADBService.isWifiConnected(activity)) {
+            toast(R.string.selfpair_need_wifi);
+            return;
+        }
+        if (pairing && !KeepADBSelfPairService.notificationsUsable(activity)) {
+            toast(R.string.fixed_port_need_notifications);
+            return;
+        }
+        Set<RevokeItem> items = KeepADBReset.revocable(activity);
+        items.add(RevokeItem.WIFI_ADB_OFF);
+        items.retainAll(ticked);
+        KeepADBResetService.start(activity, items, pairing);
+    }
+
+    private void resetAppData() {
+        KeepADBResetService.cancel(activity);
+        KeepADBReset.clearAppData(activity);
+        close();
+    }
+
+    /** {@code positive} 0: only Cancel, and "App data only" if {@code appOnly}. */
+    private void buttons(int positive, Runnable action, boolean appOnly) {
+        Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        confirm.setVisibility(positive == 0 ? View.GONE : View.VISIBLE);
+        if (positive != 0) confirm.setText(positive);
+        confirm.setOnClickListener(v -> {
+            if (action != null) action.run();
+        });
+        Button data = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        data.setVisibility(appOnly ? View.VISIBLE : View.GONE);
+        data.setOnClickListener(v -> resetAppData());
+    }
+
+    private void checkBox(RevokeItem item, Runnable onChanged) {
+        CheckBox box = new CheckBox(activity);
+        box.setText(label(item));
+        box.setTag(item);
+        box.setSaveEnabled(false);
+        box.setTextColor(activity.getColor(R.color.night_text));
+        box.setMinHeight(KeepADBUiKit.dp(activity, 48));
+        box.setChecked(ticked.contains(item));
+        box.setOnCheckedChangeListener((view, checked) -> {
+            if (checked) {
+                ticked.add(item);
+            } else {
+                ticked.remove(item);
+            }
+            onChanged.run();
+        });
+        content.addView(box, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    private static int label(RevokeItem item) {
+        switch (item) {
+            case SYSTEM_PERMISSION:
+                return R.string.onboarding_perm_system_title;
+            case BATTERY:
+                return R.string.reset_item_battery;
+            default:
+                return R.string.reset_item_wifi_adb_off;
+        }
+    }
+
+    /** After a failure: nothing was deleted, and what is still active. */
+    private void stillActive(KeepADBResetService.Status status) {
+        StringBuilder names = new StringBuilder();
+        for (RevokeItem item : status.left) {
+            names.append("\n• ").append(item == RevokeItem.WIFI_ADB_OFF
+                    ? "Wifi-ADB" : activity.getString(label(item)));
+        }
+        content.addView(OnboardingActionSteps.body(activity,
+                activity.getString(R.string.reset_nothing_deleted) + names));
+    }
+
+    /** The commands for a computer, for whoever resets only the app's data. */
+    private TextView commands(Set<RevokeItem> chosen) {
+        StringBuilder text = new StringBuilder();
+        if (chosen.contains(RevokeItem.SYSTEM_PERMISSION)) {
+            text.append("adb shell pm revoke ").append(activity.getPackageName())
+                    .append(" android.permission.WRITE_SECURE_SETTINGS");
+        }
+        if (chosen.contains(RevokeItem.BATTERY)) {
+            if (text.length() > 0) text.append("\n\n");
+            text.append("adb shell cmd deviceidle whitelist -").append(activity.getPackageName());
+        }
+        TextView view = OnboardingActionSteps.text(activity, text.toString(), 13,
+                R.color.text_yellow, 4);
+        view.setTypeface(Typeface.MONOSPACE);
+        view.setTextIsSelectable(true);
+        return view;
+    }
+
+    private void body(int textRes) {
+        content.addView(OnboardingActionSteps.body(activity, activity.getString(textRes)));
+    }
+
+    private void statusLine(int textRes) {
+        TextView state = OnboardingActionSteps.label(activity, activity.getString(textRes));
+        state.setTextColor(activity.getColor(R.color.text_yellow));
+        state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        content.addView(state);
+    }
+
+    private void toast(int textRes) {
+        Toast.makeText(activity, textRes, Toast.LENGTH_LONG).show();
+    }
+}

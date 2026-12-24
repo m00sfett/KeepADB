@@ -220,6 +220,8 @@ public class KeepADBDefaultsAuditTest {
             // #1119/#1120: the timeout value KeepADB replaced with 0 (restored on switch-off, never
             // in the backup) and the closed endpoint hint
             "pairing_timeout_previous", "pairing_hint_dismissed",
+            // #1268: the public fingerprint of the kept self-pairing key (never in the backup)
+            "reset_key_fingerprint",
             "fixed_port_risk_confirmed", "fixed_port_all_wifi_confirmed", "fixed_port_paired", "fixed_port_cleanup_required",
             "fixed_port_may_be_open", "fixed_port_active_port", "fixed_port_teardown_failed",
             "fixed_port_last_status", "fixed_port_last_reason", "fixed_port_boot",

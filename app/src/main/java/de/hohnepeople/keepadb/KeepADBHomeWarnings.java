@@ -79,6 +79,10 @@ final class KeepADBHomeWarnings {
         if (KeepADBPairingTimeout.isOff(app)) {
             result.add(KeepADBWarningState.Reason.PAIRING_TIMEOUT_OFF);
         }
+        // #1268: a key with full ADB access to this phone stays until the user deletes it.
+        if (KeepADBResetKey.isStored(app)) {
+            result.add(KeepADBWarningState.Reason.RESET_KEY_STORED);
+        }
         if (KeepADBPreferences.isKeepAliveEnabled(context)) {
             if (KeepADBService.isWifiConnected(context)
                     && KeepADBTrustedNetwork.getBlockReason(context)

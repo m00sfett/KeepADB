@@ -37,12 +37,12 @@ public final class FixedPortEngine {
     private static final long SETTLE_TIMEOUT_MS = 15_000;
     private static final long POLL_INTERVAL_MS = 250;
 
-    private final FixedPortKeyStore keys;
+    private final AdbKeyStore keys;
     private final FixedPortClient client;
     private final long settleTimeoutMs;
     private final long pollIntervalMs;
 
-    FixedPortEngine(FixedPortKeyStore keys, FixedPortClient client, long settleTimeoutMs,
+    FixedPortEngine(AdbKeyStore keys, FixedPortClient client, long settleTimeoutMs,
             long pollIntervalMs) {
         this.keys = keys;
         this.client = client;
@@ -52,7 +52,7 @@ public final class FixedPortEngine {
 
     /** The engine with the Android Keystore key and the app's own TLS client. */
     public static FixedPortEngine create() {
-        return new FixedPortEngine(new AndroidFixedPortKeyStore(),
+        return new FixedPortEngine(new AndroidAdbKeyStore(AndroidAdbKeyStore.FIXED_PORT),
                 new FixedPortClient(Tls13Channel.FACTORY, CONNECT_TIMEOUT_MS,
                         OPERATION_TIMEOUT_MS),
                 SETTLE_TIMEOUT_MS, POLL_INTERVAL_MS);
@@ -60,7 +60,7 @@ public final class FixedPortEngine {
 
     /** Removes the fixed-port key from the Android Keystore; does nothing if there is none. */
     public static void deleteKey() throws GeneralSecurityException {
-        new AndroidFixedPortKeyStore().delete();
+        new AndroidAdbKeyStore(AndroidAdbKeyStore.FIXED_PORT).delete();
     }
 
     public static boolean isValidPort(int port) {

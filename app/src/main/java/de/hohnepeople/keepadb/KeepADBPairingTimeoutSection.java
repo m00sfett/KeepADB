@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -14,7 +15,8 @@ import android.widget.Toast;
  * #1120: the "Computer pairings" card of the Settings page. The state line always shows the real
  * system value; the switch "Keep pairings without a time limit" is on exactly while the system
  * value is 0, whoever wrote it. Turning it on needs the risk dialog every time (two required
- * boxes, no remembered confirmation); turning it off puts the previous value back.
+ * boxes, no remembered confirmation); turning it off puts the previous value back. #1268: the card
+ * also shows the pairing key kept for "Reset App" and deletes it.
  */
 final class KeepADBPairingTimeoutSection {
     private final Activity activity;
@@ -38,9 +40,10 @@ final class KeepADBPairingTimeoutSection {
         toggle.setOnClickListener(v -> {
             if (toggle.isChecked()) {
                 toggle.setChecked(false);
-                showRiskDialog();
+                destroy();
+                activeDialog = showRiskDialog(activity, this::refresh);
             } else {
-                if (!KeepADBPairingTimeout.restore(activity)) failed();
+                if (!KeepADBPairingTimeout.restore(activity)) failed(activity);
                 refresh();
             }
             // Record every transition (also the nonzero one in between) so a dismissal of the
@@ -49,6 +52,13 @@ final class KeepADBPairingTimeoutSection {
         });
         activity.findViewById(R.id.settings_pairing_open_developer).setOnClickListener(
                 v -> KeepADBConnectHelp.openDeveloperOptions(activity));
+        activity.findViewById(R.id.settings_reset_key_delete).setOnClickListener(v -> {
+            Toast.makeText(activity, KeepADBResetKey.delete(activity)
+                    ? R.string.reset_key_deleted : R.string.reset_key_delete_failed,
+                    Toast.LENGTH_LONG).show();
+            refresh();
+            KeepADBWarningState.observe(activity);
+        });
     }
 
     void refresh() {
@@ -59,6 +69,13 @@ final class KeepADBPairingTimeoutSection {
         // Without the system permission nothing can be written; the state line still reads.
         toggle.setEnabled(KeepADB.hasPermission(activity)
                 && KeepADBPairingTimeout.read(activity) != null);
+        String key = KeepADBResetKey.fingerprint(activity);
+        activity.findViewById(R.id.settings_reset_key).setVisibility(
+                key == null ? View.GONE : View.VISIBLE);
+        if (key != null) {
+            ((TextView) activity.findViewById(R.id.settings_reset_key_text)).setText(
+                    activity.getString(R.string.reset_key_stored, key));
+        }
     }
 
     void onResume() {
@@ -77,11 +94,15 @@ final class KeepADBPairingTimeoutSection {
     }
 
     void destroy() {
-        if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+        if (activeDialog != null) activeDialog.dismiss();
         activeDialog = null;
     }
 
-    private void showRiskDialog() {
+    /**
+     * Asks before all pairings are kept without a time limit; {@code onChanged} runs after the
+     * value was written or could not be. The caller dismisses the dialog with its screen.
+     */
+    static AlertDialog showRiskDialog(Activity activity, Runnable onChanged) {
         int padding = KeepADBUiKit.dp(activity, 24);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -90,8 +111,8 @@ final class KeepADBPairingTimeoutSection {
         warning.setText(R.string.pairing_timeout_warning);
         warning.setLineSpacing(KeepADBUiKit.dp(activity, 3), 1f);
         content.addView(warning);
-        CheckBox access = checkBox(content, R.string.pairing_timeout_confirm_access);
-        CheckBox revoke = checkBox(content, R.string.pairing_timeout_confirm_revoke);
+        CheckBox access = checkBox(activity, content, R.string.pairing_timeout_confirm_access);
+        CheckBox revoke = checkBox(activity, content, R.string.pairing_timeout_confirm_revoke);
         // The revocation lives in the developer options: a text link here, so the dialog keeps
         // two buttons (three long ones stack vertically) and stays open while the user looks.
         Button developer = new Button(activity, null, android.R.attr.borderlessButtonStyle);
@@ -115,8 +136,8 @@ final class KeepADBPairingTimeoutSection {
                 .setView(scroll)
                 .setPositiveButton(R.string.fixed_port_risk_confirm, (d, which) -> {
                     if (!access.isChecked() || !revoke.isChecked()) return;
-                    if (!KeepADBPairingTimeout.turnOff(activity)) failed();
-                    refresh();
+                    if (!KeepADBPairingTimeout.turnOff(activity)) failed(activity);
+                    onChanged.run();
                     KeepADBWarningState.observe(activity);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -127,16 +148,12 @@ final class KeepADBPairingTimeoutSection {
         };
         access.setOnCheckedChangeListener((b, checked) -> update.run());
         revoke.setOnCheckedChangeListener((b, checked) -> update.run());
-        destroy();
-        activeDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (activeDialog == d) activeDialog = null;
-        });
         KeepADBTouchGuard.showGuarded(dialog);
         update.run();
+        return dialog;
     }
 
-    private CheckBox checkBox(LinearLayout parent, int textRes) {
+    private static CheckBox checkBox(Activity activity, LinearLayout parent, int textRes) {
         CheckBox box = new CheckBox(activity);
         box.setText(textRes);
         box.setSaveEnabled(false);
@@ -149,7 +166,7 @@ final class KeepADBPairingTimeoutSection {
         return box;
     }
 
-    private void failed() {
+    private static void failed(Activity activity) {
         Toast.makeText(activity, R.string.pairing_timeout_write_failed, Toast.LENGTH_LONG).show();
     }
 }

@@ -134,8 +134,9 @@ KeepADB requires the one-time `WRITE_SECURE_SETTINGS` permission. Users can gran
 the device via an authenticated self-pairing session with the device's own `adbd` (KeepADB connects
 only to the loopback address; Android 11+: the user intentionally opens Android's pairing-code
 dialog and enters the 6-digit code in KeepADB's notification; KeepADB drops its references to the
-in-memory pairing key afterwards. The key is never persisted, but the JVM does not guarantee that its
-bytes are erased from memory). Cleanup is conditional and best-effort: KeepADB turns Wifi-ADB back
+in-memory pairing key afterwards. By default the key is never persisted, but the JVM does not
+guarantee that its bytes are erased from memory; the one exception is the
+[key kept for “Reset App”](#kept-key-and-revoking-access-on-reset-1268), which the user must choose). Cleanup is conditional and best-effort: KeepADB turns Wifi-ADB back
 off only if it was off when the run started (or when an earlier, cancelled run of the same boot found it off, whose
 cleanup the new run takes over) and the grant succeeded; it stays on if Keep-Alive is enabled, the
 claim expired, or switching off fails, in which case the user switches it off manually. The pairing entry stays
@@ -168,8 +169,9 @@ Rules:
   item offers the existing manual path (app settings, or Android's battery dialog).
 - Everything stays revocable in Android's app settings, and KeepADB says so after the run. Android
   itself may later remind the user of background location and offer to revoke it.
-- The key is still discarded after the run; there is no persistent shell access and no automatic
-  re-grant (evaluated separately in #1127).
+- The key is discarded after the run unless the user ticked “Keep the pairing key for a later
+  reset” in that run (#1268, below). There is no automatic re-grant in either case (evaluated
+  separately in #1127).
 - Granting “Allow all the time” this way skips Android's own settings step. That step is the reason
   it is never pre-ticked: the user must choose it explicitly in the run.
 - Once the permission is there, the permissions page of the setup assistant (also reached on its
@@ -181,6 +183,53 @@ Rules:
 
 The commands were measured on emulators with API 30, 33, 34 and 36; the results and their limits
 are in the [permission checklist measurements](docs/permission-checklist-measurement.md).
+
+### Kept key and revoking access on reset (#1268)
+
+An app cannot revoke its own `WRITE_SECURE_SETTINGS` or battery exemption, and both survive clearing
+the app data. “Reset App” can take them back over an ADB connection to the phone's own `adbd`
+(loopback only). User guide:
+[computer pairings](docs/computer-pairings.md#the-kept-key-for-reset-app-1268).
+
+**The kept key.** The box “Keep the pairing key for a later reset” is unticked by default and never
+remembered. With it, the run uses a separate RSA-2048 key in the Android Keystore (alias
+`keepadb-selfpair`, not exportable, paired as “KeepADB-reset”) instead of the in-memory one.
+
+- It is persistent shell access: whoever can run code as KeepADB can use the key while Android
+  accepts it. That is why it is opt-in, raises a “less secure” warning, and can be deleted under
+  Settings → Computer pairings. Code running as KeepADB can already turn on Wifi-ADB, but could not
+  authenticate to it without such a key.
+- It is not shared with the fixed-port key and is used by no other feature. It is deleted again if
+  the grant run that created it does not finish cleanly. It is never part of the settings backup or
+  of Android's backup and device transfer, and it goes with the app data.
+- Android forgets it after `adb_allowed_connection_time` without a connection (7 days by default).
+  KeepADB never changes that value for the key's sake: it only points to the existing opt-in with
+  its two acknowledgments, which affects all computers ever paired (#1120).
+- Deleting the key does not remove the entry in Android's list of paired devices, which an app cannot
+  edit. Without the key the entry cannot be used.
+
+**The commands.** Fixed and constant, for KeepADB's own package and its own Android user only:
+
+| Item | Command |
+|---|---|
+| System permission | `pm revoke --user <own user> <own package> android.permission.WRITE_SECURE_SETTINGS` |
+| Exemption from battery optimization | `cmd deviceidle whitelist -<own package>` |
+| Switch Wifi-ADB off afterwards (always last) | `settings put global adb_wifi_enabled 0` |
+
+**The order is fail-safe.** KeepADB reads the real system state after the commands and deletes its data
+only when every ticked item is gone. On a refused or expired key, a failed connection, a refused
+command or a cancel it deletes nothing, shows what is still active, and offers to pair, to delete
+only the app data, or to cancel. It never falls back to an app-data-only reset by itself, because that
+would leave the access in place without the app's screens to show it.
+
+**Wifi-ADB during a reset.** With a kept key KeepADB turns Wifi-ADB on by itself if it is off, after the
+user confirmed the reset; like the setup run, this does not check network trust. If the reset fails,
+Wifi-ADB returns to its previous state. Without a kept key the user opens Android's pairing dialog,
+and the pairing key of that run is in memory only.
+
+**Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the
+computer's); they can pair once for the reset or revoke from the computer. The exemption from battery
+optimization is not separated by Android user. A reset does not remove other paired computers.
 
 Alternatively, users can grant it from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging

@@ -39,7 +39,7 @@ public class FixedPortEngineTest {
     private final List<ScriptedAdbServer> servers = new CopyOnWriteArrayList<>();
 
     /** The fixed-port key lifecycle with a software key; Robolectric has no AndroidKeyStore. */
-    static final class SoftwareKeys implements FixedPortKeyStore {
+    static final class SoftwareKeys implements AdbKeyStore {
         AdbIdentity stored;
         java.security.GeneralSecurityException loadFailure;
 

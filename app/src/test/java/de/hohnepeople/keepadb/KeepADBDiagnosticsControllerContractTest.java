@@ -72,18 +72,29 @@ public class KeepADBDiagnosticsControllerContractTest {
 
     /**
      * The reset-app dialog shares the card with the export and the report but is not part of this
-     * extraction: its destructive action stays in the activity, behind the user's own confirm tap.
+     * extraction: the destructive action has one owner of its own (#1268), and the only callers are
+     * the dialog, behind the user's own confirm tap, and the service that tap starts.
      */
     @Test
-    public void theResetAppFlowStaysCompletelyInTheActivity() throws IOException {
-        String activity = read(SOURCE_DIRECTORY + "SettingsActivity.java");
+    public void theResetAppFlowStaysOutsideTheController() throws IOException {
         String controller = read(SOURCE_DIRECTORY + "KeepADBDiagnosticsController.java");
 
-        for (String name : new String[] {"R.id.settings_reset_app", "showResetAppDialog",
-                "activeResetAppDialog", "clearApplicationUserData", "revokeSelfPermissionOnKill",
-                "STATE_RESET_APP_SHOWING"}) {
-            assertTrue("SettingsActivity must still own '" + name + "'", activity.contains(name));
+        for (String name : new String[] {"R.id.settings_reset_app", "KeepADBReset",
+                "clearApplicationUserData", "revokeSelfPermissionOnKill"}) {
             assertFalse("The controller must not touch '" + name + "'", controller.contains(name));
+        }
+        try (java.util.stream.Stream<Path> files = Files.list(
+                projectPath(SOURCE_DIRECTORY))) {
+            for (Path file : (Iterable<Path>) files::iterator) {
+                String name = file.getFileName().toString();
+                if (!name.endsWith(".java")) continue;
+                String source = read(SOURCE_DIRECTORY + name);
+                assertEquals(name, name.equals("KeepADBReset.java"),
+                        source.contains("clearApplicationUserData("));
+                assertEquals(name, name.equals("KeepADBResetDialog.java")
+                                || name.equals("KeepADBResetService.java"),
+                        source.contains("KeepADBReset.clearAppData("));
+            }
         }
     }
 

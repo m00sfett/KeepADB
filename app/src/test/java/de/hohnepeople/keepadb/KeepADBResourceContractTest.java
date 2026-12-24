@@ -618,6 +618,8 @@ public class KeepADBResourceContractTest {
         result.put("fixed_port_pair_done", new Object[] {"AA:BB:CC"});
         result.put("fixed_port_status_active", new Object[] {5555});
         // #1119/#1120: the duration words from the pairing_timeout_days/hours plurals.
+        result.put("reset_key_stored", new Object[] {"AA:BB:CC"});
+        result.put("reset_key_expires", new Object[] {"7 days"});
         result.put("pairing_timeout_status_after", new Object[] {"7 days"});
         result.put("pairing_hint", new Object[] {"7 days"});
         result.put("connect_help_expiry", new Object[] {"7 days"});

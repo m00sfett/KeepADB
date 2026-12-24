@@ -6,7 +6,8 @@ Android remembers every computer that was paired over Wi-Fi ("Pair device with p
 or allowed over USB with "Always allow". It forgets such a computer once it has not connected
 for the time in `Settings.Global.adb_allowed_connection_time`: **7 days by default**
 (`604800000` ms; `0` means never). The same key store holds Wi-Fi and USB keys, so the rule
-covers both, and also the key of the [fixed TCP port](fixed-port.md).
+covers both, and also KeepADB's own keys: the one of the [fixed TCP port](fixed-port.md) and the
+one [kept for “Reset App”](#the-kept-key-for-reset-app-1268).
 
 Nothing on the phone shows the expiry. Wifi-ADB stays on, Keep-Alive keeps working and KeepADB
 still shows a valid endpoint, but the computer only gets:
@@ -90,13 +91,79 @@ card with the reason **Paired computers never expire**. Like the other reasons o
 be closed (it returns when the timeout is turned off again) and muted under Settings → Other →
 Muted warnings. Its action opens Settings → Computer pairings.
 
+## The kept key for “Reset App” (#1268)
+
+Android does not let an app give up `WRITE_SECURE_SETTINGS` or its battery exemption by itself.
+Only an ADB connection can take them back. For “Reset App” to do that, KeepADB needs a pairing with
+the phone it runs on.
+
+### Keeping the key (opt-in)
+
+When you grant access on the phone, the box **Keep the pairing key for a later reset** decides what
+happens to the pairing key:
+
+- **Unticked (default):** KeepADB discards the key right after the grant. A later reset asks you to
+  pair once more.
+- **Ticked:** the key stays in the Android Keystore of this phone. A later reset needs no pairing
+  code. Android lists it under paired devices as **KeepADB-reset**; do not remove that entry while
+  you want to use the key.
+
+The kept key gives full ADB access to this phone. KeepADB uses it only for “Reset App”, shows it as
+a “less secure” warning on the home screen (closable, and mutable like the others) and lists it
+with its fingerprint under **Settings → Computer pairings**, where **Delete stored key** removes
+it. Deleting the key does not remove Android's entry “KeepADB-reset”; remove that one in the
+developer options. Without the key it is of no use to anyone.
+
+### It expires after 7 days, unless you change that
+
+**Android's timeout applies to this key too.** If it is not used for 7 days (the default), Android
+forgets it. Since KeepADB only uses it for a reset, that is the normal case. A reset then says that
+Android no longer accepts the key and offers to pair again. Nothing is deleted before that.
+
+To keep the key usable for longer, turn on
+[Keep pairings without a time limit](#keeping-pairings-without-a-time-limit-opt-in). KeepADB points
+this out after the grant and next to the stored key, and offers a button to the same risk dialog.
+**That setting is not limited to KeepADB's key: every computer that was ever paired or allowed
+keeps full access, permanently.** If you do not want that, leave the timeout on and pair again when
+you reset.
+
+### What “Reset App” does
+
+The dialog lists what is still active and lets you choose what to take back:
+
+| Item | Preselected |
+|---|---|
+| System permission (`WRITE_SECURE_SETTINGS`) | yes, if granted |
+| Exemption from battery optimization | yes, if active |
+| Switch Wifi-ADB off afterwards | only if Wifi-ADB was off before |
+
+Then it depends on how you granted access:
+
+- **With a kept key:** KeepADB turns Wifi-ADB on if necessary, takes the ticked items back, checks
+  the result and only then deletes its data.
+- **Without a kept key** (discarded, expired, or access granted over USB with the
+  [setup page](https://keepadb.roteson.de/setup) or `adb`): **Pair and reset** pairs once with a code,
+  as in the setup. That key is discarded afterwards. The computer you used for the grant has its
+  own key, which KeepADB cannot use.
+- **App data only:** deletes the data and leaves the access in place. The
+  [README](../README.md#install-and-first-start) has the command to take it back from a computer.
+
+If anything fails or you cancel, **KeepADB deletes nothing**, names the cause and what is still
+active, and offers the same choices again. Items that were already taken back stay taken back.
+
+Location, notifications and the other runtime permissions are not in the list because Android takes
+them back with the app data anyway. The entries under paired devices are Android's; remove
+“KeepADB-reset” or “KeepADB” there after the reset.
+
 ## Stored data
 
 - `pairing_timeout_previous`: the value KeepADB replaced with `0`, present only while KeepADB's
   own `0` is in place. Bookkeeping, not a setting.
 - `pairing_hint_dismissed`: the endpoint hint was closed.
+- `reset_key_fingerprint`: the public fingerprint of the key kept for “Reset App”, present only
+  while there is one (#1268). The key itself is only in the Android Keystore.
 
-Neither key, nor the system value, is part of the [settings backup](settings-backup.md); an
+None of these keys, nor the system value, is part of the [settings backup](settings-backup.md); an
 import never changes the timeout.
 
 ## Diagnostics

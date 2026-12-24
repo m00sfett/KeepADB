@@ -73,7 +73,7 @@ public class SelfPairSessionTest {
     }
 
     /** A software stand-in for the Keystore; Robolectric has none. */
-    static final class FreshKeys implements FixedPortKeyStore {
+    static final class FreshKeys implements AdbKeyStore {
         AdbIdentity stored;
 
         @Override

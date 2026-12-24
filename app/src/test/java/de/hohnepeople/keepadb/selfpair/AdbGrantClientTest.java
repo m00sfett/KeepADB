@@ -286,6 +286,71 @@ public class AdbGrantClientTest {
         }
     }
 
+    private static final String REVOKE = "pm revoke --user 10 " + PKG
+            + " android.permission.WRITE_SECURE_SETTINGS";
+    private static final String DOZE_OFF = "cmd deviceidle whitelist -" + PKG;
+    private static final String WIFI_ADB_OFF = "settings put global adb_wifi_enabled 0";
+
+    /** #1268: the complete allowlist of a reset. The switch comes last, it ends the connection. */
+    @Test
+    public void revokeCommandsAreTheFixedAllowlist() {
+        assertEquals(Collections.emptyList(),
+                AdbGrantClient.revokeCommands(PKG, 0, EnumSet.noneOf(RevokeItem.class)));
+        assertEquals(Arrays.asList(REVOKE, DOZE_OFF, WIFI_ADB_OFF),
+                AdbGrantClient.revokeCommands(PKG, 10, EnumSet.allOf(RevokeItem.class)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void revokeCommandsRejectShellMetacharacters() {
+        AdbGrantClient.revokeCommands("a.b;reboot", 0, EnumSet.of(RevokeItem.BATTERY));
+    }
+
+    @Test(timeout = 30_000)
+    public void revokeSendsEachCommandAndIgnoresWhatItPrints() throws Exception {
+        assertEquals(Arrays.asList("shell:" + REVOKE, "shell:" + DOZE_OFF,
+                "shell:" + WIFI_ADB_OFF), revokeAgainst(-1, "some notice\n", "Removed: x\n", ""));
+    }
+
+    /** Switching Wireless debugging off takes the connection with it; that is not a failure. */
+    @Test(timeout = 30_000)
+    public void aDropAtTheSwitchIsNotAFailureButAnEarlierOneIs() throws Exception {
+        assertEquals(3, revokeAgainst(3, "", "", "").size());
+        try {
+            revokeAgainst(2, "", "", "");
+            fail("the battery command never got an answer");
+        } catch (IOException expected) {
+            // the caller tries again
+        }
+    }
+
+    @Test(timeout = 30_000)
+    public void aRefusedKeyIsReportedAsSuch() throws Exception {
+        try (ScriptedAdbServer server = ScriptedAdbServer.tls(
+                java.net.InetAddress.getLoopbackAddress(), ScriptedAdbServer.Auth.REJECT,
+                ScriptedAdbServer.Reply.DROP, service -> { })) {
+            new AdbGrantClient(PASS_THROUGH).revoke(server.port(), null, PKG, 0,
+                    EnumSet.allOf(RevokeItem.class), new Cancellation());
+            fail("adbd refused the key");
+        } catch (FixedPortClient.UnauthorizedException expected) {
+            // the caller offers a new pairing
+        }
+    }
+
+    private static List<String> revokeAgainst(int dropAfter, String... outputs) throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            CompletableFuture<List<String>> opened = CompletableFuture.supplyAsync(() -> {
+                try (Socket peer = server.accept()) {
+                    return fakeAdbdStreams(peer, dropAfter, outputs);
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            }, TestThreads.EXECUTOR);
+            new AdbGrantClient(PASS_THROUGH).revoke(server.getLocalPort(), null, PKG, 10,
+                    EnumSet.allOf(RevokeItem.class), new Cancellation());
+            return opened.get(10, TimeUnit.SECONDS);
+        }
+    }
+
     @Test
     public void runsExactlyTheGrantAndReturnsItsOutput() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {

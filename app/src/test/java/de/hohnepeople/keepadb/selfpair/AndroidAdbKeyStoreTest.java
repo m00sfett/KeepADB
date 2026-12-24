@@ -21,12 +21,14 @@ import java.util.Arrays;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public class AndroidFixedPortKeyStoreTest {
+public class AndroidAdbKeyStoreTest {
     @Test
     public void keySpecCoversAllThreeSignatures() {
-        KeyGenParameterSpec spec = AndroidFixedPortKeyStore.keySpec();
-        assertEquals("keepadb-fixed-port", AndroidFixedPortKeyStore.ALIAS);
-        assertEquals(AndroidFixedPortKeyStore.ALIAS, spec.getKeystoreAlias());
+        KeyGenParameterSpec spec = AndroidAdbKeyStore.keySpec(AndroidAdbKeyStore.FIXED_PORT);
+        // Renaming an alias would orphan the keys of installed versions.
+        assertEquals("keepadb-fixed-port", spec.getKeystoreAlias());
+        assertEquals("keepadb-selfpair",
+                AndroidAdbKeyStore.keySpec(AndroidAdbKeyStore.RESET).getKeystoreAlias());
         assertEquals(2048, spec.getKeySize());
         assertTrue((spec.getPurposes() & KeyProperties.PURPOSE_SIGN) != 0);
         assertEquals(0, spec.getPurposes()

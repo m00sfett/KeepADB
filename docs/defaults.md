@@ -193,6 +193,12 @@ and changes it only through Settings → Computer pairings after a confirmed dia
 [computer pairings](computer-pairings.md)). Its bookkeeping keys `pairing_timeout_previous` and
 `pairing_hint_dismissed` are absent on a new installation and never exported.
 
+The self-pairing key is discarded after the grant unless the user ticks “Keep the pairing key for
+a later reset” in that run; the box is unticked by default (#1268,
+[computer pairings](computer-pairings.md#the-kept-key-for-reset-app-1268)). A kept key is only in
+the Android Keystore; `reset_key_fingerprint` holds its public fingerprint for display. It is
+absent on a new installation and never exported.
+
 ## New installation and existing data
 
 | State | Behavior |
