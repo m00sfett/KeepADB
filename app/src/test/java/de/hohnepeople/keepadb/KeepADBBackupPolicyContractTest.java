@@ -126,12 +126,13 @@ public class KeepADBBackupPolicyContractTest {
      * else, so the exclusions above can never be needed for it.
      */
     @Test
-    public void fixedPortKeyLivesOnlyInTheAndroidKeystore() throws IOException {
+    public void persistentKeysLiveOnlyInTheAndroidKeystore() throws IOException {
         String dir = "app/src/main/java/de/hohnepeople/keepadb/selfpair/";
-        String store = read(dir + "AndroidFixedPortKeyStore.java");
+        String store = read(dir + "AndroidAdbKeyStore.java");
         assertTrue(store.contains("\"AndroidKeyStore\""));
-        for (String file : new String[] {"AndroidFixedPortKeyStore.java", "FixedPortKeyStore.java",
-                "FixedPortEngine.java", "FixedPortClient.java", "FixedPortResult.java"}) {
+        for (String file : new String[] {"AndroidAdbKeyStore.java", "AdbKeyStore.java",
+                "FixedPortEngine.java", "FixedPortClient.java", "FixedPortResult.java",
+                "SelfPairSession.java"}) {
             // Code only: the Javadoc explains what the key never touches.
             String source = read(dir + file).replaceAll("(?s)/\\*.*?\\*/", "")
                     .replaceAll("//[^\n]*", "");

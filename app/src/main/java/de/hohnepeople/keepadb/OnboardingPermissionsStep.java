@@ -72,6 +72,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
     @Override
     void onDestroy() {
         KeepADBSelfPairService.stopObserving(selfPairObserver);
+        systemHelp.destroy();
         built = false;
     }
 

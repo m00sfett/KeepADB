@@ -157,7 +157,7 @@ or download the APK from [GitHub Releases](https://github.com/m00sfett/KeepADB/r
 
 Then grant `WRITE_SECURE_SETTINGS` once in the setup assistant (**Permissions › System permission**) using the recommended method or either fallback:
 
-1. **On the phone (Android 11+, recommended, no computer needed):** start **Grant on this phone**, open Wifi-ADB's pairing dialog in developer options, and enter the six-digit pairing code in KeepADB's notification. KeepADB grants the permission to itself over loopback, keeps its pairing key in memory only (never stored), and switches Wifi-ADB back off when it turned it on for setup.
+1. **On the phone (Android 11+, recommended, no computer needed):** start **Grant on this phone**, open Wifi-ADB's pairing dialog in developer options, and enter the six-digit pairing code in KeepADB's notification. KeepADB grants the permission to itself over loopback, discards its pairing key afterwards unless you choose to keep it for a later reset, and switches Wifi-ADB back off when it turned it on for setup.
 2. **Fallback — in a computer browser (`https://keepadb.roteson.de/setup`):** if self-pairing cannot be used or fails, open the setup page in Chrome or Edge, enable USB debugging, connect the phone with a USB cable, and follow the three steps (no device data leaves the browser).
 3. **Fallback — manually over USB (`adb`):** if neither on-device self-pairing nor WebUSB is an option, use the setup assistant's **Share command** button or run the proven CLI command:
 
@@ -171,10 +171,27 @@ background and guides you through all three options in the setup assistant while
 
 If Android rejects the grant, see [known manufacturer restrictions](#manufacturer-restrictions).
 
-**Resetting KeepADB and revoking access.** Reset App clears the networks and settings stored
-in KeepADB and closes the app. Android may keep permissions, including `WRITE_SECURE_SETTINGS`.
-To revoke that permission, connect the device to an authorized computer and run
-`adb shell pm list users`. Find the Android user or work profile where you reset KeepADB.
+**Resetting KeepADB and revoking access.** Settings → Diagnostics & Maintenance → Reset
+App clears the networks and settings stored in KeepADB and closes the app. Android keeps `WRITE_SECURE_SETTINGS` and the battery
+exemption through such a reset, and an app cannot give them up on its own. On Android 11+, Reset App
+can therefore take them back over Wifi-ADB first; you choose which ones, and whether Wifi-ADB is
+switched off afterwards:
+
+- **You kept the pairing key** (tick **Keep the pairing key for a later reset** when granting on the
+  phone; off by default): no pairing code needed. The key gives full ADB access to the phone, so
+  KeepADB shows a warning while it is stored and lets you delete it under Settings → Computer
+  pairings.
+- **There is no usable key**, including after a grant over WebUSB or `adb`: KeepADB offers to pair
+  once for the reset, to delete only the app data, or to cancel.
+
+If taking access back fails, KeepADB deletes nothing and tells you what is still active.
+
+**Android forgets a pairing after 7 days without a connection**, including the kept key. You can keep
+pairings permanently under Settings → Computer pairings, but that applies to every computer ever
+paired with the phone. See [computer pairings](docs/computer-pairings.md#the-kept-key-for-reset-app-1268).
+
+**Revoking from a computer.** This also works after an app-data-only reset. Connect the device to an
+authorized computer and run `adb shell pm list users`. Find the Android user or work profile where you reset KeepADB.
 The number before the first colon in `UserInfo{10:Work profile:…}` is the user ID (`10` in
 this example). Replace `USER_ID` below with that number in both commands.
 

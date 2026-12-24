@@ -106,5 +106,33 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/selfpair_open_developer_options" />
+
+        <!-- #1268: only while a self-pairing key is kept for "Reset App". -->
+        <LinearLayout
+            android:id="@+id/settings_reset_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/settings_reset_key_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/night_text"
+                android:textIsSelectable="true"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/settings_reset_key_delete"
+                style="@style/Widget.KeepADB.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/reset_key_delete" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

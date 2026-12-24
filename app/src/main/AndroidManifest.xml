@@ -147,6 +147,12 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- #1268: "Reset App" that also takes the system permission back over Wifi-ADB. -->
+        <service
+            android:name=".KeepADBResetService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
         <!-- #1069: the one-time pairing of the fixed-port key, same shape as the self-pairing. -->
         <service
             android:name=".KeepADBFixedPortPairService"

@@ -121,6 +121,12 @@ final class KeepADBSelfPairCleanup {
      */
     private static final String KEY_FOUND_OFF_RESTORE = "found_off_restore";
     /**
+     * #1268: the user's last choice from before "Reset App" changed it for its commands. There
+     * only while a reset works, and dropped with the claim once the user decides anew. A claim
+     * next to it is the reset's: Keep-Alive does not end that one, see {@link #settleDetailed}.
+     */
+    private static final String KEY_RESET_INTENT = "reset_intent_before";
+    /**
      * How long "a run found Wifi-ADB off" carries over to a later run that finds it on (#982):
      * long enough for a cancelled or killed run and a second try, short enough that a Wifi-ADB
      * the user switched on later for other reasons is not taken for this setup's.
@@ -146,6 +152,8 @@ final class KeepADBSelfPairCleanup {
     private static String settledRun;
     private static Outcome settledOutcome;
     private static long settledEpoch;
+    /** {@link KeepADB#explicitIntentGeneration()} when the user confirmed the last reset; LOCK. */
+    private static long resetGeneration;
 
     /** How often an unresolved claim is looked at again after its attempt has ended. */
     static final long WATCH_INTERVAL_MS = 5_000L;
@@ -369,12 +377,102 @@ final class KeepADBSelfPairCleanup {
             decisionEpoch++;
             try {
                 SharedPreferences prefs = prefs(context);
-                if (prefs.contains(KEY_RUN) || prefs.contains(KEY_FOUND_OFF_BOOT)) {
+                if (prefs.contains(KEY_RUN) || prefs.contains(KEY_FOUND_OFF_BOOT)
+                        || prefs.contains(KEY_RESET_INTENT)) {
                     prefs.edit().clear().apply();
                 }
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot drop the cleanup claim", e);
             }
+        }
+    }
+
+    /**
+     * #1268: for its commands, "Reset App" switches Wifi-ADB on ({@code switchOn}) and keeps
+     * Keep-Alive from doing so after them ({@code switchOff}, the user's last choice becomes
+     * "off"). Whatever becomes of the process, {@link #endReset} or the next start puts both
+     * back, unless the user decided anew meanwhile. A setup's cleanup that is still open passes
+     * to the reset, so nobody switches Wifi-ADB off under it. Blocks until the record is on disk;
+     * {@code false}: nothing was changed, because there is no record or the user decided anew
+     * since {@code generation}, the {@link KeepADB#explicitIntentGeneration()} of their tap.
+     */
+    static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
+            boolean switchOff) {
+        synchronized (LOCK) {
+            authorizeLocked(runId, false);
+            managedRun = runId;
+            resetGeneration = generation;
+            try {
+                if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
+                        KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
+                if ((switchOn || hasValidClaim(context))
+                        && claim(context, runId) != Claim.HELD) return false;
+                // The monitor under which a decision of the user is accepted: either it came
+                // first and counts, or it comes after these writes and replaces them.
+                synchronized (KeepADB.class) {
+                    if (KeepADB.explicitIntentGeneration() != resetGeneration) return false;
+                    if (switchOn) KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING);
+                    if (switchOff) KeepADB.recordExplicitIntent(context, false);
+                }
+                return true;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "cannot record what the reset has to put back", e);
+                return false;
+            }
+        }
+    }
+
+    /** The one item of a reset that needs no command; not against a newer decision either. */
+    static void switchOffForReset(Context context) {
+        synchronized (LOCK) {
+            synchronized (KeepADB.class) {
+                if (KeepADB.explicitIntentGeneration() != resetGeneration) return;
+                KeepADB.setEnabled(context, false, KeepADB.SOURCE_SELF_PAIRING);
+            }
+        }
+    }
+
+    /**
+     * Puts back what {@link #beginReset} changed. Returns {@code false} if Wifi-ADB is still on
+     * although the reset would have had to switch it off (the permission is gone, for example).
+     */
+    static boolean endReset(Context context, String runId) {
+        boolean putBack;
+        synchronized (LOCK) {
+            synchronized (KeepADB.class) {
+                if (!runId.equals(authorizedRun)) {
+                    // Never begun, or the user's decision dropped the record already.
+                } else if (KeepADB.explicitIntentGeneration() != resetGeneration) {
+                    supersede(context);
+                } else {
+                    settle(context, runId);
+                    restoreResetIntent(context);
+                }
+            }
+            putBack = !runId.equals(prefs(context).getString(KEY_RUN, null))
+                    || Boolean.FALSE.equals(
+                            KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING));
+        }
+        release(context, runId);
+        return putBack;
+    }
+
+    /** At process start too, before anything reads the user's last choice. */
+    static void restoreResetIntent(Context context) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = prefs(context);
+            if (!prefs.contains(KEY_RESET_INTENT)) return;
+            KeepADB.recordExplicitIntent(context, prefs.getBoolean(KEY_RESET_INTENT, false));
+            // An open claim still needs it: switching off records an "off" once more.
+            if (!prefs.contains(KEY_RUN)) prefs.edit().remove(KEY_RESET_INTENT).apply();
+        }
+    }
+
+    /** The timer ended meanwhile: its "off" is newer than what the reset would put back. */
+    static void forgetResetIntent(Context context) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = prefs(context);
+            if (prefs.contains(KEY_RESET_INTENT)) prefs.edit().remove(KEY_RESET_INTENT).apply();
         }
     }
 
@@ -468,7 +566,8 @@ final class KeepADBSelfPairCleanup {
                 String owner = prefs.getString(KEY_RUN, null);
                 if (owner != null && !isValid(app, prefs)) {
                     // Only the claim: a run that found Wifi-ADB off may still be retried (#982).
-                    prefs.edit().remove(KEY_RUN).remove(KEY_ELAPSED).remove(KEY_BOOT).apply();
+                    prefs.edit().remove(KEY_RUN).remove(KEY_ELAPSED).remove(KEY_BOOT)
+                            .remove(KEY_RESET_INTENT).apply();
                     owner = null;
                 }
                 if (!granted) {
@@ -497,12 +596,17 @@ final class KeepADBSelfPairCleanup {
                     // A working attempt looks after this claim and will report what it did with it.
                     return new Settlement(Outcome.LEFT_ON, null, decisionEpoch);
                 }
-                if (KeepADBPreferences.isKeepAliveEffective(app)) {
+                // #1268: a reset leaves Wifi-ADB as it found it, also with Keep-Alive on.
+                boolean reset = prefs.contains(KEY_RESET_INTENT);
+                if (!reset && KeepADBPreferences.isKeepAliveEffective(app)) {
                     prefs.edit().clear().apply();
                     return new Settlement(Outcome.LEFT_ON, owner, decisionEpoch);
                 }
                 KeepADB.ToggleResult result =
                         KeepADB.setEnabled(app, false, KeepADB.SOURCE_SELF_PAIRING);
+                if (reset) {
+                    KeepADB.recordExplicitIntent(app, prefs.getBoolean(KEY_RESET_INTENT, false));
+                }
                 Boolean enabled = KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING);
                 if (result != null && result.isSuccess() && Boolean.FALSE.equals(enabled)) {
                     prefs.edit().clear().apply();

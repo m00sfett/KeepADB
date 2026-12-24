@@ -44,6 +44,8 @@ up in the file.
 - **Android's ADB authorization timeout** (#1120): neither the system value nor the value
   KeepADB remembered (`pairing_timeout_previous`). An import never changes the timeout; turn it
   off again on the new device if you want it, after its confirmation.
+- **The kept key for “Reset App”** (#1268): the key never leaves the Android Keystore, and its
+  fingerprint (`reset_key_fingerprint`) is not exported either.
 - **The automation interface** (#998): neither its on/off switch nor the access token. An import
   must never open the entry point for other apps, and the token never leaves the device; switch it
   on again on the new device to get a new token.

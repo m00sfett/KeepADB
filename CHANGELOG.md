@@ -38,6 +38,11 @@ are retrospective issue-version records and were never published as separate rel
 
 ## [Unreleased]
 
+### Added
+
+- Let “Reset App” take back the system permission and the battery exemption over Wifi-ADB before it deletes the app data, with a choice of what to take back and whether Wifi-ADB is switched off afterwards. On failure or cancel nothing is deleted. Without a usable key, including after a grant over WebUSB or `adb`, it offers to pair once, to delete only the app data, or to cancel (#1268).
+- Add an unticked option to the on-device grant that keeps the pairing key in the Android Keystore for a later reset. While it is stored, KeepADB shows a “less secure” warning and a delete button under Settings → Computer pairings, and points out Android's 7-day expiry and the option to keep all pairings without a time limit (#1268).
+
 ### Changed
 
 - Keep both trusted network ID counters and their shared allocation limit with the network store (#1246).

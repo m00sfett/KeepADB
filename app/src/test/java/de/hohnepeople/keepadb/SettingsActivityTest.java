@@ -788,8 +788,9 @@ public class SettingsActivityTest {
     public void resetWarningDistinguishesAppDataFromSystemAccess() {
         String message = RuntimeEnvironment.getApplication().getString(R.string.settings_reset_app_dialog_message);
         assertTrue(message.contains("networks and settings"));
-        assertTrue(message.contains("permission to change secure system settings may remain"));
-        assertFalse(message.contains("permissions will be deleted"));
+        // #1268: what a plain reset leaves is named in the dialog itself, with a box each.
+        assertTrue(message.contains("permissions such as location"));
+        assertFalse(message.contains("system settings"));
     }
 
     @Test
@@ -797,8 +798,8 @@ public class SettingsActivityTest {
     public void resetWarningExplainsRetainedAccessInGerman() {
         String message = RuntimeEnvironment.getApplication().getString(R.string.settings_reset_app_dialog_message);
         assertTrue(message.contains("Netzwerke und Einstellungen"));
-        assertTrue(message.contains("geschützte Systemeinstellungen zu ändern, kann erhalten bleiben"));
-        assertFalse(message.contains("Berechtigungen werden gelöscht"));
+        assertTrue(message.contains("Berechtigungen wie Standort"));
+        assertFalse(message.contains("Systemeinstellungen"));
     }
 
     @Test
@@ -820,7 +821,11 @@ public class SettingsActivityTest {
 
         ShadowAlertDialog shadowDialog = shadowOf(dialog);
         assertEquals(activity.getString(R.string.settings_reset_app_dialog_title), shadowDialog.getTitle());
-        assertEquals(activity.getString(R.string.settings_reset_app_dialog_message), shadowDialog.getMessage());
+        java.util.ArrayList<View> message = new java.util.ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(message,
+                activity.getString(R.string.settings_reset_app_dialog_message),
+                View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, message.size());
         assertEquals(activity.getString(R.string.settings_reset_app_confirm),
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
 

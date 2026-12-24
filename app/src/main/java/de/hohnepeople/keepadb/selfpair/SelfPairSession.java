@@ -17,7 +17,8 @@ import java.util.function.Function;
  * One attempt to let the app grant itself {@code WRITE_SECURE_SETTINGS} through the device's own
  * Wireless debugging (#962). This is the only door into the package: it finds the device's ADB
  * services, pairs with the code the user read off Android's pairing dialog, and runs the one
- * grant command.
+ * grant command. For a reset it runs the fixed commands that take the access back (#1268), with a
+ * freshly paired key or with the one the user chose to keep.
  *
  * <p>It decides nothing about the outcome. Whether the permission is there, and what happens to
  * Wireless debugging afterwards, is the caller's business and has to be checked by the caller
@@ -43,7 +44,9 @@ public final class SelfPairSession {
          * Cancelled before the grant command was started; a cancel after that point ends the
          * attempt as {@link #GRANT_UNCONFIRMED}. The caller checks the permission as always.
          */
-        CANCELLED
+        CANCELLED,
+        /** There is no kept key, or the device no longer accepts it (#1268). */
+        KEY_REFUSED
     }
 
     /** The outcome of {@link #run}. */
@@ -52,10 +55,17 @@ public final class SelfPairSession {
         public final Failure failure;
         /** Fingerprint of the key as Android lists it under paired devices; {@code null} if not paired. */
         public final String fingerprint;
+        /** Whether the key stays on this device for a later reset (#1268). */
+        public final boolean keyKept;
 
         public Result(Failure failure, String fingerprint) {
+            this(failure, fingerprint, false);
+        }
+
+        public Result(Failure failure, String fingerprint, boolean keyKept) {
             this.failure = failure;
             this.fingerprint = fingerprint;
+            this.keyKept = keyKept;
         }
     }
 
@@ -78,7 +88,11 @@ public final class SelfPairSession {
     private static final String KEY_NAME = "KeepADB";
     /** How the fixed-port key is listed under Android's paired devices (#1069). */
     public static final String FIXED_PORT_KEY_NAME = "KeepADB-fixed-port";
+    /** How the key kept for a reset is listed there (#1268). */
+    public static final String RESET_KEY_NAME = "KeepADB-reset";
     private static final long CONNECT_PORT_WAIT_MS = 3_000;
+    /** Wireless debugging may only just have been switched on for a reset with the kept key. */
+    private static final long CONNECT_PORT_WAIT_AFTER_SWITCH_MS = 10_000;
     private static final int GRANT_ATTEMPTS = 3;
     private static final long GRANT_RETRY_PAUSE_MS = 500;
     /** Pairing services tried in one attempt at most; each try may take up to 20 s. */
@@ -154,6 +168,92 @@ public final class SelfPairSession {
      */
     public Result run(String code, Set<OptionalGrant> optional, PairedListener onPaired)
             throws InterruptedException {
+        return run(code, optional, false, onPaired);
+    }
+
+    /**
+     * As {@link #run(String, Set, PairedListener)}; with {@code keepKey} the key is created in the
+     * Android Keystore, replacing an earlier kept one, and stays there if the grant went through
+     * (#1268). Any other end deletes it: a kept key without a grant would have no use.
+     */
+    public Result run(String code, Set<OptionalGrant> optional, boolean keepKey,
+            PairedListener onPaired) throws InterruptedException {
+        return run(code, optional, keepKey ? resetKeys() : null, onPaired);
+    }
+
+    private Result run(String code, Set<OptionalGrant> optional, AdbKeyStore keep,
+            PairedListener onPaired) throws InterruptedException {
+        AdbIdentity[] identity = new AdbIdentity[1];
+        Result paired = pair(code, keep, identity);
+        if (paired.failure != null) {
+            return paired;
+        }
+        boolean kept = false;
+        try {
+            Failure failure = onPaired != null && !onPaired.onPaired(paired.fingerprint)
+                    || cancellation.isCancelled()
+                    ? Failure.CANCELLED : grant(identity[0], optional);
+            kept = keep != null && failure == null;
+            return new Result(failure, paired.fingerprint, kept);
+        } finally {
+            if (keep != null && !kept) {
+                deleteQuietly(keep);
+            }
+        }
+    }
+
+    /**
+     * Takes {@code items} back over ADB with the kept key (#1268). As with {@link #run} the caller
+     * checks the outcome itself. Blocks; call it off the main thread.
+     */
+    public Result revokeWithKeptKey(int userId, Set<RevokeItem> items)
+            throws InterruptedException {
+        AdbIdentity identity;
+        try {
+            identity = resetKeys().load();
+        } catch (GeneralSecurityException | RuntimeException e) {
+            Log.w(TAG, "cannot read the kept key", e);
+            return new Result(Failure.KEY_REFUSED, null);
+        }
+        if (identity == null) {
+            return new Result(Failure.KEY_REFUSED, null);
+        }
+        return new Result(revoke(identity, userId, items, CONNECT_PORT_WAIT_AFTER_SWITCH_MS),
+                null);
+    }
+
+    /**
+     * As {@link #revokeWithKeptKey}, but pairs a key for this one connection with {@code code}
+     * first; it is discarded afterwards.
+     */
+    public Result revokeAfterPairing(String code, int userId, Set<RevokeItem> items)
+            throws InterruptedException {
+        AdbIdentity[] identity = new AdbIdentity[1];
+        Result paired = pair(code, null, identity);
+        return paired.failure != null ? paired : new Result(
+                revoke(identity[0], userId, items, CONNECT_PORT_WAIT_MS), paired.fingerprint);
+    }
+
+    /** Fingerprint of the kept key as Android lists it, or {@code null} if there is none. */
+    public static String keptKeyFingerprint() throws GeneralSecurityException {
+        AdbIdentity identity = resetKeys().load();
+        return identity == null ? null : identity.fingerprint();
+    }
+
+    /** Removes the kept key from the Android Keystore; does nothing if there is none. */
+    public static void deleteKeptKey() throws GeneralSecurityException {
+        resetKeys().delete();
+    }
+
+    private static AdbKeyStore resetKeys() {
+        return new AndroidAdbKeyStore(AndroidAdbKeyStore.RESET);
+    }
+
+    /**
+     * Pairs a new key with {@code code}: in memory only, or in {@code keep} if that is given. On
+     * success {@code identity} holds the key.
+     */
+    private Result pair(String code, AdbKeyStore keep, AdbIdentity[] identity) {
         if (!isCode(code)) {
             return new Result(Failure.WRONG_CODE, null);
         }
@@ -161,27 +261,34 @@ public final class SelfPairSession {
         if (pairPorts.isEmpty()) {
             return new Result(Failure.NO_PAIRING_DIALOG, null);
         }
-        AdbIdentity identity;
-        String fingerprint;
-        try {
-            identity = AdbIdentity.create();
-            fingerprint = identity.fingerprint();
-        } catch (GeneralSecurityException e) {
-            Log.w(TAG, "cannot create a key", e);
-            return new Result(Failure.PAIRING_FAILED, null);
+        Result result;
+        if (keep != null) {
+            result = pairPersistentKey(pairPorts, keep, key -> {
+                identity[0] = key;
+                return attempt(code, key, RESET_KEY_NAME);
+            }, cancellation::isCancelled);
+        } else {
+            String fingerprint;
+            try {
+                identity[0] = AdbIdentity.create();
+                fingerprint = identity[0].fingerprint();
+            } catch (GeneralSecurityException e) {
+                Log.w(TAG, "cannot create a key", e);
+                return new Result(Failure.PAIRING_FAILED, null);
+            }
+            Failure failure = pairFirst(pairPorts, attempt(code, identity[0], KEY_NAME),
+                    cancellation::isCancelled);
+            result = new Result(failure, failure == null ? fingerprint : null);
         }
-        Failure pairFailure = pair(pairPorts, code, identity);
-        if (pairFailure != null) {
-            return new Result(pairFailure, null);
+        if (result.failure == null) {
+            pairedFingerprint = result.fingerprint;
         }
-        pairedFingerprint = fingerprint;
-        if (onPaired != null && !onPaired.onPaired(fingerprint)) {
-            return new Result(Failure.CANCELLED, fingerprint);
-        }
-        if (cancellation.isCancelled()) {
-            return new Result(Failure.CANCELLED, fingerprint);
-        }
-        return new Result(grant(identity, optional), fingerprint);
+        return result;
+    }
+
+    private PairAttempt attempt(String code, AdbIdentity identity, String name) {
+        return port -> new AdbPairingClient(Tls13Channel.FACTORY)
+                .pair(port, code, identity, name, cancellation);
     }
 
     /**
@@ -191,10 +298,10 @@ public final class SelfPairSession {
      * a key exists only while it is paired. Blocks; call it off the main thread.
      */
     public Result pairFixedPortKey(String code) {
-        return pairFixedPortKey(code, new AndroidFixedPortKeyStore());
+        return pairFixedPortKey(code, new AndroidAdbKeyStore(AndroidAdbKeyStore.FIXED_PORT));
     }
 
-    Result pairFixedPortKey(String code, FixedPortKeyStore keys) {
+    Result pairFixedPortKey(String code, AdbKeyStore keys) {
         if (!isCode(code)) {
             return new Result(Failure.WRONG_CODE, null);
         }
@@ -203,8 +310,7 @@ public final class SelfPairSession {
             return new Result(Failure.NO_PAIRING_DIALOG, null);
         }
         Result result = pairPersistentKey(pairPorts, keys,
-                identity -> port -> new AdbPairingClient(Tls13Channel.FACTORY)
-                        .pair(port, code, identity, FIXED_PORT_KEY_NAME, cancellation),
+                identity -> attempt(code, identity, FIXED_PORT_KEY_NAME),
                 cancellation::isCancelled);
         if (result.failure == null) {
             pairedFingerprint = result.fingerprint;
@@ -217,7 +323,7 @@ public final class SelfPairSession {
      * key again, unchecked exceptions included (#1069 review), so a key exists only while it is
      * paired. The caller runs one attempt at a time. Package-private for tests.
      */
-    static Result pairPersistentKey(List<Integer> pairPorts, FixedPortKeyStore keys,
+    static Result pairPersistentKey(List<Integer> pairPorts, AdbKeyStore keys,
             Function<AdbIdentity, PairAttempt> attemptFor, BooleanSupplier isCancelled) {
         boolean paired = false;
         try {
@@ -227,7 +333,7 @@ public final class SelfPairSession {
                 identity = keys.create();
                 fingerprint = identity.fingerprint();
             } catch (GeneralSecurityException e) {
-                Log.w(TAG, "cannot create the fixed-port key", e);
+                Log.w(TAG, "cannot create the persistent key", e);
                 return new Result(Failure.PAIRING_FAILED, null);
             }
             Failure failure = pairFirst(pairPorts, attemptFor.apply(identity), isCancelled);
@@ -243,19 +349,12 @@ public final class SelfPairSession {
         }
     }
 
-    private static void deleteQuietly(FixedPortKeyStore keys) {
+    private static void deleteQuietly(AdbKeyStore keys) {
         try {
             keys.delete();
         } catch (GeneralSecurityException | RuntimeException e) {
-            Log.w(TAG, "cannot delete the unpaired fixed-port key", e);
+            Log.w(TAG, "cannot delete the persistent key", e);
         }
-    }
-
-    private Failure pair(List<Integer> candidates, String code, AdbIdentity identity) {
-        return pairFirst(candidates,
-                port -> new AdbPairingClient(Tls13Channel.FACTORY)
-                        .pair(port, code, identity, KEY_NAME, cancellation),
-                cancellation::isCancelled);
     }
 
     /** One pairing exchange with the service on {@code port}. */
@@ -306,10 +405,47 @@ public final class SelfPairSession {
 
     private Failure grant(AdbIdentity identity, Set<OptionalGrant> optional)
             throws InterruptedException {
+        return overAdb(CONNECT_PORT_WAIT_MS, port -> {
+            String output = new AdbGrantClient(Tls13Channel.FACTORY)
+                    .grant(port, identity, packageName, optional, cancellation);
+            if (output.isEmpty()) {
+                return null;
+            }
+            // Peer text stays out of the log's detail; its length says enough.
+            Log.w(TAG, "grant printed " + output.length() + " characters");
+            return Failure.GRANT_REFUSED;
+        });
+    }
+
+    private Failure revoke(AdbIdentity identity, int userId, Set<RevokeItem> items, long waitMs)
+            throws InterruptedException {
+        boolean[] refused = {false};
+        Failure failure = overAdb(waitMs, port -> {
+            try {
+                refused[0] = false;
+                new AdbGrantClient(Tls13Channel.FACTORY)
+                        .revoke(port, identity, packageName, userId, items, cancellation);
+                return null;
+            } catch (FixedPortClient.UnauthorizedException e) {
+                // Retried like any other drop: adbd also hangs up while it still tears down the
+                // previous connection.
+                refused[0] = true;
+                throw e;
+            }
+        });
+        return failure == Failure.GRANT_UNCONFIRMED && refused[0] ? Failure.KEY_REFUSED : failure;
+    }
+
+    /** One connection to the ADB service on {@code port}; {@code null} means it did its work. */
+    private interface AdbAttempt {
+        Failure run(int port) throws IOException, GeneralSecurityException;
+    }
+
+    private Failure overAdb(long waitMs, AdbAttempt adb) throws InterruptedException {
         if (cancellation.isCancelled()) {
             return Failure.CANCELLED;
         }
-        List<Integer> candidates = awaitConnectPorts();
+        List<Integer> candidates = awaitConnectPorts(waitMs);
         if (cancellation.isCancelled()) {
             return Failure.CANCELLED;
         }
@@ -324,25 +460,18 @@ public final class SelfPairSession {
                     return cancelledGrant();
                 }
                 try {
-                    String output = new AdbGrantClient(Tls13Channel.FACTORY)
-                            .grant(port, identity, packageName, optional, cancellation);
-                    if (output.isEmpty()) {
-                        return null;
-                    }
-                    // Peer text stays out of the log's detail; its length says enough.
-                    Log.w(TAG, "grant printed " + output.length() + " characters");
-                    return Failure.GRANT_REFUSED;
+                    return adb.run(port);
                 } catch (IOException | GeneralSecurityException e) {
                     if (cancellation.isCancelled()) {
                         return cancelledGrant();
                     }
                     if (e instanceof ConnectException) {
-                        Log.w(TAG, "grant connect refused on port " + port);
+                        Log.w(TAG, "connect refused on port " + port);
                         break;
                     }
                     // adbd drops a new connection while it still tears down the previous one,
                     // and it may drop this one after the command already ran.
-                    Log.w(TAG, "grant attempt " + attempt + " failed: " + e);
+                    Log.w(TAG, "attempt " + attempt + " failed: " + e);
                     failure = Failure.GRANT_UNCONFIRMED;
                     cancellation.pause(GRANT_RETRY_PAUSE_MS);
                 }
@@ -356,8 +485,8 @@ public final class SelfPairSession {
         return cancellation.commandStarted() ? Failure.GRANT_UNCONFIRMED : Failure.CANCELLED;
     }
 
-    private List<Integer> awaitConnectPorts() throws InterruptedException {
-        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(CONNECT_PORT_WAIT_MS);
+    private List<Integer> awaitConnectPorts(long waitMs) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs);
         synchronized (connectChanged) {
             while (connect.candidatePorts().isEmpty() && !cancellation.isCancelled()) {
                 long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());

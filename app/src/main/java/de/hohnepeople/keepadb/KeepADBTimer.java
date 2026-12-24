@@ -597,6 +597,7 @@ final class KeepADBTimer {
         // KeepADB; clearing the obligation alone would let boot recovery switch it on again).
         // Under the KeepADB monitor and only while still owed (review): a manual "on" that
         // settled the obligation in between keeps its "on".
+        KeepADBSelfPairCleanup.forgetResetIntent(app);
         KeepADB.recordTimerOffIntent(app);
         if (Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, "timer_shutdown"))) {
             clearShutdownPending(app);

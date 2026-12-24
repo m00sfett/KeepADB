@@ -203,6 +203,8 @@ public class KeepADBDefaultsAuditTest {
             "claim_run", "claim_elapsed", "claim_boot",
             // #982: a run found Wifi-ADB off, so a retry that finds it on still cleans up.
             "found_off_elapsed", "found_off_boot", "found_off_restore",
+            // #1268: the last choice a reset puts back if it does not go through.
+            "reset_intent_before",
             "wifi_aps_feature_enabled", "blocked_network_entries",
             "events", "entries", "location_permission_requested", "location_asked", "notification_permission_requested",
             "force_state", "force_expired_notice_pending", "force_expired_reason", "observation_history_discarded",
@@ -220,6 +222,8 @@ public class KeepADBDefaultsAuditTest {
             // #1119/#1120: the timeout value KeepADB replaced with 0 (restored on switch-off, never
             // in the backup) and the closed endpoint hint
             "pairing_timeout_previous", "pairing_hint_dismissed",
+            // #1268: the public fingerprint of the kept self-pairing key (never in the backup)
+            "reset_key_fingerprint",
             "fixed_port_risk_confirmed", "fixed_port_all_wifi_confirmed", "fixed_port_paired", "fixed_port_cleanup_required",
             "fixed_port_may_be_open", "fixed_port_active_port", "fixed_port_teardown_failed",
             "fixed_port_last_status", "fixed_port_last_reason", "fixed_port_boot",

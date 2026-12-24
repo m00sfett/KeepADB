@@ -173,6 +173,10 @@ app, and it is ignored after a reboot. `found_off_restore` (#1133) marks a note 
 inherited by a run that began with the permission already granted: for such a note the permission
 proves nothing, so it stays until that setup made a claim, the user decides, or the window ends.
 
+“Reset App” (#1268) uses the same claim while it has Wifi-ADB switched on for its commands. Next to it,
+`reset_intent_before` holds the last on/off choice from before the reset, so a failed, cancelled or
+killed reset can put it back. It is removed then, and when the user or the timer decides anew.
+
 ### Permissions and system state
 
 Android permissions are not app settings and are all ungranted on a new installation: precise
@@ -192,6 +196,13 @@ setting, not a KeepADB one: KeepADB leaves it at whatever the system holds (AOSP
 and changes it only through Settings → Computer pairings after a confirmed dialog (#1120,
 [computer pairings](computer-pairings.md)). Its bookkeeping keys `pairing_timeout_previous` and
 `pairing_hint_dismissed` are absent on a new installation and never exported.
+
+The self-pairing key is discarded after the grant unless the user ticks “Keep the pairing key for
+a later reset” in that run; the box is unticked by default (#1268,
+[computer pairings](computer-pairings.md#the-kept-key-for-reset-app-1268)). A kept key is only in
+the Android Keystore; `reset_key_fingerprint` holds its public fingerprint for display, or an empty
+mark while an attempt may have created a key that is not confirmed yet. It is absent on a new
+installation and never exported.
 
 ## New installation and existing data
 

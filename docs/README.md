@@ -59,8 +59,12 @@
   start/stop, refresh, state saving, destruction, and permission-result handling.
 - [KeepADBDiagnosticsController](../app/src/main/java/de/hohnepeople/keepadb/KeepADBDiagnosticsController.java):
   owns diagnostics export and the issue-report dialog and draft. The activity delegates restore,
-  state saving, and destruction; the app-reset dialog remains in the activity. The controller opens
-  the feedback page through the shared `openWebLink` method.
+  state saving, and destruction. The controller opens the feedback page through the shared
+  `openWebLink` method.
+- [KeepADBResetDialog](../app/src/main/java/de/hohnepeople/keepadb/KeepADBResetDialog.java): owns the
+  “Reset App” dialog (#1268): what to take back, pairing for the reset, progress and failure.
+  `KeepADBResetService` runs the ADB session and is the only path that takes access back;
+  `KeepADBReset` is the only place that clears the app data.
 - [KeepADBSettingsBackupController](../app/src/main/java/de/hohnepeople/keepadb/KeepADBSettingsBackupController.java):
   owns the settings backup card (#1001): the export and import dialogs and the document-picker
   results; the setup assistant's first page reuses its import half (#1093). The activity delegates restore, state saving, destruction and `onActivityResult`; the

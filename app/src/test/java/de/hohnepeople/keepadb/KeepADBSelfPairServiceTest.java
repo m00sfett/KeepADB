@@ -78,6 +78,7 @@ public class KeepADBSelfPairServiceTest {
         boolean stopped;
         int runs;
         Set<OptionalGrant> optional;
+        boolean keepKey;
 
         FakeRunner(SelfPairSession.Listener dialog) {
             this.dialog = dialog;
@@ -97,10 +98,11 @@ public class KeepADBSelfPairServiceTest {
         }
 
         @Override
-        public SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
+        public SelfPairSession.Result run(String code, Set<OptionalGrant> optional, boolean keepKey,
                 SelfPairSession.PairedListener onPaired) {
             runs++;
             this.optional = optional;
+            this.keepKey = keepKey;
             return script.run(this, onPaired);
         }
     }
@@ -315,6 +317,75 @@ public class KeepADBSelfPairServiceTest {
 
         assertTrue(runners.get(0).optional.isEmpty());
         assertTrue(KeepADBSelfPairService.requested().isEmpty());
+    }
+
+    // ---- The key kept for a reset (#1268) -------------------------------------------------------
+
+    @Test
+    public void aKeptKeyIsShownAsStoredAndNotAsRemovable() {
+        KeepADBResetKey.setStoreForTesting(new KeepADBResetKey.Store() {
+            @Override
+            public String fingerprint() {
+                return "AA:13";
+            }
+
+            @Override
+            public void delete() {}
+        });
+        try {
+            script = (runner, onPaired) -> {
+                onPaired.onPaired("AA:13");
+                grant(true);
+                return new SelfPairSession.Result(null, "AA:13", true);
+            };
+            ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                    KeepADBSelfPairService.class, intent(START).putExtra("keep_key", true))
+                    .create().startCommand(0, 0);
+            controllers.add(controller);
+            gateway.setEnabledByUser(true);
+            controller.get().onCode("123456");
+            executor.runAll();
+            idle();
+
+            assertTrue(runners.get(0).keepKey);
+            assertEquals(Phase.DONE, phase());
+            assertEquals("AA:13", KeepADBResetKey.fingerprint(context));
+            assertTrue("its entry is still needed",
+                    KeepADBSelfPairService.status().fingerprints.isEmpty());
+        } finally {
+            KeepADBResetKey.setStoreForTesting(null);
+        }
+    }
+
+    @Test
+    public void aKeyWhoseGrantFailedIsNeverConfirmedEvenIfItCannotBeDeleted() {
+        KeepADBResetKey.setStoreForTesting(new KeepADBResetKey.Store() {
+            @Override
+            public String fingerprint() {
+                return "AA:13";
+            }
+
+            @Override
+            public void delete() throws java.security.GeneralSecurityException {
+                throw new java.security.KeyStoreException("busy");
+            }
+        });
+        try {
+            script = (runner, onPaired) -> new SelfPairSession.Result(
+                    SelfPairSession.Failure.GRANT_UNCONFIRMED, "AA:13", false);
+            ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                    KeepADBSelfPairService.class, intent(START).putExtra("keep_key", true))
+                    .create().startCommand(0, 0);
+            controllers.add(controller);
+            controller.get().onCode("123456");
+            executor.runAll();
+            idle();
+
+            assertNull(KeepADBResetKey.fingerprint(context));
+            assertTrue("still shown, so it can be deleted", KeepADBResetKey.isStored(context));
+        } finally {
+            KeepADBResetKey.setStoreForTesting(null);
+        }
     }
 
     // ---- The plain ways through -----------------------------------------------------------------

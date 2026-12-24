@@ -28,7 +28,8 @@ stored on the phone.
   [SECURITY.md](../SECURITY.md#fixed-tcp-port-and-other-apps-on-the-phone-1171).
 - **A persistent, dedicated key.** Opening the port needs an ADB key that Android has paired.
   KeepADB creates a separate RSA-2048 key in the Android Keystore for this feature only. The key
-  for the one-time self-pairing setup stays separate and is still discarded right after use. The
+  for the one-time self-pairing setup stays separate: it is discarded right after use unless the
+  user chose to keep it for “Reset App” (#1268), and even then the two keys are never shared. The
   fixed-port key is never part of the settings backup and is excluded from Android backup and
   device transfer. “Delete key & disable” closes the port (best effort), deletes the key and turns
   the feature off; also remove the entry “KeepADB-fixed-port” under paired devices in the

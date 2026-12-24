@@ -2,7 +2,6 @@ package de.hohnepeople.keepadb;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -10,7 +9,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ScrollView;
@@ -47,6 +45,8 @@ public class SettingsActivity extends Activity {
     public static final String EXTRA_FOCUS_FIXED_PORT = "focus_fixed_port";
     /** #1120: opens the Computer pairings card (its warning card and the endpoint hint). */
     public static final String EXTRA_FOCUS_PAIRING_TIMEOUT = "focus_pairing_timeout";
+    /** #1268: shows the "Reset App" dialog (the notification of a running reset). */
+    static final String EXTRA_SHOW_RESET = "show_reset";
     /** Formerly the heading of the Network card; since #959 it opens the Protection page. */
     public static final String EXTRA_FOCUS_NETWORK_CARD = "focus_network_card";
     private static final String STATE_CONSUMED_FOCUS = "settings_consumed_focus";
@@ -55,13 +55,11 @@ public class SettingsActivity extends Activity {
     private boolean startedOnlyToForward;
     private final java.util.ArrayList<String> consumedFocus = new java.util.ArrayList<>();
     /**
-     * #672: flags for the reset-app and language dialogs showing at the time of
-     * a {@code recreate()} (rotation). Pure "was showing" markers; a restored reset-app dialog is
-     * only re-shown and still needs the user's own confirm tap. The Bundle keys of the feedback
+     * #672: flag for the language dialog showing at the time of a {@code recreate()} (rotation).
+     * The reset-app dialog keeps its own state in {@link KeepADBResetDialog}. The Bundle keys of the feedback
      * report dialog are owned by {@link KeepADBDiagnosticsController} (#698); those of the
      * background-location dialog by {@link KeepADBNetworkCard}, on the Protection page (#959).
      */
-    static final String STATE_RESET_APP_SHOWING = "settings_reset_app_showing";
     static final String STATE_LANGUAGE_SELECTION_SHOWING = "settings_language_selection_showing";
 
     private ScrollView scrollView;
@@ -90,7 +88,7 @@ public class SettingsActivity extends Activity {
     private KeepADBDiagnosticsController diagnosticsController;
     private KeepADBSettingsBackupController backupController;
 
-    private AlertDialog activeResetAppDialog;
+    private KeepADBResetDialog resetDialog;
     /** #672: the language selection dialog, if showing. */
     private AlertDialog activeLanguageSelectionDialog;
     /** #1047: the default-duration choice, dismissed with the activity so it cannot leak. */
@@ -209,7 +207,8 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.settings_profiles_row).setOnClickListener(v -> showProfileChoice());
 
         diagnosticsController = new KeepADBDiagnosticsController(this, this::openWebLink);
-        findViewById(R.id.settings_reset_app).setOnClickListener(v -> showResetAppDialog());
+        resetDialog = new KeepADBResetDialog(this);
+        findViewById(R.id.settings_reset_app).setOnClickListener(v -> resetDialog.show());
 
         backupController = new KeepADBSettingsBackupController(this, this::refresh,
                 () -> webhookForm.reloadFromPreferences());
@@ -236,9 +235,7 @@ public class SettingsActivity extends Activity {
             backupController.restore(savedInstanceState);
             // #672: re-show the remaining plain dialogs. The reset-app dialog is only re-shown,
             // its destructive action still runs solely from the user's own confirm tap.
-            if (savedInstanceState.getBoolean(STATE_RESET_APP_SHOWING, false)) {
-                showResetAppDialog();
-            }
+            resetDialog.restore(savedInstanceState);
             if (savedInstanceState.getBoolean(STATE_LANGUAGE_SELECTION_SHOWING, false)) {
                 showLanguageSelectionDialog();
             }
@@ -256,6 +253,7 @@ public class SettingsActivity extends Activity {
         automationSection.onResume(); // #1146
         fixedPortSection.onResume();
         pairingSection.onResume();
+        resetDialog.refresh();
         refresh();
 
         // #959: the three extras of the former Network card lead to the Protection page. Current
@@ -318,6 +316,7 @@ public class SettingsActivity extends Activity {
             focusCard(R.id.settings_fixed_port_header, R.id.settings_fixed_port_body,
                     R.id.settings_fixed_port_arrow);
         }
+        if (consumeFocus(EXTRA_SHOW_RESET)) resetDialog.show();
         if (consumeFocus(EXTRA_FOCUS_MISC)) {
             focusCard(R.id.settings_misc_header, R.id.settings_misc_body,
                     R.id.settings_misc_arrow);
@@ -349,7 +348,7 @@ public class SettingsActivity extends Activity {
         webhookForm.saveState(outState);
         diagnosticsController.saveState(outState);
         backupController.saveState(outState);
-        outState.putBoolean(STATE_RESET_APP_SHOWING, isShowing(activeResetAppDialog));
+        resetDialog.save(outState);
         outState.putBoolean(STATE_LANGUAGE_SELECTION_SHOWING,
                 isShowing(activeLanguageSelectionDialog));
     }
@@ -365,13 +364,7 @@ public class SettingsActivity extends Activity {
         automationSection.destroy();
         fixedPortSection.destroy();
         pairingSection.destroy();
-
-        if (activeResetAppDialog != null) {
-            if (activeResetAppDialog.isShowing()) {
-                activeResetAppDialog.dismiss();
-            }
-            activeResetAppDialog = null;
-        }
+        resetDialog.destroy();
 
         if (activeLanguageSelectionDialog != null) {
             if (activeLanguageSelectionDialog.isShowing()) {
@@ -484,39 +477,8 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private void showResetAppDialog() {
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.settings_reset_app_dialog_title)
-                .setMessage(R.string.settings_reset_app_dialog_message)
-                .setPositiveButton(R.string.settings_reset_app_confirm, (d, which) -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        try {
-                            revokeSelfPermissionOnKill(Manifest.permission.POST_NOTIFICATIONS);
-                            revokeSelfPermissionOnKill(Manifest.permission.ACCESS_FINE_LOCATION);
-                            revokeSelfPermissionOnKill(Manifest.permission.ACCESS_COARSE_LOCATION);
-                        } catch (Exception ignored) {
-                            // Defensive: PermissionController may be unavailable in test environments
-                            // or headless runtimes; proceed with clearing application data.
-                        }
-                    }
-                    ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-                    if (am != null) {
-                        am.clearApplicationUserData();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        activeResetAppDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (activeResetAppDialog == d) {
-                activeResetAppDialog = null;
-            }
-        });
-        dialog.show();
-    }
-
     AlertDialog getActiveResetAppDialog() {
-        return activeResetAppDialog;
+        return resetDialog.getDialog();
     }
 
     AlertDialog getActiveBackupDialog() {

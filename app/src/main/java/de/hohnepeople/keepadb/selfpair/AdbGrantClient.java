@@ -19,8 +19,9 @@ import java.util.Set;
 /**
  * A deliberately crippled ADB client (#962): it connects to {@code adbd} on this device, runs
  * the hard-coded {@code WRITE_SECURE_SETTINGS} grant for one package, then, only if that printed
- * nothing, the fixed commands of the optional items the user ticked (#1123), and disconnects.
- * There is no other command path.
+ * nothing, the fixed commands of the optional items the user ticked (#1123), and disconnects. For a
+ * reset it runs the fixed counterparts that take the ticked items back (#1268). There is no other
+ * command path.
  */
 final class AdbGrantClient {
     static final int A_CNXN = 0x4e584e43;
@@ -40,6 +41,8 @@ final class AdbGrantClient {
     private static final int OPERATION_TIMEOUT_MS = 20_000;
     /** More output packets than {@code pm grant} could ever need, error text included. */
     private static final int MAX_OUTPUT_PACKETS = 64;
+
+    private static final String WIFI_ADB_OFF = "settings put global adb_wifi_enabled 0";
 
     private final TlsChannel.Factory tls;
 
@@ -69,6 +72,29 @@ final class AdbGrantClient {
         }
         if (grants.contains(OptionalGrant.BATTERY)) {
             commands.add("cmd deviceidle whitelist +" + packageName);
+        }
+        return commands;
+    }
+
+    /**
+     * The fixed commands that take {@code items} back (#1268), in the order they run. {@code pm}
+     * would act on user 0 without {@code --user}; the battery whitelist and the switch are global.
+     */
+    static List<String> revokeCommands(String packageName, int userId, Set<RevokeItem> items) {
+        checkPackage(packageName);
+        if (userId < 0) {
+            throw new IllegalArgumentException("not a user id");
+        }
+        List<String> commands = new ArrayList<>();
+        if (items.contains(RevokeItem.SYSTEM_PERMISSION)) {
+            commands.add("pm revoke --user " + userId + " " + packageName
+                    + " android.permission.WRITE_SECURE_SETTINGS");
+        }
+        if (items.contains(RevokeItem.BATTERY)) {
+            commands.add("cmd deviceidle whitelist -" + packageName);
+        }
+        if (items.contains(RevokeItem.WIFI_ADB_OFF)) {
+            commands.add(WIFI_ADB_OFF);
         }
         return commands;
     }
@@ -111,6 +137,45 @@ final class AdbGrantClient {
             Cancellation cancellation) throws IOException, GeneralSecurityException {
         String command = command(packageName);
         List<String> extra = optionalCommands(packageName, optional);
+        return exchange(port, identity, cancellation,
+                (in, out) -> runCommands(in, out, command, extra, cancellation));
+    }
+
+    /**
+     * Runs the commands that take {@code items} back (#1268). What they print is ignored: the caller
+     * reads the real state back. Every command may be repeated safely, so a lost connection is
+     * reported and the caller can try again.
+     *
+     * @throws FixedPortClient.UnauthorizedException if adbd refused the key
+     */
+    void revoke(int port, AdbIdentity identity, String packageName, int userId,
+            Set<RevokeItem> items, Cancellation cancellation)
+            throws IOException, GeneralSecurityException {
+        List<String> commands = revokeCommands(packageName, userId, items);
+        exchange(port, identity, cancellation, (in, out) -> {
+            int localId = LOCAL_ID;
+            for (String command : commands) {
+                cancellation.startCommand();
+                try {
+                    runCommand(in, out, localId++, command);
+                } catch (IOException e) {
+                    if (!command.equals(WIFI_ADB_OFF)) {
+                        throw e;
+                    }
+                    // adbd closes the connection when Wireless debugging goes off.
+                }
+            }
+            return "";
+        });
+    }
+
+    /** What runs over an accepted connection. */
+    private interface Exchange {
+        String run(InputStream in, OutputStream out) throws IOException;
+    }
+
+    private String exchange(int port, AdbIdentity identity, Cancellation cancellation,
+            Exchange exchange) throws IOException, GeneralSecurityException {
         Socket socket = new Socket();
         try {
             cancellation.attach(socket);
@@ -127,8 +192,18 @@ final class AdbGrantClient {
                 }
                 write(socket.getOutputStream(), A_STLS, A_STLS_VERSION, 0, new byte[0]);
                 try (TlsChannel channel = tls.handshake(socket, identity)) {
-                    return runCommands(channel.input(), channel.output(), command, extra,
-                            cancellation);
+                    try {
+                        reply = read(channel.input());
+                    } catch (IOException e) {
+                        // adbd checks the client key after our Finished and then alerts or closes.
+                        throw FixedPortClient.rejectedAfterHandshake(e, deadline.expired())
+                                ? new FixedPortClient.UnauthorizedException(
+                                        "adbd ended the connection: " + e) : e;
+                    }
+                    if (reply.command != A_CNXN) {
+                        throw new IOException("adbd did not accept the connection");
+                    }
+                    return exchange.run(channel.input(), channel.output());
                 }
             }
         } finally {
@@ -139,9 +214,6 @@ final class AdbGrantClient {
 
     private static String runCommands(InputStream in, OutputStream out, String command,
             List<String> optional, Cancellation cancellation) throws IOException {
-        if (read(in).command != A_CNXN) {
-            throw new IOException("adbd did not accept the connection");
-        }
         // The last point where a cancel keeps the command from going out at all.
         cancellation.startCommand();
         String output = runCommand(in, out, LOCAL_ID, command);

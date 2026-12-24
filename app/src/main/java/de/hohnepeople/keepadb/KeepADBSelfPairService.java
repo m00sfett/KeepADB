@@ -108,7 +108,7 @@ public final class KeepADBSelfPairService extends Service {
 
         void cancel();
 
-        SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
+        SelfPairSession.Result run(String code, Set<OptionalGrant> optional, boolean keepKey,
                 SelfPairSession.PairedListener onPaired) throws InterruptedException;
     }
 
@@ -123,6 +123,7 @@ public final class KeepADBSelfPairService extends Service {
     private static final String ACTION_CANCEL = "de.hohnepeople.keepadb.selfpair.CANCEL";
     private static final String EXTRA_CODE = "code";
     private static final String EXTRA_OPTIONAL = "optional";
+    private static final String EXTRA_KEEP_KEY = "keep_key";
     static final String CHANNEL_ID = "keepadb_selfpair";
     private static final String TOKEN_SCHEME = "keepadb-selfpair:";
     private static final String GROUP = "keepadb_selfpair";
@@ -154,8 +155,9 @@ public final class KeepADBSelfPairService extends Service {
 
             @Override
             public SelfPairSession.Result run(String code, Set<OptionalGrant> optional,
-                    SelfPairSession.PairedListener paired) throws InterruptedException {
-                return session.run(code, optional, paired);
+                    boolean keepKey, SelfPairSession.PairedListener paired)
+                    throws InterruptedException {
+                return session.run(code, optional, keepKey, paired);
             }
         };
     };
@@ -178,6 +180,8 @@ public final class KeepADBSelfPairService extends Service {
     private Runner runner;
     private String runId;
     private Set<OptionalGrant> optional = EnumSet.noneOf(OptionalGrant.class);
+    /** #1268: the user ticked that the pairing key stays for a later reset. */
+    private boolean keepKey;
     /**
      * #1133: the permission was there before this run (a run that only restores optional items).
      * Then its presence proves nothing, and only an attempt that paired can have done anything.
@@ -202,15 +206,20 @@ public final class KeepADBSelfPairService extends Service {
         OBSERVERS.remove(observer);
     }
 
-    /** Starts a run that also sends the commands of the ticked {@code optional} items (#1123). */
-    static void start(Context context, Set<OptionalGrant> optional) {
+    /**
+     * Starts a run that also sends the commands of the ticked {@code optional} items (#1123) and,
+     * with {@code keepKey}, keeps its pairing key for a later reset (#1268).
+     */
+    static void start(Context context, Set<OptionalGrant> optional, boolean keepKey) {
         ArrayList<String> names = new ArrayList<>();
         for (OptionalGrant grant : optional) {
             names.add(grant.name());
         }
-        context.startForegroundService(
-                new Intent(context, KeepADBSelfPairService.class).setAction(ACTION_START)
-                        .putStringArrayListExtra(EXTRA_OPTIONAL, names));
+        Context app = context.getApplicationContext();
+        KeepADBResetService.cancelThen(() -> app.startForegroundService(
+                new Intent(app, KeepADBSelfPairService.class).setAction(ACTION_START)
+                        .putStringArrayListExtra(EXTRA_OPTIONAL, names)
+                        .putExtra(EXTRA_KEEP_KEY, keepKey)));
     }
 
     /** What the current or last run of this process was asked to set up besides the grant. */
@@ -351,6 +360,12 @@ public final class KeepADBSelfPairService extends Service {
         }
     }
 
+    private static void forgetPaired(String fingerprint) {
+        synchronized (PAIRED) {
+            PAIRED.remove(fingerprint);
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -367,7 +382,8 @@ public final class KeepADBSelfPairService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_START.equals(action)) {
-            begin(parseOptional(intent.getStringArrayListExtra(EXTRA_OPTIONAL)));
+            begin(parseOptional(intent.getStringArrayListExtra(EXTRA_OPTIONAL)),
+                    intent.getBooleanExtra(EXTRA_KEEP_KEY, false));
         } else if (ACTION_CODE.equals(action) && runner != null) {
             Uri data = intent.getData();
             if (data == null || runId == null || !(TOKEN_SCHEME + runId).equals(data.toString())) {
@@ -384,7 +400,7 @@ public final class KeepADBSelfPairService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void begin(Set<OptionalGrant> ticked) {
+    private void begin(Set<OptionalGrant> ticked, boolean keep) {
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
                 getString(R.string.selfpair_channel_name), NotificationManager.IMPORTANCE_HIGH));
@@ -399,6 +415,7 @@ public final class KeepADBSelfPairService extends Service {
         owner = this;
         runId = UUID.randomUUID().toString();
         optional = ticked;
+        keepKey = keep;
         requested = Collections.unmodifiableSet(ticked);
         grantedAtStart = checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 == PackageManager.PERMISSION_GRANTED;
@@ -448,10 +465,11 @@ public final class KeepADBSelfPairService extends Service {
         final Runner running = runner;
         final String run = runId;
         final Set<OptionalGrant> ticked = optional;
+        final boolean keep = keepKey;
         final Context app = getApplicationContext();
         KeepADBSelfPairCleanup.manage(run);
         try {
-            worker.execute(() -> attempt(app, running, run, code, ticked));
+            worker.execute(() -> attempt(app, running, run, code, ticked, keep));
         } catch (RejectedExecutionException e) {
             // The executor is shutting down: this attempt never starts, so it ends here.
             onFinished(run, null, new KeepADBSelfPairCleanup.Settlement(
@@ -464,10 +482,11 @@ public final class KeepADBSelfPairService extends Service {
      * in, and its result goes back through the main thread under the id of its run.
      */
     private void attempt(Context app, Runner running, String run, String code,
-            Set<OptionalGrant> ticked) {
+            Set<OptionalGrant> ticked, boolean keepKey) {
         SelfPairSession.Result result = null;
+        final boolean keep = keepKey && KeepADBResetKey.expect(app);
         try {
-            result = running.run(code, ticked, fingerprint -> {
+            result = running.run(code, ticked, keep, fingerprint -> {
                 rememberPaired(fingerprint);
                 // From here on the grant may be sent: the cleanup needs an owner on disk first.
                 // No owner on disk, or a run that is no longer current: no grant. A user who
@@ -484,6 +503,14 @@ public final class KeepADBSelfPairService extends Service {
             Log.w(TAG, "self-pairing failed unexpectedly", e);
         } finally {
             final SelfPairSession.Result finished = result;
+            if (keep && finished != null && finished.keyKept) {
+                KeepADBResetKey.sync(app);
+                // This entry is still needed, so it is not one of those the user may remove.
+                forgetPaired(finished.fingerprint);
+            } else if (keep) {
+                // The session tried already; if this fails too, the mark stays for the next start.
+                KeepADBResetKey.delete(app);
+            }
             final KeepADBSelfPairCleanup.Settlement settlement =
                     KeepADBSelfPairCleanup.settleDetailed(app, run);
             MAIN.post(() -> onFinished(run, finished, settlement));
@@ -684,6 +711,10 @@ public final class KeepADBSelfPairService extends Service {
             text.append('\n').append(context.getString(R.string.selfpair_done_off));
         } else if (done.cleanup == Cleanup.STILL_ON) {
             text.append('\n').append(context.getString(R.string.selfpair_done_still_on));
+        }
+        String kept = KeepADBResetKey.fingerprint(context);
+        if (kept != null) {
+            text.append('\n').append(context.getString(R.string.reset_key_stored, kept));
         }
         appendRemovable(context, text, done.fingerprints);
         return builder(context, text.toString()).build();

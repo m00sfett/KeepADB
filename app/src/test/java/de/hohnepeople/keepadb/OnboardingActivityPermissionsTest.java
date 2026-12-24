@@ -249,6 +249,46 @@ public class OnboardingActivityPermissionsTest {
         assertFalse(location.isChecked());
     }
 
+    /** #1268: the key is discarded unless the user ticks the box, on every start anew. */
+    @Test
+    public void theKeyIsKeptOnlyWhenTickedForThisRun() {
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertFalse(checkBox(assistant, R.string.selfpair_keep_key).isChecked());
+        button(assistant, context.getString(R.string.selfpair_start_button)).performClick();
+        assertFalse(shadowOf((Application) context).getNextStartedService()
+                .getBooleanExtra("keep_key", true));
+        checkBox(assistant, R.string.selfpair_keep_key).performClick();
+        button(assistant, context.getString(R.string.selfpair_start_button)).performClick();
+        assertTrue(shadowOf((Application) context).getNextStartedService()
+                .getBooleanExtra("keep_key", false));
+        assertFalse("not carried into the next visit", checkBox(
+                open(permissionsStepIntent()), R.string.selfpair_keep_key).isChecked());
+    }
+
+    /** #1268: after the grant the kept key is named, with its expiry and the way to avoid it. */
+    @Test
+    public void aKeptKeyIsNamedWithItsExpiryUntilTheTimeLimitIsOff() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putString("reset_key_fingerprint", "AA:BB").commit();
+        Settings.Global.putLong(context.getContentResolver(), KeepADBPairingTimeout.SETTING,
+                7 * 86_400_000L);
+        OnboardingActivity assistant = open(permissionsStepIntent());
+        assertTrue(allText(assistant).contains(
+                context.getString(R.string.reset_key_stored, "AA:BB")));
+        assertTrue(allText(assistant).contains(
+                context.getString(R.string.reset_key_expires, "7 days")));
+        button(assistant, context.getString(R.string.pairing_timeout_toggle)).performClick();
+        assertTrue("the risk dialog asks first",
+                org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().isShowing());
+
+        Settings.Global.putLong(context.getContentResolver(), KeepADBPairingTimeout.SETTING, 0);
+        assistant = open(permissionsStepIntent());
+        assertTrue(allText(assistant).contains(
+                context.getString(R.string.reset_key_stored, "AA:BB")));
+        assertNull(findButton(assistant, context.getString(R.string.pairing_timeout_toggle)));
+    }
+
     /** #1126 review: leaving the step and coming back is a new visit, so it starts unticked. */
     @Test
     public void comingBackToTheStepStartsUnticked() {

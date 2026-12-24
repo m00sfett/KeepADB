@@ -56,6 +56,10 @@ final class OnboardingSystemPermissionHelp {
      */
     private final Set<OptionalGrant> ticked = EnumSet.noneOf(OptionalGrant.class);
     private static final String STATE_OPTIONAL = "onboarding_perm_self_pair_optional";
+    /** #1268: keep the pairing key for a later reset; like {@link #ticked}, never remembered. */
+    private boolean keepKey;
+    private static final String STATE_KEEP_KEY = "onboarding_perm_self_pair_keep_key";
+    private android.app.AlertDialog timeoutDialog;
     /** Set by {@link #restore}: the next build is a recreation, not a new visit. */
     private boolean keepTicked;
 
@@ -73,8 +77,16 @@ final class OnboardingSystemPermissionHelp {
      */
     void attach(Activity activity) {
         host = activity;
-        if (!keepTicked) ticked.clear();
+        if (!keepTicked) {
+            ticked.clear();
+            keepKey = false;
+        }
         keepTicked = false;
+    }
+
+    void destroy() {
+        if (timeoutDialog != null) timeoutDialog.dismiss();
+        timeoutDialog = null;
     }
 
     void save(Bundle out) {
@@ -88,6 +100,7 @@ final class OnboardingSystemPermissionHelp {
         ArrayList<String> names = new ArrayList<>();
         for (OptionalGrant grant : ticked) names.add(grant.name());
         out.putStringArrayList(STATE_OPTIONAL, names);
+        out.putBoolean(STATE_KEEP_KEY, keepKey);
     }
 
     void restore(Bundle in) {
@@ -100,6 +113,7 @@ final class OnboardingSystemPermissionHelp {
         restoreOpen = in.getBoolean(STATE_RESTORE_OPEN, false);
         ticked.clear();
         ticked.addAll(KeepADBSelfPairService.parseOptional(in.getStringArrayList(STATE_OPTIONAL)));
+        keepKey = in.getBoolean(STATE_KEEP_KEY, false);
         keepTicked = true;
     }
 
@@ -142,6 +156,7 @@ final class OnboardingSystemPermissionHelp {
             row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_intro)));
             addRemovableNotes(row, selfPair);
             addOptionalChecklist(row, true);
+            addKeepKeyChoice(row);
             addStartBlockers(row);
             row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), true,
                     v -> startSelfPair()));
@@ -173,6 +188,7 @@ final class OnboardingSystemPermissionHelp {
             return;
         }
         addResult(row);
+        addKeptKeyNotes(row);
         if (OnboardingPermissions.isLocationGranted(host)
                 && KeepADBBackgroundLocation.isGranted(host)
                 && KeepADBBatteryOptimization.isExempt(host)) {
@@ -186,12 +202,45 @@ final class OnboardingSystemPermissionHelp {
         if (!restoreOpen) return;
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_restore_intro)));
         addOptionalChecklist(row, false);
+        addKeepKeyChoice(row);
         addStartBlockers(row);
         restoreButton = OnboardingActionSteps.button(host,
                 host.getString(R.string.selfpair_restore_button), true, v -> startSelfPair());
-        // Only the optional items are missing: a run without one would do nothing.
-        restoreButton.setEnabled(!ticked.isEmpty());
+        updateRestoreButton();
         row.addView(restoreButton);
+    }
+
+    /**
+     * #1268: the pairing key is discarded unless the user ticks this. A stored key stays until it
+     * is deleted in the settings, so there is nothing to choose while there is one.
+     */
+    private void addKeepKeyChoice(LinearLayout row) {
+        if (KeepADBResetKey.isStored(host)) return;
+        checkItem(row, R.string.selfpair_keep_key, R.string.selfpair_keep_key_why, keepKey,
+                (box, checked) -> {
+                    keepKey = checked;
+                    updateRestoreButton();
+                });
+    }
+
+    /**
+     * #1268: which entry the kept key has under paired devices and, while Android's time limit
+     * applies, that the pairing expires, with the way to keep all pairings.
+     */
+    private void addKeptKeyNotes(LinearLayout row) {
+        String fingerprint = KeepADBResetKey.fingerprint(host);
+        if (fingerprint == null) return;
+        row.addView(OnboardingActionSteps.muted(host,
+                host.getString(R.string.reset_key_stored, fingerprint)));
+        Long limit = KeepADBPairingTimeout.read(host);
+        if (!KeepADBPairingTimeout.expires(limit)) return;
+        row.addView(OnboardingActionSteps.body(host, host.getString(R.string.reset_key_expires,
+                KeepADBPairingTimeout.duration(host.getResources(), limit))));
+        row.addView(OnboardingActionSteps.button(host,
+                host.getString(R.string.pairing_timeout_toggle), false, v -> {
+                    destroy();
+                    timeoutDialog = KeepADBPairingTimeoutSection.showRiskDialog(host, render);
+                }));
     }
 
     /** Why the last tap on start did not start: no Wi-Fi, or no notifications for the code. */
@@ -287,6 +336,14 @@ final class OnboardingSystemPermissionHelp {
      * box's own label, so the whole item is one touch target and is read as one.
      */
     private CheckBox optionalBox(LinearLayout row, OptionalGrant grant, int titleRes, int whyRes) {
+        return checkItem(row, titleRes, whyRes, ticked.contains(grant), (view, checked) -> {
+            // The locked location box mirrors background location; it is not a choice of its own.
+            if (view.isEnabled()) tick(grant, checked);
+        });
+    }
+
+    private CheckBox checkItem(LinearLayout row, int titleRes, int whyRes, boolean checked,
+            android.widget.CompoundButton.OnCheckedChangeListener listener) {
         String title = host.getString(titleRes);
         android.text.SpannableStringBuilder label = new android.text.SpannableStringBuilder(title)
                 .append('\n');
@@ -304,15 +361,12 @@ final class OnboardingSystemPermissionHelp {
         box.setMinHeight(OnboardingActionSteps.dp(host, 48));
         box.setPadding(box.getPaddingLeft(), OnboardingActionSteps.dp(host, 6),
                 box.getPaddingRight(), OnboardingActionSteps.dp(host, 6));
-        box.setChecked(ticked.contains(grant));
+        box.setChecked(checked);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.topMargin = OnboardingActionSteps.dp(host, 4);
         row.addView(box, params);
-        box.setOnCheckedChangeListener((view, checked) -> {
-            // The locked location box mirrors background location; it is not a choice of its own.
-            if (view.isEnabled()) tick(grant, checked);
-        });
+        box.setOnCheckedChangeListener(listener);
         return box;
     }
 
@@ -322,7 +376,12 @@ final class OnboardingSystemPermissionHelp {
         } else {
             ticked.remove(grant);
         }
-        if (restoreButton != null) restoreButton.setEnabled(!ticked.isEmpty());
+        updateRestoreButton();
+    }
+
+    /** Only optional items are missing: a run without one, or a key to keep, would do nothing. */
+    private void updateRestoreButton() {
+        if (restoreButton != null) restoreButton.setEnabled(!ticked.isEmpty() || keepKey);
     }
 
     /**
@@ -425,9 +484,10 @@ final class OnboardingSystemPermissionHelp {
         }
         selfPairPending = false;
         selfPairNeedsNotifications = false;
-        KeepADBSelfPairService.start(host, EnumSet.copyOf(ticked));
+        KeepADBSelfPairService.start(host, EnumSet.copyOf(ticked), keepKey);
         // The choice was for this run; the next one starts unticked (#1135 review).
         ticked.clear();
+        keepKey = false;
     }
 
     private void openDeveloperOptions() {
