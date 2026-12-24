@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android 不再接受已儲存的金鑰。未使用的配對會到期，預設為 7 天後。</string>
     <string name="reset_failed_connection">KeepADB 無法透過 Wifi-ADB 收回全部權限。</string>
     <string name="reset_nothing_deleted">未刪除任何內容。仍然有效：</string>
+    <string name="reset_data_kept">存取權已收回，但應用程式資料仍然存在。</string>
     <string name="selfpair_keep_key">保留配對金鑰以便日後重設</string>
     <string name="selfpair_keep_key_why">這樣「重設應用程式」不必重新配對即可收回這些權限。金鑰保留在這支手機上，但可授予對手機的完整 ADB 存取權。若不勾選，KeepADB 會在授權後立即捨棄金鑰。</string>
     <string name="reset_key_stored">「重設應用程式」的配對金鑰已儲存在這支手機上。請保留已配對裝置中的「KeepADB-reset」項目。指紋：%1$s</string>

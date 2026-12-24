@@ -25,20 +25,22 @@ final class KeepADBReset {
 
     private KeepADBReset() {}
 
-    /** What is active right now and would survive a plain reset; read from Android. */
+    /**
+     * What is active right now and would survive a plain reset; read from Android. What Android
+     * does not say counts as active.
+     */
     static Set<RevokeItem> revocable(Context context) {
         Set<RevokeItem> items = EnumSet.noneOf(RevokeItem.class);
         if (KeepADB.hasPermission(context)) items.add(RevokeItem.SYSTEM_PERMISSION);
-        if (KeepADBBatteryOptimization.isExempt(context)) items.add(RevokeItem.BATTERY);
+        if (!Boolean.FALSE.equals(KeepADBBatteryOptimization.isExemptOrNull(context))) {
+            items.add(RevokeItem.BATTERY);
+        }
         return items;
     }
 
-    /** Which of {@code items} Android still shows as active; what is unreadable counts as such. */
+    /** Which of {@code items} are still active, in the same sense. */
     static Set<RevokeItem> remaining(Context context, Set<RevokeItem> items) {
         Set<RevokeItem> left = revocable(context);
-        if (!Boolean.FALSE.equals(KeepADBBatteryOptimization.isExemptOrNull(context))) {
-            left.add(RevokeItem.BATTERY);
-        }
         if (!Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING))) {
             left.add(RevokeItem.WIFI_ADB_OFF);

@@ -290,7 +290,10 @@ public class KeepADBResetTest {
         idle();
         runWorker();
         assertEquals(0, cleared);
-        assertEquals("nothing is left to report", Phase.IDLE, KeepADBResetService.status().phase);
+        KeepADBResetService.Status status = KeepADBResetService.status();
+        assertEquals("all is gone but the data: say so", Phase.FAILED, status.phase);
+        assertTrue(status.left.isEmpty());
+        assertFalse(status.isActive());
     }
 
     @Test
@@ -303,6 +306,9 @@ public class KeepADBResetTest {
 
         KeepADBResetService service = deliver(late);
         assertTrue(shadowOf(service).isStoppedBySelf());
+        assertEquals("Android demands it after startForegroundService",
+                KeepADBResetService.NOTIFICATION_ID,
+                shadowOf(service).getLastForegroundNotificationId());
         assertTrue(worker.isEmpty());
         assertEquals(0, cleared);
     }
@@ -374,13 +380,59 @@ public class KeepADBResetTest {
         assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
     }
 
+    /** The user switches it off after the reset looked, but before it switches it on. */
+    @Test
+    public void anOffInTheMomentBeforeTheSwitchOnWins() {
+        KeepADB.recordExplicitIntent(context, true);
+        boolean[] decided = {false};
+        Context racing = new ContextWrapper(context) {
+            @Override
+            public Context getApplicationContext() {
+                return this;
+            }
+
+            @Override
+            public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+                if ("keepadb_selfpair".equals(name) && !decided[0]) {
+                    decided[0] = true;
+                    KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+                }
+                return super.getSharedPreferences(name, mode);
+            }
+        };
+        assertFalse(KeepADBSelfPairCleanup.beginReset(racing, "run", true, false));
+        assertTrue(decided[0]);
+        assertFalse("not switched on against the user", gateway.isEnabled(context));
+        assertTrue(KeepADBSelfPairCleanup.endReset(context, "run"));
+        assertFalse("the newer choice stays", KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    @Test
+    public void anotherPairingFlowStartsOnlyOnceTheResetHasPutEverythingBack() {
+        boolean[] onAtStart = {true};
+        script = items -> {
+            KeepADBResetService.cancelThen(() -> onAtStart[0] = gateway.isEnabled(context));
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        worker.poll().run();
+        idle();
+        assertTrue("still waiting", onAtStart[0]);
+        runWorker();
+        assertTrue(wifiAdbOnDuringAttempt);
+        assertFalse("off again before it started", onAtStart[0]);
+
+        KeepADBResetService.cancelThen(() -> onAtStart[0] = true);
+        assertTrue("at once without a reset", onAtStart[0]);
+    }
+
     @Test
     public void theNextProcessPutsBackWhatAKilledResetChanged() {
         KeepADB.recordExplicitIntent(context, true);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
-        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed", true));
-        KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING);
-        KeepADB.recordExplicitIntent(context, false);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed", true, true));
+        assertTrue(gateway.isEnabled(context));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
 
         // A new process knows nothing but the disk.
         KeepADBSelfPairCleanup.setDeferrerForTesting(null);
@@ -600,6 +652,39 @@ public class KeepADBResetTest {
         box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
         assertEquals(context.getString(R.string.reset_action_pair), positive(dialog));
         assertTrue(text(dialog).contains("adb shell settings put global adb_wifi_enabled 0"));
+    }
+
+    /** Between the last look and the tap, Android may stop answering or change its mind. */
+    @Test
+    public void theRunGetsExactlyWhatWasTicked() {
+        storeKey();
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        AlertDialog dialog = openDialog(open(null));
+        active(true, false);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(EnumSet.allOf(RevokeItem.class), asked);
+    }
+
+    @Test
+    public void backAtWorkCancelsBeforeAResultThatIsAlreadyQueued() {
+        script = takesBackEverything(null);
+        AlertDialog dialog = openDialog(open(null));
+        startService(EnumSet.allOf(RevokeItem.class), false);
+        worker.poll().run(); // its result now waits in the main thread's queue
+        dialog.cancel();
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_data_kept)));
+    }
+
+    @Test
+    public void aKeyThatWasNeverConfirmedIsNotUsed() {
+        KeepADBResetKey.expect(context);
+        AlertDialog dialog = openDialog(open(null));
+        assertEquals(context.getString(R.string.reset_action_pair), positive(dialog));
     }
 
     @Test

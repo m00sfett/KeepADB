@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android ya no acepta la clave guardada. Las vinculaciones sin usar caducan, de forma predeterminada a los 7 días.</string>
     <string name="reset_failed_connection">KeepADB no pudo retirar todo a través de Wifi-ADB.</string>
     <string name="reset_nothing_deleted">No se ha eliminado nada. Sigue activo:</string>
+    <string name="reset_data_kept">Se ha retirado el acceso, pero los datos de la aplicación siguen ahí.</string>
     <string name="selfpair_keep_key">Conservar la clave de vinculación para restablecer más adelante</string>
     <string name="selfpair_keep_key_why">“Restablecer la aplicación” podrá retirar estos permisos sin vincular de nuevo. La clave permanece en este teléfono, pero da acceso ADB completo a él. Si no lo marcas, KeepADB la descarta justo después de conceder el permiso.</string>
     <string name="reset_key_stored">La clave de vinculación para “Restablecer la aplicación” está guardada en este teléfono. Conserva su entrada “KeepADB-reset” en los dispositivos vinculados. Huella digital: %1$s</string>

@@ -177,6 +177,7 @@
     <string name="reset_failed_key">O Android não aceita mais a chave salva. Pareamentos não usados expiram, por padrão após 7 dias.</string>
     <string name="reset_failed_connection">O KeepADB não conseguiu revogar tudo pelo Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Nada foi excluído. Ainda ativo:</string>
+    <string name="reset_data_kept">O acesso foi retirado, mas os dados do app ainda estão lá.</string>
     <string name="selfpair_keep_key">Manter a chave de pareamento para uma redefinição futura</string>
     <string name="selfpair_keep_key_why">“Redefinir o app” poderá então revogar essas permissões sem um novo pareamento. A chave fica neste telefone, mas dá acesso ADB total a ele. Sem essa marcação, o KeepADB descarta a chave logo após a concessão.</string>
     <string name="reset_key_stored">A chave de pareamento para “Redefinir o app” está salva neste telefone. Mantenha a entrada “KeepADB-reset” em dispositivos pareados. Impressão digital: %1$s</string>

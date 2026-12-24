@@ -52,7 +52,7 @@ public final class KeepADBResetService extends Service {
         final Phase phase;
         final boolean pairing;
         final SelfPairSession.Failure failure;
-        /** After a failure: what was to be taken back and is still active. */
+        /** After a failure: what is still active. Empty: only the app's data is still there. */
         final Set<RevokeItem> left;
 
         Status(Phase phase, boolean pairing, SelfPairSession.Failure failure,
@@ -95,6 +95,8 @@ public final class KeepADBResetService extends Service {
     private static final long IDLE_TIMEOUT_MS = 10 * 60 * 1000;
     /** Android shows a change a moment after the command; and adbd may drop before it reports. */
     private static final long VERIFY_MS = 5_000;
+    /** After a cancel, which may have come a moment after a command was sent. */
+    private static final long VERIFY_CANCELLED_MS = 2_000;
     private static final long VERIFY_STEP_MS = 250;
     /** How often a start looks whether a cancelled attempt of another pairing flow has ended. */
     private static final long BUSY_STEP_MS = 250;
@@ -154,6 +156,8 @@ public final class KeepADBResetService extends Service {
 
     private static final Runnable IDLE_TIMEOUT = KeepADBResetService::cancel;
     private static Run current;
+    /** What waits for the end of a cancelled run, see {@link #cancelThen}. */
+    private static Runnable afterwards;
 
     static Status status() {
         return status;
@@ -206,6 +210,16 @@ public final class KeepADBResetService extends Service {
         return first;
     }
 
+    /** For the other pairing flows: {@code next} starts once a reset has put everything back. */
+    static void cancelThen(Runnable next) {
+        cancel();
+        if (current == null) {
+            next.run();
+        } else {
+            afterwards = next;
+        }
+    }
+
     /** Switching Wifi-ADB off is the one thing the app can do itself, while it may. */
     static boolean needsAdb(Context context, Set<RevokeItem> items) {
         return !items.equals(EnumSet.of(RevokeItem.WIFI_ADB_OFF))
@@ -222,6 +236,7 @@ public final class KeepADBResetService extends Service {
         worker = executor == null ? Executors.newSingleThreadExecutor() : executor;
         status = IDLE;
         current = null;
+        afterwards = null;
         MAIN.removeCallbacks(IDLE_TIMEOUT);
     }
 
@@ -320,34 +335,20 @@ public final class KeepADBResetService extends Service {
         Context app = run.service.getApplicationContext();
         worker.execute(() -> {
             Set<RevokeItem> before = KeepADBReset.remaining(app, run.items);
-            Outcome outcome = takeBack(app, run, runner, code);
-            MAIN.post(() -> onTakenBack(app, run, before, outcome));
+            SelfPairSession.Failure failure = takeBack(app, run, runner, code);
+            MAIN.post(() -> onTakenBack(app, run, before, failure));
         });
     }
 
-    private static final class Outcome {
-        final SelfPairSession.Failure failure;
-        final Set<RevokeItem> left;
-
-        Outcome(SelfPairSession.Failure failure, Set<RevokeItem> left) {
-            this.failure = failure;
-            this.left = left;
-        }
-    }
-
     /** On the worker. What it changes besides, {@link KeepADBSelfPairCleanup#endReset} puts back. */
-    private static Outcome takeBack(Context app, Run run, Runner runner, String code) {
+    private static SelfPairSession.Failure takeBack(Context app, Run run, Runner runner, String code) {
         boolean needsAdb = needsAdb(app, run.items);
         boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
-        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id, switchOn)) {
-            return new Outcome(failure, KeepADBReset.remaining(app, run.items));
-        }
-        if (switchOn) KeepADB.setEnabled(app, true, KeepADB.SOURCE_SELF_PAIRING);
-        if (run.items.contains(RevokeItem.WIFI_ADB_OFF)) {
-            // Keep-Alive must not switch it on again between the command and the reset.
-            KeepADB.recordExplicitIntent(app, false);
+        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id, switchOn,
+                run.items.contains(RevokeItem.WIFI_ADB_OFF))) {
+            return failure;
         }
         try {
             if (needsAdb) {
@@ -365,48 +366,46 @@ public final class KeepADBResetService extends Service {
         // did not: only what Android shows now counts.
         boolean mayHaveRun = failure == null
                 || failure == SelfPairSession.Failure.GRANT_UNCONFIRMED;
-        long until = SystemClock.elapsedRealtime() + (mayHaveRun ? VERIFY_MS : 0);
-        Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
-        while (!left.isEmpty() && !run.cancelled && SystemClock.elapsedRealtime() < until) {
+        long until = SystemClock.elapsedRealtime() + (run.cancelled ? VERIFY_CANCELLED_MS
+                : mayHaveRun ? VERIFY_MS : 0);
+        while (SystemClock.elapsedRealtime() < until
+                && !KeepADBReset.remaining(app, run.items).isEmpty()) {
             SystemClock.sleep(VERIFY_STEP_MS);
-            left = KeepADBReset.remaining(app, run.items);
         }
-        return new Outcome(failure, left);
+        return failure;
     }
 
     /**
      * The only place a run deletes the data. On the main thread, like every cancel, so none can
-     * come in between; and Android's state may have changed since the worker read it.
+     * come in between, and with what Android shows right now, not what the worker saw.
      */
-    private static boolean clear(Context app, Run run, Outcome outcome) {
-        return !run.cancelled && outcome.left.isEmpty()
-                && KeepADBReset.remaining(app, run.items).isEmpty()
+    private static boolean clear(Context app, Run run) {
+        return !run.cancelled && KeepADBReset.remaining(app, run.items).isEmpty()
                 && KeepADBReset.clearAppData(app);
     }
 
     private static void onTakenBack(Context app, Run run, Set<RevokeItem> before,
-            Outcome outcome) {
-        if (clear(app, run, outcome)) return; // Android ends the process.
+            SelfPairSession.Failure failure) {
+        if (clear(app, run)) return; // Android ends the process.
         worker.execute(() -> {
-            boolean restored = KeepADBSelfPairCleanup.endReset(app, run.id);
-            Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
-            boolean takenBack = !left.containsAll(before);
-            // On only because of this reset, and out of the app's reach now.
-            if (!restored) left.add(RevokeItem.WIFI_ADB_OFF);
-            MAIN.post(() -> onSettled(app, run, new Outcome(outcome.failure, left), takenBack));
+            boolean putBack = KeepADBSelfPairCleanup.endReset(app, run.id);
+            MAIN.post(() -> onSettled(app, run, before, failure, putBack));
         });
     }
 
-    private static void onSettled(Context app, Run run, Outcome outcome, boolean takenBack) {
-        if (run != current || clear(app, run, outcome)) return;
+    private static void onSettled(Context app, Run run, Set<RevokeItem> before,
+            SelfPairSession.Failure failure, boolean putBack) {
+        if (run != current || clear(app, run)) return;
         run.working = false;
-        if (run.cancelled && !takenBack || outcome.left.isEmpty()) {
+        Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
+        if (run.cancelled && left.containsAll(before)) {
             end(run, IDLE);
             return;
         }
-        boolean again = run.pairing && !run.cancelled;
-        Status failed = new Status(again ? phaseOf(outcome.failure) : Phase.FAILED, again,
-                outcome.failure, outcome.left);
+        // On only because of this reset, and out of the app's reach now.
+        if (!putBack) left.add(RevokeItem.WIFI_ADB_OFF);
+        boolean again = run.pairing && !run.cancelled && !left.isEmpty();
+        Status failed = new Status(again ? phaseOf(failure) : Phase.FAILED, again, failure, left);
         if (again) {
             // The pairing window can be opened again; the next code starts another attempt.
             publish(failed);
@@ -497,6 +496,15 @@ public final class KeepADBResetService extends Service {
         if (run.service != null) {
             run.service.stopForeground(STOP_FOREGROUND_REMOVE);
             run.service.stopSelf();
+        }
+        Runnable next = afterwards;
+        afterwards = null;
+        if (next == null) return;
+        try {
+            next.run();
+        } catch (IllegalStateException e) {
+            // The app went to the background meanwhile; the user can start it again there.
+            Log.w(TAG, "cannot start the pairing that waited for the reset", e);
         }
     }
 

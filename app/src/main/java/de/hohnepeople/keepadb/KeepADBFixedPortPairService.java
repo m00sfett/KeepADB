@@ -88,9 +88,9 @@ public final class KeepADBFixedPortPairService extends Service {
     private boolean working;
 
     static void start(Context context) {
-        KeepADBResetService.cancel();
-        context.startForegroundService(new Intent(context, KeepADBFixedPortPairService.class)
-                .setAction(ACTION_START));
+        Context app = context.getApplicationContext();
+        KeepADBResetService.cancelThen(() -> app.startForegroundService(
+                new Intent(app, KeepADBFixedPortPairService.class).setAction(ACTION_START)));
     }
 
     /** Until a cancelled attempt has ended, too. */

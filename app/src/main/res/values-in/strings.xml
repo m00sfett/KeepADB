@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android tidak lagi menerima kunci yang tersimpan. Penyambungan yang tidak digunakan akan kedaluwarsa, secara default setelah 7 hari.</string>
     <string name="reset_failed_connection">KeepADB tidak dapat mencabut semuanya melalui Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Tidak ada yang dihapus. Masih aktif:</string>
+    <string name="reset_data_kept">Akses telah dicabut, tetapi data aplikasi masih ada.</string>
     <string name="selfpair_keep_key">Simpan kunci penyambungan untuk setel ulang nanti</string>
     <string name="selfpair_keep_key_why">“Setel ulang aplikasi” kemudian dapat mencabut izin ini tanpa penyambungan baru. Kunci tetap berada di ponsel ini, tetapi memberikan akses ADB penuh ke ponsel ini. Tanpa centang, KeepADB membuang kunci segera setelah izin diberikan.</string>
     <string name="reset_key_stored">Kunci penyambungan untuk “Setel ulang aplikasi” tersimpan di ponsel ini. Pertahankan entri “KeepADB-reset” di perangkat yang tersambung. Sidik jari: %1$s</string>

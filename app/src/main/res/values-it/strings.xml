@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android non accetta più la chiave salvata. Gli accoppiamenti inutilizzati scadono, per impostazione predefinita dopo 7 giorni.</string>
     <string name="reset_failed_connection">KeepADB non è riuscita a revocare tutto tramite Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Non è stato eliminato nulla. Ancora attivo:</string>
+    <string name="reset_data_kept">L’accesso è stato revocato, ma i dati dell’app sono ancora presenti.</string>
     <string name="selfpair_keep_key">Conserva la chiave di accoppiamento per un ripristino futuro</string>
     <string name="selfpair_keep_key_why">“Ripristina l’app” potrà così revocare queste autorizzazioni senza un nuovo accoppiamento. La chiave resta su questo telefono, ma dà accesso ADB completo al dispositivo. Senza la spunta KeepADB la elimina subito dopo la concessione.</string>
     <string name="reset_key_stored">La chiave di accoppiamento per “Ripristina l’app” è salvata su questo telefono. Conserva la sua voce “KeepADB-reset” tra i dispositivi accoppiati. Impronta: %1$s</string>

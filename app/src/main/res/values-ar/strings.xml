@@ -177,6 +177,7 @@
     <string name="reset_failed_key">لم يعد Android يقبل المفتاح المحفوظ. تنتهي صلاحية الاقترانات غير المستخدمة، بعد 7 أيام افتراضيًا.</string>
     <string name="reset_failed_connection">تعذّر على KeepADB سحب كل شيء عبر Wifi-ADB.</string>
     <string name="reset_nothing_deleted">لم يُحذف أي شيء. ما زال ساريًا:</string>
+    <string name="reset_data_kept">سُحب الوصول، لكن بيانات التطبيق ما زالت موجودة.</string>
     <string name="selfpair_keep_key">الاحتفاظ بمفتاح الاقتران لإعادة ضبط لاحقة</string>
     <string name="selfpair_keep_key_why">يستطيع «إعادة ضبط التطبيق» عندئذ سحب هذه الأذونات دون اقتران جديد. يبقى المفتاح على هذا الهاتف، لكنه يمنح وصول ADB كاملًا إليه. من دون هذه العلامة يتخلص KeepADB من المفتاح بعد منح الإذن مباشرة.</string>
     <string name="reset_key_stored">مفتاح الاقتران الخاص بـ «إعادة ضبط التطبيق» محفوظ على هذا الهاتف. احتفظ بإدخاله «KeepADB-reset» ضمن الأجهزة المقترنة. البصمة: %1$s</string>

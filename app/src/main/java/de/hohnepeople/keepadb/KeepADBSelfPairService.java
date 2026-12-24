@@ -211,15 +211,15 @@ public final class KeepADBSelfPairService extends Service {
      * with {@code keepKey}, keeps its pairing key for a later reset (#1268).
      */
     static void start(Context context, Set<OptionalGrant> optional, boolean keepKey) {
-        KeepADBResetService.cancel();
         ArrayList<String> names = new ArrayList<>();
         for (OptionalGrant grant : optional) {
             names.add(grant.name());
         }
-        context.startForegroundService(
-                new Intent(context, KeepADBSelfPairService.class).setAction(ACTION_START)
+        Context app = context.getApplicationContext();
+        KeepADBResetService.cancelThen(() -> app.startForegroundService(
+                new Intent(app, KeepADBSelfPairService.class).setAction(ACTION_START)
                         .putStringArrayListExtra(EXTRA_OPTIONAL, names)
-                        .putExtra(EXTRA_KEEP_KEY, keepKey));
+                        .putExtra(EXTRA_KEEP_KEY, keepKey)));
     }
 
     /** What the current or last run of this process was asked to set up besides the grant. */
@@ -503,10 +503,13 @@ public final class KeepADBSelfPairService extends Service {
             Log.w(TAG, "self-pairing failed unexpectedly", e);
         } finally {
             final SelfPairSession.Result finished = result;
-            if (keep) {
+            if (keep && finished != null && finished.keyKept) {
                 KeepADBResetKey.sync(app);
                 // This entry is still needed, so it is not one of those the user may remove.
-                if (finished != null && finished.keyKept) forgetPaired(finished.fingerprint);
+                forgetPaired(finished.fingerprint);
+            } else if (keep) {
+                // The session tried already; if this fails too, the mark stays for the next start.
+                KeepADBResetKey.delete(app);
             }
             final KeepADBSelfPairCleanup.Settlement settlement =
                     KeepADBSelfPairCleanup.settleDetailed(app, run);

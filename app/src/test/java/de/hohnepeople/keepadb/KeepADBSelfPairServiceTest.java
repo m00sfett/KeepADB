@@ -357,6 +357,37 @@ public class KeepADBSelfPairServiceTest {
         }
     }
 
+    @Test
+    public void aKeyWhoseGrantFailedIsNeverConfirmedEvenIfItCannotBeDeleted() {
+        KeepADBResetKey.setStoreForTesting(new KeepADBResetKey.Store() {
+            @Override
+            public String fingerprint() {
+                return "AA:13";
+            }
+
+            @Override
+            public void delete() throws java.security.GeneralSecurityException {
+                throw new java.security.KeyStoreException("busy");
+            }
+        });
+        try {
+            script = (runner, onPaired) -> new SelfPairSession.Result(
+                    SelfPairSession.Failure.GRANT_UNCONFIRMED, "AA:13", false);
+            ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                    KeepADBSelfPairService.class, intent(START).putExtra("keep_key", true))
+                    .create().startCommand(0, 0);
+            controllers.add(controller);
+            controller.get().onCode("123456");
+            executor.runAll();
+            idle();
+
+            assertNull(KeepADBResetKey.fingerprint(context));
+            assertTrue("still shown, so it can be deleted", KeepADBResetKey.isStored(context));
+        } finally {
+            KeepADBResetKey.setStoreForTesting(null);
+        }
+    }
+
     // ---- The plain ways through -----------------------------------------------------------------
 
     @Test

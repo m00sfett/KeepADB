@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android accepteert de opgeslagen sleutel niet meer. Ongebruikte koppelingen verlopen, standaard na 7 dagen.</string>
     <string name="reset_failed_connection">KeepADB kon via Wifi-ADB niet alles intrekken.</string>
     <string name="reset_nothing_deleted">Er is niets verwijderd. Nog actief:</string>
+    <string name="reset_data_kept">De toegang is ingetrokken, maar de app-gegevens zijn er nog.</string>
     <string name="selfpair_keep_key">Koppelsleutel bewaren voor een latere reset</string>
     <string name="selfpair_keep_key_why">“App resetten” kan deze rechten dan intrekken zonder opnieuw te koppelen. De sleutel blijft op deze telefoon, maar geeft er volledige ADB-toegang toe. Zonder vinkje gooit KeepADB de sleutel direct na het verlenen weg.</string>
     <string name="reset_key_stored">De koppelsleutel voor “App resetten” is op deze telefoon opgeslagen. Behoud het item “KeepADB-reset” bij gekoppelde apparaten. Vingerafdruk: %1$s</string>

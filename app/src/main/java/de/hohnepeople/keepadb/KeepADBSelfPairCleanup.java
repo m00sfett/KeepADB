@@ -152,6 +152,8 @@ final class KeepADBSelfPairCleanup {
     private static String settledRun;
     private static Outcome settledOutcome;
     private static long settledEpoch;
+    /** {@link KeepADB#explicitIntentGeneration()} when the last reset began; LOCK. */
+    private static long resetGeneration;
 
     /** How often an unresolved claim is looked at again after its attempt has ended. */
     static final long WATCH_INTERVAL_MS = 5_000L;
@@ -386,21 +388,32 @@ final class KeepADBSelfPairCleanup {
     }
 
     /**
-     * #1268: "Reset App" is about to change Wifi-ADB ({@code switchesOn}) or the user's last
-     * choice for its commands. Whatever becomes of the process, {@link #endReset} or the next
-     * start puts both back, unless the user decided anew meanwhile. A setup's cleanup that is
-     * still open passes to the reset, so nobody switches Wifi-ADB off under it. Blocks until the
-     * record is on disk; without one ({@code false}) the reset must not change anything.
+     * #1268: for its commands, "Reset App" switches Wifi-ADB on ({@code switchOn}) and keeps
+     * Keep-Alive from doing so after them ({@code switchOff}, the user's last choice becomes
+     * "off"). Whatever becomes of the process, {@link #endReset} or the next start puts both
+     * back, unless the user decided anew meanwhile. A setup's cleanup that is still open passes
+     * to the reset, so nobody switches Wifi-ADB off under it. Blocks until the record is on disk;
+     * {@code false}: nothing was changed, because there is no record or the user just decided.
      */
-    static boolean beginReset(Context context, String runId, boolean switchesOn) {
+    static boolean beginReset(Context context, String runId, boolean switchOn,
+            boolean switchOff) {
         synchronized (LOCK) {
             authorizeLocked(runId, false);
             managedRun = runId;
+            resetGeneration = KeepADB.explicitIntentGeneration();
             try {
-                return prefs(context).edit().putBoolean(KEY_RESET_INTENT,
-                                KeepADBPreferences.getLastDesiredOn(context)).commit()
-                        && (!switchesOn && !hasValidClaim(context)
-                                || claim(context, runId) == Claim.HELD);
+                if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
+                        KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
+                if ((switchOn || hasValidClaim(context))
+                        && claim(context, runId) != Claim.HELD) return false;
+                // The monitor under which a decision of the user is accepted: either it came
+                // first and counts, or it comes after these writes and replaces them.
+                synchronized (KeepADB.class) {
+                    if (KeepADB.explicitIntentGeneration() != resetGeneration) return false;
+                    if (switchOn) KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING);
+                    if (switchOff) KeepADB.recordExplicitIntent(context, false);
+                }
+                return true;
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot record what the reset has to put back", e);
                 return false;
@@ -409,17 +422,28 @@ final class KeepADBSelfPairCleanup {
     }
 
     /**
-     * Puts back what {@link #beginReset} recorded. Returns {@code false} if Wifi-ADB is still on
+     * Puts back what {@link #beginReset} changed. Returns {@code false} if Wifi-ADB is still on
      * although the reset would have had to switch it off (the permission is gone, for example).
      */
     static boolean endReset(Context context, String runId) {
-        settle(context, runId);
-        restoreResetIntent(context);
-        release(context, runId);
+        boolean putBack;
         synchronized (LOCK) {
-            return !runId.equals(prefs(context).getString(KEY_RUN, null)) || Boolean.FALSE.equals(
-                    KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING));
+            synchronized (KeepADB.class) {
+                if (!runId.equals(authorizedRun)) {
+                    // Never begun, or the user's decision dropped the record already.
+                } else if (KeepADB.explicitIntentGeneration() != resetGeneration) {
+                    supersede(context);
+                } else {
+                    settle(context, runId);
+                    restoreResetIntent(context);
+                }
+            }
+            putBack = !runId.equals(prefs(context).getString(KEY_RUN, null))
+                    || Boolean.FALSE.equals(
+                            KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING));
         }
+        release(context, runId);
+        return putBack;
     }
 
     /** At process start too, before anything reads the user's last choice. */

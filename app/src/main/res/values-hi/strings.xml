@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android अब सेव की गई कुंजी स्वीकार नहीं करता। उपयोग न की गई पेयरिंग समाप्त हो जाती हैं, डिफ़ॉल्ट रूप से 7 दिन बाद।</string>
     <string name="reset_failed_connection">KeepADB Wifi-ADB के ज़रिए सब कुछ वापस नहीं ले सका।</string>
     <string name="reset_nothing_deleted">कुछ भी नहीं मिटाया गया। अब भी सक्रिय:</string>
+    <string name="reset_data_kept">एक्सेस वापस ले लिया गया है, लेकिन ऐप का डेटा अब भी मौजूद है।</string>
     <string name="selfpair_keep_key">बाद में रीसेट के लिए पेयरिंग कुंजी रखें</string>
     <string name="selfpair_keep_key_why">तब “ऐप को रीसेट करें” बिना दोबारा पेयर किए ये अनुमतियाँ वापस ले सकता है। कुंजी इसी फ़ोन पर रहती है, लेकिन इससे फ़ोन का पूरा ADB ऐक्सेस मिलता है। टिक न करने पर KeepADB अनुमति देने के तुरंत बाद कुंजी हटा देता है।</string>
     <string name="reset_key_stored">“ऐप को रीसेट करें” की पेयरिंग कुंजी इस फ़ोन पर सेव है। पेयर किए गए डिवाइस में इसकी “KeepADB-reset” प्रविष्टि बनाए रखें। फ़िंगरप्रिंट: %1$s</string>

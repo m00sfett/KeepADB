@@ -148,8 +148,10 @@ Then it depends on how you granted access:
 - **App data only:** deletes the data and leaves the access in place. The
   [README](../README.md#install-and-first-start) has the command to take it back from a computer.
 
-If anything fails or you cancel, **KeepADB deletes nothing**, names the cause and what is still
-active, and offers the same choices again. Items that were already taken back stay taken back.
+If anything fails or you cancel, **KeepADB deletes nothing**. After a failure it names the cause and
+what is still active, and offers the same choices again; after a cancel it does so if something was
+already taken back. Those items stay taken back. If you switched Wifi-ADB on in Android's settings to
+pair for the reset, it stays on; switch it off in KeepADB or there.
 
 Location, notifications and the other runtime permissions are not in the list because Android takes
 them back with the app data anyway. The entries under paired devices are Android's; remove

@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
@@ -80,24 +81,30 @@ final class KeepADBResetDialog {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
         // The buttons get their text and their action in render(): they must not close the dialog.
-        AlertDialog created = new AlertDialog.Builder(activity)
-                .setTitle(R.string.settings_reset_app_dialog_title)
-                .setView(scroll)
-                .setPositiveButton(R.string.settings_reset_app_confirm, null)
-                .setNeutralButton(R.string.reset_action_app_only, null)
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
+        AlertDialog created = new AlertDialog(activity) {
+            /** Back. An OnCancelListener would only run after a deletion queued before it. */
+            @Override
+            public void cancel() {
+                KeepADBResetDialog.this.cancel();
+            }
+        };
+        created.setTitle(R.string.settings_reset_app_dialog_title);
+        created.setView(scroll);
+        button(created, AlertDialog.BUTTON_POSITIVE, R.string.settings_reset_app_confirm);
+        button(created, AlertDialog.BUTTON_NEUTRAL, R.string.reset_action_app_only);
+        button(created, AlertDialog.BUTTON_NEGATIVE, android.R.string.cancel);
         created.setCanceledOnTouchOutside(false);
-        created.setOnCancelListener(d -> {
-            KeepADBResetService.cancel();
-            close();
-        });
         dialog = created;
         KeepADBTouchGuard.showGuarded(created);
         KeepADBTouchGuard.guard(created.getButton(AlertDialog.BUTTON_NEUTRAL));
         created.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> cancel());
         KeepADBResetService.observe(observer);
         render();
+    }
+
+    private void button(AlertDialog created, int which, int textRes) {
+        created.setButton(which, activity.getString(textRes),
+                (DialogInterface.OnClickListener) null);
     }
 
     /** With the activity: a run goes on and is shown again by the next instance. */
@@ -163,7 +170,9 @@ final class KeepADBResetDialog {
         Set<RevokeItem> offered = KeepADBReset.revocable(activity);
         boolean on = !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"));
         boolean failed = status.phase == Phase.FAILED;
-        if (failed) {
+        if (failed && status.left.isEmpty()) {
+            body(R.string.reset_data_kept);
+        } else if (failed) {
             statusLine(KeepADBResetService.text(status));
             stillActive(status);
         } else {
@@ -200,11 +209,12 @@ final class KeepADBResetDialog {
             return;
         }
         if (!KeepADBResetService.needsAdb(activity, chosen)) {
-            buttons(R.string.settings_reset_app_confirm, () -> start(false), true);
+            buttons(R.string.settings_reset_app_confirm, () -> start(false, chosen), true);
             return;
         }
         boolean failed = status.phase == Phase.FAILED;
-        boolean pair = !KeepADBResetKey.isStored(activity)
+        // A key that may be there but was never confirmed is not used.
+        boolean pair = KeepADBResetKey.fingerprint(activity) == null
                 || failed && status.failure == SelfPairSession.Failure.KEY_REFUSED;
         plan.addView(OnboardingActionSteps.body(activity, activity.getString(
                 pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
@@ -212,21 +222,21 @@ final class KeepADBResetDialog {
             plan.addView(commands(chosen));
         } else if (failed) {
             plan.addView(OnboardingActionSteps.button(activity,
-                    activity.getString(R.string.reset_action_pair), false, v -> start(true)));
+                    activity.getString(R.string.reset_action_pair), false, v -> start(true, chosen)));
         }
         buttons(pair ? R.string.reset_action_pair
                         : failed ? R.string.home_action_retry : R.string.settings_reset_app_confirm,
-                () -> start(pair), true);
+                () -> start(pair, chosen), true);
     }
 
-    private void start(boolean pairing) {
+    /** {@code chosen}: exactly what the user saw ticked, whatever Android says by now. */
+    private void start(boolean pairing, Set<RevokeItem> chosen) {
         if (pairing && !KeepADBSelfPairService.notificationsUsable(activity)) {
             toast(R.string.fixed_port_need_notifications);
             return;
         }
-        Set<RevokeItem> items = KeepADBReset.revocable(activity);
-        items.add(RevokeItem.WIFI_ADB_OFF);
-        items.retainAll(ticked);
+        Set<RevokeItem> items = EnumSet.copyOf(chosen);
+        if (ticked.contains(RevokeItem.WIFI_ADB_OFF)) items.add(RevokeItem.WIFI_ADB_OFF);
         if (KeepADBResetService.needsAdb(activity, items)
                 && !KeepADBService.isWifiConnected(activity)) {
             toast(R.string.selfpair_need_wifi);

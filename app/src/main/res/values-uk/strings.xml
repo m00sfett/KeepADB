@@ -177,6 +177,7 @@
     <string name="reset_failed_key">Android більше не приймає збережений ключ. Невикористані сполучення спливають, типово через 7 днів.</string>
     <string name="reset_failed_connection">KeepADB не вдалося відкликати все через Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Нічого не видалено. Досі активно:</string>
+    <string name="reset_data_kept">Доступ відкликано, але дані застосунку ще на місці.</string>
     <string name="selfpair_keep_key">Зберегти ключ сполучення для подальшого скидання</string>
     <string name="selfpair_keep_key_why">Тоді «Скидання додатка» зможе відкликати ці дозволи без нового сполучення. Ключ залишається на цьому телефоні, але дає до нього повний доступ через ADB. Без цієї позначки KeepADB видаляє ключ одразу після надання дозволу.</string>
     <string name="reset_key_stored">Ключ сполучення для «Скидання додатка» збережено на цьому телефоні. Не видаляйте його запис «KeepADB-reset» у списку підключених пристроїв. Відбиток: %1$s</string>
