@@ -255,6 +255,7 @@ final class KeepADBResetDialog {
     }
 
     private void resetAppData() {
+        cancelling = false; // an explicit choice; if Android refuses it, the dialog stays (#1294)
         KeepADBResetService.cancel();
         if (KeepADBReset.clearAppData(activity)) {
             close();

@@ -61,6 +61,10 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Leave no reset record behind when the user changes Wifi-ADB between the tap on “Reset” and its start, so a later process start cannot undo that choice (#1296).
+- Do not show the setup assistant's “done” message when KeepADB puts Wifi-ADB back after an interrupted reset (#1297).
+- Keep a reset's “off” when its switch-on is delayed right after another toggle (#1299).
+- Honor a cancel that arrives while a reset waits to switch Wifi-ADB off, show no pairing instructions for a fixed port that was switched off meanwhile, and keep the reset dialog open if Android refuses the deletion after a cancel (#1294).
 - Document how to revoke `WRITE_SECURE_SETTINGS` from a computer with explicit user-ID and package checks after an app-data-only reset, and align the reset and security documentation with the kept reset key and open fixed-port limit (#1268, #1293).
 - Show the access point capacity message instead of asking users to unlock their device when a pending or previously blocked access point cannot be stored (#1284).
 - Report an access point grant that could not be stored (no free allowlist ID) as failed instead of allowed, keep its prompt, history and repeat marker, never attempt an enable for it, and name the actual cause in the toast. A trust action now dismisses the trust prompt only when it asks about that access point (#1280).
@@ -68,6 +72,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Testing
 
+- Track the Java files of all subpackages as inputs of the contract tests (#1299).
 - Gradle now tracks the documentation, store listings, locales and raw source files read by contract tests. Fastlane checks use the configured version code to select the current release notes (#1290).
 
 ## [1.17.6] - 2026-12-20

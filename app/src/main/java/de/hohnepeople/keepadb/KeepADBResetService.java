@@ -358,7 +358,7 @@ public final class KeepADBResetService extends Service {
             if (needsAdb) {
                 failure = runner.revoke(code, run.items).failure;
             } else {
-                if (!run.cancelled) KeepADBSelfPairCleanup.switchOffForReset(app);
+                KeepADBSelfPairCleanup.switchOffForReset(app, () -> run.cancelled);
                 failure = null;
             }
         } catch (InterruptedException e) {

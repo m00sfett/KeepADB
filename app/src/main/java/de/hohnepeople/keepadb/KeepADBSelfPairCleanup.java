@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 /**
  * Who may switch Wifi-ADB off after the app granted itself the system permission (#962), and
@@ -95,11 +96,18 @@ final class KeepADBSelfPairCleanup {
         /** The run whose claim was acted on; {@code null} when no claim was touched. */
         final String claimOwner;
         final long epoch;
+        /** The claim was Reset App's (#1268): nothing for the setup assistant to report (#1297). */
+        final boolean reset;
 
         Settlement(Outcome outcome, String claimOwner, long epoch) {
+            this(outcome, claimOwner, epoch, false);
+        }
+
+        Settlement(Outcome outcome, String claimOwner, long epoch, boolean reset) {
             this.outcome = outcome;
             this.claimOwner = claimOwner;
             this.epoch = epoch;
+            this.reset = reset;
         }
     }
 
@@ -399,19 +407,29 @@ final class KeepADBSelfPairCleanup {
     static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
             boolean switchOff) {
         synchronized (LOCK) {
+            if (KeepADB.explicitIntentGeneration() != generation) return false;
             authorizeLocked(runId, false);
             managedRun = runId;
             resetGeneration = generation;
             try {
                 if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
                         KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
-                if ((switchOn || hasValidClaim(context))
-                        && claim(context, runId) != Claim.HELD) return false;
+                boolean recorded = !(switchOn || hasValidClaim(context))
+                        || claim(context, runId) == Claim.HELD;
                 // The monitor under which a decision of the user is accepted: either it came
                 // first and counts, or it comes after these writes and replaces them.
                 synchronized (KeepADB.class) {
-                    if (KeepADB.explicitIntentGeneration() != resetGeneration) return false;
-                    if (switchOn) KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING);
+                    if (KeepADB.explicitIntentGeneration() != resetGeneration) {
+                        // #1296: a later process must not act on the record written above.
+                        supersede(context);
+                        prefs(context).edit().commit(); // waits until the removal is on disk
+                        return false;
+                    }
+                    if (!recorded) return false;
+                    if (switchOn) {
+                        KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING, null,
+                                result -> onSwitchedOnForReset(context, runId, switchOff));
+                    }
                     if (switchOff) KeepADB.recordExplicitIntent(context, false);
                 }
                 return true;
@@ -422,11 +440,27 @@ final class KeepADBSelfPairCleanup {
         }
     }
 
-    /** The one item of a reset that needs no command; not against a newer decision either. */
-    static void switchOffForReset(Context context) {
+    /** #1299: right after another toggle the "on" is written late and records itself as intent. */
+    private static void onSwitchedOnForReset(Context context, String runId, boolean switchOff) {
         synchronized (LOCK) {
             synchronized (KeepADB.class) {
-                if (KeepADB.explicitIntentGeneration() != resetGeneration) return;
+                if (switchOff && runId.equals(managedRun)
+                        && KeepADB.explicitIntentGeneration() == resetGeneration) {
+                    KeepADB.recordExplicitIntent(context, false);
+                }
+            }
+        }
+    }
+
+    /**
+     * The one item of a reset that needs no command; not against a newer decision either, nor
+     * after a cancel that came while this waited for the locks (#1294).
+     */
+    static void switchOffForReset(Context context, BooleanSupplier cancelled) {
+        synchronized (LOCK) {
+            synchronized (KeepADB.class) {
+                if (cancelled.getAsBoolean()
+                        || KeepADB.explicitIntentGeneration() != resetGeneration) return;
                 KeepADB.setEnabled(context, false, KeepADB.SOURCE_SELF_PAIRING);
             }
         }
@@ -615,14 +649,14 @@ final class KeepADBSelfPairCleanup {
                         settledOutcome = Outcome.SWITCHED_OFF;
                         settledEpoch = decisionEpoch;
                     }
-                    return new Settlement(Outcome.SWITCHED_OFF, owner, decisionEpoch);
+                    return new Settlement(Outcome.SWITCHED_OFF, owner, decisionEpoch, reset);
                 }
                 if (owner.equals(authorizedRun)) {
                     settledRun = owner;
                     settledOutcome = Outcome.STILL_ON;
                     settledEpoch = decisionEpoch;
                 }
-                return new Settlement(Outcome.STILL_ON, owner, decisionEpoch);
+                return new Settlement(Outcome.STILL_ON, owner, decisionEpoch, reset);
             } catch (RuntimeException e) {
                 Log.w(TAG, "self-pairing cleanup failed", e);
                 return new Settlement(Outcome.UNKNOWN, null, decisionEpoch);

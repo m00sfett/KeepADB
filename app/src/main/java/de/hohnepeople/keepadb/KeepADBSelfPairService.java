@@ -305,7 +305,10 @@ public final class KeepADBSelfPairService extends Service {
             }
             if (settlement.outcome == KeepADBSelfPairCleanup.Outcome.SWITCHED_OFF
                     || settlement.outcome == KeepADBSelfPairCleanup.Outcome.STILL_ON) {
-                publish(new Status(Phase.DONE, toCleanup(settlement.outcome), pairedFingerprints()));
+                if (!settlement.reset) {
+                    publish(new Status(Phase.DONE, toCleanup(settlement.outcome),
+                            pairedFingerprints()));
+                }
                 refreshSurfaces(app);
             }
         });

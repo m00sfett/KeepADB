@@ -431,8 +431,84 @@ public class KeepADBResetTest {
                 KeepADB.explicitIntentGeneration(), true, false));
         assertTrue(decided[0]);
         assertFalse("not switched on against the user", gateway.isEnabled(context));
+        assertTrue("#1296: no record for a later process", selfPairRecord().isEmpty());
         assertTrue(KeepADBSelfPairCleanup.endReset(context, "run"));
         assertFalse("the newer choice stays", KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    private java.util.Map<String, ?> selfPairRecord() {
+        return context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE).getAll();
+    }
+
+    /** #1296: the process dies right after the refusal; the next one must not undo the choice. */
+    @Test
+    public void aResetRefusedForANewerDecisionLeavesNothingForTheNextProcess() {
+        KeepADB.recordExplicitIntent(context, false);
+        long tapped = KeepADB.explicitIntentGeneration();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        gateway.setEnabledByUser(true);
+        assertFalse(KeepADBSelfPairCleanup.beginReset(context, "run", tapped, true, true));
+        assertTrue(selfPairRecord().isEmpty());
+
+        KeepADBSelfPairCleanup.setDeferrerForTesting(null);
+        KeepADBSelfPairCleanup.restoreResetIntent(context);
+        KeepADBSelfPairCleanup.reconcile(context);
+        assertTrue(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1299: an "on" right after an "off" is written late; it must not become the last choice. */
+    @Test
+    public void aLateSwitchOnKeepsTheOffIntentOfTheReset() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(100_000);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        assertFalse("still waiting", gateway.isEnabled(context));
+        scheduler.advanceBy(KeepADBToggleState.TOGGLE_COOLDOWN_MS);
+        assertTrue("on for the commands", gateway.isEnabled(context));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1294: the cancel comes while the worker waits for the locks. */
+    @Test
+    public void aCancelBeforeTheWriteLeavesWifiAdbOn() {
+        gateway.setEnabledByUser(true);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), false, true));
+        KeepADBSelfPairCleanup.switchOffForReset(context, () -> true);
+        assertTrue(gateway.isEnabled(context));
+        KeepADBSelfPairCleanup.switchOffForReset(context, () -> false);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    /** #1297: putting back after a killed reset is not a finished self-pairing. */
+    @Test
+    public void puttingBackAKilledResetDoesNotReportToTheSetupAssistant() {
+        KeepADBSelfPairService.resetForTesting();
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed",
+                KeepADB.explicitIntentGeneration(), true, true));
+        KeepADBSelfPairCleanup.setDeferrerForTesting(new KeepADBSelfPairCleanup.Deferrer() {
+            @Override
+            public void run(Runnable task) {
+                task.run();
+            }
+
+            @Override
+            public void later(long delayMs, Runnable task) {}
+        });
+        KeepADBSelfPairCleanup.setObserver(KeepADBSelfPairService::onBackgroundCleanup);
+        try {
+            KeepADBSelfPairCleanup.reconcileAtStart(context);
+            idle();
+        } finally {
+            KeepADBSelfPairCleanup.setObserver(null);
+        }
+        assertFalse("it was put back", gateway.isEnabled(context));
+        assertEquals(Phase.IDLE, KeepADBSelfPairService.status().phase);
     }
 
     @Test
@@ -811,6 +887,28 @@ public class KeepADBResetTest {
         assertEquals("a cancel forgets the failure",
                 Phase.IDLE, KeepADBResetService.status().phase);
         assertEquals(0, cleared);
+    }
+
+    /** #1294: a cancelled run left something behind, the user picks "App data only". */
+    @Test
+    public void aRefusedDeletionAfterACancelKeepsTheDialogOpen() {
+        storeKey();
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        script = items -> {
+            active(false, true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        worker.poll().run();
+        idle();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        runWorker();
+        KeepADBReset.setClearForTesting(ctx -> false);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertTrue(dialog.isShowing());
+        assertNotNull(activity.getActiveResetAppDialog());
     }
 
     @Test
