@@ -436,6 +436,26 @@ public class KeepADBResetTest {
         assertFalse("the newer choice stays", KeepADBPreferences.getLastDesiredOn(context));
     }
 
+    /** #1296: a decision that arrives once the claim is on disk, too. */
+    @Test
+    public void aDecisionAfterTheClaimWasWrittenLeavesNoClaimBehind() {
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        boolean[] claimed = {false};
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener decide = (p, key) -> {
+            if (claimed[0] || !"claim_run".equals(key)) return;
+            claimed[0] = true;
+            KeepADB.voidUnlockContinuations(); // counts as a decision, before it takes our lock
+        };
+        prefs.registerOnSharedPreferenceChangeListener(decide);
+        assertFalse(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        prefs.unregisterOnSharedPreferenceChangeListener(decide);
+        assertTrue(claimed[0]);
+        assertTrue(selfPairRecord().isEmpty());
+        assertFalse(gateway.isEnabled(context));
+    }
+
     private java.util.Map<String, ?> selfPairRecord() {
         return context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE).getAll();
     }
@@ -471,6 +491,42 @@ public class KeepADBResetTest {
         scheduler.advanceBy(KeepADBToggleState.TOGGLE_COOLDOWN_MS);
         assertTrue("on for the commands", gateway.isEnabled(context));
         assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1299: the reset ends before its late "on" was written; the old choice stays. */
+    @Test
+    public void aLateSwitchOnDoesNotTouchTheChoiceTheResetPutBack() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(100_000);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        KeepADB.recordExplicitIntent(context, false);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        KeepADBSelfPairCleanup.endReset(context, "run");
+        KeepADB.recordExplicitIntent(context, true);
+        scheduler.advanceBy(KeepADBToggleState.TOGGLE_COOLDOWN_MS);
+        assertFalse(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1294: a cancel between the look at it and the write reaches the write. */
+    @Test
+    public void aCancelDuringTheStartOfASwitchOffOnlyResetKeepsWifiAdbOn() {
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener cancel = (p, key) -> {
+            if (p.contains("reset_intent_before")) KeepADBResetService.cancel();
+        };
+        startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
+        prefs.registerOnSharedPreferenceChangeListener(cancel);
+        runWorker();
+        prefs.unregisterOnSharedPreferenceChangeListener(cancel);
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
     }
 
     /** #1294: the cancel comes while the worker waits for the locks. */

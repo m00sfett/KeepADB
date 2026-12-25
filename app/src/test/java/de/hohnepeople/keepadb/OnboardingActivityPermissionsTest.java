@@ -507,6 +507,21 @@ public class OnboardingActivityPermissionsTest {
                 R.string.setup_command, context.getPackageName())));
     }
 
+    /** #1292: in a work profile the shown command names that profile. */
+    @Test
+    public void theComputerCommandNamesTheProfileTheAppRunsIn() {
+        int uid = android.os.Process.myUid();
+        org.robolectric.shadows.ShadowProcess.setUid(1_010_123);
+        try {
+            OnboardingActivity assistant = open(permissionsStepIntent());
+            openComputerWay(assistant);
+            assertTrue(allText(assistant).contains(
+                    "adb shell pm grant --user 10 " + context.getPackageName()));
+        } finally {
+            org.robolectric.shadows.ShadowProcess.setUid(uid);
+        }
+    }
+
     @Test
     public void theSeveralDevicesHelpOpensAndFoldsAgain() {
         OnboardingActivity assistant = open(permissionsStepIntent());

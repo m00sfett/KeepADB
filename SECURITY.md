@@ -258,7 +258,7 @@ Alternatively, users can grant it from Chrome or Edge over WebUSB at
 on the phone and the user's confirmation of the computer's key on the phone. While connected, that
 computer holds an ADB authorization; if the user chose "Always allow", Android keeps the key after
 disconnecting until it is revoked (Developer options → Revoke USB debugging authorizations). The
-setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`) and uploads no device data or command output; its
+setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`, for the first Android user only) and uploads no device data or command output; its
 WebADB library is served from the same site, not from a third party, and it works client-side in the
 browser. Automatic recovery requires a Wi-Fi
 connection, Keep-Alive, and the user's most recently saved explicit intent. Android may also

@@ -166,7 +166,7 @@ adb shell pm grant de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTIN
 ~~~
 
 In a work profile or as a secondary user, add `--user USER_ID` after `pm grant`; the command shown in
-that KeepADB already contains it.
+that KeepADB already contains it. The browser page (option 2) grants to the first user only.
 
 This Android permission applies to the installed app and survives a reboot. It must be granted
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the

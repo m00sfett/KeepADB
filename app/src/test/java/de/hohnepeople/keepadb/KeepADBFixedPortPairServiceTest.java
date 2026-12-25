@@ -138,6 +138,19 @@ public class KeepADBFixedPortPairServiceTest {
         assertTrue(shadowOf(service).isStoppedBySelf());
     }
 
+    @Test
+    public void aStaleStartEndsAnEarlierRunToo() {
+        begin();
+        KeepADBFixedPortPairService.start(app);
+        Intent late = shadowOf(app).getNextStartedService();
+        KeepADBFixedPort.disable(app);
+        service.onStartCommand(late, 0, 2);
+        assertEquals(1, created);
+        assertEquals(1, stopped);
+        assertFalse(KeepADBFixedPortPairService.isRunning());
+        assertTrue(shadowOf(service).isStoppedBySelf());
+    }
+
     private void begin() {
         KeepADBFixedPortPairService.start(app);
         Intent start = shadowOf(app).getNextStartedService();

@@ -88,6 +88,8 @@ public final class KeepADBFixedPortPairService extends Service {
     private Pairing pairing;
     private long generation;
     private boolean working;
+    /** Ending names it, so a newer start still on its way is not stopped along. */
+    private int lastStartId;
 
     static void start(Context context) {
         Context app = context.getApplicationContext();
@@ -129,9 +131,10 @@ public final class KeepADBFixedPortPairService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        lastStartId = startId;
         String action = intent == null ? null : intent.getAction();
         if (ACTION_START.equals(action)) {
-            begin(intent.getLongExtra(EXTRA_GENERATION, -1), startId);
+            begin(intent.getLongExtra(EXTRA_GENERATION, -1));
         } else if (ACTION_CODE.equals(action) && pairing != null) {
             Bundle reply = RemoteInput.getResultsFromIntent(intent);
             CharSequence code = reply == null ? null : reply.getCharSequence(EXTRA_CODE);
@@ -143,7 +146,7 @@ public final class KeepADBFixedPortPairService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void begin(long asked, int startId) {
+    private void begin(long asked) {
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
                 KeepADBSelfPairService.CHANNEL_ID, getString(R.string.selfpair_channel_name),
                 NotificationManager.IMPORTANCE_HIGH));
@@ -154,12 +157,7 @@ public final class KeepADBFixedPortPairService extends Service {
                         : notification(R.string.fixed_port_pair_waiting, true),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         if (stale) {
-            if (running) {
-                finish(); // an earlier run is stale as well
-            } else {
-                stopForeground(STOP_FOREGROUND_REMOVE);
-                stopSelf(startId); // a newer start may be on its way
-            }
+            finish(); // an earlier run is stale as well
             return;
         }
         if (pairing == null) {
@@ -208,7 +206,7 @@ public final class KeepADBFixedPortPairService extends Service {
             KeepADBLockScreen.post(this, getSystemService(NotificationManager.class),
                     NOTIFICATION_ID, done);
             running = false;
-            stopSelf();
+            stopSelf(lastStartId);
             return;
         }
         if (result.failure == SelfPairSession.Failure.WRONG_CODE) {
@@ -287,7 +285,7 @@ public final class KeepADBFixedPortPairService extends Service {
         release();
         running = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
+        stopSelf(lastStartId);
     }
 
     @Override

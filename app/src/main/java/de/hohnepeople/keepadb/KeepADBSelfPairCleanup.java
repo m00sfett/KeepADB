@@ -418,21 +418,24 @@ final class KeepADBSelfPairCleanup {
                         || claim(context, runId) == Claim.HELD;
                 // The monitor under which a decision of the user is accepted: either it came
                 // first and counts, or it comes after these writes and replaces them.
+                boolean current;
                 synchronized (KeepADB.class) {
-                    if (KeepADB.explicitIntentGeneration() != resetGeneration) {
-                        // #1296: a later process must not act on the record written above.
-                        supersede(context);
-                        prefs(context).edit().commit(); // waits until the removal is on disk
-                        return false;
+                    current = KeepADB.explicitIntentGeneration() == resetGeneration;
+                    if (current && recorded) {
+                        if (switchOn) {
+                            KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING, null,
+                                    result -> onSwitchedOnForReset(context, runId, switchOff));
+                        }
+                        if (switchOff) KeepADB.recordExplicitIntent(context, false);
                     }
-                    if (!recorded) return false;
-                    if (switchOn) {
-                        KeepADB.setEnabled(context, true, KeepADB.SOURCE_SELF_PAIRING, null,
-                                result -> onSwitchedOnForReset(context, runId, switchOff));
-                    }
-                    if (switchOff) KeepADB.recordExplicitIntent(context, false);
                 }
-                return true;
+                if (!current) {
+                    // #1296: a later process must not act on the record written above.
+                    supersede(context);
+                    prefs(context).edit().commit(); // waits until the removal is on disk
+                    return false;
+                }
+                return recorded;
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot record what the reset has to put back", e);
                 return false;
@@ -483,6 +486,8 @@ final class KeepADBSelfPairCleanup {
                     restoreResetIntent(context);
                 }
             }
+            // Before the lock goes: a late "on" must not replace the choice just put back (#1299).
+            if (runId.equals(managedRun)) managedRun = null;
             putBack = !runId.equals(prefs(context).getString(KEY_RUN, null))
                     || Boolean.FALSE.equals(
                             KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_SELF_PAIRING));
