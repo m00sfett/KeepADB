@@ -34,7 +34,7 @@ look; the state is never told by color alone:
 
 All text and symbol colors have at least 4.5:1 contrast on their fill (`KeepADBWidgetColorsTest`).
 The surface is `#0B0806` with a 28 dp radius, the controls have a 23 dp radius and a 5 dp gap.
-Controls are at least 48 dp high and wide. The words shrink (not below 85 percent of their size)
+Controls are at least 48 dp high and wide, unless the row is too low for that. The words shrink (not below 85 percent of their size)
 before they could be cut, and never get an ellipsis; the port is one line in bold tabular figures and never
 wraps. The pill (Auto-sync, Keep-Alive beside the main control) is the exception: its label may wrap
 to two lines and shrink to about half its size (13 to 7 sp; its state word 12 to 8 sp), so a long
@@ -72,7 +72,8 @@ cannot hold it gets the next smaller class:
 | 1x1 | `ONE` | the hero alone: symbol, "ADB" (not translated) and a short state word (On, Off, Scan…); no port | whatever there is |
 | 2x1 | `ROW1` | the hero (symbol and port) and one square symbol button | 137 / 158 / 207 dp wide |
 | 3x1 | `ROW2` | the hero and two square symbol buttons | 194 / 215 / 264 dp wide |
-| 4x1 | `STRIP` | the hero and two upright tiles (symbol, label, state word) | 250 / 325 / 500 dp wide |
+| 4x1 | `STRIP` | the hero and two upright tiles (symbol, label, state word) | 250 / 325 / 500 dp wide, 77 / 84 / 98 dp high |
+| 4x1, lower than `STRIP` needs | `STRIP_LOW` | the hero with its port beside the symbol instead of under it, and two symbol buttons | 250 / 325 / 500 dp wide |
 | tall, at least 114 dp wide | `STACK` | the hero on top, two square buttons below | 134 / 141 / 155 dp high |
 | 2x2 | `GRID` | the hero (symbol, label, large port) and two 48 dp pills under it | 136 / 177 / 272 dp wide, 184 / 193 / 220 dp high |
 | 4x2 | `PANEL` | the hero over two rows on the left, two pills growing with the height on the right, and under them one status line with the settings gear | 250 / 325 / 500 dp wide, 176 / 194 / 244 dp high |

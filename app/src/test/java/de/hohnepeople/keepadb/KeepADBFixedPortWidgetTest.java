@@ -91,6 +91,7 @@ public class KeepADBFixedPortWidgetTest {
             case ROW1: return new int[] {144, 89};
             case ROW2: return new int[] {220, 89};
             case STACK: return new int[] {114, 150};
+            case STRIP_LOW: return new int[] {296, 72};
             case STRIP: return new int[] {296, 89};
             case GRID: return new int[] {144, 193};
             case PANEL:

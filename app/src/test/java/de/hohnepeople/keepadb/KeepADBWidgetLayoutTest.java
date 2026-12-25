@@ -107,7 +107,9 @@ public class KeepADBWidgetLayoutTest {
         assertEquals("a 4x2 is the stack too: 193 dp are not enough for the grid", SizeClass.STACK,
                 cell(304, 196, 2f));
         assertEquals(SizeClass.ROW2, cell(304, 92, 2f));
-        assertEquals(SizeClass.STRIP, cell(500, 92, 2f));
+        assertEquals(SizeClass.STRIP, cell(500, 98, 2f));
+        assertEquals("a normal row is too low for the strip's hero", SizeClass.STRIP_LOW,
+                cell(500, 92, 2f));
         assertEquals(SizeClass.PANEL, cell(500, 244, 2f));
         assertEquals(SizeClass.GRID, cell(500, 243, 2f));
         assertEquals(SizeClass.STACK, cell(500, 219, 2f));
@@ -123,6 +125,24 @@ public class KeepADBWidgetLayoutTest {
         assertEquals(SizeClass.GRID, cell(136, 184, 1f));
         assertEquals(SizeClass.STACK, cell(135, 400, 1f));
         assertEquals("not tall enough for the stack: the compact classes", SizeClass.ROW1, cell(150, 133, 1f));
+    }
+
+    /** The strip's hero stacks its symbol and port: 5 root + 5 slot + 16 + 26 + 4 + 21 fs. */
+    @Test
+    public void aStripTooLowForItsHeroIsTheLowStrip() {
+        assertEquals(77, SizeClass.STRIP.minHeightDp(1f));
+        assertEquals(84, SizeClass.STRIP.minHeightDp(1.3f));
+        assertEquals(98, SizeClass.STRIP.minHeightDp(2f));
+        for (float fs : new float[] {1f, 1.3f, 2f}) {
+            int width = SizeClass.STRIP.minWidthDp(fs);
+            int height = SizeClass.STRIP.minHeightDp(fs);
+            assertEquals(SizeClass.STRIP, cell(width, height, fs));
+            assertEquals(SizeClass.STRIP_LOW, cell(width, height - 1, fs));
+            assertEquals("only the height changes the class", SizeClass.ROW2,
+                    cell(width - 1, height - 1, fs));
+        }
+        assertEquals("Nova Launcher, font 1.1", SizeClass.STRIP_LOW,
+                KeepADBWidgetLayout.choose(new android.util.SizeF(395.4f, 44.2f), 1.1f));
     }
 
     @Test
@@ -192,6 +212,7 @@ public class KeepADBWidgetLayoutTest {
         assertEquals(2, SizeClass.ROW1.actionCount());
         assertEquals(3, SizeClass.ROW2.actionCount());
         assertEquals(3, SizeClass.STACK.actionCount());
+        assertEquals(3, SizeClass.STRIP_LOW.actionCount());
         assertEquals(3, SizeClass.STRIP.actionCount());
         assertEquals(3, SizeClass.GRID.actionCount());
         assertEquals(3, SizeClass.PANEL.actionCount());

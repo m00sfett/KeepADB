@@ -612,11 +612,12 @@ public class KeepADBWidgetLifecycleTest {
         return (View) apply.invoke(views, context, new FrameLayout(context), null, widgetSize);
     }
 
-    /** What tells the classes apart in a rendered view: counts, status line, labels, button shape. */
+    /** What tells the classes apart in a rendered view: counts, status line, labels, shapes. */
     private static String signature(View view) {
         List<View> tiles = tiles(view);
         return tiles.size() + "/" + KeepADBWidgetTestSupport.statusVisible(view) + "/"
                 + (KeepADBWidgetTestSupport.label(tiles.get(0)) != null) + "/"
+                + ((android.widget.LinearLayout) tiles.get(0)).getOrientation() + "/"
                 + (tiles.size() > 1 && tiles.get(1) instanceof android.widget.ImageView) + "/"
                 + (tiles.size() > 1 && KeepADBWidgetTestSupport.label(tiles.get(1)) != null);
     }
@@ -650,6 +651,7 @@ public class KeepADBWidgetLifecycleTest {
                 {new android.util.SizeF(304, 140)},
                 {new android.util.SizeF(144, 193), new android.util.SizeF(296, 89)},   // Android 14
                 {new android.util.SizeF(137, 176), new android.util.SizeF(291, 80)},   // Android 11
+                {new android.util.SizeF(395, 44), new android.util.SizeF(683, 17)},    // Nova, low
                 {new android.util.SizeF(144, 89), new android.util.SizeF(220, 193),
                         new android.util.SizeF(500, 300), new android.util.SizeF(68, 193)}};
         for (float fs : new float[] {1f, 1.3f, 2f}) {

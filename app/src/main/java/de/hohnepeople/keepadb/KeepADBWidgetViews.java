@@ -40,6 +40,8 @@ final class KeepADBWidgetViews {
         ONE(R.layout.widget_ctl_one),
         /** Compact hero: symbol, then the port or the short state word. */
         HERO_S(R.layout.widget_ctl_hero_s),
+        /** Hero of a low row: symbol, beside it the port or the short state word. */
+        HERO_ROW(R.layout.widget_ctl_hero_row),
         /** 2x2 hero: symbol and label in a row, then the large port or the full state word. */
         HERO_M(R.layout.widget_ctl_hero_m),
         /** 4x2 hero over two rows: symbol, then label, state word and the large port. */
@@ -50,7 +52,7 @@ final class KeepADBWidgetViews {
         TILE_V(R.layout.widget_ctl_tile_v),
         /** Square symbol button, no text, 52 x 52 dp centered in its slot. */
         SQUARE(R.layout.widget_ctl_square),
-        /** Symbol button without text that is as wide as its slot (the stack). */
+        /** Symbol button without text that is as wide as its slot (the stack, the low strip). */
         SQUARE_WIDE(R.layout.widget_ctl_square_wide);
 
         final int layoutRes;
@@ -60,7 +62,8 @@ final class KeepADBWidgetViews {
         }
 
         boolean isHero() {
-            return this == ONE || this == HERO_S || this == HERO_M || this == HERO_L;
+            return this == ONE || this == HERO_S || this == HERO_ROW || this == HERO_M
+                    || this == HERO_L;
         }
     }
 
@@ -123,6 +126,7 @@ final class KeepADBWidgetViews {
             case HERO:
             case ROW1:
             case ROW2:
+            case STRIP_LOW:
             default:
                 return R.layout.widget_keepadb;
         }
@@ -136,6 +140,8 @@ final class KeepADBWidgetViews {
                 return Anatomy.HERO_M;
             case PANEL:
                 return Anatomy.HERO_L;
+            case STRIP_LOW:
+                return Anatomy.HERO_ROW;
             case HERO:
             case ROW1:
             case ROW2:
@@ -153,6 +159,7 @@ final class KeepADBWidgetViews {
             case ROW2:
                 return Anatomy.SQUARE;
             case STACK:
+            case STRIP_LOW:
                 return Anatomy.SQUARE_WIDE;
             case STRIP:
                 return Anatomy.TILE_V;
@@ -237,7 +244,9 @@ final class KeepADBWidgetViews {
                 text(tile, R.id.widget_tile_state, soft);
                 break;
             case HERO_S:
-                // The port stands alone under the symbol; without one the short state word does.
+            case HERO_ROW:
+                // The port stands alone under or beside the symbol; without one the short state
+                // word does.
                 port(tile, content.port, ink);
                 if (content.port == null) {
                     tile.setTextViewText(R.id.widget_tile_state, content.shortState);

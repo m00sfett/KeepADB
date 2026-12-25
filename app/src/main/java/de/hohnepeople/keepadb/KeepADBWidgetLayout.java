@@ -14,13 +14,16 @@ import java.util.List;
  * class (fewer, readable controls) instead of squeezing three of them into the same width.
  *
  * <p>The main control (the "hero", {@link KeepADBWidgetConfig#primary}) is in every class; the
- * others are added as the room grows. Every class keeps its controls at 48 dp or more:
+ * others are added as the room grows. Every class keeps its controls at 48 dp or more, unless the
+ * row is too low for that:
  * <ul>
  *   <li>{@link #ONE} the hero alone, with a short label (about 1x1).</li>
  *   <li>{@link #HERO} the hero alone with its port (narrow room for nothing else).</li>
  *   <li>{@link #ROW1} the hero and one square symbol button (about 2x1).</li>
  *   <li>{@link #ROW2} the hero and two square symbol buttons (wide, not yet 4x1).</li>
  *   <li>{@link #STACK} the hero on top, two square buttons below (narrow and tall).</li>
+ *   <li>{@link #STRIP_LOW} as wide as the strip, but too low for it: the hero with its port beside
+ *       the symbol instead of under it, and two symbol buttons.</li>
  *   <li>{@link #STRIP} about 4x1: the hero and two upright tiles.</li>
  *   <li>{@link #GRID} about 2x2: the hero and two pills under it.</li>
  *   <li>{@link #PANEL} about 4x2: the hero over two rows, two pills beside it and the status
@@ -42,6 +45,7 @@ final class KeepADBWidgetLayout {
         ROW1(1, false),
         ROW2(2, false),
         STACK(2, false),
+        STRIP_LOW(2, false),
         STRIP(2, false),
         GRID(2, false),
         PANEL(2, true);
@@ -81,6 +85,7 @@ final class KeepADBWidgetLayout {
                     return STACK_MIN_DP;
                 case GRID:
                     return ceil(WIDE2_DP * s);
+                case STRIP_LOW:
                 case STRIP:
                 case PANEL:
                 default:
@@ -90,15 +95,18 @@ final class KeepADBWidgetLayout {
 
         /**
          * The smallest height in dp. The one-row classes take whatever a row gives (their texts
-         * shrink); each tall class needs the height of what it stacks: the frame, the gaps, the
-         * fixed rows (48 dp pills, 52 dp buttons, the status line) and a hero that still holds its
-         * symbol and port box, see the constants below. Below it the next smaller class is chosen.
+         * shrink), except the strip, which needs the height of its hero; each tall class needs the
+         * height of what it stacks: the frame, the gaps, the fixed rows (48 dp pills, 52 dp
+         * buttons, the status line) and a hero that still holds its symbol and port box, see the
+         * constants below. Below it the next smaller class is chosen.
          */
         int minHeightDp(float fontScale) {
             float s = scaleOf(fontScale);
             switch (this) {
                 case STACK:
                     return ceil(ROOT_PAD_DP + GAP_DP + heroSHeight(s) + SQUARE_DP + GAP_DP);
+                case STRIP:
+                    return ceil(ROOT_PAD_DP + GAP_DP + heroSHeight(s));
                 case GRID:
                     return ceil(ROOT_PAD_DP + GAP_DP + heroMHeight(s) + 2 * (PILL_DP + GAP_DP));
                 case PANEL:
@@ -219,6 +227,7 @@ final class KeepADBWidgetLayout {
         if (fits(SizeClass.GRID, widthDp, heightDp, fontScale)) return SizeClass.GRID;
         if (fits(SizeClass.STACK, widthDp, heightDp, fontScale)) return SizeClass.STACK;
         if (fits(SizeClass.STRIP, widthDp, heightDp, fontScale)) return SizeClass.STRIP;
+        if (fits(SizeClass.STRIP_LOW, widthDp, heightDp, fontScale)) return SizeClass.STRIP_LOW;
         if (fits(SizeClass.ROW2, widthDp, heightDp, fontScale)) return SizeClass.ROW2;
         if (fits(SizeClass.ROW1, widthDp, heightDp, fontScale)) return SizeClass.ROW1;
         return fits(SizeClass.HERO, widthDp, heightDp, fontScale) ? SizeClass.HERO : SizeClass.ONE;
