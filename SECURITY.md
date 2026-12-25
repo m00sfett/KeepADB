@@ -261,9 +261,10 @@ Alternatively, users can grant or revoke access from Chrome or Edge over WebUSB 
 on the phone and the user's confirmation of the computer's key on the phone. While connected, that
 computer holds an ADB authorization; if the user chose "Always allow", Android keeps the key after
 disconnecting until it is revoked (Developer options → Revoke USB debugging authorizations). The
-setup page runs only fixed, allowlisted commands: `pm grant` for `WRITE_SECURE_SETTINGS` (with an
-optional profile/user lookup via `pm list users` and `pm list packages --user` when targeting a
-secondary user or work profile, `roteson-de#94`), and a separate Revoke action (`roteson-de#92`)
+setup page runs only fixed, allowlisted commands: `pm grant` for `WRITE_SECURE_SETTINGS` (after
+checking with `pm list packages --user` that KeepADB is installed there, and with a lookup via
+`pm list users` only when the user asks for it to target a secondary user or work profile,
+`roteson-de#94`), and a separate Revoke action (`roteson-de#92`)
 that runs `pm revoke` for `WRITE_SECURE_SETTINGS`, optionally removes the battery exemption via
 `cmd deviceidle whitelist -<own package>`, and verifies the resulting state by reading it back. It
 runs entirely client-side in the browser, serves its WebADB library from the same site (not from a
