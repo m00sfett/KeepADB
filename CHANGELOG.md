@@ -62,6 +62,7 @@ are retrospective issue-version records and were never published as separate rel
 ### Fixed
 
 - Close an open fixed TCP port before “Reset App” deletes the app data. If that fails, nothing is deleted, and the dialog names the port and the restart that closes it and leaves the decision to the user (#1293).
+- Keep all buttons of the “Reset App?” dialog visible on small screens with larger text (#1301).
 - Name the Android user in every permission command, on the device and in the commands shown for a computer, so KeepADB in a work profile or as a secondary user receives its own grant instead of user 0 (#1292).
 - Name the paired-device entry “KeepADB-reset” when a pairing meant to keep its key fails after Android registered it (#1298).
 - Leave no reset record behind when the user changes Wifi-ADB between the tap on “Reset” and its start, so a later process start cannot undo that choice (#1296).

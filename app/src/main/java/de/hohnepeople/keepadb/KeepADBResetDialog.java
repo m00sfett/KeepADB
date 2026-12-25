@@ -78,7 +78,20 @@ final class KeepADBResetDialog {
         content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(side, 0, side, 0);
-        ScrollView scroll = new ScrollView(activity);
+        ScrollView scroll = new ScrollView(activity) {
+            /** Android gives a long text the room of stacked buttons, which are then cut off. */
+            @Override
+            protected void onMeasure(int width, int height) {
+                if (dialog != null && MeasureSpec.getMode(height) != MeasureSpec.UNSPECIFIED) {
+                    View bar = (View) dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
+                    int room = MeasureSpec.getSize(height);
+                    int cut = Math.max(0, bar.getMeasuredHeight() - bar.getMinimumHeight());
+                    height = MeasureSpec.makeMeasureSpec(Math.max(room / 2, room - cut),
+                            MeasureSpec.AT_MOST);
+                }
+                super.onMeasure(width, height);
+            }
+        };
         scroll.addView(content);
         // The buttons get their text and their action in render(): they must not close the dialog.
         AlertDialog created = new AlertDialog(activity) {

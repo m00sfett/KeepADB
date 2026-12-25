@@ -38,6 +38,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -646,6 +647,20 @@ public class KeepADBResetTest {
         assertEquals("222222", usedCode);
         assertEquals(1, cleared);
         assertTrue("left on: switching it off was not ticked", gateway.isEnabled(context));
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths
+    @Config(qualifiers = "de-w320dp-h600dp-mdpi")
+    public void stackedButtonsAreNotCutOffByALongText() {
+        AlertDialog dialog = openDialog(open(null));
+        idle();
+        View bar = (View) dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
+        assertEquals(View.VISIBLE, dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility());
+        assertTrue("the buttons are stacked", bar.getHeight()
+                > 2 * dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getHeight());
+        assertEquals("nothing to scroll in the button bar",
+                bar.getHeight(), ((View) bar.getParent()).getHeight());
     }
 
     // ---- The fixed port (#1293) -----------------------------------------------------------------
