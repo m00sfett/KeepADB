@@ -170,7 +170,9 @@
     <string name="reset_item_battery">Pil optimizasyonu muafiyeti</string>
     <string name="reset_item_wifi_adb_off">Ardından Wifi-ADB’yi kapat</string>
     <string name="reset_key_ready">KeepADB bunun için kayıtlı eşleme anahtarını kullanır. Ardından eşlenen cihazlardaki “KeepADB-reset” girdisini kaldırabilirsiniz.</string>
-    <string name="reset_key_missing">Android bir uygulamanın bunlardan kendiliğinden vazgeçmesine izin vermez ve kullanılabilir bir eşleme anahtarı yok; örneğin erişim bir bilgisayardan verildi veya anahtar saklanmadı. KeepADB şimdi bu telefonla bir kez eşlenebilir; eşlenen cihazlardaki “KeepADB” girdisini sonra kaldırabilirsiniz. Ya da yalnızca uygulama verilerini silin ve bunu bir bilgisayarda çalıştırın:</string>
+    <string name="reset_key_missing">Android bir uygulamanın bunlardan kendiliğinden vazgeçmesine izin vermez ve kullanılabilir bir eşleme anahtarı yok; örneğin erişim bir bilgisayardan verildi veya anahtar saklanmadı. KeepADB şimdi bu telefonla bir kez eşlenebilir; eşlenen cihazlardaki “KeepADB” girdisini sonra kaldırabilirsiniz. Ya da yalnızca uygulama verilerini silin ve bunu bir bilgisayarda USB üzerinden (USB hata ayıklama açıkken) veya Wifi-ADB ile çalıştırın:</string>
+    <string name="reset_computer_fallback">Ya da yalnızca uygulama verilerini silin ve bunu bir bilgisayarda USB üzerinden (USB hata ayıklama açıkken) veya Wifi-ADB ile çalıştırın:</string>
+    <string name="reset_webusb_hint">Sistem iznini tarayıcıda USB üzerinden geri almak için Chrome veya Edge ile keepadb.roteson.de/setup adresini açın.</string>
     <string name="reset_action_pair">Eşle ve sıfırla</string>
     <string name="reset_action_app_only">Yalnızca uygulama verileri</string>
     <string name="reset_status_working">Erişim geri alınıyor…</string>

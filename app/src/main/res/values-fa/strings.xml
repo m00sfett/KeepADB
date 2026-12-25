@@ -181,7 +181,9 @@
     <string name="reset_item_battery">استثنا از بهینه‌سازی باتری</string>
     <string name="reset_item_wifi_adb_off">خاموش کردن Wifi-ADB پس از آن</string>
     <string name="reset_key_ready">KeepADB از کلید جفت‌سازی ذخیره‌شده خود برای این کار استفاده می‌کند. پس از آن می‌توانید مورد «KeepADB-reset» را از بخش دستگاه‌های جفت‌شده حذف کنید.</string>
-    <string name="reset_key_missing">Android اجازه نمی‌دهد برنامه خودش این مجوزها را رها کند و کلید جفت‌سازی قابل استفاده‌ای هم موجود نیست؛ مثلاً چون دسترسی از رایانه داده شده یا کلید نگه داشته نشده است. KeepADB می‌تواند همین الان یک بار با این گوشی جفت شود و پس از آن مورد «KeepADB» در دستگاه‌های جفت‌شده قابل حذف است. یا فقط داده‌های برنامه را پاک کنید و این دستور را در رایانه اجرا کنید:</string>
+    <string name="reset_key_missing">Android اجازه نمی‌دهد برنامه خودش این مجوزها را رها کند و کلید جفت‌سازی قابل استفاده‌ای هم موجود نیست؛ مثلاً چون دسترسی از رایانه داده شده یا کلید نگه داشته نشده است. KeepADB می‌تواند همین الان یک بار با این گوشی جفت شود و پس از آن مورد «KeepADB» در دستگاه‌های جفت‌شده قابل حذف است. یا فقط داده‌های برنامه را پاک کنید و این دستور را در رایانه از طریق USB (با اشکال‌زدایی USB روشن) یا Wifi-ADB اجرا کنید:</string>
+    <string name="reset_computer_fallback">یا فقط داده‌های برنامه را پاک کنید و این دستور را در رایانه از طریق USB (با اشکال‌زدایی USB روشن) یا Wifi-ADB اجرا کنید:</string>
+    <string name="reset_webusb_hint">برای لغو مجوز سیستم از طریق مرورگر با USB، نشانی keepadb.roteson.de/setup را در Chrome یا Edge باز کنید.</string>
     <string name="reset_action_pair">جفت‌سازی و بازنشانی</string>
     <string name="reset_action_app_only">فقط داده‌های برنامه</string>
     <string name="reset_status_working">در حال پس گرفتن دسترسی…</string>

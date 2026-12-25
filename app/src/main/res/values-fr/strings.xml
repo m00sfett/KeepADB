@@ -170,7 +170,9 @@
     <string name="reset_item_battery">Exemption de l’optimisation de la batterie</string>
     <string name="reset_item_wifi_adb_off">Désactiver Wifi-ADB ensuite</string>
     <string name="reset_key_ready">KeepADB utilise pour cela la clé d’association enregistrée. Vous pourrez ensuite supprimer l’entrée « KeepADB-reset » dans les appareils associés.</string>
-    <string name="reset_key_missing">Android ne permet pas à une application d’y renoncer elle-même, et aucune clé d’association utilisable n’existe, par exemple parce que l’accès a été accordé depuis un ordinateur ou que la clé n’a pas été conservée. KeepADB peut s’associer une fois à ce téléphone maintenant ; vous pourrez ensuite supprimer son entrée « KeepADB » dans les appareils associés. Ou supprimez seulement les données de l’application et exécutez ceci sur un ordinateur :</string>
+    <string name="reset_key_missing">Android ne permet pas à une application d’y renoncer elle-même, et aucune clé d’association utilisable n’existe, par exemple parce que l’accès a été accordé depuis un ordinateur ou que la clé n’a pas été conservée. KeepADB peut s’associer une fois à ce téléphone maintenant ; vous pourrez ensuite supprimer son entrée « KeepADB » dans les appareils associés. Ou supprimez seulement les données de l’application et exécutez ceci sur un ordinateur par USB (avec le débogage USB activé) ou par Wifi-ADB :</string>
+    <string name="reset_computer_fallback">Ou supprimez seulement les données de l’application et exécutez ceci sur un ordinateur par USB (avec le débogage USB activé) ou par Wifi-ADB :</string>
+    <string name="reset_webusb_hint">Pour révoquer l’autorisation système depuis un navigateur par USB, ouvrez keepadb.roteson.de/setup dans Chrome ou Edge.</string>
     <string name="reset_action_pair">Associer et réinitialiser</string>
     <string name="reset_action_app_only">Données de l’app seulement</string>
     <string name="reset_status_working">Retrait de l’accès…</string>

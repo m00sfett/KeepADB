@@ -182,7 +182,9 @@
     <string name="reset_item_battery">Izuzeće iz optimizacije baterije</string>
     <string name="reset_item_wifi_adb_off">Nakon toga isključi Wifi-ADB</string>
     <string name="reset_key_ready">KeepADB za to koristi svoj pohranjeni ključ za uparivanje. Nakon toga možete ukloniti unos „KeepADB-reset” pod uparenim uređajima.</string>
-    <string name="reset_key_missing">Android ne dopušta aplikaciji da sama odustane od toga, a upotrebljivi ključ za uparivanje ne postoji, na primjer zato što je pristup dodijeljen s računala ili ključ nije sačuvan. KeepADB se sada može jednom upariti s ovim telefonom; unos „KeepADB” pod uparenim uređajima možete zatim ukloniti. Ili izbrišite samo podatke aplikacije i pokrenite ovo na računalu:</string>
+    <string name="reset_key_missing">Android ne dopušta aplikaciji da sama odustane od toga, a upotrebljivi ključ za uparivanje ne postoji, na primjer zato što je pristup dodijeljen s računala ili ključ nije sačuvan. KeepADB se sada može jednom upariti s ovim telefonom; unos „KeepADB” pod uparenim uređajima možete zatim ukloniti. Ili izbrišite samo podatke aplikacije i pokrenite ovo na računalu putem USB-a (uz uključeno USB otklanjanje pogrešaka) ili Wifi-ADB veze:</string>
+    <string name="reset_computer_fallback">Ili izbrišite samo podatke aplikacije i pokrenite ovo na računalu putem USB-a (uz uključeno USB otklanjanje pogrešaka) ili Wifi-ADB veze:</string>
+    <string name="reset_webusb_hint">Za opoziv dopuštenja sustava u pregledniku putem USB-a otvorite keepadb.roteson.de/setup u pregledniku Chrome ili Edge.</string>
     <string name="reset_action_pair">Upari i resetiraj</string>
     <string name="reset_action_app_only">Samo podaci aplikacije</string>
     <string name="reset_status_working">Povlačenje pristupa…</string>

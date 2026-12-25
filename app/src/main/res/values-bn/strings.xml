@@ -181,7 +181,9 @@
     <string name="reset_item_battery">ব্যাটারি অপ্টিমাইজেশন থেকে অব্যাহতি</string>
     <string name="reset_item_wifi_adb_off">এরপর Wifi-ADB বন্ধ করে দিন</string>
     <string name="reset_key_ready">এর জন্য KeepADB তার সংরক্ষিত পেয়ারিং কী ব্যবহার করবে। পরে পেয়ার করা ডিভাইসগুলোর তালিকা থেকে “KeepADB-reset” এন্ট্রিটি মুছে ফেলতে পারবেন।</string>
-    <string name="reset_key_missing">Android কোনো অ্যাপকে নিজে থেকে এগুলো ছেড়ে দিতে দেয় না, আর ব্যবহারযোগ্য কোনো পেয়ারিং কী নেই—যেমন কম্পিউটার থেকে অনুমতি দেওয়া হয়েছিল বা কী সংরক্ষণ করা হয়নি। KeepADB এখন এই ফোনের সাথে একবার পেয়ার করতে পারে; পরে পেয়ার করা ডিভাইস থেকে “KeepADB” এন্ট্রিটি মুছে ফেলতে পারবেন। অথবা শুধু অ্যাপ ডেটা মুছে কম্পিউটারে এটি চালান:</string>
+    <string name="reset_key_missing">Android কোনো অ্যাপকে নিজে থেকে এগুলো ছেড়ে দিতে দেয় না, আর ব্যবহারযোগ্য কোনো পেয়ারিং কী নেই—যেমন কম্পিউটার থেকে অনুমতি দেওয়া হয়েছিল বা কী সংরক্ষণ করা হয়নি। KeepADB এখন এই ফোনের সাথে একবার পেয়ার করতে পারে; পরে পেয়ার করা ডিভাইস থেকে “KeepADB” এন্ট্রিটি মুছে ফেলতে পারবেন। অথবা শুধু অ্যাপ ডেটা মুছে কম্পিউটারে USB (USB ডিবাগিং চালু রেখে) বা Wifi-ADB এর মাধ্যমে এটি চালান:</string>
+    <string name="reset_computer_fallback">অথবা শুধু অ্যাপ ডেটা মুছে কম্পিউটারে USB (USB ডিবাগিং চালু রেখে) বা Wifi-ADB এর মাধ্যমে এটি চালান:</string>
+    <string name="reset_webusb_hint">USB দিয়ে ব্রাউজারে সিস্টেম অনুমতি প্রত্যাহার করতে Chrome বা Edge এ keepadb.roteson.de/setup খুলুন।</string>
     <string name="reset_action_pair">পেয়ার ও রিসেট করুন</string>
     <string name="reset_action_app_only">শুধু অ্যাপ ডেটা</string>
     <string name="reset_status_working">অনুমতিগুলো ফিরিয়ে নেওয়া হচ্ছে…</string>

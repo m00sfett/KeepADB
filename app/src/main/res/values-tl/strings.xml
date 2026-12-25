@@ -182,7 +182,9 @@
     <string name="reset_item_battery">Pagbubukod sa pag-optimize ng baterya</string>
     <string name="reset_item_wifi_adb_off">I-off ang Wifi-ADB pagkatapos</string>
     <string name="reset_key_ready">Ginagamit ng KeepADB ang nakaimbak nitong pairing key para dito. Pagkatapos ay puwede mong alisin ang entry na “KeepADB-reset” sa ilalim ng mga naka-pair na device.</string>
-    <string name="reset_key_missing">Hindi pinapayagan ng Android ang app na isuko ang mga ito nang mag-isa, at walang magagamit na pairing key, halimbawa dahil ibinigay ang access mula sa computer o hindi itinago ang key. Puwedeng mag-pair ang KeepADB nang isang beses sa teleponong ito ngayon; puwedeng alisin ang entry nitong “KeepADB” sa ilalim ng mga naka-pair na device pagkatapos. O i-delete lang ang data ng app at patakbuhin ito sa computer:</string>
+    <string name="reset_key_missing">Hindi pinapayagan ng Android ang app na isuko ang mga ito nang mag-isa, at walang magagamit na pairing key, halimbawa dahil ibinigay ang access mula sa computer o hindi itinago ang key. Puwedeng mag-pair ang KeepADB nang isang beses sa teleponong ito ngayon; puwedeng alisin ang entry nitong “KeepADB” sa ilalim ng mga naka-pair na device pagkatapos. O i-delete lang ang data ng app at patakbuhin ito sa computer sa USB (habang naka-on ang pag-debug ng USB) o sa Wifi-ADB:</string>
+    <string name="reset_computer_fallback">O i-delete lang ang data ng app at patakbuhin ito sa computer sa USB (habang naka-on ang pag-debug ng USB) o sa Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Para bawiin ang pahintulot ng system sa browser gamit ang USB, buksan ang keepadb.roteson.de/setup sa Chrome o Edge.</string>
     <string name="reset_action_pair">I-pair at i-reset</string>
     <string name="reset_action_app_only">Data ng app lang</string>
     <string name="reset_status_working">Binabawi ang access…</string>

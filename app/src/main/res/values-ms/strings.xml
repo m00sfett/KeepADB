@@ -182,7 +182,9 @@
     <string name="reset_item_battery">Pengecualian daripada pengoptimuman bateri</string>
     <string name="reset_item_wifi_adb_off">Matikan Wifi-ADB selepas itu</string>
     <string name="reset_key_ready">KeepADB menggunakan kunci gandingan yang disimpan untuk tujuan ini. Selepas itu, anda boleh mengalih keluar entri “KeepADB-reset” di bawah peranti digandingkan.</string>
-    <string name="reset_key_missing">Android tidak membenarkan aplikasi melepaskan kebenaran ini sendiri, dan tiada kunci gandingan yang boleh digunakan, contohnya kerana akses diberikan daripada komputer atau kunci tidak disimpan. KeepADB boleh berganding sekali dengan telefon ini sekarang; entrinya “KeepADB” di bawah peranti digandingkan boleh dialih keluar selepas itu. Atau padam data aplikasi sahaja dan jalankan ini pada komputer:</string>
+    <string name="reset_key_missing">Android tidak membenarkan aplikasi melepaskan kebenaran ini sendiri, dan tiada kunci gandingan yang boleh digunakan, contohnya kerana akses diberikan daripada komputer atau kunci tidak disimpan. KeepADB boleh berganding sekali dengan telefon ini sekarang; entrinya “KeepADB” di bawah peranti digandingkan boleh dialih keluar selepas itu. Atau padam data aplikasi sahaja dan jalankan ini pada komputer melalui USB (dengan penyahpepijatan USB dihidupkan) atau Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Atau padam data aplikasi sahaja dan jalankan ini pada komputer melalui USB (dengan penyahpepijatan USB dihidupkan) atau Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Untuk membatalkan kebenaran sistem dalam pelayar melalui USB, buka keepadb.roteson.de/setup dalam Chrome atau Edge.</string>
     <string name="reset_action_pair">Gandingkan dan tetapkan semula</string>
     <string name="reset_action_app_only">Data aplikasi sahaja</string>
     <string name="reset_status_working">Menarik balik akses…</string>

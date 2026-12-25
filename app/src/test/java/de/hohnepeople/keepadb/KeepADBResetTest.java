@@ -1175,4 +1175,93 @@ public class KeepADBResetTest {
         assertTrue(box(dialog, RevokeItem.SYSTEM_PERMISSION).isChecked());
         assertFalse(box(dialog, RevokeItem.BATTERY).isChecked());
     }
+
+    @Test
+    public void withoutAKeyWebUsbHintAppearsOnlyForPermissionOrBattery() {
+        AlertDialog dialog = openDialog(open(null));
+        String initial = text(dialog);
+        assertTrue(initial.contains("USB"));
+        assertTrue(initial.contains("adb shell pm revoke --user 0 " + context.getPackageName()
+                + " android.permission.WRITE_SECURE_SETTINGS"));
+        assertTrue(initial.contains(context.getString(R.string.reset_webusb_hint)));
+        assertTrue(initial.contains("keepadb.roteson.de/setup"));
+
+        // Still shown when only the battery exemption remains ticked.
+        box(dialog, RevokeItem.SYSTEM_PERMISSION).performClick();
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_webusb_hint)));
+
+        // Omitted when only Wifi-ADB switch-off is ticked (without permission, ADB is needed).
+        gateway.setEnabledByUser(true);
+        active(false, false);
+        dialog = openDialog(open(null));
+        box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
+        String wifiOnly = text(dialog);
+        assertTrue(wifiOnly.contains("adb shell settings put global adb_wifi_enabled 0"));
+        assertFalse(wifiOnly.contains(context.getString(R.string.reset_webusb_hint)));
+    }
+
+    @Test
+    public void failedKeptKeyResetSurfacesComputerFallbackAndWebUsbHint() {
+        storeKey();
+        AlertDialog dialog = openDialog(open(null));
+        assertFalse(text(dialog).contains(context.getString(R.string.reset_computer_fallback)));
+
+        KeepADBResetService.publishForTesting(new KeepADBResetService.Status(Phase.FAILED, false,
+                SelfPairSession.Failure.NO_ADB_SERVICE, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
+        idle();
+        String shown = text(dialog);
+        assertEquals(context.getString(R.string.home_action_retry), positive(dialog));
+        assertTrue(shown.contains(context.getString(R.string.reset_action_pair)));
+        assertTrue(shown.contains(context.getString(R.string.reset_computer_fallback)));
+        assertTrue(shown.contains("adb shell pm revoke --user 0 " + context.getPackageName()
+                + " android.permission.WRITE_SECURE_SETTINGS"));
+        assertTrue(shown.contains(context.getString(R.string.reset_webusb_hint)));
+    }
+
+    @Test
+    public void failedInDialogPairingSurfacesComputerFallbackAndWebUsbHint() {
+        AlertDialog dialog = openDialog(open(null));
+        KeepADBResetService.publishForTesting(new KeepADBResetService.Status(Phase.FAILED, true,
+                SelfPairSession.Failure.PAIRING_FAILED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
+        idle();
+        String shown = text(dialog);
+        assertTrue(shown.contains(context.getString(R.string.reset_nothing_deleted)));
+        assertTrue(shown.contains(context.getString(R.string.reset_computer_fallback)));
+        assertTrue(shown.contains("adb shell pm revoke --user 0 " + context.getPackageName()
+                + " android.permission.WRITE_SECURE_SETTINGS"));
+        assertFalse("only remaining items are listed",
+                shown.contains("cmd deviceidle whitelist -"));
+        assertTrue(shown.contains(context.getString(R.string.reset_webusb_hint)));
+    }
+
+    @Test
+    public void cancelledActivePairingRunShowsComputerFallbackAndSurvivesRotation() {
+        storeKey();
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        assertFalse("fresh IDLE open with kept key hides fallback",
+                text(dialog).contains(context.getString(R.string.reset_computer_fallback)));
+
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), true);
+        idle();
+        KeepADBResetService.cancel();
+        idle();
+
+        assertTrue(dialog.isShowing());
+        String afterCancel = text(dialog);
+        assertTrue(afterCancel.contains(context.getString(R.string.reset_computer_fallback)));
+        assertTrue(afterCancel.contains("adb shell pm revoke --user 0 " + context.getPackageName()
+                + " android.permission.WRITE_SECURE_SETTINGS"));
+        assertTrue(afterCancel.contains(context.getString(R.string.reset_webusb_hint)));
+
+        Bundle saved = new Bundle();
+        activities.get(0).saveInstanceState(saved);
+        dialog = open(saved).getActiveResetAppDialog();
+        assertNotNull(dialog);
+        String afterRotate = text(dialog);
+        assertTrue(afterRotate.contains(context.getString(R.string.reset_computer_fallback)));
+        assertTrue(afterRotate.contains("adb shell pm revoke --user 0 " + context.getPackageName()
+                + " android.permission.WRITE_SECURE_SETTINGS"));
+        assertTrue(afterRotate.contains(context.getString(R.string.reset_webusb_hint)));
+    }
 }

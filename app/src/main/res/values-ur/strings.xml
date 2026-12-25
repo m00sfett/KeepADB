@@ -181,7 +181,9 @@
     <string name="reset_item_battery">بیٹری کی اصلاح سے استثنا</string>
     <string name="reset_item_wifi_adb_off">بعد میں Wifi-ADB آف کریں</string>
     <string name="reset_key_ready">KeepADB اس کے لیے اپنی محفوظ کردہ پیئرنگ کلید استعمال کرتا ہے۔ بعد میں آپ پیئر کردہ آلات میں “KeepADB-reset” اندراج ہٹا سکتے ہیں۔</string>
-    <string name="reset_key_missing">Android کسی ایپ کو یہ اجازتیں خود چھوڑنے کی اجازت نہیں دیتا، اور کوئی قابلِ استعمال پیئرنگ کلید موجود نہیں ہے، مثلاً کیونکہ اجازت کمپیوٹر سے دی گئی تھی یا کلید محفوظ نہیں کی گئی تھی۔ KeepADB اب ایک بار اس فون سے پیئر ہو سکتا ہے؛ اس کے بعد پیئر کردہ آلات میں اس کا اندراج “KeepADB” ہٹایا جا سکتا ہے۔ یا صرف ایپ ڈیٹا حذف کریں اور کمپیوٹر پر یہ کمانڈ چلائیں:</string>
+    <string name="reset_key_missing">Android کسی ایپ کو یہ اجازتیں خود چھوڑنے کی اجازت نہیں دیتا، اور کوئی قابلِ استعمال پیئرنگ کلید موجود نہیں ہے، مثلاً کیونکہ اجازت کمپیوٹر سے دی گئی تھی یا کلید محفوظ نہیں کی گئی تھی۔ KeepADB اب ایک بار اس فون سے پیئر ہو سکتا ہے؛ اس کے بعد پیئر کردہ آلات میں اس کا اندراج “KeepADB” ہٹایا جا سکتا ہے۔ یا صرف ایپ ڈیٹا حذف کریں اور کمپیوٹر پر USB (USB ڈیبگنگ آن رکھ کر) یا Wifi-ADB کے ذریعے یہ کمانڈ چلائیں:</string>
+    <string name="reset_computer_fallback">یا صرف ایپ ڈیٹا حذف کریں اور کمپیوٹر پر USB (USB ڈیبگنگ آن رکھ کر) یا Wifi-ADB کے ذریعے یہ کمانڈ چلائیں:</string>
+    <string name="reset_webusb_hint">براؤزر میں USB کے ذریعے سسٹم اجازت واپس لینے کے لیے Chrome یا Edge میں keepadb.roteson.de/setup کھولیں۔</string>
     <string name="reset_action_pair">پیئر کر کے ری سیٹ کریں</string>
     <string name="reset_action_app_only">صرف ایپ ڈیٹا</string>
     <string name="reset_status_working">رسائی واپس لی جا رہی ہے…</string>

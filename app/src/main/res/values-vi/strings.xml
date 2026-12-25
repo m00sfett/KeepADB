@@ -170,7 +170,9 @@
     <string name="reset_item_battery">Miễn trừ tối ưu hóa pin</string>
     <string name="reset_item_wifi_adb_off">Tắt Wifi-ADB sau đó</string>
     <string name="reset_key_ready">KeepADB dùng khóa ghép nối đã lưu cho việc này. Sau đó bạn có thể xóa mục “KeepADB-reset” trong danh sách thiết bị đã ghép nối.</string>
-    <string name="reset_key_missing">Android không cho ứng dụng tự từ bỏ các quyền này và không có khóa ghép nối dùng được, ví dụ vì quyền được cấp từ máy tính hoặc khóa không được giữ lại. KeepADB có thể ghép nối một lần với điện thoại này ngay bây giờ; sau đó bạn có thể xóa mục “KeepADB” trong danh sách thiết bị đã ghép nối. Hoặc chỉ xóa dữ liệu ứng dụng và chạy lệnh này trên máy tính:</string>
+    <string name="reset_key_missing">Android không cho ứng dụng tự từ bỏ các quyền này và không có khóa ghép nối dùng được, ví dụ vì quyền được cấp từ máy tính hoặc khóa không được giữ lại. KeepADB có thể ghép nối một lần với điện thoại này ngay bây giờ; sau đó bạn có thể xóa mục “KeepADB” trong danh sách thiết bị đã ghép nối. Hoặc chỉ xóa dữ liệu ứng dụng và chạy lệnh này trên máy tính qua USB (khi đã bật gỡ lỗi USB) hoặc qua Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Hoặc chỉ xóa dữ liệu ứng dụng và chạy lệnh này trên máy tính qua USB (khi đã bật gỡ lỗi USB) hoặc qua Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Để thu hồi quyền hệ thống trong trình duyệt qua USB, hãy mở keepadb.roteson.de/setup trong Chrome hoặc Edge.</string>
     <string name="reset_action_pair">Ghép nối và đặt lại</string>
     <string name="reset_action_app_only">Chỉ dữ liệu ứng dụng</string>
     <string name="reset_status_working">Đang thu hồi quyền truy cập…</string>

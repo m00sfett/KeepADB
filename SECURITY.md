@@ -246,21 +246,30 @@ memory only. Wifi-ADB that the user switched on in Android for this pairing stay
 cancelled or fails, as after a cancelled setup.
 
 **Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the
-computer's); they can pair once for the reset or revoke from the computer. The exemption from battery
+computer's); they can pair once for the reset or revoke from a computer over USB at
+`https://keepadb.roteson.de/setup` or with the USB ADB commands shown in the dialog (#1308). The
+dialog also surfaces those USB ADB commands and the WebUSB pointer after a failed or cancelled
+on-device reset attempt. The exemption from battery
 optimization is not separated by Android user. A reset does not remove other paired computers.
 A [fixed TCP port](docs/fixed-port.md) that may be open outlives `adb_wifi_enabled=0` and the app
 data, so every reset closes it first, after taking access back and right before the deletion (#1293).
 If that fails, the data and the `keepadb-fixed-port` key stay, the dialog names the port and the
 restart that closes it, and only another tap deletes the data nevertheless.
 
-Alternatively, users can grant it from Chrome or Edge over WebUSB at
+Alternatively, users can grant or revoke access from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging
 on the phone and the user's confirmation of the computer's key on the phone. While connected, that
 computer holds an ADB authorization; if the user chose "Always allow", Android keeps the key after
 disconnecting until it is revoked (Developer options → Revoke USB debugging authorizations). The
-setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`, for the first Android user only) and uploads no device data or command output; its
-WebADB library is served from the same site, not from a third party, and it works client-side in the
-browser. Automatic recovery requires a Wi-Fi
+setup page runs only fixed, allowlisted commands: `pm grant` for `WRITE_SECURE_SETTINGS` (with an
+optional profile/user lookup via `pm list users` and `pm list packages --user` when targeting a
+secondary user or work profile, `roteson-de#94`), and a separate Revoke action (`roteson-de#92`)
+that runs `pm revoke` for `WRITE_SECURE_SETTINGS`, optionally removes the battery exemption via
+`cmd deviceidle whitelist -<own package>`, and verifies the resulting state by reading it back. It
+runs entirely client-side in the browser, serves its WebADB library from the same site (not from a
+third party), and uploads zero device data or command output. The WebUSB revoke pointer in the
+“Reset App” dialog (#1308) must only ship in a public release once `roteson-de#92` is deployed live.
+Automatic recovery requires a Wi-Fi
 connection, Keep-Alive, and the user's most recently saved explicit intent. Android may also
 require its own confirmation; if the state is not confirmed, KeepADB waits instead of repeatedly
 trying to enable it.

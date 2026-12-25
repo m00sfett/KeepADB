@@ -187,7 +187,9 @@
     <string name="reset_item_battery">Excluderea de la optimizarea bateriei</string>
     <string name="reset_item_wifi_adb_off">Oprește Wifi-ADB după aceea</string>
     <string name="reset_key_ready">KeepADB folosește cheia de asociere salvată pentru aceasta. După aceea poți elimina intrarea „KeepADB-reset” de la dispozitive asociate.</string>
-    <string name="reset_key_missing">Android nu permite unei aplicații să renunțe singură la acestea și nu există o cheie de asociere utilizabilă, de exemplu deoarece accesul a fost acordat de pe un computer sau cheia nu a fost păstrată. KeepADB se poate asocia o dată cu acest telefon acum; intrarea sa „KeepADB” de la dispozitive asociate poate fi eliminată ulterior. Sau șterge doar datele aplicației și rulează aceasta pe un computer:</string>
+    <string name="reset_key_missing">Android nu permite unei aplicații să renunțe singură la acestea și nu există o cheie de asociere utilizabilă, de exemplu deoarece accesul a fost acordat de pe un computer sau cheia nu a fost păstrată. KeepADB se poate asocia o dată cu acest telefon acum; intrarea sa „KeepADB” de la dispozitive asociate poate fi eliminată ulterior. Sau șterge doar datele aplicației și rulează aceasta pe un computer prin USB (cu remedierea erorilor USB pornită) sau prin Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Sau șterge doar datele aplicației și rulează aceasta pe un computer prin USB (cu remedierea erorilor USB pornită) sau prin Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Pentru a revoca permisiunea de sistem într-un browser prin USB, deschide keepadb.roteson.de/setup în Chrome sau Edge.</string>
     <string name="reset_action_pair">Asociază și resetează</string>
     <string name="reset_action_app_only">Doar datele aplicației</string>
     <string name="reset_status_working">Se retrage accesul…</string>
