@@ -15,7 +15,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -100,15 +99,12 @@ public final class KeepADBResetService extends Service {
     private static final long VERIFY_STEP_MS = 250;
     /** How often a start looks whether a cancelled attempt of another pairing flow has ended. */
     private static final long BUSY_STEP_MS = 250;
-    /** Android's uid layout: the user id is the uid without its last five digits. */
-    private static final int UIDS_PER_USER = 100_000;
 
     private static final Status IDLE =
             new Status(Phase.IDLE, false, null, EnumSet.noneOf(RevokeItem.class));
     private static final RunnerFactory REAL_RUNNERS = (context, onDialogChanged) -> {
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
-                context.getPackageName(), onDialogChanged);
-        int userId = userId();
+                context.getPackageName(), KeepADB.userId(), onDialogChanged);
         return new Runner() {
             @Override
             public void start() {
@@ -124,8 +120,8 @@ public final class KeepADBResetService extends Service {
             @Override
             public SelfPairSession.Result revoke(String code, Set<RevokeItem> items)
                     throws InterruptedException {
-                return code == null ? session.revokeWithKeptKey(userId, items)
-                        : session.revokeAfterPairing(code, userId, items);
+                return code == null ? session.revokeWithKeptKey(items)
+                        : session.revokeAfterPairing(code, items);
             }
         };
     };
@@ -245,11 +241,6 @@ public final class KeepADBResetService extends Service {
     private static void publish(Status next) {
         status = next;
         for (Runnable observer : OBSERVERS) MAIN.post(observer);
-    }
-
-    /** The Android user or work profile this app runs in; each has its own grant. */
-    static int userId() {
-        return Process.myUid() / UIDS_PER_USER;
     }
 
     @Override

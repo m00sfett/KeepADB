@@ -66,6 +66,13 @@ public class OnboardingCopyCommandTest {
         return controller.get();
     }
 
+    /** #1292: on a computer, too, pm means user 0 unless it is told the profile. */
+    @Test
+    public void theComputerCommandNamesAnotherUserThanTheFirst() {
+        assertEquals("a.b", KeepADB.grantTarget("a.b", 0));
+        assertEquals("--user 10 a.b", KeepADB.grantTarget("a.b", 10));
+    }
+
     @Test
     public void theMissingSystemPermissionOffersToShareTheCommand() {
         OnboardingActivity assistant = open(

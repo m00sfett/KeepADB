@@ -47,7 +47,7 @@ public class SelfPairSessionTest {
     public void cancelIsHarmlessBeforeAnyRunAndMayBeRepeated() {
         Context context = ApplicationProvider.getApplicationContext();
         NsdManager nsd = context.getSystemService(NsdManager.class);
-        SelfPairSession session = new SelfPairSession(nsd, "de.hohnepeople.keepadb", visible -> {});
+        SelfPairSession session = new SelfPairSession(nsd, "de.hohnepeople.keepadb", 0, visible -> {});
         assertNull("pairedFingerprint is initially null", session.pairedFingerprint());
         session.cancel();
         // safe to call again
@@ -62,7 +62,7 @@ public class SelfPairSessionTest {
     public void fixedPortPairing_createsNoKeyWithoutCodeOrDialog() {
         Context context = ApplicationProvider.getApplicationContext();
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
-                "de.hohnepeople.keepadb", visible -> {});
+                "de.hohnepeople.keepadb", 0, visible -> {});
         FreshKeys keys = new FreshKeys();
         assertEquals(SelfPairSession.Failure.WRONG_CODE,
                 session.pairFixedPortKey("12345", keys).failure);

@@ -471,7 +471,7 @@ public class MainActivity extends Activity {
         // #795: the cause comes from the toggle result instead of a second permission read.
         // #817: every permission cause (also a SecurityException) points at the grant.
         if (result.isPermissionFailure()) {
-            Toast.makeText(this, getString(R.string.permission_error_toast, getPackageName()),
+            Toast.makeText(this, getString(R.string.permission_error_toast, KeepADB.grantTarget(this)),
                     Toast.LENGTH_LONG).show();
             return;
         }

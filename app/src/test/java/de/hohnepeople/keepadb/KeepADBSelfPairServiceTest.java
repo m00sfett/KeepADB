@@ -388,6 +388,45 @@ public class KeepADBSelfPairServiceTest {
         }
     }
 
+    /** #1298: Android lists the discarded key under the name it was paired with. */
+    @Test
+    public void aDiscardedKeyIsNamedAsAndroidListsIt() {
+        KeepADBResetKey.setStoreForTesting(new KeepADBResetKey.Store() {
+            @Override
+            public String fingerprint() {
+                return null;
+            }
+
+            @Override
+            public void delete() {}
+        });
+        try {
+            script = pairsThen("AA:98", SelfPairSession.Failure.GRANT_UNCONFIRMED, false);
+            ServiceController<KeepADBSelfPairService> controller = Robolectric.buildService(
+                    KeepADBSelfPairService.class, intent(START).putExtra("keep_key", true))
+                    .create().startCommand(0, 0);
+            controllers.add(controller);
+            controller.get().onCode("123456");
+            executor.runAll();
+            idle();
+            assertTrue(posted().extras.getCharSequence(android.app.Notification.EXTRA_TEXT)
+                    .toString().contains(context.getString(
+                            R.string.selfpair_done_removable, "AA:98", "KeepADB-reset")));
+            assertTrue(KeepADBSelfPairService.removableNote(context, "AA:98")
+                    .contains("KeepADB-reset"));
+        } finally {
+            KeepADBResetKey.setStoreForTesting(null);
+        }
+
+        script = pairsThen("AA:99", SelfPairSession.Failure.GRANT_UNCONFIRMED, false);
+        ServiceController<KeepADBSelfPairService> regular = start();
+        regular.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(context.getString(R.string.selfpair_done_removable, "AA:99", "KeepADB"),
+                KeepADBSelfPairService.removableNote(context, "AA:99"));
+    }
+
     // ---- The plain ways through -----------------------------------------------------------------
 
     @Test

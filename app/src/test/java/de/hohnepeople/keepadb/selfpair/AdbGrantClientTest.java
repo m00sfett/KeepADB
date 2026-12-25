@@ -65,27 +65,45 @@ public class AdbGrantClientTest {
 
     @Test
     public void commandIsTheGrantForTheGivenPackage() {
-        assertEquals("pm grant de.hohnepeople.keepadb.debug "
+        assertEquals("pm grant --user 0 de.hohnepeople.keepadb.debug "
                 + "android.permission.WRITE_SECURE_SETTINGS",
-                AdbGrantClient.command("de.hohnepeople.keepadb.debug"));
+                AdbGrantClient.command("de.hohnepeople.keepadb.debug", 0));
+    }
+
+    /** #1292: without {@code --user} they would go to user 0, not to the app's work profile. */
+    @Test
+    public void everyGrantNamesTheUserTheAppRunsIn() {
+        assertEquals("pm grant --user 10 " + PKG + " android.permission.WRITE_SECURE_SETTINGS",
+                AdbGrantClient.command(PKG, 10));
+        assertEquals(Arrays.asList(
+                "pm grant --user 10 " + PKG + " android.permission.ACCESS_COARSE_LOCATION",
+                "pm grant --user 10 " + PKG + " android.permission.ACCESS_FINE_LOCATION",
+                "pm grant --user 10 " + PKG + " android.permission.ACCESS_BACKGROUND_LOCATION",
+                DOZE), AdbGrantClient.optionalCommands(PKG, 10,
+                        EnumSet.allOf(OptionalGrant.class)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void aNegativeUserIsRefused() {
+        AdbGrantClient.command(PKG, -1);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void commandRejectsShellMetacharacters() {
-        AdbGrantClient.command("a.b; reboot");
+        AdbGrantClient.command("a.b; reboot", 0);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void commandRejectsNullPackageName() {
-        AdbGrantClient.command(null);
+        AdbGrantClient.command(null, 0);
     }
 
     private static final String PKG = "de.hohnepeople.keepadb.debug";
-    private static final String COARSE = "pm grant " + PKG
+    private static final String COARSE = "pm grant --user 0 " + PKG
             + " android.permission.ACCESS_COARSE_LOCATION";
-    private static final String FINE = "pm grant " + PKG
+    private static final String FINE = "pm grant --user 0 " + PKG
             + " android.permission.ACCESS_FINE_LOCATION";
-    private static final String BACKGROUND = "pm grant " + PKG
+    private static final String BACKGROUND = "pm grant --user 0 " + PKG
             + " android.permission.ACCESS_BACKGROUND_LOCATION";
     private static final String DOZE = "cmd deviceidle whitelist +" + PKG;
 
@@ -93,38 +111,38 @@ public class AdbGrantClientTest {
     @Test
     public void optionalCommandsAreTheFixedAllowlist() {
         assertEquals(Collections.emptyList(),
-                AdbGrantClient.optionalCommands(PKG, EnumSet.noneOf(OptionalGrant.class)));
+                AdbGrantClient.optionalCommands(PKG, 0, EnumSet.noneOf(OptionalGrant.class)));
         assertEquals(Arrays.asList(COARSE, FINE),
-                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.LOCATION)));
+                AdbGrantClient.optionalCommands(PKG, 0, EnumSet.of(OptionalGrant.LOCATION)));
         assertEquals(Arrays.asList(DOZE),
-                AdbGrantClient.optionalCommands(PKG, EnumSet.of(OptionalGrant.BATTERY)));
+                AdbGrantClient.optionalCommands(PKG, 0, EnumSet.of(OptionalGrant.BATTERY)));
         assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND, DOZE),
-                AdbGrantClient.optionalCommands(PKG, EnumSet.allOf(OptionalGrant.class)));
+                AdbGrantClient.optionalCommands(PKG, 0, EnumSet.allOf(OptionalGrant.class)));
     }
 
     /** #1125: background location alone has no effect, so foreground location comes along. */
     @Test
     public void backgroundLocationAlwaysBringsForegroundLocationFirst() {
         assertEquals(Arrays.asList(COARSE, FINE, BACKGROUND), AdbGrantClient.optionalCommands(
-                PKG, EnumSet.of(OptionalGrant.BACKGROUND_LOCATION)));
+                PKG, 0, EnumSet.of(OptionalGrant.BACKGROUND_LOCATION)));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void optionalCommandsRejectShellMetacharacters() {
-        AdbGrantClient.optionalCommands("a.b;reboot", EnumSet.of(OptionalGrant.BATTERY));
+        AdbGrantClient.optionalCommands("a.b;reboot", 0, EnumSet.of(OptionalGrant.BATTERY));
     }
 
     @Test(timeout = 30_000)
     public void optionalCommandsRunAfterASuccessfulGrantEachInItsOwnStream() throws Exception {
         List<String> services = runAgainst(-1, "", "", "", "Added: " + PKG + "\n");
-        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG), "shell:" + COARSE,
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG, 0), "shell:" + COARSE,
                 "shell:" + FINE, "shell:" + DOZE), services);
     }
 
     @Test(timeout = 30_000)
     public void noOptionalCommandAfterAGrantThatPrintedAnError() throws Exception {
         List<String> services = runAgainst(-1, "Exception occurred\n");
-        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG)), services);
+        assertEquals(Arrays.asList("shell:" + AdbGrantClient.command(PKG, 0)), services);
     }
 
     /** A dropped connection during the extras must not turn the done grant into a failure. */
@@ -175,7 +193,7 @@ public class AdbGrantClientTest {
                 return log;
             }, TestThreads.EXECUTOR);
             String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
-                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation());
+                    PKG, 0, EnumSet.of(OptionalGrant.BATTERY), new Cancellation());
             assertEquals("", output);
             assertEquals(Arrays.asList("ack1 1/7", "okay2 " + A_OKAY + " 2/9",
                     "ack2 " + A_CLSE + " 2/9"), seen.get(10, TimeUnit.SECONDS));
@@ -215,7 +233,7 @@ public class AdbGrantClientTest {
             }, TestThreads.EXECUTOR);
             long start = System.nanoTime();
             assertEquals("", new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
-                    PKG, EnumSet.of(OptionalGrant.BATTERY), new Cancellation()));
+                    PKG, 0, EnumSet.of(OptionalGrant.BATTERY), new Cancellation()));
             assertTrue("the client waited instead of rejecting the frame",
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) < 5_000);
             assertEquals("the bogus frame got an answer", Integer.valueOf(0),
@@ -239,7 +257,7 @@ public class AdbGrantClientTest {
                 }
             }, TestThreads.EXECUTOR);
             String output = new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null,
-                    PKG, EnumSet.of(OptionalGrant.LOCATION, OptionalGrant.BATTERY),
+                    PKG, 0, EnumSet.of(OptionalGrant.LOCATION, OptionalGrant.BATTERY),
                     new Cancellation());
             assertEquals(outputs[0].trim(), output);
             return opened.get(10, TimeUnit.SECONDS);
@@ -362,9 +380,9 @@ public class AdbGrantClientTest {
                 }
             }, TestThreads.EXECUTOR);
             String output = new AdbGrantClient(PASS_THROUGH)
-                    .grant(server.getLocalPort(), null, "de.hohnepeople.keepadb.debug");
+                    .grant(server.getLocalPort(), null, "de.hohnepeople.keepadb.debug", 0);
             assertEquals("Exception occurred while executing 'grant'", output);
-            assertEquals("shell:pm grant de.hohnepeople.keepadb.debug "
+            assertEquals("shell:pm grant --user 0 de.hohnepeople.keepadb.debug "
                     + "android.permission.WRITE_SECURE_SETTINGS\0", opened.get());
         }
     }
@@ -381,7 +399,7 @@ public class AdbGrantClientTest {
                     throw new IllegalStateException(e);
                 }
             }, TestThreads.EXECUTOR);
-            new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null, "a.b");
+            new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null, "a.b", 0);
         }
     }
 
@@ -407,7 +425,7 @@ public class AdbGrantClientTest {
                     // expected: the client hangs up
                 }
             }, TestThreads.EXECUTOR);
-            new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null, "a.b");
+            new AdbGrantClient(PASS_THROUGH).grant(server.getLocalPort(), null, "a.b", 0);
         }
     }
 
@@ -443,7 +461,7 @@ public class AdbGrantClientTest {
             CompletableFuture<String> grant = CompletableFuture.supplyAsync(() -> {
                 try {
                     return new AdbGrantClient(PASS_THROUGH)
-                            .grant(server.getLocalPort(), null, "a.b", cancellation);
+                            .grant(server.getLocalPort(), null, "a.b", 0, cancellation);
                 } catch (Exception e) {
                     throw new IllegalStateException(e);
                 }
@@ -525,7 +543,7 @@ public class AdbGrantClientTest {
             CompletableFuture<String> grant = CompletableFuture.supplyAsync(() -> {
                 try {
                     return new AdbGrantClient(stuckOnOpen)
-                            .grant(server.getLocalPort(), null, "a.b", cancellation);
+                            .grant(server.getLocalPort(), null, "a.b", 0, cancellation);
                 } catch (Exception e) {
                     throw new IllegalStateException(e);
                 }

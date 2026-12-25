@@ -147,7 +147,8 @@ themselves, as with any manual control.
 ### Opt-in permission checklist (#1123)
 
 The self-pairing run executes a fixed list of constant commands, never free-form input. The first
-and only required one is `pm grant <own package> android.permission.WRITE_SECURE_SETTINGS`; its
+and only required one is `pm grant --user <own user> <own package> android.permission.WRITE_SECURE_SETTINGS`
+(the Android user or work profile KeepADB runs in, #1292); its
 result alone decides whether the run succeeded. Before starting, the user can tick optional items;
 each is off by default, is offered again on every run (no stored choice), and runs only after the
 required grant succeeded, in the same connection, as its own shell command:

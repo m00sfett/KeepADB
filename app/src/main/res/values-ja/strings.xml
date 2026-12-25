@@ -746,7 +746,7 @@
     <string name="selfpair_status_failed">うまくいきませんでした。もう一度試すか、パソコンから権限を付与してください。</string>
     <string name="selfpair_done_off">Wifi-ADB を再びオフにしました。</string>
     <string name="selfpair_done_still_on">Wifi-ADB はまだオンです。不要になった場合は、KeepADB でオフにしてください。</string>
-    <string name="selfpair_done_removable">ペア設定済みのデバイスにある「KeepADB」のエントリは不要になりました。削除できます。フィンガープリント: %1$s</string>
+    <string name="selfpair_done_removable">ペア設定済みのデバイスにある「%2$s」のエントリは不要になりました。削除できます。フィンガープリント: %1$s</string>
     <string name="selfpair_channel_name">この端末でのセットアップ</string>
     <string name="selfpair_notification_title">システム権限</string>
     <string name="selfpair_notification_done">権限を付与しました。</string>

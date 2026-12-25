@@ -85,7 +85,8 @@ public final class SelfPairSession {
     }
 
     private static final String TAG = "KeepADBSelfPair";
-    private static final String KEY_NAME = "KeepADB";
+    /** How a key used for one run only is listed under Android's paired devices. */
+    public static final String KEY_NAME = "KeepADB";
     /** How the fixed-port key is listed under Android's paired devices (#1069). */
     public static final String FIXED_PORT_KEY_NAME = "KeepADB-fixed-port";
     /** How the key kept for a reset is listed there (#1268). */
@@ -99,14 +100,17 @@ public final class SelfPairSession {
     static final int MAX_PAIR_CANDIDATES = 4;
 
     private final String packageName;
+    /** The Android user the app runs in; its grants are its own (#1292). */
+    private final int userId;
     private final LocalAdbDiscovery pairing;
     private final LocalAdbDiscovery connect;
     private final Object connectChanged = new Object();
     private final Cancellation cancellation = new Cancellation();
     private volatile String pairedFingerprint;
 
-    public SelfPairSession(NsdManager nsd, String packageName, Listener listener) {
+    public SelfPairSession(NsdManager nsd, String packageName, int userId, Listener listener) {
         this.packageName = packageName;
+        this.userId = userId;
         this.pairing = new LocalAdbDiscovery(nsd, LocalAdbDiscovery.PAIRING,
                 () -> listener.onPairingDialogChanged(pairingDialogVisible()));
         this.connect = new LocalAdbDiscovery(nsd, LocalAdbDiscovery.CONNECT, () -> {
@@ -206,7 +210,7 @@ public final class SelfPairSession {
      * Takes {@code items} back over ADB with the kept key (#1268). As with {@link #run} the caller
      * checks the outcome itself. Blocks; call it off the main thread.
      */
-    public Result revokeWithKeptKey(int userId, Set<RevokeItem> items)
+    public Result revokeWithKeptKey(Set<RevokeItem> items)
             throws InterruptedException {
         AdbIdentity identity;
         try {
@@ -218,20 +222,19 @@ public final class SelfPairSession {
         if (identity == null) {
             return new Result(Failure.KEY_REFUSED, null);
         }
-        return new Result(revoke(identity, userId, items, CONNECT_PORT_WAIT_AFTER_SWITCH_MS),
-                null);
+        return new Result(revoke(identity, items, CONNECT_PORT_WAIT_AFTER_SWITCH_MS), null);
     }
 
     /**
      * As {@link #revokeWithKeptKey}, but pairs a key for this one connection with {@code code}
      * first; it is discarded afterwards.
      */
-    public Result revokeAfterPairing(String code, int userId, Set<RevokeItem> items)
+    public Result revokeAfterPairing(String code, Set<RevokeItem> items)
             throws InterruptedException {
         AdbIdentity[] identity = new AdbIdentity[1];
         Result paired = pair(code, null, identity);
         return paired.failure != null ? paired : new Result(
-                revoke(identity[0], userId, items, CONNECT_PORT_WAIT_MS), paired.fingerprint);
+                revoke(identity[0], items, CONNECT_PORT_WAIT_MS), paired.fingerprint);
     }
 
     /** Fingerprint of the kept key as Android lists it, or {@code null} if there is none. */
@@ -407,7 +410,7 @@ public final class SelfPairSession {
             throws InterruptedException {
         return overAdb(CONNECT_PORT_WAIT_MS, port -> {
             String output = new AdbGrantClient(Tls13Channel.FACTORY)
-                    .grant(port, identity, packageName, optional, cancellation);
+                    .grant(port, identity, packageName, userId, optional, cancellation);
             if (output.isEmpty()) {
                 return null;
             }
@@ -417,7 +420,7 @@ public final class SelfPairSession {
         });
     }
 
-    private Failure revoke(AdbIdentity identity, int userId, Set<RevokeItem> items, long waitMs)
+    private Failure revoke(AdbIdentity identity, Set<RevokeItem> items, long waitMs)
             throws InterruptedException {
         boolean[] refused = {false};
         Failure failure = overAdb(waitMs, port -> {

@@ -61,6 +61,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Name the Android user in every permission command, on the device and in the commands shown for a computer, so KeepADB in a work profile or as a secondary user receives its own grant instead of user 0 (#1292).
+- Name the paired-device entry “KeepADB-reset” when a pairing meant to keep its key fails after Android registered it (#1298).
 - Leave no reset record behind when the user changes Wifi-ADB between the tap on “Reset” and its start, so a later process start cannot undo that choice (#1296).
 - Do not show the setup assistant's “done” message when KeepADB puts Wifi-ADB back after an interrupted reset (#1297).
 - Keep a reset's “off” when its switch-on is delayed right after another toggle (#1299).

@@ -323,7 +323,7 @@ final class KeepADBResetDialog {
     private TextView commands(Set<RevokeItem> chosen) {
         StringBuilder text = new StringBuilder();
         if (chosen.contains(RevokeItem.SYSTEM_PERMISSION)) {
-            text.append("adb shell pm revoke --user ").append(KeepADBResetService.userId())
+            text.append("adb shell pm revoke --user ").append(KeepADB.userId())
                     .append(' ').append(activity.getPackageName())
                     .append(" android.permission.WRITE_SECURE_SETTINGS");
         }

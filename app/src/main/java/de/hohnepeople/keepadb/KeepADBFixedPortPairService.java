@@ -59,7 +59,7 @@ public final class KeepADBFixedPortPairService extends Service {
 
     private static final PairingFactory REAL_PAIRING = context -> {
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
-                context.getPackageName(), visible -> { });
+                context.getPackageName(), KeepADB.userId(), visible -> { });
         return new Pairing() {
             @Override
             public void start() {

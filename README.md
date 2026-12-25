@@ -165,6 +165,9 @@ Then grant `WRITE_SECURE_SETTINGS` once in the setup assistant (**Permissions â€
 adb shell pm grant de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTINGS
 ~~~
 
+In a work profile or as a secondary user, add `--user USER_ID` after `pm grant`; the command shown in
+that KeepADB already contains it.
+
 This Android permission applies to the installed app and survives a reboot. It must be granted
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the
 background and guides you through all three options in the setup assistant while the permission is missing.
