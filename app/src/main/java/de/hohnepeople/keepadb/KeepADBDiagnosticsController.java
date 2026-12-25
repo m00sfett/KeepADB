@@ -180,10 +180,12 @@ final class KeepADBDiagnosticsController {
         TextView intro = new TextView(activity);
         intro.setText(R.string.settings_issue_report_dialog_message);
         intro.setTextSize(13);
+        intro.setTextDirection(android.view.View.TEXT_DIRECTION_LOCALE);
         content.addView(intro);
 
         TextView typeLabel = new TextView(activity);
         typeLabel.setText(R.string.feedback_type);
+        typeLabel.setTextDirection(android.view.View.TEXT_DIRECTION_LOCALE);
         content.addView(typeLabel);
         Spinner type = new Spinner(activity);
         type.setContentDescription(activity.getString(R.string.feedback_type));
@@ -202,6 +204,7 @@ final class KeepADBDiagnosticsController {
 
         CheckBox diagnostics = new CheckBox(activity);
         diagnostics.setText(R.string.settings_issue_report_include_diagnostics);
+        diagnostics.setTextDirection(android.view.View.TEXT_DIRECTION_LOCALE);
         diagnostics.setContentDescription(
                 activity.getString(R.string.settings_issue_report_include_diagnostics));
         content.addView(diagnostics);

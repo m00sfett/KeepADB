@@ -360,6 +360,7 @@ final class HomeWarningsController {
         for (KeepADBWarningState.Reason reason : reasons) {
             CheckBox choice = new CheckBox(activity);
             choice.setText(reason.label);
+            choice.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             choice.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.topMargin = (int) (8 * activity.getResources().getDisplayMetrics().density);

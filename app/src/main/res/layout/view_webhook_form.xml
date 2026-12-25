@@ -13,6 +13,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/settings_webhook_toggle"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <TextView
@@ -46,6 +47,7 @@
         android:padding="12dp"
         android:textColor="@color/night_text"
         android:textColorHint="@color/night_muted"
+        android:textDirection="ltr"
         android:textSize="14sp" />
 
     <!-- #904: replaces the field while the app privacy switch masks the saved URL; "Show" lifts
@@ -61,6 +63,7 @@
         android:minHeight="48dp"
         android:padding="12dp"
         android:textColor="@color/night_text"
+        android:textDirection="ltr"
         android:textSize="14sp"
         android:visibility="gone" />
 
@@ -219,6 +222,7 @@
             android:fontFamily="sans-serif-condensed"
             android:text="@string/settings_webhook_periodic_toggle"
             android:textColor="@color/text_yellow"
+            android:textDirection="locale"
             android:textSize="17sp" />
 
         <TextView

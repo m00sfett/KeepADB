@@ -26,6 +26,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/privacy_app_title"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <TextView
@@ -46,6 +47,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/privacy_notifications_title"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <TextView
@@ -68,6 +70,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/privacy_lockscreen_title"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="15sp" />
 
     <TextView
@@ -89,6 +92,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/privacy_widgets_title"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <TextView

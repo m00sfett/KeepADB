@@ -196,6 +196,7 @@
                             android:fontFamily="sans-serif-condensed"
                             android:text="@string/toggle_label"
                             android:textColor="@color/text_yellow"
+                            android:textDirection="locale"
                             android:textSize="18sp" />
 
                         <TextView
@@ -264,6 +265,7 @@
                             android:fontFamily="sans-serif-condensed"
                             android:text="@string/keep_alive_toggle"
                             android:textColor="@color/text_yellow"
+                            android:textDirection="locale"
                             android:textSize="17sp" />
 
                         <TextView

@@ -237,6 +237,7 @@
                     android:minHeight="48dp"
                     android:text="@string/untrusted_shutdown_title"
                     android:textColor="@color/text_yellow"
+                    android:textDirection="locale"
                     android:textSize="14sp" />
 
                 <TextView
@@ -260,6 +261,7 @@
                     android:minHeight="48dp"
                     android:text="@string/open_network_shutdown_title"
                     android:textColor="@color/text_yellow"
+                    android:textDirection="locale"
                     android:textSize="14sp" />
 
                 <TextView
@@ -282,6 +284,7 @@
                     android:minHeight="48dp"
                     android:text="@string/security_check_title"
                     android:textColor="@color/text_yellow"
+                    android:textDirection="locale"
                     android:textSize="14sp" />
 
                 <TextView

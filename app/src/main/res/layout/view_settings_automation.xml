@@ -74,6 +74,7 @@
             android:fontFamily="sans-serif-condensed"
             android:text="@string/settings_automation_toggle"
             android:textColor="@color/text_yellow"
+            android:textDirection="locale"
             android:textSize="17sp" />
 
         <LinearLayout
@@ -100,6 +101,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="monospace"
                 android:textColor="@color/text_yellow"
+                android:textDirection="ltr"
                 android:textSize="14sp" />
 
             <LinearLayout

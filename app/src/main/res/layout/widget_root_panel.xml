@@ -69,6 +69,7 @@
             android:paddingStart="10dp"
             android:paddingEnd="6dp"
             android:textColor="@color/widget_status_text"
+            android:textDirection="locale"
             android:textSize="12sp" />
 
         <ImageView

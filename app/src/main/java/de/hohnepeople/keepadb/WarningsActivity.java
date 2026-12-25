@@ -68,6 +68,7 @@ public final class WarningsActivity extends Activity {
         label.setTextSize(muted ? 13 : 14);
         label.setLineSpacing(dp(3), 1f);
         label.setTextColor(getColor(muted ? R.color.night_muted : R.color.night_text));
+        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         label.setFocusable(true);
         return label;
     }
@@ -103,6 +104,7 @@ public final class WarningsActivity extends Activity {
                 control.setTextSize(17);
                 // Yellow while it can be switched, muted like a disabled button when it cannot.
                 control.setTextColor(getColorStateList(R.color.btn_text_secondary));
+                control.setTextDirection(View.TEXT_DIRECTION_LOCALE);
                 control.setMinHeight(dp(48));
                 control.setChecked(muted);
                 control.setEnabled(muted || snapshot.active.contains(reason));

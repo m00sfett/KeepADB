@@ -143,6 +143,7 @@ final class KeepADBConnectHelp {
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         // night_muted reaches only 3.7:1 on the dialog's gray; the smaller size keeps it secondary.
         view.setTextColor(context.getColor(R.color.night_text));
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setLineSpacing(dp(context, 3), 1f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -156,6 +157,7 @@ final class KeepADBConnectHelp {
         view.setText(number + ". " + text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         view.setTextColor(context.getColor(R.color.night_text));
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setLineSpacing(dp(context, 3), 1f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -232,6 +234,7 @@ final class KeepADBConnectHelp {
         TextView label = new TextView(context);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         label.setTextColor(context.getColor(R.color.night_muted));
+        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         block.addView(row);
         block.addView(label);
         Consumer<Context> draw = ctx -> {

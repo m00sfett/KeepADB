@@ -94,6 +94,7 @@ final class OnboardingActionSteps {
         view.setText(value);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(host.getColor(colorRes));
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(host, topDp);

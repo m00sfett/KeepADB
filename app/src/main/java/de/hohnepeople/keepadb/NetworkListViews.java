@@ -174,6 +174,7 @@ final class NetworkListViews {
     TextView monoLine(String value) {
         TextView view = text(value, 13, R.color.night_muted);
         view.setTypeface(Typeface.MONOSPACE);
+        view.setTextDirection(View.TEXT_DIRECTION_LTR);
         return view;
     }
 

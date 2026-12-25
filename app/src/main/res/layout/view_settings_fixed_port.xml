@@ -74,6 +74,7 @@
             android:fontFamily="sans-serif-condensed"
             android:text="@string/fixed_port_toggle"
             android:textColor="@color/text_yellow"
+            android:textDirection="locale"
             android:textSize="17sp" />
 
         <TextView
@@ -102,6 +103,7 @@
             android:padding="12dp"
             android:textColor="@color/night_text"
             android:textColorHint="@color/night_muted"
+            android:textDirection="ltr"
             android:textSize="14sp" />
 
         <!-- #1143: the reason for a refused port, visible next to the field. -->

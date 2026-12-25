@@ -91,6 +91,7 @@
             android:fontFamily="sans-serif-condensed"
             android:text="@string/settings_hide_notification_toggle"
             android:textColor="@color/text_yellow"
+            android:textDirection="locale"
             android:textSize="17sp" />
 
         <TextView
@@ -181,6 +182,7 @@
             android:fontFamily="sans-serif-condensed"
             android:text="@string/settings_keep_display_on_toggle"
             android:textColor="@color/text_yellow"
+            android:textDirection="locale"
             android:textSize="17sp" />
 
         <TextView

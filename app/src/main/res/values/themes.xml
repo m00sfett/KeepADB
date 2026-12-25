@@ -11,6 +11,9 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:textColorPrimary">@color/night_text</item>
         <item name="android:textColorSecondary">@color/night_muted</item>
+        <item name="android:textViewStyle">@style/Widget.KeepADB.TextView</item>
+        <item name="android:checkboxStyle">@style/Widget.KeepADB.CompoundButton.CheckBox</item>
+        <item name="android:radioButtonStyle">@style/Widget.KeepADB.CompoundButton.RadioButton</item>
     </style>
 
     <!-- #954: the invisible shortcut activity that toggles Wireless Debugging and finishes. -->
@@ -29,5 +32,8 @@
         <item name="android:colorControlHighlight">@color/border_red</item>
         <item name="android:textColorPrimary">@color/night_text</item>
         <item name="android:textColorSecondary">@color/night_muted</item>
+        <item name="android:textViewStyle">@style/Widget.KeepADB.TextView</item>
+        <item name="android:checkboxStyle">@style/Widget.KeepADB.CompoundButton.CheckBox</item>
+        <item name="android:radioButtonStyle">@style/Widget.KeepADB.CompoundButton.RadioButton</item>
     </style>
 </resources>

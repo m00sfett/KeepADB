@@ -319,6 +319,7 @@ final class KeepADBResetDialog {
         box.setTag(item);
         box.setSaveEnabled(false);
         box.setTextColor(activity.getColor(R.color.night_text));
+        box.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         box.setMinHeight(KeepADBUiKit.dp(activity, 48));
         box.setChecked(ticked.contains(item));
         box.setOnCheckedChangeListener((view, checked) -> {
@@ -375,6 +376,7 @@ final class KeepADBResetDialog {
         TextView view = OnboardingActionSteps.text(activity, text.toString(), 13,
                 R.color.text_yellow, 4);
         view.setTypeface(Typeface.MONOSPACE);
+        view.setTextDirection(View.TEXT_DIRECTION_LTR);
         view.setTextIsSelectable(true);
         return view;
     }

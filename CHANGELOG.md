@@ -64,6 +64,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Set locale text direction on prose TextViews (and keep explicit LTR on commands, URLs, tokens, BSSIDs, and raw endpoint previews) so RTL strings starting with ASCII terms stay right-aligned (#1307).
 - Close an open fixed TCP port before “Reset App” deletes the app data. If that fails, nothing is deleted, and the dialog names the port and the restart that closes it and leaves the decision to the user (#1293).
 - Keep all buttons of the “Reset App?” dialog visible on small screens with larger text (#1301).
 - Name the Android user in every permission command, on the device and in the commands shown for a computer, so KeepADB in a work profile or as a secondary user receives its own grant instead of user 0 (#1292).

@@ -120,6 +120,7 @@ final class KeepADBPairingTimeoutSection {
         content.setPadding(padding, KeepADBUiKit.dp(activity, 8), padding, 0);
         TextView warning = new TextView(activity);
         warning.setText(R.string.pairing_timeout_warning);
+        warning.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         warning.setLineSpacing(KeepADBUiKit.dp(activity, 3), 1f);
         content.addView(warning);
         CheckBox access = checkBox(activity, content, R.string.pairing_timeout_confirm_access);
@@ -167,6 +168,7 @@ final class KeepADBPairingTimeoutSection {
     private static CheckBox checkBox(Activity activity, LinearLayout parent, int textRes) {
         CheckBox box = new CheckBox(activity);
         box.setText(textRes);
+        box.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         box.setSaveEnabled(false);
         box.setChecked(false);
         box.setMinHeight(KeepADBUiKit.dp(activity, 48));

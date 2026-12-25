@@ -73,6 +73,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/settings_webhook_toggle"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <LinearLayout

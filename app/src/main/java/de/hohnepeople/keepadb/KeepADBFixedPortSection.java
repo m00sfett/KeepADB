@@ -273,6 +273,7 @@ final class KeepADBFixedPortSection {
         content.setPadding(padding, padding / 2, padding, 0);
         TextView warning = new TextView(activity);
         warning.setText(R.string.fixed_port_warning);
+        warning.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         content.addView(warning);
         CheckBox unencrypted = checkBox(content, R.string.fixed_port_confirm_unencrypted);
         CheckBox key = checkBox(content, R.string.fixed_port_confirm_key);
@@ -312,6 +313,7 @@ final class KeepADBFixedPortSection {
         box.setSaveEnabled(false);
         box.setChecked(false);
         box.setText(textRes);
+        box.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         box.setMinHeight(Math.round(48 * activity.getResources().getDisplayMetrics().density));
         parent.addView(box);
         return box;

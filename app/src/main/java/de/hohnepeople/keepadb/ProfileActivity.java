@@ -206,6 +206,7 @@ public class ProfileActivity extends Activity {
             choice.setText(labels[i]);
             choice.setTextColor(getColor(R.color.text_yellow));
             choice.setTextSize(15);
+            choice.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             choice.setMinHeight(KeepADBUiKit.dp(this, 48));
             group.addView(choice, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -307,9 +308,11 @@ public class ProfileActivity extends Activity {
         TextView text = new TextView(this);
         text.setText(getString(R.string.fixed_port_warning) + "\n\n"
                 + getString(R.string.profile_fixed_port_confirm_prompt, port));
+        text.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         content.addView(text);
         EditText typed = new EditText(this);
         typed.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        typed.setTextDirection(View.TEXT_DIRECTION_LTR);
         typed.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         typed.setContentDescription(getString(R.string.profile_fixed_port_confirm_prompt, port));
         typed.setMinHeight(KeepADBUiKit.dp(this, 48));

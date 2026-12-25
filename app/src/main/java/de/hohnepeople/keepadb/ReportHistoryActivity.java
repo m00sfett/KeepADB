@@ -76,6 +76,7 @@ public class ReportHistoryActivity extends Activity {
             title.setText(time.format(new Date(entry.timeMs)) + " · " + eventLabel(this, entry));
             title.setTextColor(getColor(entry.ok ? R.color.text_yellow : R.color.link_red));
             title.setTextSize(15);
+            title.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             title.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                     android.graphics.Typeface.BOLD));
             row.addView(title);
@@ -86,6 +87,7 @@ public class ReportHistoryActivity extends Activity {
                 detail.setText(details);
                 detail.setTextColor(getColor(R.color.night_muted));
                 detail.setTextSize(13);
+                detail.setTextDirection(View.TEXT_DIRECTION_LOCALE);
                 row.addView(detail);
             }
             rows.addView(row);

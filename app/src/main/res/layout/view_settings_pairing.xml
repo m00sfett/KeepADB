@@ -70,6 +70,7 @@
         android:fontFamily="sans-serif-condensed"
         android:text="@string/pairing_timeout_toggle"
         android:textColor="@color/text_yellow"
+        android:textDirection="locale"
         android:textSize="17sp" />
 
     <LinearLayout

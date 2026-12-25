@@ -436,6 +436,7 @@ public class OnboardingActivity extends Activity {
             notice.setText(R.string.onboarding_upgrade_notice);
             notice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             notice.setTextColor(getColor(R.color.night_text));
+            notice.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             notice.setAccessibilityTraversalAfter(R.id.onboarding_page_question);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -485,6 +486,7 @@ public class OnboardingActivity extends Activity {
         hint.setText(R.string.onboarding_import_hint);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         hint.setTextColor(getColor(R.color.night_muted));
+        hint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         row.addView(hint);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -550,6 +552,7 @@ public class OnboardingActivity extends Activity {
         hint.setText(R.string.onboarding_summary_hint);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         hint.setTextColor(getColor(R.color.night_muted));
+        hint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintParams.topMargin = dp(16);
@@ -559,6 +562,7 @@ public class OnboardingActivity extends Activity {
             off.setText(R.string.onboarding_summary_keep_alive_off);
             off.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             off.setTextColor(getColor(R.color.night_text));
+            off.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             LinearLayout.LayoutParams offParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             offParams.topMargin = dp(8);
@@ -603,6 +607,7 @@ public class OnboardingActivity extends Activity {
         label.setText(step.titleRes);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         label.setTextColor(getColor(R.color.night_text));
+        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         label.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                 android.graphics.Typeface.BOLD));
         TextView value = new TextView(this);
@@ -610,6 +615,7 @@ public class OnboardingActivity extends Activity {
         value.setText(valueText);
         value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         value.setTextColor(getColor(R.color.night_muted));
+        value.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         texts.addView(label);
         texts.addView(value);
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -654,6 +660,7 @@ public class OnboardingActivity extends Activity {
         title.setAccessibilityHeading(true);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         title.setTextColor(getColor(R.color.title_yellow));
+        title.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         title.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                 android.graphics.Typeface.BOLD));
         texts.addView(title);
@@ -662,6 +669,7 @@ public class OnboardingActivity extends Activity {
         body.setText(R.string.advice_banner_text);
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         body.setTextColor(getColor(R.color.night_text));
+        body.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         body.setLineSpacing(dp(3), 1f);
         LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -691,6 +699,7 @@ public class OnboardingActivity extends Activity {
         label.setText(text);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         label.setTextColor(getColor(R.color.night_text));
+        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
