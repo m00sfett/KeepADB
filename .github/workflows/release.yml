@@ -9,7 +9,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Serialize stable, beta and RC uploads, even when tags arrive during a build.
+  group: keepadb-github-publication
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -191,6 +193,17 @@ jobs:
           if [[ -f "$RUNNER_TEMP/keepadb-release.p12" ]]; then
             shred --remove=unlink "$RUNNER_TEMP/keepadb-release.p12"
           fi
+
+      - name: Refresh release history before checking the signed APK
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Refuse moved tags. Keep any tags deleted since checkout in the local comparison.
+          git fetch --no-recurse-submodules --tags origin
+          ref="refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse "$ref^{commit}")" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote --exit-code --refs origin "$ref" | cut -f1)" = "$(git rev-parse "$ref")"
 
       # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
       - name: Verify signed APK identity and generate checksum

@@ -147,7 +147,10 @@ Build Tools 34.0.0 and requires the single GitHub signing certificate pinned fro
 v1.17.6. Review any key rotation separately. The APK version name must match the full tag
 without `v`, and its version code must match the tagged build file and exceed the codes of
 all other stable, beta and RC tags in the full checkout. This also blocks republishing an
-older tag after a newer build. Keep release tags available. These checks cover GitHub APKs only.
+older tag after a newer build. A shared publication queue serializes releases. The workflow
+refreshes tags before checking the APK and confirms the release tag still points to the
+checkout. Protect release tags against deletion and modification. A tag deleted before
+checkout cannot contribute to the version comparison. These checks cover GitHub APKs only.
 
 A successful local build or CI run alone does not prove that two independently signed store artifacts
 are byte-identical. A tag prefixed with `v` can trigger the real release workflow; create or push

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline release gate tests. No signing material, Android SDK or Git history required."""
+import os
 import runpy
+import sys
 import subprocess
 import unittest
 from pathlib import Path
@@ -54,10 +56,23 @@ class ReleaseGateTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check("v1.18.0", 355, Mock(side_effect=answers))
 
-    def test_verification_failure_propagates(self):
-        with patch("subprocess.check_output", side_effect=subprocess.CalledProcessError(1, "apksigner")):
-            with self.assertRaises(subprocess.CalledProcessError):
-                gate["output"]("apksigner", "verify", "invalid.apk")
+    def test_publication_gate(self):
+        tag = "v1.18.0-rc.1"
+        current = ["versionCode 353", "false", "v1.17.6\n" + tag, "versionCode 352"]
+        late = ["versionCode 353", "false", "v1.17.6\n" + tag + "\nv1.18.0",
+                "versionCode 352", "versionCode 354"]
+        error = subprocess.CalledProcessError(1, "apksigner")
+        with patch.dict(os.environ, ANDROID_HOME="/sdk"), patch.object(sys, "argv", ["check", tag]):
+            with patch("subprocess.check_output", side_effect=current + [REPORT, "", PACKAGE]) as run, patch("builtins.print"):
+                gate["main"]()
+                self.assertEqual(run.call_args_list[4].args[0][1:],
+                                 ("verify", "--verbose", "--print-certs", f"KeepADB-{tag}.apk"))
+            for answers, failure in ((late, ValueError), (current + [error], subprocess.CalledProcessError),
+                                     (current + [REPORT.replace(CERT, "0" * 64)], ValueError),
+                                     (current + [REPORT, "", PACKAGE.replace("353", "352")], ValueError)):
+                with patch("subprocess.check_output", side_effect=answers):
+                    with self.assertRaises(failure):
+                        gate["main"]()
 
 
 if __name__ == "__main__":
