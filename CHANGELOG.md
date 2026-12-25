@@ -17,6 +17,8 @@ project history rather than a product change.
 
 ## Release status
 
+`1.18.0` (versionCode 353 for `v1.18.0-beta.1`) is the candidate that follows `1.17.6`. Tag `v1.18.0-beta.1` publishes it as a GitHub prerelease only; the stable `1.18.0` will carry a higher versionCode. The minor step was approved on 2026-12-24: new user-visible features (Reset App takes back the system permission, an opt-in kept pairing key and ten more languages) alongside the internal refactoring.
+
 `1.17.6` (versionCode 352) is the stable security and reliability patch for `1.17.5`. Its publication tag is `v1.17.6`.
 
 `1.17.5` (versionCode 351) is the stable security and reliability patch for `1.17.3`. It combines the unreleased `1.17.4` candidate below, which was never published on its own, with the `1.17.5` changes. Its publication tag is `v1.17.5`.
@@ -36,7 +38,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [Unreleased]
+## [1.18.0] - Unreleased
 
 ### Added
 
@@ -48,7 +50,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
-- Surface the USB/Wifi-ADB revoke commands and the WebUSB pointer (`keepadb.roteson.de/setup`) in the “Reset App” dialog when no pairing key is available, after a failed kept-key or in-dialog pairing reset, and after a cancelled active reset run while the dialog remains open; release-gated on `roteson-de#92` being deployed live (#1308).
+- Surface the USB/Wifi-ADB revoke commands and the WebUSB pointer (`keepadb.roteson.de/setup`) in the “Reset App” dialog when no pairing key is available, after a failed kept-key or in-dialog pairing reset, and after a cancelled active reset run while the dialog remains open (#1308).
 - Improve the language picker for 29+ locales with a pinned System default entry, instant search (endonym, localized name, English name, and language tag), deterministic alphabetical sorting by endonym, and two-line rows (#1310).
 - Keep both trusted network ID counters and their shared allocation limit with the network store (#1246).
 - Group permission deep-link targets with onboarding step IDs and let the shared location request own its request code (#1246).

@@ -1,0 +1,1 @@
+New: Reset App can take back the system permission and the battery exemption before it deletes the app data. Optionally keep the pairing key for this (less secure, off by default). KeepADB speaks ten more languages, and the language picker has a search. Fixed: permission commands for work profiles, a port cut off in low, wide widgets, and the alignment of right-to-left text.
