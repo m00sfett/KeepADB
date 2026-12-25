@@ -61,7 +61,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
-- Clarify that resetting KeepADB can leave the secure settings permission in place and document how to revoke it with ADB (#1268).
+- Document how to revoke `WRITE_SECURE_SETTINGS` from a computer with explicit user-ID and package checks after an app-data-only reset, and align the reset and security documentation with the kept reset key and open fixed-port limit (#1268, #1293).
 - Show the access point capacity message instead of asking users to unlock their device when a pending or previously blocked access point cannot be stored (#1284).
 - Report an access point grant that could not be stored (no free allowlist ID) as failed instead of allowed, keep its prompt, history and repeat marker, never attempt an enable for it, and name the actual cause in the toast. A trust action now dismisses the trust prompt only when it asks about that access point (#1280).
 - Blocking an access point or Wi-Fi name dismisses the trust prompt only when the block covers the network it asks about (#1281).

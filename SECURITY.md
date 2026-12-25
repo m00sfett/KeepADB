@@ -177,7 +177,8 @@ Rules:
 - Once the permission is there, the permissions page of the setup assistant (also reached on its
   own from the missing-location and battery warnings) offers the same run again, folded, while an
   optional item is missing (#1133). Same commands, same unticked items, start only with at least
-  one item ticked, no stored choice and no automatic start. Because the required grant was already
+  one item ticked (including “Keep the pairing key for a later reset” while none is stored, #1268),
+  no stored choice and no automatic start. Because the required grant was already
   in place, such a run counts as successful only after an attempt actually paired with the phone.
 - The fixed-port path, the WebUSB page and manual `adb` are not affected.
 
@@ -196,7 +197,8 @@ remembered. With it, the run uses a separate RSA-2048 key in the Android Keystor
 `keepadb-selfpair`, not exportable, paired as “KeepADB-reset”) instead of the in-memory one.
 
 - It is persistent shell access: whoever can run code as KeepADB can use the key while Android
-  accepts it. That is why it is opt-in, raises a “less secure” warning, and can be deleted under
+  accepts it. That is why it is opt-in, raises a “less secure” warning (`reset_key_stored`;
+  closable and mutable like the other reasons on that card), and can be deleted under
   Settings → Computer pairings. Code running as KeepADB can already turn on Wifi-ADB, but could not
   authenticate to it without such a key.
 - It is not shared with the fixed-port key and is used by no other feature. It is deleted again if
@@ -245,6 +247,10 @@ cancelled or fails, as after a cancelled setup.
 **Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the
 computer's); they can pair once for the reset or revoke from the computer. The exemption from battery
 optimization is not separated by Android user. A reset does not remove other paired computers.
+It also does not close an active [fixed TCP port](docs/fixed-port.md) (`tcpip:<port>` outlives
+`adb_wifi_enabled=0` and clearing app data, and the reset deletes the `keepadb-fixed-port`
+Keystore key with the app data, so an open fixed port stays reachable over plain TCP until the
+next reboot; tracked in #1293). Close or disable the fixed TCP port before resetting if it is active.
 
 Alternatively, users can grant it from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging
