@@ -661,6 +661,11 @@ public class KeepADBResetTest {
                 > 2 * dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getHeight());
         assertEquals("nothing to scroll in the button bar",
                 bar.getHeight(), ((View) bar.getParent()).getHeight());
+        int stacked = bar.getHeight();
+        openFixedPort(true);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // at work: only Cancel
+        idle();
+        assertTrue("no empty room left behind", bar.getHeight() < stacked);
     }
 
     // ---- The fixed port (#1293) -----------------------------------------------------------------

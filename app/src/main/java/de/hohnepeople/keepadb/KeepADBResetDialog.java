@@ -302,6 +302,7 @@ final class KeepADBResetDialog {
     /** {@code positive} 0: only Cancel, and "App data only" if {@code appOnly}. */
     private void buttons(int positive, Runnable action, boolean appOnly) {
         Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        ((View) confirm.getParent().getParent()).setMinimumHeight(0); // measured afresh
         confirm.setVisibility(positive == 0 ? View.GONE : View.VISIBLE);
         if (positive != 0) confirm.setText(positive);
         confirm.setOnClickListener(v -> {
