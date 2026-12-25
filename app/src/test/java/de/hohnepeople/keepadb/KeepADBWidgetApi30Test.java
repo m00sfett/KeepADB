@@ -51,6 +51,10 @@ public class KeepADBWidgetApi30Test {
         KeepADBWidgetConfig.clearAll(context);
         KeepADBPreferencesMigrations.migratePrivacySplit(context);
         KeepADBEndpointCoordinator.resetForTesting();
+        // #1320: widget placement (onUpdate) refreshes the coordinator; prevent a real socket probe
+        // from racing the seeded test endpoint on hosts where unreachable IPs fail immediately.
+        KeepADBEndpointCoordinator.setReachabilityProbeForTesting((host, port, timeoutMs) -> true);
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(Thread::run);
         KeepADB.resetForTesting(context);
         KeepADB.setSurfaceRefresherForTesting(new KeepADBFakeSurfaceRefresher());
         // Off: the shadow's own first update then starts nothing.

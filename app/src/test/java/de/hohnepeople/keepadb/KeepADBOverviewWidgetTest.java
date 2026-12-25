@@ -74,6 +74,10 @@ public class KeepADBOverviewWidgetTest {
         KeepADBPreferencesMigrations.migratePrivacySplit(context);
         KeepADBReportHistory.clear(context);
         KeepADBEndpointCoordinator.resetForTesting();
+        // #1320: widget placement (onUpdate) refreshes the coordinator; prevent a real socket probe
+        // from racing the seeded test endpoint on hosts where unreachable IPs fail immediately.
+        KeepADBEndpointCoordinator.setReachabilityProbeForTesting((host, port, timeoutMs) -> true);
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(Thread::run);
         KeepADB.resetForTesting(context);
         KeepADB.setSurfaceRefresherForTesting(new KeepADBFakeSurfaceRefresher());
         gateway = new KeepADBFakeSettingsGateway(true);

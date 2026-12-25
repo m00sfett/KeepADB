@@ -615,6 +615,27 @@ public class KeepADBResourceContractTest {
                 compiledValue("settings_language_accessibility", "in"));
     }
 
+    @Test
+    public void compiledStringParserNormalizesCrlfLineEndings() {
+        String dump = ""
+                + "  type string id=01 entryCount=2\r\n"
+                + "    resource 0x7f0e0001 string/action_settings\r\n"
+                + "      () \"Settings\"\r\n"
+                + "      (de) \"Einstellungen\"\r\n"
+                + "    resource 0x7f0e0002 string/multiline_note\r\n"
+                + "      () \"Line one\r\n"
+                + "      Line two\"\r\n"
+                + "  type layout id=02 entryCount=0\r\n";
+        Map<String, Map<String, String>> parsed = parseCompiledStrings(dump);
+        assertEquals("\"Settings\"", parsed.get("action_settings").get(""));
+        assertEquals("\"Einstellungen\"", parsed.get("action_settings").get("de"));
+        assertEquals("\"Line one\nLine two\"", parsed.get("multiline_note").get(""));
+
+        Map<String, Set<String>> configs = parseStringConfigurations(normalizeLineEndings(dump));
+        assertEquals(Set.of("", "de"), configs.get("action_settings"));
+        assertEquals(Set.of(""), configs.get("multiline_note"));
+    }
+
     private String compiledValue(String name, String locale) throws Exception {
         return compiledValue(name, locale, new LinkedHashSet<>());
     }
@@ -622,24 +643,7 @@ public class KeepADBResourceContractTest {
     private String compiledValue(String name, String locale, Set<String> visited) throws Exception {
         assertTrue("Cyclic compiled string alias: " + name, visited.add(name));
         if (compiledStrings == null) {
-            compiledStrings = new LinkedHashMap<>();
-            String dump = runAapt2Dump();
-            Matcher resource = STRING_RESOURCE.matcher(dump);
-            Pattern entry = Pattern.compile("(?ms)^      \\(([^)]*)\\) (.*?)(?=\\n      \\(|\\s*\\z)");
-            while (resource.find()) {
-                int end = dump.indexOf("\n    resource ", resource.end());
-                int nextType = dump.indexOf("\n  type ", resource.end());
-                if (nextType >= 0 && (end < 0 || nextType < end)) end = nextType;
-                String block = dump.substring(resource.end(), end < 0 ? dump.length() : end);
-                Map<String, String> values = new LinkedHashMap<>();
-                Matcher value = entry.matcher(block);
-                // AAPT2 indents continuation lines by six spaces. The all-key runtime
-                // comparisons guard this dump-format dependency, including multiline text.
-                while (value.find()) {
-                    values.put(value.group(1), value.group(2).replace("\n      ", "\n"));
-                }
-                compiledStrings.put(resource.group(1), values);
-            }
+            compiledStrings = parseCompiledStrings(runAapt2Dump());
         }
         Map<String, String> values = compiledStrings.get(name);
         assertTrue("Missing compiled string " + name, values != null);
@@ -651,6 +655,32 @@ public class KeepADBResourceContractTest {
         assertTrue("Unsupported AAPT2 string encoding: " + locale + "/" + name,
                 raw.startsWith("\"") && raw.endsWith("\""));
         return raw.substring(1, raw.length() - 1);
+    }
+
+    private Map<String, Map<String, String>> parseCompiledStrings(String rawDump) {
+        String dump = normalizeLineEndings(rawDump);
+        Map<String, Map<String, String>> parsed = new LinkedHashMap<>();
+        Matcher resource = STRING_RESOURCE.matcher(dump);
+        Pattern entry = Pattern.compile("(?ms)^      \\(([^)]*)\\) (.*?)(?=\\n      \\(|\\s*\\z)");
+        while (resource.find()) {
+            int end = dump.indexOf("\n    resource ", resource.end());
+            int nextType = dump.indexOf("\n  type ", resource.end());
+            if (nextType >= 0 && (end < 0 || nextType < end)) end = nextType;
+            String block = dump.substring(resource.end(), end < 0 ? dump.length() : end);
+            Map<String, String> values = new LinkedHashMap<>();
+            Matcher value = entry.matcher(block);
+            // AAPT2 indents continuation lines by six spaces. The all-key runtime
+            // comparisons guard this dump-format dependency, including multiline text.
+            while (value.find()) {
+                values.put(value.group(1), value.group(2).replace("\n      ", "\n"));
+            }
+            parsed.put(resource.group(1), values);
+        }
+        return parsed;
+    }
+
+    private static String normalizeLineEndings(String text) {
+        return text.replace("\r\n", "\n").replace('\r', '\n');
     }
 
     private Resources resourcesFor(String languageTag) {
@@ -912,7 +942,7 @@ public class KeepADBResourceContractTest {
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         int exitCode = process.waitFor();
         assertEquals("aapt2 could not inspect the linked debug resource table", 0, exitCode);
-        return output;
+        return normalizeLineEndings(output);
     }
 
     private String aapt2Command() {
@@ -925,7 +955,9 @@ public class KeepADBResourceContractTest {
                 for (String line : Files.readAllLines(localProperties, StandardCharsets.UTF_8)) {
                     if (line.startsWith("sdk.dir=")) {
                         addAapt2Candidates(candidates,
-                                line.substring("sdk.dir=".length()).replace("\\:", ":"));
+                                line.substring("sdk.dir=".length())
+                                        .replace("\\\\", "\\")
+                                        .replace("\\:", ":"));
                     }
                 }
             } catch (IOException ignored) {
@@ -944,6 +976,7 @@ public class KeepADBResourceContractTest {
         if (sdkRoot == null || sdkRoot.isBlank()) return;
         for (String version : new String[] {"34.0.0", "35.0.0"}) {
             candidates.add(Paths.get(sdkRoot, "build-tools", version, "aapt2"));
+            candidates.add(Paths.get(sdkRoot, "build-tools", version, "aapt2.exe"));
         }
     }
 
