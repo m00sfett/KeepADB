@@ -25,6 +25,7 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 import de.hohnepeople.keepadb.selfpair.RevokeItem;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
@@ -164,6 +165,7 @@ public class KeepADBResetTest {
         KeepADBResetService.setSeamsForTesting(null, null);
         KeepADBResetKey.setStoreForTesting(null);
         KeepADBReset.setClearForTesting(null);
+        KeepADBFixedPort.setForTesting(null, null);
         KeepADBSelfPairCleanup.setDeferrerForTesting(null);
         KeepADB.resetForTesting();
     }
@@ -644,6 +646,112 @@ public class KeepADBResetTest {
         assertEquals("222222", usedCode);
         assertEquals(1, cleared);
         assertTrue("left on: switching it off was not ticked", gateway.isEnabled(context));
+    }
+
+    // ---- The fixed port (#1293) -----------------------------------------------------------------
+
+    private final List<Integer> closings = new ArrayList<>();
+
+    /** An open fixed port whose closing ends as told. */
+    private void openFixedPort(boolean closes) {
+        KeepADBFixedPort.setForTesting(new KeepADBFixedPort.Engine() {
+            @Override
+            public FixedPortResult activate(Context app, int port,
+                    java.util.function.BooleanSupplier allowed) {
+                throw new AssertionError("a reset never opens it");
+            }
+
+            @Override
+            public FixedPortResult teardown(Context app, int port) {
+                assertEquals("closed before the data goes", 0, cleared);
+                closings.add(port);
+                return closes ? FixedPortResult.teardownOk(port) : FixedPortResult
+                        .teardownFailed(port, FixedPortResult.Reason.NEEDS_REPAIR);
+            }
+
+            @Override
+            public FixedPortResult recheckWithoutKey(Context app, int port) {
+                return null;
+            }
+
+            @Override
+            public void deleteKey() {}
+        }, Runnable::run);
+        KeepADBPreferences.prefs(context).edit()
+                .putInt(KeepADBPreferences.KEY_FIXED_PORT_ACTIVE_PORT, 5678)
+                .putInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, 7)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true).commit();
+    }
+
+    @Test
+    public void anOpenFixedPortIsClosedAfterTheCommandsAndBeforeTheDeletion() {
+        openFixedPort(true);
+        script = items -> {
+            assertTrue("closing it restarts adbd", closings.isEmpty());
+            return takesBackEverything(null).run(items);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertEquals(java.util.Collections.singletonList(5678), closings);
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void appDataOnlyClosesTheFixedPortFirstWithoutAnyCommand() {
+        openFixedPort(true);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertEquals("not yet", 0, cleared);
+        idle();
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_status_closing_port)));
+        deliver(nextStart());
+        runWorker();
+        assertEquals(1, closings.size());
+        assertNull("no command was sent", asked);
+        assertFalse("Wifi-ADB stays as it was", gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aFixedPortThatCannotBeClosedLeavesTheDecisionToTheUser() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(0, cleared);
+        assertTrue(text(dialog).contains(
+                context.getString(R.string.fixed_port_teardown_failed_text, 5678)));
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        assertEquals(context.getString(R.string.reset_action_app_only), positive(dialog));
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("not tried again", 1, closings.size());
+        assertEquals("the user's choice", 1, cleared);
+    }
+
+    @Test
+    public void aCancelWhileThePortIsClosingKeepsTheData() {
+        openFixedPort(true);
+        startService(EnumSet.noneOf(RevokeItem.class), false);
+        worker.poll().run();
+        KeepADBResetService.cancel();
+        idle();
+        runWorker();
+        assertEquals(1, closings.size());
+        assertEquals(0, cleared);
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void thePortStaysAsItIsWhileOtherAccessCouldNotBeTakenBack() {
+        openFixedPort(true);
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(closings.isEmpty());
+        assertFalse(KeepADBResetService.status().port);
+        assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
     }
 
     // ---- The kept key ---------------------------------------------------------------------------

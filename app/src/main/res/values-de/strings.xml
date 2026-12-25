@@ -191,6 +191,8 @@
     <string name="reset_failed_connection">KeepADB konnte über Wifi-ADB nicht alles zurücknehmen.</string>
     <string name="reset_nothing_deleted">Es wurde nichts gelöscht. Noch aktiv:</string>
     <string name="reset_data_kept">Der Zugriff ist zurückgenommen, die App-Daten sind aber noch da.</string>
+    <string name="reset_status_closing_port">Fester Port wird geschlossen…</string>
+    <string name="reset_port_open">Die App-Daten sind noch da. Wenn du sie trotzdem löschst, kann KeepADB diesen Port nicht mehr schließen und nicht mehr davor warnen.</string>
     <string name="selfpair_keep_key">Kopplungsschlüssel für ein späteres Zurücksetzen behalten</string>
     <string name="selfpair_keep_key_why">„App zurücksetzen“ kann diese Berechtigungen dann ohne neue Kopplung zurücknehmen. Der Schlüssel bleibt auf diesem Telefon, gibt aber vollen ADB-Zugriff darauf. Ohne Haken verwirft KeepADB ihn direkt nach der Freigabe.</string>
     <string name="reset_key_stored">Der Kopplungsschlüssel für „App zurücksetzen“ ist auf diesem Telefon gespeichert. Behalte seinen Eintrag „KeepADB-reset“ unter den gekoppelten Geräten. Fingerabdruck: %1$s</string>

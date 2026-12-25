@@ -170,6 +170,13 @@ final class KeepADBResetDialog {
         Set<RevokeItem> offered = KeepADBReset.revocable(activity);
         boolean on = !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"));
         boolean failed = status.phase == Phase.FAILED;
+        if (failed && status.port) {
+            content.addView(OnboardingActionSteps.body(activity, activity.getString(
+                    R.string.fixed_port_teardown_failed_text, KeepADBFixedPort.activePort(activity))));
+            body(R.string.reset_port_open);
+            buttons(R.string.reset_action_app_only, this::resetAppData, false);
+            return;
+        }
         if (failed && status.left.isEmpty()) {
             body(R.string.reset_data_kept);
         } else if (failed) {
@@ -254,9 +261,19 @@ final class KeepADBResetDialog {
         }
     }
 
+    /**
+     * #1293: a fixed port that may be open is closed first. Only if that has just failed and the
+     * dialog says so, the same tap deletes the data nevertheless.
+     */
     private void resetAppData() {
         cancelling = false; // an explicit choice; if Android refuses it, the dialog stays (#1294)
+        boolean closePort = KeepADBFixedPort.blocksReset(activity)
+                && !KeepADBResetService.status().port;
         KeepADBResetService.cancel();
+        if (closePort) {
+            KeepADBResetService.start(activity, EnumSet.noneOf(RevokeItem.class), false);
+            return;
+        }
         if (KeepADBReset.clearAppData(activity)) {
             close();
         } else {

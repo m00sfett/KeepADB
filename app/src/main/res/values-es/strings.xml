@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB no pudo retirar todo a través de Wifi-ADB.</string>
     <string name="reset_nothing_deleted">No se ha eliminado nada. Sigue activo:</string>
     <string name="reset_data_kept">Se ha retirado el acceso, pero los datos de la aplicación siguen ahí.</string>
+    <string name="reset_status_closing_port">Cerrando el puerto fijo…</string>
+    <string name="reset_port_open">Los datos de la app siguen ahí. Si los eliminas de todos modos, KeepADB ya no podrá cerrar este puerto ni avisarte de él.</string>
     <string name="selfpair_keep_key">Conservar la clave de vinculación para restablecer más adelante</string>
     <string name="selfpair_keep_key_why">“Restablecer la aplicación” podrá retirar estos permisos sin vincular de nuevo. La clave permanece en este teléfono, pero da acceso ADB completo a él. Si no lo marcas, KeepADB la descarta justo después de conceder el permiso.</string>
     <string name="reset_key_stored">La clave de vinculación para “Restablecer la aplicación” está guardada en este teléfono. Conserva su entrada “KeepADB-reset” en los dispositivos vinculados. Huella digital: %1$s</string>

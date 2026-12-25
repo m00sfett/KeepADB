@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB, Wifi-ADB üzerinden her şeyi geri alamadı.</string>
     <string name="reset_nothing_deleted">Hiçbir şey silinmedi. Hâlâ etkin:</string>
     <string name="reset_data_kept">Erişim geri alındı ama uygulama verileri hâlâ duruyor.</string>
+    <string name="reset_status_closing_port">Sabit bağlantı noktası kapatılıyor…</string>
+    <string name="reset_port_open">Uygulama verileri hâlâ duruyor. Yine de silerseniz KeepADB artık bu bağlantı noktasını kapatamaz ve sizi bu konuda uyaramaz.</string>
     <string name="selfpair_keep_key">Eşleme anahtarını daha sonraki sıfırlama için sakla</string>
     <string name="selfpair_keep_key_why">Böylece “Uygulamayı sıfırla” bu izinleri yeniden eşleme olmadan geri alabilir. Anahtar bu telefonda kalır, ancak telefona tam ADB erişimi verir. İşaretlemezseniz KeepADB anahtarı izin verildikten hemen sonra siler.</string>
     <string name="reset_key_stored">“Uygulamayı sıfırla” için eşleme anahtarı bu telefonda kayıtlı. Eşlenen cihazlardaki “KeepADB-reset” girdisini koruyun. Parmak izi: %1$s</string>

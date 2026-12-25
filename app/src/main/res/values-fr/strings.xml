@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB n’a pas pu tout retirer via Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Rien n’a été supprimé. Toujours actif :</string>
     <string name="reset_data_kept">L’accès a été retiré, mais les données de l’application sont toujours là.</string>
+    <string name="reset_status_closing_port">Fermeture du port fixe…</string>
+    <string name="reset_port_open">Les données de l\'application sont toujours là. Si vous les supprimez quand même, KeepADB ne pourra plus fermer ce port ni vous avertir à son sujet.</string>
     <string name="selfpair_keep_key">Conserver la clé d’association pour une réinitialisation ultérieure</string>
     <string name="selfpair_keep_key_why">« Réinitialiser l’application » pourra alors retirer ces autorisations sans nouvelle association. La clé reste sur ce téléphone, mais elle y donne un accès ADB complet. Sans cette coche, KeepADB la supprime juste après l’octroi.</string>
     <string name="reset_key_stored">La clé d’association pour « Réinitialiser l’application » est enregistrée sur ce téléphone. Conservez son entrée « KeepADB-reset » dans les appareils associés. Empreinte : %1$s</string>

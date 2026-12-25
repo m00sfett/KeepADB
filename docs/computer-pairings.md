@@ -158,9 +158,9 @@ Location, notifications and the other runtime permissions are not in the list be
 them back with the app data anyway. The entries under paired devices are Android's; remove
 “KeepADB-reset” or “KeepADB” there after the reset.
 
-An active [fixed TCP port](fixed-port.md) is not closed by “Reset App” (#1293): plain TCP `adbd`
-survives `adb_wifi_enabled=0` and clearing app data, while the fixed-port key is deleted with the
-app data. Close or disable the fixed port before resetting if it is active.
+A [fixed TCP port](fixed-port.md) that may be open is closed by every “Reset App” right before the
+deletion (#1293), because it survives both `adb_wifi_enabled=0` and clearing the app data. If that
+fails, KeepADB deletes nothing until you confirm it.
 
 ## Stored data
 

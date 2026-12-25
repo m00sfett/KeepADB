@@ -198,6 +198,8 @@
     <string name="reset_failed_connection">KeepADB could not take everything back over Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Nothing was deleted. Still active:</string>
     <string name="reset_data_kept">The access was taken back, but the app data is still there.</string>
+    <string name="reset_status_closing_port">Closing the fixed port…</string>
+    <string name="reset_port_open">The app data is still there. If you delete it anyway, KeepADB can no longer close this port or warn you about it.</string>
     <string name="selfpair_keep_key">Keep the pairing key for a later reset</string>
     <string name="selfpair_keep_key_why">“Reset App” can then take these permissions back without pairing again. The key stays on this phone, but it gives full ADB access to it. Without the tick, KeepADB discards the key right after granting.</string>
     <string name="reset_key_stored">The pairing key for “Reset App” is stored on this phone. Keep its entry “KeepADB-reset” under paired devices. Fingerprint: %1$s</string>

@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB は Wifi-ADB 経由ですべてを取り消せませんでした。</string>
     <string name="reset_nothing_deleted">何も削除されていません。まだ有効なもの:</string>
     <string name="reset_data_kept">アクセス権は取り消されましたが、アプリのデータはまだ残っています。</string>
+    <string name="reset_status_closing_port">固定ポートを閉じています…</string>
+    <string name="reset_port_open">アプリのデータはまだ残っています。それでも削除すると、KeepADB はこのポートを閉じることも警告することもできなくなります。</string>
     <string name="selfpair_keep_key">後のリセットのためにペア設定キーを残す</string>
     <string name="selfpair_keep_key_why">「アプリをリセット」で、再度ペア設定せずにこれらの権限を取り消せるようになります。キーはこのスマートフォンに残りますが、端末への完全な ADB アクセスを与えます。オフの場合、KeepADB は権限の付与後すぐにキーを破棄します。</string>
     <string name="reset_key_stored">「アプリをリセット」用のペア設定キーがこのスマートフォンに保存されています。ペア設定済みのデバイスにある「KeepADB-reset」のエントリは残してください。フィンガープリント: %1$s</string>

@@ -248,10 +248,10 @@ cancelled or fails, as after a cancelled setup.
 **Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the
 computer's); they can pair once for the reset or revoke from the computer. The exemption from battery
 optimization is not separated by Android user. A reset does not remove other paired computers.
-It also does not close an active [fixed TCP port](docs/fixed-port.md) (`tcpip:<port>` outlives
-`adb_wifi_enabled=0` and clearing app data, and the reset deletes the `keepadb-fixed-port`
-Keystore key with the app data, so an open fixed port stays reachable over plain TCP until the
-next reboot; tracked in #1293). Close or disable the fixed TCP port before resetting if it is active.
+A [fixed TCP port](docs/fixed-port.md) that may be open outlives `adb_wifi_enabled=0` and the app
+data, so every reset closes it first, after taking access back and right before the deletion (#1293).
+If that fails, the data and the `keepadb-fixed-port` key stay, the dialog names the port and the
+restart that closes it, and only another tap deletes the data nevertheless.
 
 Alternatively, users can grant it from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging

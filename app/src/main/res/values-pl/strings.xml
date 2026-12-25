@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB nie udało się cofnąć wszystkiego przez Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Niczego nie usunięto. Nadal aktywne:</string>
     <string name="reset_data_kept">Dostęp został cofnięty, ale dane aplikacji nadal istnieją.</string>
+    <string name="reset_status_closing_port">Zamykanie stałego portu…</string>
+    <string name="reset_port_open">Dane aplikacji nadal istnieją. Jeśli mimo to je usuniesz, KeepADB nie będzie już mógł zamknąć tego portu ani o nim ostrzec.</string>
     <string name="selfpair_keep_key">Zachowaj klucz parowania na potrzeby późniejszego resetu</string>
     <string name="selfpair_keep_key_why">„Zresetuj aplikację” będzie mogło wtedy cofnąć te uprawnienia bez ponownego parowania. Klucz pozostaje na tym telefonie, ale daje do niego pełny dostęp ADB. Bez zaznaczenia KeepADB usuwa klucz zaraz po przyznaniu uprawnienia.</string>
     <string name="reset_key_stored">Klucz parowania dla „Zresetuj aplikację” jest zapisany na tym telefonie. Zachowaj jego wpis „KeepADB-reset” na liście sparowanych urządzeń. Odcisk palca: %1$s</string>

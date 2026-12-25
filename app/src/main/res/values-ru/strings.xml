@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB не удалось отозвать всё через Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Ничего не удалено. Всё ещё активно:</string>
     <string name="reset_data_kept">Доступ отозван, но данные приложения ещё на месте.</string>
+    <string name="reset_status_closing_port">Закрытие фиксированного порта…</string>
+    <string name="reset_port_open">Данные приложения ещё на месте. Если всё равно удалить их, KeepADB больше не сможет закрыть этот порт или предупредить о нём.</string>
     <string name="selfpair_keep_key">Сохранить ключ сопряжения для последующего сброса</string>
     <string name="selfpair_keep_key_why">Тогда «Сброс приложения» сможет отозвать эти разрешения без нового сопряжения. Ключ остаётся на этом телефоне, но даёт к нему полный доступ по ADB. Без этой отметки KeepADB удаляет ключ сразу после выдачи разрешения.</string>
     <string name="reset_key_stored">Ключ сопряжения для «Сброса приложения» сохранён на этом телефоне. Не удаляйте его запись «KeepADB-reset» в списке подключённых устройств. Отпечаток: %1$s</string>

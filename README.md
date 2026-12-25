@@ -187,7 +187,8 @@ switched off afterwards:
 - **There is no usable key**, including after a grant over WebUSB or `adb`: KeepADB offers to pair
   once for the reset, to delete only the app data, or to cancel.
 
-If taking access back fails, KeepADB deletes nothing and tells you what is still active.
+If taking access back fails, KeepADB deletes nothing and tells you what is still active. An open
+[fixed TCP port](docs/fixed-port.md) is closed first; if that fails, you decide whether to delete anyway.
 
 **Android forgets a pairing after 7 days without a connection**, including the kept key. You can keep
 pairings permanently under Settings → Computer pairings, but that applies to every computer ever

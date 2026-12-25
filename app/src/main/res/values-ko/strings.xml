@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB가 Wifi-ADB를 통해 모두 회수하지 못했습니다.</string>
     <string name="reset_nothing_deleted">아무것도 삭제되지 않았습니다. 아직 유효한 항목:</string>
     <string name="reset_data_kept">접근 권한은 회수되었지만 앱 데이터는 아직 남아 있습니다.</string>
+    <string name="reset_status_closing_port">고정 포트를 닫는 중…</string>
+    <string name="reset_port_open">앱 데이터가 아직 남아 있습니다. 그래도 삭제하면 KeepADB가 더 이상 이 포트를 닫거나 경고할 수 없습니다.</string>
     <string name="selfpair_keep_key">나중에 초기화할 때 쓸 페어링 키 보관</string>
     <string name="selfpair_keep_key_why">그러면 “앱 초기화”가 다시 페어링하지 않고 이 권한을 회수할 수 있습니다. 키는 이 휴대전화에만 남지만 휴대전화에 대한 전체 ADB 액세스 권한을 제공합니다. 선택하지 않으면 KeepADB는 권한을 부여한 직후 키를 폐기합니다.</string>
     <string name="reset_key_stored">“앱 초기화”용 페어링 키가 이 휴대전화에 저장되어 있습니다. 페어링된 기기의 “KeepADB-reset” 항목을 유지하세요. 지문: %1$s</string>
