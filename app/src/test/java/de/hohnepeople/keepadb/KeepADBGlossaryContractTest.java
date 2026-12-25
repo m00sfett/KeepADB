@@ -48,8 +48,10 @@ public class KeepADBGlossaryContractTest {
     static {
         ANDROID_NAME.put("", "Wireless debugging");
         ANDROID_NAME.put("-ar", "تصحيح الأخطاء اللاسلكي");
+        ANDROID_NAME.put("-bn", "ওয়্যারলেস ডিবাগিং");
         ANDROID_NAME.put("-de", "Drahtloses Debugging");
         ANDROID_NAME.put("-es", "Depuración inalámbrica");
+        ANDROID_NAME.put("-fa", "اشکال‌زدایی بی‌سیم");
         ANDROID_NAME.put("-fr", "Débogage sans fil");
         ANDROID_NAME.put("-hi", "वायरलेस डीबगिंग");
         ANDROID_NAME.put("-in", "Debugging nirkabel");
@@ -62,6 +64,7 @@ public class KeepADBGlossaryContractTest {
         ANDROID_NAME.put("-ru", "Беспроводная отладка|Беспроводную отладку");
         ANDROID_NAME.put("-tr", "Kablosuz hata ayıklama");
         ANDROID_NAME.put("-uk", "Бездротове налагодження");
+        ANDROID_NAME.put("-ur", "وائرلیس ڈیبگنگ");
         ANDROID_NAME.put("-vi", "Gỡ lỗi không dây");
         ANDROID_NAME.put("-zh-rCN", "无线调试");
         ANDROID_NAME.put("-zh-rTW", "無線偵錯");
@@ -112,6 +115,9 @@ public class KeepADBGlossaryContractTest {
         RETIRED.put("-zh-rTW", Arrays.asList("受信任", "允許清單", "背景存取", "保持永久啟用", "保持常駐", "網路清單"));
         RETIRED.put("-ar", Arrays.asList("المسموح", "الوصول في الخلفية", "إبقاء مفعلًا باستمرار", "قائمة الشبكات"));
         RETIRED.put("-hi", Arrays.asList("विश्वसनीय", "अनुमति सूची", "बैकग्राउंड एक्सेस", "एक्सेस पॉइंट", "लगातार सक्रिय रखें", "नेटवर्क सूची"));
+        RETIRED.put("-bn", Arrays.asList("অনুমতি তালিকা", "ব্যাকগ্রাউন্ড অ্যাক্সেস", "সর্বদা সক্রিয় রাখুন", "নেটওয়ার্ক তালিকা"));
+        RETIRED.put("-ur", Arrays.asList("اجازت یافتہ فہرست", "پس منظر رسائی", "ہمیشہ فعال رکھیں", "نیٹ ورک فہرست"));
+        RETIRED.put("-fa", Arrays.asList("فهرست مجاز", "دسترسی پس‌زمینه", "همیشه فعال نگه دارید", "فهرست شبکه‌ها"));
     }
 
     /** The webhook plain-text warning talks about a trusted LAN, not about Keep-Alive trust. */

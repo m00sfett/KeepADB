@@ -195,7 +195,7 @@ public class KeepADBIssueReporterContractTest {
                             throw new RuntimeException(exception);
                         }
                     });
-            assertEquals(19, localeCount[0]);
+            assertEquals(22, localeCount[0]);
         }
     }
 

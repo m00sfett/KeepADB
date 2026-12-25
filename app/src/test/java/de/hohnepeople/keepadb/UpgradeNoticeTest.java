@@ -137,10 +137,10 @@ public class UpgradeNoticeTest {
     }
 
     @Test @Config(sdk = 32, qualifiers = "w320dp-h640dp")
-    public void allNineteenTranslationsAtDoubleFontFitAndFollowIntroBody() {
+    public void allSupportedTranslationsAtDoubleFontFitAndFollowIntroBody() {
         RuntimeEnvironment.setFontScale(2f);
         String[] locales = {"en", "de", "es", "fr", "it", "nl", "pt", "pl", "ru",
-                "uk", "tr", "id", "vi", "ar", "hi", "ja", "ko", "zh-rCN", "zh-rTW"};
+                "uk", "tr", "id", "vi", "ar", "hi", "bn", "ur", "fa", "ja", "ko", "zh-rCN", "zh-rTW"};
         String english = null;
         for (String locale : locales) {
             RuntimeEnvironment.setQualifiers(locale + "-w320dp-h640dp");

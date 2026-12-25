@@ -126,7 +126,7 @@ because an implementation no longer satisfies it.
 
 ## Translations and visible text
 
-KeepADB has 19 language variants. Add new text to `app/src/main/res/values/strings.xml` first,
+KeepADB has 22 language variants. Add new text to `app/src/main/res/values/strings.xml` first,
 then translate it in every existing `values-*/strings.xml` file.
 `KeepADBResourceContractTest` checks key sets; `bin/check-i18n` reports strings copied
 word-for-word from the English reference value. Identical brand or technical terms are allowed
