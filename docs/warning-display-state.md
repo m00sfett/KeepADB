@@ -1,8 +1,9 @@
 # Warning display state (#826)
 
 The stable base IDs in `KeepADBWarningState.Reason` represent the existing warning
-conditions; `pairing_timeout_off` (#1120, card "less secure", closable and mutable) is the
-newest. `KeepADBHomeWarnings.evaluate()` and `reasons()` remain pure evaluations. The latter
+conditions; `reset_key_stored` (#1268) and `pairing_timeout_off` (#1120), both on the
+"less secure" card (closable and mutable), are the newest. `KeepADBHomeWarnings.evaluate()` and
+`reasons()` remain pure evaluations. The latter
 also records operational causes while their display is suppressed by a system permission or a
 paused card. Suppression therefore does not end an episode.
 

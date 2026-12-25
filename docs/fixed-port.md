@@ -67,6 +67,11 @@ stored on the phone.
   its own, since each attempt can raise Android's “Allow USB debugging?” dialog. It shows a
   warning notification and a home-screen card that cannot be closed while the port may be open: the port may stay open until the phone
   restarts.
+- **Reset App (#1293):** Settings → Diagnostics & Maintenance → Reset App does not close an active
+  fixed TCP port before clearing the app data and deletes the `keepadb-fixed-port` Keystore key
+  with the app data. If the port is open when you reset KeepADB, `adbd` keeps listening on it over
+  plain TCP until the next reboot and KeepADB can no longer show or close it; close or disable the
+  fixed port before resetting.
 
 ## Device caveats
 
