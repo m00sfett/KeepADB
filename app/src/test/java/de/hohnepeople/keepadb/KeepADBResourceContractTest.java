@@ -355,6 +355,36 @@ public class KeepADBResourceContractTest {
                 resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 11, 11));
         assertEquals("Turvallisuusvaroitukset: 21 aktiivista syytä",
                 resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Amaran keselamatan: 1 sebab aktif",
+                resourcesFor("ms").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Amaran keselamatan: 2 sebab aktif",
+                resourcesFor("ms").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Amaran keselamatan: 5 sebab aktif",
+                resourcesFor("ms").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Amaran keselamatan: 11 sebab aktif",
+                resourcesFor("ms").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Amaran keselamatan: 21 sebab aktif",
+                resourcesFor("ms").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Mga babala sa seguridad: 1 aktibong dahilan",
+                resourcesFor("fil").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Mga babala sa seguridad: 2 aktibong dahilan",
+                resourcesFor("fil").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Mga babala sa seguridad: 5 aktibong dahilan",
+                resourcesFor("fil").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Mga babala sa seguridad: 11 aktibong dahilan",
+                resourcesFor("fil").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Mga babala sa seguridad: 21 aktibong dahilan",
+                resourcesFor("fil").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Sigurnosna upozorenja: 1 aktivan razlog",
+                resourcesFor("hr").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Sigurnosna upozorenja: 2 aktivna razloga",
+                resourcesFor("hr").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Sigurnosna upozorenja: 5 aktivnih razloga",
+                resourcesFor("hr").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Sigurnosna upozorenja: 11 aktivnih razloga",
+                resourcesFor("hr").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Sigurnosna upozorenja: 21 aktivan razlog",
+                resourcesFor("hr").getQuantityString(R.plurals.warnings_count, 21, 21));
     }
 
     @Test
@@ -451,6 +481,9 @@ public class KeepADBResourceContractTest {
         phrases.put("sv", "Tillåt alltid");
         phrases.put("el", "Να επιτρέπεται πάντα");
         phrases.put("fi", "Salli aina");
+        phrases.put("ms", "Benarkan sepanjang masa");
+        phrases.put("fil", "Payagan sa lahat ng oras");
+        phrases.put("hr", "Dopusti cijelo vrijeme");
         String[] names = {"network_prompt_identity_unavailable_text",
                 "settings_trusted_network_status_identity_unavailable",
                 "status_off_keep_alive_blocked_identity_unavailable"};
@@ -951,6 +984,10 @@ public class KeepADBResourceContractTest {
         result.put("sv", "sv");
         result.put("el", "el");
         result.put("fi", "fi");
+        result.put("ms", "ms");
+        // Android AssetManager resolves fil through the tl bucket (ResourceTypes langsAreEquivalent).
+        result.put("fil", "tl");
+        result.put("hr", "hr");
         return result;
     }
 }

@@ -1,0 +1,15 @@
+Umorni ste od kopanja po opcijama za razvojne programere nakon svakog ponovnog pokretanja? KeepADB stavlja Androidovu opciju „Bežično otklanjanje pogrešaka” (Wifi-ADB) u Brze postavke i na početni zaslon. Keep-Alive je može ponovno uključiti nakon ponovnog pokretanja ili promjene Wi-Fi mreže.
+
+Povezivanje računala
+
+Kopirajte naredbu adb connect jednim dodirom. Postavite tajmer za isključivanje za Wifi-ADB nakon 15 minuta do 24 sata ili ga automatizirajte pomoću aplikacije Tasker. Neobavezni Webhook zadano je isključen.
+
+Mreže i privatnost
+
+Pri novoj instalaciji Keep-Alive je isključen. Kada ga uključite, zadano vrijedi samo za pouzdane pristupne točke. Android i dalje može zatražiti odobrenje ili neovisno uključiti otklanjanje pogrešaka. Odobravajte samo zahtjeve koje očekujete na mrežama kojima vjerujete.
+
+Android zahtijeva precizno dopuštenje za lokaciju radi prepoznavanja pristupnih točaka. KeepADB ne očitava niti pohranjuje vašu lokaciju. Obavijesti zadano prikazuju pojedinosti o vezi. Možete ih sakriti. Nema oglasa ni praćenja.
+
+Postavljanje
+
+Android 11 ili noviji, bez roota. Dodijelite WRITE_SECURE_SETTINGS jednom uparivanjem na telefonu pomoću pomoćnika za postavljanje, putem WebUSB-a na adresi https://keepadb.roteson.de/setup ili pomoću ADB-a preko USB-a.

@@ -81,31 +81,33 @@ ALLOWLIST = {
     # ("Синхронизация Webhook", "Webhook 同期", "مزامنة Webhook"). Hindi and
     # Korean transliterate it instead and are therefore NOT listed here.
     "webhook_status_title": {
-        "ar", "de", "el", "es", "fa", "fi", "fr", "in", "it", "ja", "nl",
-        "pl", "pt", "ro", "ru", "sv", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW",
+        "ar", "de", "el", "es", "fa", "fi", "fr", "hr", "in", "it", "ja", "ms",
+        "nl", "pl", "pt", "ro", "ru", "sv", "tl", "tr", "uk", "ur", "vi",
+        "zh-rCN", "zh-rTW",
     },
     # #1000: time units of the Wifi-ADB timer. "min" and "h" are the standard abbreviations in
-    # these languages (SI symbols in French, Spanish, Italian, Portuguese and Romanian; "min"
-    # also in Dutch, Polish, Finnish and Swedish), so the values are the same words, not
-    # untranslated copies.
-    "notification_action_extend": {"es", "fr", "it", "pt", "ro"},       # "+1 h"
-    "timer_remaining_minutes": {"es", "fi", "fr", "it", "nl", "pl", "pt", "ro", "sv"},  # "%1$d min"
-    "timer_remaining_hours_minutes": {"es", "fr", "it", "pt", "ro"},    # "%1$d h %2$d min"
+    # these languages (SI symbols in Croatian, French, Spanish, Italian, Portuguese and Romanian;
+    # "min" also in Dutch, Polish, Finnish, Malay, Filipino and Swedish), so the values are the
+    # same words, not untranslated copies.
+    "notification_action_extend": {"es", "fr", "hr", "it", "pt", "ro"},       # "+1 h"
+    "timer_remaining_minutes": {"es", "fi", "fr", "hr", "it", "ms", "nl", "pl", "pt", "ro", "sv", "tl"},  # "%1$d min"
+    "timer_remaining_hours_minutes": {"es", "fr", "hr", "it", "pt", "ro"},    # "%1$d h %2$d min"
     # #1036: "URL" is the same abbreviation in these languages (French spaces the colon).
     "webhook_status_url": {
-        "ar", "bn", "de", "el", "es", "fa", "fi", "hi", "in", "it", "ja", "ko",
-        "nl", "pl", "pt", "ro", "ru", "sv", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW",
+        "ar", "bn", "de", "el", "es", "fa", "fi", "hi", "hr", "in", "it", "ja",
+        "ko", "ms", "nl", "pl", "pt", "ro", "ru", "sv", "tl", "tr", "uk", "ur",
+        "vi", "zh-rCN", "zh-rTW",
     },
-    "timer_duration_15m": {"es", "fi", "fr", "it", "nl", "pl", "pt", "ro", "sv"},   # "15 min"
-    "timer_duration_30m": {"es", "fi", "fr", "it", "nl", "pl", "pt", "ro", "sv"},   # "30 min"
-    "timer_duration_1h": {"es", "fr", "it", "pt", "ro"},                # "1 h"
-    "timer_duration_2h": {"es", "fr", "it", "pt", "ro"},                # "2 h"
-    "timer_duration_4h": {"es", "fr", "it", "pt", "ro"},                # "4 h"
-    "timer_duration_8h": {"es", "fr", "it", "pt", "ro"},                # "8 h"
-    "timer_duration_24h": {"es", "fr", "it", "pt", "ro"},               # "24 h" (#1032)
-    # "Timer" is the native word in German, Indonesian, Italian, Dutch and Swedish.
-    "shortcut_timer_short": {"de", "in", "it", "nl", "sv"},
-    "timer_action_open": {"de", "in", "it", "nl", "sv"},  # #1032: the home row's "Timer" button
+    "timer_duration_15m": {"es", "fi", "fr", "hr", "it", "ms", "nl", "pl", "pt", "ro", "sv", "tl"},   # "15 min"
+    "timer_duration_30m": {"es", "fi", "fr", "hr", "it", "ms", "nl", "pl", "pt", "ro", "sv", "tl"},   # "30 min"
+    "timer_duration_1h": {"es", "fr", "hr", "it", "pt", "ro"},                # "1 h"
+    "timer_duration_2h": {"es", "fr", "hr", "it", "pt", "ro"},                # "2 h"
+    "timer_duration_4h": {"es", "fr", "hr", "it", "pt", "ro"},                # "4 h"
+    "timer_duration_8h": {"es", "fr", "hr", "it", "pt", "ro"},                # "8 h"
+    "timer_duration_24h": {"es", "fr", "hr", "it", "pt", "ro"},               # "24 h" (#1032)
+    # "Timer" is the native word in German, Indonesian, Italian, Dutch and Swedish (and standard Taglish in Filipino).
+    "shortcut_timer_short": {"de", "in", "it", "nl", "sv", "tl"},
+    "timer_action_open": {"de", "in", "it", "nl", "sv", "tl"},  # #1032: the home row's "Timer" button
     # Product terms (#965): "Wifi-ADB" names KeepADB's own switch and "Keep-Alive" the automatic
     # re-enabling, spelled exactly the same in every language (maintainer decision 2026-11-15).
     # Android's own "Wireless debugging" setting keeps its localized Android name and is not one
@@ -118,16 +120,21 @@ ALLOWLIST = {
     # Overview widget (#913): "Wi-Fi" is the system's own term in most languages (German and
     # Simplified Chinese say "WLAN", Dutch "Wifi", Hindi transliterates); "Webhook" as above.
     "overview_label_wifi": {
-        "ar", "bn", "el", "es", "fa", "fi", "fr", "in", "it", "ja", "ko", "pl",
-        "pt", "ro", "ru", "sv", "tr", "uk", "ur", "vi", "zh-rTW",
+        "ar", "bn", "el", "es", "fa", "fi", "fr", "hr", "in", "it", "ja", "ko",
+        "ms", "pl", "pt", "ro", "ru", "sv", "tl", "tr", "uk", "ur", "vi", "zh-rTW",
     },
     "overview_label_webhook": {
-        "ar", "de", "el", "es", "fa", "fi", "fr", "in", "it", "ja", "nl",
-        "pl", "pt", "ro", "ru", "sv", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW",
+        "ar", "de", "el", "es", "fa", "fi", "fr", "hr", "in", "it", "ja", "ms",
+        "nl", "pl", "pt", "ro", "ru", "sv", "tl", "tr", "uk", "ur", "vi",
+        "zh-rCN", "zh-rTW",
     },
     # Widget port description (#912): "port" is the same word in these languages.
-    "widget_description_port_format": {"fr", "in", "pl", "ro", "sv"},
-    "fixed_port_port_label": {"ro", "sv"},  # "Port" is the native Romanian and Swedish word
+    "widget_description_port_format": {"fr", "hr", "in", "ms", "pl", "ro", "sv", "tl"},
+    "fixed_port_port_label": {"hr", "ms", "ro", "sv", "tl"},  # "Port" is the native/standard word in these languages
+    "settings_backup_import_confirm": {"ms"},  # "Import" is standard Malaysian Malay (vs Indonesian "Impor")
+    "profile_tile_label_1": {"tl"},  # "Profile" is the standard Filipino/Taglish term
+    "profile_tile_label_2": {"tl"},
+    "profile_tile_label_3": {"tl"},
     "networks_recent_decide": {"ro"},       # Romanian imperative of "a decide" is spelled "Decide…"
     "settings_webhook_url_label": {"fa", "ja", "ur"},   # "Webhook URL" is the idiomatic Japanese/Persian/Urdu form
     "settings_section_version": {"de", "fr", "sv"},   # "Version" is the correct German, French and Swedish word
@@ -138,7 +145,7 @@ ALLOWLIST = {
     "settings_section_notification": {"fr"},    # "Notification" is the correct French word
     "privacy_switches_title": {"it", "nl"},     # "Privacy" is the established Italian and Dutch word (#904)
     "protection_title": {"fr"},                 # "Protection" is the correct French word (#959)
-    "network_decision_ap_label": {"nl"},        # "Access point (BSSID)": same loanword in nl (#766)
+    "network_decision_ap_label": {"nl", "tl"},  # "Access point (BSSID)": same loanword in nl (#766) and tl (Taglish)
 
     # -- Band labels (#714): the unit "GHz" and the digits are written the same way in most --
     # languages; ru, uk and ar write the unit in their own script and are therefore not listed
@@ -146,14 +153,14 @@ ALLOWLIST = {
     # (comma in most European languages), so only the languages that keep the point are listed.
     "network_bssid_with_band": ALL_LANGUAGES,    # pure format string "%1$s (%2$s)"
     "network_band_5": {
-        "bn", "de", "el", "es", "fa", "fi", "fr", "hi", "in", "it", "ja", "ko", "nl",
-        "pl", "pt", "ro", "sv", "tr", "vi", "zh-rCN", "zh-rTW",
+        "bn", "de", "el", "es", "fa", "fi", "fr", "hi", "hr", "in", "it", "ja", "ko",
+        "ms", "nl", "pl", "pt", "ro", "sv", "tl", "tr", "vi", "zh-rCN", "zh-rTW",
     },
     "network_band_6": {
-        "bn", "de", "el", "es", "fa", "fi", "fr", "hi", "in", "it", "ja", "ko", "nl",
-        "pl", "pt", "ro", "sv", "tr", "vi", "zh-rCN", "zh-rTW",
+        "bn", "de", "el", "es", "fa", "fi", "fr", "hi", "hr", "in", "it", "ja", "ko",
+        "ms", "nl", "pl", "pt", "ro", "sv", "tl", "tr", "vi", "zh-rCN", "zh-rTW",
     },
-    "network_band_24": {"bn", "fa", "hi", "ja", "ko", "zh-rCN", "zh-rTW"},  # these keep the decimal point
+    "network_band_24": {"bn", "fa", "hi", "ja", "ko", "ms", "tl", "zh-rCN", "zh-rTW"},  # these keep the decimal point
 }
 
 # #1185: not \b, which also matches the hyphen in <string-array>.

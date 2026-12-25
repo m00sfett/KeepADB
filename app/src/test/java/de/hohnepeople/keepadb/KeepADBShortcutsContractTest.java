@@ -90,8 +90,8 @@ public class KeepADBShortcutsContractTest {
     @Test
     public void everyLocaleLabelsTheToggleShortcut() throws IOException {
         List<String> locales = Arrays.asList("", "-ar", "-bn", "-de", "-el", "-es", "-fa", "-fi",
-                "-fr", "-hi", "-in", "-it", "-ja", "-ko", "-nl", "-pl", "-pt", "-ro", "-ru", "-sv",
-                "-tr", "-uk", "-ur", "-vi", "-zh-rCN", "-zh-rTW");
+                "-fr", "-hi", "-hr", "-in", "-it", "-ja", "-ko", "-ms", "-nl", "-pl", "-pt", "-ro",
+                "-ru", "-sv", "-tl", "-tr", "-uk", "-ur", "-vi", "-zh-rCN", "-zh-rTW");
         for (String locale : locales) {
             String xml = read("app/src/main/res/values" + locale + "/strings.xml");
             // #1000: the timer shortcut's long label names the product term as well.
