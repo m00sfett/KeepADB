@@ -45,6 +45,7 @@
             android:text=":38203"
             tools:ignore="HardcodedText"
             android:textColor="@color/widget_ink"
+            android:textDirection="ltr"
             android:textStyle="bold" />
     </LinearLayout>
 

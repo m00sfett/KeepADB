@@ -81,6 +81,7 @@ final class OnboardingPrivacyRow {
         summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         summary.setTextColor(activity.getColor(R.color.title_yellow));
         summary.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        summary.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         LinearLayout.LayoutParams summaryParams = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         summaryParams.setMarginEnd(dp(activity, 12));

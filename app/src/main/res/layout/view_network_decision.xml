@@ -56,6 +56,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textColor="@color/night_text"
+            android:textDirection="ltr"
             android:textSize="14sp" />
 
         <!-- #904: only while the app privacy switch masks the two lines above. -->

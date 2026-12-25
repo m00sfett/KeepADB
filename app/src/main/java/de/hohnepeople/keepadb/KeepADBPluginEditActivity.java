@@ -141,6 +141,7 @@ public class KeepADBPluginEditActivity extends Activity {
             button.setText((Integer) choice[1]);
             button.setTextColor(getColor(R.color.text_yellow));
             button.setTextSize(16);
+            button.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             button.setMinHeight((int) (48 * getResources().getDisplayMetrics().density));
             button.setTag(choice[0]);
             group.addView(button);

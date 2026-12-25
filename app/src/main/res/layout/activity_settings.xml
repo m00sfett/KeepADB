@@ -387,6 +387,7 @@
                     android:fontFamily="sans-serif"
                     android:text="@string/settings_website_link"
                     android:textColor="@color/text_yellow"
+                    android:textDirection="ltr"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>

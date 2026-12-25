@@ -358,6 +358,7 @@ final class OnboardingSystemPermissionHelp {
         box.setText(label);
         box.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         box.setTextColor(host.getColor(R.color.night_text));
+        box.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         box.setMinHeight(OnboardingActionSteps.dp(host, 48));
         box.setPadding(box.getPaddingLeft(), OnboardingActionSteps.dp(host, 6),
                 box.getPaddingRight(), OnboardingActionSteps.dp(host, 6));
@@ -565,6 +566,7 @@ final class OnboardingSystemPermissionHelp {
     private TextView command(String text) {
         TextView view = OnboardingActionSteps.text(host, text, 13, R.color.text_yellow, 4);
         view.setTypeface(Typeface.MONOSPACE);
+        view.setTextDirection(View.TEXT_DIRECTION_LTR);
         view.setTextIsSelectable(true);
         return view;
     }

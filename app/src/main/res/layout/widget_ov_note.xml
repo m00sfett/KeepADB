@@ -22,5 +22,6 @@
         android:fontFamily="sans-serif-condensed"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="@color/widget_text_soft" />
+        android:textColor="@color/widget_text_soft"
+        android:textDirection="locale" />
 </LinearLayout>

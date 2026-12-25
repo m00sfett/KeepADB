@@ -41,6 +41,7 @@ final class KeepADBUiKit {
         view.setText(value);
         view.setTextColor(context.getColor(colorRes));
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         return view;
     }
 
@@ -63,6 +64,7 @@ final class KeepADBUiKit {
         view.setPadding(dp(context, 6), dp(context, 2), dp(context, 6), dp(context, 2));
         view.setBackgroundResource(background);
         view.setTextColor(context.getColor(colorRes));
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return view;
     }
@@ -107,6 +109,7 @@ final class KeepADBUiKit {
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         button.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         button.setAllCaps(false);
+        button.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         button.setText(label);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -124,6 +127,7 @@ final class KeepADBUiKit {
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         button.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
         button.setAllCaps(false);
+        button.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         button.setText(label);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(

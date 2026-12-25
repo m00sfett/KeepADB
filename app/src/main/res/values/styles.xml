@@ -4,6 +4,21 @@
         <item name="android:layout_gravity">center_horizontal</item>
     </style>
 
+    <!-- #1307: follow the active locale instead of Android's firstStrong default so RTL strings
+         starting with ASCII product or protocol terms ("Wifi-ADB", "KeepADB", "Webhook", "USB")
+         stay right-aligned. Technical views (commands, URLs, tokens, endpoints) override to ltr. -->
+    <style name="Widget.KeepADB.TextView" parent="android:Widget.Material.TextView">
+        <item name="android:textDirection">locale</item>
+    </style>
+
+    <style name="Widget.KeepADB.CompoundButton.CheckBox" parent="android:Widget.Material.CompoundButton.CheckBox">
+        <item name="android:textDirection">locale</item>
+    </style>
+
+    <style name="Widget.KeepADB.CompoundButton.RadioButton" parent="android:Widget.Material.CompoundButton.RadioButton">
+        <item name="android:textDirection">locale</item>
+    </style>
+
     <!-- The app's two button looks, for buttons built in code (new Button(context, null, 0,
          style)) and for layouts that want them in one line. Same values as the buttons spelled
          out in the layouts. -->
@@ -15,6 +30,7 @@
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:paddingBottom">8dp</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
     </style>

@@ -42,6 +42,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text"
+        android:textDirection="locale"
         android:textStyle="bold" />
 
     <TextView
@@ -56,6 +57,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text_soft"
+        android:textDirection="locale"
         android:textStyle="normal" />
 
     <TextView
@@ -71,6 +73,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text"
+        android:textDirection="locale"
         android:textStyle="bold"
         android:visibility="gone"
         android:layout_marginTop="2dp" />

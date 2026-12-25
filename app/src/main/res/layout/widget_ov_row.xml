@@ -30,5 +30,6 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text"
+        android:textDirection="locale"
         android:textStyle="bold" />
 </LinearLayout>

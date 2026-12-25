@@ -34,7 +34,8 @@
             android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/widget_text_soft" />
+            android:textColor="@color/widget_text_soft"
+            android:textDirection="locale" />
 
         <TextView
             android:id="@+id/widget_ov_value"
@@ -49,6 +50,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/widget_text"
+            android:textDirection="locale"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

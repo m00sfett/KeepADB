@@ -58,6 +58,7 @@ final class OnboardingSteps {
             notificationHint = new TextView(host);
             notificationHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             notificationHint.setTextColor(host.getColor(R.color.text_yellow));
+            notificationHint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             notificationHint.setText(host.getString(R.string.onboarding_keep_alive_notification_hint,
                     OnboardingActivity.stepNumber(KeepADBOnboarding.Step.PERMISSIONS)));
             notificationHint.setVisibility(View.GONE);
@@ -285,6 +286,7 @@ final class OnboardingSteps {
             note.setText(textRes);
             note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             note.setTextColor(host.getColor(R.color.night_muted));
+            note.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             return note;
         }
 

@@ -163,6 +163,7 @@ public class KeepADBWidgetConfigActivity extends Activity {
             choice.setText(KeepADBWidgetContent.fullName(this, action));
             choice.setTextColor(getColor(R.color.text_yellow));
             choice.setTextSize(15);
+            choice.setTextDirection(android.view.View.TEXT_DIRECTION_LOCALE);
             choice.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                     android.graphics.Typeface.NORMAL));
             choice.setMinHeight(dp(48));
@@ -194,6 +195,7 @@ public class KeepADBWidgetConfigActivity extends Activity {
             label.setText((i + 1) + ". " + name);
             label.setTextColor(getColor(R.color.night_text));
             label.setTextSize(15);
+            label.setTextDirection(android.view.View.TEXT_DIRECTION_LOCALE);
             label.setMinHeight(dp(48));
             label.setGravity(Gravity.CENTER_VERTICAL);
             row.addView(label, new LinearLayout.LayoutParams(0,

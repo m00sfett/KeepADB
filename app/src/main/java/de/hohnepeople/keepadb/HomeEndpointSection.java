@@ -141,6 +141,7 @@ final class HomeEndpointSection {
                     : activity.getString(R.string.endpoint_unavailable));
             // #957: no address yet is a status, not a value: secondary color, normal size, and
             // nothing to copy (#951).
+            endpoint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             endpoint.setTextColor(activity.getColor(R.color.night_muted));
             endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             clearCopy();
@@ -152,6 +153,7 @@ final class HomeEndpointSection {
         endpoint.setText(fixedPort.label(activity, KeepADBEndpointText.display(activity,
                 KeepADBPrivacy.maskHostForDisplay(activity, lastHost), fixedPort.port(lastPort))));
         // #957: the address is what people came for: primary color and larger.
+        endpoint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         endpoint.setTextColor(activity.getColor(R.color.night_text));
         endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         bindCopy();
@@ -288,6 +290,7 @@ final class HomeEndpointSection {
         row.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         row.setTypeface(android.graphics.Typeface.MONOSPACE);
+        row.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         row.setTextColor(activity.getColor(R.color.night_muted));
         row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         row.setText(text);

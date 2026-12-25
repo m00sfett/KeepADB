@@ -69,6 +69,7 @@ final class OnboardingWebhookStep extends OnboardingStep {
         view.setBackgroundResource(R.drawable.bg_badge_warn);
         view.setTextColor(host.getColor(R.color.text_yellow));
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                 android.graphics.Typeface.BOLD));
         float density = host.getResources().getDisplayMetrics().density;
