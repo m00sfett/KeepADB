@@ -65,8 +65,13 @@ class ReleaseGateTest(unittest.TestCase):
         with patch.dict(os.environ, ANDROID_HOME="/sdk"), patch.object(sys, "argv", ["check", tag]):
             with patch("subprocess.check_output", side_effect=current + [REPORT, "", PACKAGE]) as run, patch("builtins.print"):
                 gate["main"]()
-                self.assertEqual(run.call_args_list[4].args[0][1:],
-                                 ("verify", "--verbose", "--print-certs", f"KeepADB-{tag}.apk"))
+                apk = f"KeepADB-{tag}.apk"
+                tools = Path("/sdk/build-tools/34.0.0")
+                self.assertEqual([call.args[0] for call in run.call_args_list[-3:]], [
+                    (tools / "apksigner", "verify", "--verbose", "--print-certs", apk),
+                    (tools / "aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml"),
+                    (tools / "aapt2", "dump", "badging", apk),
+                ])
             for answers, failure in ((late, ValueError), (current + [error], subprocess.CalledProcessError),
                                      (current + [REPORT.replace(CERT, "0" * 64)], ValueError),
                                      (current + [REPORT, "", PACKAGE.replace("353", "352")], ValueError)):

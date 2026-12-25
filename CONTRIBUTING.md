@@ -146,8 +146,10 @@ the signed APK that gets published. `bin/check-release-apk <tag>` verifies the s
 Build Tools 34.0.0 and requires the single GitHub signing certificate pinned from v1.17.5 and
 v1.17.6. Review any key rotation separately. The APK version name must match the full tag
 without `v`, and its version code must match the tagged build file and exceed the codes of
-all other stable, beta and RC tags in the full checkout. This also blocks republishing an
-older tag after a newer build. A shared publication queue serializes releases. The workflow
+all other stable, beta and RC tags in the full checkout. Only runs using this workflow share
+the publication queue and block republishing an older tag after a newer build. Before rollout,
+confirm that no earlier release runs are pending or running. Do not rerun workflows from
+before these checks were introduced, even to retry a failed upload. The workflow
 refreshes tags before checking the APK and confirms the release tag still points to the
 checkout. Protect release tags against deletion and modification. A tag deleted before
 checkout cannot contribute to the version comparison. These checks cover GitHub APKs only.
