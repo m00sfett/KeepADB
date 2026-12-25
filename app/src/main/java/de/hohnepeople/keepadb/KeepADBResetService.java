@@ -423,7 +423,8 @@ public final class KeepADBResetService extends Service {
         if (run != current || clear(app, run)) return;
         run.working = false;
         Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
-        if (run.cancelled && putBack && left.containsAll(before)) {
+        boolean onlyPort = run.items.isEmpty() && !run.portLeft; // nothing to report
+        if (onlyPort || run.cancelled && putBack && left.containsAll(before)) {
             end(run, IDLE);
             return;
         }

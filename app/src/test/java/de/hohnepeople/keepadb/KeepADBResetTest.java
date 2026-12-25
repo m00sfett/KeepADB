@@ -651,6 +651,7 @@ public class KeepADBResetTest {
     // ---- The fixed port (#1293) -----------------------------------------------------------------
 
     private final List<Integer> closings = new ArrayList<>();
+    private RuntimeException closingError;
 
     /** An open fixed port whose closing ends as told. */
     private void openFixedPort(boolean closes) {
@@ -665,6 +666,7 @@ public class KeepADBResetTest {
             public FixedPortResult teardown(Context app, int port) {
                 assertEquals("closed before the data goes", 0, cleared);
                 closings.add(port);
+                if (closingError != null) throw closingError;
                 return closes ? FixedPortResult.teardownOk(port) : FixedPortResult
                         .teardownFailed(port, FixedPortResult.Reason.NEEDS_REPAIR);
             }
@@ -728,6 +730,59 @@ public class KeepADBResetTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         assertEquals("not tried again", 1, closings.size());
         assertEquals("the user's choice", 1, cleared);
+    }
+
+    @Test
+    public void aDoubleTapDoesNotDeleteTheDataWhileThePortIsStillOpen() {
+        openFixedPort(true);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // not rendered yet
+        assertEquals(0, cleared);
+        assertTrue(closings.isEmpty());
+    }
+
+    @Test
+    public void aPortOpenedAgainAfterAFailedCloseIsClosedAgainFirst() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        KeepADBFixedPort.record(context, FixedPortResult.active(5678), true);
+        openFixedPort(true);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("the failure is out of date", 0, cleared);
+        deliver(nextStart());
+        runWorker();
+        assertEquals(2, closings.size());
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void anUnexpectedErrorWhileClosingCountsAsAFailedClose() {
+        openFixedPort(true);
+        closingError = new IllegalStateException("keystore");
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(0, cleared);
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("never stuck", 1, cleared);
+    }
+
+    @Test
+    public void aPortOpenedAgainWhileTheResultWaitsKeepsTheDataWithoutAFalseReport() {
+        openFixedPort(true);
+        startService(EnumSet.noneOf(RevokeItem.class), false);
+        worker.poll().run();
+        openFixedPort(true);
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+        assertEquals("nothing was taken back", Phase.IDLE, KeepADBResetService.status().phase);
     }
 
     @Test

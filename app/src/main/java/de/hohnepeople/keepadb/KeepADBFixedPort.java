@@ -423,14 +423,20 @@ final class KeepADBFixedPort {
     static boolean closeForReset(Context context) throws InterruptedException {
         Context app = context.getApplicationContext();
         FutureTask<Boolean> close = new FutureTask<>(() -> {
-            teardownNow(app, "reset", true);
+            try {
+                teardownNow(app, "reset", true);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "closing the fixed port for a reset failed", e);
+                record(app, FixedPortResult.teardownFailed(activePort(app),
+                        FixedPortResult.Reason.NOT_REACHABLE), true);
+            }
             return !portMayBeOpen(app);
         });
         executor.execute(close);
         try {
             return close.get();
         } catch (ExecutionException e) {
-            Log.w(TAG, "closing the fixed port for a reset failed", e);
+            Log.w(TAG, "no result for closing the fixed port", e);
             return false;
         } finally {
             afterChange(app);
