@@ -1,0 +1,15 @@
+Te-ai săturat să cauți prin opțiunile pentru dezvoltatori după fiecare repornire? KeepADB aduce „Remedierea erorilor wireless” (Wifi-ADB) din Android în Setări rapide și pe ecranul principal. Keep-Alive îl poate reporni după o repornire sau o schimbare de rețea Wi-Fi.
+
+Conectarea unui computer
+
+Copiază comanda adb connect cu o singură atingere. Setează un cronometru pentru a opri Wifi-ADB după 15 minute până la 24 de ore sau automatizează-l cu Tasker. Webhook-ul opțional este oprit implicit.
+
+Rețele și confidențialitate
+
+La instalarea nouă, Keep-Alive este oprit. Odată activat, folosește implicit doar punctele de acces de încredere. Android poate solicita în continuare aprobare sau poate activa depanarea independent. Aprobă doar solicitările așteptate în rețele de încredere.
+
+Android necesită permisiunea de locație precisă pentru a identifica punctele de acces. KeepADB nu citește și nu stochează locația ta. Notificările afișează implicit detaliile conexiunii, dar le poți ascunde. Fără reclame și fără urmărire.
+
+Configurare
+
+Android 11 sau mai nou, fără root. Acordă WRITE_SECURE_SETTINGS o singură dată prin asociere pe telefon cu asistentul de configurare, prin WebUSB la https://keepadb.roteson.de/setup sau prin ADB pe USB.

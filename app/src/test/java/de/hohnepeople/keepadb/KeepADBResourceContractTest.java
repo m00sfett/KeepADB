@@ -315,6 +315,46 @@ public class KeepADBResourceContractTest {
                 resourcesFor("zh-TW").getQuantityString(R.plurals.warnings_count, 11, 11));
         assertEquals("安全警告：21 個有效原因",
                 resourcesFor("zh-TW").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Avertismente de securitate: 1 motiv activ",
+                resourcesFor("ro").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Avertismente de securitate: 2 motive active",
+                resourcesFor("ro").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Avertismente de securitate: 5 motive active",
+                resourcesFor("ro").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Avertismente de securitate: 11 motive active",
+                resourcesFor("ro").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Avertismente de securitate: 21 de motive active",
+                resourcesFor("ro").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Säkerhetsvarningar: 1 aktiv orsak",
+                resourcesFor("sv").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Säkerhetsvarningar: 2 aktiva orsaker",
+                resourcesFor("sv").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Säkerhetsvarningar: 5 aktiva orsaker",
+                resourcesFor("sv").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Säkerhetsvarningar: 11 aktiva orsaker",
+                resourcesFor("sv").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Säkerhetsvarningar: 21 aktiva orsaker",
+                resourcesFor("sv").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Προειδοποιήσεις ασφαλείας: 1 ενεργή αιτία",
+                resourcesFor("el").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Προειδοποιήσεις ασφαλείας: 2 ενεργές αιτίες",
+                resourcesFor("el").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Προειδοποιήσεις ασφαλείας: 5 ενεργές αιτίες",
+                resourcesFor("el").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Προειδοποιήσεις ασφαλείας: 11 ενεργές αιτίες",
+                resourcesFor("el").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Προειδοποιήσεις ασφαλείας: 21 ενεργές αιτίες",
+                resourcesFor("el").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("Turvallisuusvaroitukset: 1 aktiivinen syy",
+                resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("Turvallisuusvaroitukset: 2 aktiivista syytä",
+                resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("Turvallisuusvaroitukset: 5 aktiivista syytä",
+                resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("Turvallisuusvaroitukset: 11 aktiivista syytä",
+                resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("Turvallisuusvaroitukset: 21 aktiivista syytä",
+                resourcesFor("fi").getQuantityString(R.plurals.warnings_count, 21, 21));
     }
 
     @Test
@@ -407,6 +447,10 @@ public class KeepADBResourceContractTest {
         phrases.put("ko", "항상 허용");
         phrases.put("id", "Izinkan sepanjang waktu");
         phrases.put("vi", "Luôn cho phép");
+        phrases.put("ro", "Permite întotdeauna");
+        phrases.put("sv", "Tillåt alltid");
+        phrases.put("el", "Να επιτρέπεται πάντα");
+        phrases.put("fi", "Salli aina");
         String[] names = {"network_prompt_identity_unavailable_text",
                 "settings_trusted_network_status_identity_unavailable",
                 "status_off_keep_alive_blocked_identity_unavailable"};
@@ -903,6 +947,10 @@ public class KeepADBResourceContractTest {
         // Android AssetManager resolves the public id locale through the legacy in bucket.
         result.put("id", "in");
         result.put("vi", "vi");
+        result.put("ro", "ro");
+        result.put("sv", "sv");
+        result.put("el", "el");
+        result.put("fi", "fi");
         return result;
     }
 }
