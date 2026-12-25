@@ -22,6 +22,7 @@ fi
 echo "==> [2/5] Checking i18n (copy-pasted-instead-of-translated strings) and release notes..."
 python3 bin/check-i18n
 python3 bin/release-notes --self-test
+python3 bin/test-release-apk
 
 echo "==> [3/5] Running tests, lint and debug build..."
 # #1185: the Arch path is only a default where it exists; elsewhere Gradle finds Java itself.

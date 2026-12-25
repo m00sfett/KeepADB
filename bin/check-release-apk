@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Check the exact signed GitHub APK before publication. Run from the repository root."""
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# Public signing certificate of GitHub releases v1.17.5 and v1.17.6.
+# Changing this requires a separate key rotation review.
+CERT_SHA256 = "c52bcd171b5ccee887f3c16cc3a474b38bd9ccd771ca8cd992f82e4d17753c04"
+TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:beta|rc)\.[0-9]+)?")
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True, encoding="utf-8")
+
+
+def version_code(gradle):
+    codes = re.findall(r"^\s*versionCode\s*(?:=\s*)?([1-9][0-9]*)\s*$", gradle, re.M)
+    if len(codes) != 1:
+        raise ValueError("Expected one literal versionCode in app/build.gradle")
+    return int(codes[0])
+
+
+def check_history(tag, code, read=output):
+    if read("git", "rev-parse", "--is-shallow-repository").strip() != "false":
+        raise ValueError("Release checks require a complete checkout with tags")
+    tags = read("git", "tag", "--list", "v*").splitlines()
+    if "v1.17.6" not in tags:
+        raise ValueError("Missing release history (v1.17.6)")
+    for previous in tags:
+        if previous == tag or not TAG.fullmatch(previous):
+            continue
+        prior = version_code(read("git", "show", f"refs/tags/{previous}:app/build.gradle"))
+        if code <= prior:
+            raise ValueError(f"versionCode {code} must exceed {previous} ({prior})")
+
+
+def check_signer(report):
+    counts = re.findall(r"^Number of signers: (.*)$", report, re.M)
+    digests = re.findall(r"^Signer #([0-9]+) certificate SHA-256 digest: (.*)$", report, re.M)
+    if counts != ["1"] or digests != [("1", CERT_SHA256)]:
+        raise ValueError("Expected exactly the trusted GitHub release signer")
+
+
+def check_version(badging, manifest, tag, code):
+    if ":versionCodeMajor(" in manifest:
+        raise ValueError("Unexpected versionCodeMajor in the signed APK")
+    packages = [line for line in badging.splitlines() if line.startswith("package:")]
+    expected = (f"package: name='de.hohnepeople.keepadb' versionCode='{code}' "
+                f"versionName='{tag[1:]}'")
+    if len(packages) != 1 or not (packages[0] + " ").startswith(expected + " "):
+        raise ValueError(f"Signed APK does not match {tag} (versionCode {code})")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tag")
+    args = parser.parse_args()
+    if not TAG.fullmatch(args.tag):
+        parser.error("Expected a stable, beta or RC release tag")
+    code = version_code(output("git", "show", f"refs/tags/{args.tag}:app/build.gradle"))
+    check_history(args.tag, code)
+    tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/34.0.0"
+    apk = f"KeepADB-{args.tag}.apk"
+    check_signer(output(tools / "apksigner", "verify", "--verbose", "--print-certs", apk))
+    manifest = output(tools / "aapt2", "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
+    check_version(output(tools / "aapt2", "dump", "badging", apk), manifest, args.tag, code)
+    print(f"Verified GitHub signing certificate and {apk} (versionCode {code})")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Release APK check failed: {error}")
