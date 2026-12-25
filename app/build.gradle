@@ -38,6 +38,8 @@ android {
         unitTests.returnDefaultValues = true
         unitTests.includeAndroidResources = true
         unitTests.all { test ->
+            // One JVM keeps Robolectric's Android versions; the suite outgrew the 512 MB default.
+            test.maxHeapSize = '1g'
             // #1069: the JVM fallback of the fixed-port probe matches the JDK's English "Connection
             // refused"; strerror follows the locale, so pin it as on CI.
             test.environment 'LC_ALL', 'C.UTF-8'
