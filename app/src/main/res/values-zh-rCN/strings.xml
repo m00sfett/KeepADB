@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">应用语言：%1$s</string>
     <string name="settings_language_system_default">跟随系统</string>
     <string name="settings_language_dialog_title">选择语言</string>
+    <string name="settings_language_search_hint">搜索语言</string>
+    <string name="settings_language_search_empty">没有匹配的语言</string>
     <string name="settings_section_misc">其他</string>
     <string name="settings_section_notification">通知</string>
     <string name="settings_hide_notification_toggle">常驻通知</string>

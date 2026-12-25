@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">Язык приложения: %1$s</string>
     <string name="settings_language_system_default">По умолчанию в системе</string>
     <string name="settings_language_dialog_title">Выберите язык</string>
+    <string name="settings_language_search_hint">Поиск языка</string>
+    <string name="settings_language_search_empty">Подходящие языки не найдены</string>
     <string name="settings_section_misc">Прочее</string>
     <string name="settings_section_notification">Уведомление</string>
     <string name="settings_hide_notification_toggle">Постоянное уведомление</string>

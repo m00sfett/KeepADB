@@ -8,7 +8,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ListView;
 import android.widget.TextView;
+
+import java.util.List;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -150,11 +153,18 @@ public class SettingsEntryPointsTest {
         assertTrue(dialog.isShowing());
         assertSame(main, dialog.getOwnerActivity());
         assertNull(shadowOf(main).getNextStartedActivity());
-        int german = 0;
-        for (int i = 0; i < KeepADBLocaleHelper.SUPPORTED_LANGUAGES.length; i++) {
-            if ("de".equals(KeepADBLocaleHelper.SUPPORTED_LANGUAGES[i].tag)) german = i;
+        List<KeepADBLocaleHelper.LanguageItem> ordered = KeepADBLocaleHelper.getOrderedLanguages();
+        int german = -1;
+        for (int i = 0; i < ordered.size(); i++) {
+            if ("de".equals(ordered.get(i).tag)) {
+                german = i;
+                break;
+            }
         }
-        dialog.getListView().performItemClick(null, german, german);
+        assertTrue("German must be present in ordered languages", german >= 0);
+        ListView listView = dialog.findViewById(R.id.language_list);
+        assertNotNull("Picker must expose language_list", listView);
+        listView.performItemClick(null, german, german);
         assertEquals("de", KeepADBLocaleHelper.getSelectedLanguageTag(main));
         ShadowLooper.idleMainLooper();
         assertNotSame("Selecting a language must reload the current page", main, controller.get());

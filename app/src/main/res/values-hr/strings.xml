@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">Jezik aplikacije: %1$s</string>
     <string name="settings_language_system_default">Zadano na sustavu</string>
     <string name="settings_language_dialog_title">Odaberi jezik</string>
+    <string name="settings_language_search_hint">Pretraži jezike</string>
+    <string name="settings_language_search_empty">Nema podudarnih jezika</string>
     <string name="settings_diagnostics_title">Dijagnostika i održavanje</string>
     <string name="settings_diagnostics_subtext">Čuva zadnjih 128 događaja s uklonjenim osjetljivim podacima na ovom uređaju. Izvoz otvara Android izbornik za dijeljenje.</string>
     <string name="settings_diagnostics_export">Izvezi dijagnostiku</string>

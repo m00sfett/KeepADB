@@ -169,6 +169,8 @@
     <string name="settings_language_accessibility">অ্যাপের ভাষা: %1$s</string>
     <string name="settings_language_system_default">সিস্টেমের ডিফল্ট</string>
     <string name="settings_language_dialog_title">ভাষা নির্বাচন করুন</string>
+    <string name="settings_language_search_hint">ভাষা খুঁজুন</string>
+    <string name="settings_language_search_empty">কোনো মিলযুক্ত ভাষা নেই</string>
     <string name="settings_diagnostics_title">রোগনির্ণয় ও রক্ষণাবেক্ষণ</string>
     <string name="settings_diagnostics_subtext">এই ডিভাইসে সর্বশেষ ১২৮টি গোপনীয় তথ্য-মুক্ত ইভেন্ট সংরক্ষণ করে। এক্সপোর্ট করলে Android শেয়ার শিট খোলে।</string>
     <string name="settings_diagnostics_export">ডায়াগনস্টিকস এক্সপোর্ট করুন</string>

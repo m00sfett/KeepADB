@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">App-taal: %1$s</string>
     <string name="settings_language_system_default">Systeemstandaard</string>
     <string name="settings_language_dialog_title">Taal selecteren</string>
+    <string name="settings_language_search_hint">Taal zoeken</string>
+    <string name="settings_language_search_empty">Geen overeenkomende talen</string>
     <string name="settings_section_misc">Overig</string>
     <string name="settings_section_notification">Melding</string>
     <string name="settings_hide_notification_toggle">Permanente melding</string>

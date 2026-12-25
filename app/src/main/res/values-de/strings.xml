@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">App-Sprache: %1$s</string>
     <string name="settings_language_system_default">Systemstandard</string>
     <string name="settings_language_dialog_title">Sprache auswählen</string>
+    <string name="settings_language_search_hint">Sprache suchen</string>
+    <string name="settings_language_search_empty">Keine passenden Sprachen</string>
     <string name="settings_diagnostics_title">Diagnose &amp; Wartung</string>
     <string name="settings_diagnostics_subtext">Speichert die letzten 128 bereinigten Ereignisse auf diesem Gerät. Der Export öffnet den Android-Teilen-Dialog.</string>
     <string name="settings_diagnostics_export">Diagnose exportieren</string>

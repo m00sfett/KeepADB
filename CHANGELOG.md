@@ -49,6 +49,7 @@ are retrospective issue-version records and were never published as separate rel
 ### Changed
 
 - Surface the USB/Wifi-ADB revoke commands and the WebUSB pointer (`keepadb.roteson.de/setup`) in the “Reset App” dialog when no pairing key is available, after a failed kept-key or in-dialog pairing reset, and after a cancelled active reset run while the dialog remains open; release-gated on `roteson-de#92` being deployed live (#1308).
+- Improve the language picker for 29+ locales with a pinned System default entry, instant search (endonym, localized name, English name, and language tag), deterministic alphabetical sorting by endonym, and two-line rows (#1310).
 - Keep both trusted network ID counters and their shared allocation limit with the network store (#1246).
 - Group permission deep-link targets with onboarding step IDs and let the shared location request own its request code (#1246).
 - Keep the Wifi-ADB setting key and observer URI lookup together in the Android settings adapter (#1246).

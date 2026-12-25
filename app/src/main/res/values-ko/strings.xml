@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">앱 언어: %1$s</string>
     <string name="settings_language_system_default">시스템 기본값</string>
     <string name="settings_language_dialog_title">언어 선택</string>
+    <string name="settings_language_search_hint">언어 검색</string>
+    <string name="settings_language_search_empty">일치하는 언어가 없습니다</string>
     <string name="settings_section_misc">기타</string>
     <string name="settings_section_notification">알림</string>
     <string name="settings_hide_notification_toggle">고정 알림</string>

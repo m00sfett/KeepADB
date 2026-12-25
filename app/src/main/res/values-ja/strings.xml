@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">アプリの言語: %1$s</string>
     <string name="settings_language_system_default">システムデフォルト</string>
     <string name="settings_language_dialog_title">言語を選択</string>
+    <string name="settings_language_search_hint">言語を検索</string>
+    <string name="settings_language_search_empty">一致する言語がありません</string>
     <string name="settings_section_misc">その他</string>
     <string name="settings_section_notification">通知</string>
     <string name="settings_hide_notification_toggle">常駐通知</string>
