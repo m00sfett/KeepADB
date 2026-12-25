@@ -147,7 +147,8 @@ themselves, as with any manual control.
 ### Opt-in permission checklist (#1123)
 
 The self-pairing run executes a fixed list of constant commands, never free-form input. The first
-and only required one is `pm grant <own package> android.permission.WRITE_SECURE_SETTINGS`; its
+and only required one is `pm grant --user <own user> <own package> android.permission.WRITE_SECURE_SETTINGS`
+(the Android user or work profile KeepADB runs in, #1292); its
 result alone decides whether the run succeeded. Before starting, the user can tick optional items;
 each is off by default, is offered again on every run (no stored choice), and runs only after the
 required grant succeeded, in the same connection, as its own shell command:
@@ -247,17 +248,17 @@ cancelled or fails, as after a cancelled setup.
 **Limits.** Users who granted access over WebUSB or `adb` have no key on the phone (it is the
 computer's); they can pair once for the reset or revoke from the computer. The exemption from battery
 optimization is not separated by Android user. A reset does not remove other paired computers.
-It also does not close an active [fixed TCP port](docs/fixed-port.md) (`tcpip:<port>` outlives
-`adb_wifi_enabled=0` and clearing app data, and the reset deletes the `keepadb-fixed-port`
-Keystore key with the app data, so an open fixed port stays reachable over plain TCP until the
-next reboot; tracked in #1293). Close or disable the fixed TCP port before resetting if it is active.
+A [fixed TCP port](docs/fixed-port.md) that may be open outlives `adb_wifi_enabled=0` and the app
+data, so every reset closes it first, after taking access back and right before the deletion (#1293).
+If that fails, the data and the `keepadb-fixed-port` key stay, the dialog names the port and the
+restart that closes it, and only another tap deletes the data nevertheless.
 
 Alternatively, users can grant it from Chrome or Edge over WebUSB at
 `https://keepadb.roteson.de/setup`, or manually from a computer over USB ADB. Both need USB debugging
 on the phone and the user's confirmation of the computer's key on the phone. While connected, that
 computer holds an ADB authorization; if the user chose "Always allow", Android keeps the key after
 disconnecting until it is revoked (Developer options → Revoke USB debugging authorizations). The
-setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`) and uploads no device data or command output; its
+setup page runs exactly one command (`pm grant` for `WRITE_SECURE_SETTINGS`, for the first Android user only) and uploads no device data or command output; its
 WebADB library is served from the same site, not from a third party, and it works client-side in the
 browser. Automatic recovery requires a Wi-Fi
 connection, Keep-Alive, and the user's most recently saved explicit intent. Android may also

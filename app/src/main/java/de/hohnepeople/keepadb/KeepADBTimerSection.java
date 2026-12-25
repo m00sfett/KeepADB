@@ -171,7 +171,7 @@ final class KeepADBTimerSection {
         KeepADB.ToggleResult result = KeepADBTimer.start(activity, duration, KeepADB.SOURCE_APP);
         if (result == null || !result.isSuccess()) {
             String message = result != null && result.isPermissionFailure()
-                    ? activity.getString(R.string.permission_error_toast, activity.getPackageName())
+                    ? activity.getString(R.string.permission_error_toast, KeepADB.grantTarget(activity))
                     : activity.getString(R.string.toggle_failed_toast);
             Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
         } else if (!wasOn) {

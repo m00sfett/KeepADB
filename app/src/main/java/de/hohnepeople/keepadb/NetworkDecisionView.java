@@ -177,7 +177,7 @@ public final class NetworkDecisionView extends LinearLayout {
                 // #812: the cause comes from the toggle result, not from a second permission read.
                 if (!result.enabled && result.permissionFailure) {
                     toast(context.getString(R.string.permission_error_toast,
-                            context.getPackageName()), Toast.LENGTH_LONG);
+                            KeepADB.grantTarget(context)), Toast.LENGTH_LONG);
                 }
                 break;
             case TRUST_NO_CAPACITY:

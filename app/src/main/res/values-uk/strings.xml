@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB не вдалося відкликати все через Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Нічого не видалено. Досі активно:</string>
     <string name="reset_data_kept">Доступ відкликано, але дані застосунку ще на місці.</string>
+    <string name="reset_status_closing_port">Закриття фіксованого порту…</string>
+    <string name="reset_port_open">Дані застосунку ще на місці. Якщо все одно видалити їх, KeepADB більше не зможе закрити цей порт або попередити про нього.</string>
     <string name="selfpair_keep_key">Зберегти ключ сполучення для подальшого скидання</string>
     <string name="selfpair_keep_key_why">Тоді «Скидання додатка» зможе відкликати ці дозволи без нового сполучення. Ключ залишається на цьому телефоні, але дає до нього повний доступ через ADB. Без цієї позначки KeepADB видаляє ключ одразу після надання дозволу.</string>
     <string name="reset_key_stored">Ключ сполучення для «Скидання додатка» збережено на цьому телефоні. Не видаляйте його запис «KeepADB-reset» у списку підключених пристроїв. Відбиток: %1$s</string>
@@ -749,7 +751,7 @@
     <string name="selfpair_status_failed">Не вдалося. Спробуйте ще раз або надайте дозвіл із комп’ютера.</string>
     <string name="selfpair_done_off">Wifi-ADB знову вимкнено.</string>
     <string name="selfpair_done_still_on">Wifi-ADB усе ще ввімкнено. Вимкніть його в KeepADB, якщо він більше не потрібен.</string>
-    <string name="selfpair_done_removable">Запис «KeepADB» у списку підключених пристроїв більше не потрібен; його можна видалити. Його відбиток: %1$s</string>
+    <string name="selfpair_done_removable">Запис «%2$s» у списку підключених пристроїв більше не потрібен; його можна видалити. Його відбиток: %1$s</string>
     <string name="selfpair_channel_name">Налаштування на цьому телефоні</string>
     <string name="selfpair_notification_title">Системний дозвіл</string>
     <string name="selfpair_notification_done">Дозвіл надано.</string>

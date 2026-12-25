@@ -61,13 +61,22 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
-- Document how to revoke `WRITE_SECURE_SETTINGS` from a computer with explicit user-ID and package checks after an app-data-only reset, and align the reset and security documentation with the kept reset key and open fixed-port limit (#1268, #1293).
+- Close an open fixed TCP port before “Reset App” deletes the app data. If that fails, nothing is deleted, and the dialog names the port and the restart that closes it and leaves the decision to the user (#1293).
+- Keep all buttons of the “Reset App?” dialog visible on small screens with larger text (#1301).
+- Name the Android user in every permission command, on the device and in the commands shown for a computer, so KeepADB in a work profile or as a secondary user receives its own grant instead of user 0 (#1292).
+- Name the paired-device entry “KeepADB-reset” when a pairing meant to keep its key fails after Android registered it (#1298).
+- Leave no reset record behind when the user changes Wifi-ADB between the tap on “Reset” and its start, so a later process start cannot undo that choice (#1296).
+- Do not show the setup assistant's “done” message when KeepADB puts Wifi-ADB back after an interrupted reset (#1297).
+- Keep a reset's “off” when its switch-on is delayed right after another toggle (#1299).
+- Honor a cancel that arrives while a reset waits to switch Wifi-ADB off, show no pairing instructions for a fixed port that was switched off meanwhile, and keep the reset dialog open if Android refuses the deletion after a cancel (#1294).
+- Document how to revoke `WRITE_SECURE_SETTINGS` from a computer with explicit user-ID and package checks after an app-data-only reset, and align the reset and security documentation with the kept reset key (#1268).
 - Show the access point capacity message instead of asking users to unlock their device when a pending or previously blocked access point cannot be stored (#1284).
 - Report an access point grant that could not be stored (no free allowlist ID) as failed instead of allowed, keep its prompt, history and repeat marker, never attempt an enable for it, and name the actual cause in the toast. A trust action now dismisses the trust prompt only when it asks about that access point (#1280).
 - Blocking an access point or Wi-Fi name dismisses the trust prompt only when the block covers the network it asks about (#1281).
 
 ### Testing
 
+- Track the Java files of all subpackages as inputs of the contract tests (#1299).
 - Gradle now tracks the documentation, store listings, locales and raw source files read by contract tests. Fastlane checks use the configured version code to select the current release notes (#1290).
 
 ## [1.17.6] - 2026-12-20

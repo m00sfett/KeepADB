@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB tidak dapat mencabut semuanya melalui Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Tidak ada yang dihapus. Masih aktif:</string>
     <string name="reset_data_kept">Akses telah dicabut, tetapi data aplikasi masih ada.</string>
+    <string name="reset_status_closing_port">Menutup port tetap…</string>
+    <string name="reset_port_open">Data aplikasi masih ada. Jika Anda tetap menghapusnya, KeepADB tidak dapat lagi menutup port ini atau memperingatkan Anda tentangnya.</string>
     <string name="selfpair_keep_key">Simpan kunci penyambungan untuk setel ulang nanti</string>
     <string name="selfpair_keep_key_why">“Setel ulang aplikasi” kemudian dapat mencabut izin ini tanpa penyambungan baru. Kunci tetap berada di ponsel ini, tetapi memberikan akses ADB penuh ke ponsel ini. Tanpa centang, KeepADB membuang kunci segera setelah izin diberikan.</string>
     <string name="reset_key_stored">Kunci penyambungan untuk “Setel ulang aplikasi” tersimpan di ponsel ini. Pertahankan entri “KeepADB-reset” di perangkat yang tersambung. Sidik jari: %1$s</string>
@@ -746,7 +748,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="selfpair_status_failed">Tidak berhasil. Coba lagi atau berikan izin dari komputer.</string>
     <string name="selfpair_done_off">Wifi-ADB dimatikan kembali.</string>
     <string name="selfpair_done_still_on">Wifi-ADB masih aktif. Matikan di KeepADB jika Anda tidak memerlukannya lagi.</string>
-    <string name="selfpair_done_removable">Entri “KeepADB” di perangkat yang tersambung tidak diperlukan lagi; Anda dapat menghapusnya. Sidik jarinya: %1$s</string>
+    <string name="selfpair_done_removable">Entri “%2$s” di perangkat yang tersambung tidak diperlukan lagi; Anda dapat menghapusnya. Sidik jarinya: %1$s</string>
     <string name="selfpair_channel_name">Penyiapan di ponsel ini</string>
     <string name="selfpair_notification_title">Izin sistem</string>
     <string name="selfpair_notification_done">Izin diberikan.</string>

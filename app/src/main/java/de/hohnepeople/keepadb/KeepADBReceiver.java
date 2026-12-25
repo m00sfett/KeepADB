@@ -250,7 +250,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
                 Toast.makeText(context,
                         result.isPermissionFailure()
                                 ? localizedContext.getString(R.string.permission_error_toast,
-                                        context.getPackageName())
+                                        KeepADB.grantTarget(context))
                                 : localizedContext.getString(R.string.toggle_failed_toast),
                         Toast.LENGTH_LONG).show();
             } catch (RuntimeException ignored) {

@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.Process;
 import android.util.Log;
 
 import java.util.Arrays;
@@ -571,6 +572,23 @@ final class KeepADB {
         if (ctx == null) return false;
         return ctx.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Android's uid layout: the user id is the uid without its last five digits. */
+    private static final int UIDS_PER_USER = 100_000;
+
+    /** The Android user or work profile this app runs in; each has its own grant. */
+    static int userId() {
+        return Process.myUid() / UIDS_PER_USER;
+    }
+
+    /** The package for a {@code pm grant} on a computer, which means user 0 unless told (#1292). */
+    static String grantTarget(Context ctx) {
+        return grantTarget(ctx.getPackageName(), userId());
+    }
+
+    static String grantTarget(String packageName, int userId) {
+        return userId == 0 ? packageName : "--user " + userId + " " + packageName;
     }
 
     static State getState(Context ctx) {

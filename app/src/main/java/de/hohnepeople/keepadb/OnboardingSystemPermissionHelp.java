@@ -451,8 +451,8 @@ final class OnboardingSystemPermissionHelp {
     /** One line per key this process paired: each left an entry the user may remove. */
     private void addRemovableNotes(LinearLayout row, KeepADBSelfPairService.Status status) {
         for (String fingerprint : status.fingerprints) {
-            row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_done_removable,
-                    fingerprint)));
+            row.addView(OnboardingActionSteps.muted(host, KeepADBSelfPairService.removableNote(
+                    host, fingerprint)));
         }
     }
 
@@ -518,7 +518,7 @@ final class OnboardingSystemPermissionHelp {
     /** The command for the computer, with the several-devices and problem help folded away. */
     private void addComputerHelp(LinearLayout row) {
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.onboarding_perm_system_body)));
-        String grant = host.getString(R.string.setup_command, host.getPackageName());
+        String grant = host.getString(R.string.setup_command, KeepADB.grantTarget(host));
         row.addView(command(grant));
         // #961: share sheet lets the user pass the command from phone to computer.
         row.addView(OnboardingActionSteps.button(host, host.getString(R.string.onboarding_share_command), false,
@@ -534,7 +534,7 @@ final class OnboardingSystemPermissionHelp {
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.setup_body)));
         row.addView(OnboardingActionSteps.label(host, host.getString(R.string.setup_multi_device_label)));
         row.addView(command(host.getString(R.string.setup_command_multi,
-                host.getPackageName())));
+                KeepADB.grantTarget(host))));
         row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.setup_multi_device_hint)));
         row.addView(OnboardingActionSteps.label(host, host.getString(R.string.setup_state_offline_title)));
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.setup_state_offline_body)));

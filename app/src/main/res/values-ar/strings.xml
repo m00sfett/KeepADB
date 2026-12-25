@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">تعذّر على KeepADB سحب كل شيء عبر Wifi-ADB.</string>
     <string name="reset_nothing_deleted">لم يُحذف أي شيء. ما زال ساريًا:</string>
     <string name="reset_data_kept">سُحب الوصول، لكن بيانات التطبيق ما زالت موجودة.</string>
+    <string name="reset_status_closing_port">جارٍ إغلاق المنفذ الثابت…</string>
+    <string name="reset_port_open">لا تزال بيانات التطبيق موجودة. إذا حذفتها رغم ذلك، فلن يتمكن KeepADB من إغلاق هذا المنفذ أو تحذيرك منه بعد الآن.</string>
     <string name="selfpair_keep_key">الاحتفاظ بمفتاح الاقتران لإعادة ضبط لاحقة</string>
     <string name="selfpair_keep_key_why">يستطيع «إعادة ضبط التطبيق» عندئذ سحب هذه الأذونات دون اقتران جديد. يبقى المفتاح على هذا الهاتف، لكنه يمنح وصول ADB كاملًا إليه. من دون هذه العلامة يتخلص KeepADB من المفتاح بعد منح الإذن مباشرة.</string>
     <string name="reset_key_stored">مفتاح الاقتران الخاص بـ «إعادة ضبط التطبيق» محفوظ على هذا الهاتف. احتفظ بإدخاله «KeepADB-reset» ضمن الأجهزة المقترنة. البصمة: %1$s</string>
@@ -751,7 +753,7 @@
     <string name="selfpair_status_failed">لم تنجح العملية. حاول مرة أخرى أو امنح الإذن من حاسوب.</string>
     <string name="selfpair_done_off">تم إيقاف Wifi-ADB مرة أخرى.</string>
     <string name="selfpair_done_still_on">Wifi-ADB لا يزال مفعّلًا. أوقفه في KeepADB إذا لم تعد بحاجة إليه.</string>
-    <string name="selfpair_done_removable">لم تعد هناك حاجة إلى إدخال «KeepADB» ضمن الأجهزة المقترنة؛ يمكنك إزالته. بصمته: %1$s</string>
+    <string name="selfpair_done_removable">لم تعد هناك حاجة إلى إدخال «%2$s» ضمن الأجهزة المقترنة؛ يمكنك إزالته. بصمته: %1$s</string>
     <string name="selfpair_channel_name">الإعداد على هذا الهاتف</string>
     <string name="selfpair_notification_title">إذن النظام</string>
     <string name="selfpair_notification_done">تم منح الإذن.</string>

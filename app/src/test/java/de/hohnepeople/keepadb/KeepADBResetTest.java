@@ -25,6 +25,7 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 import de.hohnepeople.keepadb.selfpair.RevokeItem;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
@@ -37,6 +38,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -164,6 +166,7 @@ public class KeepADBResetTest {
         KeepADBResetService.setSeamsForTesting(null, null);
         KeepADBResetKey.setStoreForTesting(null);
         KeepADBReset.setClearForTesting(null);
+        KeepADBFixedPort.setForTesting(null, null);
         KeepADBSelfPairCleanup.setDeferrerForTesting(null);
         KeepADB.resetForTesting();
     }
@@ -431,8 +434,140 @@ public class KeepADBResetTest {
                 KeepADB.explicitIntentGeneration(), true, false));
         assertTrue(decided[0]);
         assertFalse("not switched on against the user", gateway.isEnabled(context));
+        assertTrue("#1296: no record for a later process", selfPairRecord().isEmpty());
         assertTrue(KeepADBSelfPairCleanup.endReset(context, "run"));
         assertFalse("the newer choice stays", KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1296: a decision that arrives once the claim is on disk, too. */
+    @Test
+    public void aDecisionAfterTheClaimWasWrittenLeavesNoClaimBehind() {
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        boolean[] claimed = {false};
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener decide = (p, key) -> {
+            if (claimed[0] || !"claim_run".equals(key)) return;
+            claimed[0] = true;
+            KeepADB.voidUnlockContinuations(); // counts as a decision, before it takes our lock
+        };
+        prefs.registerOnSharedPreferenceChangeListener(decide);
+        assertFalse(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        prefs.unregisterOnSharedPreferenceChangeListener(decide);
+        assertTrue(claimed[0]);
+        assertTrue(selfPairRecord().isEmpty());
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    private java.util.Map<String, ?> selfPairRecord() {
+        return context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE).getAll();
+    }
+
+    /** #1296: the process dies right after the refusal; the next one must not undo the choice. */
+    @Test
+    public void aResetRefusedForANewerDecisionLeavesNothingForTheNextProcess() {
+        KeepADB.recordExplicitIntent(context, false);
+        long tapped = KeepADB.explicitIntentGeneration();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        gateway.setEnabledByUser(true);
+        assertFalse(KeepADBSelfPairCleanup.beginReset(context, "run", tapped, true, true));
+        assertTrue(selfPairRecord().isEmpty());
+
+        KeepADBSelfPairCleanup.setDeferrerForTesting(null);
+        KeepADBSelfPairCleanup.restoreResetIntent(context);
+        KeepADBSelfPairCleanup.reconcile(context);
+        assertTrue(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1299: an "on" right after an "off" is written late; it must not become the last choice. */
+    @Test
+    public void aLateSwitchOnKeepsTheOffIntentOfTheReset() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(100_000);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        assertFalse("still waiting", gateway.isEnabled(context));
+        scheduler.advanceBy(KeepADBToggleState.TOGGLE_COOLDOWN_MS);
+        assertTrue("on for the commands", gateway.isEnabled(context));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1299: the reset ends before its late "on" was written; the old choice stays. */
+    @Test
+    public void aLateSwitchOnDoesNotTouchTheChoiceTheResetPutBack() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(100_000);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        KeepADB.recordExplicitIntent(context, false);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), true, true));
+        KeepADBSelfPairCleanup.endReset(context, "run");
+        KeepADB.recordExplicitIntent(context, true);
+        scheduler.advanceBy(KeepADBToggleState.TOGGLE_COOLDOWN_MS);
+        assertFalse(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** #1294: a cancel between the look at it and the write reaches the write. */
+    @Test
+    public void aCancelDuringTheStartOfASwitchOffOnlyResetKeepsWifiAdbOn() {
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener cancel = (p, key) -> {
+            if (p.contains("reset_intent_before")) KeepADBResetService.cancel();
+        };
+        startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
+        prefs.registerOnSharedPreferenceChangeListener(cancel);
+        runWorker();
+        prefs.unregisterOnSharedPreferenceChangeListener(cancel);
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    /** #1294: the cancel comes while the worker waits for the locks. */
+    @Test
+    public void aCancelBeforeTheWriteLeavesWifiAdbOn() {
+        gateway.setEnabledByUser(true);
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "run",
+                KeepADB.explicitIntentGeneration(), false, true));
+        KeepADBSelfPairCleanup.switchOffForReset(context, () -> true);
+        assertTrue(gateway.isEnabled(context));
+        KeepADBSelfPairCleanup.switchOffForReset(context, () -> false);
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    /** #1297: putting back after a killed reset is not a finished self-pairing. */
+    @Test
+    public void puttingBackAKilledResetDoesNotReportToTheSetupAssistant() {
+        KeepADBSelfPairService.resetForTesting();
+        assertTrue(KeepADBSelfPairCleanup.beginReset(context, "killed",
+                KeepADB.explicitIntentGeneration(), true, true));
+        KeepADBSelfPairCleanup.setDeferrerForTesting(new KeepADBSelfPairCleanup.Deferrer() {
+            @Override
+            public void run(Runnable task) {
+                task.run();
+            }
+
+            @Override
+            public void later(long delayMs, Runnable task) {}
+        });
+        KeepADBSelfPairCleanup.setObserver(KeepADBSelfPairService::onBackgroundCleanup);
+        try {
+            KeepADBSelfPairCleanup.reconcileAtStart(context);
+            idle();
+        } finally {
+            KeepADBSelfPairCleanup.setObserver(null);
+        }
+        assertFalse("it was put back", gateway.isEnabled(context));
+        assertEquals(Phase.IDLE, KeepADBSelfPairService.status().phase);
     }
 
     @Test
@@ -512,6 +647,199 @@ public class KeepADBResetTest {
         assertEquals("222222", usedCode);
         assertEquals(1, cleared);
         assertTrue("left on: switching it off was not ticked", gateway.isEnabled(context));
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths
+    @Config(qualifiers = "de-w320dp-h600dp-mdpi")
+    public void stackedButtonsAreNotCutOffByALongText() {
+        AlertDialog dialog = openDialog(open(null));
+        idle();
+        View bar = (View) dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
+        assertEquals(View.VISIBLE, dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility());
+        assertTrue("the buttons are stacked", bar.getHeight()
+                > 2 * dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getHeight());
+        assertEquals("nothing to scroll in the button bar",
+                bar.getHeight(), ((View) bar.getParent()).getHeight());
+        int stacked = bar.getHeight();
+        openFixedPort(true);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // at work: only Cancel
+        idle();
+        assertTrue("no empty room left behind", bar.getHeight() < stacked * 2 / 3);
+    }
+
+    // ---- The fixed port (#1293) -----------------------------------------------------------------
+
+    private final List<Integer> closings = new ArrayList<>();
+    private RuntimeException closingError;
+
+    /** An open fixed port whose closing ends as told. */
+    private void openFixedPort(boolean closes) {
+        KeepADBFixedPort.setForTesting(new KeepADBFixedPort.Engine() {
+            @Override
+            public FixedPortResult activate(Context app, int port,
+                    java.util.function.BooleanSupplier allowed) {
+                throw new AssertionError("a reset never opens it");
+            }
+
+            @Override
+            public FixedPortResult teardown(Context app, int port) {
+                assertEquals("closed before the data goes", 0, cleared);
+                closings.add(port);
+                if (closingError != null) throw closingError;
+                return closes ? FixedPortResult.teardownOk(port) : FixedPortResult
+                        .teardownFailed(port, FixedPortResult.Reason.NEEDS_REPAIR);
+            }
+
+            @Override
+            public FixedPortResult recheckWithoutKey(Context app, int port) {
+                return null;
+            }
+
+            @Override
+            public void deleteKey() {}
+        }, Runnable::run);
+        KeepADBPreferences.prefs(context).edit()
+                .putInt(KeepADBPreferences.KEY_FIXED_PORT_ACTIVE_PORT, 5678)
+                .putInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, 7)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true).commit();
+    }
+
+    @Test
+    public void anOpenFixedPortIsClosedAfterTheCommandsAndBeforeTheDeletion() {
+        openFixedPort(true);
+        script = items -> {
+            assertTrue("closing it restarts adbd", closings.isEmpty());
+            return takesBackEverything(null).run(items);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertEquals(java.util.Collections.singletonList(5678), closings);
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void appDataOnlyClosesTheFixedPortFirstWithoutAnyCommand() {
+        openFixedPort(true);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertEquals("not yet", 0, cleared);
+        idle();
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_status_closing_port)));
+        deliver(nextStart());
+        runWorker();
+        assertEquals(1, closings.size());
+        assertNull("no command was sent", asked);
+        assertFalse("Wifi-ADB stays as it was", gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aFixedPortThatCannotBeClosedLeavesTheDecisionToTheUser() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(0, cleared);
+        assertTrue(text(dialog).contains(
+                context.getString(R.string.fixed_port_teardown_failed_text, 5678)));
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        assertEquals(context.getString(R.string.reset_action_app_only), positive(dialog));
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("not tried again", 1, closings.size());
+        assertEquals("the user's choice", 1, cleared);
+    }
+
+    @Test
+    public void aDoubleTapDoesNotDeleteTheDataWhileThePortIsStillOpen() {
+        openFixedPort(true);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // not rendered yet
+        assertEquals(0, cleared);
+        assertTrue(closings.isEmpty());
+    }
+
+    @Test
+    public void aPortOpenedAgainAfterAFailedCloseIsClosedAgainFirst() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        KeepADBFixedPort.record(context, FixedPortResult.active(5678), true);
+        openFixedPort(true);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("the failure is out of date", 0, cleared);
+        deliver(nextStart());
+        runWorker();
+        assertEquals(2, closings.size());
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void anActivationUnderWayMakesTheFailedCloseOutOfDate() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        org.robolectric.util.ReflectionHelpers.<java.util.concurrent.atomic.AtomicInteger>
+                getStaticField(KeepADBFixedPort.class, "ACTIVATING").set(1);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void anUnexpectedErrorWhileClosingCountsAsAFailedClose() {
+        openFixedPort(true);
+        closingError = new IllegalStateException("keystore");
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(0, cleared);
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals("never stuck", 1, cleared);
+    }
+
+    @Test
+    public void aPortOpenedAgainWhileTheResultWaitsKeepsTheDataWithoutAFalseReport() {
+        openFixedPort(true);
+        startService(EnumSet.noneOf(RevokeItem.class), false);
+        worker.poll().run();
+        openFixedPort(true);
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+        assertEquals("nothing was taken back", Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void aCancelWhileThePortIsClosingKeepsTheData() {
+        openFixedPort(true);
+        startService(EnumSet.noneOf(RevokeItem.class), false);
+        worker.poll().run();
+        KeepADBResetService.cancel();
+        idle();
+        runWorker();
+        assertEquals(1, closings.size());
+        assertEquals(0, cleared);
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void thePortStaysAsItIsWhileOtherAccessCouldNotBeTakenBack() {
+        openFixedPort(true);
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(closings.isEmpty());
+        assertFalse(KeepADBResetService.status().port);
+        assertEquals(EnumSet.of(RevokeItem.BATTERY), KeepADBResetService.status().left);
     }
 
     // ---- The kept key ---------------------------------------------------------------------------
@@ -811,6 +1139,28 @@ public class KeepADBResetTest {
         assertEquals("a cancel forgets the failure",
                 Phase.IDLE, KeepADBResetService.status().phase);
         assertEquals(0, cleared);
+    }
+
+    /** #1294: a cancelled run left something behind, the user picks "App data only". */
+    @Test
+    public void aRefusedDeletionAfterACancelKeepsTheDialogOpen() {
+        storeKey();
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        script = items -> {
+            active(false, true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.CANCELLED, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        worker.poll().run();
+        idle();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        runWorker();
+        KeepADBReset.setClearForTesting(ctx -> false);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertTrue(dialog.isShowing());
+        assertNotNull(activity.getActiveResetAppDialog());
     }
 
     @Test

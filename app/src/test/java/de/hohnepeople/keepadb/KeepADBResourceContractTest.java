@@ -614,7 +614,7 @@ public class KeepADBResourceContractTest {
         int integerWitness = context.getApplicationInfo().uid;
         long longWitness = integerWitness;
         result.put("warnings_close", new Object[] {stringWitness});
-        result.put("selfpair_done_removable", new Object[] {"AA:BB:CC"});
+        result.put("selfpair_done_removable", new Object[] {"AA:BB:CC", "KeepADB"});
         result.put("fixed_port_pair_done", new Object[] {"AA:BB:CC"});
         result.put("fixed_port_status_active", new Object[] {5555});
         // #1119/#1120: the duration words from the pairing_timeout_days/hours plurals.

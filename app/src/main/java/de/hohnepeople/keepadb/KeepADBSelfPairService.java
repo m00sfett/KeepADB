@@ -26,7 +26,7 @@ import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -74,8 +74,8 @@ public final class KeepADBSelfPairService extends Service {
         /** Fingerprint of the key paired last, as Android lists it; null if none was paired. */
         final String fingerprint;
         /**
-         * Every key this process has paired, oldest first. Each left an entry "KeepADB" under
-         * Android's paired devices, so each is named until the process ends, whatever the phase.
+         * Every key this process has paired, oldest first. Each left an entry under Android's
+         * paired devices (see {@link #removableNote}), so each is named until the process ends, whatever the phase.
          */
         final List<String> fingerprints;
         /** After {@link Phase#DONE}: what happened to Wifi-ADB. */
@@ -136,7 +136,7 @@ public final class KeepADBSelfPairService extends Service {
     private static final RunnerFactory REAL_RUNNERS = (context, onDialogChanged) -> {
         final SelfPairSession session = new SelfPairSession(
                 context.getSystemService(NsdManager.class), context.getPackageName(),
-                onDialogChanged);
+                KeepADB.userId(), onDialogChanged);
         return new Runner() {
             @Override
             public void start() {
@@ -165,8 +165,8 @@ public final class KeepADBSelfPairService extends Service {
     private static volatile Status status = new Status(Phase.IDLE, null, Cleanup.LEFT_ON);
     private static final CopyOnWriteArraySet<Runnable> OBSERVERS = new CopyOnWriteArraySet<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** Keys paired in this process; guarded by itself. */
-    private static final LinkedHashSet<String> PAIRED = new LinkedHashSet<>();
+    /** Keys paired in this process, each with its name in Android's list; guarded by itself. */
+    private static final LinkedHashMap<String, String> PAIRED = new LinkedHashMap<>();
     /** The instance whose run the shared status describes; main thread only. */
     private static KeepADBSelfPairService owner;
     private static RunnerFactory runnerFactory = REAL_RUNNERS;
@@ -305,7 +305,10 @@ public final class KeepADBSelfPairService extends Service {
             }
             if (settlement.outcome == KeepADBSelfPairCleanup.Outcome.SWITCHED_OFF
                     || settlement.outcome == KeepADBSelfPairCleanup.Outcome.STILL_ON) {
-                publish(new Status(Phase.DONE, toCleanup(settlement.outcome), pairedFingerprints()));
+                if (!settlement.reset) {
+                    publish(new Status(Phase.DONE, toCleanup(settlement.outcome),
+                            pairedFingerprints()));
+                }
                 refreshSurfaces(app);
             }
         });
@@ -345,18 +348,18 @@ public final class KeepADBSelfPairService extends Service {
 
     private static List<String> pairedFingerprints() {
         synchronized (PAIRED) {
-            return new ArrayList<>(PAIRED);
+            return new ArrayList<>(PAIRED.keySet());
         }
     }
 
     /** Called on the worker the moment a key is registered with the device. */
-    private static void rememberPaired(String fingerprint) {
+    private static void rememberPaired(String fingerprint, String name) {
         if (fingerprint == null) return;
         synchronized (PAIRED) {
             // No limit: each needs the user to open a pairing dialog and type a code, and each
             // left an entry that has to stay nameable.
             PAIRED.remove(fingerprint);
-            PAIRED.add(fingerprint);
+            PAIRED.put(fingerprint, name);
         }
     }
 
@@ -487,7 +490,8 @@ public final class KeepADBSelfPairService extends Service {
         final boolean keep = keepKey && KeepADBResetKey.expect(app);
         try {
             result = running.run(code, ticked, keep, fingerprint -> {
-                rememberPaired(fingerprint);
+                rememberPaired(fingerprint,
+                        keep ? SelfPairSession.RESET_KEY_NAME : SelfPairSession.KEY_NAME);
                 // From here on the grant may be sent: the cleanup needs an owner on disk first.
                 // No owner on disk, or a run that is no longer current: no grant. A user who
                 // decided otherwise meanwhile still gets the permission, just no cleanup; so does
@@ -723,9 +727,17 @@ public final class KeepADBSelfPairService extends Service {
     private static void appendRemovable(Context context, StringBuilder text,
                                         List<String> fingerprints) {
         for (String fingerprint : fingerprints) {
-            text.append('\n').append(
-                    context.getString(R.string.selfpair_done_removable, fingerprint));
+            text.append('\n').append(removableNote(context, fingerprint));
         }
+    }
+
+    /** Names the entry of a key no longer needed as Android lists it (#1298). */
+    static String removableNote(Context context, String fingerprint) {
+        String name;
+        synchronized (PAIRED) {
+            name = PAIRED.getOrDefault(fingerprint, SelfPairSession.KEY_NAME);
+        }
+        return context.getString(R.string.selfpair_done_removable, fingerprint, name);
     }
 
     private static Notification.Builder builder(Context context, String text) {

@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">O KeepADB não conseguiu revogar tudo pelo Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Nada foi excluído. Ainda ativo:</string>
     <string name="reset_data_kept">O acesso foi retirado, mas os dados do app ainda estão lá.</string>
+    <string name="reset_status_closing_port">Fechando a porta fixa…</string>
+    <string name="reset_port_open">Os dados do app ainda estão aqui. Se você os excluir mesmo assim, o KeepADB não poderá mais fechar esta porta nem avisar sobre ela.</string>
     <string name="selfpair_keep_key">Manter a chave de pareamento para uma redefinição futura</string>
     <string name="selfpair_keep_key_why">“Redefinir o app” poderá então revogar essas permissões sem um novo pareamento. A chave fica neste telefone, mas dá acesso ADB total a ele. Sem essa marcação, o KeepADB descarta a chave logo após a concessão.</string>
     <string name="reset_key_stored">A chave de pareamento para “Redefinir o app” está salva neste telefone. Mantenha a entrada “KeepADB-reset” em dispositivos pareados. Impressão digital: %1$s</string>
@@ -748,7 +750,7 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="selfpair_status_failed">Não funcionou. Tente novamente ou conceda a permissão por um computador.</string>
     <string name="selfpair_done_off">O Wifi-ADB foi desativado novamente.</string>
     <string name="selfpair_done_still_on">O Wifi-ADB ainda está ativado. Desative-o no KeepADB se não precisar mais dele.</string>
-    <string name="selfpair_done_removable">A entrada “KeepADB” em dispositivos pareados não é mais necessária; você pode removê-la. Impressão digital: %1$s</string>
+    <string name="selfpair_done_removable">A entrada “%2$s” em dispositivos pareados não é mais necessária; você pode removê-la. Impressão digital: %1$s</string>
     <string name="selfpair_channel_name">Configuração neste telefone</string>
     <string name="selfpair_notification_title">Permissão do sistema</string>
     <string name="selfpair_notification_done">Permissão concedida.</string>

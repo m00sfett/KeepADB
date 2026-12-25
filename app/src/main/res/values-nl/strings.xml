@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB kon via Wifi-ADB niet alles intrekken.</string>
     <string name="reset_nothing_deleted">Er is niets verwijderd. Nog actief:</string>
     <string name="reset_data_kept">De toegang is ingetrokken, maar de app-gegevens zijn er nog.</string>
+    <string name="reset_status_closing_port">Vaste poort wordt gesloten…</string>
+    <string name="reset_port_open">De app-gegevens zijn er nog. Als je ze toch verwijdert, kan KeepADB deze poort niet meer sluiten en je er niet meer voor waarschuwen.</string>
     <string name="selfpair_keep_key">Koppelsleutel bewaren voor een latere reset</string>
     <string name="selfpair_keep_key_why">“App resetten” kan deze rechten dan intrekken zonder opnieuw te koppelen. De sleutel blijft op deze telefoon, maar geeft er volledige ADB-toegang toe. Zonder vinkje gooit KeepADB de sleutel direct na het verlenen weg.</string>
     <string name="reset_key_stored">De koppelsleutel voor “App resetten” is op deze telefoon opgeslagen. Behoud het item “KeepADB-reset” bij gekoppelde apparaten. Vingerafdruk: %1$s</string>
@@ -747,7 +749,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="selfpair_status_failed">Dat is niet gelukt. Probeer het opnieuw of geef de toestemming via een computer.</string>
     <string name="selfpair_done_off">Wifi-ADB is weer uitgezet.</string>
     <string name="selfpair_done_still_on">Wifi-ADB staat nog aan. Schakel het uit in KeepADB als je het niet meer nodig hebt.</string>
-    <string name="selfpair_done_removable">Het item “KeepADB” bij gekoppelde apparaten is niet meer nodig; je kunt het verwijderen. De vingerafdruk: %1$s</string>
+    <string name="selfpair_done_removable">Het item “%2$s” bij gekoppelde apparaten is niet meer nodig; je kunt het verwijderen. De vingerafdruk: %1$s</string>
     <string name="selfpair_channel_name">Instellen op deze telefoon</string>
     <string name="selfpair_notification_title">Systeemtoestemming</string>
     <string name="selfpair_notification_done">Toestemming gegeven.</string>

@@ -165,6 +165,9 @@ Then grant `WRITE_SECURE_SETTINGS` once in the setup assistant (**Permissions â€
 adb shell pm grant de.hohnepeople.keepadb android.permission.WRITE_SECURE_SETTINGS
 ~~~
 
+In a work profile or as a secondary user, add `--user USER_ID` after `pm grant`; the command shown in
+that KeepADB already contains it. The browser page (option 2) grants to the first user only.
+
 This Android permission applies to the installed app and survives a reboot. It must be granted
 again after uninstalling and reinstalling the app. KeepADB cannot grant it silently in the
 background and guides you through all three options in the setup assistant while the permission is missing.
@@ -184,7 +187,8 @@ switched off afterwards:
 - **There is no usable key**, including after a grant over WebUSB or `adb`: KeepADB offers to pair
   once for the reset, to delete only the app data, or to cancel.
 
-If taking access back fails, KeepADB deletes nothing and tells you what is still active.
+If taking access back fails, KeepADB deletes nothing and tells you what is still active. An open
+[fixed TCP port](docs/fixed-port.md) is closed first; if that fails, you decide whether to delete anyway.
 
 **Android forgets a pairing after 7 days without a connection**, including the kept key. You can keep
 pairings permanently under Settings â†’ Computer pairings, but that applies to every computer ever

@@ -15,7 +15,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -54,9 +53,17 @@ public final class KeepADBResetService extends Service {
         final SelfPairSession.Failure failure;
         /** After a failure: what is still active. Empty: only the app's data is still there. */
         final Set<RevokeItem> left;
+        /** At work: closing the fixed port. After a failure: that did not work (#1293). */
+        final boolean port;
 
         Status(Phase phase, boolean pairing, SelfPairSession.Failure failure,
                 Set<RevokeItem> left) {
+            this(phase, pairing, failure, left, false);
+        }
+
+        Status(Phase phase, boolean pairing, SelfPairSession.Failure failure,
+                Set<RevokeItem> left, boolean port) {
+            this.port = port;
             this.phase = phase;
             this.pairing = pairing;
             this.failure = failure;
@@ -100,15 +107,12 @@ public final class KeepADBResetService extends Service {
     private static final long VERIFY_STEP_MS = 250;
     /** How often a start looks whether a cancelled attempt of another pairing flow has ended. */
     private static final long BUSY_STEP_MS = 250;
-    /** Android's uid layout: the user id is the uid without its last five digits. */
-    private static final int UIDS_PER_USER = 100_000;
 
     private static final Status IDLE =
             new Status(Phase.IDLE, false, null, EnumSet.noneOf(RevokeItem.class));
     private static final RunnerFactory REAL_RUNNERS = (context, onDialogChanged) -> {
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
-                context.getPackageName(), onDialogChanged);
-        int userId = userId();
+                context.getPackageName(), KeepADB.userId(), onDialogChanged);
         return new Runner() {
             @Override
             public void start() {
@@ -124,8 +128,8 @@ public final class KeepADBResetService extends Service {
             @Override
             public SelfPairSession.Result revoke(String code, Set<RevokeItem> items)
                     throws InterruptedException {
-                return code == null ? session.revokeWithKeptKey(userId, items)
-                        : session.revokeAfterPairing(code, userId, items);
+                return code == null ? session.revokeWithKeptKey(items)
+                        : session.revokeAfterPairing(code, items);
             }
         };
     };
@@ -146,6 +150,8 @@ public final class KeepADBResetService extends Service {
         volatile boolean cancelled;
         /** The user's decisions about Wifi-ADB up to their last tap here; a newer one wins. */
         volatile long generation = KeepADB.explicitIntentGeneration();
+        /** Set by the worker: the fixed port could not be closed (#1293). */
+        volatile boolean portLeft;
         boolean working;
         Runner runner;
         KeepADBResetService service;
@@ -176,7 +182,8 @@ public final class KeepADBResetService extends Service {
 
     /**
      * Takes {@code items} back and then resets the app: with the kept key or, if no ADB is needed,
-     * without one at once, or with {@code pairing} after the user entered a code.
+     * without one at once, or with {@code pairing} after the user entered a code. A fixed port that
+     * may be open is closed before the deletion; without {@code items} that is all there is to do.
      */
     static void start(Context context, Set<RevokeItem> items, boolean pairing) {
         if (current != null) return;
@@ -188,7 +195,7 @@ public final class KeepADBResetService extends Service {
                 .setAction(ACTION_START).setIdentifier(run.id));
         current = run;
         publish(new Status(pairing ? Phase.WAITING : Phase.WORKING, pairing, null,
-                EnumSet.noneOf(RevokeItem.class)));
+                EnumSet.noneOf(RevokeItem.class), items.isEmpty()));
     }
 
     /**
@@ -224,7 +231,7 @@ public final class KeepADBResetService extends Service {
 
     /** Switching Wifi-ADB off is the one thing the app can do itself, while it may. */
     static boolean needsAdb(Context context, Set<RevokeItem> items) {
-        return !items.equals(EnumSet.of(RevokeItem.WIFI_ADB_OFF))
+        return !items.isEmpty() && !items.equals(EnumSet.of(RevokeItem.WIFI_ADB_OFF))
                 || !KeepADB.hasPermission(context);
     }
 
@@ -245,11 +252,6 @@ public final class KeepADBResetService extends Service {
     private static void publish(Status next) {
         status = next;
         for (Runnable observer : OBSERVERS) MAIN.post(observer);
-    }
-
-    /** The Android user or work profile this app runs in; each has its own grant. */
-    static int userId() {
-        return Process.myUid() / UIDS_PER_USER;
     }
 
     @Override
@@ -339,9 +341,26 @@ public final class KeepADBResetService extends Service {
         Context app = run.service.getApplicationContext();
         worker.execute(() -> {
             Set<RevokeItem> before = KeepADBReset.remaining(app, run.items);
-            SelfPairSession.Failure failure = takeBack(app, run, runner, code);
+            SelfPairSession.Failure failure = run.items.isEmpty()
+                    ? null : takeBack(app, run, runner, code);
+            closePort(app, run);
             MAIN.post(() -> onTakenBack(app, run, before, failure));
         });
+    }
+
+    /**
+     * On the worker, last: closing the port restarts adbd, which would end a pairing or the
+     * connection for the commands. Not while other access is left, as nothing is deleted then.
+     */
+    private static void closePort(Context app, Run run) {
+        run.portLeft = false;
+        if (run.cancelled || !KeepADBFixedPort.blocksReset(app)
+                || !KeepADBReset.remaining(app, run.items).isEmpty()) return;
+        try {
+            run.portLeft = !KeepADBFixedPort.closeForReset(app);
+        } catch (InterruptedException e) {
+            run.portLeft = true;
+        }
     }
 
     /** On the worker. What it changes besides, {@link KeepADBSelfPairCleanup#endReset} puts back. */
@@ -358,7 +377,7 @@ public final class KeepADBResetService extends Service {
             if (needsAdb) {
                 failure = runner.revoke(code, run.items).failure;
             } else {
-                if (!run.cancelled) KeepADBSelfPairCleanup.switchOffForReset(app);
+                KeepADBSelfPairCleanup.switchOffForReset(app, () -> run.cancelled);
                 failure = null;
             }
         } catch (InterruptedException e) {
@@ -386,6 +405,7 @@ public final class KeepADBResetService extends Service {
     private static boolean clear(Context app, Run run) {
         return !run.cancelled && KeepADB.explicitIntentGeneration() == run.generation
                 && KeepADBReset.remaining(app, run.items).isEmpty()
+                && !KeepADBFixedPort.blocksReset(app)
                 && KeepADBReset.clearAppData(app);
     }
 
@@ -403,14 +423,16 @@ public final class KeepADBResetService extends Service {
         if (run != current || clear(app, run)) return;
         run.working = false;
         Set<RevokeItem> left = KeepADBReset.remaining(app, run.items);
-        if (run.cancelled && putBack && left.containsAll(before)) {
+        boolean onlyPort = run.items.isEmpty() && !run.portLeft; // nothing to report
+        if (onlyPort || run.cancelled && putBack && left.containsAll(before)) {
             end(run, IDLE);
             return;
         }
         // On only because of this reset, and out of the app's reach now.
         if (!putBack) left.add(RevokeItem.WIFI_ADB_OFF);
         boolean again = run.pairing && !run.cancelled && !left.isEmpty();
-        Status failed = new Status(again ? phaseOf(failure) : Phase.FAILED, again, failure, left);
+        Status failed = new Status(again ? phaseOf(failure) : Phase.FAILED, again, failure, left,
+                run.portLeft && left.isEmpty());
         if (again) {
             // The pairing window can be opened again; the next code starts another attempt.
             publish(failed);
@@ -429,7 +451,9 @@ public final class KeepADBResetService extends Service {
 
     /** What the dialog and the notification say about {@code status}. */
     static int text(Status status) {
-        if (status.phase == Phase.WORKING) return R.string.reset_status_working;
+        if (status.phase == Phase.WORKING) {
+            return status.port ? R.string.reset_status_closing_port : R.string.reset_status_working;
+        }
         if (status.phase != Phase.FAILED) return KeepADBSelfPairService.text(status.phase);
         if (status.failure == SelfPairSession.Failure.KEY_REFUSED && !status.pairing) {
             return R.string.reset_failed_key;
@@ -439,7 +463,8 @@ public final class KeepADBResetService extends Service {
     }
 
     private static void show(Run run, Phase phase) {
-        Status next = new Status(phase, run.pairing, null, EnumSet.noneOf(RevokeItem.class));
+        Status next = new Status(phase, run.pairing, null, EnumSet.noneOf(RevokeItem.class),
+                run.items.isEmpty());
         publish(next);
         run.service.post(next);
     }

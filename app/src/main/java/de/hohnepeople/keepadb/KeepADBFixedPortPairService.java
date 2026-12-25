@@ -51,13 +51,15 @@ public final class KeepADBFixedPortPairService extends Service {
     private static final String ACTION_CODE = "de.hohnepeople.keepadb.fixedport.CODE";
     private static final String ACTION_CANCEL = "de.hohnepeople.keepadb.fixedport.CANCEL";
     private static final String EXTRA_CODE = "code";
+    /** The pairing generation of the user's tap (#1294). */
+    private static final String EXTRA_GENERATION = "generation";
     static final int NOTIFICATION_ID = 1069;
     /** Nobody leaves a pairing dialog open this long; do not hold a foreground service for it. */
     private static final long IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
     private static final PairingFactory REAL_PAIRING = context -> {
         SelfPairSession session = new SelfPairSession(context.getSystemService(NsdManager.class),
-                context.getPackageName(), visible -> { });
+                context.getPackageName(), KeepADB.userId(), visible -> { });
         return new Pairing() {
             @Override
             public void start() {
@@ -86,6 +88,8 @@ public final class KeepADBFixedPortPairService extends Service {
     private Pairing pairing;
     private long generation;
     private boolean working;
+    /** Ending names it, so a newer start still on its way is not stopped along. */
+    private int lastStartId;
 
     static void start(Context context) {
         Context app = context.getApplicationContext();
@@ -93,7 +97,8 @@ public final class KeepADBFixedPortPairService extends Service {
         KeepADBResetService.cancelThen(() -> {
             if (asked != KeepADBFixedPort.pairingGeneration()) return; // switched off meanwhile
             app.startForegroundService(
-                    new Intent(app, KeepADBFixedPortPairService.class).setAction(ACTION_START));
+                    new Intent(app, KeepADBFixedPortPairService.class).setAction(ACTION_START)
+                            .putExtra(EXTRA_GENERATION, asked));
         });
     }
 
@@ -126,9 +131,10 @@ public final class KeepADBFixedPortPairService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        lastStartId = startId;
         String action = intent == null ? null : intent.getAction();
         if (ACTION_START.equals(action)) {
-            begin();
+            begin(intent.getLongExtra(EXTRA_GENERATION, -1));
         } else if (ACTION_CODE.equals(action) && pairing != null) {
             Bundle reply = RemoteInput.getResultsFromIntent(intent);
             CharSequence code = reply == null ? null : reply.getCharSequence(EXTRA_CODE);
@@ -140,15 +146,22 @@ public final class KeepADBFixedPortPairService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void begin() {
+    private void begin(long asked) {
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
                 KeepADBSelfPairService.CHANNEL_ID, getString(R.string.selfpair_channel_name),
                 NotificationManager.IMPORTANCE_HIGH));
-        KeepADBLockScreen.startForeground(this, NOTIFICATION_ID,
-                notification(R.string.fixed_port_pair_waiting, true),
+        boolean stale = asked != KeepADBFixedPort.pairingGeneration();
+        // Switched off before Android delivered the start: it still wants a notification.
+        KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, stale
+                        ? notification(R.string.fixed_port_title, false)
+                        : notification(R.string.fixed_port_pair_waiting, true),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+        if (stale) {
+            finish(); // an earlier run is stale as well
+            return;
+        }
         if (pairing == null) {
-            generation = KeepADBFixedPort.pairingGeneration();
+            generation = asked;
             running = true;
             pairing = pairingFactory.create(this);
             pairing.start();
@@ -193,7 +206,7 @@ public final class KeepADBFixedPortPairService extends Service {
             KeepADBLockScreen.post(this, getSystemService(NotificationManager.class),
                     NOTIFICATION_ID, done);
             running = false;
-            stopSelf();
+            stopSelf(lastStartId);
             return;
         }
         if (result.failure == SelfPairSession.Failure.WRONG_CODE) {
@@ -272,7 +285,7 @@ public final class KeepADBFixedPortPairService extends Service {
         release();
         running = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
+        stopSelf(lastStartId);
     }
 
     @Override

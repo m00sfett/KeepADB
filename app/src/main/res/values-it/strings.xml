@@ -178,6 +178,8 @@
     <string name="reset_failed_connection">KeepADB non è riuscita a revocare tutto tramite Wifi-ADB.</string>
     <string name="reset_nothing_deleted">Non è stato eliminato nulla. Ancora attivo:</string>
     <string name="reset_data_kept">L’accesso è stato revocato, ma i dati dell’app sono ancora presenti.</string>
+    <string name="reset_status_closing_port">Chiusura della porta fissa…</string>
+    <string name="reset_port_open">I dati dell\'app sono ancora presenti. Se li elimini comunque, KeepADB non potrà più chiudere questa porta né avvisarti.</string>
     <string name="selfpair_keep_key">Conserva la chiave di accoppiamento per un ripristino futuro</string>
     <string name="selfpair_keep_key_why">“Ripristina l’app” potrà così revocare queste autorizzazioni senza un nuovo accoppiamento. La chiave resta su questo telefono, ma dà accesso ADB completo al dispositivo. Senza la spunta KeepADB la elimina subito dopo la concessione.</string>
     <string name="reset_key_stored">La chiave di accoppiamento per “Ripristina l’app” è salvata su questo telefono. Conserva la sua voce “KeepADB-reset” tra i dispositivi accoppiati. Impronta: %1$s</string>
@@ -748,7 +750,7 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="selfpair_status_failed">Non ha funzionato. Riprova oppure concedi l\'autorizzazione da un computer.</string>
     <string name="selfpair_done_off">Il Wifi-ADB è stato disattivato di nuovo.</string>
     <string name="selfpair_done_still_on">Il Wifi-ADB è ancora attivo. Disattivalo in KeepADB se non ti serve più.</string>
-    <string name="selfpair_done_removable">La voce “KeepADB” tra i dispositivi accoppiati non serve più; puoi rimuoverla. La sua impronta: %1$s</string>
+    <string name="selfpair_done_removable">La voce “%2$s” tra i dispositivi accoppiati non serve più; puoi rimuoverla. La sua impronta: %1$s</string>
     <string name="selfpair_channel_name">Configurazione su questo telefono</string>
     <string name="selfpair_notification_title">Autorizzazione di sistema</string>
     <string name="selfpair_notification_done">Autorizzazione concessa.</string>

@@ -411,6 +411,38 @@ final class KeepADBFixedPort {
         });
     }
 
+    /** Whether "Reset App" has to close the port first: without its data nothing here could. */
+    static boolean blocksReset(Context context) {
+        return isActivating() || portMayBeOpen(context);
+    }
+
+    /**
+     * #1293: closes the port before "Reset App" deletes the key and the state, also after an earlier
+     * failed teardown, and says whether it is closed. Blocks; call it off the main thread.
+     */
+    static boolean closeForReset(Context context) throws InterruptedException {
+        Context app = context.getApplicationContext();
+        FutureTask<Boolean> close = new FutureTask<>(() -> {
+            try {
+                teardownNow(app, "reset", true);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "closing the fixed port for a reset failed", e);
+                record(app, FixedPortResult.teardownFailed(activePort(app),
+                        FixedPortResult.Reason.NOT_REACHABLE), true);
+            }
+            return !portMayBeOpen(app);
+        });
+        executor.execute(close);
+        try {
+            return close.get();
+        } catch (ExecutionException e) {
+            Log.w(TAG, "no result for closing the fixed port", e);
+            return false;
+        } finally {
+            afterChange(app);
+        }
+    }
+
     /**
      * "Delete key & disable": switches the feature off, closes the port (best effort, it needs the
      * key), deletes the key and forgets the pairing and the confirmations. A port that may still

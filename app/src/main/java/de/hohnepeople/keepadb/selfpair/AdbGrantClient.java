@@ -50,25 +50,29 @@ final class AdbGrantClient {
         this.tls = tls;
     }
 
-    /** The required command. Package names cannot contain shell metacharacters. */
-    static String command(String packageName) {
-        return grantOf(packageName, "WRITE_SECURE_SETTINGS");
+    /**
+     * The required command. Package names cannot contain shell metacharacters. {@code pm} would act
+     * on user 0 without {@code --user}, not on the profile the app runs in (#1292).
+     */
+    static String command(String packageName, int userId) {
+        return grantOf(packageName, userId, "WRITE_SECURE_SETTINGS");
     }
 
     /**
      * The fixed commands for the ticked optional items, in the order they run (#1123). Foreground
      * location always comes first: background location granted alone has no effect (#1125).
      */
-    static List<String> optionalCommands(String packageName, Set<OptionalGrant> grants) {
+    static List<String> optionalCommands(String packageName, int userId,
+            Set<OptionalGrant> grants) {
         checkPackage(packageName);
         List<String> commands = new ArrayList<>();
         if (grants.contains(OptionalGrant.LOCATION)
                 || grants.contains(OptionalGrant.BACKGROUND_LOCATION)) {
-            commands.add(grantOf(packageName, "ACCESS_COARSE_LOCATION"));
-            commands.add(grantOf(packageName, "ACCESS_FINE_LOCATION"));
+            commands.add(grantOf(packageName, userId, "ACCESS_COARSE_LOCATION"));
+            commands.add(grantOf(packageName, userId, "ACCESS_FINE_LOCATION"));
         }
         if (grants.contains(OptionalGrant.BACKGROUND_LOCATION)) {
-            commands.add(grantOf(packageName, "ACCESS_BACKGROUND_LOCATION"));
+            commands.add(grantOf(packageName, userId, "ACCESS_BACKGROUND_LOCATION"));
         }
         if (grants.contains(OptionalGrant.BATTERY)) {
             commands.add("cmd deviceidle whitelist +" + packageName);
@@ -82,9 +86,7 @@ final class AdbGrantClient {
      */
     static List<String> revokeCommands(String packageName, int userId, Set<RevokeItem> items) {
         checkPackage(packageName);
-        if (userId < 0) {
-            throw new IllegalArgumentException("not a user id");
-        }
+        checkUser(userId);
         List<String> commands = new ArrayList<>();
         if (items.contains(RevokeItem.SYSTEM_PERMISSION)) {
             commands.add("pm revoke --user " + userId + " " + packageName
@@ -99,9 +101,17 @@ final class AdbGrantClient {
         return commands;
     }
 
-    private static String grantOf(String packageName, String permission) {
+    private static String grantOf(String packageName, int userId, String permission) {
         checkPackage(packageName);
-        return "pm grant " + packageName + " android.permission." + permission;
+        checkUser(userId);
+        return "pm grant --user " + userId + " " + packageName + " android.permission."
+                + permission;
+    }
+
+    private static void checkUser(int userId) {
+        if (userId < 0) {
+            throw new IllegalArgumentException("not a user id");
+        }
     }
 
     private static void checkPackage(String packageName) {
@@ -114,29 +124,30 @@ final class AdbGrantClient {
      * Runs the grant and returns what the command printed; an empty string means {@code pm}
      * reported no error. The caller still has to check the permission itself.
      */
-    String grant(int port, AdbIdentity identity, String packageName)
+    String grant(int port, AdbIdentity identity, String packageName, int userId)
             throws IOException, GeneralSecurityException {
-        return grant(port, identity, packageName, new Cancellation());
+        return grant(port, identity, packageName, userId, new Cancellation());
     }
 
     /**
-     * As {@link #grant(int, AdbIdentity, String)}; a cancel closes the connection, and a cancel
+     * As {@link #grant(int, AdbIdentity, String, int)}; a cancel closes the connection, and a cancel
      * before the command is started keeps it from ever being sent (#1038).
      */
-    String grant(int port, AdbIdentity identity, String packageName, Cancellation cancellation)
-            throws IOException, GeneralSecurityException {
-        return grant(port, identity, packageName, Collections.emptySet(), cancellation);
+    String grant(int port, AdbIdentity identity, String packageName, int userId,
+            Cancellation cancellation) throws IOException, GeneralSecurityException {
+        return grant(port, identity, packageName, userId, Collections.emptySet(), cancellation);
     }
 
     /**
-     * As {@link #grant(int, AdbIdentity, String, Cancellation)}, and after a grant that printed
+     * As {@link #grant(int, AdbIdentity, String, int, Cancellation)}, and after a grant that printed
      * nothing also the commands for {@code optional}. Their output and failures are ignored: the
      * caller reads the real state back, and only the required grant decides the result.
      */
-    String grant(int port, AdbIdentity identity, String packageName, Set<OptionalGrant> optional,
-            Cancellation cancellation) throws IOException, GeneralSecurityException {
-        String command = command(packageName);
-        List<String> extra = optionalCommands(packageName, optional);
+    String grant(int port, AdbIdentity identity, String packageName, int userId,
+            Set<OptionalGrant> optional, Cancellation cancellation)
+            throws IOException, GeneralSecurityException {
+        String command = command(packageName, userId);
+        List<String> extra = optionalCommands(packageName, userId, optional);
         return exchange(port, identity, cancellation,
                 (in, out) -> runCommands(in, out, command, extra, cancellation));
     }

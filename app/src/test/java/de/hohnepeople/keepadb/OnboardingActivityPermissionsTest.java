@@ -507,6 +507,21 @@ public class OnboardingActivityPermissionsTest {
                 R.string.setup_command, context.getPackageName())));
     }
 
+    /** #1292: in a work profile the shown command names that profile. */
+    @Test
+    public void theComputerCommandNamesTheProfileTheAppRunsIn() {
+        int uid = android.os.Process.myUid();
+        org.robolectric.shadows.ShadowProcess.setUid(1_010_123);
+        try {
+            OnboardingActivity assistant = open(permissionsStepIntent());
+            openComputerWay(assistant);
+            assertTrue(allText(assistant).contains(
+                    "adb shell pm grant --user 10 " + context.getPackageName()));
+        } finally {
+            org.robolectric.shadows.ShadowProcess.setUid(uid);
+        }
+    }
+
     @Test
     public void theSeveralDevicesHelpOpensAndFoldsAgain() {
         OnboardingActivity assistant = open(permissionsStepIntent());
@@ -625,7 +640,8 @@ public class OnboardingActivityPermissionsTest {
         OnboardingActivity assistant = open(permissionsStepIntent());
         String shown = allText(assistant);
         assertTrue(shown.contains(context.getString(R.string.selfpair_done_still_on)));
-        assertTrue(shown.contains(context.getString(R.string.selfpair_done_removable, "AA:BB:CC")));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_done_removable,
+                "AA:BB:CC", "KeepADB")));
     }
 
     @Test
@@ -635,7 +651,8 @@ public class OnboardingActivityPermissionsTest {
                 KeepADBSelfPairService.Cleanup.LEFT_ON));
         OnboardingActivity assistant = open(permissionsStepIntent());
         String shown = allText(assistant);
-        assertTrue(shown.contains(context.getString(R.string.selfpair_done_removable, "11:22:33")));
+        assertTrue(shown.contains(context.getString(R.string.selfpair_done_removable,
+                "11:22:33", "KeepADB")));
     }
 
     // ---- Notifications: denied, denied for good, granted, API 30 against 33 and later ---------------

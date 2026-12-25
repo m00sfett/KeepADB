@@ -1,7 +1,9 @@
 package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -116,6 +118,36 @@ public class KeepADBFixedPortPairServiceTest {
 
         assertEquals(0, paired);
         assertEquals(1, stopped);
+        assertTrue(shadowOf(service).isStoppedBySelf());
+    }
+
+    /** #1294: switched off between the tap and the delivery of the start. */
+    @Test
+    public void aStartDeliveredAfterTheSwitchOffShowsNoInstructionsAndEnds() {
+        KeepADBFixedPortPairService.start(app);
+        Intent late = shadowOf(app).getNextStartedService();
+        KeepADBFixedPort.disable(app);
+        service.onStartCommand(late, 0, 1);
+
+        assertEquals(0, created);
+        assertFalse(KeepADBFixedPortPairService.isRunning());
+        assertTrue(shadowOf(service).isForegroundStopped());
+        assertNull("nothing stays in the shade", shadowOf(app
+                .getSystemService(NotificationManager.class))
+                .getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID));
+        assertTrue(shadowOf(service).isStoppedBySelf());
+    }
+
+    @Test
+    public void aStaleStartEndsAnEarlierRunToo() {
+        begin();
+        KeepADBFixedPortPairService.start(app);
+        Intent late = shadowOf(app).getNextStartedService();
+        KeepADBFixedPort.disable(app);
+        service.onStartCommand(late, 0, 2);
+        assertEquals(1, created);
+        assertEquals(1, stopped);
+        assertFalse(KeepADBFixedPortPairService.isRunning());
         assertTrue(shadowOf(service).isStoppedBySelf());
     }
 

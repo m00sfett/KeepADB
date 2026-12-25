@@ -98,8 +98,19 @@ final class KeepADBResetDialog {
         KeepADBTouchGuard.showGuarded(created);
         KeepADBTouchGuard.guard(created.getButton(AlertDialog.BUTTON_NEUTRAL));
         created.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> cancel());
+        keepButtonsVisible(created);
         KeepADBResetService.observe(observer);
         render();
+    }
+
+    /** Android gives a long text the room of stacked buttons, unless their panel claims it. */
+    private static void keepButtonsVisible(AlertDialog created) {
+        View bar = (View) created.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
+        View panel = (View) bar.getParent();
+        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int claim = Math.min(b - t, bar.getRootView().getHeight() / 2);
+            if (claim != panel.getMinimumHeight()) panel.post(() -> panel.setMinimumHeight(claim));
+        });
     }
 
     private void button(AlertDialog created, int which, int textRes) {
@@ -170,9 +181,16 @@ final class KeepADBResetDialog {
         Set<RevokeItem> offered = KeepADBReset.revocable(activity);
         boolean on = !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"));
         boolean failed = status.phase == Phase.FAILED;
-        if (failed && status.left.isEmpty()) {
+        if (portStaysOpen(status)) {
+            content.addView(OnboardingActionSteps.body(activity, activity.getString(
+                    R.string.fixed_port_teardown_failed_text, KeepADBFixedPort.activePort(activity))));
+            body(R.string.reset_port_open);
+            buttons(R.string.reset_action_app_only, this::resetAppData, false);
+            return;
+        }
+        if (failed && status.left.isEmpty() && !status.port) {
             body(R.string.reset_data_kept);
-        } else if (failed) {
+        } else if (failed && !status.port) {
             statusLine(KeepADBResetService.text(status));
             stillActive(status);
         } else {
@@ -254,8 +272,26 @@ final class KeepADBResetDialog {
         }
     }
 
+    /** Closing just failed, and nothing has closed or opened the port since. */
+    private boolean portStaysOpen(KeepADBResetService.Status status) {
+        return status.phase == Phase.FAILED && status.port
+                && KeepADBFixedPort.isTeardownFailed(activity)
+                && !KeepADBFixedPort.isActivating();
+    }
+
+    /**
+     * #1293: a fixed port that may be open is closed first. Only if that has just failed and the
+     * dialog says so, the same tap deletes the data nevertheless.
+     */
     private void resetAppData() {
+        cancelling = false; // an explicit choice; if Android refuses it, the dialog stays (#1294)
+        boolean closePort = KeepADBFixedPort.blocksReset(activity)
+                && !portStaysOpen(KeepADBResetService.status());
         KeepADBResetService.cancel();
+        if (closePort) {
+            KeepADBResetService.start(activity, EnumSet.noneOf(RevokeItem.class), false);
+            return;
+        }
         if (KeepADBReset.clearAppData(activity)) {
             close();
         } else {
@@ -266,6 +302,7 @@ final class KeepADBResetDialog {
     /** {@code positive} 0: only Cancel, and "App data only" if {@code appOnly}. */
     private void buttons(int positive, Runnable action, boolean appOnly) {
         Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        ((View) confirm.getParent().getParent()).setMinimumHeight(0); // measured afresh
         confirm.setVisibility(positive == 0 ? View.GONE : View.VISIBLE);
         if (positive != 0) confirm.setText(positive);
         confirm.setOnClickListener(v -> {
@@ -322,7 +359,7 @@ final class KeepADBResetDialog {
     private TextView commands(Set<RevokeItem> chosen) {
         StringBuilder text = new StringBuilder();
         if (chosen.contains(RevokeItem.SYSTEM_PERMISSION)) {
-            text.append("adb shell pm revoke --user ").append(KeepADBResetService.userId())
+            text.append("adb shell pm revoke --user ").append(KeepADB.userId())
                     .append(' ').append(activity.getPackageName())
                     .append(" android.permission.WRITE_SECURE_SETTINGS");
         }
