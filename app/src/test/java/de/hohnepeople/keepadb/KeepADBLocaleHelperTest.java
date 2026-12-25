@@ -10,7 +10,7 @@ public class KeepADBLocaleHelperTest {
 
     @Test
     public void testSupportedLanguagesCount() {
-        assertEquals(27, KeepADBLocaleHelper.SUPPORTED_LANGUAGES.length);
+        assertEquals(30, KeepADBLocaleHelper.SUPPORTED_LANGUAGES.length);
         assertEquals("", KeepADBLocaleHelper.SUPPORTED_LANGUAGES[0].tag);
     }
 
@@ -37,6 +37,14 @@ public class KeepADBLocaleHelperTest {
         assertEquals("el", KeepADBLocaleHelper.matchSupportedTag("el-GR"));
         assertEquals("fi", KeepADBLocaleHelper.matchSupportedTag("fi"));
         assertEquals("fi", KeepADBLocaleHelper.matchSupportedTag("fi-FI"));
+        assertEquals("ms", KeepADBLocaleHelper.matchSupportedTag("ms"));
+        assertEquals("ms", KeepADBLocaleHelper.matchSupportedTag("ms-MY"));
+        assertEquals("fil", KeepADBLocaleHelper.matchSupportedTag("fil"));
+        assertEquals("fil", KeepADBLocaleHelper.matchSupportedTag("fil-PH"));
+        assertEquals("fil", KeepADBLocaleHelper.matchSupportedTag("tl"));
+        assertEquals("fil", KeepADBLocaleHelper.matchSupportedTag("tl-PH"));
+        assertEquals("hr", KeepADBLocaleHelper.matchSupportedTag("hr"));
+        assertEquals("hr", KeepADBLocaleHelper.matchSupportedTag("hr-HR"));
         assertEquals("zh-CN", KeepADBLocaleHelper.matchSupportedTag("zh-CN"));
         assertEquals("zh-TW", KeepADBLocaleHelper.matchSupportedTag("zh-TW"));
         assertEquals("", KeepADBLocaleHelper.matchSupportedTag(""));

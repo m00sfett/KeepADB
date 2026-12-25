@@ -26,8 +26,8 @@ public class KeepADBNotificationHelpTextContractTest {
     private static final Pattern STRING =
             Pattern.compile("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", Pattern.DOTALL);
     private static final List<String> LOCALES = Arrays.asList("", "-ar", "-bn", "-de", "-el", "-es",
-            "-fa", "-fi", "-fr", "-hi", "-in", "-it", "-ja", "-ko", "-nl", "-pl", "-pt", "-ro",
-            "-ru", "-sv", "-tr", "-uk", "-ur", "-vi", "-zh-rCN", "-zh-rTW");
+            "-fa", "-fi", "-fr", "-hi", "-hr", "-in", "-it", "-ja", "-ko", "-ms", "-nl", "-pl",
+            "-pt", "-ro", "-ru", "-sv", "-tl", "-tr", "-uk", "-ur", "-vi", "-zh-rCN", "-zh-rTW");
     private static final List<String> HELP_KEYS = Arrays.asList(
             "settings_hide_notification_subtext", "settings_hide_notification_subtext_keepalive");
 

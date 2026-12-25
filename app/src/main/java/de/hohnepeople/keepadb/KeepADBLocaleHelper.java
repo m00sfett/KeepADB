@@ -50,7 +50,10 @@ public final class KeepADBLocaleHelper {
             new LanguageItem("ro", "Română"),
             new LanguageItem("sv", "Svenska"),
             new LanguageItem("el", "Ελληνικά"),
-            new LanguageItem("fi", "Suomi")
+            new LanguageItem("fi", "Suomi"),
+            new LanguageItem("ms", "Bahasa Melayu"),
+            new LanguageItem("fil", "Filipino"),
+            new LanguageItem("hr", "Hrvatski")
     };
 
     private KeepADBLocaleHelper() {}
@@ -152,13 +155,19 @@ public final class KeepADBLocaleHelper {
         return tag;
     }
 
+    private static String canonicalLanguage(Locale locale) {
+        String lang = locale.getLanguage().toLowerCase(Locale.ROOT);
+        // Mirror AOSP ResourceTypes.cpp langsAreEquivalent(): legacy tl maps to fil.
+        return "tl".equals(lang) ? "fil" : lang;
+    }
+
     private static boolean isMatchingLocaleTag(String supportedTag, String targetTag) {
         if (supportedTag.equalsIgnoreCase(targetTag)) {
             return true;
         }
         Locale supp = Locale.forLanguageTag(supportedTag);
         Locale targ = Locale.forLanguageTag(targetTag);
-        if (!supp.getLanguage().equalsIgnoreCase(targ.getLanguage())) {
+        if (!canonicalLanguage(supp).equals(canonicalLanguage(targ))) {
             return false;
         }
         if (!supp.getCountry().isEmpty()) {

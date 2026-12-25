@@ -56,16 +56,19 @@ public class KeepADBGlossaryContractTest {
         ANDROID_NAME.put("-fi", "Langaton virheenkorjaus|Langattoman virheenkorjauksen");
         ANDROID_NAME.put("-fr", "Débogage sans fil");
         ANDROID_NAME.put("-hi", "वायरलेस डीबगिंग");
+        ANDROID_NAME.put("-hr", "Bežično otklanjanje pogrešaka|Bežičnog otklanjanja pogrešaka|Bežičnom otklanjanju pogrešaka");
         ANDROID_NAME.put("-in", "Debugging nirkabel");
         ANDROID_NAME.put("-it", "Debug wireless");
         ANDROID_NAME.put("-ja", "ワイヤレスデバッグ");
         ANDROID_NAME.put("-ko", "무선 디버깅");
+        ANDROID_NAME.put("-ms", "Penyahpepijatan wayarles");
         ANDROID_NAME.put("-nl", "Draadloze foutopsporing");
         ANDROID_NAME.put("-pl", "Debugowanie bezprzewodowe");
         ANDROID_NAME.put("-pt", "Depuração sem fio");
         ANDROID_NAME.put("-ro", "Remedierea erorilor wireless");
         ANDROID_NAME.put("-ru", "Беспроводная отладка|Беспроводную отладку");
         ANDROID_NAME.put("-sv", "Trådlös felsökning");
+        ANDROID_NAME.put("-tl", "Wireless na pag-debug");
         ANDROID_NAME.put("-tr", "Kablosuz hata ayıklama");
         ANDROID_NAME.put("-uk", "Бездротове налагодження");
         ANDROID_NAME.put("-ur", "وائرلیس ڈیبگنگ");
@@ -126,6 +129,9 @@ public class KeepADBGlossaryContractTest {
         RETIRED.put("-sv", Arrays.asList("Bakgrundsåtkomst", "tillåten lista", "tillåtna åtkomstpunkter", "Tillåten åtkomstpunkt", "Håll alltid aktiv", "nätverkslistan"));
         RETIRED.put("-el", Arrays.asList("Πρόσβαση στο παρασκήνιο", "λίστα επιτρεπόμενων", "επιτρεπόμενα σημεία πρόσβασης", "Διατήρηση μόνιμα ενεργού", "λίστα δικτύων"));
         RETIRED.put("-fi", Arrays.asList("Taustakäyttö", "sallittujen luettelo", "sallitut tukiasemat", "Pidä pysyvästi aktiivisena", "verkkoluettelo"));
+        RETIRED.put("-ms", Arrays.asList("Akses latar belakang", "senarai yang dibenarkan", "Kekalkan sentiasa aktif", "senarai Rangkaian"));
+        RETIRED.put("-tl", Arrays.asList("Access sa background", "listahan ng mga pinapayagan", "Panatilihing laging aktibo", "listahan ng mga Network"));
+        RETIRED.put("-hr", Arrays.asList("Pristup u pozadini", "popis dopuštenih", "dopuštene pristupne točke", "Dopuštena pristupna točka", "Održavaj stalno aktivnim", "popis mreža"));
     }
 
     /** The webhook plain-text warning talks about a trusted LAN, not about Keep-Alive trust. */

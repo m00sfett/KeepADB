@@ -126,7 +126,7 @@ because an implementation no longer satisfies it.
 
 ## Translations and visible text
 
-KeepADB has 26 language variants. Add new text to `app/src/main/res/values/strings.xml` first,
+KeepADB has 29 language variants. Add new text to `app/src/main/res/values/strings.xml` first,
 then translate it in every existing `values-*/strings.xml` file.
 `KeepADBResourceContractTest` checks key sets; `bin/check-i18n` reports strings copied
 word-for-word from the English reference value. Identical brand or technical terms are allowed
@@ -160,7 +160,7 @@ locally before tagging to preview the notes.
 Store metadata and documentation ship with the release tag, so fix drift before tagging, not after.
 Check each point against the code of the release commit. For steps 1 and 2, start with
 `en-US` and update every locale in `fastlane/metadata/android/` before tagging. Match the app
-languages (Android `in` maps to `id`, and `zh-rCN` and `zh-rTW` map to `zh-CN` and `zh-TW`).
+languages (Android `in` maps to `id`, `tl` maps to `fil`, and `zh-rCN` and `zh-rTW` map to `zh-CN` and `zh-TW`).
 Check each short description (80 characters), full description (4,000) and new release note
 (500) against its limit; `KeepADBFastlaneChangelogContractTest` and the release workflow fail when
 any locale lacks the new release note, has an empty one or exceeds 500 characters (#1260). Keep the

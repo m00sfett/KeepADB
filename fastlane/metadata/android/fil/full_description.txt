@@ -1,0 +1,15 @@
+Pagod ka na bang maghalungkat sa mga opsiyon ng developer pagkatapos ng bawat pag-restart? Inilalagay ng KeepADB ang “Wireless na pag-debug” ng Android (Wifi-ADB) sa Mabilisang Setting at sa home screen mo. Puwedeng i-on ulit ito ng Keep-Alive pagkatapos ng pag-restart o pagpalit ng Wi-Fi.
+
+Pagkonekta ng computer
+
+Kopyahin ang command na adb connect sa isang tap lang. Magtakda ng timer para i-off ang Wifi-ADB pagkalipas ng 15 minuto hanggang 24 oras, o i-automate ito gamit ang Tasker. Naka-off bilang default ang opsyonal na webhook.
+
+Mga network at pribasiya
+
+Sa bagong pag-install, naka-off ang Keep-Alive. Kapag na-enable na ito, mga pinagkakatiwalaang access point lang ang default. Puwede pa ring humingi ng pag-apruba ang Android o mag-enable ng pag-debug nang kusa. Aprubahan lang ang mga kahilingang inaasahan mo sa mga network na pinagkakatiwalaan mo.
+
+Kinakailangan ng Android ang eksaktong pahintulot sa lokasyon para matukoy ang mga access point. Hindi binabasa o sino-store ng KeepADB ang lokasyon mo. Ipinapakita ng mga notification ang mga detalye ng koneksiyon bilang default. Puwede mong itago ang mga ito. Walang ads o tracking.
+
+Pag-set up
+
+Android 11 o mas bago, walang root. Ibigay ang WRITE_SECURE_SETTINGS nang isang beses sa pamamagitan ng pag-pair sa telepono gamit ang setup assistant, sa WebUSB sa https://keepadb.roteson.de/setup o gamit ang ADB sa USB.

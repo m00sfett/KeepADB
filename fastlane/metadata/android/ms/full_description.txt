@@ -1,0 +1,15 @@
+Penat mencari dalam Pilihan pembangun selepas setiap but semula? KeepADB meletakkan “Penyahpepijatan wayarles” Android (Wifi-ADB) dalam Tetapan Pantas dan pada skrin utama anda. Keep-Alive boleh menghidupkannya semula selepas but semula atau pertukaran Wi-Fi.
+
+Menyambungkan komputer
+
+Salin perintah adb connect dengan satu ketikan. Tetapkan pemasa untuk mematikan Wifi-ADB selepas 15 minit hingga 24 jam, atau automasikannya dengan Tasker. Webhook pilihan dimatikan secara lalai.
+
+Rangkaian dan privasi
+
+Pada pemasangan baharu, Keep-Alive dimatikan. Apabila dihidupkan, ia lalai kepada titik akses dipercayai sahaja. Android mungkin masih meminta kelulusan atau menghidupkan penyahpepijatan secara berasingan. Luluskan hanya permintaan yang anda jangkakan pada rangkaian yang anda percayai.
+
+Android memerlukan kebenaran lokasi tepat untuk mengenal pasti titik akses. KeepADB tidak membaca atau menyimpan lokasi anda. Pemberitahuan memaparkan butiran sambungan secara lalai. Anda boleh menyembunyikannya. Tiada iklan atau penjejakan.
+
+Persediaan
+
+Android 11 atau lebih baharu, tanpa root. Berikan WRITE_SECURE_SETTINGS sekali dengan berganding pada telefon melalui pembantu persediaan, melalui WebUSB di https://keepadb.roteson.de/setup atau dengan ADB melalui USB.
