@@ -209,6 +209,10 @@ public class KeepADBLanguagePickerTest {
         assertEquals(RadioButton.class.getName(), defaultInfo.getClassName().toString());
 
         View firstRow = list.getAdapter().getView(0, null, list);
+        // A Latin endonym must stay next to its radio button in an RTL interface.
+        firstRow.measure(0, 0);
+        assertEquals(View.TEXT_ALIGNMENT_VIEW_START,
+                firstRow.findViewById(R.id.language_row_endonym).getTextAlignment());
         AccessibilityNodeInfo rowInfo = AccessibilityNodeInfo.obtain();
         firstRow.onInitializeAccessibilityNodeInfo(rowInfo);
         assertTrue(rowInfo.isCheckable());
