@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">應用程式語言：%1$s</string>
     <string name="settings_language_system_default">系統預設</string>
     <string name="settings_language_dialog_title">選擇語言</string>
+    <string name="settings_language_search_hint">搜尋語言</string>
+    <string name="settings_language_search_empty">沒有相符的語言</string>
     <string name="settings_section_misc">其他</string>
     <string name="settings_section_notification">通知</string>
     <string name="settings_hide_notification_toggle">常駐通知</string>

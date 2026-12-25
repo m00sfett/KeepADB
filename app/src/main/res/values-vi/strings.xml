@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">Ngôn ngữ ứng dụng: %1$s</string>
     <string name="settings_language_system_default">Mặc định hệ thống</string>
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
+    <string name="settings_language_search_hint">Tìm kiếm ngôn ngữ</string>
+    <string name="settings_language_search_empty">Không có ngôn ngữ phù hợp</string>
     <string name="settings_section_misc">Khác</string>
     <string name="settings_section_notification">Thông báo</string>
     <string name="settings_hide_notification_toggle">Thông báo liên tục</string>

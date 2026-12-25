@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">Γλώσσα εφαρμογής: %1$s</string>
     <string name="settings_language_system_default">Προεπιλογή συστήματος</string>
     <string name="settings_language_dialog_title">Επιλογή γλώσσας</string>
+    <string name="settings_language_search_hint">Αναζήτηση γλώσσας</string>
+    <string name="settings_language_search_empty">Δεν βρέθηκαν γλώσσες που να ταιριάζουν</string>
     <string name="settings_diagnostics_title">Διαγνωστικά &amp; συντήρηση</string>
     <string name="settings_diagnostics_subtext">Διατηρεί τα τελευταία 128 ανωνυμοποιημένα συμβάντα σε αυτή τη συσκευή. Η εξαγωγή ανοίγει το φύλλο κοινής χρήσης του Android.</string>
     <string name="settings_diagnostics_export">Εξαγωγή διαγνωστικών</string>

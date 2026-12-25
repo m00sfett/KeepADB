@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">Wika ng app: %1$s</string>
     <string name="settings_language_system_default">Default ng system</string>
     <string name="settings_language_dialog_title">Pumili ng wika</string>
+    <string name="settings_language_search_hint">Maghanap ng wika</string>
+    <string name="settings_language_search_empty">Walang tugmang wika</string>
     <string name="settings_diagnostics_title">Diagnostics at pagpapanatili</string>
     <string name="settings_diagnostics_subtext">Pinapanatili ang pinakabagong 128 na na-redact na event sa device na ito. Binubuksan ng pag-export ang share sheet ng Android.</string>
     <string name="settings_diagnostics_export">I-export ang diagnostics</string>

@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">Sovelluksen kieli: %1$s</string>
     <string name="settings_language_system_default">Järjestelmän oletus</string>
     <string name="settings_language_dialog_title">Valitse kieli</string>
+    <string name="settings_language_search_hint">Hae kieltä</string>
+    <string name="settings_language_search_empty">Ei vastaavia kieliä</string>
     <string name="settings_diagnostics_title">Diagnostiikka ja ylläpito</string>
     <string name="settings_diagnostics_subtext">Säilyttää 128 viimeisintä redaktoitua tapahtumaa tällä laitteella. Vienti avaa Androidin jakovalikon.</string>
     <string name="settings_diagnostics_export">Vie diagnostiikka</string>

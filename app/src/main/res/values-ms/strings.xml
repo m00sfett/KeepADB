@@ -170,6 +170,8 @@
     <string name="settings_language_accessibility">Bahasa aplikasi: %1$s</string>
     <string name="settings_language_system_default">Lalai sistem</string>
     <string name="settings_language_dialog_title">Pilih Bahasa</string>
+    <string name="settings_language_search_hint">Cari bahasa</string>
+    <string name="settings_language_search_empty">Tiada bahasa yang sepadan</string>
     <string name="settings_diagnostics_title">Diagnostik &amp; Penyelenggaraan</string>
     <string name="settings_diagnostics_subtext">Menyimpan 128 peristiwa terkini yang disamarkan pada peranti ini. Eksport akan membuka helaian kongsi Android.</string>
     <string name="settings_diagnostics_export">Eksport diagnostik</string>

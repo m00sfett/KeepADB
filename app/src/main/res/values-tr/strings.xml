@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">Uygulama Dili: %1$s</string>
     <string name="settings_language_system_default">Sistem varsayılanı</string>
     <string name="settings_language_dialog_title">Dil Seçin</string>
+    <string name="settings_language_search_hint">Dil ara</string>
+    <string name="settings_language_search_empty">Eşleşen dil yok</string>
     <string name="settings_section_misc">Diğer</string>
     <string name="settings_section_notification">Bildirim</string>
     <string name="settings_hide_notification_toggle">Kalıcı bildirim</string>

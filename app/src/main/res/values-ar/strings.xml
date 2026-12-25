@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">لغة التطبيق: %1$s</string>
     <string name="settings_language_system_default">افتراضي النظام</string>
     <string name="settings_language_dialog_title">اختر اللغة</string>
+    <string name="settings_language_search_hint">البحث عن لغة</string>
+    <string name="settings_language_search_empty">لا توجد لغات مطابقة</string>
     <string name="settings_section_misc">أخرى</string>
     <string name="settings_section_notification">الإشعارات</string>
     <string name="settings_hide_notification_toggle">الإشعار الدائم</string>

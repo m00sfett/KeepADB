@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">Bahasa Aplikasi: %1$s</string>
     <string name="settings_language_system_default">Default sistem</string>
     <string name="settings_language_dialog_title">Pilih Bahasa</string>
+    <string name="settings_language_search_hint">Cari bahasa</string>
+    <string name="settings_language_search_empty">Tidak ada bahasa yang cocok</string>
     <string name="settings_section_misc">Lainnya</string>
     <string name="settings_section_notification">Notifikasi</string>
     <string name="settings_hide_notification_toggle">Notifikasi persisten</string>

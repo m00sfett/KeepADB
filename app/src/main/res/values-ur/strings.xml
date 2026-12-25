@@ -169,6 +169,8 @@
     <string name="settings_language_accessibility">ایپ کی زبان: %1$s</string>
     <string name="settings_language_system_default">سسٹم ڈیفالٹ</string>
     <string name="settings_language_dialog_title">زبان منتخب کریں</string>
+    <string name="settings_language_search_hint">زبان تلاش کریں</string>
+    <string name="settings_language_search_empty">کوئی مماثل زبان نہیں ملی</string>
     <string name="settings_diagnostics_title">تشخیص اور دیکھ بھال</string>
     <string name="settings_diagnostics_subtext">اس آلے پر آخری 128 ترمیم شدہ ایونٹس محفوظ رکھتا ہے۔ برآمد کرنے سے Android کی شیئر شیٹ کھلتی ہے۔</string>
     <string name="settings_diagnostics_export">تشخیص برآمد کریں</string>

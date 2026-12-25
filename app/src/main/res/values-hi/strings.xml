@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">ऐप की भाषा: %1$s</string>
     <string name="settings_language_system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="settings_language_dialog_title">भाषा चुनें</string>
+    <string name="settings_language_search_hint">भाषा खोजें</string>
+    <string name="settings_language_search_empty">कोई मेल खाने वाली भाषा नहीं</string>
     <string name="settings_section_misc">अन्य</string>
     <string name="settings_section_notification">सूचना</string>
     <string name="settings_hide_notification_toggle">स्थायी सूचना</string>

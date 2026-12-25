@@ -169,6 +169,8 @@
     <string name="settings_language_accessibility">زبان برنامه: %1$s</string>
     <string name="settings_language_system_default">پیش‌فرض سیستم</string>
     <string name="settings_language_dialog_title">انتخاب زبان</string>
+    <string name="settings_language_search_hint">جستجوی زبان</string>
+    <string name="settings_language_search_empty">زبان منطبقی یافت نشد</string>
     <string name="settings_diagnostics_title">عیب‌یابی و نگهداری</string>
     <string name="settings_diagnostics_subtext">آخرین ۱۲۸ رویداد پالایش‌شده را در این دستگاه نگه می‌دارد. خروجی گرفتن، برگه اشتراک‌گذاری Android را باز می‌کند.</string>
     <string name="settings_diagnostics_export">خروجی گرفتن از اطلاعات عیب‌یابی</string>

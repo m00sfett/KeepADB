@@ -146,6 +146,8 @@
     <string name="settings_language_accessibility">Мова програми: %1$s</string>
     <string name="settings_language_system_default">Системна за замовчуванням</string>
     <string name="settings_language_dialog_title">Виберіть мову</string>
+    <string name="settings_language_search_hint">Пошук мови</string>
+    <string name="settings_language_search_empty">Відповідних мов не знайдено</string>
     <string name="settings_section_misc">Інше</string>
     <string name="settings_section_notification">Сповіщення</string>
     <string name="settings_hide_notification_toggle">Постійне сповіщення</string>

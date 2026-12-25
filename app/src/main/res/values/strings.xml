@@ -177,6 +177,8 @@
     <string name="settings_language_accessibility">App Language: %1$s</string>
     <string name="settings_language_system_default">System default</string>
     <string name="settings_language_dialog_title">Select Language</string>
+    <string name="settings_language_search_hint">Search language</string>
+    <string name="settings_language_search_empty">No matching languages</string>
     <string name="settings_diagnostics_title">Diagnostics &amp; Maintenance</string>
     <string name="settings_diagnostics_subtext">Keeps the latest 128 redacted events on this device. Export opens the Android share sheet.</string>
     <string name="settings_diagnostics_export">Export diagnostics</string>

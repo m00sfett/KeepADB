@@ -8,7 +8,13 @@ import android.content.res.Resources;
 import android.os.Build;
 import android.os.LocaleList;
 
+import java.text.Collator;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Helper for managing in-app language selection and per-app locales. */
 public final class KeepADBLocaleHelper {
@@ -56,7 +62,158 @@ public final class KeepADBLocaleHelper {
             new LanguageItem("hr", "Hrvatski")
     };
 
+    private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{M}+");
+    private static final String SYSTEM_DEFAULT_ENGLISH = "system default";
+
     private KeepADBLocaleHelper() {}
+
+    /**
+     * Returns all non-default supported languages sorted deterministically by endonym using
+     * {@link Locale#ROOT} collation, independent of the device or app locale.
+     */
+    static List<LanguageItem> getOrderedLanguages() {
+        List<LanguageItem> ordered = new ArrayList<>(SUPPORTED_LANGUAGES.length - 1);
+        for (LanguageItem item : SUPPORTED_LANGUAGES) {
+            if (!item.tag.isEmpty()) {
+                ordered.add(item);
+            }
+        }
+        Collator collator = Collator.getInstance(Locale.ROOT);
+        ordered.sort((a, b) -> {
+            int cmp = collator.compare(a.endonym, b.endonym);
+            if (cmp != 0) {
+                return cmp;
+            }
+            return a.tag.compareToIgnoreCase(b.tag);
+        });
+        return Collections.unmodifiableList(ordered);
+    }
+
+    /**
+     * Returns the display name of {@code tag} in the current app locale, title-casing a leading
+     * lowercase code point when needed. Returns an empty string if the name is empty or matches
+     * the language's endonym.
+     */
+    static String getLocalizedDisplayName(Context context, String tag) {
+        if (tag == null || tag.isEmpty()) {
+            return "";
+        }
+        String localized = getRawLocalizedDisplayName(context, tag);
+        if (localized.isEmpty()) {
+            return "";
+        }
+        String endonym = findEndonym(tag);
+        if (!endonym.isEmpty()
+                && normalizeSearchText(localized).equals(normalizeSearchText(endonym))) {
+            return "";
+        }
+        return localized;
+    }
+
+    static String getEnglishDisplayName(String tag) {
+        if (tag == null || tag.isEmpty()) {
+            return "";
+        }
+        return Locale.forLanguageTag(tag).getDisplayName(Locale.ENGLISH);
+    }
+
+    static boolean matchesQuery(Context context, LanguageItem item, String query) {
+        if (item == null) {
+            return false;
+        }
+        String normalizedQuery = normalizeSearchText(query);
+        if (normalizedQuery.isEmpty()) {
+            return true;
+        }
+        if (containsNormalized(item.endonym, normalizedQuery)) {
+            return true;
+        }
+        if (containsNormalized(getRawLocalizedDisplayName(context, item.tag), normalizedQuery)) {
+            return true;
+        }
+        if (containsNormalized(getEnglishDisplayName(item.tag), normalizedQuery)) {
+            return true;
+        }
+        if (containsNormalized(item.tag, normalizedQuery)) {
+            return true;
+        }
+        if ("fil".equalsIgnoreCase(item.tag) && "tl".contains(normalizedQuery)) {
+            return true;
+        }
+        return "id".equalsIgnoreCase(item.tag) && "in".contains(normalizedQuery);
+    }
+
+    static boolean matchesSystemDefault(Context context, String query) {
+        String normalizedQuery = normalizeSearchText(query);
+        if (normalizedQuery.isEmpty()) {
+            return true;
+        }
+        if (context != null
+                && containsNormalized(
+                        context.getString(R.string.settings_language_system_default),
+                        normalizedQuery)) {
+            return true;
+        }
+        return containsNormalized(SYSTEM_DEFAULT_ENGLISH, normalizedQuery);
+    }
+
+    private static String getRawLocalizedDisplayName(Context context, String tag) {
+        if (tag == null || tag.isEmpty()) {
+            return "";
+        }
+        Locale appLocale = getCurrentLocale(context);
+        String raw = Locale.forLanguageTag(tag).getDisplayName(appLocale);
+        return capitalizeFirst(raw, appLocale);
+    }
+
+    private static Locale getCurrentLocale(Context context) {
+        if (context != null) {
+            LocaleList locales = context.getResources().getConfiguration().getLocales();
+            if (!locales.isEmpty()) {
+                return locales.get(0);
+            }
+        }
+        return Locale.getDefault();
+    }
+
+    private static String findEndonym(String tag) {
+        for (LanguageItem item : SUPPORTED_LANGUAGES) {
+            if (!item.tag.isEmpty() && isMatchingLocaleTag(item.tag, tag)) {
+                return item.endonym;
+            }
+        }
+        return "";
+    }
+
+    private static String capitalizeFirst(String text, Locale locale) {
+        if (text == null || text.isEmpty()) {
+            return "";
+        }
+        int firstCodePoint = text.codePointAt(0);
+        if (!Character.isLowerCase(firstCodePoint)) {
+            return text;
+        }
+        int charCount = Character.charCount(firstCodePoint);
+        String first = new String(Character.toChars(firstCodePoint));
+        return first.toUpperCase(locale) + text.substring(charCount);
+    }
+
+    private static boolean containsNormalized(String candidate, String normalizedQuery) {
+        return normalizeSearchText(candidate).contains(normalizedQuery);
+    }
+
+    private static String normalizeSearchText(String text) {
+        if (text == null) {
+            return "";
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        String decomposed = Normalizer.normalize(trimmed, Normalizer.Form.NFD);
+        String stripped = COMBINING_MARKS.matcher(decomposed).replaceAll("");
+        return stripped.toLowerCase(Locale.ROOT);
+    }
 
     public static String getSelectedLanguageTag(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

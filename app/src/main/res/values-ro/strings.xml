@@ -174,6 +174,8 @@
     <string name="settings_language_accessibility">Limba aplicației: %1$s</string>
     <string name="settings_language_system_default">Implicită de sistem</string>
     <string name="settings_language_dialog_title">Selectează limba</string>
+    <string name="settings_language_search_hint">Caută limba</string>
+    <string name="settings_language_search_empty">Nicio limbă potrivită</string>
     <string name="settings_diagnostics_title">Diagnosticare și mentenanță</string>
     <string name="settings_diagnostics_subtext">Păstrează ultimele 128 de evenimente cenzurate pe acest dispozitiv. Exportul deschide foaia de distribuire Android.</string>
     <string name="settings_diagnostics_export">Exportă diagnosticul</string>
