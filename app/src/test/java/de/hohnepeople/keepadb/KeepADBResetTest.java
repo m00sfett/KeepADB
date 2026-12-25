@@ -775,6 +775,19 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void anActivationUnderWayMakesTheFailedCloseOutOfDate() {
+        openFixedPort(false);
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        deliver(nextStart());
+        runWorker();
+        org.robolectric.util.ReflectionHelpers.<java.util.concurrent.atomic.AtomicInteger>
+                getStaticField(KeepADBFixedPort.class, "ACTIVATING").set(1);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(0, cleared);
+    }
+
+    @Test
     public void anUnexpectedErrorWhileClosingCountsAsAFailedClose() {
         openFixedPort(true);
         closingError = new IllegalStateException("keystore");

@@ -78,20 +78,7 @@ final class KeepADBResetDialog {
         content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(side, 0, side, 0);
-        ScrollView scroll = new ScrollView(activity) {
-            /** Android gives a long text the room of stacked buttons, which are then cut off. */
-            @Override
-            protected void onMeasure(int width, int height) {
-                if (dialog != null && MeasureSpec.getMode(height) != MeasureSpec.UNSPECIFIED) {
-                    View bar = (View) dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
-                    int room = MeasureSpec.getSize(height);
-                    int cut = Math.max(0, bar.getMeasuredHeight() - bar.getMinimumHeight());
-                    height = MeasureSpec.makeMeasureSpec(Math.max(room / 2, room - cut),
-                            MeasureSpec.AT_MOST);
-                }
-                super.onMeasure(width, height);
-            }
-        };
+        ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
         // The buttons get their text and their action in render(): they must not close the dialog.
         AlertDialog created = new AlertDialog(activity) {
@@ -111,8 +98,19 @@ final class KeepADBResetDialog {
         KeepADBTouchGuard.showGuarded(created);
         KeepADBTouchGuard.guard(created.getButton(AlertDialog.BUTTON_NEUTRAL));
         created.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> cancel());
+        keepButtonsVisible(created);
         KeepADBResetService.observe(observer);
         render();
+    }
+
+    /** Android gives a long text the room of stacked buttons, unless their panel claims it. */
+    private static void keepButtonsVisible(AlertDialog created) {
+        View bar = (View) created.getButton(AlertDialog.BUTTON_NEGATIVE).getParent();
+        View panel = (View) bar.getParent();
+        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int claim = Math.min(b - t, bar.getRootView().getHeight() / 2);
+            if (claim != panel.getMinimumHeight()) panel.post(() -> panel.setMinimumHeight(claim));
+        });
     }
 
     private void button(AlertDialog created, int which, int textRes) {
@@ -277,7 +275,8 @@ final class KeepADBResetDialog {
     /** Closing just failed, and nothing has closed or opened the port since. */
     private boolean portStaysOpen(KeepADBResetService.Status status) {
         return status.phase == Phase.FAILED && status.port
-                && KeepADBFixedPort.isTeardownFailed(activity);
+                && KeepADBFixedPort.isTeardownFailed(activity)
+                && !KeepADBFixedPort.isActivating();
     }
 
     /**
