@@ -108,6 +108,8 @@ public class KeepADBWidgetViewsTest {
                 return new int[] {220, 89};
             case STACK:
                 return new int[] {114, 150};
+            case STRIP_LOW:
+                return new int[] {296, 72};
             case STRIP:
                 return new int[] {296, 89};
             case GRID:
@@ -160,8 +162,8 @@ public class KeepADBWidgetViewsTest {
         assertEquals(Arrays.asList(Action.ADB), actions(context, render(defaults, SizeClass.HERO)));
         assertEquals(Arrays.asList(Action.ADB, Action.KEEP_ALIVE),
                 actions(context, render(defaults, SizeClass.ROW1)));
-        for (SizeClass sizeClass : new SizeClass[] {SizeClass.ROW2, SizeClass.STACK, SizeClass.STRIP,
-                SizeClass.GRID, SizeClass.PANEL}) {
+        for (SizeClass sizeClass : new SizeClass[] {SizeClass.ROW2, SizeClass.STACK,
+                SizeClass.STRIP_LOW, SizeClass.STRIP, SizeClass.GRID, SizeClass.PANEL}) {
             assertEquals(sizeClass.name(),
                     Arrays.asList(Action.ADB, Action.KEEP_ALIVE, Action.WEBHOOK_SYNC),
                     actions(context, render(defaults, sizeClass)));
@@ -204,7 +206,8 @@ public class KeepADBWidgetViewsTest {
         assertEquals(name(R.string.endpoint_port_only, PORT), port(l));
 
         // The other controls: square buttons (no text), upright tiles, pills.
-        for (SizeClass sizeClass : new SizeClass[] {SizeClass.ROW2, SizeClass.STACK}) {
+        for (SizeClass sizeClass : new SizeClass[] {SizeClass.ROW2, SizeClass.STACK,
+                SizeClass.STRIP_LOW}) {
             View square = tiles(render(sizeClass)).get(1);
             assertNull(sizeClass + " square button has no label", label(square));
             assertNull(sizeClass + " square button has no state word", state(square));
@@ -414,7 +417,7 @@ public class KeepADBWidgetViewsTest {
         // The state word stands in for it in the compact shapes while there is no port.
         setAdb(false);
         for (SizeClass sizeClass : new SizeClass[] {SizeClass.HERO, SizeClass.ROW2, SizeClass.STACK,
-                SizeClass.STRIP, SizeClass.GRID}) {
+                SizeClass.STRIP_LOW, SizeClass.STRIP, SizeClass.GRID}) {
             View hero = hero(render(sizeClass));
             assertNull(sizeClass.name(), port(hero));
             assertNotNull(sizeClass.name() + " shows a word instead", state(hero));
@@ -640,9 +643,10 @@ public class KeepADBWidgetViewsTest {
         }
     }
 
-    /** The pill is the only control anatomy laid out horizontally (symbol beside the text). */
+    /** The pill is the only control anatomy with a label that is laid out horizontally. */
     private static boolean isPill(View tile) {
         return tile instanceof android.widget.LinearLayout
+                && tile.findViewById(R.id.widget_tile_label) != null
                 && ((android.widget.LinearLayout) tile).getOrientation()
                         == android.widget.LinearLayout.HORIZONTAL;
     }
@@ -702,6 +706,42 @@ public class KeepADBWidgetViewsTest {
         assertTrue("the hero grows with it", hero(high).getMeasuredHeight() > hero(low).getMeasuredHeight());
         assertEquals("the status line does not", low.findViewById(R.id.widget_status_row).getMeasuredHeight(),
                 high.findViewById(R.id.widget_status_row).getMeasuredHeight());
+    }
+
+    /**
+     * A strip only 44 dp high (Nova Launcher; 17 dp in landscape) cut the symbol and the port of
+     * the stacked hero. In the low strip they stand side by side, both as high as the hero, and the
+     * port has at least the width it has in the strip.
+     */
+    @Test
+    public void theLowStripKeepsTheSymbolAndThePortBesideEachOtherInsideTheHero() {
+        for (int[] room : new int[][] {{250, 76}, {395, 44}, {683, 17}}) {
+            View widget = renderIn(SizeClass.STRIP_LOW, room[0], room[1]);
+            View hero = hero(widget);
+            View icon = hero.findViewById(R.id.widget_tile_icon);
+            View port = hero.findViewById(R.id.widget_tile_port);
+            String where = room[0] + " x " + room[1];
+            assertEquals(where, name(R.string.endpoint_port_only, PORT), port(hero));
+            assertTrue(where + " beside the symbol", port.getLeft() >= icon.getRight());
+            assertTrue(where, port.getRight() <= hero.getWidth() - hero.getPaddingRight());
+            // Frame and gaps take 10 dp, 12 px at the test density (2.5 dp rounds up to 3 px).
+            assertEquals(where, room[1] - 12, hero.getHeight());
+            assertEquals(where, hero.getHeight(), icon.getHeight());
+            assertEquals(where, hero.getHeight(), port.getHeight());
+            for (View button : tiles(widget).subList(1, 3)) {
+                assertEquals(where, hero.getHeight(),
+                        button.findViewById(R.id.widget_tile_icon).getHeight());
+            }
+            View stacked = hero(renderIn(SizeClass.STRIP, room[0], 89));
+            assertTrue(where + " no less room for the port", port.getWidth()
+                    >= stacked.findViewById(R.id.widget_tile_port).getWidth());
+        }
+    }
+
+    private View renderIn(SizeClass sizeClass, int widthDp, int heightDp) {
+        return applyAndMeasure(context, KeepADBWidgetViews.forSize(context, WIDGET_ID,
+                KeepADBWidgetConfig.defaults(), KeepADBWidgetState.project(context, false),
+                sizeClass), widthDp, heightDp);
     }
 
     @Test

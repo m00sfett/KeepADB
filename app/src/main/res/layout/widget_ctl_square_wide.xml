@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- #912: a symbol button without text that is as wide as its slot (the stack's two buttons side
-     by side, each 52 dp high); see widget_ctl_square for the one that stays square. -->
+     by side, each 52 dp high) or as high as a low strip; see widget_ctl_square for the one that
+     stays square. The symbol shrinks in a control lower than 28 dp. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_tile"
     android:layout_width="match_parent"
@@ -16,7 +17,7 @@
     <ImageView
         android:id="@+id/widget_tile_icon"
         android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter" />
 </LinearLayout>

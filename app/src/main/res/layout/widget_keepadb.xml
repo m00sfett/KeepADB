@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- #912: the control widget in one row: the main control, then up to two square buttons
-     (about 1x1 to 3x1, the compact classes). Also the first-update state (an empty surface).
-     KeepADBWidgetViews puts the controls into the slots; only classes RemoteViews supports. -->
+     (about 1x1 to 3x1, the compact classes, and a low 4x1). Also the first-update state (an empty
+     surface). KeepADBWidgetViews puts the controls into the slots; only classes RemoteViews
+     supports. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
