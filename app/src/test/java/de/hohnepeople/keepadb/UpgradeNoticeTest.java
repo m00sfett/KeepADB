@@ -140,7 +140,8 @@ public class UpgradeNoticeTest {
     public void allSupportedTranslationsAtDoubleFontFitAndFollowIntroBody() {
         RuntimeEnvironment.setFontScale(2f);
         String[] locales = {"en", "de", "es", "fr", "it", "nl", "pt", "pl", "ru",
-                "uk", "tr", "id", "vi", "ar", "hi", "bn", "ur", "fa", "ja", "ko", "zh-rCN", "zh-rTW"};
+                "uk", "tr", "id", "vi", "ar", "hi", "bn", "ur", "fa", "ja", "ko",
+                "zh-rCN", "zh-rTW", "el", "fi", "ro", "sv"};
         String english = null;
         for (String locale : locales) {
             RuntimeEnvironment.setQualifiers(locale + "-w320dp-h640dp");

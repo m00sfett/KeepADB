@@ -1,0 +1,15 @@
+Trött på att leta i utvecklaralternativen efter varje omstart? KeepADB placerar Androids ”Trådlös felsökning” (Wifi-ADB) i Snabbinställningar och på startskärmen. Keep-Alive kan slå på det igen efter en omstart eller ett Wi-Fi-byte.
+
+Ansluta en dator
+
+Kopiera adb connect-kommandot med ett tryck. Ställ in en timer för att stänga av Wifi-ADB efter 15 minuter till 24 timmar, eller automatisera det med Tasker. Den valfria webhooken är av som standard.
+
+Nätverk och integritet
+
+Vid en ny installation är Keep-Alive av. När det aktiveras används som standard bara betrodda åtkomstpunkter. Android kan ändå be om godkännande eller aktivera felsökning på egen hand. Godkänn bara förfrågningar du förväntar dig i nätverk du litar på.
+
+Android kräver exakt platsbehörighet för att identifiera åtkomstpunkter. KeepADB läser eller lagrar inte din plats. Aviseringar visar anslutningsdetaljer som standard. Du kan dölja dem. Inga annonser eller spårning.
+
+Installation
+
+Android 11 eller senare, ingen root. Ge WRITE_SECURE_SETTINGS en gång genom att parkoppla på telefonen med konfigurationsguiden, via WebUSB på https://keepadb.roteson.de/setup eller med ADB via USB.

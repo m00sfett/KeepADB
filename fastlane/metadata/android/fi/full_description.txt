@@ -1,0 +1,15 @@
+Oletko kyllästynyt etsimään kehittäjäasetuksia jokaisen uudelleenkäynnistyksen jälkeen? KeepADB tuo Androidin ”Langaton virheenkorjaus” -toiminnon (Wifi-ADB) pika-asetuksiin ja aloitusnäytölle. Keep-Alive voi kytkeä sen takaisin päälle uudelleenkäynnistyksen tai Wi-Fi-verkon vaihdon jälkeen.
+
+Tietokoneen yhdistäminen
+
+Kopioi adb connect -komento yhdellä napautuksella. Aseta ajastin sammuttamaan Wifi-ADB 15 minuutin–24 tunnin kuluttua tai automatisoi se Taskerilla. Valinnainen Webhook on oletuksena pois päältä.
+
+Verkot ja tietosuoja
+
+Uudessa asennuksessa Keep-Alive on pois päältä. Käyttöönoton jälkeen se luottaa oletuksena vain luotettuihin tukiasemiin. Android saattaa silti pyytää hyväksyntää tai ottaa virheenkorjauksen käyttöön itsenäisesti. Hyväksy vain odottamasi pyynnöt luottamissasi verkoissa.
+
+Android vaatii tarkan sijaintiluvan tukiasemien tunnistamiseen. KeepADB ei lue tai tallenna sijaintiasi. Ilmoitukset näyttävät yhteystiedot oletuksena, mutta voit piilottaa ne. Ei mainoksia eikä seurantaa.
+
+Käyttöönotto
+
+Android 11 tai uudempi, ei vaadi rootia. Myönnä WRITE_SECURE_SETTINGS kerran parittamalla puhelimella käyttöönottoavustajan avulla, WebUSB:llä osoitteessa https://keepadb.roteson.de/setup tai ADB:llä USB:n kautta.

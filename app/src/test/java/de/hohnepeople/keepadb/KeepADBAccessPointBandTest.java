@@ -226,7 +226,7 @@ public class KeepADBAccessPointBandTest {
                 checked++;
             }
         }
-        assertEquals("English plus 21 translations", 22, checked);
+        assertEquals("English plus 25 translations", 26, checked);
     }
 
     private WifiManager wifiManager() {

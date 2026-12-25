@@ -46,7 +46,11 @@ public final class KeepADBLocaleHelper {
             new LanguageItem("ja", "日本語"),
             new LanguageItem("ko", "한국어"),
             new LanguageItem("id", "Bahasa Indonesia"),
-            new LanguageItem("vi", "Tiếng Việt")
+            new LanguageItem("vi", "Tiếng Việt"),
+            new LanguageItem("ro", "Română"),
+            new LanguageItem("sv", "Svenska"),
+            new LanguageItem("el", "Ελληνικά"),
+            new LanguageItem("fi", "Suomi")
     };
 
     private KeepADBLocaleHelper() {}
