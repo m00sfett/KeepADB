@@ -268,8 +268,7 @@ checking with `pm list packages --user` that KeepADB is installed there, and wit
 that runs `pm revoke` for `WRITE_SECURE_SETTINGS`, optionally removes the battery exemption via
 `cmd deviceidle whitelist -<own package>`, and verifies the resulting state by reading it back. It
 runs entirely client-side in the browser, serves its WebADB library from the same site (not from a
-third party), and uploads zero device data or command output. The WebUSB revoke pointer in the
-“Reset App” dialog (#1308) must only ship in a public release once `roteson-de#92` is deployed live.
+third party), and uploads zero device data or command output.
 Automatic recovery requires a Wi-Fi
 connection, Keep-Alive, and the user's most recently saved explicit intent. Android may also
 require its own confirmation; if the state is not confirmed, KeepADB waits instead of repeatedly

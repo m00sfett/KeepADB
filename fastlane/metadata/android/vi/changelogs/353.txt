@@ -1,0 +1,1 @@
+Mới: Đặt lại ứng dụng có thể thu hồi quyền hệ thống và miễn trừ pin trước khi xóa dữ liệu ứng dụng. Có thể giữ khóa ghép nối cho việc này (kém an toàn hơn, mặc định tắt). KeepADB có thêm mười ngôn ngữ và mục chọn ngôn ngữ có tìm kiếm. Đã sửa: lệnh cấp quyền cho hồ sơ công việc, cổng bị cắt trong tiện ích rộng và thấp, cùng căn lề văn bản viết từ phải sang trái.
