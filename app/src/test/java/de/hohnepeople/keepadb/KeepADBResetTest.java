@@ -665,7 +665,7 @@ public class KeepADBResetTest {
         openFixedPort(true);
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // at work: only Cancel
         idle();
-        assertTrue("no empty room left behind", bar.getHeight() < stacked);
+        assertTrue("no empty room left behind", bar.getHeight() < stacked * 2 / 3);
     }
 
     // ---- The fixed port (#1293) -----------------------------------------------------------------
