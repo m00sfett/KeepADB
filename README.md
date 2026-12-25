@@ -1,6 +1,7 @@
 <h1 align="center"><img src="docs/banner.png" alt="KeepADB: Wifi-ADB, always reachable" width="100%"></h1>
 
 [![Current Stable](https://img.shields.io/github/v/release/m00sfett/KeepADB?label=Current%20Stable&color=brightgreen)](https://github.com/m00sfett/KeepADB/releases/latest)
+[![Current Pre-Release](https://img.shields.io/github/v/release/m00sfett/KeepADB?include_prereleases&filter=*-*&label=Current%20Pre-Release&color=orange)](https://github.com/m00sfett/KeepADB/releases?q=prerelease%3Atrue)
 [![F-Droid](https://img.shields.io/f-droid/v/de.hohnepeople.keepadb.svg)](https://f-droid.org/packages/de.hohnepeople.keepadb/)
 
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPLv3%20or%20later-blue.svg)](LICENSE)
