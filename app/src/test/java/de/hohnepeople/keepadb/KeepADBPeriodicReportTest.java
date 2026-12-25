@@ -176,7 +176,7 @@ public class KeepADBPeriodicReportTest {
                 }
             }
         }
-        assertEquals("English plus 18 translations", 19, files);
+        assertEquals("English plus 21 translations", 22, files);
         assertEquals("Every 4 hours (default)",
                 context.getString(R.string.settings_webhook_periodic_interval_4h));
     }

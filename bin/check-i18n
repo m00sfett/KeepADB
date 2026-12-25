@@ -81,8 +81,8 @@ ALLOWLIST = {
     # ("Синхронизация Webhook", "Webhook 同期", "مزامنة Webhook"). Hindi and
     # Korean transliterate it instead and are therefore NOT listed here.
     "webhook_status_title": {
-        "ar", "de", "es", "fr", "in", "it", "ja", "nl",
-        "pl", "pt", "ru", "tr", "uk", "vi", "zh-rCN", "zh-rTW",
+        "ar", "de", "es", "fa", "fr", "in", "it", "ja", "nl",
+        "pl", "pt", "ru", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW",
     },
     # #1000: time units of the Wifi-ADB timer. "min" and "h" are the standard abbreviations in
     # these languages (SI symbols in French, Spanish, Italian and Portuguese; "min" also in Dutch
@@ -91,7 +91,7 @@ ALLOWLIST = {
     "timer_remaining_minutes": {"es", "fr", "it", "nl", "pl", "pt"},  # "%1$d min"
     "timer_remaining_hours_minutes": {"es", "fr", "it", "pt"},    # "%1$d h %2$d min"
     # #1036: "URL" is the same abbreviation in these languages (French spaces the colon).
-    "webhook_status_url": {"ar", "de", "es", "hi", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "vi", "zh-rCN", "zh-rTW"},
+    "webhook_status_url": {"ar", "bn", "de", "es", "fa", "hi", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW"},
     "timer_duration_15m": {"es", "fr", "it", "nl", "pl", "pt"},   # "15 min"
     "timer_duration_30m": {"es", "fr", "it", "nl", "pl", "pt"},   # "30 min"
     "timer_duration_1h": {"es", "fr", "it", "pt"},                # "1 h"
@@ -114,16 +114,16 @@ ALLOWLIST = {
     # Overview widget (#913): "Wi-Fi" is the system's own term in most languages (German and
     # Simplified Chinese say "WLAN", Dutch "Wifi", Hindi transliterates); "Webhook" as above.
     "overview_label_wifi": {
-        "ar", "es", "fr", "in", "it", "ja", "ko", "pl",
-        "pt", "ru", "tr", "uk", "vi", "zh-rTW",
+        "ar", "bn", "es", "fa", "fr", "in", "it", "ja", "ko", "pl",
+        "pt", "ru", "tr", "uk", "ur", "vi", "zh-rTW",
     },
     "overview_label_webhook": {
-        "ar", "de", "es", "fr", "in", "it", "ja", "nl",
-        "pl", "pt", "ru", "tr", "uk", "vi", "zh-rCN", "zh-rTW",
+        "ar", "de", "es", "fa", "fr", "in", "it", "ja", "nl",
+        "pl", "pt", "ru", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW",
     },
     # Widget port description (#912): "port" is the same word in these languages.
     "widget_description_port_format": {"fr", "in", "pl"},
-    "settings_webhook_url_label": {"ja"},   # "Webhook URL" is the idiomatic Japanese form
+    "settings_webhook_url_label": {"fa", "ja", "ur"},   # "Webhook URL" is the idiomatic Japanese/Persian/Urdu form
     "settings_section_version": {"de", "fr"},   # "Version" is the correct German and French word
     "background_location_dialog_later": {"nl"},  # "Later" is the correct Dutch word (#644)
     "onboarding_later": {"nl"},                  # "Later" is the correct Dutch word (#761)
@@ -140,14 +140,14 @@ ALLOWLIST = {
     # (comma in most European languages), so only the languages that keep the point are listed.
     "network_bssid_with_band": ALL_LANGUAGES,    # pure format string "%1$s (%2$s)"
     "network_band_5": {
-        "de", "es", "fr", "hi", "in", "it", "ja", "ko", "nl",
+        "bn", "de", "es", "fa", "fr", "hi", "in", "it", "ja", "ko", "nl",
         "pl", "pt", "tr", "vi", "zh-rCN", "zh-rTW",
     },
     "network_band_6": {
-        "de", "es", "fr", "hi", "in", "it", "ja", "ko", "nl",
+        "bn", "de", "es", "fa", "fr", "hi", "in", "it", "ja", "ko", "nl",
         "pl", "pt", "tr", "vi", "zh-rCN", "zh-rTW",
     },
-    "network_band_24": {"hi", "ja", "ko", "zh-rCN", "zh-rTW"},  # these keep the decimal point
+    "network_band_24": {"bn", "fa", "hi", "ja", "ko", "zh-rCN", "zh-rTW"},  # these keep the decimal point
 }
 
 # #1185: not \b, which also matches the hyphen in <string-array>.

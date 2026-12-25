@@ -22,8 +22,8 @@ import org.robolectric.annotation.Config;
 public class KeepADBDebugBrandLabelTest {
 
     private static final String[] LOCALES = {
-            "en", "ar", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "ru",
-            "tr", "uk", "vi", "zh-rCN", "zh-rTW"};
+            "en", "ar", "bn", "de", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "nl", "pl",
+            "pt", "ru", "tr", "uk", "ur", "vi", "zh-rCN", "zh-rTW"};
 
     @Test
     public void debugBrandLabelCarriesPrefixInEveryLocale() {

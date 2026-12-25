@@ -215,6 +215,36 @@ public class KeepADBResourceContractTest {
                 resourcesFor("hi").getQuantityString(R.plurals.warnings_count, 11, 11));
         assertEquals("सुरक्षा चेतावनियाँ: 21 सक्रिय कारण",
                 resourcesFor("hi").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("নিরাপত্তা সতর্কতা: ১টি সক্রিয় কারণ",
+                resourcesFor("bn").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("নিরাপত্তা সতর্কতা: ২টি সক্রিয় কারণ",
+                resourcesFor("bn").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("নিরাপত্তা সতর্কতা: ৫টি সক্রিয় কারণ",
+                resourcesFor("bn").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("নিরাপত্তা সতর্কতা: ১১টি সক্রিয় কারণ",
+                resourcesFor("bn").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("নিরাপত্তা সতর্কতা: ২১টি সক্রিয় কারণ",
+                resourcesFor("bn").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("سیکیورٹی تنبیہات: 1 فعال وجہ",
+                resourcesFor("ur").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("سیکیورٹی تنبیہات: 2 فعال وجوہات",
+                resourcesFor("ur").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("سیکیورٹی تنبیہات: 5 فعال وجوہات",
+                resourcesFor("ur").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("سیکیورٹی تنبیہات: 11 فعال وجوہات",
+                resourcesFor("ur").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("سیکیورٹی تنبیہات: 21 فعال وجوہات",
+                resourcesFor("ur").getQuantityString(R.plurals.warnings_count, 21, 21));
+        assertEquals("هشدارهای امنیتی: ۱ دلیل فعال",
+                resourcesFor("fa").getQuantityString(R.plurals.warnings_count, 1, 1));
+        assertEquals("هشدارهای امنیتی: ۲ دلیل فعال",
+                resourcesFor("fa").getQuantityString(R.plurals.warnings_count, 2, 2));
+        assertEquals("هشدارهای امنیتی: ۵ دلیل فعال",
+                resourcesFor("fa").getQuantityString(R.plurals.warnings_count, 5, 5));
+        assertEquals("هشدارهای امنیتی: ۱۱ دلیل فعال",
+                resourcesFor("fa").getQuantityString(R.plurals.warnings_count, 11, 11));
+        assertEquals("هشدارهای امنیتی: ۲۱ دلیل فعال",
+                resourcesFor("fa").getQuantityString(R.plurals.warnings_count, 21, 21));
         assertEquals("Güvenlik uyarıları: 1 etkin neden",
                 resourcesFor("tr").getQuantityString(R.plurals.warnings_count, 1, 1));
         assertEquals("Güvenlik uyarıları: 2 etkin neden",
@@ -368,6 +398,9 @@ public class KeepADBResourceContractTest {
         phrases.put("tr", "Her zaman izin ver");
         phrases.put("ar", "السماح طوال الوقت");
         phrases.put("hi", "हर समय अनुमति दें");
+        phrases.put("bn", "সর্বদা অনুমতি দিন");
+        phrases.put("ur", "ہر وقت اجازت دیں");
+        phrases.put("fa", "همیشه مجاز");
         phrases.put("zh-CN", "始终允许");
         phrases.put("zh-TW", "一律允許");
         phrases.put("ja", "常に許可");
@@ -860,6 +893,9 @@ public class KeepADBResourceContractTest {
         result.put("tr", "tr");
         result.put("ar", "ar");
         result.put("hi", "hi");
+        result.put("bn", "bn");
+        result.put("ur", "ur");
+        result.put("fa", "fa");
         result.put("zh-CN", "zh-rCN");
         result.put("zh-TW", "zh-rTW");
         result.put("ja", "ja");
