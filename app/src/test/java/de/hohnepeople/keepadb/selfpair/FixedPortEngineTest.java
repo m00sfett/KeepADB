@@ -129,7 +129,8 @@ public class FixedPortEngineTest {
         keys.create();
         keys.delete();
         assertNull(keys.load());
-        FixedPortResult result = engine.activate(5555, Collections.singletonList(40000), null);
+        FixedPortResult result = engine.activate(freePort(LOOPBACK), Collections.singletonList(40000),
+                null);
         assertEquals(FixedPortResult.Status.ACTIVATION_FAILED, result.status);
         assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, result.reason);
     }
@@ -142,9 +143,9 @@ public class FixedPortEngineTest {
     // ------------------------------------------------------------ activation
 
     @Test
-    public void withoutATlsPortThereIsNoChannel() {
+    public void withoutATlsPortThereIsNoChannel() throws Exception {
         keys.create();
-        FixedPortResult result = engine.activate(5555, Collections.emptyList(), null);
+        FixedPortResult result = engine.activate(freePort(LOOPBACK), Collections.emptyList(), null);
         assertEquals(FixedPortResult.Reason.NO_TLS_PORT, result.reason);
         assertFalse(result.portMayBeOpen());
     }
@@ -289,8 +290,8 @@ public class FixedPortEngineTest {
         keys.create();
         ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
                 ScriptedAdbServer.Auth.REJECT, ScriptedAdbServer.Reply.RESTART, service -> { }));
-        FixedPortResult result = engine.activate(5555, Collections.singletonList(tls.port()),
-                null);
+        FixedPortResult result = engine.activate(freePort(LOOPBACK),
+                Collections.singletonList(tls.port()), null);
         assertEquals(FixedPortResult.Status.ACTIVATION_FAILED, result.status);
         assertEquals(FixedPortResult.Reason.NEEDS_REPAIR, result.reason);
         assertTrue(tls.services.isEmpty());
@@ -300,7 +301,7 @@ public class FixedPortEngineTest {
     @Test(timeout = 30_000)
     public void unreachableTlsPortIsReported() throws Exception {
         keys.create();
-        FixedPortResult result = engine.activate(5555,
+        FixedPortResult result = engine.activate(freePort(LOOPBACK),
                 Collections.singletonList(freePort(LOOPBACK)), null);
         assertEquals(FixedPortResult.Reason.NOT_REACHABLE, result.reason);
     }
@@ -310,8 +311,8 @@ public class FixedPortEngineTest {
         keys.create();
         ScriptedAdbServer tls = start(ScriptedAdbServer.tls(LOOPBACK,
                 ScriptedAdbServer.Auth.ACCEPT, ScriptedAdbServer.Reply.ERROR, service -> { }));
-        FixedPortResult result = engine.activate(5555, Collections.singletonList(tls.port()),
-                null);
+        FixedPortResult result = engine.activate(freePort(LOOPBACK),
+                Collections.singletonList(tls.port()), null);
         assertEquals(FixedPortResult.Reason.REFUSED, result.reason);
     }
 
