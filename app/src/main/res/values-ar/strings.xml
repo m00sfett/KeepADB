@@ -170,7 +170,9 @@
     <string name="reset_item_battery">الاستثناء من تحسين البطارية</string>
     <string name="reset_item_wifi_adb_off">إيقاف Wifi-ADB بعد ذلك</string>
     <string name="reset_key_ready">يستخدم KeepADB لهذا مفتاح الاقتران المحفوظ. يمكنك بعد ذلك إزالة الإدخال «KeepADB-reset» ضمن الأجهزة المقترنة.</string>
-    <string name="reset_key_missing">لا يسمح Android للتطبيق بالتخلي عن هذه الأذونات بنفسه، ولا يوجد مفتاح اقتران صالح للاستخدام، مثلًا لأن الإذن مُنح من حاسوب أو لأن المفتاح لم يُحتفظ به. يمكن لـ KeepADB الاقتران الآن مرة واحدة بهذا الهاتف، ويمكنك بعد ذلك إزالة إدخاله «KeepADB» ضمن الأجهزة المقترنة. أو احذف بيانات التطبيق فقط ونفّذ هذا على حاسوب:</string>
+    <string name="reset_key_missing">لا يسمح Android للتطبيق بالتخلي عن هذه الأذونات بنفسه، ولا يوجد مفتاح اقتران صالح للاستخدام، مثلًا لأن الإذن مُنح من حاسوب أو لأن المفتاح لم يُحتفظ به. يمكن لـ KeepADB الاقتران الآن مرة واحدة بهذا الهاتف، ويمكنك بعد ذلك إزالة إدخاله «KeepADB» ضمن الأجهزة المقترنة. أو احذف بيانات التطبيق فقط ونفّذ هذا على حاسوب عبر USB (مع تفعيل تصحيح أخطاء USB) أو عبر Wifi-ADB:</string>
+    <string name="reset_computer_fallback">أو احذف بيانات التطبيق فقط ونفّذ هذا على حاسوب عبر USB (مع تفعيل تصحيح أخطاء USB) أو عبر Wifi-ADB:</string>
+    <string name="reset_webusb_hint">لسحب إذن النظام من المتصفح عبر USB، افتح keepadb.roteson.de/setup في Chrome أو Edge.</string>
     <string name="reset_action_pair">الاقتران وإعادة الضبط</string>
     <string name="reset_action_app_only">بيانات التطبيق فقط</string>
     <string name="reset_status_working">جارٍ سحب الإذن…</string>

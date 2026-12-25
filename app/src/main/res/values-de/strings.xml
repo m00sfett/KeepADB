@@ -183,7 +183,9 @@
     <string name="reset_item_battery">Ausnahme von der Akkuoptimierung</string>
     <string name="reset_item_wifi_adb_off">Wifi-ADB danach ausschalten</string>
     <string name="reset_key_ready">KeepADB nutzt dafür den gespeicherten Kopplungsschlüssel. Danach kannst du den Eintrag „KeepADB-reset“ unter den gekoppelten Geräten entfernen.</string>
-    <string name="reset_key_missing">Android lässt eine App das nicht selbst zurückgeben, und es gibt keinen brauchbaren Kopplungsschlüssel, zum Beispiel weil die Freigabe vom Computer kam oder der Schlüssel nicht behalten wurde. KeepADB kann sich jetzt einmal mit diesem Telefon koppeln; den Eintrag „KeepADB“ unter den gekoppelten Geräten kannst du danach entfernen. Oder du löschst nur die App-Daten und führst das hier an einem Computer aus:</string>
+    <string name="reset_key_missing">Android lässt eine App das nicht selbst zurückgeben, und es gibt keinen brauchbaren Kopplungsschlüssel, zum Beispiel weil die Freigabe vom Computer kam oder der Schlüssel nicht behalten wurde. KeepADB kann sich jetzt einmal mit diesem Telefon koppeln; den Eintrag „KeepADB“ unter den gekoppelten Geräten kannst du danach entfernen. Oder du löschst nur die App-Daten und führst das hier an einem Computer per USB (mit aktiviertem USB-Debugging) oder Wifi-ADB aus:</string>
+    <string name="reset_computer_fallback">Oder du löschst nur die App-Daten und führst das hier an einem Computer per USB (mit aktiviertem USB-Debugging) oder Wifi-ADB aus:</string>
+    <string name="reset_webusb_hint">Um die Systemberechtigung im Browser per USB zu widerrufen, öffne keepadb.roteson.de/setup in Chrome oder Edge.</string>
     <string name="reset_action_pair">Koppeln und zurücksetzen</string>
     <string name="reset_action_app_only">Nur App-Daten</string>
     <string name="reset_status_working">Zugriff wird zurückgenommen…</string>

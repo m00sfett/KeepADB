@@ -170,7 +170,9 @@
     <string name="reset_item_battery">बैटरी ऑप्टिमाइज़ेशन से छूट</string>
     <string name="reset_item_wifi_adb_off">इसके बाद Wifi-ADB बंद करें</string>
     <string name="reset_key_ready">KeepADB इसके लिए सेव की गई पेयरिंग कुंजी का उपयोग करता है। इसके बाद आप पेयर किए गए डिवाइस में “KeepADB-reset” की प्रविष्टि हटा सकते हैं।</string>
-    <string name="reset_key_missing">Android किसी ऐप को ये अनुमतियाँ खुद छोड़ने नहीं देता और उपयोग लायक कोई पेयरिंग कुंजी नहीं है, जैसे कि इसलिए कि अनुमति कंप्यूटर से दी गई थी या कुंजी रखी नहीं गई। KeepADB अभी इस फ़ोन से एक बार पेयर हो सकता है; पेयर किए गए डिवाइस में उसकी “KeepADB” प्रविष्टि आप बाद में हटा सकते हैं। या केवल ऐप डेटा मिटाएँ और इसे कंप्यूटर पर चलाएँ:</string>
+    <string name="reset_key_missing">Android किसी ऐप को ये अनुमतियाँ खुद छोड़ने नहीं देता और उपयोग लायक कोई पेयरिंग कुंजी नहीं है, जैसे कि इसलिए कि अनुमति कंप्यूटर से दी गई थी या कुंजी रखी नहीं गई। KeepADB अभी इस फ़ोन से एक बार पेयर हो सकता है; पेयर किए गए डिवाइस में उसकी “KeepADB” प्रविष्टि आप बाद में हटा सकते हैं। या केवल ऐप डेटा मिटाएँ और इसे कंप्यूटर पर USB (USB डीबगिंग चालू रखकर) या Wifi-ADB के ज़रिए चलाएँ:</string>
+    <string name="reset_computer_fallback">या केवल ऐप डेटा मिटाएँ और इसे कंप्यूटर पर USB (USB डीबगिंग चालू रखकर) या Wifi-ADB के ज़रिए चलाएँ:</string>
+    <string name="reset_webusb_hint">ब्राउज़र में USB के ज़रिए सिस्टम अनुमति वापस लेने के लिए Chrome या Edge में keepadb.roteson.de/setup खोलें।</string>
     <string name="reset_action_pair">पेयर करके रीसेट करें</string>
     <string name="reset_action_app_only">केवल ऐप डेटा</string>
     <string name="reset_status_working">ऐक्सेस वापस लिया जा रहा है…</string>

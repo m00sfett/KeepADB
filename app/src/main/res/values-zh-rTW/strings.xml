@@ -170,7 +170,9 @@
     <string name="reset_item_battery">電池最佳化豁免</string>
     <string name="reset_item_wifi_adb_off">之後關閉 Wifi-ADB</string>
     <string name="reset_key_ready">KeepADB 會使用已儲存的配對金鑰。完成後，你可以移除已配對裝置中的「KeepADB-reset」項目。</string>
-    <string name="reset_key_missing">Android 不允許應用程式自行放棄這些權限，而且沒有可用的配對金鑰，例如權限是從電腦授予的，或金鑰未保留。KeepADB 現在可以與這支手機配對一次；之後可以移除已配對裝置中的「KeepADB」項目。或者只刪除應用程式資料，並在電腦上執行：</string>
+    <string name="reset_key_missing">Android 不允許應用程式自行放棄這些權限，而且沒有可用的配對金鑰，例如權限是從電腦授予的，或金鑰未保留。KeepADB 現在可以與這支手機配對一次；之後可以移除已配對裝置中的「KeepADB」項目。或者只刪除應用程式資料，並在電腦上透過 USB（需開啟 USB 偵錯）或 Wifi-ADB 執行：</string>
+    <string name="reset_computer_fallback">或者只刪除應用程式資料，並在電腦上透過 USB（需開啟 USB 偵錯）或 Wifi-ADB 執行：</string>
+    <string name="reset_webusb_hint">要在瀏覽器中透過 USB 撤銷系統權限，請在 Chrome 或 Edge 開啟 keepadb.roteson.de/setup。</string>
     <string name="reset_action_pair">配對並重設</string>
     <string name="reset_action_app_only">僅應用程式資料</string>
     <string name="reset_status_working">正在收回權限…</string>

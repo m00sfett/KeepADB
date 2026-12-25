@@ -170,7 +170,9 @@
     <string name="reset_item_battery">バッテリー最適化の対象外設定</string>
     <string name="reset_item_wifi_adb_off">その後 Wifi-ADB をオフにする</string>
     <string name="reset_key_ready">KeepADB は保存済みのペア設定キーを使います。完了後、ペア設定済みのデバイスにある「KeepADB-reset」のエントリは削除できます。</string>
-    <string name="reset_key_missing">Android ではアプリ自身がこれらを手放すことはできず、使えるペア設定キーもありません（パソコンから権限を付与した場合や、キーを残さなかった場合など）。KeepADB は今このスマートフォンと一度だけペア設定できます。ペア設定済みのデバイスにある「KeepADB」のエントリは後で削除できます。または、アプリのデータだけを削除し、パソコンで次を実行してください:</string>
+    <string name="reset_key_missing">Android ではアプリ自身がこれらを手放すことはできず、使えるペア設定キーもありません（パソコンから権限を付与した場合や、キーを残さなかった場合など）。KeepADB は今このスマートフォンと一度だけペア設定できます。ペア設定済みのデバイスにある「KeepADB」のエントリは後で削除できます。または、アプリのデータだけを削除し、パソコンで USB 経由（USB デバッグを有効にして）または Wifi-ADB 経由で次を実行してください:</string>
+    <string name="reset_computer_fallback">または、アプリのデータだけを削除し、パソコンで USB 経由（USB デバッグを有効にして）または Wifi-ADB 経由で次を実行してください:</string>
+    <string name="reset_webusb_hint">ブラウザから USB 経由でシステム権限を取り消すには、Chrome または Edge で keepadb.roteson.de/setup を開いてください。</string>
     <string name="reset_action_pair">ペア設定してリセット</string>
     <string name="reset_action_app_only">アプリのデータのみ</string>
     <string name="reset_status_working">アクセス権を取り消しています…</string>

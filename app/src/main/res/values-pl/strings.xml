@@ -170,7 +170,9 @@
     <string name="reset_item_battery">Wyłączenie z optymalizacji baterii</string>
     <string name="reset_item_wifi_adb_off">Potem wyłącz Wifi-ADB</string>
     <string name="reset_key_ready">KeepADB użyje do tego zapisanego klucza parowania. Potem możesz usunąć wpis „KeepADB-reset” na liście sparowanych urządzeń.</string>
-    <string name="reset_key_missing">Android nie pozwala aplikacji samodzielnie z tego zrezygnować, a nie ma klucza parowania, którego można użyć, na przykład dlatego, że dostęp przyznano z komputera lub klucz nie został zachowany. KeepADB może się teraz raz sparować z tym telefonem; jego wpis „KeepADB” na liście sparowanych urządzeń możesz potem usunąć. Możesz też usunąć tylko dane aplikacji i uruchomić to na komputerze:</string>
+    <string name="reset_key_missing">Android nie pozwala aplikacji samodzielnie z tego zrezygnować, a nie ma klucza parowania, którego można użyć, na przykład dlatego, że dostęp przyznano z komputera lub klucz nie został zachowany. KeepADB może się teraz raz sparować z tym telefonem; jego wpis „KeepADB” na liście sparowanych urządzeń możesz potem usunąć. Możesz też usunąć tylko dane aplikacji i uruchomić to na komputerze przez USB (z włączonym debugowaniem USB) lub Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Możesz też usunąć tylko dane aplikacji i uruchomić to na komputerze przez USB (z włączonym debugowaniem USB) lub Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Aby cofnąć uprawnienie systemowe w przeglądarce przez USB, otwórz keepadb.roteson.de/setup w Chrome lub Edge.</string>
     <string name="reset_action_pair">Sparuj i zresetuj</string>
     <string name="reset_action_app_only">Tylko dane aplikacji</string>
     <string name="reset_status_working">Cofanie dostępu…</string>

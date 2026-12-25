@@ -170,7 +170,9 @@
     <string name="reset_item_battery">Isenção da otimização da bateria</string>
     <string name="reset_item_wifi_adb_off">Desativar o Wifi-ADB depois</string>
     <string name="reset_key_ready">O KeepADB usa para isso a chave de pareamento salva. Depois você pode remover a entrada “KeepADB-reset” em dispositivos pareados.</string>
-    <string name="reset_key_missing">O Android não permite que um app abra mão disso sozinho, e não há uma chave de pareamento utilizável, por exemplo, porque o acesso foi concedido por um computador ou a chave não foi mantida. O KeepADB pode se parear agora uma vez com este telefone; depois você pode remover a entrada “KeepADB” em dispositivos pareados. Ou exclua somente os dados do app e execute isto em um computador:</string>
+    <string name="reset_key_missing">O Android não permite que um app abra mão disso sozinho, e não há uma chave de pareamento utilizável, por exemplo, porque o acesso foi concedido por um computador ou a chave não foi mantida. O KeepADB pode se parear agora uma vez com este telefone; depois você pode remover a entrada “KeepADB” em dispositivos pareados. Ou exclua somente os dados do app e execute isto em um computador via USB (com a depuração USB ativada) ou Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Ou exclua somente os dados do app e execute isto em um computador via USB (com a depuração USB ativada) ou Wifi-ADB:</string>
+    <string name="reset_webusb_hint">Para revogar a permissão do sistema no navegador via USB, abra keepadb.roteson.de/setup no Chrome ou Edge.</string>
     <string name="reset_action_pair">Parear e redefinir</string>
     <string name="reset_action_app_only">Somente dados do app</string>
     <string name="reset_status_working">Revogando o acesso…</string>

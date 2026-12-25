@@ -30,6 +30,8 @@ import java.util.Set;
 final class KeepADBResetDialog {
     private static final String STATE_SHOWING = "settings_reset_app_showing";
     private static final String STATE_TICKED = "settings_reset_app_ticked";
+    private static final String STATE_SHOW_COMPUTER_FALLBACK =
+            "settings_reset_app_computer_fallback";
 
     private final Activity activity;
     private final Runnable observer = this::render;
@@ -39,6 +41,10 @@ final class KeepADBResetDialog {
     private LinearLayout content;
     /** Cancelled while at work: closes once nothing is left to report. */
     private boolean cancelling;
+    /** #1308: keep showing the computer/USB fallback after a failure or a cancelled run. */
+    private boolean showComputerFallback;
+    /** In-memory flag: an active run was seen while this dialog was open. */
+    private boolean observedActiveRun;
 
     KeepADBResetDialog(Activity activity) {
         this.activity = activity;
@@ -50,6 +56,7 @@ final class KeepADBResetDialog {
         ArrayList<String> names = new ArrayList<>();
         for (RevokeItem item : ticked) names.add(item.name());
         out.putStringArrayList(STATE_TICKED, names);
+        out.putBoolean(STATE_SHOW_COMPUTER_FALLBACK, showComputerFallback);
     }
 
     /** Only shows the dialog again; every action still needs the user's own tap. */
@@ -62,6 +69,7 @@ final class KeepADBResetDialog {
                 if (names.contains(item.name())) ticked.add(item);
             }
         }
+        showComputerFallback = in.getBoolean(STATE_SHOW_COMPUTER_FALLBACK, false);
         show();
     }
 
@@ -138,6 +146,8 @@ final class KeepADBResetDialog {
         destroy();
         ticked = null;
         cancelling = false;
+        showComputerFallback = false;
+        observedActiveRun = false;
     }
 
     /** At work, the first tap waits for what the attempt still has to report. */
@@ -152,6 +162,15 @@ final class KeepADBResetDialog {
         if (cancelling && status.phase == Phase.IDLE) {
             close();
             return;
+        }
+        if (status.isActive()) {
+            observedActiveRun = true;
+        } else if (observedActiveRun && status.phase == Phase.IDLE) {
+            observedActiveRun = false;
+            showComputerFallback = true;
+        }
+        if (status.phase == Phase.FAILED) {
+            showComputerFallback = true;
         }
         content.removeAllViews();
         if (status.phase == Phase.WORKING) {
@@ -173,7 +192,12 @@ final class KeepADBResetDialog {
         body(R.string.selfpair_step_2);
         body(R.string.selfpair_step_3);
         statusLine(KeepADBResetService.text(status));
-        if (status.phase == Phase.FAILED) stillActive(status);
+        if (status.phase == Phase.FAILED) {
+            stillActive(status);
+            Set<RevokeItem> fallbackItems = !status.left.isEmpty()
+                    ? status.left : currentChosen();
+            addComputerFallback(content, fallbackItems);
+        }
         buttons(0, null, status.phase == Phase.FAILED);
     }
 
@@ -238,9 +262,14 @@ final class KeepADBResetDialog {
                 pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
         if (pair) {
             plan.addView(commands(chosen));
-        } else if (failed) {
-            plan.addView(OnboardingActionSteps.button(activity,
-                    activity.getString(R.string.reset_action_pair), false, v -> start(true, chosen)));
+            addWebUsbHint(plan, chosen);
+        } else if (failed || showComputerFallback) {
+            if (failed) {
+                plan.addView(OnboardingActionSteps.button(activity,
+                        activity.getString(R.string.reset_action_pair), false,
+                        v -> start(true, chosen)));
+            }
+            addComputerFallback(plan, chosen);
         }
         buttons(pair ? R.string.reset_action_pair
                         : failed ? R.string.home_action_retry : R.string.settings_reset_app_confirm,
@@ -354,6 +383,35 @@ final class KeepADBResetDialog {
         }
         content.addView(OnboardingActionSteps.body(activity,
                 activity.getString(R.string.reset_nothing_deleted) + names));
+    }
+
+    /** Currently ticked items that are still active on the device. */
+    private Set<RevokeItem> currentChosen() {
+        Set<RevokeItem> offered = KeepADBReset.revocable(activity);
+        if (!Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
+            offered.add(RevokeItem.WIFI_ADB_OFF);
+        }
+        if (ticked != null) offered.retainAll(ticked);
+        return offered;
+    }
+
+    /** #1308: USB/Wifi-ADB commands and WebUSB pointer when on-device revocation failed or stopped. */
+    private void addComputerFallback(LinearLayout container, Set<RevokeItem> items) {
+        if (items.isEmpty()) return;
+        container.addView(OnboardingActionSteps.body(activity,
+                activity.getString(R.string.reset_computer_fallback)));
+        container.addView(commands(items));
+        addWebUsbHint(container, items);
+    }
+
+    private void addWebUsbHint(LinearLayout container, Set<RevokeItem> items) {
+        if (!items.contains(RevokeItem.SYSTEM_PERMISSION) && !items.contains(RevokeItem.BATTERY)) {
+            return;
+        }
+        TextView hint = OnboardingActionSteps.body(activity,
+                activity.getString(R.string.reset_webusb_hint));
+        hint.setTextIsSelectable(true);
+        container.addView(hint);
     }
 
     /** The commands for a computer, for whoever resets only the app's data. */

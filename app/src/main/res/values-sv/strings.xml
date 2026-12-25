@@ -187,7 +187,9 @@
     <string name="reset_item_battery">Undantag från batterioptimering</string>
     <string name="reset_item_wifi_adb_off">Stäng av Wifi-ADB efteråt</string>
     <string name="reset_key_ready">KeepADB använder sin sparade parkopplingsnyckel för detta. Efteråt kan du ta bort posten ”KeepADB-reset” under parkopplade enheter.</string>
-    <string name="reset_key_missing">Android låter inte en app ge upp dessa själv, och det finns ingen användbar parkopplingsnyckel, till exempel för att åtkomst gavs från en dator eller att nyckeln inte behölls. KeepADB kan parkoppla en gång med den här telefonen nu; posten ”KeepADB” under parkopplade enheter kan tas bort efteråt. Eller ta bara bort appdata och kör detta på en dator:</string>
+    <string name="reset_key_missing">Android låter inte en app ge upp dessa själv, och det finns ingen användbar parkopplingsnyckel, till exempel för att åtkomst gavs från en dator eller att nyckeln inte behölls. KeepADB kan parkoppla en gång med den här telefonen nu; posten ”KeepADB” under parkopplade enheter kan tas bort efteråt. Eller ta bara bort appdata och kör detta på en dator via USB (med USB-felsökning på) eller Wifi-ADB:</string>
+    <string name="reset_computer_fallback">Eller ta bara bort appdata och kör detta på en dator via USB (med USB-felsökning på) eller Wifi-ADB:</string>
+    <string name="reset_webusb_hint">För att återkalla systembehörigheten i en webbläsare via USB, öppna keepadb.roteson.de/setup i Chrome eller Edge.</string>
     <string name="reset_action_pair">Parkoppla och återställ</string>
     <string name="reset_action_app_only">Endast appdata</string>
     <string name="reset_status_working">Drar tillbaka åtkomsten…</string>
