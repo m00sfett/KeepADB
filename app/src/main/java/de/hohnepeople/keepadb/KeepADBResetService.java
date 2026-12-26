@@ -145,6 +145,8 @@ public final class KeepADBResetService extends Service {
     private static final class Run {
         final String id = UUID.randomUUID().toString();
         final Set<RevokeItem> items;
+        /** Selected items plus any temporary activation that must end before data deletion. */
+        final Set<RevokeItem> required;
         final boolean pairing;
         /** Read by the worker too: nothing is changed, let alone deleted, from here on. */
         volatile boolean cancelled;
@@ -158,6 +160,7 @@ public final class KeepADBResetService extends Service {
 
         Run(Set<RevokeItem> items, boolean pairing) {
             this.items = items;
+            this.required = EnumSet.copyOf(items);
             this.pairing = pairing;
         }
     }
@@ -355,7 +358,7 @@ public final class KeepADBResetService extends Service {
     private static void closePort(Context app, Run run) {
         run.portLeft = false;
         if (run.cancelled || !KeepADBFixedPort.blocksReset(app)
-                || !KeepADBReset.remaining(app, run.items).isEmpty()) return;
+                || !KeepADBReset.remaining(app, run.required).isEmpty()) return;
         try {
             run.portLeft = !KeepADBFixedPort.closeForReset(app);
         } catch (InterruptedException e) {
@@ -368,14 +371,17 @@ public final class KeepADBResetService extends Service {
         boolean needsAdb = needsAdb(app, run.items);
         boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
+        // #1326: clearing data destroys the cleanup record. Ask adbd to switch off last,
+        // even if the user did not ask to turn off an already active connection.
+        if (switchOn) run.required.add(RevokeItem.WIFI_ADB_OFF);
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
         if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id,
-                run.generation, switchOn, run.items.contains(RevokeItem.WIFI_ADB_OFF))) {
+                run.generation, switchOn, run.required.contains(RevokeItem.WIFI_ADB_OFF))) {
             return failure;
         }
         try {
             if (needsAdb) {
-                failure = runner.revoke(code, run.items).failure;
+                failure = runner.revoke(code, run.required).failure;
             } else {
                 KeepADBSelfPairCleanup.switchOffForReset(app, () -> run.cancelled);
                 failure = null;
@@ -392,7 +398,7 @@ public final class KeepADBResetService extends Service {
         long until = SystemClock.elapsedRealtime() + (run.cancelled ? VERIFY_CANCELLED_MS
                 : mayHaveRun ? VERIFY_MS : 0);
         while (SystemClock.elapsedRealtime() < until
-                && !KeepADBReset.remaining(app, run.items).isEmpty()) {
+                && !KeepADBReset.remaining(app, run.required).isEmpty()) {
             SystemClock.sleep(VERIFY_STEP_MS);
         }
         return failure;
@@ -404,7 +410,7 @@ public final class KeepADBResetService extends Service {
      */
     private static boolean clear(Context app, Run run) {
         return !run.cancelled && KeepADB.explicitIntentGeneration() == run.generation
-                && KeepADBReset.remaining(app, run.items).isEmpty()
+                && KeepADBReset.remaining(app, run.required).isEmpty()
                 && !KeepADBFixedPort.blocksReset(app)
                 && KeepADBReset.clearAppData(app);
     }

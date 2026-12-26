@@ -179,7 +179,8 @@ If Android rejects the grant, see [known manufacturer restrictions](#manufacture
 App clears the networks and settings stored in KeepADB and closes the app. Android keeps `WRITE_SECURE_SETTINGS` and the battery
 exemption through such a reset, and an app cannot give them up on its own. On Android 11+, Reset App
 can therefore take them back over Wifi-ADB first; you choose which ones, and whether Wifi-ADB is
-switched off afterwards:
+switched off afterwards if it was already on. When KeepADB turns Wifi-ADB on just for the reset,
+it checks that it is back off before deleting app data.
 
 - **You kept the pairing key** (tick **Keep the pairing key for a later reset** when granting on the
   phone; off by default): no pairing code needed. The key gives full ADB access to the phone, so
