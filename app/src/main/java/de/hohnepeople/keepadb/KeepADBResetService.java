@@ -377,11 +377,6 @@ public final class KeepADBResetService extends Service {
 
     /** On the worker. What it changes besides, {@link KeepADBSelfPairCleanup#endReset} puts back. */
     private static SelfPairSession.Failure takeBack(Context app, Run run, Runner runner, String code) {
-        // An expired cleanup alone gives this attempt no authority to send any commands.
-        if (run.cleanupOnly && !KeepADBSelfPairCleanup.resetOffPending(app)) {
-            run.cancelled = true;
-            return SelfPairSession.Failure.CANCELLED;
-        }
         boolean needsAdb = needsAdb(app, run.items);
         boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
@@ -389,13 +384,18 @@ public final class KeepADBResetService extends Service {
         // even if the user did not ask to turn off an already active connection.
         run.required.clear();
         run.required.addAll(run.items);
-        if (switchOn || KeepADBSelfPairCleanup.resetOffPending(app)) {
-            run.required.add(RevokeItem.WIFI_ADB_OFF);
-        }
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
-        if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id,
-                run.generation, switchOn, run.required.contains(RevokeItem.WIFI_ADB_OFF), run.epoch)) {
-            return failure;
+        if (run.cancelled) return failure;
+        KeepADBSelfPairCleanup.ResetStart start = KeepADBSelfPairCleanup.beginReset(app, run.id,
+                run.generation, switchOn, run.items.contains(RevokeItem.WIFI_ADB_OFF), run.epoch,
+                run.cleanupOnly);
+        if (start == KeepADBSelfPairCleanup.ResetStart.EXPIRED) {
+            run.cancelled = true;
+            return SelfPairSession.Failure.CANCELLED;
+        }
+        if (start == KeepADBSelfPairCleanup.ResetStart.REFUSED) return failure;
+        if (start == KeepADBSelfPairCleanup.ResetStart.SWITCH_OFF) {
+            run.required.add(RevokeItem.WIFI_ADB_OFF);
         }
         try {
             if (needsAdb) {

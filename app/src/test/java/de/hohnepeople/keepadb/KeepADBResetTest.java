@@ -339,6 +339,7 @@ public class KeepADBResetTest {
         script = items -> {
             active(true, false);
             KeepADBPreferences.setKeepAliveEnabled(context, true);
+            assertTrue(KeepADBPreferences.getLastDesiredOn(context));
             assertFalse(switchAllowed.getAsBoolean());
             return new SelfPairSession.Result(null, null);
         };
@@ -745,6 +746,35 @@ public class KeepADBResetTest {
                 .getSavedIntent();
         second.onStartCommand(cancel, 0, 3);
         assertEquals("its own action works", Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void expiryWhileSavingTheIntentDropsOnlyTheInheritedOff() {
+        active(false, true);
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences record =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        record.edit().putString("claim_run", "previous").putString("reset_claim_owner", "previous")
+                .putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime())
+                .putInt("claim_boot", 7).commit();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener expire = (prefs, key) -> {
+            if ("reset_intent_before".equals(key)) {
+                prefs.edit().putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime()
+                        - KeepADBSelfPairCleanup.WINDOW_MS - 1).commit();
+            }
+        };
+        record.registerOnSharedPreferenceChangeListener(expire);
+        try {
+            script = takesBackEverything(null);
+            startService(EnumSet.of(RevokeItem.BATTERY), false);
+            runWorker();
+            assertEquals(EnumSet.of(RevokeItem.BATTERY), asked);
+            assertTrue(gateway.isEnabled(context));
+            assertEquals(1, cleared);
+        } finally {
+            record.unregisterOnSharedPreferenceChangeListener(expire);
+        }
     }
 
     @Test

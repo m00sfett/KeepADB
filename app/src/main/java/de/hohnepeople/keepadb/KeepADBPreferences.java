@@ -294,13 +294,8 @@ final class KeepADBPreferences {
 
     static void setKeepAliveEnabled(Context context, boolean enabled) {
         KeepADBDiagnostics.event(context, "keep_alive_setting", "app", enabled ? "enabled" : "disabled", "user_setting");
-        KeepADB.consumeUserDisabled();
-        if (enabled) {
-            KeepADB.recordExplicitIntent(context, true);
-        }
+        KeepADBSelfPairCleanup.keepAliveDecision(context, enabled);
         if (context == null) return;
-        // #962: a decision about Keep-Alive voids a pending self-pairing cleanup.
-        KeepADBSelfPairCleanup.supersede(context);
         SharedPreferences prefs = prefs(context);
         // #1192: under the lock in which the recovery pulse checks Keep-Alive and writes off.
         synchronized (KeepADB.class) {
