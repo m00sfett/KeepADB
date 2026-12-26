@@ -142,8 +142,19 @@ The separate release workflow is triggered by tags prefixed with `v`. Its build 
 uses JDK 21; signing invokes `apksigner` from Android Build Tools 34.0.0. That apksigner version
 is part of the signing path and does not replace the app project's Build Tools 35.0.0 setting.
 Before upload, `bin/check-variant-labels --release` checks package, label and debuggable state of
-the signed APK that gets published. A
-successful local build or CI run alone does not prove that two independently signed store artifacts
+the signed APK that gets published. `bin/check-release-apk <tag>` verifies the signature with
+Build Tools 34.0.0 and requires the single GitHub signing certificate pinned from v1.17.5 and
+v1.17.6. Review any key rotation separately. The APK version name must match the full tag
+without `v`, and its version code must match the tagged build file and exceed the codes of
+all other stable, beta and RC tags in the full checkout. Only runs using this workflow share
+the publication queue and block republishing an older tag after a newer build. Before rollout,
+confirm that no earlier release runs are pending or running. Do not rerun workflows from
+before these checks were introduced, even to retry a failed upload. The workflow
+refreshes tags before checking the APK and confirms the release tag still points to the
+checkout. Protect release tags against deletion and modification. A tag deleted before
+checkout cannot contribute to the version comparison. These checks cover GitHub APKs only.
+
+A successful local build or CI run alone does not prove that two independently signed store artifacts
 are byte-identical. A tag prefixed with `v` can trigger the real release workflow; create or push
 one only after explicit release approval. A release publishes artifacts and starts the planned
 F-Droid path.

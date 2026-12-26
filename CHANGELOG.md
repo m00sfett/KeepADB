@@ -91,6 +91,10 @@ are retrospective issue-version records and were never published as separate rel
 - Track the Java files of all subpackages as inputs of the contract tests (#1299).
 - Gradle now tracks the documentation, store listings, locales and raw source files read by contract tests. Fastlane checks use the configured version code to select the current release notes (#1290).
 
+### Security
+
+- Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates.
+
 ## [1.17.6] - 2026-12-20
 
 ### Added

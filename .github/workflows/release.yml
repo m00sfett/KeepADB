@@ -9,7 +9,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Serialize stable, beta and RC uploads, even when tags arrive during a build.
+  group: keepadb-github-publication
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -119,6 +121,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          python3 bin/test-release-apk
           python3 bin/release-notes --self-test
           python3 bin/release-notes "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
           cat "$RUNNER_TEMP/release-notes.md"
@@ -160,8 +163,9 @@ jobs:
           printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/keepadb-release.p12"
           chmod 600 "$RUNNER_TEMP/keepadb-release.p12"
 
-      - name: Sign and verify release APK
+      - name: Sign release APK
         env:
+          RELEASE_TAG: ${{ github.ref_name }}
           SIGNING_STORE_PASSWORD: ${{ secrets.KEEPADB_SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEEPADB_SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEEPADB_SIGNING_KEY_PASSWORD }}
@@ -180,10 +184,8 @@ jobs:
             --v2-signing-enabled true \
             --v3-signing-enabled true \
             --v4-signing-enabled false \
-            --out KeepADB-${{ github.ref_name }}.apk \
+            --out "KeepADB-$RELEASE_TAG.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs KeepADB-${{ github.ref_name }}.apk
-          sha256sum KeepADB-${{ github.ref_name }}.apk > KeepADB-${{ github.ref_name }}.apk.sha256
 
       - name: Remove release keystore
         if: always()
@@ -192,11 +194,26 @@ jobs:
             shred --remove=unlink "$RUNNER_TEMP/keepadb-release.p12"
           fi
 
-      # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
-      - name: Check variant identity of the published APK
+      - name: Refresh release history before checking the signed APK
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: python3 bin/check-variant-labels --release "KeepADB-$RELEASE_TAG.apk"
+        run: |
+          set -euo pipefail
+          # Refuse moved tags. Keep any tags deleted since checkout in the local comparison.
+          git fetch --no-recurse-submodules --tags origin
+          ref="refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse "$ref^{commit}")" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote --exit-code --refs origin "$ref" | cut -f1)" = "$(git rev-parse "$ref")"
+
+      # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
+      - name: Verify signed APK identity and generate checksum
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 bin/check-release-apk "$RELEASE_TAG"
+          python3 bin/check-variant-labels --release "KeepADB-$RELEASE_TAG.apk"
+          sha256sum "KeepADB-$RELEASE_TAG.apk" > "KeepADB-$RELEASE_TAG.apk.sha256"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
