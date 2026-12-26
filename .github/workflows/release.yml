@@ -135,6 +135,8 @@ jobs:
         run: |
           python3 bin/test-release-apk
           python3 bin/release-notes --self-test
+          # A reviewed exception for an undistributed tag must also cover the previous
+          # release selected here, including stable, beta and RC baselines.
           python3 bin/release-notes "$RELEASE_TAG" > release-notes.md
           cat release-notes.md
 
@@ -353,5 +355,7 @@ jobs:
                 any(.assets[]; .name == ($apk + ".sha256") and .digest == $sum)'
           }
           gh api "$endpoint" | verify_assets true
+          printf 'Release ID %s\n\nAPK SHA-256: %s\n\nChecksum file SHA-256: %s\n' \
+            "$id" "$EXPECTED" "$checksum" >> "$GITHUB_STEP_SUMMARY"
           gh api --method PATCH "$endpoint" -F draft=false -f make_latest="$latest" --silent
           gh api "$endpoint" | verify_assets false
