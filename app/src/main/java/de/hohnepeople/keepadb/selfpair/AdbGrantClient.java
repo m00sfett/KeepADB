@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * A deliberately crippled ADB client (#962): it connects to {@code adbd} on this device, runs
@@ -160,12 +161,14 @@ final class AdbGrantClient {
      * @throws FixedPortClient.UnauthorizedException if adbd refused the key
      */
     void revoke(int port, AdbIdentity identity, String packageName, int userId,
-            Set<RevokeItem> items, Cancellation cancellation)
+            Set<RevokeItem> items, Cancellation cancellation, BooleanSupplier maySwitchOff)
             throws IOException, GeneralSecurityException {
         List<String> commands = revokeCommands(packageName, userId, items);
         exchange(port, identity, cancellation, (in, out) -> {
             int localId = LOCAL_ID;
             for (String command : commands) {
+                // A newer explicit choice can arrive while a previous command runs.
+                if (command.equals(WIFI_ADB_OFF) && !maySwitchOff.getAsBoolean()) return "";
                 cancellation.startCommand();
                 try {
                     runCommand(in, out, localId++, command);

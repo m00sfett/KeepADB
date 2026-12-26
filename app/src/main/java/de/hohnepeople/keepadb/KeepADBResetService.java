@@ -25,6 +25,7 @@ import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ExecutorService;
@@ -84,7 +85,7 @@ public final class KeepADBResetService extends Service {
         void stop();
 
         /** {@code code} is {@code null} for the kept key. */
-        SelfPairSession.Result revoke(String code, Set<RevokeItem> items)
+        SelfPairSession.Result revoke(String code, Set<RevokeItem> items, BooleanSupplier maySwitchOff)
                 throws InterruptedException;
     }
 
@@ -126,10 +127,10 @@ public final class KeepADBResetService extends Service {
             }
 
             @Override
-            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items)
+            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items, BooleanSupplier maySwitchOff)
                     throws InterruptedException {
-                return code == null ? session.revokeWithKeptKey(items)
-                        : session.revokeAfterPairing(code, items);
+                return code == null ? session.revokeWithKeptKey(items, maySwitchOff)
+                        : session.revokeAfterPairing(code, items, maySwitchOff);
             }
         };
     };
@@ -373,7 +374,9 @@ public final class KeepADBResetService extends Service {
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
         // #1326: clearing data destroys the cleanup record. Ask adbd to switch off last,
         // even if the user did not ask to turn off an already active connection.
-        if (switchOn) run.required.add(RevokeItem.WIFI_ADB_OFF);
+        if (switchOn || KeepADBSelfPairCleanup.resetOffPending(app)) {
+            run.required.add(RevokeItem.WIFI_ADB_OFF);
+        }
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
         if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id,
                 run.generation, switchOn, run.required.contains(RevokeItem.WIFI_ADB_OFF))) {
@@ -381,7 +384,8 @@ public final class KeepADBResetService extends Service {
         }
         try {
             if (needsAdb) {
-                failure = runner.revoke(code, run.required).failure;
+                failure = runner.revoke(code, run.required, () -> !run.cancelled
+                        && KeepADB.explicitIntentGeneration() == run.generation).failure;
             } else {
                 KeepADBSelfPairCleanup.switchOffForReset(app, () -> run.cancelled);
                 failure = null;

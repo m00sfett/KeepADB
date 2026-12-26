@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -122,7 +123,9 @@ public class KeepADBResetTest {
             public void stop() {}
 
             @Override
-            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items) {
+            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items,
+                    BooleanSupplier maySwitchOff) {
+                switchAllowed = maySwitchOff;
                 usedCode = code == null ? "" : code;
                 asked = items;
                 wifiAdbOnDuringAttempt = gateway.isEnabled(context);
@@ -182,6 +185,8 @@ public class KeepADBResetTest {
         shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE))
                 .setIgnoringBatteryOptimizations(context.getPackageName(), battery);
     }
+
+    private BooleanSupplier switchAllowed;
 
     private void storeKey() {
         keystoreFingerprint = "AA:BB";
@@ -275,6 +280,44 @@ public class KeepADBResetTest {
         assertTrue(gateway.isEnabled(context));
         assertEquals(0, cleared);
         assertEquals(EnumSet.of(RevokeItem.WIFI_ADB_OFF), KeepADBResetService.status().left);
+    }
+
+    @Test
+    public void retryAfterLossOfPermissionStillOwnsTheTemporarySwitch() {
+        script = items -> {
+            active(false, true);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_ADB_SERVICE, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> {
+            assertFalse(gateway.isEnabled(ctx));
+            cleared++;
+            return true;
+        });
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void newerOnBeforeTheLastCommandSupersedesTemporaryOff() {
+        script = items -> {
+            assertTrue(switchAllowed.getAsBoolean());
+            active(true, false);
+            KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+            assertFalse(switchAllowed.getAsBoolean());
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
     }
 
     /** adbd may run the commands and drop the connection before it says so. */
@@ -993,6 +1036,14 @@ public class KeepADBResetTest {
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
         assertEquals("app data only", 1, cleared);
         assertNull("no command was sent", asked);
+    }
+
+    @Test
+    public void aTemporaryKeptKeySwitchCannotBeLeftOnInTheDialog() {
+        storeKey();
+        AlertDialog dialog = openDialog(open(null));
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isEnabled());
     }
 
     @Test

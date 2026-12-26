@@ -260,6 +260,15 @@ final class KeepADBResetDialog {
                 || failed && status.failure == SelfPairSession.Failure.KEY_REFUSED;
         plan.addView(OnboardingActionSteps.body(activity, activity.getString(
                 pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
+        if (!pair && (!offered.contains(RevokeItem.WIFI_ADB_OFF)
+                || KeepADBSelfPairCleanup.resetOffPending(activity))) {
+            CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
+            off.setEnabled(false);
+            if (!off.isChecked()) {
+                off.setChecked(true);
+                return; // The checkbox listener renders the updated plan.
+            }
+        }
         if (pair) {
             plan.addView(commands(chosen));
             addWebUsbHint(plan, chosen);

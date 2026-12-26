@@ -695,6 +695,13 @@ final class KeepADBSelfPairCleanup {
         return prefs.getString(KEY_RUN, null) != null && isValid(context, prefs);
     }
 
+    /** A reset lost its connection before it could undo its own temporary activation. */
+    static boolean resetOffPending(Context context) {
+        synchronized (LOCK) {
+            return prefs(context).contains(KEY_RESET_INTENT) && hasValidClaim(context);
+        }
+    }
+
     static boolean hasClaim(Context context) {
         synchronized (LOCK) {
             return prefs(context).contains(KEY_RUN);
