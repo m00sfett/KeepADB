@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -122,7 +123,9 @@ public class KeepADBResetTest {
             public void stop() {}
 
             @Override
-            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items) {
+            public SelfPairSession.Result revoke(String code, Set<RevokeItem> items,
+                    BooleanSupplier maySwitchOff) {
+                switchAllowed = maySwitchOff;
                 usedCode = code == null ? "" : code;
                 asked = items;
                 wifiAdbOnDuringAttempt = gateway.isEnabled(context);
@@ -182,6 +185,8 @@ public class KeepADBResetTest {
         shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE))
                 .setIgnoringBatteryOptimizations(context.getPackageName(), battery);
     }
+
+    private BooleanSupplier switchAllowed;
 
     private void storeKey() {
         keystoreFingerprint = "AA:BB";
@@ -248,6 +253,133 @@ public class KeepADBResetTest {
         assertEquals(1, cleared);
     }
 
+    @Test
+    public void aKeptKeyResetMustUndoItsOwnSwitchBeforeClearingData() {
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> {
+            assertFalse("off before losing the cleanup record", gateway.isEnabled(ctx));
+            cleared++;
+            return true;
+        });
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertTrue(wifiAdbOnDuringAttempt);
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aMissingFinalOffCommandKeepsTheDataAfterPermissionLoss() {
+        script = items -> {
+            active(false, true);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        assertEquals(EnumSet.of(RevokeItem.WIFI_ADB_OFF), KeepADBResetService.status().left);
+    }
+
+    @Test
+    public void retryAfterLossOfPermissionStillOwnsTheTemporarySwitch() {
+        script = items -> {
+            active(false, true);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_ADB_SERVICE, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        KeepADBSelfPairCleanup.forgetResetIntent(context);
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> {
+            assertFalse(gateway.isEnabled(ctx));
+            cleared++;
+            return true;
+        });
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void newerOnBeforeTheLastCommandSupersedesTemporaryOff() {
+        script = items -> {
+            assertFalse("no remote OFF can race the newer ON",
+                    items.contains(RevokeItem.WIFI_ADB_OFF));
+            assertTrue(switchAllowed.getAsBoolean());
+            active(true, false);
+            KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+            assertFalse(switchAllowed.getAsBoolean());
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void refusedCleanupCannotClearEvenIfAccessDisappearsBeforeReadback() {
+        // Without a boot count the cleanup claim cannot be persisted.
+        Settings.Global.putString(context.getContentResolver(), Settings.Global.BOOT_COUNT, null);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        worker.poll().run();
+        assertNull(asked);
+        active(true, false);
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void keepAliveAfterConfirmationBeforeWorkerPreventsReset() {
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void keepAliveSupersedesResetEvenWithoutANewToggleGeneration() {
+        script = items -> {
+            active(true, false);
+            KeepADBPreferences.setKeepAliveEnabled(context, true);
+            assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+            assertFalse(switchAllowed.getAsBoolean());
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void reopeningAfterPartialResetDoesNotOfferPlainReset() {
+        storeKey();
+        script = items -> {
+            active(false, false);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_ADB_SERVICE, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        AlertDialog dialog = openDialog(open(null));
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isEnabled());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(0, cleared);
+    }
+
     /** adbd may run the commands and drop the connection before it says so. */
     @Test
     public void aLostConnectionCountsAsDoneIfAndroidShowsTheAccessIsGone() {
@@ -274,11 +406,13 @@ public class KeepADBResetTest {
     }
 
     @Test
-    public void onlyTheTickedItemsAreTakenBackAndDecideTheResult() {
+    public void onlyTheTickedItemsAreTakenBackWhenWifiAdbWasAlreadyOn() {
+        gateway.setEnabledByUser(true);
         script = takesBackEverything(null);
         startService(EnumSet.of(RevokeItem.BATTERY), false);
         runWorker();
         assertEquals(EnumSet.of(RevokeItem.BATTERY), asked);
+        assertTrue(gateway.isEnabled(context));
         assertTrue(KeepADB.hasPermission(context));
         assertEquals(1, cleared);
     }
@@ -628,6 +762,75 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void expiryWhileSavingTheIntentDropsOnlyTheInheritedOff() {
+        active(false, true);
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences record =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        record.edit().putString("claim_run", "previous").putString("reset_claim_owner", "previous")
+                .putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime())
+                .putInt("claim_boot", 7).commit();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener expire = (prefs, key) -> {
+            if ("reset_intent_before".equals(key)) {
+                prefs.edit().putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime()
+                        - KeepADBSelfPairCleanup.WINDOW_MS - 1).commit();
+            }
+        };
+        record.registerOnSharedPreferenceChangeListener(expire);
+        try {
+            script = takesBackEverything(null);
+            startService(EnumSet.of(RevokeItem.BATTERY), false);
+            runWorker();
+            assertEquals(EnumSet.of(RevokeItem.BATTERY), asked);
+            assertTrue(gateway.isEnabled(context));
+            assertEquals(1, cleared);
+        } finally {
+            record.unregisterOnSharedPreferenceChangeListener(expire);
+        }
+    }
+
+    @Test
+    public void anExpiredCleanupAloneDoesNotAuthorizeAnotherCommand() {
+        gateway.setEnabledByUser(true);
+        active(false, false);
+        KeepADBResetService.start(context, EnumSet.of(RevokeItem.WIFI_ADB_OFF), true, true);
+        deliver(nextStart());
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        assertNull(asked);
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void aSecondCodeDoesNotInheritAnExpiredSwitchOff() {
+        active(false, true);
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences record =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        record.edit().putString("claim_run", "previous").putString("reset_claim_owner", "previous")
+                .putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime())
+                .putInt("claim_boot", Settings.Global.getInt(
+                        context.getContentResolver(), Settings.Global.BOOT_COUNT, 0)).commit();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        script = items -> new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);
+        startService(EnumSet.of(RevokeItem.BATTERY), true);
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        record.edit().putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime()
+                - KeepADBSelfPairCleanup.WINDOW_MS - 1).commit();
+        assertFalse(KeepADBSelfPairCleanup.resetOffPending(context));
+        script = takesBackEverything(null);
+        KeepADBResetService.onCode("222222");
+        runWorker();
+        assertFalse(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
     public void thePairingRunSurvivesAWrongCodeAndUsesTheNextOne() {
         gateway.setEnabledByUser(true);
         script = items -> new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);
@@ -962,6 +1165,14 @@ public class KeepADBResetTest {
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
         assertEquals("app data only", 1, cleared);
         assertNull("no command was sent", asked);
+    }
+
+    @Test
+    public void aTemporaryKeptKeySwitchCannotBeLeftOnInTheDialog() {
+        storeKey();
+        AlertDialog dialog = openDialog(open(null));
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isEnabled());
     }
 
     @Test

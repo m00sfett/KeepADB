@@ -318,14 +318,25 @@ public class AdbGrantClientTest {
                 java.net.InetAddress.getLoopbackAddress(), ScriptedAdbServer.Auth.REJECT,
                 ScriptedAdbServer.Reply.DROP, service -> { })) {
             new AdbGrantClient(PASS_THROUGH).revoke(server.port(), null, PKG, 0,
-                    EnumSet.allOf(RevokeItem.class), new Cancellation());
+                    EnumSet.allOf(RevokeItem.class), new Cancellation(), () -> true);
             fail("adbd refused the key");
         } catch (FixedPortClient.UnauthorizedException expected) {
             // the caller offers a new pairing
         }
     }
 
+    @Test(timeout = 30_000)
+    public void aSupersededResetOmitsTheFinalSwitchCommand() throws Exception {
+        assertEquals(Arrays.asList("shell:" + REVOKE, "shell:" + DOZE_OFF),
+                revokeAgainst(false, -1, "", ""));
+    }
+
     private static List<String> revokeAgainst(int dropAfter, String... outputs) throws Exception {
+        return revokeAgainst(true, dropAfter, outputs);
+    }
+
+    private static List<String> revokeAgainst(boolean allowed, int dropAfter, String... outputs)
+            throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
             CompletableFuture<List<String>> opened = CompletableFuture.supplyAsync(() -> {
                 try (Socket peer = server.accept()) {
@@ -335,7 +346,7 @@ public class AdbGrantClientTest {
                 }
             }, TestThreads.EXECUTOR);
             new AdbGrantClient(PASS_THROUGH).revoke(server.getLocalPort(), null, PKG, 10,
-                    EnumSet.allOf(RevokeItem.class), new Cancellation());
+                    EnumSet.allOf(RevokeItem.class), new Cancellation(), () -> allowed);
             return opened.get(10, TimeUnit.SECONDS);
         }
     }

@@ -140,7 +140,8 @@ The dialog lists what is still active and lets you choose what to take back:
 Then it depends on how you granted access:
 
 - **With a kept key:** KeepADB turns Wifi-ADB on if necessary, takes the ticked items back, checks
-  the result and only then deletes its data.
+  the result and only then deletes its data. If KeepADB turned Wifi-ADB on for the reset,
+  it must switch it back off before deleting data, even if the box is unchecked.
 - **Without a kept key** (discarded, expired, or access granted over USB with the
   [setup page](https://keepadb.roteson.de/setup) or `adb`): **Pair and reset** pairs once with a code,
   as in the setup. That key is discarded afterwards. The computer you used for the grant has its

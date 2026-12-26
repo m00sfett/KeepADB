@@ -223,8 +223,9 @@ switch for the phone:
 | Switch Wifi-ADB off afterwards (always last) | `settings put global adb_wifi_enabled 0` |
 
 **The order is fail-safe.** KeepADB reads the real system state after the commands, and again right
-before the deletion, and deletes its data only when every ticked item is gone; a state Android does
-not report counts as still active. A cancel, also with Back, takes effect at once: nothing is deleted
+before deletion. Every selected item must be gone and Wifi-ADB must be off if the reset
+turned it on, including on retry while the cleanup claim is valid. An unknown state counts
+as active. A cancel, also with Back, takes effect at once: nothing is deleted
 after it. A command already sent may still work; KeepADB waits briefly and, if anything was taken back,
 shows what is left. On a refused or expired key, a failed connection or a refused command it deletes
 nothing, shows what is still active, and offers to pair, to delete only the app data, or to cancel. It

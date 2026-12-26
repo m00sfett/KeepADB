@@ -117,6 +117,7 @@ final class KeepADBSelfPairCleanup {
 
     private static final String TAG = "KeepADBSelfPair";
     private static final String PREFS_NAME = "keepadb_selfpair";
+    private static final String KEY_RESET_OWNER = "reset_claim_owner";
     private static final String KEY_RUN = "claim_run";
     private static final String KEY_ELAPSED = "claim_elapsed";
     private static final String KEY_BOOT = "claim_boot";
@@ -327,6 +328,12 @@ final class KeepADBSelfPairCleanup {
     }
 
     /** True while no new run or user decision has invalidated {@code epoch}. */
+    static long decisionEpoch() {
+        synchronized (LOCK) {
+            return decisionEpoch;
+        }
+    }
+
     static boolean isEpochCurrent(long epoch) {
         synchronized (LOCK) {
             return epoch == decisionEpoch;
@@ -345,6 +352,10 @@ final class KeepADBSelfPairCleanup {
      * on disk; call it off the main thread.
      */
     static Claim claim(Context context, String runId) {
+        return claim(context, runId, false);
+    }
+
+    private static Claim claim(Context context, String runId, boolean reset) {
         synchronized (LOCK) {
             if (runId.equals(supersededRun)) {
                 return Claim.SUPERSEDED;
@@ -359,6 +370,7 @@ final class KeepADBSelfPairCleanup {
                 int boot = bootCount(context);
                 boolean stored = boot != UNKNOWN_BOOT && prefs(context).edit()
                         .putString(KEY_RUN, runId)
+                        .putString(KEY_RESET_OWNER, reset ? runId : null)
                         .putLong(KEY_ELAPSED, SystemClock.elapsedRealtime())
                         .putInt(KEY_BOOT, boot)
                         .commit();
@@ -417,15 +429,33 @@ final class KeepADBSelfPairCleanup {
     static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
             boolean switchOff) {
         synchronized (LOCK) {
-            if (KeepADB.explicitIntentGeneration() != generation) return false;
+            return beginReset(context, runId, generation, switchOn, switchOff, decisionEpoch,
+                    false) != ResetStart.REFUSED;
+        }
+    }
+
+    enum ResetStart { REFUSED, EXPIRED, READY, SWITCH_OFF }
+
+    static ResetStart beginReset(Context context, String runId, long generation, boolean switchOn,
+            boolean selectedOff, long expectedEpoch, boolean cleanupOnly) {
+        synchronized (LOCK) {
+            if (decisionEpoch != expectedEpoch || KeepADB.explicitIntentGeneration() != generation) {
+                return ResetStart.REFUSED;
+            }
             authorizeLocked(runId, false);
             managedRun = runId;
             resetGeneration = generation;
             try {
                 if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
-                        KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
-                boolean recorded = !(switchOn || hasValidClaim(context))
-                        || claim(context, runId) == Claim.HELD;
+                        KeepADBPreferences.getLastDesiredOn(context)).commit()) return ResetStart.REFUSED;
+                // Decide once under LOCK after the disk write. The same snapshot governs
+                // transfer, the final command and the gate before data deletion.
+                boolean valid = hasValidClaim(context);
+                boolean inherited = valid && resetOwnsClaim(prefs(context));
+                if (cleanupOnly && !inherited) return ResetStart.EXPIRED;
+                boolean switchOff = selectedOff || switchOn || inherited;
+                boolean recorded = !(switchOn || valid)
+                        || claim(context, runId, true) == Claim.HELD;
                 // The monitor under which a decision of the user is accepted: either it came
                 // first and counts, or it comes after these writes and replaces them.
                 boolean current;
@@ -443,12 +473,13 @@ final class KeepADBSelfPairCleanup {
                     // #1296: a later process must not act on the record written above.
                     supersede(context);
                     prefs(context).edit().commit(); // waits until the removal is on disk
-                    return false;
+                    return ResetStart.REFUSED;
                 }
-                return recorded;
+                if (!recorded) return ResetStart.REFUSED;
+                return switchOff ? ResetStart.SWITCH_OFF : ResetStart.READY;
             } catch (RuntimeException e) {
                 Log.w(TAG, "cannot record what the reset has to put back", e);
-                return false;
+                return ResetStart.REFUSED;
             }
         }
     }
@@ -615,7 +646,7 @@ final class KeepADBSelfPairCleanup {
                 String owner = prefs.getString(KEY_RUN, null);
                 if (owner != null && !isValid(app, prefs)) {
                     // Only the claim: a run that found Wifi-ADB off may still be retried (#982).
-                    prefs.edit().remove(KEY_RUN).remove(KEY_ELAPSED).remove(KEY_BOOT)
+                    prefs.edit().remove(KEY_RUN).remove(KEY_RESET_OWNER).remove(KEY_ELAPSED).remove(KEY_BOOT)
                             .remove(KEY_RESET_INTENT).apply();
                     owner = null;
                 }
@@ -693,6 +724,35 @@ final class KeepADBSelfPairCleanup {
     private static boolean hasValidClaim(Context context) {
         SharedPreferences prefs = prefs(context);
         return prefs.getString(KEY_RUN, null) != null && isValid(context, prefs);
+    }
+
+    /** A reset lost its connection before it could undo its own temporary activation. */
+    static boolean resetOffPending(Context context) {
+        synchronized (LOCK) {
+            SharedPreferences record = prefs(context);
+            return hasValidClaim(context) && resetOwnsClaim(record);
+        }
+    }
+
+    private static boolean resetOwnsClaim(SharedPreferences record) {
+        return record.getString(KEY_RUN, "").equals(record.getString(KEY_RESET_OWNER, null));
+    }
+
+    /** Serialize the new ON intent with cleanup writes, always LOCK before KeepADB.class. */
+    static void keepAliveDecision(Context context, boolean enabled) {
+        synchronized (LOCK) {
+            supersede(context);
+            synchronized (KeepADB.class) {
+                KeepADB.consumeUserDisabled();
+                if (enabled) KeepADB.recordExplicitIntent(context, true);
+            }
+        }
+    }
+
+    static boolean ownsReset(String runId) {
+        synchronized (LOCK) {
+            return runId.equals(authorizedRun);
+        }
     }
 
     static boolean hasClaim(Context context) {

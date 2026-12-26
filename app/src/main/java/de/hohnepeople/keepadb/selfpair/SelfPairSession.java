@@ -210,7 +210,7 @@ public final class SelfPairSession {
      * Takes {@code items} back over ADB with the kept key (#1268). As with {@link #run} the caller
      * checks the outcome itself. Blocks; call it off the main thread.
      */
-    public Result revokeWithKeptKey(Set<RevokeItem> items)
+    public Result revokeWithKeptKey(Set<RevokeItem> items, BooleanSupplier maySwitchOff)
             throws InterruptedException {
         AdbIdentity identity;
         try {
@@ -222,19 +222,19 @@ public final class SelfPairSession {
         if (identity == null) {
             return new Result(Failure.KEY_REFUSED, null);
         }
-        return new Result(revoke(identity, items, CONNECT_PORT_WAIT_AFTER_SWITCH_MS), null);
+        return new Result(revoke(identity, items, CONNECT_PORT_WAIT_AFTER_SWITCH_MS, maySwitchOff), null);
     }
 
     /**
      * As {@link #revokeWithKeptKey}, but pairs a key for this one connection with {@code code}
      * first; it is discarded afterwards.
      */
-    public Result revokeAfterPairing(String code, Set<RevokeItem> items)
+    public Result revokeAfterPairing(String code, Set<RevokeItem> items, BooleanSupplier maySwitchOff)
             throws InterruptedException {
         AdbIdentity[] identity = new AdbIdentity[1];
         Result paired = pair(code, null, identity);
         return paired.failure != null ? paired : new Result(
-                revoke(identity[0], items, CONNECT_PORT_WAIT_MS), paired.fingerprint);
+                revoke(identity[0], items, CONNECT_PORT_WAIT_MS, maySwitchOff), paired.fingerprint);
     }
 
     /** Fingerprint of the kept key as Android lists it, or {@code null} if there is none. */
@@ -420,14 +420,15 @@ public final class SelfPairSession {
         });
     }
 
-    private Failure revoke(AdbIdentity identity, Set<RevokeItem> items, long waitMs)
+    private Failure revoke(AdbIdentity identity, Set<RevokeItem> items, long waitMs,
+            BooleanSupplier maySwitchOff)
             throws InterruptedException {
         boolean[] refused = {false};
         Failure failure = overAdb(waitMs, port -> {
             try {
                 refused[0] = false;
                 new AdbGrantClient(Tls13Channel.FACTORY)
-                        .revoke(port, identity, packageName, userId, items, cancellation);
+                        .revoke(port, identity, packageName, userId, items, cancellation, maySwitchOff);
                 return null;
             } catch (FixedPortClient.UnauthorizedException e) {
                 // Retried like any other drop: adbd also hangs up while it still tears down the
