@@ -243,9 +243,20 @@ final class KeepADBResetDialog {
         plan.removeAllViews();
         Set<RevokeItem> chosen = EnumSet.copyOf(offered);
         chosen.retainAll(ticked);
+        boolean pending = offered.contains(RevokeItem.WIFI_ADB_OFF)
+                && KeepADBSelfPairCleanup.resetOffPending(activity);
+        if (pending && chosen.isEmpty()) chosen.add(RevokeItem.WIFI_ADB_OFF);
         // Off already, it only goes off again if the commands need it on.
         content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty()
                 || offered.contains(RevokeItem.WIFI_ADB_OFF));
+        if (pending) {
+            CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
+            off.setEnabled(false);
+            if (!off.isChecked()) {
+                off.setChecked(true);
+                return;
+            }
+        }
         if (chosen.isEmpty()) {
             buttons(R.string.settings_reset_app_confirm, this::plainReset, false);
             return;
@@ -260,8 +271,7 @@ final class KeepADBResetDialog {
                 || failed && status.failure == SelfPairSession.Failure.KEY_REFUSED;
         plan.addView(OnboardingActionSteps.body(activity, activity.getString(
                 pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
-        if (!pair && (!offered.contains(RevokeItem.WIFI_ADB_OFF)
-                || KeepADBSelfPairCleanup.resetOffPending(activity))) {
+        if (!pair && !offered.contains(RevokeItem.WIFI_ADB_OFF)) {
             CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
             off.setEnabled(false);
             if (!off.isChecked()) {
@@ -303,6 +313,11 @@ final class KeepADBResetDialog {
 
     /** "Reset" with nothing to take back, unless a ticked item became active meanwhile. */
     private void plainReset() {
+        if (KeepADBSelfPairCleanup.resetOffPending(activity)
+                && !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
+            render();
+            return;
+        }
         if (KeepADBReset.remaining(activity, ticked).isEmpty()) {
             resetAppData();
         } else {

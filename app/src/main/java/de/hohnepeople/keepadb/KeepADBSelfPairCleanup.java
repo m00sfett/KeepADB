@@ -117,6 +117,7 @@ final class KeepADBSelfPairCleanup {
 
     private static final String TAG = "KeepADBSelfPair";
     private static final String PREFS_NAME = "keepadb_selfpair";
+    private static final String KEY_RESET_OWNER = "reset_claim_owner";
     private static final String KEY_RUN = "claim_run";
     private static final String KEY_ELAPSED = "claim_elapsed";
     private static final String KEY_BOOT = "claim_boot";
@@ -345,6 +346,10 @@ final class KeepADBSelfPairCleanup {
      * on disk; call it off the main thread.
      */
     static Claim claim(Context context, String runId) {
+        return claim(context, runId, false);
+    }
+
+    private static Claim claim(Context context, String runId, boolean reset) {
         synchronized (LOCK) {
             if (runId.equals(supersededRun)) {
                 return Claim.SUPERSEDED;
@@ -359,6 +364,7 @@ final class KeepADBSelfPairCleanup {
                 int boot = bootCount(context);
                 boolean stored = boot != UNKNOWN_BOOT && prefs(context).edit()
                         .putString(KEY_RUN, runId)
+                        .putString(KEY_RESET_OWNER, reset ? runId : null)
                         .putLong(KEY_ELAPSED, SystemClock.elapsedRealtime())
                         .putInt(KEY_BOOT, boot)
                         .commit();
@@ -425,7 +431,7 @@ final class KeepADBSelfPairCleanup {
                 if (!prefs(context).edit().putBoolean(KEY_RESET_INTENT,
                         KeepADBPreferences.getLastDesiredOn(context)).commit()) return false;
                 boolean recorded = !(switchOn || hasValidClaim(context))
-                        || claim(context, runId) == Claim.HELD;
+                        || claim(context, runId, true) == Claim.HELD;
                 // The monitor under which a decision of the user is accepted: either it came
                 // first and counts, or it comes after these writes and replaces them.
                 boolean current;
@@ -615,7 +621,7 @@ final class KeepADBSelfPairCleanup {
                 String owner = prefs.getString(KEY_RUN, null);
                 if (owner != null && !isValid(app, prefs)) {
                     // Only the claim: a run that found Wifi-ADB off may still be retried (#982).
-                    prefs.edit().remove(KEY_RUN).remove(KEY_ELAPSED).remove(KEY_BOOT)
+                    prefs.edit().remove(KEY_RUN).remove(KEY_RESET_OWNER).remove(KEY_ELAPSED).remove(KEY_BOOT)
                             .remove(KEY_RESET_INTENT).apply();
                     owner = null;
                 }
@@ -698,7 +704,15 @@ final class KeepADBSelfPairCleanup {
     /** A reset lost its connection before it could undo its own temporary activation. */
     static boolean resetOffPending(Context context) {
         synchronized (LOCK) {
-            return prefs(context).contains(KEY_RESET_INTENT) && hasValidClaim(context);
+            SharedPreferences record = prefs(context);
+            return hasValidClaim(context) && record.getString(KEY_RUN, "").equals(
+                    record.getString(KEY_RESET_OWNER, null));
+        }
+    }
+
+    static boolean ownsReset(String runId) {
+        synchronized (LOCK) {
+            return runId.equals(authorizedRun);
         }
     }
 

@@ -293,6 +293,8 @@ public class KeepADBResetTest {
         runWorker();
         assertTrue(gateway.isEnabled(context));
         assertEquals(0, cleared);
+        KeepADBSelfPairCleanup.forgetResetIntent(context);
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
         script = takesBackEverything(null);
         KeepADBReset.setClearForTesting(ctx -> {
             assertFalse(gateway.isEnabled(ctx));
@@ -308,6 +310,8 @@ public class KeepADBResetTest {
     @Test
     public void newerOnBeforeTheLastCommandSupersedesTemporaryOff() {
         script = items -> {
+            assertFalse("no remote OFF can race the newer ON",
+                    items.contains(RevokeItem.WIFI_ADB_OFF));
             assertTrue(switchAllowed.getAsBoolean());
             active(true, false);
             KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
@@ -317,6 +321,38 @@ public class KeepADBResetTest {
         startService(EnumSet.of(RevokeItem.BATTERY), false);
         runWorker();
         assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void keepAliveSupersedesResetEvenWithoutANewToggleGeneration() {
+        script = items -> {
+            active(true, false);
+            KeepADBPreferences.setKeepAliveEnabled(context, true);
+            assertFalse(switchAllowed.getAsBoolean());
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void reopeningAfterPartialResetDoesNotOfferPlainReset() {
+        storeKey();
+        script = items -> {
+            active(false, false);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_ADB_SERVICE, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION, RevokeItem.BATTERY), false);
+        runWorker();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        AlertDialog dialog = openDialog(open(null));
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isEnabled());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         assertEquals(0, cleared);
     }
 

@@ -374,6 +374,8 @@ public final class KeepADBResetService extends Service {
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
         // #1326: clearing data destroys the cleanup record. Ask adbd to switch off last,
         // even if the user did not ask to turn off an already active connection.
+        run.required.clear();
+        run.required.addAll(run.items);
         if (switchOn || KeepADBSelfPairCleanup.resetOffPending(app)) {
             run.required.add(RevokeItem.WIFI_ADB_OFF);
         }
@@ -384,10 +386,17 @@ public final class KeepADBResetService extends Service {
         }
         try {
             if (needsAdb) {
-                failure = runner.revoke(code, run.required, () -> !run.cancelled
-                        && KeepADB.explicitIntentGeneration() == run.generation).failure;
+                // Keep the final write under the local toggle lock when permission stays.
+                // A network command already in flight cannot be recalled by a newer ON.
+                Set<RevokeItem> commands = EnumSet.copyOf(run.required);
+                boolean localOff = !commands.contains(RevokeItem.SYSTEM_PERMISSION)
+                        && KeepADB.hasPermission(app) && commands.remove(RevokeItem.WIFI_ADB_OFF);
+                failure = runner.revoke(code, commands, () -> currentDecision(run)).failure;
+                if (localOff && failure == null) {
+                    KeepADBSelfPairCleanup.switchOffForReset(app, () -> !currentDecision(run));
+                }
             } else {
-                KeepADBSelfPairCleanup.switchOffForReset(app, () -> run.cancelled);
+                KeepADBSelfPairCleanup.switchOffForReset(app, () -> !currentDecision(run));
                 failure = null;
             }
         } catch (InterruptedException e) {
@@ -408,12 +417,17 @@ public final class KeepADBResetService extends Service {
         return failure;
     }
 
+    private static boolean currentDecision(Run run) {
+        return !run.cancelled && KeepADB.explicitIntentGeneration() == run.generation
+                && (run.items.isEmpty() || KeepADBSelfPairCleanup.ownsReset(run.id));
+    }
+
     /**
      * The only place a run deletes the data. On the main thread, like every cancel, so none can
      * come in between, and with what Android shows right now, not what the worker saw.
      */
     private static boolean clear(Context app, Run run) {
-        return !run.cancelled && KeepADB.explicitIntentGeneration() == run.generation
+        return currentDecision(run)
                 && KeepADBReset.remaining(app, run.required).isEmpty()
                 && !KeepADBFixedPort.blocksReset(app)
                 && KeepADBReset.clearAppData(app);
