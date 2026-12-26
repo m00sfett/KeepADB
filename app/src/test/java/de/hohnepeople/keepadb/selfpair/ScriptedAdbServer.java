@@ -32,34 +32,31 @@ final class ScriptedAdbServer implements AutoCloseable {
     static final int A_WRTE = 0x45545257;
     static final int A_CLSE = 0x45534c43;
     /** "TLS" that passes bytes through, so the ADB framing behind STLS can be scripted. */
-    static final TlsChannel.Factory PASS_THROUGH = (socket, identity) -> new TlsChannel() {
-        @Override
-        public InputStream input() {
-            try {
-                return socket.getInputStream();
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
+    static final TlsChannel.Factory PASS_THROUGH = (socket, identity) -> {
+        // Taken here, where a socket a cancel already closed still surfaces as an IOException.
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        return new TlsChannel() {
+            @Override
+            public InputStream input() {
+                return in;
             }
-        }
 
-        @Override
-        public OutputStream output() {
-            try {
-                return socket.getOutputStream();
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
+            @Override
+            public OutputStream output() {
+                return out;
             }
-        }
 
-        @Override
-        public byte[] exportKeyingMaterial(String label, int length) {
-            throw new UnsupportedOperationException();
-        }
+            @Override
+            public byte[] exportKeyingMaterial(String label, int length) {
+                throw new UnsupportedOperationException();
+            }
 
-        @Override
-        public void close() throws IOException {
-            socket.close();
-        }
+            @Override
+            public void close() throws IOException {
+                socket.close();
+            }
+        };
     };
     private static final byte[] SHA1_DIGEST_INFO = Bytes.hex("3021300906052b0e03021a05000414");
 
