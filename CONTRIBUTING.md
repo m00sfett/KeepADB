@@ -144,8 +144,23 @@ and workflow revision before approving the `release` environment. A separate run
 the unsigned build after approval. Keep signing secrets scoped to that environment when
 provisioning credentials. An approval gate alone cannot protect repository-level secrets
 from other workflows. Only the publication job receives write access. It checks the APK
-and checksum digests on a draft before publishing. Investigate any leftover draft before
-retrying from the full workflow. Never move a tag, replace published assets or rerun a legacy workflow.
+and checksum digests by release ID before and after publishing. Only the release job
+may edit its draft during publication. Require full commit pins in repository Actions
+settings to block legacy jobs using floating action tags.
+
+Before creating a tag, the authorized maintainer must verify the reviewed master commit,
+release metadata and increasing version code. An invalid version tag blocks publication.
+Keep the tag. Establish whether any build was distributed using release records and both
+distribution channels. If none was, a reviewed PR may explicitly exclude that exact tag
+and object ID with evidence and a regression test. Preserve the highest distributed
+version code in every case. Never skip malformed tags automatically.
+
+Approve within 30 days or the unsigned artifact may expire. For an expired artifact,
+failed job or timeout, first check releases and drafts by tag and ID. If published,
+compare both digests and stop. If a partial draft exists, preserve the evidence and
+obtain explicit approval to remove only that draft, keeping its tag. Once no release
+or draft exists, rerun the entire current workflow with fresh approval. Never move a
+tag, replace published assets or rerun a legacy workflow.
 
 The separate release workflow is triggered by tags prefixed with `v`. Its build and signing path
 uses JDK 21; signing invokes `apksigner` from Android Build Tools 34.0.0. That apksigner version

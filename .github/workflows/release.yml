@@ -176,7 +176,7 @@ jobs:
             app/build/outputs/apk/release/app-release-unsigned.apk
             release-notes.md
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
 
   sign:
     name: Approve and sign
@@ -340,11 +340,18 @@ jobs:
           gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease="$prerelease" \
             --title "KeepADB $RELEASE_TAG" --notes-file release-notes.md "$apk" "$apk.sha256"
           checksum=$(sha256sum "$apk.sha256" | cut -d' ' -f1)
-          gh release view "$RELEASE_TAG" --json isDraft,assets,tagName,isPrerelease |
-            jq -e --arg tag "$RELEASE_TAG" --argjson pre "$prerelease" --arg apk "$apk" \
+          id=$(gh release view "$RELEASE_TAG" --json databaseId --jq .databaseId)
+          [[ "$id" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GH_REPO/releases/$id"
+          verify_assets() {
+            jq -e --argjson draft "$1" --argjson id "$id" --arg tag "$RELEASE_TAG" \
+              --argjson pre "$prerelease" --arg apk "$apk" \
               --arg digest "sha256:$EXPECTED" --arg sum "sha256:$checksum" '
-                .isDraft and .tagName == $tag and .isPrerelease == $pre and
+                .id == $id and .draft == $draft and .tag_name == $tag and .prerelease == $pre and
                 (.assets | length == 2) and
                 any(.assets[]; .name == $apk and .digest == $digest) and
                 any(.assets[]; .name == ($apk + ".sha256") and .digest == $sum)'
-          gh release edit "$RELEASE_TAG" --draft=false --latest="$latest"
+          }
+          gh api "$endpoint" | verify_assets true
+          gh api --method PATCH "$endpoint" -F draft=false -f make_latest="$latest" --silent
+          gh api "$endpoint" | verify_assets false
