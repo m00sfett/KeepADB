@@ -738,6 +738,33 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void aSecondCodeDoesNotInheritAnExpiredSwitchOff() {
+        active(false, true);
+        gateway.setEnabledByUser(true);
+        android.content.SharedPreferences record =
+                context.getSharedPreferences("keepadb_selfpair", Context.MODE_PRIVATE);
+        record.edit().putString("claim_run", "previous").putString("reset_claim_owner", "previous")
+                .putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime())
+                .putInt("claim_boot", Settings.Global.getInt(
+                        context.getContentResolver(), Settings.Global.BOOT_COUNT, 0)).commit();
+        assertTrue(KeepADBSelfPairCleanup.resetOffPending(context));
+        script = items -> new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);
+        startService(EnumSet.of(RevokeItem.BATTERY), true);
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        record.edit().putLong("claim_elapsed", android.os.SystemClock.elapsedRealtime()
+                - KeepADBSelfPairCleanup.WINDOW_MS - 1).commit();
+        assertFalse(KeepADBSelfPairCleanup.resetOffPending(context));
+        script = takesBackEverything(null);
+        KeepADBResetService.onCode("222222");
+        runWorker();
+        assertFalse(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(1, cleared);
+    }
+
+    @Test
     public void thePairingRunSurvivesAWrongCodeAndUsesTheNextOne() {
         gateway.setEnabledByUser(true);
         script = items -> new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);

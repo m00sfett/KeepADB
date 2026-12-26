@@ -246,17 +246,11 @@ final class KeepADBResetDialog {
         boolean pending = offered.contains(RevokeItem.WIFI_ADB_OFF)
                 && KeepADBSelfPairCleanup.resetOffPending(activity);
         if (pending && chosen.isEmpty()) chosen.add(RevokeItem.WIFI_ADB_OFF);
-        // Off already, it only goes off again if the commands need it on.
-        content.findViewWithTag(RevokeItem.WIFI_ADB_OFF).setEnabled(!chosen.isEmpty()
-                || offered.contains(RevokeItem.WIFI_ADB_OFF));
-        if (pending) {
-            CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
-            off.setEnabled(false);
-            if (!off.isChecked()) {
-                off.setChecked(true);
-                return;
-            }
-        }
+        CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
+        // A pending cleanup is not a permanent selection for a later pairing attempt.
+        off.setEnabled(false);
+        off.setChecked(pending || ticked.contains(RevokeItem.WIFI_ADB_OFF));
+        off.setEnabled(!pending && (!chosen.isEmpty() || offered.contains(RevokeItem.WIFI_ADB_OFF)));
         if (chosen.isEmpty()) {
             buttons(R.string.settings_reset_app_confirm, this::plainReset, false);
             return;
@@ -272,12 +266,8 @@ final class KeepADBResetDialog {
         plan.addView(OnboardingActionSteps.body(activity, activity.getString(
                 pair ? R.string.reset_key_missing : R.string.reset_key_ready)));
         if (!pair && !offered.contains(RevokeItem.WIFI_ADB_OFF)) {
-            CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
             off.setEnabled(false);
-            if (!off.isChecked()) {
-                off.setChecked(true);
-                return; // The checkbox listener renders the updated plan.
-            }
+            off.setChecked(true);
         }
         if (pair) {
             plan.addView(commands(chosen));
@@ -376,6 +366,7 @@ final class KeepADBResetDialog {
         box.setMinHeight(KeepADBUiKit.dp(activity, 48));
         box.setChecked(ticked.contains(item));
         box.setOnCheckedChangeListener((view, checked) -> {
+            if (!view.isEnabled()) return; // Rendering mandatory cleanup.
             if (checked) {
                 ticked.add(item);
             } else {
