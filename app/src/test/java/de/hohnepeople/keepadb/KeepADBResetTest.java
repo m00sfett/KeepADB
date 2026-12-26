@@ -325,6 +325,19 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void refusedCleanupCannotClearEvenIfAccessDisappearsBeforeReadback() {
+        // Without a boot count the cleanup claim cannot be persisted.
+        Settings.Global.putString(context.getContentResolver(), Settings.Global.BOOT_COUNT, null);
+        startService(EnumSet.of(RevokeItem.BATTERY), false);
+        worker.poll().run();
+        assertNull(asked);
+        active(true, false);
+        idle();
+        runWorker();
+        assertEquals(0, cleared);
+    }
+
+    @Test
     public void keepAliveAfterConfirmationBeforeWorkerPreventsReset() {
         gateway.setEnabledByUser(true);
         startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
