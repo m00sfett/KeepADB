@@ -90,6 +90,7 @@ are retrospective issue-version records and were never published as separate rel
 - Use dynamically allocated unused loopback ports in FixedPortEngineTest activation failure tests so verification does not collide with a local Android emulator on port 5555 (#1309).
 - Track the Java files of all subpackages as inputs of the contract tests (#1299).
 - Gradle now tracks the documentation, store listings, locales and raw source files read by contract tests. Fastlane checks use the configured version code to select the current release notes (#1290).
+- Fix four flaky unit test races (#1323): a message left over from an earlier test no longer runs while Robolectric sets up the next one, the start-up reconcile ends before a test takes over the self-pairing cleanup, and two ADB client tests no longer depend on when a socket closes. Failed unit tests now print their full stack trace.
 
 ### Security
 

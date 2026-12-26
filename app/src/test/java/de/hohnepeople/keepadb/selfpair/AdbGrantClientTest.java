@@ -1,5 +1,6 @@
 package de.hohnepeople.keepadb.selfpair;
 
+import static de.hohnepeople.keepadb.selfpair.ScriptedAdbServer.PASS_THROUGH;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -32,36 +33,6 @@ public class AdbGrantClientTest {
     private static final int A_OKAY = 0x59414b4f;
     private static final int A_WRTE = 0x45545257;
     private static final int A_CLSE = 0x45534c43;
-
-    /** "TLS" that passes bytes through, so the ADB framing can be tested on its own. */
-    private static final TlsChannel.Factory PASS_THROUGH = (socket, identity) -> new TlsChannel() {
-        @Override
-        public InputStream input() {
-            try {
-                return socket.getInputStream();
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        @Override
-        public OutputStream output() {
-            try {
-                return socket.getOutputStream();
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        @Override
-        public byte[] exportKeyingMaterial(String label, int length) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void close() {
-        }
-    };
 
     @Test
     public void commandIsTheGrantForTheGivenPackage() {

@@ -9,6 +9,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -207,6 +208,15 @@ final class KeepADBSelfPairCleanup {
     }
 
     static void setDeferrerForTesting(Deferrer next) {
+        // #1323: the app start queued a reconcile on the real thread; it must not act on the
+        // claims of the test that is about to begin.
+        FutureTask<Void> drained = new FutureTask<>(() -> null);
+        REAL_DEFERRER.run(drained);
+        try {
+            drained.get(10, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            throw new IllegalStateException("the start-up reconcile did not end", e);
+        }
         deferrer = next == null ? REAL_DEFERRER : next;
         RECONCILE_PENDING.set(false);
         WATCHING.set(false);

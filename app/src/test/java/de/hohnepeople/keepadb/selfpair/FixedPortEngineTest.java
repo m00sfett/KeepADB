@@ -382,7 +382,9 @@ public class FixedPortEngineTest {
                 Arrays.asList(freePort(LOOPBACK), tls.port()), null);
         assertEquals(FixedPortResult.Status.TEARDOWN_OK, result.status);
         assertEquals(Collections.singletonList("usb:\0"), tls.services);
-        assertEquals("the fixed port was never connected to", 0, plain.connections);
+        // The check that the port is closed may still connect once, but it never signs on.
+        assertEquals("no key on the fixed port", Collections.emptyList(), plain.authTypes);
+        assertEquals("no command on the fixed port", Collections.emptyList(), plain.services);
     }
 
     /** #1171: a TLS rejection means the pairing is gone; no plain-TCP signing afterwards. */

@@ -43,6 +43,8 @@ android {
             // #1069: the JVM fallback of the fixed-port probe matches the JDK's English "Connection
             // refused"; strerror follows the locale, so pin it as on CI.
             test.environment 'LC_ALL', 'C.UTF-8'
+            // #1323: CI keeps only the log; the short format hides who caused a failure.
+            test.testLogging.exceptionFormat = 'full'
 
             // Glossary, defaults and Fastlane tests read these outside the test classpath.
             def store = 'fastlane/metadata/android'
