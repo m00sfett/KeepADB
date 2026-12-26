@@ -6,7 +6,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   # Serialize stable, beta and RC uploads, even when tags arrive during a build.
@@ -15,16 +15,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Build & Publish Release
+  build:
+    name: Build unsigned release
+    outputs:
+      artifact: ${{ steps.unsigned.outputs.artifact-id }}
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # bin/release-notes needs the earlier release tags to find the previous release.
+          persist-credentials: false
           fetch-depth: 0
+
+      - name: Require a release commit on protected master
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_TYPE" = tag
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/master
 
       - name: Verify release tag and version metadata consistency
         env:
@@ -123,8 +135,10 @@ jobs:
         run: |
           python3 bin/test-release-apk
           python3 bin/release-notes --self-test
-          python3 bin/release-notes "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
-          cat "$RUNNER_TEMP/release-notes.md"
+          # A reviewed exception for an undistributed tag must also cover the previous
+          # release selected here, including stable, beta and RC baselines.
+          python3 bin/release-notes "$RELEASE_TAG" > release-notes.md
+          cat release-notes.md
 
       - name: Check translation consistency
         run: python3 bin/check-i18n
@@ -134,13 +148,13 @@ jobs:
       # GitHub APK matches what F-Droid reproduces. Do not "fix" this to 17 without re-checking
       # F-Droid reproducibility.
       - name: Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Install pinned Android build tools
         run: |
@@ -155,10 +169,72 @@ jobs:
       - name: Build unsigned release APK
         run: ./gradlew testDebugUnitTest lintDebug assembleRelease
 
+      - name: Transfer unsigned APK and notes
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 30
+
+  sign:
+    name: Approve and sign
+    needs: build
+    environment: release
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.signed.outputs.artifact-id }}
+      digest: ${{ steps.verify.outputs.digest }}
+      attempt: ${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Require a release commit on protected master
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_TYPE" = tag
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/master
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager_path="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager_path" ]]; then
+            sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -perm -u+x -print -quit)"
+          fi
+          test -x "$sdkmanager_path"
+          yes | "$sdkmanager_path" --licenses >/dev/null || true
+          "$sdkmanager_path" "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Download unsigned build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: incoming
+
       - name: Restore release keystore
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.KEEPADB_SIGNING_KEYSTORE_BASE64 }}
         run: |
+          umask 077
           test -n "$SIGNING_KEYSTORE_BASE64"
           printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/keepadb-release.p12"
           chmod 600 "$RUNNER_TEMP/keepadb-release.p12"
@@ -185,7 +261,7 @@ jobs:
             --v3-signing-enabled true \
             --v4-signing-enabled false \
             --out "KeepADB-$RELEASE_TAG.apk" \
-            app/build/outputs/apk/release/app-release-unsigned.apk
+            incoming/app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Remove release keystore
         if: always()
@@ -207,6 +283,7 @@ jobs:
 
       # #1214: check package, label and debuggable state on the exact APK that gets uploaded.
       - name: Verify signed APK identity and generate checksum
+        id: verify
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -215,13 +292,70 @@ jobs:
           python3 bin/check-variant-labels --release "KeepADB-$RELEASE_TAG.apk"
           sha256sum "KeepADB-$RELEASE_TAG.apk" > "KeepADB-$RELEASE_TAG.apk.sha256"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+          echo "digest=$(sha256sum "KeepADB-$RELEASE_TAG.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cp incoming/release-notes.md release-notes.md
+
+      - name: Transfer verified files
+        id: signed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: KeepADB ${{ github.ref_name }}
-          files: |
+          name: signed-${{ github.run_attempt }}
+          path: |
             KeepADB-${{ github.ref_name }}.apk
             KeepADB-${{ github.ref_name }}.apk.sha256
-          prerelease: ${{ contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') }}
-          make_latest: ${{ !contains(github.ref_name, '-beta.') && !contains(github.ref_name, '-rc.') }}
-          body_path: ${{ runner.temp }}/release-notes.md
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish verified draft
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Require verification in this publication attempt
+        env:
+          SIGNED_ATTEMPT: ${{ needs.sign.outputs.attempt }}
+        run: test "$SIGNED_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
+
+      - name: Download approved files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          merge-multiple: true
+
+      - name: Check both uploaded assets before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          EXPECTED: ${{ needs.sign.outputs.digest }}
+        run: |
+          set -euo pipefail
+          apk="KeepADB-$RELEASE_TAG.apk"
+          test "$(sha256sum "$apk")" = "$EXPECTED  $apk"
+          printf '%s  %s\n' "$EXPECTED" "$apk" | cmp - "$apk.sha256"
+          prerelease=false
+          latest=true
+          if [[ "$RELEASE_TAG" == *-* ]]; then prerelease=true; latest=false; fi
+          gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease="$prerelease" \
+            --title "KeepADB $RELEASE_TAG" --notes-file release-notes.md "$apk" "$apk.sha256"
+          checksum=$(sha256sum "$apk.sha256" | cut -d' ' -f1)
+          id=$(gh release view "$RELEASE_TAG" --json databaseId --jq .databaseId)
+          [[ "$id" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GH_REPO/releases/$id"
+          verify_assets() {
+            jq -e --argjson draft "$1" --argjson id "$id" --arg tag "$RELEASE_TAG" \
+              --argjson pre "$prerelease" --arg apk "$apk" \
+              --arg digest "sha256:$EXPECTED" --arg sum "sha256:$checksum" '
+                .id == $id and .draft == $draft and .tag_name == $tag and .prerelease == $pre and
+                (.assets | length == 2) and
+                any(.assets[]; .name == $apk and .digest == $digest) and
+                any(.assets[]; .name == ($apk + ".sha256") and .digest == $sum)'
+          }
+          gh api "$endpoint" | verify_assets true
+          printf 'Release ID %s\n\nAPK SHA-256: %s\n\nChecksum file SHA-256: %s\n' \
+            "$id" "$EXPECTED" "$checksum" >> "$GITHUB_STEP_SUMMARY"
+          gh api --method PATCH "$endpoint" -F draft=false -f make_latest="$latest" --silent
+          gh api "$endpoint" | verify_assets false

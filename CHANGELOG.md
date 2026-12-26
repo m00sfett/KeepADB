@@ -94,6 +94,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Security
 
+- Pin CI actions and separate unsigned builds, approved signing and verified draft publication.
+
 - Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates.
 
 ## [1.17.6] - 2026-12-20
