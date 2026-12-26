@@ -138,6 +138,15 @@ only with a justified exception in the script's allowlist.
 manually through `workflow_dispatch`. The workflow uses JDK 17, Android Platform 35, Build Tools
 35.0.0, and runs `./bin/verify`.
 
+Merge through a PR with the full GitHub Actions check on an up-to-date branch. Avoid
+CI skip directives. Tag a reviewed commit on protected master. Check the exact tag, commit
+and workflow revision before approving the `release` environment. A separate runner signs
+the unsigned build after approval. Keep signing secrets scoped to that environment when
+provisioning credentials. An approval gate alone cannot protect repository-level secrets
+from other workflows. Only the publication job receives write access. It checks the APK
+and checksum digests on a draft before publishing. Investigate any leftover draft before
+retrying from the full workflow. Never move a tag, replace published assets or rerun a legacy workflow.
+
 The separate release workflow is triggered by tags prefixed with `v`. Its build and signing path
 uses JDK 21; signing invokes `apksigner` from Android Build Tools 34.0.0. That apksigner version
 is part of the signing path and does not replace the app project's Build Tools 35.0.0 setting.
