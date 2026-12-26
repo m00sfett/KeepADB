@@ -176,6 +176,9 @@ proves nothing, so it stays until that setup made a claim, the user decides, or 
 “Reset App” (#1268) uses the same claim while it has Wifi-ADB switched on for its commands. Next to it,
 `reset_intent_before` holds the last on/off choice from before the reset, so a failed, cancelled or
 killed reset can put it back. It is removed then, and when the user or the timer decides anew.
+The separate `reset_claim_owner` (#1326) identifies the reset that owns the temporary switch.
+It is absent on a fresh install and only counts while it matches a valid cleanup claim.
+A timer expiry can discard the prior choice without losing the outstanding switch-off.
 
 ### Permissions and system state
 

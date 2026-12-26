@@ -328,6 +328,12 @@ final class KeepADBSelfPairCleanup {
     }
 
     /** True while no new run or user decision has invalidated {@code epoch}. */
+    static long decisionEpoch() {
+        synchronized (LOCK) {
+            return decisionEpoch;
+        }
+    }
+
     static boolean isEpochCurrent(long epoch) {
         synchronized (LOCK) {
             return epoch == decisionEpoch;
@@ -423,7 +429,16 @@ final class KeepADBSelfPairCleanup {
     static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
             boolean switchOff) {
         synchronized (LOCK) {
-            if (KeepADB.explicitIntentGeneration() != generation) return false;
+            return beginReset(context, runId, generation, switchOn, switchOff, decisionEpoch);
+        }
+    }
+
+    static boolean beginReset(Context context, String runId, long generation, boolean switchOn,
+            boolean switchOff, long expectedEpoch) {
+        synchronized (LOCK) {
+            if (decisionEpoch != expectedEpoch || KeepADB.explicitIntentGeneration() != generation) {
+                return false;
+            }
             authorizeLocked(runId, false);
             managedRun = runId;
             resetGeneration = generation;

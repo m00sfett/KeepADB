@@ -149,6 +149,8 @@ public final class KeepADBResetService extends Service {
         /** Selected items plus any temporary activation that must end before data deletion. */
         final Set<RevokeItem> required;
         final boolean pairing;
+        boolean cleanupOnly;
+        volatile long epoch = KeepADBSelfPairCleanup.decisionEpoch();
         /** Read by the worker too: nothing is changed, let alone deleted, from here on. */
         volatile boolean cancelled;
         /** The user's decisions about Wifi-ADB up to their last tap here; a newer one wins. */
@@ -190,11 +192,16 @@ public final class KeepADBResetService extends Service {
      * may be open is closed before the deletion; without {@code items} that is all there is to do.
      */
     static void start(Context context, Set<RevokeItem> items, boolean pairing) {
+        start(context, items, pairing, false);
+    }
+
+    static void start(Context context, Set<RevokeItem> items, boolean pairing, boolean cleanupOnly) {
         if (current != null) return;
         // Only one of the pairing flows can use Android's pairing window.
         KeepADBSelfPairService.cancel(context);
         KeepADBFixedPortPairService.cancel(context);
         Run run = new Run(EnumSet.copyOf(items), pairing);
+        run.cleanupOnly = cleanupOnly;
         context.startForegroundService(new Intent(context, KeepADBResetService.class)
                 .setAction(ACTION_START).setIdentifier(run.id));
         current = run;
@@ -334,6 +341,7 @@ public final class KeepADBResetService extends Service {
         }
         // Until here the user may well have switched Wifi-ADB on in KeepADB for the pairing.
         run.generation = KeepADB.explicitIntentGeneration();
+        run.epoch = KeepADBSelfPairCleanup.decisionEpoch();
         attempt(run, code);
     }
 
@@ -369,6 +377,11 @@ public final class KeepADBResetService extends Service {
 
     /** On the worker. What it changes besides, {@link KeepADBSelfPairCleanup#endReset} puts back. */
     private static SelfPairSession.Failure takeBack(Context app, Run run, Runner runner, String code) {
+        // An expired cleanup alone gives this attempt no authority to send any commands.
+        if (run.cleanupOnly && !KeepADBSelfPairCleanup.resetOffPending(app)) {
+            run.cancelled = true;
+            return SelfPairSession.Failure.CANCELLED;
+        }
         boolean needsAdb = needsAdb(app, run.items);
         boolean switchOn = needsAdb && code == null && Boolean.FALSE.equals(
                 KeepADB.isEnabledOrNull(app, KeepADB.SOURCE_SELF_PAIRING));
@@ -381,7 +394,7 @@ public final class KeepADBResetService extends Service {
         }
         SelfPairSession.Failure failure = SelfPairSession.Failure.GRANT_UNCONFIRMED;
         if (run.cancelled || !KeepADBSelfPairCleanup.beginReset(app, run.id,
-                run.generation, switchOn, run.required.contains(RevokeItem.WIFI_ADB_OFF))) {
+                run.generation, switchOn, run.required.contains(RevokeItem.WIFI_ADB_OFF), run.epoch)) {
             return failure;
         }
         try {

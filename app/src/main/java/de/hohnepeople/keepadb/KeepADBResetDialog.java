@@ -245,7 +245,7 @@ final class KeepADBResetDialog {
         chosen.retainAll(ticked);
         boolean pending = offered.contains(RevokeItem.WIFI_ADB_OFF)
                 && KeepADBSelfPairCleanup.resetOffPending(activity);
-        if (pending && chosen.isEmpty()) chosen.add(RevokeItem.WIFI_ADB_OFF);
+        if (pending) chosen.add(RevokeItem.WIFI_ADB_OFF);
         CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
         // A pending cleanup is not a permanent selection for a later pairing attempt.
         off.setEnabled(false);
@@ -298,7 +298,11 @@ final class KeepADBResetDialog {
             toast(R.string.selfpair_need_wifi);
             return;
         }
-        KeepADBResetService.start(activity, items, pairing);
+        boolean implicitOff = !ticked.contains(RevokeItem.WIFI_ADB_OFF)
+                && items.remove(RevokeItem.WIFI_ADB_OFF);
+        boolean cleanupOnly = implicitOff && items.isEmpty();
+        if (cleanupOnly) items.add(RevokeItem.WIFI_ADB_OFF);
+        KeepADBResetService.start(activity, items, pairing, cleanupOnly);
     }
 
     /** "Reset" with nothing to take back, unless a ticked item became active meanwhile. */
@@ -407,6 +411,7 @@ final class KeepADBResetDialog {
             offered.add(RevokeItem.WIFI_ADB_OFF);
         }
         if (ticked != null) offered.retainAll(ticked);
+        if (KeepADBSelfPairCleanup.resetOffPending(activity)) offered.add(RevokeItem.WIFI_ADB_OFF);
         return offered;
     }
 

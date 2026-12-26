@@ -325,6 +325,16 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void keepAliveAfterConfirmationBeforeWorkerPreventsReset() {
+        gateway.setEnabledByUser(true);
+        startService(EnumSet.of(RevokeItem.WIFI_ADB_OFF), false);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+    }
+
+    @Test
     public void keepAliveSupersedesResetEvenWithoutANewToggleGeneration() {
         script = items -> {
             active(true, false);
@@ -735,6 +745,19 @@ public class KeepADBResetTest {
                 .getSavedIntent();
         second.onStartCommand(cancel, 0, 3);
         assertEquals("its own action works", Phase.IDLE, KeepADBResetService.status().phase);
+    }
+
+    @Test
+    public void anExpiredCleanupAloneDoesNotAuthorizeAnotherCommand() {
+        gateway.setEnabledByUser(true);
+        active(false, false);
+        KeepADBResetService.start(context, EnumSet.of(RevokeItem.WIFI_ADB_OFF), true, true);
+        deliver(nextStart());
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        assertNull(asked);
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
     }
 
     @Test
