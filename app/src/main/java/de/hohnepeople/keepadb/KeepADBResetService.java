@@ -150,6 +150,8 @@ public final class KeepADBResetService extends Service {
         final Set<RevokeItem> required;
         final boolean pairing;
         boolean cleanupOnly;
+        /** A failed claim can still own the run. Only a successful start allows deletion. */
+        volatile boolean accepted;
         volatile long epoch = KeepADBSelfPairCleanup.decisionEpoch();
         /** Read by the worker too: nothing is changed, let alone deleted, from here on. */
         volatile boolean cancelled;
@@ -352,10 +354,11 @@ public final class KeepADBResetService extends Service {
         Runner runner = run.runner;
         Context app = run.service.getApplicationContext();
         worker.execute(() -> {
+            run.accepted = run.items.isEmpty(); // A port-only reset has no revocation attempt.
             Set<RevokeItem> before = KeepADBReset.remaining(app, run.items);
             SelfPairSession.Failure failure = run.items.isEmpty()
                     ? null : takeBack(app, run, runner, code);
-            closePort(app, run);
+            if (run.accepted) closePort(app, run);
             MAIN.post(() -> onTakenBack(app, run, before, failure));
         });
     }
@@ -394,6 +397,7 @@ public final class KeepADBResetService extends Service {
             return SelfPairSession.Failure.CANCELLED;
         }
         if (start == KeepADBSelfPairCleanup.ResetStart.REFUSED) return failure;
+        run.accepted = true;
         if (start == KeepADBSelfPairCleanup.ResetStart.SWITCH_OFF) {
             run.required.add(RevokeItem.WIFI_ADB_OFF);
         }
@@ -440,7 +444,7 @@ public final class KeepADBResetService extends Service {
      * come in between, and with what Android shows right now, not what the worker saw.
      */
     private static boolean clear(Context app, Run run) {
-        return currentDecision(run)
+        return run.accepted && currentDecision(run)
                 && KeepADBReset.remaining(app, run.required).isEmpty()
                 && !KeepADBFixedPort.blocksReset(app)
                 && KeepADBReset.clearAppData(app);
