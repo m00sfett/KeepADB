@@ -248,6 +248,35 @@ public class KeepADBResetTest {
         assertEquals(1, cleared);
     }
 
+    @Test
+    public void aKeptKeyResetMustUndoItsOwnSwitchBeforeClearingData() {
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> {
+            assertFalse("off before losing the cleanup record", gateway.isEnabled(ctx));
+            cleared++;
+            return true;
+        });
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertTrue(wifiAdbOnDuringAttempt);
+        assertTrue(asked.contains(RevokeItem.WIFI_ADB_OFF));
+        assertEquals(1, cleared);
+    }
+
+    @Test
+    public void aMissingFinalOffCommandKeepsTheDataAfterPermissionLoss() {
+        script = items -> {
+            active(false, true);
+            gateway.setWriteSuccess(false);
+            return new SelfPairSession.Result(null, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertTrue(gateway.isEnabled(context));
+        assertEquals(0, cleared);
+        assertEquals(EnumSet.of(RevokeItem.WIFI_ADB_OFF), KeepADBResetService.status().left);
+    }
+
     /** adbd may run the commands and drop the connection before it says so. */
     @Test
     public void aLostConnectionCountsAsDoneIfAndroidShowsTheAccessIsGone() {
@@ -274,11 +303,13 @@ public class KeepADBResetTest {
     }
 
     @Test
-    public void onlyTheTickedItemsAreTakenBackAndDecideTheResult() {
+    public void onlyTheTickedItemsAreTakenBackWhenWifiAdbWasAlreadyOn() {
+        gateway.setEnabledByUser(true);
         script = takesBackEverything(null);
         startService(EnumSet.of(RevokeItem.BATTERY), false);
         runWorker();
         assertEquals(EnumSet.of(RevokeItem.BATTERY), asked);
+        assertTrue(gateway.isEnabled(context));
         assertTrue(KeepADB.hasPermission(context));
         assertEquals(1, cleared);
     }
