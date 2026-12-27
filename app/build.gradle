@@ -54,7 +54,8 @@ android {
                 include 'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/*.md'
                 include "$store/*/title.txt", "$store/*/short_description.txt", "$store/*/full_description.txt"
                 include "$store/*/changelogs/${currentCode}.txt"
-                include 'app/src/main/res/values*/strings.xml'
+                // #1343: raw XML, not the merged resources; app/src/release may not exist yet.
+                include 'app/src/main/**/*.xml', 'app/src/debug/**/*.xml', 'app/src/release/**/*.xml'
                 include 'app/src/main/java/de/hohnepeople/keepadb/**/*.java'
             }).withPropertyName('contractFiles').withPathSensitivity(PathSensitivity.RELATIVE)
 

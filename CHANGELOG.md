@@ -97,6 +97,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Testing
 
+- Track XML inputs to the variant label test so Gradle reruns it after release-only resource edits (#1343).
 - Normalize CRLF line endings from `aapt2` output (and look up `aapt2.exe`) in `KeepADBResourceContractTest` so resource contract tests pass on Windows (#1319, reported by @bjspi).
 - Make `KeepADBOverviewWidgetTest` and `KeepADBWidgetApi30Test` deterministic by confirming reachability through the coordinator probe seam and running verification inline instead of racing a real socket probe (#1320, reported by @bjspi).
 - Use dynamically allocated unused loopback ports in FixedPortEngineTest activation failure tests so verification does not collide with a local Android emulator on port 5555 (#1309).
