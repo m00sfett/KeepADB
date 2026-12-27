@@ -45,6 +45,8 @@ final class KeepADBFixedPortSection {
         }
     };
     private AlertDialog activeDialog;
+    /** #1327: the pairing steps; they close once no pairing is needed any more. */
+    private AlertDialog pairingDialog;
 
     KeepADBFixedPortSection(Activity activity) {
         this.activity = activity;
@@ -131,7 +133,12 @@ final class KeepADBFixedPortSection {
         status.setText(statusText(enabled, paired, active, wifiAdbOrNull));
         activate.setVisibility(enabled && paired && !active ? View.VISIBLE : View.GONE);
         activate.setEnabled(!Boolean.FALSE.equals(wifiAdbOrNull) && !KeepADBFixedPort.isActivating());
-        pair.setVisibility(enabled && (!paired || needsRepair) ? View.VISIBLE : View.GONE);
+        boolean needsPairing = enabled && (!paired || needsRepair);
+        pair.setVisibility(needsPairing ? View.VISIBLE : View.GONE);
+        if (!needsPairing && pairingDialog != null) {
+            pairingDialog.dismiss();
+            pairingDialog = null;
+        }
         pair.setText(paired ? R.string.fixed_port_repair : R.string.fixed_port_pair);
         int deleteVisibility = enabled || paired || mayBeOpen
                 || KeepADBFixedPort.isCleanupRequired(activity) ? View.VISIBLE : View.GONE;
@@ -248,7 +255,7 @@ final class KeepADBFixedPortSection {
             return;
         }
         KeepADBFixedPortPairService.start(activity);
-        show(new AlertDialog.Builder(activity)
+        pairingDialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.fixed_port_title)
                 .setMessage(activity.getString(R.string.selfpair_step_1) + "\n\n"
                         + activity.getString(R.string.selfpair_step_2) + "\n\n"
@@ -262,7 +269,8 @@ final class KeepADBFixedPortSection {
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .create());
+                .create();
+        show(pairingDialog);
     }
 
     /** The global risk confirmation (#1069): the approved warning and three required boxes. */

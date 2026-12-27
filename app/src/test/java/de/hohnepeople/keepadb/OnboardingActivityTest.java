@@ -560,6 +560,38 @@ public class OnboardingActivityTest {
         assertFalse("pending, not stored", KeepADBPreferences.isKeepAliveEnabled(context));
     }
 
+    /** #1337: every card shares one indicator ID, so a restored view state must not reach it. */
+    @Test
+    public void recreationKeepsTheRadioIndicatorOfEveryChoice() {
+        for (KeepADBOnboarding.Step step : new KeepADBOnboarding.Step[] {
+                KeepADBOnboarding.Step.KEEP_ALIVE, KeepADBOnboarding.Step.PROTECTION}) {
+            ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
+                    OnboardingActivity.class, OnboardingActivity.fullIntent(context)).setup();
+            controllers.add(controller);
+            advanceTo(controller.get(), step);
+            int count = cards(controller.get()).size();
+            for (int choice = -1; choice < count; choice++) { // -1: the default, nothing tapped
+                if (choice >= 0) cards(controller.get()).get(choice).performClick();
+                String chosen = checkedTitle(controller.get());
+                assertIndicatorsMatch(controller.get(), chosen);
+                controller.recreate();
+                assertEquals(chosen, checkedTitle(controller.get()));
+                assertIndicatorsMatch(controller.get(), chosen);
+            }
+        }
+        assertFalse("pending, not stored", KeepADBPreferences.isKeepAliveEnabled(context));
+    }
+
+    private void assertIndicatorsMatch(OnboardingActivity activity, String chosen) {
+        for (View card : cards(activity)) {
+            boolean expected = title(card).equals(chosen);
+            assertEquals("circle of " + title(card), expected,
+                    ((android.widget.RadioButton) card.findViewById(R.id.choice_indicator)).isChecked());
+            assertEquals("spoken state of " + title(card), expected,
+                    card.createAccessibilityNodeInfo().isChecked());
+        }
+    }
+
     @Test
     @Config(qualifiers = "w599dp-h900dp")
     public void resizingReflowsThePendingChoiceWithoutSavingOrAdvancing() {

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- #761: one choice card of the setup assistant. The whole card is the touch target and the one
      accessibility node (OnboardingChoiceCard gives it the radio-button role and the checked
-     state); the radio indicator, the badge and the body are not focus targets of their own. -->
+     state); the radio indicator, the badge and the body are not focus targets of their own.
+     #1337: the indicator saves no view state. All cards of a page share its ID, so a restore would
+     give every card the last one's state; OnboardingChoiceCard sets it from the actual choice. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/choice_card"
     android:layout_width="match_parent"
@@ -21,7 +23,8 @@
         android:layout_height="wrap_content"
         android:clickable="false"
         android:focusable="false"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:saveEnabled="false" />
 
     <LinearLayout
         android:layout_width="0dp"

@@ -160,4 +160,29 @@ public class KeepADBFixedPortSettingsTest {
         assertEquals(java.util.Collections.singletonList("recheck:5555"), engine.calls);
         assertTrue("with a key the state stays", KeepADBFixedPort.isTeardownFailed(context));
     }
+
+    /** #1327: the pairing steps stay while pairing is needed and close once it has succeeded. */
+    @Test
+    public void thePairingSteps_closeOnceThePairingSucceeded() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        org.robolectric.Shadows.shadowOf((android.app.Application) context)
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        KeepADBPreferences.setFixedPortConfirmations(context, true, false);
+        org.robolectric.android.controller.ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.findViewById(R.id.settings_fixed_port_toggle).performClick();
+        AlertDialog steps = activity.getFixedPortDialogForTesting();
+        assertNotNull(steps);
+
+        controller.pause().resume();
+        assertTrue("still waiting for the code", steps.isShowing());
+
+        controller.pause();
+        KeepADBPreferences.setFixedPortPaired(context, true);
+        controller.resume();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(steps.isShowing());
+        assertEquals(null, activity.getFixedPortDialogForTesting());
+    }
 }

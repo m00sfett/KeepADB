@@ -1133,6 +1133,8 @@ public class SettingsActivityTest {
                 debugBuild ? View.VISIBLE : View.GONE, debugBadge.getVisibility());
         if (debugBuild) {
             assertEquals("⚠ DEBUG BUILD", debugBadge.getText().toString());
+            assertTrue("#1338: 12 sp text needs 4.5:1", ButtonContrastTest.contrastRatio(
+                    debugBadge.getCurrentTextColor(), activity.getColor(R.color.ground)) >= 4.5);
             assertEquals("Debug badge must remain understandable to screen readers",
                     "⚠ DEBUG BUILD", debugBadge.getContentDescription().toString());
             assertTrue("Debug badge must remain an accessibility node",

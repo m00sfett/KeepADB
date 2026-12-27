@@ -210,4 +210,23 @@ public class KeepADBLocaleHelperTest {
         }
         return tags;
     }
+
+    /** #1328: recreate() keeps the decor view below API 33, so its direction has to follow. */
+    @Test
+    @Config(sdk = 31)
+    public void setAppLanguage_belowApi33_turnsTheKeptWindowAround() {
+        android.app.Activity activity =
+                org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().get();
+        android.view.View decor = activity.getWindow().getDecorView();
+
+        KeepADBLocaleHelper.setAppLanguage(activity, "ar");
+        assertEquals(android.view.View.LAYOUT_DIRECTION_RTL, decor.getLayoutDirection());
+
+        KeepADBLocaleHelper.setAppLanguage(activity, "de");
+        assertEquals(android.view.View.LAYOUT_DIRECTION_LTR, decor.getLayoutDirection());
+
+        KeepADBLocaleHelper.setAppLanguage(activity, "ur");
+        KeepADBLocaleHelper.setAppLanguage(activity, "");
+        assertEquals(android.view.View.LAYOUT_DIRECTION_LTR, decor.getLayoutDirection());
+    }
 }

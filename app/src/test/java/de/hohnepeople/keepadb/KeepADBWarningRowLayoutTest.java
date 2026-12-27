@@ -111,6 +111,34 @@ public class KeepADBWarningRowLayoutTest {
         assertEquals(2, rows.title.getLineCount());
     }
 
+    /** #1339: a repeated pass at the same width must not decide from the previous pass's title. */
+    @Test
+    public void repeatedMeasurementAtTheSameWidthKeepsTheLayout() {
+        for (int natural : new int[] {dp(100), dp(200), dp(330), dp(900)}) {
+            Rows rows = new Rows(natural);
+            int width = View.MeasureSpec.makeMeasureSpec(dp(328), View.MeasureSpec.EXACTLY);
+            int height = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            rows.row.measure(width, height);
+            rows.row.layout(0, 0, rows.row.getMeasuredWidth(), rows.row.getMeasuredHeight());
+            boolean stacked = rows.row.isActionStacked();
+            int lines = rows.title.getLineCount();
+            int rowHeight = rows.row.getMeasuredHeight();
+            int actionTop = rows.action.getTop();
+
+            for (int visit = 1; visit <= 3; visit++) {
+                String where = "natural " + natural + ", visit " + visit;
+                rows.action.requestLayout(); // the title itself stays clean, as after a resume
+                rows.row.measure(width, height);
+                rows.row.layout(0, 0, rows.row.getMeasuredWidth(), rows.row.getMeasuredHeight());
+
+                assertEquals(where, stacked, rows.row.isActionStacked());
+                assertEquals(where, lines, rows.title.getLineCount());
+                assertEquals(where, rowHeight, rows.row.getMeasuredHeight());
+                assertEquals(where, actionTop, rows.action.getTop());
+            }
+        }
+    }
+
     @Test
     public void aHiddenActionNeverStacks() {
         Rows rows = new Rows(dp(900));

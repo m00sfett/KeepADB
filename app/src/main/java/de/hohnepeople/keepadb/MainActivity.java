@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
         // #1066: the screen may hide addresses again; the open help must follow.
         KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
-            recreate();
+            KeepADBLocaleHelper.recreate(this);
             return;
         }
         KeepADBPrivacyToggle.update(this);
