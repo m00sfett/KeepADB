@@ -530,6 +530,8 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="onboarding_customize_show">Özelleştir ▾</string>
     <string name="onboarding_customize_hide">Özelleştir ▴</string>
     <string name="onboarding_summary_title">Kurulum tamamlandı</string>
+    <string name="onboarding_summary_title_incomplete">Kurulum tamamlanmadı</string>
+    <string name="onboarding_summary_system_missing">Sistem izni eksik. Bu izin verilene kadar KeepADB, Wifi-ADB’yi açıp kapatamaz ve Keep-Alive’ı kullanamaz. İzni vermek için “%1$s” satırına dokunun.</string>
     <string name="onboarding_summary_hint">Değiştirmek için bir satıra dokunun. Her şeyi daha sonra Ayarlar → Kurulum sihirbazı bölümünden değiştirebilirsiniz.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive kapalı. İstediğiniz zaman ana ekrandan açabilirsiniz.</string>
     <string name="settings_onboarding_title">Kurulum sihirbazı</string>
@@ -543,7 +545,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="onboarding_permissions_title">İzinler</string>
     <string name="onboarding_permissions_question">KeepADB’nin geçiş yapıp algılayabilmesi için Android neye izin vermelidir?</string>
     <string name="onboarding_permissions_summary_done">Hepsi tamam</string>
-    <string name="onboarding_permissions_summary_missing">Eksik: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">İsteğe bağlı, eksik: %1$d</string>
     <string name="onboarding_perm_system_title">Sistem izni</string>
     <string name="onboarding_perm_system_body">Bu izin olmadan KeepADB Wifi-ADB\'yi açıp kapatamaz. Bir bilgisayardan yalnızca bir kez verin:</string>
     <string name="onboarding_perm_system_more">Birden çok cihaz veya sorunlar?</string>

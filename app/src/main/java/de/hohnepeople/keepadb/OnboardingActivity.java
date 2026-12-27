@@ -61,6 +61,9 @@ public class OnboardingActivity extends Activity {
     private OnboardingStep single;
     private boolean openHome;
     private boolean existing;
+    /** #1331: what the summary showed last, to notice a change made while it is open. */
+    private List<String> shownSummary;
+    private final Runnable summaryRefresh = this::refreshSummary;
     /** 0 = intro, 1..steps = a step, steps + 1 = summary. Always 0 in the single-step mode. */
     private int page;
     /** #958: whether the privacy switches of the intro are open; survives a rotation. */
@@ -239,6 +242,7 @@ public class OnboardingActivity extends Activity {
 
     @Override
     protected void onPause() {
+        KeepADBSelfPairService.stopObserving(summaryRefresh);
         stopFollowingEndpoint();
         super.onPause();
     }
@@ -256,6 +260,16 @@ public class OnboardingActivity extends Activity {
         }
         OnboardingStep current = currentStep();
         if (current != null) current.onResume(this);
+        // A self-pairing run can finish behind the notification shade, without a pause.
+        KeepADBSelfPairService.observe(summaryRefresh);
+        refreshSummary();
+    }
+
+    /** #1331: a grant from a computer can arrive while a system window covers the assistant. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) refreshSummary();
     }
 
     @Override
@@ -538,13 +552,34 @@ public class OnboardingActivity extends Activity {
         applyBarOrder();
     }
 
+    private List<String> summaryValues() {
+        List<String> values = new ArrayList<>();
+        for (OnboardingStep step : steps) values.add(step.summary(this));
+        return values;
+    }
+
+    /** #1331: redraws the summary only when a value changed, so an unchanged page keeps its focus. */
+    private void refreshSummary() {
+        if (single != null || page != summaryPage() || summaryValues().equals(shownSummary)) return;
+        pageContent.removeAllViews();
+        showSummary();
+        announcePage();
+    }
+
     private void showSummary() {
+        shownSummary = summaryValues();
+        boolean systemGranted = OnboardingPermissions.isSystemPermissionGranted(this);
         headerTitle.setText(R.string.onboarding_title);
         headerCounter.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
         pageTitle.setVisibility(View.VISIBLE);
-        pageTitle.setText(R.string.onboarding_summary_title);
-        pageQuestion.setVisibility(View.GONE);
+        pageTitle.setText(systemGranted ? R.string.onboarding_summary_title
+                : R.string.onboarding_summary_title_incomplete);
+        pageQuestion.setVisibility(systemGranted ? View.GONE : View.VISIBLE);
+        if (!systemGranted) {
+            pageQuestion.setText(getString(R.string.onboarding_summary_system_missing,
+                    getString(R.string.onboarding_permissions_title)));
+        }
         for (int i = 0; i < steps.size(); i++) {
             pageContent.addView(summaryRow(steps.get(i), i + 1));
         }
@@ -557,7 +592,8 @@ public class OnboardingActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintParams.topMargin = dp(16);
         pageContent.addView(hint, hintParams);
-        if (!KeepADBPreferences.isKeepAliveEnabled(this)) {
+        // Without the system permission the home screen's switch is disabled (#1331).
+        if (systemGranted && !KeepADBPreferences.isKeepAliveEnabled(this)) {
             TextView off = new TextView(this);
             off.setText(R.string.onboarding_summary_keep_alive_off);
             off.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);

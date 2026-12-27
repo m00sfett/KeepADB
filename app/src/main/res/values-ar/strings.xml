@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">تخصيص ▾</string>
     <string name="onboarding_customize_hide">تخصيص ▴</string>
     <string name="onboarding_summary_title">اكتمل الإعداد</string>
+    <string name="onboarding_summary_title_incomplete">الإعداد غير مكتمل</string>
+    <string name="onboarding_summary_system_missing">إذن النظام مفقود. لا يمكن لـ KeepADB تبديل Wifi-ADB أو استخدام Keep-Alive قبل منحه. اضغط على «%1$s» لمنحه.</string>
     <string name="onboarding_summary_hint">المس سطرًا لتغييره. يمكنك تغيير كل شيء لاحقًا من الإعدادات ← معالج الإعداد.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive معطّل. يمكنك تشغيله في أي وقت من الشاشة الرئيسية.</string>
     <string name="settings_onboarding_title">معالج الإعداد</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">الأذونات</string>
     <string name="onboarding_permissions_question">ما الذي يجب أن يسمح به Android لكي يتمكن KeepADB من التشغيل والاكتشاف؟</string>
     <string name="onboarding_permissions_summary_done">كل شيء جاهز</string>
-    <string name="onboarding_permissions_summary_missing">المفقود: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">اختياري، مفقود: %1$d</string>
     <string name="onboarding_perm_system_title">إذن النظام</string>
     <string name="onboarding_perm_system_body">بدونه لا يستطيع KeepADB تشغيل Wifi-ADB. امنحه مرة واحدة من جهاز كمبيوتر:</string>
     <string name="onboarding_perm_system_more">عدة أجهزة أو مشكلات؟</string>

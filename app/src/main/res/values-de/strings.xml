@@ -530,6 +530,8 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="onboarding_customize_show">Anpassen ▾</string>
     <string name="onboarding_customize_hide">Anpassen ▴</string>
     <string name="onboarding_summary_title">Fertig eingerichtet</string>
+    <string name="onboarding_summary_title_incomplete">Einrichtung noch nicht abgeschlossen</string>
+    <string name="onboarding_summary_system_missing">Die Systemberechtigung fehlt. Ohne sie kann KeepADB Wifi-ADB nicht schalten und Keep-Alive nicht nutzen. Tippe auf „%1$s“, um sie zu erteilen.</string>
     <string name="onboarding_summary_hint">Tippe auf eine Zeile, um sie zu ändern. Alles lässt sich später unter Einstellungen → Einrichtungsassistent ändern.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive ist aus. Du kannst es jederzeit auf der Startseite einschalten.</string>
     <string name="settings_onboarding_title">Einrichtungsassistent</string>
@@ -543,7 +545,7 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="onboarding_permissions_title">Berechtigungen</string>
     <string name="onboarding_permissions_question">Was muss Android erlauben, damit KeepADB schalten und erkennen kann?</string>
     <string name="onboarding_permissions_summary_done">Alles erledigt</string>
-    <string name="onboarding_permissions_summary_missing">Fehlend: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Optional, fehlend: %1$d</string>
     <string name="onboarding_perm_system_title">Systemberechtigung</string>
     <string name="onboarding_perm_system_body">Ohne sie kann KeepADB Wifi-ADB nicht schalten. Einmalig am Computer vergeben:</string>
     <string name="onboarding_perm_system_more">Mehrere Geräte oder Probleme?</string>

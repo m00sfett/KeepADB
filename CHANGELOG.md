@@ -68,6 +68,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Stop the setup summary from reporting “Setup complete” and an available Keep-Alive while the system permission is missing. It names the blocker, points to the Permissions row, counts optional permissions separately, marks a stored Keep-Alive “On” as blocked, and updates when the assistant regains the focus or a grant on the phone ends (#1331).
+- Let the explanations of the optional grant checkboxes, including the full ADB access warning for a kept pairing key, follow the Android font size (#1332).
 - Switch Wifi-ADB back off before deleting app data when Reset App turned it on for a kept-key reset (#1326).
 - Show the port beside the symbol of the controls widget's main control when a wide widget is too low to stack them, instead of cutting both in half (#1315, thanks @bjspi).
 - Set locale text direction on prose TextViews (and keep explicit LTR on commands, URLs, tokens, BSSIDs, and raw endpoint previews) so RTL strings starting with ASCII terms stay right-aligned (#1307).

@@ -528,6 +528,8 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="onboarding_customize_show">Sesuaikan ▾</string>
     <string name="onboarding_customize_hide">Sesuaikan ▴</string>
     <string name="onboarding_summary_title">Persediaan selesai</string>
+    <string name="onboarding_summary_title_incomplete">Persediaan belum selesai</string>
+    <string name="onboarding_summary_system_missing">Kebenaran sistem tiada. Selagi kebenaran ini belum diberikan, KeepADB tidak boleh menghidupkan atau mematikan Wifi-ADB mahupun menggunakan Keep-Alive. Ketik “%1$s” untuk memberikannya.</string>
     <string name="onboarding_summary_hint">Ketik satu baris untuk menukarnya. Anda boleh menukar semuanya kemudian di bawah Tetapan → Pembantu persediaan.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive dimatikan. Anda boleh menghidupkannya pada bila-bila masa di skrin utama.</string>
     <string name="settings_onboarding_title">Pembantu persediaan</string>
@@ -541,7 +543,7 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="onboarding_permissions_title">Kebenaran</string>
     <string name="onboarding_permissions_question">Apakah yang perlu dibenarkan oleh Android supaya KeepADB dapat menukar dan mengesan?</string>
     <string name="onboarding_permissions_summary_done">Semua sedia</string>
-    <string name="onboarding_permissions_summary_missing">Tiada: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Pilihan, tiada: %1$d</string>
     <string name="onboarding_perm_system_title">Kebenaran sistem</string>
     <string name="onboarding_perm_system_body">Tanpanya, KeepADB tidak dapat menghidupkan atau mematikan Wifi-ADB. Berikannya sekali daripada komputer:</string>
     <string name="onboarding_perm_system_more">Beberapa peranti atau masalah?</string>

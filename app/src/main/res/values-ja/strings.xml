@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">カスタマイズ ▾</string>
     <string name="onboarding_customize_hide">カスタマイズ ▴</string>
     <string name="onboarding_summary_title">設定が完了しました</string>
+    <string name="onboarding_summary_title_incomplete">設定は完了していません</string>
+    <string name="onboarding_summary_system_missing">システム権限がありません。付与するまで、KeepADBはWifi-ADBの切り替えもKeep-Aliveの使用もできません。付与するには「%1$s」をタップしてください。</string>
     <string name="onboarding_summary_hint">変更するには行をタップします。すべて、あとから［設定］→［セットアップアシスタント］で変更できます。</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Aliveはオフです。ホーム画面でいつでもオンにできます。</string>
     <string name="settings_onboarding_title">セットアップアシスタント</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">権限</string>
     <string name="onboarding_permissions_question">KeepADB が切り替えと検出を行うために、Android で何を許可する必要がありますか？</string>
     <string name="onboarding_permissions_summary_done">すべて完了</string>
-    <string name="onboarding_permissions_summary_missing">不足: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">任意の権限の不足: %1$d</string>
     <string name="onboarding_perm_system_title">システム権限</string>
     <string name="onboarding_perm_system_body">これがないと、KeepADB は Wifi-ADB を切り替えられません。パソコンから一度だけ付与してください:</string>
     <string name="onboarding_perm_system_more">複数の端末や問題がある場合</string>

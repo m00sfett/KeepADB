@@ -530,6 +530,8 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="onboarding_customize_show">Aanpassen ▾</string>
     <string name="onboarding_customize_hide">Aanpassen ▴</string>
     <string name="onboarding_summary_title">Instellen voltooid</string>
+    <string name="onboarding_summary_title_incomplete">Installatie niet voltooid</string>
+    <string name="onboarding_summary_system_missing">De systeemtoestemming ontbreekt. Zolang die niet is verleend, kan KeepADB Wifi-ADB niet in- of uitschakelen en Keep-Alive niet gebruiken. Tik op “%1$s” om de toestemming te verlenen.</string>
     <string name="onboarding_summary_hint">Tik op een regel om die te wijzigen. Je kunt alles later wijzigen onder Instellingen → Installatieassistent.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive staat uit. Je kunt het altijd inschakelen op het startscherm.</string>
     <string name="settings_onboarding_title">Installatieassistent</string>
@@ -543,7 +545,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="onboarding_permissions_title">Rechten</string>
     <string name="onboarding_permissions_question">Wat moet Android toestaan zodat KeepADB kan schakelen en herkennen?</string>
     <string name="onboarding_permissions_summary_done">Alles in orde</string>
-    <string name="onboarding_permissions_summary_missing">Ontbrekend: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Optioneel, ontbrekend: %1$d</string>
     <string name="onboarding_perm_system_title">Systeemtoestemming</string>
     <string name="onboarding_perm_system_body">Zonder deze toestemming kan KeepADB Wifi-ADB niet schakelen. Verleen haar eenmalig vanaf een computer:</string>
     <string name="onboarding_perm_system_more">Meerdere apparaten of problemen?</string>

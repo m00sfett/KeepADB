@@ -783,7 +783,8 @@ public class KeepADBResourceContractTest {
         result.put("onboarding_intro_title_new", new Object[] {integerWitness});
         result.put("onboarding_settings_summary", new Object[] {stringWitness, stringWitness});
         result.put("onboarding_keep_alive_notification_hint", new Object[] {integerWitness});
-        result.put("onboarding_permissions_summary_missing", new Object[] {integerWitness});
+        result.put("onboarding_permissions_summary_optional", new Object[] {integerWitness});
+        result.put("onboarding_summary_system_missing", new Object[] {stringWitness});
         result.put("widget_config_move_up", new Object[] {stringWitness});
         result.put("widget_config_move_down", new Object[] {stringWitness});
         result.put("widget_description_format", new Object[] {stringWitness, stringWitness});

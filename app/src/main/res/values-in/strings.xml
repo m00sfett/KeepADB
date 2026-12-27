@@ -530,6 +530,8 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="onboarding_customize_show">Sesuaikan ▾</string>
     <string name="onboarding_customize_hide">Sesuaikan ▴</string>
     <string name="onboarding_summary_title">Penyiapan selesai</string>
+    <string name="onboarding_summary_title_incomplete">Penyiapan belum selesai</string>
+    <string name="onboarding_summary_system_missing">Izin sistem belum diberikan. Sebelum izin ini diberikan, KeepADB tidak dapat mengaktifkan atau menonaktifkan Wifi-ADB maupun menggunakan Keep-Alive. Ketuk “%1$s” untuk memberikannya.</string>
     <string name="onboarding_summary_hint">Ketuk satu baris untuk mengubahnya. Semua bisa diubah nanti di Pengaturan → Asisten penyiapan.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive nonaktif. Anda bisa mengaktifkannya kapan saja di layar utama.</string>
     <string name="settings_onboarding_title">Asisten penyiapan</string>
@@ -543,7 +545,7 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="onboarding_permissions_title">Izin</string>
     <string name="onboarding_permissions_question">Apa yang harus diizinkan Android agar KeepADB dapat menyalakan dan mendeteksi?</string>
     <string name="onboarding_permissions_summary_done">Semua siap</string>
-    <string name="onboarding_permissions_summary_missing">Kurang: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Opsional, kurang: %1$d</string>
     <string name="onboarding_perm_system_title">Izin sistem</string>
     <string name="onboarding_perm_system_body">Tanpa izin ini, KeepADB tidak dapat menyalakan Wifi-ADB. Berikan sekali dari komputer:</string>
     <string name="onboarding_perm_system_more">Beberapa perangkat atau masalah?</string>

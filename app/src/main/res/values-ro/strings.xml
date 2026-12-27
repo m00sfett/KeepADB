@@ -539,6 +539,8 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="onboarding_customize_show">Personalizează ▾</string>
     <string name="onboarding_customize_hide">Personalizează ▴</string>
     <string name="onboarding_summary_title">Configurare finalizată</string>
+    <string name="onboarding_summary_title_incomplete">Configurare neterminată</string>
+    <string name="onboarding_summary_system_missing">Lipsește permisiunea de sistem. Până când o acorzi, KeepADB nu poate porni sau opri Wifi-ADB și nu poate folosi Keep-Alive. Atinge „%1$s” pentru a o acorda.</string>
     <string name="onboarding_summary_hint">Atinge o linie pentru a o schimba. Poți modifica totul ulterior la Setări → Asistent de configurare.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive este oprit. Îl poți porni oricând de pe ecranul principal.</string>
     <string name="settings_onboarding_title">Asistent de configurare</string>
@@ -552,7 +554,7 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="onboarding_permissions_title">Permisiuni</string>
     <string name="onboarding_permissions_question">Ce trebuie să permită Android pentru ca KeepADB să poată comuta și detecta?</string>
     <string name="onboarding_permissions_summary_done">Totul este pregătit</string>
-    <string name="onboarding_permissions_summary_missing">Lipsesc: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Opționale, lipsesc: %1$d</string>
     <string name="onboarding_perm_system_title">Permisiune de sistem</string>
     <string name="onboarding_perm_system_body">Fără aceasta, KeepADB nu poate comuta Wifi-ADB. Acord-o o singură dată de pe un computer:</string>
     <string name="onboarding_perm_system_more">Mai multe dispozitive sau probleme?</string>

@@ -528,6 +528,8 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="onboarding_customize_show">Mukauta ▾</string>
     <string name="onboarding_customize_hide">Mukauta ▴</string>
     <string name="onboarding_summary_title">Käyttöönotto valmis</string>
+    <string name="onboarding_summary_title_incomplete">Käyttöönotto on kesken</string>
+    <string name="onboarding_summary_system_missing">Järjestelmälupa puuttuu. Ennen sen myöntämistä KeepADB ei voi kytkeä Wifi-ADB:tä päälle tai pois eikä käyttää Keep-Alivea. Myönnä lupa napauttamalla ”%1$s”.</string>
     <string name="onboarding_summary_hint">Muuta riviä napauttamalla sitä. Voit muuttaa kaikkea myöhemmin kohdassa Asetukset → Käyttöönottoavustaja.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive on pois päältä. Voit kytkeä sen päälle milloin tahansa aloitusnäytöltä.</string>
     <string name="settings_onboarding_title">Käyttöönottoavustaja</string>
@@ -541,7 +543,7 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="onboarding_permissions_title">Luvat</string>
     <string name="onboarding_permissions_question">Mitä Androidin pitää sallia, jotta KeepADB voi kytkeä ja tunnistaa?</string>
     <string name="onboarding_permissions_summary_done">Kaikki kunnossa</string>
-    <string name="onboarding_permissions_summary_missing">Puuttuu: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Valinnaisia puuttuu: %1$d</string>
     <string name="onboarding_perm_system_title">Järjestelmälupa</string>
     <string name="onboarding_perm_system_body">Ilman sitä KeepADB ei voi kytkeä Wifi-ADB:tä. Myönnä se kerran tietokoneelta:</string>
     <string name="onboarding_perm_system_more">Useita laitteita tai ongelmia?</string>

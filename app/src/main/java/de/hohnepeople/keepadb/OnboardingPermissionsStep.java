@@ -93,10 +93,25 @@ final class OnboardingPermissionsStep extends OnboardingStep {
 
     @Override
     String summary(Context context) {
+        // #1331: the required permission by name, apart from the number of optional ones.
         int missing = OnboardingPermissions.missingCount(context);
-        return missing == 0
-                ? context.getString(R.string.onboarding_permissions_summary_done)
-                : context.getString(R.string.onboarding_permissions_summary_missing, missing);
+        if (missing == 0) return context.getString(R.string.onboarding_permissions_summary_done);
+        boolean system = OnboardingPermissions.isSystemPermissionGranted(context);
+        int optional = system ? missing : missing - 1;
+        List<String> lines = new ArrayList<>();
+        if (!system) {
+            lines.add(systemMissingLine(context));
+        }
+        if (optional > 0) {
+            lines.add(context.getString(R.string.onboarding_permissions_summary_optional, optional));
+        }
+        return String.join("\n", lines);
+    }
+
+    /** "System permission: Missing", the blocker as a line of a summary value (#1331). */
+    static String systemMissingLine(Context context) {
+        return rowTitle(context, KeepADBOnboarding.ITEM_SYSTEM) + ": "
+                + context.getString(R.string.onboarding_badge_missing);
     }
 
     @Override

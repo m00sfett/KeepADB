@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">Настроить ▾</string>
     <string name="onboarding_customize_hide">Настроить ▴</string>
     <string name="onboarding_summary_title">Настройка завершена</string>
+    <string name="onboarding_summary_title_incomplete">Настройка не завершена</string>
+    <string name="onboarding_summary_system_missing">Нет системного разрешения. Пока оно не выдано, KeepADB не может включать и выключать Wifi-ADB и использовать Keep-Alive. Нажмите «%1$s», чтобы выдать его.</string>
     <string name="onboarding_summary_hint">Нажмите строку, чтобы изменить её. Всё можно изменить позже в разделе «Настройки» → «Помощник настройки».</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive выключен. Его можно включить в любой момент на главном экране.</string>
     <string name="settings_onboarding_title">Помощник настройки</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">Разрешения</string>
     <string name="onboarding_permissions_question">Что должен разрешить Android, чтобы KeepADB мог переключать и распознавать?</string>
     <string name="onboarding_permissions_summary_done">Всё готово</string>
-    <string name="onboarding_permissions_summary_missing">Не хватает: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Необязательные, не хватает: %1$d</string>
     <string name="onboarding_perm_system_title">Системное разрешение</string>
     <string name="onboarding_perm_system_body">Без него KeepADB не сможет переключать Wifi-ADB. Выдайте его один раз с компьютера:</string>
     <string name="onboarding_perm_system_more">Несколько устройств или проблемы?</string>

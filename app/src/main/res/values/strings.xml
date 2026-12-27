@@ -542,6 +542,8 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="onboarding_customize_show">Customize ▾</string>
     <string name="onboarding_customize_hide">Customize ▴</string>
     <string name="onboarding_summary_title">Setup complete</string>
+    <string name="onboarding_summary_title_incomplete">Setup not complete</string>
+    <string name="onboarding_summary_system_missing">The system permission is missing. Until it is granted, KeepADB cannot switch Wifi-ADB or use Keep-Alive. Tap “%1$s” to grant it.</string>
     <string name="onboarding_summary_hint">Tap a line to change it. You can change everything later under Settings → Setup assistant.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive is off. You can switch it on any time on the home screen.</string>
     <string name="settings_onboarding_title">Setup assistant</string>
@@ -555,7 +557,7 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="onboarding_permissions_title">Permissions</string>
     <string name="onboarding_permissions_question">What does Android have to allow so that KeepADB can switch and detect?</string>
     <string name="onboarding_permissions_summary_done">All set</string>
-    <string name="onboarding_permissions_summary_missing">Missing: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Optional, missing: %1$d</string>
     <string name="onboarding_perm_system_title">System permission</string>
     <string name="onboarding_perm_system_body">Without it, KeepADB cannot switch Wifi-ADB. Grant it once from a computer:</string>
     <string name="onboarding_perm_system_more">Several devices or problems?</string>
