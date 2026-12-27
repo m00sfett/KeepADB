@@ -482,7 +482,25 @@ public class OnboardingActivityTest {
     public void unknownStepFallsBackToTheFullAssistant() {
         OnboardingActivity assistant = start(
                 OnboardingActivity.fullIntent(context).putExtra(OnboardingActivity.EXTRA_STEP, "nope"));
-        assertEquals(context.getString(R.string.onboarding_intro_title_existing), pageTitle(assistant));
+        assertEquals(context.getString(R.string.onboarding_intro_title_new,
+                OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+    }
+
+    /** #1347: opened by the user, the intro neither announces an update nor promises safe defaults. */
+    @Test
+    public void openedByTheUserTheIntroSaysThatCurrentValuesAreKept() {
+        for (boolean existing : new boolean[] {false, true}) {
+            resetPrefs();
+            KeepADB.resetForTesting();
+            if (existing) seedExisting(0);
+            OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
+            assertEquals(context.getString(R.string.onboarding_intro_title_new,
+                    OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+            assertEquals(context.getString(R.string.onboarding_intro_body_reopened),
+                    ((TextView) assistant.findViewById(R.id.onboarding_page_question)).getText().toString());
+            assertEquals(existing, allText(assistant).contains(
+                    context.getString(R.string.onboarding_intro_less_secure)));
+        }
     }
 
     // ---- Back --------------------------------------------------------------------------------------

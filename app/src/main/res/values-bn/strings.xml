@@ -512,6 +512,7 @@
     <string name="onboarding_intro_body_new">প্রায় দুই মিনিট লাগবে। যেকোনো ধাপ এড়িয়ে যেতে পারেন; তখন সবচেয়ে নিরাপদ সেটিংটি প্রযোজ্য হবে।</string>
     <string name="onboarding_intro_title_existing">নতুন নিরাপত্তা সেটিংস</string>
     <string name="onboarding_intro_body_existing">KeepADB এখন তার মূল সেটিংসগুলো একটি সহায়কে একত্র করেছে। আপনার বর্তমান মানগুলো সংরক্ষিত ও পূর্ব-নির্বাচিত আছে। “পরবর্তী” চাপলে কিছু বদলায় না। প্রস্তাবিত মানের চেয়ে কম নিরাপদ যেকোনো কিছু চিহ্নিত করা আছে।</string>
+    <string name="onboarding_intro_body_reopened">আপনার বর্তমান মানগুলো সংরক্ষিত ও পূর্ব-নির্বাচিত আছে। “পরবর্তী” চাপলে কিছু বদলায় না। প্রস্তাবিত মানের চেয়ে কম নিরাপদ যেকোনো কিছু চিহ্নিত করা আছে।</string>
     <string name="onboarding_intro_less_secure">কিছু সেটিং প্রস্তাবিত মানের চেয়ে কম নিরাপদ।</string>
     <string name="onboarding_import_hint">আগে এক্সপোর্ট করা একটি সেটিংস ফাইল পুনরুদ্ধার করুন। ফাইলে থাকা কেবল সমর্থিত সেটিংসগুলোই পুনরুদ্ধার হয়। ইম্পোর্ট কখনোই Wifi-ADB, Keep-Alive বা ওয়েবহুক সিঙ্ক চালু করে না এবং সিস্টেম অনুমতি দেয় না।</string>
     <string name="onboarding_privacy_summary_off">গোপনীয়তা: কিছু লুকানো নেই</string>

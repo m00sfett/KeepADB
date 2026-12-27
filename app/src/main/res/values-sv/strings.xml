@@ -524,6 +524,7 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="onboarding_intro_body_new">Ungefär två minuter. Du kan hoppa över vilket steg som helst; då gäller den säkraste inställningen.</string>
     <string name="onboarding_intro_title_existing">Nya säkerhetsinställningar</string>
     <string name="onboarding_intro_body_existing">KeepADB samlar nu sina viktigaste inställningar i en guide. Dina nuvarande värden behålls och är förvalda. Nästa ändrar inget. Allt som är mindre säkert än rekommenderat markeras.</string>
+    <string name="onboarding_intro_body_reopened">Dina nuvarande värden behålls och är förvalda. Nästa ändrar inget. Allt som är mindre säkert än rekommenderat markeras.</string>
     <string name="onboarding_intro_less_secure">Vissa inställningar är mindre säkra än rekommenderat.</string>
     <string name="onboarding_import_hint">Återställ en inställningsfil som du exporterat tidigare. Bara inställningarna som stöds i filen återställs. En import slår aldrig på Wifi-ADB, Keep-Alive eller webhook-synk och ger inte systembehörigheten.</string>
     <string name="onboarding_privacy_summary_off">Integritet: inget dolt</string>

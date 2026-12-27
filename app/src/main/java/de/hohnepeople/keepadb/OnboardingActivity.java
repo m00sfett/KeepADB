@@ -435,13 +435,14 @@ public class OnboardingActivity extends Activity {
         findViewById(R.id.onboarding_page_icon).setVisibility(View.VISIBLE);
 
         pageTitle.setVisibility(View.VISIBLE);
-        pageTitle.setText(existing
+        // #1347: only the hand-over after an update announces the assistant as new.
+        pageTitle.setText(existing && openHome
                 ? getString(R.string.onboarding_intro_title_existing)
                 : getString(R.string.onboarding_intro_title_new, count));
         pageQuestion.setVisibility(View.VISIBLE);
-        pageQuestion.setText(existing
-                ? getString(R.string.onboarding_intro_body_existing)
-                : getString(R.string.onboarding_intro_body_new));
+        pageQuestion.setText(!openHome ? R.string.onboarding_intro_body_reopened
+                : existing ? R.string.onboarding_intro_body_existing
+                : R.string.onboarding_intro_body_new);
         // Kept across a re-render (#1093): an import rebuilds this page, and the notice is consumed once.
         if (upgradeNoticeShown || KeepADBOnboarding.consumeUpgradeNotice(this)) {
             upgradeNoticeShown = true;

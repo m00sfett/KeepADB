@@ -513,6 +513,7 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="onboarding_intro_body_new">Noin kaksi minuuttia. Voit ohittaa minkä tahansa vaiheen; silloin käytetään turvallisinta asetusta.</string>
     <string name="onboarding_intro_title_existing">Uudet suojausasetukset</string>
     <string name="onboarding_intro_body_existing">KeepADB kokoaa nyt tärkeimmät asetuksensa yhteen ohjattuun toimintoon. Nykyiset arvosi säilytetään ja esivalitaan. Seuraava ei muuta mitään. Kaikki suositeltua heikommat asetukset on merkitty.</string>
+    <string name="onboarding_intro_body_reopened">Nykyiset arvosi säilytetään ja esivalitaan. Seuraava ei muuta mitään. Kaikki suositeltua heikommat asetukset on merkitty.</string>
     <string name="onboarding_intro_less_secure">Jotkin asetukset ovat suositeltua heikompia.</string>
     <string name="onboarding_import_hint">Palauta aiemmin viemäsi asetustiedosto. Vain tiedoston tuetut asetukset palautetaan. Tuonti ei koskaan kytke Wifi-ADB:tä, Keep-Alive:a tai Webhook-synkronointia päälle eikä myönnä järjestelmälupaa.</string>
     <string name="onboarding_privacy_summary_off">Tietosuoja: mitään ei piiloteta</string>

@@ -513,6 +513,7 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="onboarding_intro_body_new">Oko dvije minute. Možete preskočiti bilo koji korak; tada vrijedi najsigurnija postavka.</string>
     <string name="onboarding_intro_title_existing">Nove sigurnosne postavke</string>
     <string name="onboarding_intro_body_existing">KeepADB sada objedinjuje svoje glavne postavke u jednom pomoćniku. Vaše trenutačne vrijednosti su sačuvane i unaprijed odabrane. „Dalje” ne mijenja ništa. Sve što je manje sigurno od preporučenog je označeno.</string>
+    <string name="onboarding_intro_body_reopened">Vaše trenutačne vrijednosti su sačuvane i unaprijed odabrane. „Dalje” ne mijenja ništa. Sve što je manje sigurno od preporučenog je označeno.</string>
     <string name="onboarding_intro_less_secure">Neke su postavke manje sigurne od preporučenih.</string>
     <string name="onboarding_import_hint">Vratite datoteku postavki koju ste ranije izvezli. Vraćaju se samo podržane postavke iz datoteke. Uvoz nikada ne uključuje Wifi-ADB, Keep-Alive ili Webhook sinkronizaciju te ne dodjeljuje dopuštenje sustava.</string>
     <string name="onboarding_privacy_summary_off">Privatnost: ništa nije skriveno</string>
