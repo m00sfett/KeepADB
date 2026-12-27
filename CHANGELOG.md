@@ -68,6 +68,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Refresh the Home warning and both switches after an external system permission grant while Home stays visible (#1342).
 - Keep the radio circle of the chosen setup card filled after a rotation or a language change (#1337).
 - Keep the title of the Home warning readable after returning from the instructions, instead of breaking it into many short lines (#1339).
 - Mirror the layout right after switching to or from a right-to-left language in the app below Android 13, not only after a restart (#1328).
