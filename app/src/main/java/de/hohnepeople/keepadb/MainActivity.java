@@ -97,7 +97,10 @@ public class MainActivity extends Activity {
         KeepADBTouchGuard.guard(toggle, keepAliveToggle);
         keepAliveSubtext = findViewById(R.id.keep_alive_subtext);
         findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
-        timerSection = new KeepADBTimerSection(this, this::refresh);
+        timerSection = new KeepADBTimerSection(this, () -> {
+            // The existing timer tick also catches late changes without restarting the fast checks.
+            if (!refreshIfPermissionChanged()) refresh();
+        });
         statusController = new HomeStatusController(this, new HomeStatusController.Actions() {
             @Override
             public void retryEnable() {
@@ -358,14 +361,18 @@ public class MainActivity extends Activity {
 
     /** Only redraws; unlike onResume() it does not sync the service, which could switch Wifi-ADB on. */
     private void checkPermission() {
-        boolean granted = KeepADB.hasPermission(this);
-        if (granted != lastSeenPermission) {
-            lastSeenPermission = granted;
-            refreshUiAndComponents();
-        }
+        refreshIfPermissionChanged();
         if (android.os.SystemClock.uptimeMillis() < permissionCheckUntil) {
             permissionHandler.postDelayed(permissionCheck, PERMISSION_CHECK_INTERVAL_MS);
         }
+    }
+
+    private boolean refreshIfPermissionChanged() {
+        boolean granted = KeepADB.hasPermission(this);
+        if (granted == lastSeenPermission) return false;
+        lastSeenPermission = granted;
+        refreshUiAndComponents();
+        return true;
     }
 
     @Override

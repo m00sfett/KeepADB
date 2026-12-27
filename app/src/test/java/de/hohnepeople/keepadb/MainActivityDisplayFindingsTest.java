@@ -139,6 +139,33 @@ public class MainActivityDisplayFindingsTest {
         assertTrue(endpoint.getText().toString(), endpoint.getText().toString().contains("10002"));
     }
 
+    @Test
+    public void revokingDuringAnActiveSessionHidesEvenALateEndpointWithoutSwitchingOff() throws Exception {
+        KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        try (ActivityController<MainActivity> controller =
+                     Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity home = controller.get();
+            TextView endpoint = home.findViewById(R.id.endpoint);
+            endpointListener().onEndpoint("192.0.2.10", 10002);
+            assertTrue(endpoint.getText().toString().contains("10002"));
+
+            shadowOf((Application) context).denyPermissions(
+                    android.Manifest.permission.WRITE_SECURE_SETTINGS);
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(
+                    java.time.Duration.ofMillis(MainActivity.PERMISSION_CHECK_INTERVAL_MS));
+
+            String unavailable = context.getString(R.string.endpoint_unavailable);
+            assertEquals(unavailable, endpoint.getText().toString());
+            endpointListener().onEndpoint("192.0.2.10", 10002);
+            assertEquals(unavailable, endpoint.getText().toString());
+            assertFalse(home.findViewById(R.id.toggle).isEnabled());
+            assertFalse(home.findViewById(R.id.keep_alive_toggle).isEnabled());
+            assertTrue(gateway.isEnabled(context));
+            assertTrue(gateway.writes.isEmpty());
+        }
+    }
+
     private static String subtext(MainActivity activity) {
         return ((TextView) activity.findViewById(R.id.keep_alive_subtext)).getText().toString();
     }

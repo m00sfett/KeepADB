@@ -2,11 +2,14 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Application;
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.os.Looper;
 import android.view.View;
@@ -22,6 +25,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAppWidgetManager;
 
 import java.time.Duration;
 
@@ -139,9 +143,19 @@ public class MainActivityPermissionChangeTest {
     public void untouchedScreenStillFollowsAfterTheWindow() {
         open();
         idle(MainActivity.PERMISSION_CHECK_WINDOW_MS + 5_000L);
+        ShadowAppWidgetManager widgets = shadowOf(AppWidgetManager.getInstance(context));
+        widgets.setAlwaysRecreateViewsDuringUpdate(true);
+        int id = widgets.createWidget(KeepADBWidget.class, R.layout.widget_keepadb);
+        idle(0);
+        View before = widgets.getViewFor(id);
         grant();
         idle(30_000L);
         assertAccessShown(true);
+        View after = widgets.getViewFor(id);
+        assertNotSame(before, after);
+        idle(30_000L);
+        assertSame("unchanged permission must not refresh widgets on every tick",
+                after, widgets.getViewFor(id));
     }
 
     private void open() {
