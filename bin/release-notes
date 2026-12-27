@@ -129,7 +129,8 @@ def build(tag, changelog, tags, repo):
         raise SystemExit(f"not a release tag: {tag}")
     prev = previous_tag(tag, tags)
     low = tag_key(prev)[:3] if prev else None
-    if low == key[:3]:
+    repeated = low == key[:3]
+    if repeated:
         # A beta after a beta of the same base version repeats that version's section.
         low = (key[0], key[1], key[2] - 1)
     body = sections(changelog, low, key[:3])
@@ -145,7 +146,9 @@ def build(tag, changelog, tags, repo):
     elif key[3] == KIND_RANK["rc"]:
         head.append("Release candidate for testing. It is not offered through F-Droid and installs "
                     "over the stable app (same signing key).\n")
-    head.append(f"Changes since {prev}, from [CHANGELOG.md]({changelog_url}):\n" if prev
+    head.append(f"All changes in {'.'.join(map(str, key[:3]))} so far, including those already in "
+                f"{prev}, from [CHANGELOG.md]({changelog_url}):\n" if repeated
+                else f"Changes since {prev}, from [CHANGELOG.md]({changelog_url}):\n" if prev
                 else f"Changes from [CHANGELOG.md]({changelog_url}):\n")
     foot = f"\n\n**Full Changelog**: {compare}\n"
     text = "\n".join(head) + "\n" + body + foot
@@ -169,7 +172,9 @@ def self_test():
     assert previous_tag("v1.0.0", tags) is None
     same = build("v1.1.1-beta.2", log, tags, "o/r")
     assert "### [1.1.1]" in same and "[1.2.0]" not in same and "[1.1.0]" not in same
+    assert "All changes in 1.1.1 so far, including those already in v1.1.1-beta.1, from" in same
     beta = build("v1.2.0-beta.3", log, tags, "o/r")
+    assert "Changes since v1.1.1-beta.2, from" in beta
     assert beta.startswith("Beta for testing.") and "### [1.2.0]\n\n#### Fixed" in beta
     assert "- **A** (#3). Wrapped continuation.\n  - nested" in beta and "[1.1.1]" not in beta
     assert "\n##### Part" in beta
