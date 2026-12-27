@@ -132,6 +132,12 @@ public class SettingsEntryPointsTest {
         Intent intent = new Intent(context, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_FOCUS_MISC, true);
         ActivityController<SettingsActivity> first = Robolectric.buildActivity(SettingsActivity.class, intent).setup();
         ShadowLooper.idleMainLooper();
+        // #1336 restores the user's last choice. Closing the section distinguishes restoration
+        // from replaying the original shortcut, which would open it again.
+        View misc = first.get().findViewById(R.id.settings_misc_body);
+        assertEquals(View.VISIBLE, misc.getVisibility());
+        first.get().findViewById(R.id.settings_misc_header).performClick();
+        assertEquals(View.GONE, misc.getVisibility());
         Bundle state = new Bundle();
         first.pause().saveInstanceState(state).stop().destroy();
         // The OS can restore the original launch intent rather than the mutated local copy.
