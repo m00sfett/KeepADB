@@ -337,6 +337,7 @@ public class OnboardingActivityTest {
         seedExisting(0);
         OnboardingActivity assistant = startHandedOver();
         assertEquals(context.getString(R.string.onboarding_intro_title_existing), pageTitle(assistant));
+        assertEquals(context.getString(R.string.onboarding_intro_body_existing), introBody(assistant));
         assertTrue(allText(assistant).contains(
                 context.getString(R.string.onboarding_intro_less_secure)));
 
@@ -345,6 +346,11 @@ public class OnboardingActivityTest {
         OnboardingActivity fresh = startHandedOver();
         assertEquals(context.getString(R.string.onboarding_intro_title_new,
                 OnboardingActivity.buildSteps().size()), pageTitle(fresh));
+        assertEquals(context.getString(R.string.onboarding_intro_body_new), introBody(fresh));
+    }
+
+    private static String introBody(OnboardingActivity assistant) {
+        return ((TextView) assistant.findViewById(R.id.onboarding_page_question)).getText().toString();
     }
 
     /**
@@ -496,8 +502,7 @@ public class OnboardingActivityTest {
             OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
             assertEquals(context.getString(R.string.onboarding_intro_title_new,
                     OnboardingActivity.buildSteps().size()), pageTitle(assistant));
-            assertEquals(context.getString(R.string.onboarding_intro_body_reopened),
-                    ((TextView) assistant.findViewById(R.id.onboarding_page_question)).getText().toString());
+            assertEquals(context.getString(R.string.onboarding_intro_body_reopened), introBody(assistant));
             assertEquals(existing, allText(assistant).contains(
                     context.getString(R.string.onboarding_intro_less_secure)));
         }

@@ -26,7 +26,7 @@ final class KeepADBHomeStatus {
         FIX(R.string.home_warning_action_fix),
         /** Dialog of Android not confirmed: the switch's own path. */
         RETRY(R.string.home_action_retry),
-        /** Permission missing: where the permission warning leads. */
+        /** Permission missing: the full setup assistant (#1345). */
         SETUP_ASSISTANT(R.string.settings_onboarding_title),
         /**
          * #1027: on Wi-Fi, but Android does not announce the port: a manual off and on

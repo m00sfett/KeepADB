@@ -1010,6 +1010,7 @@ public class MainActivityWarningsTest {
         Intent started = shadowOf(activity).getNextStartedActivity();
         assertEquals(OnboardingActivity.class.getName(), started.getComponent().getClassName());
         assertFalse("the full assistant, not one step", started.hasExtra(OnboardingActivity.EXTRA_STEP));
+        assertFalse("opened by the user", started.hasExtra(OnboardingActivity.EXTRA_OPEN_HOME));
     }
 
     /** "Retry" runs the switch's own path: the same click semantics, the same manual write. */
