@@ -150,9 +150,9 @@ final class OnboardingPermissions {
     // ---- Summary ----------------------------------------------------------------------------------
 
     /**
-     * How many of the permissions that block KeepADB are missing: the system permission, the
-     * notification permission (API 33 and later) and the location permission. The background grant
-     * and the battery exemption are recommendations and never counted.
+     * How many permissions are missing: the system permission, which KeepADB requires, and the
+     * optional notification (API 33 and later) and location permissions. The background grant and
+     * the battery exemption are recommendations and never counted.
      */
     static int missingCount(Context context) {
         int missing = 0;

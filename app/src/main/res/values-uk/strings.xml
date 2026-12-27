@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">Налаштувати ▾</string>
     <string name="onboarding_customize_hide">Налаштувати ▴</string>
     <string name="onboarding_summary_title">Налаштування завершено</string>
+    <string name="onboarding_summary_title_incomplete">Налаштування не завершено</string>
+    <string name="onboarding_summary_system_missing">Немає системного дозволу. Доки його не надано, KeepADB не може вмикати й вимикати Wifi-ADB та використовувати Keep-Alive. Торкніться «%1$s», щоб надати його.</string>
     <string name="onboarding_summary_hint">Торкніться рядка, щоб змінити його. Усе можна змінити пізніше в розділі «Налаштування» → «Помічник налаштування».</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive вимкнено. Його можна ввімкнути будь-коли на головному екрані.</string>
     <string name="settings_onboarding_title">Помічник налаштування</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">Дозволи</string>
     <string name="onboarding_permissions_question">Що має дозволити Android, щоб KeepADB міг перемикати й розпізнавати?</string>
     <string name="onboarding_permissions_summary_done">Усе готово</string>
-    <string name="onboarding_permissions_summary_missing">Бракує: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Необов’язкові, бракує: %1$d</string>
     <string name="onboarding_perm_system_title">Системний дозвіл</string>
     <string name="onboarding_perm_system_body">Без нього KeepADB не зможе перемикати Wifi-ADB. Надайте його один раз з комп’ютера:</string>
     <string name="onboarding_perm_system_more">Кілька пристроїв або проблеми?</string>

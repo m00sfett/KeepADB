@@ -528,6 +528,8 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="onboarding_customize_show">Prilagodi ▾</string>
     <string name="onboarding_customize_hide">Prilagodi ▴</string>
     <string name="onboarding_summary_title">Postavljanje dovršeno</string>
+    <string name="onboarding_summary_title_incomplete">Postavljanje nije dovršeno</string>
+    <string name="onboarding_summary_system_missing">Nedostaje dopuštenje sustava. Dok ga ne dodijelite, KeepADB ne može uključiti ni isključiti Wifi-ADB niti koristiti Keep-Alive. Dodirnite „%1$s” da biste ga dodijelili.</string>
     <string name="onboarding_summary_hint">Dodirnite redak da biste ga promijenili. Sve možete kasnije promijeniti pod Postavke → Pomoćnik za postavljanje.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive je isključen. Možete ga uključiti u bilo kojem trenutku na početnom zaslonu.</string>
     <string name="settings_onboarding_title">Pomoćnik za postavljanje</string>
@@ -541,7 +543,7 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="onboarding_permissions_title">Dopuštenja</string>
     <string name="onboarding_permissions_question">Što Android mora dopustiti kako bi KeepADB mogao prebacivati i prepoznavati?</string>
     <string name="onboarding_permissions_summary_done">Sve je postavljeno</string>
-    <string name="onboarding_permissions_summary_missing">Nedostaje: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Neobavezno, nedostaje: %1$d</string>
     <string name="onboarding_perm_system_title">Dopuštenje sustava</string>
     <string name="onboarding_perm_system_body">Bez njega KeepADB ne može prebacivati Wifi-ADB. Dodijelite ga jednom s računala:</string>
     <string name="onboarding_perm_system_more">Više uređaja ili problemi?</string>

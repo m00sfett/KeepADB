@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">कस्टमाइज़ करें ▾</string>
     <string name="onboarding_customize_hide">कस्टमाइज़ करें ▴</string>
     <string name="onboarding_summary_title">सेटअप पूरा</string>
+    <string name="onboarding_summary_title_incomplete">सेटअप पूरा नहीं हुआ</string>
+    <string name="onboarding_summary_system_missing">सिस्टम अनुमति नहीं दी गई है। इसे देने तक KeepADB Wifi-ADB को चालू या बंद नहीं कर सकता और Keep-Alive का उपयोग नहीं कर सकता। अनुमति देने के लिए “%1$s” पर टैप करें।</string>
     <string name="onboarding_summary_hint">किसी पंक्ति को बदलने के लिए उस पर टैप करें। सब कुछ बाद में सेटिंग → सेटअप सहायक में बदला जा सकता है।</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive बंद है। आप इसे कभी भी होम स्क्रीन पर चालू कर सकते हैं।</string>
     <string name="settings_onboarding_title">सेटअप सहायक</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">अनुमतियाँ</string>
     <string name="onboarding_permissions_question">KeepADB के चालू करने और पहचानने के लिए Android को क्या अनुमति देनी होगी?</string>
     <string name="onboarding_permissions_summary_done">सब तैयार</string>
-    <string name="onboarding_permissions_summary_missing">बाकी: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">वैकल्पिक, बाकी: %1$d</string>
     <string name="onboarding_perm_system_title">सिस्टम अनुमति</string>
     <string name="onboarding_perm_system_body">इसके बिना KeepADB Wifi-ADB चालू नहीं कर सकता। इसे एक बार कंप्यूटर से दें:</string>
     <string name="onboarding_perm_system_more">कई डिवाइस या समस्याएँ?</string>

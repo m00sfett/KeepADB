@@ -530,6 +530,8 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="onboarding_customize_show">Dostosuj ▾</string>
     <string name="onboarding_customize_hide">Dostosuj ▴</string>
     <string name="onboarding_summary_title">Konfiguracja zakończona</string>
+    <string name="onboarding_summary_title_incomplete">Konfiguracja nieukończona</string>
+    <string name="onboarding_summary_system_missing">Brakuje uprawnienia systemowego. Dopóki go nie nadasz, KeepADB nie może włączać ani wyłączać Wifi-ADB ani używać Keep-Alive. Kliknij „%1$s”, aby je nadać.</string>
     <string name="onboarding_summary_hint">Dotknij wiersza, aby go zmienić. Wszystko możesz zmienić później w Ustawienia → Kreator konfiguracji.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive jest wyłączone. Możesz je włączyć w dowolnej chwili na ekranie głównym.</string>
     <string name="settings_onboarding_title">Kreator konfiguracji</string>
@@ -543,7 +545,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="onboarding_permissions_title">Uprawnienia</string>
     <string name="onboarding_permissions_question">Na co Android musi zezwolić, aby KeepADB mógł przełączać i wykrywać?</string>
     <string name="onboarding_permissions_summary_done">Wszystko gotowe</string>
-    <string name="onboarding_permissions_summary_missing">Brakuje: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Opcjonalne, brakuje: %1$d</string>
     <string name="onboarding_perm_system_title">Uprawnienie systemowe</string>
     <string name="onboarding_perm_system_body">Bez niego KeepADB nie może przełączać Wifi-ADB. Przyznaj je raz z komputera:</string>
     <string name="onboarding_perm_system_more">Kilka urządzeń lub problemy?</string>

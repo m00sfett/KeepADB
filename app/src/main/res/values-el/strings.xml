@@ -528,6 +528,8 @@
     <string name="onboarding_customize_show">Προσαρμογή ▾</string>
     <string name="onboarding_customize_hide">Προσαρμογή ▴</string>
     <string name="onboarding_summary_title">Η ρύθμιση ολοκληρώθηκε</string>
+    <string name="onboarding_summary_title_incomplete">Η ρύθμιση δεν ολοκληρώθηκε</string>
+    <string name="onboarding_summary_system_missing">Λείπει η άδεια συστήματος. Μέχρι να παραχωρηθεί, το KeepADB δεν μπορεί να ενεργοποιήσει ή να απενεργοποιήσει το Wifi-ADB ούτε να χρησιμοποιήσει το Keep-Alive. Πατήστε «%1$s» για να την παραχωρήσετε.</string>
     <string name="onboarding_summary_hint">Πατήστε μια γραμμή για αλλαγή. Μπορείτε να αλλάξετε τα πάντα αργότερα από Ρυθμίσεις → Βοηθός ρύθμισης.</string>
     <string name="onboarding_summary_keep_alive_off">Το Keep-Alive είναι ανενεργό. Μπορείτε να το ενεργοποιήσετε ανά πάσα στιγμή στην αρχική οθόνη.</string>
     <string name="settings_onboarding_title">Βοηθός ρύθμισης</string>
@@ -541,7 +543,7 @@
     <string name="onboarding_permissions_title">Άδειες</string>
     <string name="onboarding_permissions_question">Τι πρέπει να επιτρέπει το Android ώστε το KeepADB να μπορεί να εναλλάσσει και να εντοπίζει;</string>
     <string name="onboarding_permissions_summary_done">Όλα έτοιμα</string>
-    <string name="onboarding_permissions_summary_missing">Λείπουν: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Προαιρετικές, λείπουν: %1$d</string>
     <string name="onboarding_perm_system_title">Άδεια συστήματος</string>
     <string name="onboarding_perm_system_body">Χωρίς αυτήν, το KeepADB δεν μπορεί να εναλλάσσει το Wifi-ADB. Εκχωρήστε την μία φορά από υπολογιστή:</string>
     <string name="onboarding_perm_system_more">Πολλές συσκευές ή προβλήματα;</string>

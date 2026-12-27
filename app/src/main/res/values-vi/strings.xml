@@ -530,6 +530,8 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="onboarding_customize_show">Tùy chỉnh ▾</string>
     <string name="onboarding_customize_hide">Tùy chỉnh ▴</string>
     <string name="onboarding_summary_title">Đã thiết lập xong</string>
+    <string name="onboarding_summary_title_incomplete">Chưa thiết lập xong</string>
+    <string name="onboarding_summary_system_missing">Thiếu quyền hệ thống. Khi chưa được cấp quyền này, KeepADB không thể bật hoặc tắt Wifi-ADB và không thể dùng Keep-Alive. Nhấn “%1$s” để cấp quyền.</string>
     <string name="onboarding_summary_hint">Chạm vào một dòng để thay đổi. Bạn có thể đổi mọi thứ sau trong Cài đặt → Trình hướng dẫn thiết lập.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive đang tắt. Bạn có thể bật bất cứ lúc nào trên màn hình chính.</string>
     <string name="settings_onboarding_title">Trình hướng dẫn thiết lập</string>
@@ -543,7 +545,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="onboarding_permissions_title">Quyền</string>
     <string name="onboarding_permissions_question">Android cần cho phép những gì để KeepADB có thể bật/tắt và nhận diện?</string>
     <string name="onboarding_permissions_summary_done">Đã đủ</string>
-    <string name="onboarding_permissions_summary_missing">Còn thiếu: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Tùy chọn, còn thiếu: %1$d</string>
     <string name="onboarding_perm_system_title">Quyền hệ thống</string>
     <string name="onboarding_perm_system_body">Không có quyền này, KeepADB không thể bật/tắt Wifi-ADB. Hãy cấp một lần từ máy tính:</string>
     <string name="onboarding_perm_system_more">Nhiều thiết bị hoặc có sự cố?</string>

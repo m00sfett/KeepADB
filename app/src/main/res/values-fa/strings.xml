@@ -527,6 +527,8 @@
     <string name="onboarding_customize_show">سفارشی‌سازی ▾</string>
     <string name="onboarding_customize_hide">سفارشی‌سازی ▴</string>
     <string name="onboarding_summary_title">راه‌اندازی کامل شد</string>
+    <string name="onboarding_summary_title_incomplete">راه‌اندازی کامل نشده است</string>
+    <string name="onboarding_summary_system_missing">مجوز سیستم داده نشده است. تا زمانی که آن را ندهید، KeepADB نمی‌تواند Wifi-ADB را روشن یا خاموش کند یا از Keep-Alive استفاده کند. برای دادن مجوز روی «%1$s» بزنید.</string>
     <string name="onboarding_summary_hint">برای تغییر هر مورد روی آن ضربه بزنید. بعداً می‌توانید همه چیز را از تنظیمات ← دستیار راه‌اندازی تغییر دهید.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive خاموش است. هر زمان بخواهید می‌توانید آن را در صفحه اصلی روشن کنید.</string>
     <string name="settings_onboarding_title">دستیار راه‌اندازی</string>
@@ -540,7 +542,7 @@
     <string name="onboarding_permissions_title">مجوزها</string>
     <string name="onboarding_permissions_question">Android چه مواردی را باید مجاز کند تا KeepADB بتواند تغییر وضعیت و تشخیص را انجام دهد؟</string>
     <string name="onboarding_permissions_summary_done">همه موارد آماده است</string>
-    <string name="onboarding_permissions_summary_missing">موارد ناقص: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">اختیاری، ناقص: %1$d</string>
     <string name="onboarding_perm_system_title">مجوز سیستم</string>
     <string name="onboarding_perm_system_body">بدون آن، KeepADB نمی‌تواند وضعیت Wifi-ADB را تغییر دهد. یک بار از طریق رایانه آن را اعطا کنید:</string>
     <string name="onboarding_perm_system_more">چند دستگاه یا مشکل دارید؟</string>

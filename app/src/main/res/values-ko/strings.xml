@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">맞춤 설정 ▾</string>
     <string name="onboarding_customize_hide">맞춤 설정 ▴</string>
     <string name="onboarding_summary_title">설정 완료</string>
+    <string name="onboarding_summary_title_incomplete">설정이 완료되지 않음</string>
+    <string name="onboarding_summary_system_missing">시스템 권한이 없습니다. 권한을 부여하기 전에는 KeepADB가 Wifi-ADB를 켜거나 끌 수 없고 Keep-Alive도 사용할 수 없습니다. 권한을 부여하려면 “%1$s”을 탭하세요.</string>
     <string name="onboarding_summary_hint">줄을 누르면 변경할 수 있습니다. 모든 설정은 나중에 설정 → 설정 도우미에서 바꿀 수 있습니다.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive가 꺼져 있습니다. 홈 화면에서 언제든 켤 수 있습니다.</string>
     <string name="settings_onboarding_title">설정 도우미</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">권한</string>
     <string name="onboarding_permissions_question">KeepADB가 전환하고 감지하려면 Android에서 무엇을 허용해야 하나요?</string>
     <string name="onboarding_permissions_summary_done">모두 완료</string>
-    <string name="onboarding_permissions_summary_missing">부족: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">선택 권한 부족: %1$d</string>
     <string name="onboarding_perm_system_title">시스템 권한</string>
     <string name="onboarding_perm_system_body">이 권한이 없으면 KeepADB가 Wifi-ADB를 전환할 수 없습니다. 컴퓨터에서 한 번만 부여하세요:</string>
     <string name="onboarding_perm_system_more">기기가 여러 대이거나 문제가 있나요?</string>

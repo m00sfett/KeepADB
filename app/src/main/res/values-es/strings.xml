@@ -530,6 +530,8 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="onboarding_customize_show">Personalizar ▾</string>
     <string name="onboarding_customize_hide">Personalizar ▴</string>
     <string name="onboarding_summary_title">Configuración completa</string>
+    <string name="onboarding_summary_title_incomplete">Configuración incompleta</string>
+    <string name="onboarding_summary_system_missing">Falta el permiso del sistema. Hasta que lo concedas, KeepADB no puede activar ni desactivar Wifi-ADB ni usar Keep-Alive. Toca “%1$s” para concederlo.</string>
     <string name="onboarding_summary_hint">Toca una línea para cambiarla. Puedes cambiarlo todo más tarde en Ajustes → Asistente de configuración.</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive está desactivado. Puedes activarlo en cualquier momento en la pantalla de inicio.</string>
     <string name="settings_onboarding_title">Asistente de configuración</string>
@@ -543,7 +545,7 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="onboarding_permissions_title">Permisos</string>
     <string name="onboarding_permissions_question">¿Qué tiene que permitir Android para que KeepADB pueda activar y detectar?</string>
     <string name="onboarding_permissions_summary_done">Todo listo</string>
-    <string name="onboarding_permissions_summary_missing">Faltan: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Opcionales, faltan: %1$d</string>
     <string name="onboarding_perm_system_title">Permiso del sistema</string>
     <string name="onboarding_perm_system_body">Sin él, KeepADB no puede activar Wifi-ADB. Concédelo una sola vez desde un ordenador:</string>
     <string name="onboarding_perm_system_more">¿Varios dispositivos o problemas?</string>

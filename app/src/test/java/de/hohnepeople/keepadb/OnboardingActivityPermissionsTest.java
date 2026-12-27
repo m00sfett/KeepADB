@@ -249,6 +249,46 @@ public class OnboardingActivityPermissionsTest {
         assertFalse(location.isChecked());
     }
 
+    /** #1332: explanations grow with the title, in the standalone guide and in the wizard. */
+    @Test
+    public void theCheckboxExplanationsFollowTheFontScale() {
+        int[] titles = {R.string.onboarding_perm_location_title,
+                R.string.onboarding_perm_background_title, R.string.onboarding_perm_battery_title,
+                R.string.selfpair_keep_key};
+        for (boolean wizard : new boolean[] {false, true}) {
+            float[] normal = explanationSizes(1f, wizard, titles);
+            float[] large = explanationSizes(2f, wizard, titles);
+            for (int i = 0; i < titles.length; i++) {
+                assertTrue(context.getString(titles[i]) + ", wizard " + wizard + ": " + normal[i]
+                        + " -> " + large[i], large[i] > normal[i] * 1.5f);
+            }
+        }
+    }
+
+    private float[] explanationSizes(float fontScale, boolean wizard, int[] titles) {
+        org.robolectric.RuntimeEnvironment.setFontScale(fontScale);
+        OnboardingActivity assistant = open(wizard
+                ? OnboardingActivity.fullIntent(context) : permissionsStepIntent());
+        if (wizard) {
+            for (int i = 0; i < 3; i++) click(assistant, R.id.onboarding_next);
+        }
+        float[] sizes = new float[titles.length];
+        for (int i = 0; i < titles.length; i++) {
+            CheckBox box = checkBox(assistant, titles[i]);
+            assertNotNull("no box for " + context.getString(titles[i]), box);
+            assertFalse("still unticked", box.isChecked());
+            android.text.TextPaint paint = new android.text.TextPaint(box.getPaint());
+            android.text.Spanned label = (android.text.Spanned) box.getText();
+            for (android.text.style.MetricAffectingSpan span : label.getSpans(label.length() - 1,
+                    label.length(), android.text.style.MetricAffectingSpan.class)) {
+                span.updateMeasureState(paint);
+            }
+            sizes[i] = paint.getTextSize();
+            assertTrue("smaller than the title", sizes[i] < box.getTextSize());
+        }
+        return sizes;
+    }
+
     /** #1268: the key is discarded unless the user ticks the box, on every start anew. */
     @Test
     public void theKeyIsKeptOnlyWhenTickedForThisRun() {
@@ -1101,11 +1141,11 @@ public class OnboardingActivityPermissionsTest {
     // ---- Summary and the Keep-Alive hint -------------------------------------------------------------
 
     @Test
-    public void theSummaryCountsTheMissingPermissionsAndSaysWhenNoneIsMissing() {
+    public void theSummaryNamesTheRequiredPermissionAndCountsTheOptionalOnes() {
         OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
         advanceToSummary(assistant);
-        assertTrue(allText(assistant), allText(assistant).contains(
-                context.getString(R.string.onboarding_permissions_summary_missing, 3)));
+        assertEquals("System permission: Missing\nOptional, missing: 2",
+                statusOf(assistant, context.getString(R.string.onboarding_permissions_title)));
 
         shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
                 Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACCESS_FINE_LOCATION);
@@ -1113,7 +1153,84 @@ public class OnboardingActivityPermissionsTest {
         advanceToSummary(granted);
         String shown = allText(granted);
         assertTrue(shown, shown.contains(context.getString(R.string.onboarding_permissions_summary_done)));
-        assertFalse(shown.contains(context.getString(R.string.onboarding_permissions_summary_missing, 0)));
+        assertFalse(shown.contains(context.getString(R.string.onboarding_permissions_summary_optional, 0)));
+    }
+
+    /** #1331: no "Setup complete" and no Keep-Alive offer while the home screen's switches are off. */
+    @Test
+    public void withoutTheSystemPermissionTheSummaryNamesTheBlockerAndLeadsToItsRow() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS,
+                Manifest.permission.ACCESS_FINE_LOCATION);
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+
+        assertSummaryBlocked(assistant);
+        String permissions = context.getString(R.string.onboarding_permissions_title);
+        assertEquals("System permission: Missing", statusOf(assistant, permissions));
+        for (View view : allViews(assistant.findViewById(R.id.onboarding_page_content))) {
+            CharSequence description = view.getContentDescription();
+            if (description != null && description.toString().startsWith(permissions + ", ")) {
+                view.performClick();
+                break;
+            }
+        }
+        assertEquals(permissions, text(assistant, R.id.onboarding_page_title));
+        assertEquals("Missing", status(assistant, R.string.onboarding_perm_system_title));
+
+        // Skipping stays possible, and so does finishing.
+        click(assistant, R.id.onboarding_secondary);
+        advanceToSummary(assistant);
+        assertSummaryBlocked(assistant);
+        click(assistant, R.id.onboarding_next);
+        assertTrue(assistant.isFinishing());
+    }
+
+    @Test
+    public void withOnlyTheSystemPermissionTheSetupIsCompleteAndTheRestIsOptional() {
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+
+        assertSummaryComplete(assistant);
+        assertEquals("Optional, missing: 2",
+                statusOf(assistant, context.getString(R.string.onboarding_permissions_title)));
+    }
+
+    @Test
+    public void theSummaryFollowsTheSystemPermissionWhenTheUserReturns() {
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+        assertSummaryBlocked(assistant);
+
+        lastController.pause();
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        lastController.resume();
+        assertSummaryComplete(assistant);
+
+        View row = ((ViewGroup) assistant.findViewById(R.id.onboarding_page_content)).getChildAt(0);
+        lastController.pause().resume();
+        assertEquals("an unchanged summary is not rebuilt", row,
+                ((ViewGroup) assistant.findViewById(R.id.onboarding_page_content)).getChildAt(0));
+
+        lastController.pause();
+        shadowOf((Application) context).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        lastController.resume();
+        assertSummaryBlocked(assistant);
+    }
+
+    /** The notification shade does not pause the assistant, so the run's end has to redraw it. */
+    @Test
+    public void theSummaryFollowsAGrantFromASelfPairingRunWithoutAPause() {
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+        assertSummaryBlocked(assistant);
+
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
+                KeepADBSelfPairService.Phase.DONE, null,
+                KeepADBSelfPairService.Cleanup.LEFT_ON));
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertSummaryComplete(assistant);
     }
 
     @Test
@@ -1200,10 +1317,30 @@ public class OnboardingActivityPermissionsTest {
 
     private void advanceToSummary(OnboardingActivity assistant) {
         for (int i = 0; i < 12
-                && !context.getString(R.string.onboarding_summary_title).equals(
-                        text(assistant, R.id.onboarding_page_title)); i++) {
+                && assistant.findViewById(R.id.onboarding_connect_help) == null; i++) {
             click(assistant, R.id.onboarding_next);
         }
+    }
+
+    private void assertSummaryBlocked(OnboardingActivity assistant) {
+        assertEquals(context.getString(R.string.onboarding_summary_title_incomplete),
+                text(assistant, R.id.onboarding_page_title));
+        assertEquals(View.VISIBLE,
+                assistant.findViewById(R.id.onboarding_page_question).getVisibility());
+        assertEquals(context.getString(R.string.onboarding_summary_system_missing,
+                context.getString(R.string.onboarding_permissions_title)),
+                text(assistant, R.id.onboarding_page_question));
+        assertFalse("Keep-Alive cannot be switched on yet", isShown(assistant,
+                context.getString(R.string.onboarding_summary_keep_alive_off)));
+    }
+
+    private void assertSummaryComplete(OnboardingActivity assistant) {
+        assertEquals(context.getString(R.string.onboarding_summary_title),
+                text(assistant, R.id.onboarding_page_title));
+        assertEquals(View.GONE,
+                assistant.findViewById(R.id.onboarding_page_question).getVisibility());
+        assertTrue(isShown(assistant,
+                context.getString(R.string.onboarding_summary_keep_alive_off)));
     }
 
     private void click(android.app.Activity activity, int id) {

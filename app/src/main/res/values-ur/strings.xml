@@ -527,6 +527,8 @@
     <string name="onboarding_customize_show">اپنی مرضی کے مطابق بنائیں ▾</string>
     <string name="onboarding_customize_hide">اپنی مرضی کے مطابق بنائیں ▴</string>
     <string name="onboarding_summary_title">ترتیب مکمل</string>
+    <string name="onboarding_summary_title_incomplete">ترتیب مکمل نہیں ہوئی</string>
+    <string name="onboarding_summary_system_missing">سسٹم اجازت موجود نہیں۔ جب تک یہ نہ دی جائے، KeepADB نہ Wifi-ADB کو آن یا آف کر سکتا ہے اور نہ Keep-Alive استعمال کر سکتا ہے۔ اجازت دینے کے لیے “%1$s” پر ٹیپ کریں۔</string>
     <string name="onboarding_summary_hint">تبدیل کرنے کے لیے کسی سطر پر ٹیپ کریں۔ آپ بعد میں ترتیبات ← سیٹ اپ معاون میں سب کچھ تبدیل کر سکتے ہیں۔</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive آف ہے۔ آپ اسے کسی بھی وقت ہوم اسکرین پر آن کر سکتے ہیں۔</string>
     <string name="settings_onboarding_title">سیٹ اپ معاون</string>
@@ -540,7 +542,7 @@
     <string name="onboarding_permissions_title">اجازتیں</string>
     <string name="onboarding_permissions_question">KeepADB کو سوئچ اور شناخت کرنے کے لیے Android سے کن اجازتوں کی ضرورت ہے؟</string>
     <string name="onboarding_permissions_summary_done">سب تیار</string>
-    <string name="onboarding_permissions_summary_missing">موجود نہیں: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">اختیاری، موجود نہیں: %1$d</string>
     <string name="onboarding_perm_system_title">سسٹم اجازت</string>
     <string name="onboarding_perm_system_body">اس کے بغیر KeepADB Wifi-ADB کو تبدیل نہیں کر سکتا۔ اسے کمپیوٹر سے ایک بار دیں:</string>
     <string name="onboarding_perm_system_more">متعدد آلات یا مسائل؟</string>

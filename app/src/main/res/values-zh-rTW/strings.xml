@@ -530,6 +530,8 @@
     <string name="onboarding_customize_show">自訂 ▾</string>
     <string name="onboarding_customize_hide">自訂 ▴</string>
     <string name="onboarding_summary_title">設定完成</string>
+    <string name="onboarding_summary_title_incomplete">設定未完成</string>
+    <string name="onboarding_summary_system_missing">缺少系統權限。授予之前，KeepADB 無法開關 Wifi-ADB，也無法使用 Keep-Alive。請點選「%1$s」進行授予。</string>
     <string name="onboarding_summary_hint">點一下某一行即可變更。之後可隨時在「設定」→「設定精靈」中變更所有內容。</string>
     <string name="onboarding_summary_keep_alive_off">Keep-Alive 已關閉。您可以隨時在主畫面開啟。</string>
     <string name="settings_onboarding_title">設定精靈</string>
@@ -543,7 +545,7 @@
     <string name="onboarding_permissions_title">權限</string>
     <string name="onboarding_permissions_question">Android 需要允許什麼，KeepADB 才能切換和偵測？</string>
     <string name="onboarding_permissions_summary_done">全部就緒</string>
-    <string name="onboarding_permissions_summary_missing">缺少：%1$d</string>
+    <string name="onboarding_permissions_summary_optional">選用，缺少：%1$d</string>
     <string name="onboarding_perm_system_title">系統權限</string>
     <string name="onboarding_perm_system_body">沒有它，KeepADB 無法切換 Wifi-ADB。請在電腦上一次性授予：</string>
     <string name="onboarding_perm_system_more">多部裝置或遇到問題？</string>

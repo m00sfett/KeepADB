@@ -528,6 +528,8 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="onboarding_customize_show">I-customize ▾</string>
     <string name="onboarding_customize_hide">I-customize ▴</string>
     <string name="onboarding_summary_title">Tapos na ang pag-set up</string>
+    <string name="onboarding_summary_title_incomplete">Hindi pa tapos ang setup</string>
+    <string name="onboarding_summary_system_missing">Kulang ang pahintulot ng system. Hangga’t hindi ito naibibigay, hindi mao-on o mao-off ng KeepADB ang Wifi-ADB at hindi nito magagamit ang Keep-Alive. I-tap ang “%1$s” para ibigay ito.</string>
     <string name="onboarding_summary_hint">I-tap ang isang linya para baguhin ito. Puwede mong baguhin ang lahat mamaya sa Mga Setting → Katulong sa pag-set up.</string>
     <string name="onboarding_summary_keep_alive_off">Naka-off ang Keep-Alive. Puwede mo itong i-on anumang oras sa home screen.</string>
     <string name="settings_onboarding_title">Katulong sa pag-set up</string>
@@ -541,7 +543,7 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="onboarding_permissions_title">Mga pahintulot</string>
     <string name="onboarding_permissions_question">Ano ang kailangang payagan ng Android para makapag-switch at makatukoy ang KeepADB?</string>
     <string name="onboarding_permissions_summary_done">Handa na lahat</string>
-    <string name="onboarding_permissions_summary_missing">Kulang: %1$d</string>
+    <string name="onboarding_permissions_summary_optional">Opsyonal, kulang: %1$d</string>
     <string name="onboarding_perm_system_title">Pahintulot ng system</string>
     <string name="onboarding_perm_system_body">Kung wala ito, hindi ma-on o ma-off ng KeepADB ang Wifi-ADB. Ibigay ito nang isang beses mula sa computer:</string>
     <string name="onboarding_perm_system_more">Maraming device o may problema?</string>

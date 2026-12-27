@@ -349,7 +349,8 @@ final class OnboardingSystemPermissionHelp {
                 .append('\n');
         int whyStart = label.length();
         label.append(host.getString(whyRes));
-        label.setSpan(new android.text.style.AbsoluteSizeSpan(13, true), whyStart,
+        // Relative to the box's 14sp, so the explanation follows the system font size (#1332).
+        label.setSpan(new android.text.style.RelativeSizeSpan(13f / 14f), whyStart,
                 label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.setSpan(new android.text.style.ForegroundColorSpan(
                 host.getColor(R.color.night_muted)), whyStart, label.length(),
