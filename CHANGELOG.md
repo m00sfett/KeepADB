@@ -68,6 +68,10 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Mirror the layout right after switching to or from a right-to-left language in the app below Android 13, not only after a restart (#1328).
+- Close the fixed port’s pairing instructions once the pairing has succeeded (#1327).
+- Log a permission that Android refuses to take back during “Reset App”, and still try the remaining ones; the data is cleared as before (#1325).
+- Raise the contrast of the debug build warning in Settings above 4.5:1; release builds do not show it (#1338).
 - Keep expanded Settings sections open, with focus and scroll position, when the device is rotated or unfolded. A new visit still starts collapsed (#1336).
 - Let the setup assistant’s buttons scroll with the page when a large font meets little height, such as a small phone in landscape at 200 %, so the text is no longer squeezed into a strip (#1335).
 - Stop the Wi-Fi networks list and the setup assistant from calling Keep-Alive “paused” while it is switched off and the network cannot be read. They name only the reason and keep the fitting action, follow Keep-Alive when automation switches it while the page is open, and suggest “Allow all the time” only where it applies; the network policy is unchanged (#1333).
