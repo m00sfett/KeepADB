@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.18.0` (versionCode 353 for `v1.18.0-beta.1`) is the candidate that follows `1.17.6`. Tag `v1.18.0-beta.1` publishes it as a GitHub prerelease only; the stable `1.18.0` will carry a higher versionCode. The minor step was approved on 2026-12-24: new user-visible features (Reset App takes back the system permission, an opt-in kept pairing key and ten more languages) alongside the internal refactoring.
+`1.18.0` (versionCode 353 for `v1.18.0-beta.1`, 354 for `v1.18.0-beta.2`) is the candidate that follows `1.17.6`. Both tags publish it as a GitHub prerelease only; the stable `1.18.0` will carry a higher versionCode. The minor step was approved on 2026-12-24: new user-visible features (Reset App takes back the system permission, an opt-in kept pairing key and ten more languages) alongside the internal refactoring.
 
 `1.17.6` (versionCode 352) is the stable security and reliability patch for `1.17.5`. Its publication tag is `v1.17.6`.
 
@@ -110,9 +110,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Security
 
-- Pin CI actions and separate unsigned builds, approved signing and verified draft publication.
-
-- Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates.
+- Pin CI actions and separate unsigned builds, approved signing and verified draft publication (#1329).
+- Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates (#1322).
 
 ### Documentation
 
