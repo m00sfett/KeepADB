@@ -110,6 +110,49 @@ public class OnboardingDisplayFindingsTest {
         assertEquals(View.VISIBLE, assistant.findViewById(R.id.onboarding_next).getVisibility());
     }
 
+    // ---- #1335: little height and a large font --------------------------------------------------------
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w533dp-h320dp-land-hdpi")
+    public void onALowLargeFontDisplayTheButtonsScrollWithThePageAndLeaveRoomToRead() {
+        RuntimeEnvironment.setFontScale(2.0f);
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        View page = assistant.findViewById(R.id.onboarding_page);
+        View scroll = assistant.findViewById(R.id.onboarding_scroll);
+        // The intro, every step and the summary.
+        for (int i = 0; i <= OnboardingActivity.buildSteps().size() + 1; i++) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            LinearLayout bar = assistant.findViewById(R.id.onboarding_bottom_bar);
+            Button next = assistant.findViewById(R.id.onboarding_next);
+            assertSame("page " + i, page, bar.getParent());
+            assertEquals("page " + i + ": the page starts at its top", 0, scroll.getScrollY());
+            assertTrue("page " + i + ": only " + scroll.getHeight() + "px to read",
+                    scroll.getHeight() >= KeepADBUiKit.dp(assistant, 120));
+            assertTrue("page " + i + ": the buttons end inside the scrolled page",
+                    next.getHeight() > 0 && bar.getBottom() <= page.getHeight());
+            if (i <= OnboardingActivity.buildSteps().size()) next.performClick();
+        }
+        assistant.findViewById(R.id.onboarding_back).performClick();
+        assertSame("Back rebuilds the bar in the page", page,
+                assistant.findViewById(R.id.onboarding_bottom_bar).getParent());
+    }
+
+    @Test
+    @Config(sdk = 34, qualifiers = "w533dp-h320dp-land-hdpi")
+    public void theButtonsStayPinnedAtNormalFontAndInPortrait() {
+        assertPinned(open(OnboardingActivity.fullIntent(context)));
+        RuntimeEnvironment.setQualifiers("w320dp-h533dp-port-hdpi");
+        RuntimeEnvironment.setFontScale(2.0f);
+        assertPinned(open(OnboardingActivity.fullIntent(context)));
+    }
+
+    private static void assertPinned(OnboardingActivity assistant) {
+        assertSame(assistant.findViewById(R.id.onboarding_body),
+                assistant.findViewById(R.id.onboarding_bottom_bar).getParent());
+        assertEquals(View.VISIBLE,
+                assistant.findViewById(R.id.onboarding_bar_divider).getVisibility());
+    }
+
     // ---- F6 ---------------------------------------------------------------------------------------
 
     @Test

@@ -124,12 +124,14 @@
         </ScrollView>
 
         <View
+            android:id="@+id/onboarding_bar_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/border_red" />
 
         <!-- The three buttons are reordered and widened by OnboardingActivity when the display is
-             narrow or the font large; here they sit side by side. -->
+             narrow or the font large; here they sit side by side. With little height as well, the
+             whole bar moves to the end of the scrolling page (#1335). -->
         <de.hohnepeople.keepadb.KeepADBContentColumnLayout
             android:id="@+id/onboarding_bottom_bar"
             android:layout_width="match_parent"

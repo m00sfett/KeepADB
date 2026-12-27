@@ -776,10 +776,20 @@ public class OnboardingActivity extends Activity {
      * a row would cut their labels.
      */
     private boolean stackedBar;
+    /** #1335: the bar scrolls as the end of the page instead of being pinned below it. */
+    private boolean barInPage;
 
     private void arrangeBottomBar() {
         Configuration config = getResources().getConfiguration();
         stackedBar = config.screenWidthDp < 360 || config.fontScale >= 1.3f;
+        // Below 480dp (compact height) the header and a pinned stacked bar leave no room to read.
+        barInPage = stackedBar && config.screenHeightDp < 480;
+        if (barInPage) {
+            View bar = findViewById(R.id.onboarding_bottom_bar);
+            ((ViewGroup) bar.getParent()).removeView(bar);
+            pageRoot.addView(bar);
+            findViewById(R.id.onboarding_bar_divider).setVisibility(View.GONE);
+        }
     }
 
     private void applyBarOrder() {
@@ -793,7 +803,9 @@ public class OnboardingActivity extends Activity {
         }
         bar.removeAllViews();
         int barPadding = stackedBar ? dp(12) : dp(16);
-        bar.setPadding(barPadding, barPadding, barPadding, barPadding);
+        // In the page, its own padding already keeps the buttons off the other three edges.
+        if (barInPage) bar.setPadding(0, barPadding, 0, 0);
+        else bar.setPadding(barPadding, barPadding, barPadding, barPadding);
         if (stackedBar) {
             bar.setOrientation(LinearLayout.VERTICAL);
             addStacked(bar, nextButton, false);
