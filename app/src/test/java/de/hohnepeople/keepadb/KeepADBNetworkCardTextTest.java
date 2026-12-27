@@ -111,4 +111,33 @@ public class KeepADBNetworkCardTextTest {
                 R.string.settings_trusted_network_status_identity_unavailable,
                 KeepADBNetworkCardText.cause(Cause.IDENTITY_HIDDEN));
     }
+
+    /** #1333: in both modes; the remedy (the action) is the one derived for Keep-Alive on. */
+    @Test
+    public void withoutKeepAliveAnUnreadableNetworkNamesOnlyTheReason() {
+        for (boolean allowlist : new boolean[]{true, false}) {
+            assertEquals(R.string.network_unreadable_permission_missing,
+                    KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(allowlist, false, true, false)));
+            assertEquals(R.string.network_unreadable_location_off,
+                    KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(allowlist, true, false, false)));
+        }
+        // "Allow all the time" is suggested only where it is the derived remedy.
+        assertEquals(R.string.network_unreadable_identity_hidden,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(true, true, true, false)));
+        assertEquals("not needed in all networks", R.string.network_detection_unreadable,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(false, true, true, false)));
+        assertEquals("already granted", R.string.network_detection_unreadable,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(KeepADBNetworkCardState.derive(
+                        new KeepADBNetworkCardState.Inputs(true, false, true, false, false, false,
+                                true, true, true))));
+        // A block on a readable name holds although the address is unreadable; it stays stated.
+        assertEquals(R.string.network_cause_blocked,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(true, true, true, true)));
+    }
+
+    private static KeepADBNetworkCardState.Snapshot unreadable(boolean allowlist, boolean fine,
+            boolean locationOn, boolean blocked) {
+        return KeepADBNetworkCardState.derive(new KeepADBNetworkCardState.Inputs(allowlist, false,
+                true, false, false, false, fine, locationOn, false, blocked));
+    }
 }

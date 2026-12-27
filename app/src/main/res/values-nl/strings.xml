@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive wacht tot er een wifi-netwerk is verbonden.</string>
     <string name="network_cause_permission_missing">Automatisch opnieuw inschakelen gepauzeerd: zonder locatietoegang verbergt Android met welk access point je verbonden bent.</string>
     <string name="network_cause_location_off">Automatisch opnieuw inschakelen gepauzeerd: locatie staat uit, dus Android verbergt met welk access point je verbonden bent.</string>
+    <string name="network_unreadable_permission_missing">Zonder locatietoegang verbergt Android met welk access point je verbonden bent.</string>
+    <string name="network_unreadable_location_off">Locatie staat uit, dus Android verbergt met welk access point je verbonden bent.</string>
+    <string name="network_unreadable_identity_hidden">Het huidige netwerk is niet leesbaar. Locatie op ‘Altijd toestaan’ zetten kan helpen.</string>
     <string name="network_cause_unreadable_all_wifi">Het netwerk kan nu niet worden gelezen. Automatisch opnieuw inschakelen kan doorgaan, maar leesbare netwerkgegevens zijn nodig om opgeslagen access points of wifi-namen te controleren.</string>
     <string name="network_cause_not_allowed">Automatisch opnieuw inschakelen gepauzeerd: dit access point is niet vertrouwd.</string>
     <string name="network_cause_blocked">Dit netwerk is geblokkeerd: Keep-Alive schakelt Wifi-ADB hier nooit in en vraagt er ook niet naar. Handmatig inschakelen werkt altijd.</string>

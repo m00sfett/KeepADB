@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive wartet, bis ein WLAN verbunden ist.</string>
     <string name="network_cause_permission_missing">Automatisches Wiedereinschalten pausiert: Ohne Standortzugriff verbirgt Android, mit welchem Access Point du verbunden bist.</string>
     <string name="network_cause_location_off">Automatisches Wiedereinschalten pausiert: Der Standort ist ausgeschaltet, daher verbirgt Android, mit welchem Access Point du verbunden bist.</string>
+    <string name="network_unreadable_permission_missing">Ohne Standortzugriff verbirgt Android, mit welchem Access Point du verbunden bist.</string>
+    <string name="network_unreadable_location_off">Der Standort ist ausgeschaltet, daher verbirgt Android, mit welchem Access Point du verbunden bist.</string>
+    <string name="network_unreadable_identity_hidden">Das aktuelle Netzwerk ist nicht lesbar. Möglicherweise hilft es, den Standort auf „Immer zulassen“ zu stellen.</string>
     <string name="network_cause_unreadable_all_wifi">Das Netzwerk ist gerade nicht lesbar. Die automatische Reaktivierung kann fortgesetzt werden; zum Prüfen gespeicherter Access Points oder WLAN-Namen werden lesbare Netzwerkdaten benötigt.</string>
     <string name="network_cause_not_allowed">Automatisches Wiedereinschalten pausiert: Dieser Access Point ist nicht vertraut.</string>
     <string name="network_cause_blocked">Dieses Netzwerk ist blockiert: Keep-Alive schaltet Wifi-ADB hier nie ein und fragt auch nicht nach. Manuell einschalten geht immer.</string>

@@ -405,6 +405,9 @@
     <string name="network_cause_no_wifi">Keep-Alive کسی Wi-Fi نیٹ ورک کے منسلک ہونے تک انتظار کرتا ہے۔</string>
     <string name="network_cause_permission_missing">Keep-Alive کی خودکار بحالی عارضی طور پر رکی ہوئی ہے: مقام تک رسائی کے بغیر Android چھپاتا ہے کہ آپ کس رسائی پوائنٹ سے منسلک ہیں۔</string>
     <string name="network_cause_location_off">Keep-Alive کی خودکار بحالی عارضی طور پر رکی ہوئی ہے: مقام بند ہے، اس لیے Android چھپاتا ہے کہ آپ کس رسائی پوائنٹ سے منسلک ہیں۔</string>
+    <string name="network_unreadable_permission_missing">مقام تک رسائی کے بغیر Android چھپاتا ہے کہ آپ کس رسائی پوائنٹ سے منسلک ہیں۔</string>
+    <string name="network_unreadable_location_off">مقام بند ہے، اس لیے Android چھپاتا ہے کہ آپ کس رسائی پوائنٹ سے منسلک ہیں۔</string>
+    <string name="network_unreadable_identity_hidden">موجودہ نیٹ ورک ناقابلِ مطالعہ ہے۔ مقام کو “ہر وقت اجازت دیں” پر سیٹ کرنے سے مدد مل سکتی ہے۔</string>
     <string name="network_cause_unreadable_all_wifi">فی الحال نیٹ ورک پڑھا نہیں جا سکتا۔ خودکار بحالی جاری رہ سکتی ہے، لیکن محفوظ رسائی پوائنٹس یا Wi-Fi نام جانچنے کے لیے قابلِ مطالعہ نیٹ ورک تفصیلات درکار ہیں۔</string>
     <string name="network_cause_not_allowed">Keep-Alive کی خودکار بحالی عارضی طور پر رکی ہوئی ہے: یہ رسائی پوائنٹ قابلِ اعتماد نہیں ہے۔</string>
     <string name="network_cause_blocked">یہ نیٹ ورک مسدود ہے: Keep-Alive یہاں کبھی Wifi-ADB آن نہیں کرتا اور نہ ہی پوچھتا ہے۔ دستی طور پر آن کرنا ہمیشہ کام کرتا ہے۔</string>

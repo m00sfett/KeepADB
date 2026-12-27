@@ -406,6 +406,9 @@
     <string name="network_cause_no_wifi">Keep-Alive menunggu sehingga rangkaian Wi-Fi disambungkan.</string>
     <string name="network_cause_permission_missing">Penghidupan semula automatik Keep-Alive dijeda: tanpa akses Lokasi, Android menyembunyikan titik akses yang anda sambungkan.</string>
     <string name="network_cause_location_off">Penghidupan semula automatik Keep-Alive dijeda: Lokasi dimatikan, jadi Android menyembunyikan titik akses yang anda sambungkan.</string>
+    <string name="network_unreadable_permission_missing">Tanpa akses Lokasi, Android menyembunyikan titik akses yang anda sambungkan.</string>
+    <string name="network_unreadable_location_off">Lokasi dimatikan, jadi Android menyembunyikan titik akses yang anda sambungkan.</string>
+    <string name="network_unreadable_identity_hidden">Rangkaian semasa tidak dapat dibaca. Menetapkan Lokasi kepada “Benarkan sepanjang masa” mungkin membantu.</string>
     <string name="network_cause_unreadable_all_wifi">Rangkaian tidak dapat dibaca buat masa ini. Penghidupan semula automatik boleh diteruskan, tetapi butiran rangkaian yang boleh dibaca diperlukan untuk menyemak entri yang disimpan.</string>
     <string name="network_cause_not_allowed">Penghidupan semula automatik Keep-Alive dijeda: titik akses ini tidak dipercayai.</string>
     <string name="network_cause_blocked">Rangkaian ini disekat: Keep-Alive tidak pernah menghidupkan Wifi-ADB di sini dan tidak bertanya mengenainya. Menghidupkannya secara manual sentiasa berkesan.</string>

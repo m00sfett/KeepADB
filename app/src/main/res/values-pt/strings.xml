@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">O Keep-Alive aguarda a conexão de uma rede Wi-Fi.</string>
     <string name="network_cause_permission_missing">Reativação automática pausada: sem acesso à localização, o Android oculta a qual ponto de acesso você está conectado.</string>
     <string name="network_cause_location_off">Reativação automática pausada: a localização está desativada, então o Android oculta a qual ponto de acesso você está conectado.</string>
+    <string name="network_unreadable_permission_missing">Sem acesso à localização, o Android oculta a qual ponto de acesso você está conectado.</string>
+    <string name="network_unreadable_location_off">A localização está desativada, então o Android oculta a qual ponto de acesso você está conectado.</string>
+    <string name="network_unreadable_identity_hidden">A rede atual não é legível. Definir a localização como “Permitir o tempo todo” pode ajudar.</string>
     <string name="network_cause_unreadable_all_wifi">No momento, não é possível ler a rede. A reativação automática pode continuar, mas são necessários dados de rede legíveis para verificar os pontos de acesso ou nomes de Wi-Fi salvos.</string>
     <string name="network_cause_not_allowed">Reativação automática pausada: este ponto de acesso não é fiável.</string>
     <string name="network_cause_blocked">Esta rede está bloqueada: o Keep-Alive nunca ativa aqui o Wifi-ADB e também não pergunta. Ativar manualmente funciona sempre.</string>

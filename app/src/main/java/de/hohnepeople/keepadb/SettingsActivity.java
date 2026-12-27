@@ -50,6 +50,7 @@ public class SettingsActivity extends Activity {
     /** Formerly the heading of the Network card; since #959 it opens the Protection page. */
     public static final String EXTRA_FOCUS_NETWORK_CARD = "focus_network_card";
     private static final String STATE_CONSUMED_FOCUS = "settings_consumed_focus";
+    private static final String STATE_EXPANDED_CARDS = "settings_expanded_cards";
     private static final String STATE_STARTED_ONLY_TO_FORWARD = "settings_started_only_to_forward";
     /** True when this instance was started only to forward an old extra to the Protection page. */
     private boolean startedOnlyToForward;
@@ -101,7 +102,8 @@ public class SettingsActivity extends Activity {
     private static final String CARD_COLLAPSED_SYMBOL = "+";
     private static final String CARD_EXPANDED_SYMBOL = "−";
 
-    // Card expansion lives only in the view tree; opening Settings starts cards collapsed.
+    // Card expansion lives in the view tree and, across a rotation or unfold (#1336), in the
+    // instance state; it is never stored, so opening Settings starts cards collapsed.
     // The permission notice remains visible when applicable, while the version entry is static.
     private static final int[][] COLLAPSIBLE_CARDS = {
             {R.id.settings_webhook_header, R.id.settings_webhook_body, R.id.settings_webhook_arrow},
@@ -158,6 +160,9 @@ public class SettingsActivity extends Activity {
         for (int[] card : COLLAPSIBLE_CARDS) {
             bindCollapsibleCard(card[0], card[1], card[2]);
         }
+        // #1336: here, before the framework restores the focus and the scroll position, which
+        // both need the expanded content.
+        if (savedInstanceState != null) restoreExpandedCards(savedInstanceState);
 
         // #942: the language button replaces the overflow menu whose only entry was Language.
         languageButton = findViewById(R.id.btn_settings_language);
@@ -345,6 +350,11 @@ public class SettingsActivity extends Activity {
         super.onSaveInstanceState(outState);
         outState.putStringArrayList(STATE_CONSUMED_FOCUS, new java.util.ArrayList<>(consumedFocus));
         outState.putBoolean(STATE_STARTED_ONLY_TO_FORWARD, startedOnlyToForward);
+        java.util.ArrayList<Integer> expandedCards = new java.util.ArrayList<>();
+        for (int[] card : COLLAPSIBLE_CARDS) {
+            if (findViewById(card[1]).getVisibility() == View.VISIBLE) expandedCards.add(card[0]);
+        }
+        outState.putIntegerArrayList(STATE_EXPANDED_CARDS, expandedCards);
         webhookForm.saveState(outState);
         diagnosticsController.saveState(outState);
         backupController.saveState(outState);
@@ -431,8 +441,8 @@ public class SettingsActivity extends Activity {
 
     /**
      * #471: wires one settings card's header to independently toggle its body's visibility
-     * (and flip the +/− arrow to match) on click. See {@link #COLLAPSIBLE_CARDS} for why this
-     * expand state is deliberately never persisted.
+     * (and flip the +/− arrow to match) on click. See {@link #COLLAPSIBLE_CARDS} for how long
+     * this expand state lives.
      */
     private void bindCollapsibleCard(int headerId, int bodyId, int arrowId) {
         View header = findViewById(headerId);
@@ -441,6 +451,17 @@ public class SettingsActivity extends Activity {
         setCardExpanded(this, header, body, arrow, body.getVisibility() == View.VISIBLE);
         header.setOnClickListener(v -> setCardExpanded(
                 this, header, body, arrow, body.getVisibility() != View.VISIBLE));
+    }
+
+    private void restoreExpandedCards(Bundle state) {
+        java.util.ArrayList<Integer> expandedCards = state.getIntegerArrayList(STATE_EXPANDED_CARDS);
+        if (expandedCards == null) return;
+        for (int[] card : COLLAPSIBLE_CARDS) {
+            if (expandedCards.contains(card[0])) {
+                setCardExpanded(this, findViewById(card[0]), findViewById(card[1]),
+                        findViewById(card[2]), true);
+            }
+        }
     }
 
     /**

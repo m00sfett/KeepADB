@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive가 Wi-Fi 네트워크가 연결되기를 기다리고 있습니다.</string>
     <string name="network_cause_permission_missing">자동 재활성화가 일시 중지됨: 위치 액세스가 없으면 Android가 어떤 액세스 포인트에 연결되어 있는지 숨깁니다.</string>
     <string name="network_cause_location_off">자동 재활성화가 일시 중지됨: 위치가 꺼져 있어 Android가 어떤 액세스 포인트에 연결되어 있는지 숨깁니다.</string>
+    <string name="network_unreadable_permission_missing">위치 액세스가 없으면 Android가 어떤 액세스 포인트에 연결되어 있는지 숨깁니다.</string>
+    <string name="network_unreadable_location_off">위치가 꺼져 있어 Android가 어떤 액세스 포인트에 연결되어 있는지 숨깁니다.</string>
+    <string name="network_unreadable_identity_hidden">현재 네트워크를 읽을 수 없습니다. 위치 권한을 ‘항상 허용’으로 설정하면 도움이 될 수 있습니다.</string>
     <string name="network_cause_unreadable_all_wifi">현재 네트워크를 읽을 수 없습니다. 자동 재활성화는 계속할 수 있지만, 저장된 액세스 포인트나 Wi-Fi 이름을 확인하려면 읽을 수 있는 네트워크 정보가 필요합니다.</string>
     <string name="network_cause_not_allowed">자동 재활성화가 일시 중지됨: 이 액세스 포인트는 신뢰하지 않습니다.</string>
     <string name="network_cause_blocked">이 네트워크는 차단되어 있습니다. Keep-Alive는 여기서 Wifi-ADB를 자동으로 켜지 않으며 묻지도 않습니다. 직접 켜는 것은 언제나 가능합니다.</string>
