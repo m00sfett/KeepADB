@@ -68,6 +68,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Keep expanded Settings sections open, with focus and scroll position, when the device is rotated or unfolded. A new visit still starts collapsed (#1336).
 - Let the setup assistant’s buttons scroll with the page when a large font meets little height, such as a small phone in landscape at 200 %, so the text is no longer squeezed into a strip (#1335).
 - Stop the Wi-Fi networks list and the setup assistant from calling Keep-Alive “paused” while it is switched off and the network cannot be read. They name only the reason and keep the fitting action; the network policy is unchanged (#1333).
 - Stop the setup summary from reporting “Setup complete” and an available Keep-Alive while the system permission is missing. It names the blocker, points to the Permissions row, counts optional permissions separately, marks a stored Keep-Alive “On” as blocked, and updates when the assistant regains the focus or a grant on the phone ends (#1331).

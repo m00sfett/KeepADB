@@ -595,15 +595,65 @@ public class SettingsActivityTest {
         firstOpen.pause().stop().destroy();
 
         // A fresh SettingsActivity instance -- standing in for the user closing and reopening
-        // the settings page -- must start collapsed again: no SharedPreferences and no
-        // onSaveInstanceState/onCreate(savedInstanceState) restoration ever carries the expand
-        // state over (#471 acceptance criterion 3).
+        // the settings page -- must start collapsed again: nothing but the instance state of the
+        // same visit (#1336) carries the expand state over (#471 acceptance criterion 3).
         ActivityController<SettingsActivity> secondOpen =
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity secondActivity = secondOpen.get();
         assertEquals(View.GONE,
                 secondActivity.findViewById(R.id.settings_webhook_body).getVisibility());
         secondOpen.pause().stop().destroy();
+    }
+
+    /** #1336: a rotation or unfold recreates the page within the same visit. */
+    @Test
+    public void expandedCardsAndTheFocusInsideSurviveARecreation() {
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().findViewById(R.id.settings_webhook_header).performClick();
+        controller.get().findViewById(R.id.settings_privacy_header).performClick();
+        assertTrue(controller.get().findViewById(R.id.settings_webhook_url).requestFocus());
+
+        controller.recreate();
+
+        SettingsActivity again = controller.get();
+        for (int[] card : COLLAPSIBLE_CARDS) {
+            boolean expanded = card[0] == R.id.settings_webhook_header
+                    || card[0] == R.id.settings_privacy_header;
+            assertEquals(expanded ? View.VISIBLE : View.GONE,
+                    again.findViewById(card[1]).getVisibility());
+            assertEquals(again.getString(expanded ? R.string.card_state_expanded
+                            : R.string.card_state_collapsed),
+                    String.valueOf(again.findViewById(card[0]).getStateDescription()));
+        }
+        assertEquals("−", ((TextView) again.findViewById(R.id.settings_privacy_arrow))
+                .getText().toString());
+        assertTrue(again.findViewById(R.id.settings_webhook_url).isFocused());
+
+        // Collapsing counts as well: the next recreation must not open the card again.
+        again.findViewById(R.id.settings_privacy_header).performClick();
+        controller.recreate();
+        assertEquals(View.GONE,
+                controller.get().findViewById(R.id.settings_privacy_body).getVisibility());
+        controller.pause().stop().destroy();
+    }
+
+    /** #1336: a shortcut opens its section once; what the user does afterwards stands. */
+    @Test
+    public void aSectionOpenedByAShortcutStaysAsTheUserLeftItAfterARecreation() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(
+                SettingsActivity.class, new Intent(RuntimeEnvironment.getApplication(),
+                        SettingsActivity.class).putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true))
+                .setup();
+        controller.recreate();
+        assertEquals(View.VISIBLE,
+                controller.get().findViewById(R.id.settings_webhook_body).getVisibility());
+
+        controller.get().findViewById(R.id.settings_webhook_header).performClick();
+        controller.recreate();
+        assertEquals("the consumed shortcut does not open it again", View.GONE,
+                controller.get().findViewById(R.id.settings_webhook_body).getVisibility());
+        controller.pause().stop().destroy();
     }
 
     /**
