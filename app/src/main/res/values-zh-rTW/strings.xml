@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive 正在等待連接 Wi-Fi 網路。</string>
     <string name="network_cause_permission_missing">自動重新啟用已暫停：沒有位置權限時，Android 會隱藏你連接的是哪個存取點。</string>
     <string name="network_cause_location_off">自動重新啟用已暫停：位置已關閉，因此 Android 會隱藏你連接的是哪個存取點。</string>
+    <string name="network_unreadable_permission_missing">沒有位置權限時，Android 會隱藏你連接的是哪個存取點。</string>
+    <string name="network_unreadable_location_off">位置已關閉，因此 Android 會隱藏你連接的是哪個存取點。</string>
+    <string name="network_unreadable_identity_hidden">目前網路無法讀取。請檢查定位權限/服務；也可將位置存取權設為「一律允許」以永久解決。</string>
     <string name="network_cause_unreadable_all_wifi">目前無法讀取網路。自動重新啟用仍可繼續，但需要可讀取的網路資訊來檢查已儲存的存取點或 Wi-Fi 名稱。</string>
     <string name="network_cause_not_allowed">自動重新啟用已暫停：此存取點未被信任。</string>
     <string name="network_cause_blocked">這個網路已被封鎖：Keep-Alive 絕不會在此自動開啟 Wifi-ADB，也不會詢問。手動開啟一律可用。</string>

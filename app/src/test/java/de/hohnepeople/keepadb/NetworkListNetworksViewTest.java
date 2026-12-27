@@ -222,6 +222,28 @@ public class NetworkListNetworksViewTest {
         assertTrue(info.enabled);
     }
 
+    // --- Unreadable current network (#1333) --------------------------------------------------
+
+    @Test
+    public void anUnreadableNetworkClaimsAPauseOnlyWhileKeepAliveIsOnAndKeepsTheRemedy() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        connectToUnreadable();
+        String neutral = context.getString(R.string.network_unreadable_permission_missing);
+        String paused = context.getString(R.string.network_cause_permission_missing);
+        String grant = context.getString(R.string.location_permission_panel_grant_button);
+
+        NetworkListActivity off = open();
+        assertTrue(everythingShown(off), everythingShown(off).contains(neutral));
+        assertFalse(everythingShown(off).contains(paused));
+        assertNotNull(findButton(off.getWindow().getDecorView(), grant));
+
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        NetworkListActivity on = open();
+        assertTrue(everythingShown(on), everythingShown(on).contains(paused));
+        assertNotNull(findButton(on.getWindow().getDecorView(), grant));
+        assertTrue("showing the page changes no policy", KeepADBTrustedNetwork.isAllowlistMode(context));
+    }
+
     // --- Blocked before trusted ---------------------------------------------------------------
 
     @Test

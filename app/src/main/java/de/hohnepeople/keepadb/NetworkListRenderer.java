@@ -284,8 +284,10 @@ final class NetworkListRenderer {
                         KeepADBBackgroundLocation.isGranted(activity)));
         card.addView(views.titleLine(activity.getString(R.string.network_status_unreadable), false,
                 views.badge(NetworkListViews.Badge.WARN, activity.getString(R.string.network_status_unreadable)), 16));
-        card.addView(views.text(activity.getString(KeepADBNetworkCardText.cause(state.cause)), 13,
-                R.color.night_text));
+        int cause = KeepADBPreferences.isKeepAliveEnabled(activity)
+                ? KeepADBNetworkCardText.cause(state.cause)
+                : KeepADBNetworkCardText.causeWithoutKeepAlive(state);
+        card.addView(views.text(activity.getString(cause), 13, R.color.night_text));
         switch (state.action) {
             case GRANT_LOCATION:
                 card.addView(views.stackedButton(activity.getString(

@@ -271,7 +271,10 @@ public class OnboardingActivityNetworkTest {
         connectUnreadable();
         OnboardingActivity assistant = open();
         assertTrue(allText(assistant).contains(context.getString(R.string.network_status_unreadable)));
+        // #1333: Keep-Alive is off here, so the reason is named without claiming a pause.
         assertTrue(allText(assistant).contains(
+                context.getString(R.string.network_unreadable_permission_missing)));
+        assertFalse(allText(assistant).contains(
                 context.getString(R.string.network_cause_permission_missing)));
 
         button(assistant, context.getString(R.string.location_permission_panel_grant_button))
@@ -288,7 +291,7 @@ public class OnboardingActivityNetworkTest {
                 new String[0], new int[0]);
         assertNotNull(findDecision(assistant));
         assertFalse(allText(assistant).contains(
-                context.getString(R.string.network_cause_permission_missing)));
+                context.getString(R.string.network_unreadable_permission_missing)));
     }
 
     @Test

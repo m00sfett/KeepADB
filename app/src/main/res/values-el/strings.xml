@@ -406,6 +406,9 @@
     <string name="network_cause_no_wifi">Το Keep-Alive περιμένει μέχρι να συνδεθεί ένα δίκτυο Wi-Fi.</string>
     <string name="network_cause_permission_missing">Η αυτόματη επανενεργοποίηση του Keep-Alive είναι σε παύση: χωρίς πρόσβαση στην Τοποθεσία, το Android αποκρύπτει σε ποιο σημείο πρόσβασης είστε συνδεδεμένοι.</string>
     <string name="network_cause_location_off">Η αυτόματη επανενεργοποίηση του Keep-Alive είναι σε παύση: η Τοποθεσία είναι απενεργοποιημένη, οπότε το Android αποκρύπτει σε ποιο σημείο πρόσβασης είστε συνδεδεμένοι.</string>
+    <string name="network_unreadable_permission_missing">Χωρίς πρόσβαση στην Τοποθεσία, το Android αποκρύπτει σε ποιο σημείο πρόσβασης είστε συνδεδεμένοι.</string>
+    <string name="network_unreadable_location_off">Η Τοποθεσία είναι απενεργοποιημένη, οπότε το Android αποκρύπτει σε ποιο σημείο πρόσβασης είστε συνδεδεμένοι.</string>
+    <string name="network_unreadable_identity_hidden">Το τρέχον δίκτυο δεν είναι αναγνώσιμο. Ελέγξτε την άδεια/υπηρεσία τοποθεσίας. Για μόνιμη λύση, ορίστε την Τοποθεσία σε «Να επιτρέπεται πάντα».</string>
     <string name="network_cause_unreadable_all_wifi">Το δίκτυο δεν μπορεί να διαβαστεί αυτή τη στιγμή. Η αυτόματη επανενεργοποίηση μπορεί να συνεχιστεί, αλλά απαιτούνται αναγνώσιμα στοιχεία δικτύου για τον έλεγχο αποθηκευμένων πομπών ή SSID.</string>
     <string name="network_cause_not_allowed">Η αυτόματη επανενεργοποίηση του Keep-Alive είναι σε παύση: αυτό το σημείο πρόσβασης δεν είναι αξιόπιστο.</string>
     <string name="network_cause_blocked">Αυτό το δίκτυο είναι αποκλεισμένο: το Keep-Alive δεν ενεργοποιεί ποτέ το Wifi-ADB εδώ και δεν ρωτά γι’ αυτό. Η χειροκίνητη ενεργοποίηση λειτουργεί πάντα.</string>

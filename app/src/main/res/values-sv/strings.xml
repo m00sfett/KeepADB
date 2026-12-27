@@ -416,6 +416,9 @@
     <string name="network_cause_no_wifi">Keep-Alive väntar tills ett Wi-Fi-nätverk är anslutet.</string>
     <string name="network_cause_permission_missing">Automatisk återaktivering av Keep-Alive är pausad: utan platsbehörighet döljer Android vilken åtkomstpunkt du är ansluten till.</string>
     <string name="network_cause_location_off">Automatisk återaktivering av Keep-Alive är pausad: Plats är avstängt, så Android döljer vilken åtkomstpunkt du är ansluten till.</string>
+    <string name="network_unreadable_permission_missing">Utan platsbehörighet döljer Android vilken åtkomstpunkt du är ansluten till.</string>
+    <string name="network_unreadable_location_off">Plats är avstängt, så Android döljer vilken åtkomstpunkt du är ansluten till.</string>
+    <string name="network_unreadable_identity_hidden">Det aktuella nätverket kan inte läsas. Kontrollera platsbehörigheten/platstjänsten. För en permanent lösning, ställ in Plats på ”Tillåt alltid”.</string>
     <string name="network_cause_unreadable_all_wifi">Nätverket kan inte läsas just nu. Automatisk återaktivering kan fortsätta, men läsbar nätverksinformation behövs för att kontrollera sparade åtkomstpunkter eller Wi-Fi-namn.</string>
     <string name="network_cause_not_allowed">Automatisk återaktivering av Keep-Alive är pausad: den här åtkomstpunkten är inte betrodd.</string>
     <string name="network_cause_blocked">Det här nätverket är blockerat: Keep-Alive slår aldrig på Wifi-ADB här och frågar inte om det. Att slå på det manuellt fungerar alltid.</string>

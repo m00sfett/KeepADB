@@ -67,7 +67,10 @@ public class KeepADBResourceContractTest {
             R.string.advice_banner_text,
             R.string.settings_language_accessibility,
             R.string.background_location_status_missing_inactive,
-            R.string.network_cause_unreadable_all_wifi
+            R.string.network_cause_unreadable_all_wifi,
+            R.string.network_unreadable_permission_missing,
+            R.string.network_unreadable_location_off,
+            R.string.network_unreadable_identity_hidden
     };
 
     private final Context context = ApplicationProvider.getApplicationContext();
@@ -486,6 +489,7 @@ public class KeepADBResourceContractTest {
         phrases.put("hr", "Dopusti cijelo vrijeme");
         String[] names = {"network_prompt_identity_unavailable_text",
                 "settings_trusted_network_status_identity_unavailable",
+                "network_unreadable_identity_hidden",
                 "status_off_keep_alive_blocked_identity_unavailable"};
         for (Map.Entry<String, String> phrase : phrases.entrySet()) {
             String qualifier = phrase.getKey().isEmpty() ? ""

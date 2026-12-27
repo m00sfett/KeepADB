@@ -95,6 +95,23 @@ final class KeepADBNetworkCardText {
         }
     }
 
+    /**
+     * #1333: the same line while Keep-Alive is off. An unreadable network then pauses nothing, so
+     * only the reason Android gives is named; the fitting action already carries that reason in
+     * every mode. All other states keep their text.
+     */
+    static int causeWithoutKeepAlive(KeepADBNetworkCardState.Snapshot state) {
+        if (state.connection != Connection.UNREADABLE) return cause(state.cause);
+        switch (state.action) {
+            case GRANT_LOCATION:
+                return R.string.network_unreadable_permission_missing;
+            case OPEN_LOCATION_SETTINGS:
+                return R.string.network_unreadable_location_off;
+            default:
+                return R.string.network_unreadable_identity_hidden;
+        }
+    }
+
     /** The button label for {@code action}, or 0 when there is no button. */
     static int action(Action action) {
         switch (action) {

@@ -405,6 +405,9 @@
     <string name="network_cause_no_wifi">Keep-Alive منتظر اتصال به یک شبکه Wi-Fi است.</string>
     <string name="network_cause_permission_missing">فعال‌سازی مجدد خودکار Keep-Alive متوقف است: بدون دسترسی مکان، Android پنهان می‌کند که به کدام نقطه دسترسی متصل هستید.</string>
     <string name="network_cause_location_off">فعال‌سازی مجدد خودکار Keep-Alive متوقف است: مکان خاموش است، بنابراین Android پنهان می‌کند که به کدام نقطه دسترسی متصل هستید.</string>
+    <string name="network_unreadable_permission_missing">بدون دسترسی مکان، Android پنهان می‌کند که به کدام نقطه دسترسی متصل هستید.</string>
+    <string name="network_unreadable_location_off">مکان خاموش است، بنابراین Android پنهان می‌کند که به کدام نقطه دسترسی متصل هستید.</string>
+    <string name="network_unreadable_identity_hidden">شبکه فعلی قابل خواندن نیست. مجوز یا سرویس مکان را بررسی کنید. برای رفع دائمی، مکان را روی «همیشه مجاز» تنظیم کنید.</string>
     <string name="network_cause_unreadable_all_wifi">این شبکه در حال حاضر قابل خواندن نیست. فعال‌سازی خودکار می‌تواند ادامه یابد، اما برای بررسی فهرست ذخیره‌شده نیاز به اطلاعات قابل خواندن است.</string>
     <string name="network_cause_not_allowed">فعال‌سازی مجدد خودکار Keep-Alive متوقف است: این نقطه دسترسی مورد اعتماد نیست.</string>
     <string name="network_cause_blocked">این شبکه مسدودشده است: Keep-Alive هرگز اینجا Wifi-ADB را روشن نمی‌کند و درباره آن سؤال نمی‌کند. روشن کردن دستی همیشه کار می‌کند.</string>

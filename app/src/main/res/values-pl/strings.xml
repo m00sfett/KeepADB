@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive czeka na połączenie z siecią Wi-Fi.</string>
     <string name="network_cause_permission_missing">Automatyczne ponowne włączanie wstrzymane: bez dostępu do lokalizacji Android ukrywa, z jakim punktem dostępowym jesteś połączony.</string>
     <string name="network_cause_location_off">Automatyczne ponowne włączanie wstrzymane: lokalizacja jest wyłączona, więc Android ukrywa, z jakim punktem dostępowym jesteś połączony.</string>
+    <string name="network_unreadable_permission_missing">Bez dostępu do lokalizacji Android ukrywa, z jakim punktem dostępowym jesteś połączony.</string>
+    <string name="network_unreadable_location_off">Lokalizacja jest wyłączona, więc Android ukrywa, z jakim punktem dostępowym jesteś połączony.</string>
+    <string name="network_unreadable_identity_hidden">Bieżąca sieć jest nieczytelna. Sprawdź uprawnienie/usługę lokalizacji. Trwale pomaga ustawienie lokalizacji na „Zezwalaj zawsze”.</string>
     <string name="network_cause_unreadable_all_wifi">Nie można teraz odczytać sieci. Automatyczne ponowne włączanie może działać dalej, ale do sprawdzenia zapisanych punktów dostępowych lub nazw Wi-Fi potrzebne są czytelne dane sieci.</string>
     <string name="network_cause_not_allowed">Automatyczne ponowne włączanie wstrzymane: ten punkt dostępowy nie jest zaufany.</string>
     <string name="network_cause_blocked">Ta sieć jest zablokowana: Keep-Alive nigdy nie włącza tu Wifi-ADB i o nic nie pyta. Ręczne włączenie zawsze działa.</string>

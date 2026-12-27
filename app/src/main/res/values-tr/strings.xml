@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive bir Wi-Fi ağının bağlanmasını bekliyor.</string>
     <string name="network_cause_permission_missing">Otomatik yeniden etkinleştirme duraklatıldı: Konum erişimi olmadan Android hangi erişim noktasına bağlı olduğunu gizler.</string>
     <string name="network_cause_location_off">Otomatik yeniden etkinleştirme duraklatıldı: Konum kapalı olduğu için Android hangi erişim noktasına bağlı olduğunu gizler.</string>
+    <string name="network_unreadable_permission_missing">Konum erişimi olmadan Android hangi erişim noktasına bağlı olduğunu gizler.</string>
+    <string name="network_unreadable_location_off">Konum kapalı olduğu için Android hangi erişim noktasına bağlı olduğunu gizler.</string>
+    <string name="network_unreadable_identity_hidden">Mevcut ağ okunamıyor. Konum izni/hizmetini kontrol edin. Kalıcı çözüm için konumu “Her zaman izin ver” olarak ayarlayın.</string>
     <string name="network_cause_unreadable_all_wifi">Ağ şu anda okunamıyor. Otomatik yeniden etkinleştirme devam edebilir, ancak kayıtlı erişim noktalarını veya Wi-Fi adlarını denetlemek için okunabilir ağ bilgileri gerekir.</string>
     <string name="network_cause_not_allowed">Otomatik yeniden etkinleştirme duraklatıldı: bu erişim noktası güvenilir değil.</string>
     <string name="network_cause_blocked">Bu ağ engellendi: Keep-Alive burada Wifi-ADB\'yi asla açmaz ve sormaz. Elle açmak her zaman çalışır.</string>

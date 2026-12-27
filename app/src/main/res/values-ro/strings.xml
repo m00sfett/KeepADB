@@ -416,6 +416,9 @@
     <string name="network_cause_no_wifi">Keep-Alive așteaptă până când se conectează o rețea Wi-Fi.</string>
     <string name="network_cause_permission_missing">Reactivarea automată Keep-Alive este întreruptă: fără acces la Locație, Android ascunde punctul de acces la care ești conectat.</string>
     <string name="network_cause_location_off">Reactivarea automată Keep-Alive este întreruptă: Locația este oprită, deci Android ascunde punctul de acces la care ești conectat.</string>
+    <string name="network_unreadable_permission_missing">Fără acces la Locație, Android ascunde punctul de acces la care ești conectat.</string>
+    <string name="network_unreadable_location_off">Locația este oprită, deci Android ascunde punctul de acces la care ești conectat.</string>
+    <string name="network_unreadable_identity_hidden">Rețeaua curentă nu poate fi citită. Verifică permisiunea/serviciul de locație. Pentru o rezolvare permanentă, setează Locație la „Permite întotdeauna”.</string>
     <string name="network_cause_unreadable_all_wifi">Rețeaua nu poate fi citită acum. Reactivarea automată poate continua, însă sunt necesare date lizibile ale rețelei pentru a verifica punctele de acces salvate sau numele de rețele Wi-Fi.</string>
     <string name="network_cause_not_allowed">Reactivarea automată Keep-Alive este întreruptă: acest punct de acces nu este de încredere.</string>
     <string name="network_cause_blocked">Această rețea este blocată: Keep-Alive nu pornește niciodată Wifi-ADB aici și nu întreabă despre ea. Pornirea manuală funcționează întotdeauna.</string>

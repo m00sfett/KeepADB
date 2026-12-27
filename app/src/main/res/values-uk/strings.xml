@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">Keep-Alive чекає на підключення до мережі Wi-Fi.</string>
     <string name="network_cause_permission_missing">Автоматичне повторне ввімкнення призупинено: без доступу до геолокації Android приховує, до якої точки доступу ви підключені.</string>
     <string name="network_cause_location_off">Автоматичне повторне ввімкнення призупинено: геолокацію вимкнено, тому Android приховує, до якої точки доступу ви підключені.</string>
+    <string name="network_unreadable_permission_missing">Без доступу до геолокації Android приховує, до якої точки доступу ви підключені.</string>
+    <string name="network_unreadable_location_off">Геолокацію вимкнено, тому Android приховує, до якої точки доступу ви підключені.</string>
+    <string name="network_unreadable_identity_hidden">Поточна мережа не читається. Перевірте дозвіл/службу геолокації. Постійне рішення: виберіть для геолокації «Дозволити завжди».</string>
     <string name="network_cause_unreadable_all_wifi">Мережу зараз неможливо прочитати. Автоматичне повторне ввімкнення може тривати, але для перевірки збережених точок доступу чи назв Wi-Fi потрібні доступні для читання дані мережі.</string>
     <string name="network_cause_not_allowed">Автоматичне повторне ввімкнення призупинено: ця точка доступу не є довіреною.</string>
     <string name="network_cause_blocked">Ця мережа заблокована: Keep-Alive ніколи не вмикає тут Wifi-ADB й нічого не питає. Увімкнути вручну можна завжди.</string>

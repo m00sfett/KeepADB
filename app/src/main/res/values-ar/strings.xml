@@ -407,6 +407,9 @@
     <string name="network_cause_no_wifi">ينتظر Keep-Alive اتصال شبكة Wi-Fi.</string>
     <string name="network_cause_permission_missing">تم إيقاف إعادة التفعيل التلقائي مؤقتًا: بدون إذن الوصول إلى الموقع يخفي Android نقطة الوصول المتصل بها.</string>
     <string name="network_cause_location_off">تم إيقاف إعادة التفعيل التلقائي مؤقتًا: الموقع متوقف، لذا يخفي Android نقطة الوصول المتصل بها.</string>
+    <string name="network_unreadable_permission_missing">بدون إذن الوصول إلى الموقع يخفي Android نقطة الوصول المتصل بها.</string>
+    <string name="network_unreadable_location_off">الموقع متوقف، لذا يخفي Android نقطة الوصول المتصل بها.</string>
+    <string name="network_unreadable_identity_hidden">الشبكة الحالية غير قابلة للقراءة. تحقق من إذن/خدمة الموقع، أو اضبط الموقع على «السماح طوال الوقت» لحل ذلك نهائيًا.</string>
     <string name="network_cause_unreadable_all_wifi">تتعذر قراءة الشبكة الآن. يمكن أن تستمر إعادة التفعيل التلقائية، لكن يلزم توفر بيانات شبكة قابلة للقراءة للتحقق من نقاط الوصول أو أسماء Wi-Fi المحفوظة.</string>
     <string name="network_cause_not_allowed">تم إيقاف إعادة التفعيل التلقائي مؤقتًا: نقطة الوصول هذه غير موثوقة.</string>
     <string name="network_cause_blocked">هذه الشبكة محظورة: لا يُشغّل Keep-Alive Wifi-ADB هنا أبدًا ولا يسأل عنها. التشغيل اليدوي يعمل دائمًا.</string>
