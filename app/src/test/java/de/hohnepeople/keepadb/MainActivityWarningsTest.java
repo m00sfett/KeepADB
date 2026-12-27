@@ -995,7 +995,7 @@ public class MainActivityWarningsTest {
     }
 
     @Test
-    public void aMissingPermissionShowsSetupMissingWithInstructionsThatLeadWhereTheWarningLeads() {
+    public void aMissingPermissionOffersTheFullSetupAssistantBelowSetupMissing() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
         MainActivity activity = open();
@@ -1004,14 +1004,13 @@ public class MainActivityWarningsTest {
         assertEquals(context.getString(R.string.home_reason_permission),
                 reason(activity).getText().toString());
         assertFalse("no long sentence exists for this reason", reasonRow(activity).isClickable());
-        assertEquals(context.getString(R.string.home_warning_action_guide),
+        assertEquals(context.getString(R.string.settings_onboarding_title),
                 action(activity).getText().toString());
         action(activity).performClick();
-        Intent expected = KeepADBHomeWarnings.systemIntent(context);
         Intent started = shadowOf(activity).getNextStartedActivity();
-        assertEquals(expected.getComponent(), started.getComponent());
-        assertEquals(expected.getStringExtra(OnboardingActivity.EXTRA_STEP),
-                started.getStringExtra(OnboardingActivity.EXTRA_STEP));
+        assertEquals(OnboardingActivity.class.getName(), started.getComponent().getClassName());
+        assertFalse("the full assistant, not one step", started.hasExtra(OnboardingActivity.EXTRA_STEP));
+        assertFalse("opened by the user", started.hasExtra(OnboardingActivity.EXTRA_OPEN_HOME));
     }
 
     /** "Retry" runs the switch's own path: the same click semantics, the same manual write. */

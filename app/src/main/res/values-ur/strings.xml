@@ -512,6 +512,7 @@
     <string name="onboarding_intro_body_new">تقریباً دو منٹ۔ آپ کسی بھی مرحلے کو چھوڑ سکتے ہیں؛ تب سب سے محفوظ ترتیب لاگو ہوتی ہے۔</string>
     <string name="onboarding_intro_title_existing">نئی سیکیورٹی ترتیبات</string>
     <string name="onboarding_intro_body_existing">KeepADB اب اپنی اہم ترتیبات کو ایک ہی معاون میں یکجا کرتا ہے۔ آپ کی موجودہ قدریں محفوظ اور پہلے سے منتخب ہیں۔ اگلا سے کچھ نہیں بدلتا۔ تجویز کردہ سے کم محفوظ چیزیں نشان زد ہیں۔</string>
+    <string name="onboarding_intro_body_reopened">آپ کی موجودہ قدریں محفوظ اور پہلے سے منتخب ہیں۔ اگلا سے کچھ نہیں بدلتا۔ تجویز کردہ سے کم محفوظ چیزیں نشان زد ہیں۔</string>
     <string name="onboarding_intro_less_secure">کچھ ترتیبات تجویز کردہ سے کم محفوظ ہیں۔</string>
     <string name="onboarding_import_hint">پہلے برآمد کی گئی ترتیبات کی فائل بحال کریں۔ صرف فائل میں موجود تعاون یافتہ ترتیبات بحال ہوتی ہیں۔ درآمد سے کبھی Wifi-ADB، Keep-Alive یا Webhook ہم وقت سازی آن نہیں ہوتی اور نہ ہی سسٹم اجازت ملتی ہے۔</string>
     <string name="onboarding_privacy_summary_off">رازداری: کچھ بھی چھپا نہیں</string>

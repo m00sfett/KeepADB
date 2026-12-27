@@ -27,15 +27,15 @@ public class KeepADBHomeStatusTest {
     }
 
     @Test
-    public void permissionMissingIsSetupMissingWithInstructions() {
+    public void permissionMissingIsSetupMissingWithTheAssistant() {
         assertModel(of(KeepADB.State.PERMISSION_MISSING), R.string.home_state_setup,
-                R.string.home_reason_permission, 0, Action.INSTRUCTIONS);
+                R.string.home_reason_permission, 0, Action.SETUP_ASSISTANT);
     }
 
     @Test
     public void aMissingPermissionWinsOverAPendingToggle() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.PERMISSION_MISSING, true, null, Network.NONE),
-                R.string.home_state_setup, R.string.home_reason_permission, 0, Action.INSTRUCTIONS);
+                R.string.home_state_setup, R.string.home_reason_permission, 0, Action.SETUP_ASSISTANT);
     }
 
     @Test

@@ -512,6 +512,7 @@
     <string name="onboarding_intro_body_new">حدود دو دقیقه. می‌توانید از هر مرحله بگذرید؛ در این صورت امن‌ترین تنظیم اعمال می‌شود.</string>
     <string name="onboarding_intro_title_existing">تنظیمات امنیتی جدید</string>
     <string name="onboarding_intro_body_existing">KeepADB اکنون تنظیمات اصلی خود را در یک دستیار گرد هم می‌آورد. مقادیر فعلی شما حفظ و از پیش انتخاب شده‌اند. زدن «بعدی» چیزی را تغییر نمی‌دهد. هر موردی که از سطح توصیه‌شده ناامن‌تر باشد علامت‌گذاری شده است.</string>
+    <string name="onboarding_intro_body_reopened">مقادیر فعلی شما حفظ و از پیش انتخاب شده‌اند. زدن «بعدی» چیزی را تغییر نمی‌دهد. هر موردی که از سطح توصیه‌شده ناامن‌تر باشد علامت‌گذاری شده است.</string>
     <string name="onboarding_intro_less_secure">برخی تنظیمات نسبت به مقدار توصیه‌شده امنیت کمتری دارند.</string>
     <string name="onboarding_import_hint">بازیابی فایل تنظیماتی که قبلاً خروجی گرفته‌اید. فقط تنظیمات پشتیبانی‌شده موجود در فایل بازیابی می‌شوند. درون‌ریزی هرگز Wifi-ADB، Keep-Alive یا همگام‌سازی Webhook را روشن نمی‌کند و مجوز سیستم را نمی‌دهد.</string>
     <string name="onboarding_privacy_summary_off">حریم خصوصی: چیزی پنهان نیست</string>

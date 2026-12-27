@@ -190,7 +190,8 @@ final class HomeStatusController {
     /**
      * The targets of the action button: the decision or the Networks list as the status line led
      * before (#764, #790), "Fix" where the "Keep-Alive paused" warning leads, "Retry" the enable path of
-     * the main switch and "Instructions" where the permission warning leads.
+     * the main switch and "Setup assistant" the full assistant (#1345); the permission warning keeps
+     * the direct way to the permission step.
      */
     private void run(KeepADBHomeStatus.Action selected) {
         switch (selected) {
@@ -206,8 +207,8 @@ final class HomeStatusController {
                 // the switch's click semantics would then switch it off.
                 actions.retryEnable();
                 break;
-            case INSTRUCTIONS:
-                activity.startActivity(KeepADBHomeWarnings.systemIntent(activity));
+            case SETUP_ASSISTANT:
+                activity.startActivity(OnboardingActivity.fullIntent(activity));
                 break;
             case RESTART:
                 // #1027: a plain manual off and, after a short pause, a manual on.

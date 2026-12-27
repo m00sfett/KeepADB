@@ -515,6 +515,7 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="onboarding_intro_body_new">Environ deux minutes. Vous pouvez passer chaque étape ; le réglage le plus sûr s’applique alors.</string>
     <string name="onboarding_intro_title_existing">Nouveaux réglages de sécurité</string>
     <string name="onboarding_intro_body_existing">KeepADB réunit désormais ses réglages principaux dans un assistant. Vos valeurs actuelles sont conservées et présélectionnées. Suivant ne change rien. Ce qui est moins sûr que recommandé est signalé.</string>
+    <string name="onboarding_intro_body_reopened">Vos valeurs actuelles sont conservées et présélectionnées. Suivant ne change rien. Ce qui est moins sûr que recommandé est signalé.</string>
     <string name="onboarding_intro_less_secure">Certains réglages sont moins sûrs que recommandé.</string>
     <string name="onboarding_import_hint">Restaurez un fichier de réglages exporté auparavant. Seuls les réglages pris en charge du fichier sont restaurés. Une importation n’active jamais Wifi-ADB, Keep-Alive ni la synchronisation Webhook et n’accorde pas l’autorisation système.</string>
     <string name="onboarding_privacy_summary_off">Confidentialité : rien de masqué</string>

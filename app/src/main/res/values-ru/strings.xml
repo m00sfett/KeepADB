@@ -515,6 +515,7 @@
     <string name="onboarding_intro_body_new">Около двух минут. Любой шаг можно пропустить, тогда действует самая безопасная настройка.</string>
     <string name="onboarding_intro_title_existing">Новые настройки безопасности</string>
     <string name="onboarding_intro_body_existing">KeepADB теперь собирает основные настройки в одном помощнике. Ваши текущие значения сохранены и выбраны заранее. «Далее» ничего не меняет. То, что менее безопасно, чем рекомендуется, отмечено.</string>
+    <string name="onboarding_intro_body_reopened">Ваши текущие значения сохранены и выбраны заранее. «Далее» ничего не меняет. То, что менее безопасно, чем рекомендуется, отмечено.</string>
     <string name="onboarding_intro_less_secure">Некоторые настройки менее безопасны, чем рекомендуется.</string>
     <string name="onboarding_import_hint">Восстановите файл настроек, экспортированный ранее. Восстанавливаются только поддерживаемые настройки из файла. Импорт никогда не включает Wifi-ADB, Keep-Alive и синхронизацию Webhook и не выдаёт системное разрешение.</string>
     <string name="onboarding_privacy_summary_off">Конфиденциальность: ничего не скрыто</string>

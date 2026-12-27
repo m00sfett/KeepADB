@@ -337,6 +337,7 @@ public class OnboardingActivityTest {
         seedExisting(0);
         OnboardingActivity assistant = startHandedOver();
         assertEquals(context.getString(R.string.onboarding_intro_title_existing), pageTitle(assistant));
+        assertEquals(context.getString(R.string.onboarding_intro_body_existing), introBody(assistant));
         assertTrue(allText(assistant).contains(
                 context.getString(R.string.onboarding_intro_less_secure)));
 
@@ -345,6 +346,11 @@ public class OnboardingActivityTest {
         OnboardingActivity fresh = startHandedOver();
         assertEquals(context.getString(R.string.onboarding_intro_title_new,
                 OnboardingActivity.buildSteps().size()), pageTitle(fresh));
+        assertEquals(context.getString(R.string.onboarding_intro_body_new), introBody(fresh));
+    }
+
+    private static String introBody(OnboardingActivity assistant) {
+        return ((TextView) assistant.findViewById(R.id.onboarding_page_question)).getText().toString();
     }
 
     /**
@@ -482,7 +488,24 @@ public class OnboardingActivityTest {
     public void unknownStepFallsBackToTheFullAssistant() {
         OnboardingActivity assistant = start(
                 OnboardingActivity.fullIntent(context).putExtra(OnboardingActivity.EXTRA_STEP, "nope"));
-        assertEquals(context.getString(R.string.onboarding_intro_title_existing), pageTitle(assistant));
+        assertEquals(context.getString(R.string.onboarding_intro_title_new,
+                OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+    }
+
+    /** #1347: opened by the user, the intro neither announces an update nor promises safe defaults. */
+    @Test
+    public void openedByTheUserTheIntroSaysThatCurrentValuesAreKept() {
+        for (boolean existing : new boolean[] {false, true}) {
+            resetPrefs();
+            KeepADB.resetForTesting();
+            if (existing) seedExisting(0);
+            OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
+            assertEquals(context.getString(R.string.onboarding_intro_title_new,
+                    OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+            assertEquals(context.getString(R.string.onboarding_intro_body_reopened), introBody(assistant));
+            assertEquals(existing, allText(assistant).contains(
+                    context.getString(R.string.onboarding_intro_less_secure)));
+        }
     }
 
     // ---- Back --------------------------------------------------------------------------------------

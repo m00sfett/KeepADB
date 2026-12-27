@@ -513,6 +513,7 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="onboarding_intro_body_new">Kira-kira dua minit. Anda boleh melangkau mana-mana langkah; tetapan paling selamat akan digunakan.</string>
     <string name="onboarding_intro_title_existing">Tetapan keselamatan baharu</string>
     <string name="onboarding_intro_body_existing">KeepADB kini menghimpunkan tetapan utamanya dalam satu pembantu. Nilai semasa anda dikekalkan dan diprapilih. Seterusnya tidak mengubah apa-apa. Sebarang tetapan yang kurang selamat daripada yang disyorkan akan ditandakan.</string>
+    <string name="onboarding_intro_body_reopened">Nilai semasa anda dikekalkan dan diprapilih. Seterusnya tidak mengubah apa-apa. Sebarang tetapan yang kurang selamat daripada yang disyorkan akan ditandakan.</string>
     <string name="onboarding_intro_less_secure">Sesetengah tetapan kurang selamat daripada yang disyorkan.</string>
     <string name="onboarding_import_hint">Pulihkan fail tetapan yang pernah anda eksport. Hanya tetapan yang disokong dalam fail akan dipulihkan. Import tidak pernah menghidupkan Wifi-ADB, Keep-Alive atau penyegerakan Webhook dan tidak memberikan kebenaran sistem.</string>
     <string name="onboarding_privacy_summary_off">Privasi: tiada apa yang disembunyikan</string>

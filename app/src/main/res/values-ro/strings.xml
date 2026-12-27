@@ -524,6 +524,7 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="onboarding_intro_body_new">Aproximativ două minute. Poți sări peste orice pas; se aplică atunci setarea cea mai sigură.</string>
     <string name="onboarding_intro_title_existing">Setări noi de securitate</string>
     <string name="onboarding_intro_body_existing">KeepADB reunește acum setările principale într-un singur asistent. Valorile curente sunt păstrate și preselectate. „Înainte” nu modifică nimic. Orice opțiune mai puțin sigură decât recomandarea este marcată.</string>
+    <string name="onboarding_intro_body_reopened">Valorile curente sunt păstrate și preselectate. „Înainte” nu modifică nimic. Orice opțiune mai puțin sigură decât recomandarea este marcată.</string>
     <string name="onboarding_intro_less_secure">Unele setări sunt mai puțin sigure decât se recomandă.</string>
     <string name="onboarding_import_hint">Restaurează un fișier de setări exportat anterior. Sunt restaurate doar setările acceptate din fișier. Un import nu pornește niciodată Wifi-ADB, Keep-Alive sau sincronizarea Webhook și nu acordă permisiunea de sistem.</string>
     <string name="onboarding_privacy_summary_off">Confidențialitate: nimic ascuns</string>

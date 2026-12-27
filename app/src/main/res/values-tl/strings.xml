@@ -513,6 +513,7 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="onboarding_intro_body_new">Mga dalawang minuto. Puwede mong laktawan ang anumang hakbang; ang pinakaligtas na setting ang ilalapat.</string>
     <string name="onboarding_intro_title_existing">Mga bagong setting ng seguridad</string>
     <string name="onboarding_intro_body_existing">Pinagsasama-sama na ngayon ng KeepADB ang mga pangunahing setting nito sa iisang assistant. Pinapanatili at naka-preselect ang mga kasalukuyan mong value. Walang binabago ang Susunod. Minamarkahan ang anumang mas mahina ang seguridad kaysa sa inirerekomenda.</string>
+    <string name="onboarding_intro_body_reopened">Pinapanatili at naka-preselect ang mga kasalukuyan mong value. Walang binabago ang Susunod. Minamarkahan ang anumang mas mahina ang seguridad kaysa sa inirerekomenda.</string>
     <string name="onboarding_intro_less_secure">Mas mahina ang seguridad ng ilang setting kaysa sa inirerekomenda.</string>
     <string name="onboarding_import_hint">Ibalik ang file ng mga setting na na-export mo dati. Ang mga sinusuportahang setting lang sa file ang ibinabalik. Hindi kailanman ino-on ng pag-import ang Wifi-ADB, Keep-Alive o pag-sync ng webhook at hindi nito ibinibigay ang pahintulot ng system.</string>
     <string name="onboarding_privacy_summary_off">Pribasiya: walang nakatago</string>
