@@ -50,6 +50,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Offer the full setup assistant below “Setup missing” on Home instead of a second “Instructions” button; the warning card keeps the direct way to the permission step (#1345).
 - Surface the USB/Wifi-ADB revoke commands and the WebUSB pointer (`keepadb.roteson.de/setup`) in the “Reset App” dialog when no pairing key is available, after a failed kept-key or in-dialog pairing reset, and after a cancelled active reset run while the dialog remains open (#1308).
 - Improve the language picker for 29+ locales with a pinned System default entry, instant search (endonym, localized name, English name, and language tag), deterministic alphabetical sorting by endonym, and two-line rows (#1310).
 - Keep both trusted network ID counters and their shared allocation limit with the network store (#1246).
