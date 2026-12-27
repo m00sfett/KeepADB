@@ -88,8 +88,13 @@ final class OnboardingSteps {
 
         @Override
         String summary(Context context) {
-            return context.getString(KeepADBPreferences.isKeepAliveEnabled(context)
-                    ? R.string.onboarding_value_on : R.string.onboarding_value_off);
+            if (!KeepADBPreferences.isKeepAliveEnabled(context)) {
+                return context.getString(R.string.onboarding_value_off);
+            }
+            String on = context.getString(R.string.onboarding_value_on);
+            // #1331: the stored choice stays "On", but it has no effect without the permission.
+            return OnboardingPermissions.isSystemPermissionGranted(context) ? on
+                    : on + "\n" + OnboardingPermissionsStep.systemMissingLine(context);
         }
 
         @Override

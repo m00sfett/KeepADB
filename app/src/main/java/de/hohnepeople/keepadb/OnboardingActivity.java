@@ -265,6 +265,13 @@ public class OnboardingActivity extends Activity {
         refreshSummary();
     }
 
+    /** #1331: a grant from a computer can arrive while a system window covers the assistant. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) refreshSummary();
+    }
+
     @Override
     protected void onDestroy() {
         if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();

@@ -1227,6 +1227,39 @@ public class OnboardingActivityPermissionsTest {
         assertSummaryBlocked(assistant);
     }
 
+    @Test
+    public void aStoredKeepAliveIsNotShownAsPlainOnWithoutTheSystemPermission() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+        String keepAlive = context.getString(R.string.settings_section_keep_alive);
+        assertEquals("On\nSystem permission: Missing", statusOf(assistant, keepAlive));
+        assertTrue("the stored choice is kept", KeepADBPreferences.isKeepAliveEnabled(context));
+
+        lastController.pause();
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        lastController.resume();
+        assertEquals("On", statusOf(assistant, keepAlive));
+    }
+
+    /** A grant from a computer: no pause and no self-pairing run, only the focus comes back. */
+    @Test
+    public void theSummaryFollowsAnExternalGrantWhenTheWindowRegainsTheFocus() {
+        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
+        advanceToSummary(assistant);
+        ViewGroup content = assistant.findViewById(R.id.onboarding_page_content);
+        View row = content.getChildAt(0);
+        assistant.onWindowFocusChanged(false);
+        assistant.onWindowFocusChanged(true);
+        assertEquals("an unchanged summary is not rebuilt", row, content.getChildAt(0));
+
+        assistant.onWindowFocusChanged(false);
+        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertSummaryBlocked(assistant);
+        assistant.onWindowFocusChanged(true);
+        assertSummaryComplete(assistant);
+    }
+
     /** The notification shade does not pause the assistant, so the run's end has to redraw it. */
     @Test
     public void theSummaryFollowsAGrantFromASelfPairingRunWithoutAPause() {
