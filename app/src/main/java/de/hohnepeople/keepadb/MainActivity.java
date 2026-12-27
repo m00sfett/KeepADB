@@ -47,6 +47,20 @@ public class MainActivity extends Activity {
     private HomeWebhookCard webhookCard;
     // #761: set when onCreate handed over to the setup assistant; nothing of the screen exists then.
     private boolean handedOverToAssistant;
+    /**
+     * #1342: Android has no public callback for a grant or revocation of WRITE_SECURE_SETTINGS (it
+     * is a development permission, set from outside), so the visible screen looks for one itself:
+     * for a limited time after it comes to the front or is touched, never in the background. Later
+     * changes are still picked up by the 30-second redraw of {@link KeepADBTimerSection}.
+     */
+    static final long PERMISSION_CHECK_INTERVAL_MS = 2_000L;
+    static final long PERMISSION_CHECK_WINDOW_MS = 2 * 60_000L;
+    private final android.os.Handler permissionHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable permissionCheck = this::checkPermission;
+    private boolean permissionWatchActive;
+    private boolean lastSeenPermission;
+    private long permissionCheckUntil;
     private final RegisterStateNotifier.Listener webhookStateListener =
             this::refreshWebhookStatus;
 
@@ -83,7 +97,10 @@ public class MainActivity extends Activity {
         KeepADBTouchGuard.guard(toggle, keepAliveToggle);
         keepAliveSubtext = findViewById(R.id.keep_alive_subtext);
         findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
-        timerSection = new KeepADBTimerSection(this, this::refresh);
+        timerSection = new KeepADBTimerSection(this, () -> {
+            // The existing timer tick also catches late changes without restarting the fast checks.
+            if (!refreshIfPermissionChanged()) refresh();
+        });
         statusController = new HomeStatusController(this, new HomeStatusController.Actions() {
             @Override
             public void retryEnable() {
@@ -321,8 +338,41 @@ public class MainActivity extends Activity {
         // #1069: the fixed port's label and its teardown warning follow its state.
         KeepADBFixedPort.setListener(fixedPortListener);
         timerSection.resume();
+        // Read before drawing: a change in between is then found by the first check.
+        lastSeenPermission = KeepADB.hasPermission(this);
         refresh();
         KeepADBEndpointCoordinator.refresh(this);
+        permissionWatchActive = true;
+        startPermissionChecks();
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        if (permissionWatchActive) startPermissionChecks();
+    }
+
+    /** Posted, not run here: a touch must not change the switch it is just about to press. */
+    private void startPermissionChecks() {
+        permissionCheckUntil = android.os.SystemClock.uptimeMillis() + PERMISSION_CHECK_WINDOW_MS;
+        permissionHandler.removeCallbacks(permissionCheck);
+        permissionHandler.post(permissionCheck);
+    }
+
+    /** Only redraws; unlike onResume() it does not sync the service, which could switch Wifi-ADB on. */
+    private void checkPermission() {
+        refreshIfPermissionChanged();
+        if (android.os.SystemClock.uptimeMillis() < permissionCheckUntil) {
+            permissionHandler.postDelayed(permissionCheck, PERMISSION_CHECK_INTERVAL_MS);
+        }
+    }
+
+    private boolean refreshIfPermissionChanged() {
+        boolean granted = KeepADB.hasPermission(this);
+        if (granted == lastSeenPermission) return false;
+        lastSeenPermission = granted;
+        refreshUiAndComponents();
+        return true;
     }
 
     @Override
@@ -334,6 +384,8 @@ public class MainActivity extends Activity {
         // #224: explicit clear on top of Android's own release when the window loses visibility,
         // per the acceptance requirement that the flag is reliably released on leaving the app.
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        permissionWatchActive = false;
+        permissionHandler.removeCallbacks(permissionCheck);
         KeepADBForceMode.clearStateListener(refreshListener);
         KeepADBTimer.clearStateListener(refreshListener);
         KeepADBFixedPort.clearListener(fixedPortListener);

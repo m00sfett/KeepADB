@@ -68,6 +68,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Refresh the Home warning and both switches after an external system permission grant or revocation while Home stays visible (#1342).
 - Keep the radio circle of the chosen setup card filled after a rotation or a language change (#1337).
 - Keep the title of the Home warning readable after returning from the instructions, instead of breaking it into many short lines (#1339).
 - Mirror the layout right after switching to or from a right-to-left language in the app below Android 13, not only after a restart (#1328).
@@ -97,6 +98,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Testing
 
+- Track XML inputs to the variant label test so Gradle reruns it after release-only resource edits (#1343).
 - Normalize CRLF line endings from `aapt2` output (and look up `aapt2.exe`) in `KeepADBResourceContractTest` so resource contract tests pass on Windows (#1319, reported by @bjspi).
 - Make `KeepADBOverviewWidgetTest` and `KeepADBWidgetApi30Test` deterministic by confirming reachability through the coordinator probe seam and running verification inline instead of racing a real socket probe (#1320, reported by @bjspi).
 - Use dynamically allocated unused loopback ports in FixedPortEngineTest activation failure tests so verification does not collide with a local Android emulator on port 5555 (#1309).
@@ -109,6 +111,10 @@ are retrospective issue-version records and were never published as separate rel
 - Pin CI actions and separate unsigned builds, approved signing and verified draft publication.
 
 - Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates.
+
+### Documentation
+
+- Clarify when a copied ADB endpoint carries the sensitive clipboard flag and how Android handles the preview (#1344).
 
 ## [1.17.6] - 2026-12-20
 

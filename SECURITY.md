@@ -460,12 +460,14 @@ which network may enable Wifi-ADB.
 **Copying the endpoint (#951):** a tap on the endpoint row of the home screen (and on a verified
 transport row) puts `adb connect <host>:<port>` on the clipboard. The notification's "Copy" action
 was removed in #1000, so nothing reaches the clipboard from the notification shade or the lock
-screen any more. A tap is an explicit action, so the real address is copied even while the app switch
-masks the row; the clip is then flagged sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`; the flag
-is always set, but only Android 13 and later read it, so the system's clipboard preview does not
-print the address there, while Android 11 and 12 ignore the flag). Without the switch the clip is
-a plain one. Android 13 and later confirm a copy themselves; the clipboard is
-readable by the app in the foreground and by the keyboard, as for any copied text.
+screen any more. A tap is an explicit action, so the real address is always copied, never the masked
+one. The clip is flagged sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`) while the app switch is on,
+even if “Show on this screen” currently reveals the row, or while “Hide on this screen” masks the
+screen with the switch off. Otherwise the clip is a plain one, without the flag. KeepADB sets the
+flag under the same condition on every Android version, but only Android 13 and later read it, so
+the system's clipboard preview does not print the address there. Android 11 and 12 ignore it.
+Android 13 and later confirm a copy themselves. On Android 11 and 12 KeepADB shows a short toast.
+The clipboard is readable by the app in the foreground and by the keyboard, as for any copied text.
 
 **Webhook URL (#350, #1036):** the copy button on the webhook card copies the stored URL character
 for character, path and query included, and the last reported endpoint as its host and port. It copies the
