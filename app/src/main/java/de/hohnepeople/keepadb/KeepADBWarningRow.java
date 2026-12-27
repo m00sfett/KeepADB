@@ -314,6 +314,9 @@ public class KeepADBWarningRow extends ViewGroup {
     private void measureTitle(TextView title, int available) {
         MarginLayoutParams lp = (MarginLayoutParams) title.getLayoutParams();
         int room = Math.max(0, available - lp.getMarginStart() - lp.getMarginEnd());
+        // #1339: a width measured before is answered from View's measure cache, which leaves the text
+        // layout of the other width in place, and onMeasure decides from that layout's lines.
+        title.forceLayout();
         title.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
     }
