@@ -111,6 +111,10 @@ are retrospective issue-version records and were never published as separate rel
 
 - Verify the signed GitHub APK against the expected signing certificate, full version name and version code before upload. Require a higher code than all other release tags, including betas and release candidates.
 
+### Documentation
+
+- Clarify when a copied ADB endpoint carries the sensitive clipboard flag and how Android handles the preview (#1344).
+
 ## [1.17.6] - 2026-12-20
 
 ### Added
