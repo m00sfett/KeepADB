@@ -107,8 +107,11 @@ final class KeepADBNetworkCardText {
                 return R.string.network_unreadable_permission_missing;
             case OPEN_LOCATION_SETTINGS:
                 return R.string.network_unreadable_location_off;
-            default:
+            case SET_UP_BACKGROUND:
                 return R.string.network_unreadable_identity_hidden;
+            default:
+                // Nothing the user could set would change the reading, so nothing is suggested.
+                return R.string.network_detection_unreadable;
         }
     }
 

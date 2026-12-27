@@ -408,7 +408,7 @@
     <string name="network_cause_location_off">Automatsko ponovno uključivanje za Keep-Alive pauzirano je: Lokacija je isključena pa Android skriva na koju ste pristupnu točku povezani.</string>
     <string name="network_unreadable_permission_missing">Bez pristupa lokaciji Android skriva na koju ste pristupnu točku povezani.</string>
     <string name="network_unreadable_location_off">Lokacija je isključena pa Android skriva na koju ste pristupnu točku povezani.</string>
-    <string name="network_unreadable_identity_hidden">Trenutačna mreža je nečitljiva. Provjerite dopuštenje/uslugu lokacije. Za trajno rješenje postavite Lokaciju na „Dopusti cijelo vrijeme”.</string>
+    <string name="network_unreadable_identity_hidden">Trenutačna mreža je nečitljiva. Možda će pomoći postavljanje Lokacije na „Dopusti cijelo vrijeme”.</string>
     <string name="network_cause_unreadable_all_wifi">Mreža se trenutačno ne može očitati. Automatsko ponovno uključivanje može se nastaviti, ali su čitljivi mrežni podaci potrebni za provjeru spremljenih pristupnih točaka ili naziva Wi-Fi mreža.</string>
     <string name="network_cause_not_allowed">Automatsko ponovno uključivanje za Keep-Alive pauzirano je: ova pristupna točka nije pouzdana.</string>
     <string name="network_cause_blocked">Ova je mreža blokirana: Keep-Alive ovdje nikada ne uključuje Wifi-ADB i ne pita za nju. Ručno uključivanje uvijek radi.</string>

@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
@@ -284,10 +285,9 @@ final class NetworkListRenderer {
                         KeepADBBackgroundLocation.isGranted(activity)));
         card.addView(views.titleLine(activity.getString(R.string.network_status_unreadable), false,
                 views.badge(NetworkListViews.Badge.WARN, activity.getString(R.string.network_status_unreadable)), 16));
-        int cause = KeepADBPreferences.isKeepAliveEnabled(activity)
-                ? KeepADBNetworkCardText.cause(state.cause)
-                : KeepADBNetworkCardText.causeWithoutKeepAlive(state);
-        card.addView(views.text(activity.getString(cause), 13, R.color.night_text));
+        TextView cause = views.text(unreadableCause(state), 13, R.color.night_text);
+        cause.addOnAttachStateChangeListener(new CauseUpdater(cause, state));
+        card.addView(cause);
         switch (state.action) {
             case GRANT_LOCATION:
                 card.addView(views.stackedButton(activity.getString(
@@ -313,6 +313,51 @@ final class NetworkListRenderer {
                 break;
         }
         if (views.assistantMode()) addRecheck(card);
+    }
+
+    private String unreadableCause(KeepADBNetworkCardState.Snapshot state) {
+        return activity.getString(KeepADBPreferences.isKeepAliveEnabled(activity)
+                ? KeepADBNetworkCardText.cause(state.cause)
+                : KeepADBNetworkCardText.causeWithoutKeepAlive(state));
+    }
+
+    /**
+     * #1333: automation can switch Keep-Alive while the page is open. Only this line depends on
+     * it, so only its text changes: a redraw would close an open dialog and drop what was typed.
+     * Bound to the view, it ends with the next redraw, page change or the activity. The
+     * preferences hold listeners weakly; the view keeps this one alive.
+     */
+    private final class CauseUpdater implements View.OnAttachStateChangeListener,
+            SharedPreferences.OnSharedPreferenceChangeListener {
+        private final TextView line;
+        private final KeepADBNetworkCardState.Snapshot state;
+
+        CauseUpdater(TextView line, KeepADBNetworkCardState.Snapshot state) {
+            this.line = line;
+            this.state = state;
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            KeepADBPreferences.prefs(activity).registerOnSharedPreferenceChangeListener(this);
+            update();
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            KeepADBPreferences.prefs(activity).unregisterOnSharedPreferenceChangeListener(this);
+        }
+
+        @Override
+        public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+            update();
+        }
+
+        /** Unrelated keys change nothing here, and an equal text is not announced again. */
+        private void update() {
+            String text = unreadableCause(state);
+            if (!text.contentEquals(line.getText())) line.setText(text);
+        }
     }
 
     private void addReadableCurrent(LinearLayout card, KeepADBNetworkList.Current current) {

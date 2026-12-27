@@ -409,7 +409,7 @@
     <string name="network_cause_location_off">Pengaktifan ulang otomatis dijeda: Lokasi dimatikan, sehingga Android menyembunyikan titik akses yang terhubung dengan Anda.</string>
     <string name="network_unreadable_permission_missing">Tanpa akses Lokasi, Android menyembunyikan titik akses yang terhubung dengan Anda.</string>
     <string name="network_unreadable_location_off">Lokasi dimatikan, sehingga Android menyembunyikan titik akses yang terhubung dengan Anda.</string>
-    <string name="network_unreadable_identity_hidden">Jaringan saat ini tidak terbaca. Periksa izin/layanan lokasi. Untuk solusi permanen, atur Lokasi ke “Izinkan sepanjang waktu”.</string>
+    <string name="network_unreadable_identity_hidden">Jaringan saat ini tidak terbaca. Mengatur Lokasi ke “Izinkan sepanjang waktu” mungkin membantu.</string>
     <string name="network_cause_unreadable_all_wifi">Jaringan tidak dapat dibaca saat ini. Pengaktifan ulang otomatis dapat berlanjut, tetapi data jaringan yang dapat dibaca diperlukan untuk memeriksa titik akses atau nama Wi-Fi yang tersimpan.</string>
     <string name="network_cause_not_allowed">Pengaktifan ulang otomatis dijeda: titik akses ini tidak dipercaya.</string>
     <string name="network_cause_blocked">Jaringan ini diblokir: Keep-Alive tidak pernah menyalakan Wifi-ADB di sini dan tidak bertanya. Menyalakan secara manual selalu bisa.</string>

@@ -120,9 +120,16 @@ public class KeepADBNetworkCardTextTest {
                     KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(allowlist, false, true, false)));
             assertEquals(R.string.network_unreadable_location_off,
                     KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(allowlist, true, false, false)));
-            assertEquals(R.string.network_unreadable_identity_hidden,
-                    KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(allowlist, true, true, false)));
         }
+        // "Allow all the time" is suggested only where it is the derived remedy.
+        assertEquals(R.string.network_unreadable_identity_hidden,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(true, true, true, false)));
+        assertEquals("not needed in all networks", R.string.network_detection_unreadable,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(false, true, true, false)));
+        assertEquals("already granted", R.string.network_detection_unreadable,
+                KeepADBNetworkCardText.causeWithoutKeepAlive(KeepADBNetworkCardState.derive(
+                        new KeepADBNetworkCardState.Inputs(true, false, true, false, false, false,
+                                true, true, true))));
         // A block on a readable name holds although the address is unreadable; it stays stated.
         assertEquals(R.string.network_cause_blocked,
                 KeepADBNetworkCardText.causeWithoutKeepAlive(unreadable(true, true, true, true)));

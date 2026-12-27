@@ -70,7 +70,7 @@ are retrospective issue-version records and were never published as separate rel
 
 - Keep expanded Settings sections open, with focus and scroll position, when the device is rotated or unfolded. A new visit still starts collapsed (#1336).
 - Let the setup assistant’s buttons scroll with the page when a large font meets little height, such as a small phone in landscape at 200 %, so the text is no longer squeezed into a strip (#1335).
-- Stop the Wi-Fi networks list and the setup assistant from calling Keep-Alive “paused” while it is switched off and the network cannot be read. They name only the reason and keep the fitting action; the network policy is unchanged (#1333).
+- Stop the Wi-Fi networks list and the setup assistant from calling Keep-Alive “paused” while it is switched off and the network cannot be read. They name only the reason and keep the fitting action, follow Keep-Alive when automation switches it while the page is open, and suggest “Allow all the time” only where it applies; the network policy is unchanged (#1333).
 - Stop the setup summary from reporting “Setup complete” and an available Keep-Alive while the system permission is missing. It names the blocker, points to the Permissions row, counts optional permissions separately, marks a stored Keep-Alive “On” as blocked, and updates when the assistant regains the focus or a grant on the phone ends (#1331).
 - Let the explanations of the optional grant checkboxes, including the full ADB access warning for a kept pairing key, follow the Android font size (#1332).
 - Switch Wifi-ADB back off before deleting app data when Reset App turned it on for a kept-key reset (#1326).

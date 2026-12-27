@@ -294,6 +294,26 @@ public class OnboardingActivityNetworkTest {
                 context.getString(R.string.network_unreadable_permission_missing)));
     }
 
+    /** #1333: automation switches Keep-Alive while the step is open. */
+    @Test
+    public void anOpenStepFollowsKeepAliveInBothDirections() {
+        shadowOf((Application) context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        connectUnreadable();
+        OnboardingActivity assistant = open();
+        String neutral = context.getString(R.string.network_unreadable_permission_missing);
+        String paused = context.getString(R.string.network_cause_permission_missing);
+        Button grant = button(assistant, context.getString(R.string.location_permission_panel_grant_button));
+
+        for (boolean on : new boolean[] {true, false}) {
+            KeepADBPreferences.setKeepAliveEnabled(context, on);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            assertEquals(on, allText(assistant).contains(paused));
+            assertEquals(!on, allText(assistant).contains(neutral));
+            assertTrue("the step is not redrawn", grant.isAttachedToWindow());
+        }
+    }
+
     @Test
     public void aMaskedNetworkDespiteAllPermissionsLeadsToTheBackgroundGrant() {
         shadowOf((android.location.LocationManager)

@@ -408,7 +408,7 @@
     <string name="network_cause_location_off">Naka-pause ang awtomatikong pag-on ulit ng Keep-Alive: naka-off ang Lokasyon kaya itinatago ng Android kung saang access point ka nakakonekta.</string>
     <string name="network_unreadable_permission_missing">Kung walang access sa Lokasyon, itinatago ng Android kung saang access point ka nakakonekta.</string>
     <string name="network_unreadable_location_off">Naka-off ang Lokasyon kaya itinatago ng Android kung saang access point ka nakakonekta.</string>
-    <string name="network_unreadable_identity_hidden">Hindi mabasa ang kasalukuyang network. Suriin ang pahintulot/serbisyo sa lokasyon. Para sa permanenteng ayos, itakda ang Lokasyon sa “Payagan sa lahat ng oras”.</string>
+    <string name="network_unreadable_identity_hidden">Hindi mabasa ang kasalukuyang network. Maaaring makatulong ang pagtatakda ng Lokasyon sa “Payagan sa lahat ng oras”.</string>
     <string name="network_cause_unreadable_all_wifi">Hindi mabasa ang network sa ngayon. Puwedeng magpatuloy ang awtomatikong pag-on ulit, pero kailangan ang mabasang detalye ng network para suriin ang mga naka-save na access point o mga pangalan ng Wi-Fi.</string>
     <string name="network_cause_not_allowed">Naka-pause ang awtomatikong pag-on ulit ng Keep-Alive: hindi pinagkakatiwalaan ang access point na ito.</string>
     <string name="network_cause_blocked">Naka-block ang network na ito: hindi kailanman ino-on ng Keep-Alive ang Wifi-ADB dito at hindi ito nagtatanong tungkol dito. Palaging gumagana ang manual na pag-on.</string>

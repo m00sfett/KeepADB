@@ -244,6 +244,38 @@ public class NetworkListNetworksViewTest {
         assertTrue("showing the page changes no policy", KeepADBTrustedNetwork.isAllowlistMode(context));
     }
 
+    /** Automation switches Keep-Alive behind the open page; nothing is redrawn for it. */
+    @Test
+    public void anOpenListFollowsKeepAliveInBothDirectionsWithoutARedraw() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        connectToUnreadable();
+        NetworkListActivity activity = open();
+        View root = activity.getWindow().getDecorView();
+        TextView line = findText(root, context.getString(R.string.network_unreadable_permission_missing));
+        assertNotNull(line);
+
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        ShadowLooper.idleMainLooper();
+        assertEquals(context.getString(R.string.network_cause_permission_missing),
+                line.getText().toString());
+
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        ShadowLooper.idleMainLooper();
+        assertEquals(context.getString(R.string.network_unreadable_permission_missing),
+                line.getText().toString());
+        assertTrue("the same view, so scroll and dialogs stay", line.isAttachedToWindow());
+
+        // Replaced by a redraw, the old line no longer listens; the new one does.
+        activity.onRequestPermissionsResult(OnboardingPermissions.REQUEST_LOCATION,
+                new String[0], new int[0]);
+        assertFalse(line.isAttachedToWindow());
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        ShadowLooper.idleMainLooper();
+        assertEquals(context.getString(R.string.network_unreadable_permission_missing),
+                line.getText().toString());
+        assertNotNull(findText(root, context.getString(R.string.network_cause_permission_missing)));
+    }
+
     // --- Blocked before trusted ---------------------------------------------------------------
 
     @Test

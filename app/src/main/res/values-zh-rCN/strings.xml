@@ -409,7 +409,7 @@
     <string name="network_cause_location_off">自动重新启用已暂停：位置已关闭，因此 Android 会隐藏你连接的是哪个接入点。</string>
     <string name="network_unreadable_permission_missing">没有位置权限时，Android 会隐藏你连接的是哪个接入点。</string>
     <string name="network_unreadable_location_off">位置已关闭，因此 Android 会隐藏你连接的是哪个接入点。</string>
-    <string name="network_unreadable_identity_hidden">当前网络无法读取。请检查定位权限/服务；也可将位置信息权限设为“始终允许”以永久解决。</string>
+    <string name="network_unreadable_identity_hidden">当前网络无法读取。将位置信息权限设为“始终允许”可能会有帮助。</string>
     <string name="network_cause_unreadable_all_wifi">目前无法读取网络。自动重新启用仍可继续，但需要可读取的网络信息来检查已保存的接入点或 Wi-Fi 名称。</string>
     <string name="network_cause_not_allowed">自动重新启用已暂停：此接入点未被信任。</string>
     <string name="network_cause_blocked">此网络已被拦截：Keep-Alive 绝不会在此自动开启 Wifi-ADB，也不会询问。手动开启始终可用。</string>

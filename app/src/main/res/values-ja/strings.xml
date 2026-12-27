@@ -409,7 +409,7 @@
     <string name="network_cause_location_off">自動再有効化は一時停止中：位置情報がオフのため、Android は接続中のアクセスポイントを隠します。</string>
     <string name="network_unreadable_permission_missing">位置情報へのアクセスがないと、Android は接続中のアクセスポイントを隠します。</string>
     <string name="network_unreadable_location_off">位置情報がオフのため、Android は接続中のアクセスポイントを隠します。</string>
-    <string name="network_unreadable_identity_hidden">現在のネットワークを読み取れません。位置情報の権限/サービスを確認してください。恒久的に解決するには、位置情報を「常に許可」にしてください。</string>
+    <string name="network_unreadable_identity_hidden">現在のネットワークを読み取れません。位置情報を「常に許可」にすると改善する場合があります。</string>
     <string name="network_cause_unreadable_all_wifi">現在ネットワークを読み取れません。自動再有効化は続行できますが、保存済みのアクセスポイントや Wi-Fi 名を確認するには読み取り可能なネットワーク情報が必要です。</string>
     <string name="network_cause_not_allowed">自動再有効化は一時停止中：このアクセスポイントは信頼済みではありません。</string>
     <string name="network_cause_blocked">このネットワークはブロックされています。Keep-Alive はここで Wifi-ADB を自動でオンにせず、確認も行いません。手動でオンにすることは常にできます。</string>

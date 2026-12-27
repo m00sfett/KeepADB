@@ -408,7 +408,7 @@
     <string name="network_cause_location_off">Keep-Alive:n automaattinen uudelleenaktivointi on keskeytetty: sijainti on pois päältä, joten Android piilottaa, mihin tukiasemaan olet yhteydessä.</string>
     <string name="network_unreadable_permission_missing">Ilman sijaintilupaa Android piilottaa, mihin tukiasemaan olet yhteydessä.</string>
     <string name="network_unreadable_location_off">Sijainti on pois päältä, joten Android piilottaa, mihin tukiasemaan olet yhteydessä.</string>
-    <string name="network_unreadable_identity_hidden">Nykyinen verkko on lukukelvoton. Tarkista sijaintilupa ja -palvelu. Pysyvä korjaus: aseta sijaintiluvaksi ”Salli aina”.</string>
+    <string name="network_unreadable_identity_hidden">Nykyinen verkko on lukukelvoton. Sijaintiluvan asettaminen arvoon ”Salli aina” voi auttaa.</string>
     <string name="network_cause_unreadable_all_wifi">Verkkoa ei voi juuri nyt lukea. Automaattinen uudelleenaktivointi voi jatkua, mutta tallennettujen tukiasemien tai Wi-Fi-nimien tarkistamiseen tarvitaan luettavat verkkotiedot.</string>
     <string name="network_cause_not_allowed">Keep-Alive:n automaattinen uudelleenaktivointi on keskeytetty: tämä tukiasema ei ole luotettu.</string>
     <string name="network_cause_blocked">Tämä verkko on estetty: Keep-Alive ei koskaan kytke Wifi-ADB:tä päälle täällä eikä kysy siitä. Manuaalinen kytkentä toimii aina.</string>

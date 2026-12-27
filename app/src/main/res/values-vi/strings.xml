@@ -409,7 +409,7 @@
     <string name="network_cause_location_off">Tự động bật lại đã tạm dừng: Vị trí đang tắt nên Android ẩn điểm truy cập mà bạn đang kết nối.</string>
     <string name="network_unreadable_permission_missing">Không có quyền truy cập Vị trí, Android sẽ ẩn điểm truy cập mà bạn đang kết nối.</string>
     <string name="network_unreadable_location_off">Vị trí đang tắt nên Android ẩn điểm truy cập mà bạn đang kết nối.</string>
-    <string name="network_unreadable_identity_hidden">Mạng hiện tại không đọc được. Kiểm tra quyền/dịch vụ vị trí. Để khắc phục vĩnh viễn, đặt Vị trí thành “Luôn cho phép”.</string>
+    <string name="network_unreadable_identity_hidden">Mạng hiện tại không đọc được. Đặt Vị trí thành “Luôn cho phép” có thể giúp ích.</string>
     <string name="network_cause_unreadable_all_wifi">Hiện không thể đọc mạng. Tính năng tự động bật lại vẫn có thể tiếp tục, nhưng cần đọc được dữ liệu mạng để kiểm tra các điểm truy cập hoặc tên Wi-Fi đã lưu.</string>
     <string name="network_cause_not_allowed">Tự động bật lại đã tạm dừng: điểm truy cập này không được tin cậy.</string>
     <string name="network_cause_blocked">Mạng này đã bị chặn: Keep-Alive không bao giờ bật Wifi-ADB tại đây và cũng không hỏi. Bật thủ công luôn hoạt động.</string>
