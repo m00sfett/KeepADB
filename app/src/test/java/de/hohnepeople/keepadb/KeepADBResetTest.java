@@ -1475,4 +1475,29 @@ public class KeepADBResetTest {
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertTrue(afterRotate.contains(context.getString(R.string.reset_webusb_hint)));
     }
+
+    /** #1325: a refused revocation is traceable, does not skip the others and never stops the clearing. */
+    @Test
+    public void aRefusedPermissionRevocationIsLoggedAndTheDataIsStillCleared() {
+        List<String> asked = new ArrayList<>();
+        boolean[] cleared = {false};
+        KeepADBReset.setClearForTesting(ctx -> cleared[0] = true);
+        Context refusing = new android.content.ContextWrapper(context) {
+            @Override
+            public void revokeSelfPermissionOnKill(String permission) {
+                asked.add(permission);
+                throw new SecurityException("refused");
+            }
+        };
+
+        assertTrue(KeepADBReset.clearAppData(refusing));
+
+        assertTrue(cleared[0]);
+        assertEquals(3, asked.size());
+        List<org.robolectric.shadows.ShadowLog.LogItem> warnings =
+                org.robolectric.shadows.ShadowLog.getLogsForTag("KeepADBReset");
+        assertEquals(3, warnings.size());
+        assertTrue(warnings.get(0).throwable instanceof SecurityException);
+        assertTrue(KeepADBDiagnostics.export(context).contains("revoke_failed"));
+    }
 }

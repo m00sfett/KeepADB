@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Build;
+import android.util.Log;
 
 import de.hohnepeople.keepadb.selfpair.RevokeItem;
 
@@ -17,6 +18,7 @@ import java.util.function.Predicate;
  * from battery optimization; those only go over ADB, see {@link KeepADBResetService}.
  */
 final class KeepADBReset {
+    private static final String TAG = "KeepADBReset";
     private static final Predicate<Context> CLEAR = context -> {
         ActivityManager manager = context.getSystemService(ActivityManager.class);
         return manager != null && manager.clearApplicationUserData();
@@ -52,13 +54,19 @@ final class KeepADBReset {
     /** Deletes all app data; Android ends the process. Returns {@code false} if it refused. */
     static boolean clearAppData(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            try {
-                context.revokeSelfPermissionOnKill(Manifest.permission.POST_NOTIFICATIONS);
-                context.revokeSelfPermissionOnKill(Manifest.permission.ACCESS_FINE_LOCATION);
-                context.revokeSelfPermissionOnKill(Manifest.permission.ACCESS_COARSE_LOCATION);
-            } catch (Exception ignored) {
-                // Defensive: PermissionController may be unavailable in test environments
-                // or headless runtimes; proceed with clearing application data.
+            for (String permission : new String[] {
+                    Manifest.permission.POST_NOTIFICATIONS,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}) {
+                try {
+                    context.revokeSelfPermissionOnKill(permission);
+                } catch (Exception e) {
+                    // PermissionController may be unavailable; the data is cleared all the same.
+                    // #1325: the clearing also deletes the stored diagnostics, logcat keeps both.
+                    Log.w(TAG, "cannot revoke " + permission + " on reset", e);
+                    KeepADBDiagnostics.event(context, "app_reset", "app", "revoke_failed",
+                            permission + " " + e.getClass().getSimpleName());
+                }
             }
         }
         return clear.test(context);
