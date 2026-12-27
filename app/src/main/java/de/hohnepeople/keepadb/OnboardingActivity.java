@@ -255,7 +255,7 @@ public class OnboardingActivity extends Activity {
         KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         followEndpoint();
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
-            recreate();
+            KeepADBLocaleHelper.recreate(this);
             return;
         }
         OnboardingStep current = currentStep();

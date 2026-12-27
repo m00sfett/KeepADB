@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.LocaleList;
+import android.text.TextUtils;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -267,6 +268,20 @@ public final class KeepADBLocaleHelper {
         KeepADBPreferences.setAppLanguage(activity, safeTag);
         // The placed widgets are drawn in the language chosen here; redraw them now (#912).
         KeepADBWidget.refreshAllState(activity);
+        recreate(activity);
+    }
+
+    /**
+     * Below API 33: recreates {@code activity} in the selected language. {@link Activity#recreate()}
+     * keeps the window, and its decor view keeps the old layout direction, so set the new one (#1328).
+     */
+    static void recreate(Activity activity) {
+        String tag = KeepADBPreferences.getAppLanguage(activity);
+        Locale locale = tag == null || tag.isEmpty()
+                ? Resources.getSystem().getConfiguration().getLocales().get(0)
+                : Locale.forLanguageTag(tag);
+        activity.getWindow().getDecorView().setLayoutDirection(
+                TextUtils.getLayoutDirectionFromLocale(locale));
         activity.recreate();
     }
 
