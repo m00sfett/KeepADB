@@ -256,35 +256,44 @@ public class OnboardingActivityPermissionsTest {
                 R.string.onboarding_perm_background_title, R.string.onboarding_perm_battery_title,
                 R.string.selfpair_keep_key};
         for (boolean wizard : new boolean[] {false, true}) {
-            float[] normal = explanationSizes(1f, wizard, titles);
-            float[] large = explanationSizes(2f, wizard, titles);
+            float[][] normal = checkboxTextSizes(1f, wizard, titles);
+            float[][] large = checkboxTextSizes(2f, wizard, titles);
             for (int i = 0; i < titles.length; i++) {
-                assertTrue(context.getString(titles[i]) + ", wizard " + wizard + ": " + normal[i]
-                        + " -> " + large[i], large[i] > normal[i] * 1.5f);
+                String where = context.getString(titles[i]) + ", wizard " + wizard;
+                assertTrue(where + ": the title grows, " + normal[i][0] + " -> " + large[i][0],
+                        large[i][0] > normal[i][0]);
+                assertTrue(where + ": the explanation has a size", normal[i][1] > 0);
+                // A fixed size (the old 13dp) stays at 1 while the title grows.
+                assertEquals(where + ": the explanation grows like the title",
+                        large[i][0] / normal[i][0], large[i][1] / normal[i][1], 0.01f);
             }
         }
     }
 
-    private float[] explanationSizes(float fontScale, boolean wizard, int[] titles) {
+    /** Per checkbox the text size in pixels of its title and of its explanation. */
+    private float[][] checkboxTextSizes(float fontScale, boolean wizard, int[] titles) {
         org.robolectric.RuntimeEnvironment.setFontScale(fontScale);
         OnboardingActivity assistant = open(wizard
                 ? OnboardingActivity.fullIntent(context) : permissionsStepIntent());
         if (wizard) {
             for (int i = 0; i < 3; i++) click(assistant, R.id.onboarding_next);
         }
-        float[] sizes = new float[titles.length];
+        float[][] sizes = new float[titles.length][];
         for (int i = 0; i < titles.length; i++) {
             CheckBox box = checkBox(assistant, titles[i]);
             assertNotNull("no box for " + context.getString(titles[i]), box);
             assertFalse("still unticked", box.isChecked());
-            android.text.TextPaint paint = new android.text.TextPaint(box.getPaint());
+            // Set by hand: Robolectric's Paint copy constructor drops the text size, and a
+            // dp-based size span needs the density.
+            android.text.TextPaint paint = new android.text.TextPaint();
+            paint.density = assistant.getResources().getDisplayMetrics().density;
+            paint.setTextSize(box.getTextSize());
             android.text.Spanned label = (android.text.Spanned) box.getText();
             for (android.text.style.MetricAffectingSpan span : label.getSpans(label.length() - 1,
                     label.length(), android.text.style.MetricAffectingSpan.class)) {
                 span.updateMeasureState(paint);
             }
-            sizes[i] = paint.getTextSize();
-            assertTrue("smaller than the title", sizes[i] < box.getTextSize());
+            sizes[i] = new float[] {box.getTextSize(), paint.getTextSize()};
         }
         return sizes;
     }
