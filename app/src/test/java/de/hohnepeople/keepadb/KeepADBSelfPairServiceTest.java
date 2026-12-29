@@ -274,6 +274,39 @@ public class KeepADBSelfPairServiceTest {
     }
 
     @Test
+    public void lateBusyWindowRestoresThePromptAfterRefusal() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        script = (runner, onPaired) -> new SelfPairSession.Result(
+                SelfPairSession.Failure.NO_PAIRING_DIALOG, null);
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.NO_DIALOG, phase());
+        runners.get(0).dialog.onDiscoveryBusy();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        runners.get(0).dialog.onPairingDialogChanged(true);
+        idle();
+        assertEquals(Phase.DIALOG_FOUND, phase());
+        assertTrue(posted().actions[0].getRemoteInputs().length > 0);
+        assertEquals(1, runners.get(0).runs);
+    }
+
+    @Test
+    public void lateBusyDuringSettlementTakesPrecedenceOverMissingDialog() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        script = (runner, onPaired) -> {
+            runner.dialog.onDiscoveryBusy();
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_PAIRING_DIALOG, null);
+        };
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        assertEquals(1, runners.get(0).runs);
+    }
+
+    @Test
     public void busyDiscoveryExplainsTheDelayAndRestoresTheCodePrompt() {
         ServiceController<KeepADBSelfPairService> controller = start();
         runners.get(0).dialog.onDiscoveryBusy();

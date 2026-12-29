@@ -57,6 +57,9 @@ public class SessionDiscoveryTest {
         int busy, connects, scans, pairs, loads;
         List<Integer> fallback = List.of();
         boolean silent, stale, answerDuringGrant;
+        boolean busyShown;
+        Runnable beforeRefusal;
+        int windowPort = 41001;
         boolean oldWindowClosed, refuseGrant, lostResetReply, refuseKey, anotherPort;
 
         void answer(int port) {
@@ -87,7 +90,7 @@ public class SessionDiscoveryTest {
             device.pending = cb;
             device.held = info;
             if (LocalAdbDiscovery.PAIRING.equals(info.getServiceType())) {
-                device.answer(41001);
+                device.answer(device.windowPort);
             } else {
                 device.connects++;
                 device.started.countDown();
@@ -118,7 +121,10 @@ public class SessionDiscoveryTest {
     public static class Pair {
         @Implementation protected void pair(int port, String code, AdbIdentity key, String name,
                 Cancellation cancellation) throws ConnectException {
-            if (device.oldWindowClosed) throw new ConnectException("closed window");
+            if (device.oldWindowClosed || port == 41005) {
+                if (device.beforeRefusal != null) device.beforeRefusal.run();
+                throw new ConnectException("closed window");
+            }
             assertEquals(41001, port);
             device.pairs++;
         }
@@ -162,7 +168,14 @@ public class SessionDiscoveryTest {
         Context app = ApplicationProvider.getApplicationContext();
         session = new SelfPairSession(Shadow.newInstanceOf(NsdManager.class),
                 app.getPackageName(),
-                0, visible -> {});
+                0, new SelfPairSession.Listener() {
+                    @Override public void onPairingDialogChanged(boolean visible) {
+                        device.busyShown = false;
+                    }
+                    @Override public void onDiscoveryBusy() {
+                        device.busyShown = true;
+                    }
+                });
         session.start();
         device.connect.onServiceFound(service("connect", LocalAdbDiscovery.CONNECT));
         assertEquals(0, device.connects);
@@ -203,6 +216,61 @@ public class SessionDiscoveryTest {
         advance(2000);
         assertTrue(device.busy > 0);
         assertFalse(session.pairingDialogVisible());
+    }
+
+    @Test public void refusedWindowDoesNotHideALaterBlockedWindow() throws Exception {
+        device.silent = true;
+        window("one");
+        assertEquals(SelfPairSession.Failure.NO_ADB_SERVICE, session.run("123456", null).failure);
+        device.oldWindowClosed = true;
+        assertEquals(SelfPairSession.Failure.NO_PAIRING_DIALOG, session.run("654321", null).failure);
+        // No loss event. The second window is announced only after the refusal.
+        window("two");
+        advance(2000);
+        assertTrue(device.busy > 0);
+        assertTrue("show why the new window is still pending", device.busyShown);
+        assertFalse(session.pairingDialogVisible());
+        device.oldWindowClosed = false;
+        device.answer(41003);
+        advance(2000);
+        assertFalse(device.busyShown);
+        assertTrue(session.pairingDialogVisible());
+        assertEquals(1, device.pairs);
+        assertNull(session.run("654321", null).failure);
+        assertEquals(List.of(41003), device.grants);
+    }
+
+    @Test public void refusedWindowKeepsOtherUsablePorts() throws Exception {
+        window("usable");
+        device.windowPort = 41005;
+        window("closed");
+        assertNull(session.run("123456", null).failure);
+        device.pairing.onServiceLost(service("usable", LocalAdbDiscovery.PAIRING));
+        assertFalse(session.pairingDialogVisible());
+    }
+
+    @Test public void refusedWindowDoesNotDropANewerAnnouncementOfTheSamePort() throws Exception {
+        window("same");
+        device.oldWindowClosed = true;
+        device.beforeRefusal = () -> {
+            device.pairing.onServiceLost(service("same", LocalAdbDiscovery.PAIRING));
+            window("same");
+        };
+        assertEquals(SelfPairSession.Failure.NO_PAIRING_DIALOG, session.run("123456", null).failure);
+        assertTrue(session.pairingDialogVisible());
+        device.oldWindowClosed = false;
+        assertNull(session.run("654321", null).failure);
+    }
+
+    @Test public void refusedWindowCanBeAnnouncedAgainWithoutALossEvent() throws Exception {
+        window("same");
+        device.oldWindowClosed = true;
+        assertEquals(SelfPairSession.Failure.NO_PAIRING_DIALOG, session.run("123456", null).failure);
+        assertFalse(session.pairingDialogVisible());
+        device.oldWindowClosed = false;
+        window("same");
+        assertTrue(session.pairingDialogVisible());
+        assertNull(session.run("654321", null).failure);
     }
 
     @Test public void retryWithStaleWindowStillExplainsTheBusySlot() throws Exception {

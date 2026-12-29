@@ -307,8 +307,16 @@ public final class SelfPairSession {
     }
 
     private PairAttempt attempt(String code, AdbIdentity identity, String name) {
-        return port -> new AdbPairingClient(Tls13Channel.FACTORY)
-                .pair(port, code, identity, name, cancellation);
+        return port -> {
+            Runnable discardRefused = pairing.onPairingRefusal(port);
+            try {
+                new AdbPairingClient(Tls13Channel.FACTORY)
+                        .pair(port, code, identity, name, cancellation);
+            } catch (ConnectException e) {
+                discardRefused.run();
+                throw e;
+            }
+        };
     }
 
     /**

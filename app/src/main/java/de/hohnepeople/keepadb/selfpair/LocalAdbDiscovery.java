@@ -166,6 +166,32 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
         return out;
     }
 
+    /**
+     * Android 11/12 can omit the loss event for a closed window (#1352). Capture the
+     * announcements before connecting so a refusal cannot evict a newer window that
+     * reused the same name and port while the connection was in flight.
+     */
+    synchronized Runnable onPairingRefusal(int port) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) return () -> {};
+        Map<String, Integer> snapshot = new HashMap<>();
+        ports.forEach((name, value) -> {
+            if (value == port) snapshot.put(name, announced.get(name));
+        });
+        return () -> {
+            boolean changed = false;
+            synchronized (LocalAdbDiscovery.this) {
+                if (stopped) return;
+                for (Map.Entry<String, Integer> entry : snapshot.entrySet()) {
+                    if (announced.remove(entry.getKey(), entry.getValue())) {
+                        ports.remove(entry.getKey());
+                        changed = true;
+                    }
+                }
+            }
+            notifyIfChanged(changed);
+        };
+    }
+
     synchronized boolean discoveryBusy() {
         return !blocked.isEmpty() && ports.isEmpty();
     }

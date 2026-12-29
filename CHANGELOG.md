@@ -70,7 +70,7 @@ are retrospective issue-version records and were never published as separate rel
 ### Fixed
 
 - When Home sees an external permission grant on connected Wi-Fi, explain that Keep-Alive is waiting and offer a manual switch-on without changing Wifi-ADB automatically (#1351).
-- On Android 11 and 12, keep looking for the pairing window while Android is busy, explain how to retry and check later ADB connection ports if the first is stale. Keep retries independent and avoid a new search after Android rejects a saved reset key (#1352).
+- On Android 11 and 12, keep looking for the pairing window while Android is busy, explain how to retry and check later ADB connection ports if the first is stale. Discard refused pairing ports even if Android omits the loss event, keep retries independent and avoid a new search after Android rejects a saved reset key (#1352).
 - Greet people who open the setup assistant themselves with a neutral title and say that current values are kept, instead of announcing an update (#1347).
 - Refresh the Home warning and both switches after an external system permission grant or revocation while Home stays visible (#1342).
 - Keep the radio circle of the chosen setup card filled after a rotation or a language change (#1337).
