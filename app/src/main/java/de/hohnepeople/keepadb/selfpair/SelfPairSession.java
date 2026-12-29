@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -30,6 +31,8 @@ public final class SelfPairSession {
     public enum Failure {
         /** The pairing dialog is not open (any more). */
         NO_PAIRING_DIALOG,
+        /** Android reported a busy resolver for an announced pairing window. */
+        DISCOVERY_BUSY,
         /** The code is not the one the dialog shows. */
         WRONG_CODE,
         /** Pairing failed for another reason. */
@@ -72,6 +75,7 @@ public final class SelfPairSession {
     /** Called on an arbitrary thread whenever the pairing dialog appears or disappears. */
     public interface Listener {
         void onPairingDialogChanged(boolean visible);
+        default void onDiscoveryBusy() {}
     }
 
     /**
@@ -112,7 +116,7 @@ public final class SelfPairSession {
         this.packageName = packageName;
         this.userId = userId;
         this.pairing = new LocalAdbDiscovery(nsd, LocalAdbDiscovery.PAIRING,
-                () -> listener.onPairingDialogChanged(pairingDialogVisible()));
+                () -> reportDialog(listener));
         this.connect = new LocalAdbDiscovery(nsd, LocalAdbDiscovery.CONNECT, () -> {
             synchronized (connectChanged) {
                 connectChanged.notifyAll();
@@ -147,6 +151,11 @@ public final class SelfPairSession {
     /** Fingerprint of the key if pairing succeeded, even if grant failed or was cancelled. */
     public String pairedFingerprint() {
         return pairedFingerprint;
+    }
+
+    private void reportDialog(Listener listener) {
+        if (pairing.discoveryBusy()) listener.onDiscoveryBusy();
+        else listener.onPairingDialogChanged(pairingDialogVisible());
     }
 
     public boolean pairingDialogVisible() {
@@ -262,7 +271,8 @@ public final class SelfPairSession {
         }
         List<Integer> pairPorts = pairing.candidatePorts();
         if (pairPorts.isEmpty()) {
-            return new Result(Failure.NO_PAIRING_DIALOG, null);
+            return new Result(pairing.discoveryBusy() ? Failure.DISCOVERY_BUSY
+                    : Failure.NO_PAIRING_DIALOG, null);
         }
         Result result;
         if (keep != null) {
@@ -283,8 +293,15 @@ public final class SelfPairSession {
                     cancellation::isCancelled);
             result = new Result(failure, failure == null ? fingerprint : null);
         }
+        return pairingResult(result);
+    }
+
+    private Result pairingResult(Result result) {
         if (result.failure == null) {
             pairedFingerprint = result.fingerprint;
+        } else if (result.failure == Failure.NO_PAIRING_DIALOG && pairing.hasBlockedWindow()) {
+            // All cached ports refused the connection, but another window is still pending.
+            return new Result(Failure.DISCOVERY_BUSY, null);
         }
         return result;
     }
@@ -310,15 +327,13 @@ public final class SelfPairSession {
         }
         List<Integer> pairPorts = pairing.candidatePorts();
         if (pairPorts.isEmpty()) {
-            return new Result(Failure.NO_PAIRING_DIALOG, null);
+            return new Result(pairing.discoveryBusy() ? Failure.DISCOVERY_BUSY
+                    : Failure.NO_PAIRING_DIALOG, null);
         }
         Result result = pairPersistentKey(pairPorts, keys,
                 identity -> attempt(code, identity, FIXED_PORT_KEY_NAME),
                 cancellation::isCancelled);
-        if (result.failure == null) {
-            pairedFingerprint = result.fingerprint;
-        }
-        return result;
+        return pairingResult(result);
     }
 
     /**
@@ -408,7 +423,7 @@ public final class SelfPairSession {
 
     private Failure grant(AdbIdentity identity, Set<OptionalGrant> optional)
             throws InterruptedException {
-        return overAdb(CONNECT_PORT_WAIT_MS, port -> {
+        return overAdb(CONNECT_PORT_WAIT_MS, (port, lastAttempt) -> {
             String output = new AdbGrantClient(Tls13Channel.FACTORY)
                     .grant(port, identity, packageName, userId, optional, cancellation);
             if (output.isEmpty()) {
@@ -423,65 +438,90 @@ public final class SelfPairSession {
     private Failure revoke(AdbIdentity identity, Set<RevokeItem> items, long waitMs,
             BooleanSupplier maySwitchOff)
             throws InterruptedException {
-        boolean[] refused = {false};
-        Failure failure = overAdb(waitMs, port -> {
+        return overAdb(waitMs, (port, lastAttempt) -> {
             try {
-                refused[0] = false;
                 new AdbGrantClient(Tls13Channel.FACTORY)
                         .revoke(port, identity, packageName, userId, items, cancellation, maySwitchOff);
                 return null;
             } catch (FixedPortClient.UnauthorizedException e) {
-                // Retried like any other drop: adbd also hangs up while it still tears down the
-                // previous connection.
-                refused[0] = true;
+                // A transient disconnect can look like refusal. Exhaust this port's retries
+                // first, but do not delay a clear refusal with a new search.
+                if (lastAttempt && !cancellation.commandStarted()) return Failure.KEY_REFUSED;
                 throw e;
             }
         });
-        return failure == Failure.GRANT_UNCONFIRMED && refused[0] ? Failure.KEY_REFUSED : failure;
     }
 
     /** One connection to the ADB service on {@code port}; {@code null} means it did its work. */
     private interface AdbAttempt {
-        Failure run(int port) throws IOException, GeneralSecurityException;
+        Failure run(int port, boolean lastAttempt) throws IOException, GeneralSecurityException;
     }
 
     private Failure overAdb(long waitMs, AdbAttempt adb) throws InterruptedException {
         if (cancellation.isCancelled()) {
             return Failure.CANCELLED;
         }
-        List<Integer> candidates = awaitConnectPorts(waitMs);
-        if (cancellation.isCancelled()) {
-            return Failure.CANCELLED;
-        }
-        if (candidates.isEmpty()) {
-            Log.w(TAG, "no ADB connect service found");
-            return Failure.NO_ADB_SERVICE;
-        }
+        cancellation.beginAttempt();
+        // Grant and both reset paths need the connect port. Fixed-port pairing does not.
+        connect.resolveConnectServices();
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs);
+        Set<Integer> tried = new HashSet<>();
         Failure failure = Failure.NO_ADB_SERVICE;
-        for (int port : candidates) {
-            for (int attempt = 1; attempt <= GRANT_ATTEMPTS; attempt++) {
+        while (!cancellation.isCancelled()) {
+            // A second service may have resolved during the failed handshake.
+            boolean finalBatch = failure == Failure.KEY_REFUSED;
+            List<Integer> candidates = finalBatch ? connect.candidatePorts()
+                    : awaitConnectPorts(deadline, tried);
+            if (cancellation.isCancelled()) return cancelledGrant();
+            if (!finalBatch && candidates.isEmpty()) {
+                // Android 11 may miss an earlier announcement. A stale refusal also
+                // leaves us without a usable port. Only fall back once per attempt.
+                finalBatch = true;
+                candidates = LoopbackAdbScan.find(cancellation::isCancelled);
+            }
+            for (int port : candidates) {
+                if (!tried.add(port)) continue;
+                Failure result = tryPort(port, adb);
+                if (result == Failure.NO_ADB_SERVICE) continue;
+                if (result != Failure.KEY_REFUSED && result != Failure.GRANT_UNCONFIRMED) {
+                    return result;
+                }
+                if (failure != Failure.KEY_REFUSED || cancellation.commandStarted()) {
+                    failure = result;
+                }
+            }
+            // Only deferred discovery needs another snapshot. Never extend the
+            // original discovery deadline or expand a possibly sent command.
+            if (finalBatch || android.os.Build.VERSION.SDK_INT >= 33 || cancellation.commandStarted()
+                    || tried.size() >= LocalAdbDiscovery.MAX_SERVICES) break;
+        }
+        return cancellation.isCancelled() ? cancelledGrant() : failure;
+    }
+
+    private Failure tryPort(int port, AdbAttempt adb) throws InterruptedException {
+        Failure failure = Failure.NO_ADB_SERVICE;
+        for (int attempt = 1; attempt <= GRANT_ATTEMPTS; attempt++) {
+            if (cancellation.isCancelled()) {
+                return cancelledGrant();
+            }
+            try {
+                return adb.run(port, attempt == GRANT_ATTEMPTS);
+            } catch (IOException | GeneralSecurityException e) {
                 if (cancellation.isCancelled()) {
                     return cancelledGrant();
                 }
-                try {
-                    return adb.run(port);
-                } catch (IOException | GeneralSecurityException e) {
-                    if (cancellation.isCancelled()) {
-                        return cancelledGrant();
-                    }
-                    if (e instanceof ConnectException) {
-                        Log.w(TAG, "connect refused on port " + port);
-                        break;
-                    }
-                    // adbd drops a new connection while it still tears down the previous one,
-                    // and it may drop this one after the command already ran.
-                    Log.w(TAG, "attempt " + attempt + " failed: " + e);
-                    failure = Failure.GRANT_UNCONFIRMED;
-                    cancellation.pause(GRANT_RETRY_PAUSE_MS);
+                if (e instanceof ConnectException) {
+                    Log.w(TAG, "connect refused on port " + port);
+                    break;
                 }
+                // adbd drops a new connection while it still tears down the previous one,
+                // and it may drop this one after the command already ran.
+                Log.w(TAG, "attempt " + attempt + " failed: " + e);
+                failure = Failure.GRANT_UNCONFIRMED;
+                cancellation.pause(GRANT_RETRY_PAUSE_MS);
             }
         }
-        return cancellation.isCancelled() ? cancelledGrant() : failure;
+        return failure;
     }
 
     /** A cancel during the grant: once the command may have gone out, its outcome is open. */
@@ -489,23 +529,17 @@ public final class SelfPairSession {
         return cancellation.commandStarted() ? Failure.GRANT_UNCONFIRMED : Failure.CANCELLED;
     }
 
-    private List<Integer> awaitConnectPorts(long waitMs) throws InterruptedException {
-        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs);
+    private List<Integer> awaitConnectPorts(long deadline, Set<Integer> tried)
+            throws InterruptedException {
         synchronized (connectChanged) {
-            while (connect.candidatePorts().isEmpty() && !cancellation.isCancelled()) {
+            while (!cancellation.isCancelled()) {
+                List<Integer> ports = connect.candidatePorts();
+                ports.removeAll(tried);
                 long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
-                if (left <= 0) {
-                    break;
-                }
+                if (!ports.isEmpty() || left <= 0) return ports;
                 connectChanged.wait(left);
             }
         }
-        if (cancellation.isCancelled()) {
-            return Collections.emptyList();
-        }
-        List<Integer> found = connect.candidatePorts();
-        // Android 11 never reports a connect service that was announced before the discovery
-        // started; then look for adbd on loopback directly.
-        return found.isEmpty() ? LoopbackAdbScan.find(cancellation::isCancelled) : found;
+        return Collections.emptyList();
     }
 }

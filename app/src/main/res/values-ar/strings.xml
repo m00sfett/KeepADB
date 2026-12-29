@@ -760,6 +760,7 @@
     <string name="selfpair_status_working">جارٍ الإقران ومنح الإذن…</string>
     <string name="selfpair_status_wrong_code">لم يتم قبول هذا الرمز. أدخل الأرقام الستة الظاهرة في نافذة الإقران.</string>
     <string name="selfpair_status_no_dialog">لم يتم العثور على نافذة إقران. افتحها مرة أخرى واتركها مفتوحة.</string>
+    <string name="selfpair_status_discovery_busy">البحث في Android مشغول. اترك نافذة الإقران مفتوحة. إذا لم يحدث شيء، ألغِ العملية وابدأ الإقران من جديد.</string>
     <string name="selfpair_status_failed">لم تنجح العملية. حاول مرة أخرى أو امنح الإذن من حاسوب.</string>
     <string name="selfpair_done_off">تم إيقاف Wifi-ADB مرة أخرى.</string>
     <string name="selfpair_done_still_on">Wifi-ADB لا يزال مفعّلًا. أوقفه في KeepADB إذا لم تعد بحاجة إليه.</string>

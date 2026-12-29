@@ -741,6 +741,7 @@
     <string name="selfpair_status_working">در حال جفت‌سازی و اعطای مجوز…</string>
     <string name="selfpair_status_wrong_code">آن کد پذیرفته نشد. شش رقم نمایش‌داده‌شده در پنجره جفت‌سازی را وارد کنید.</string>
     <string name="selfpair_status_no_dialog">پنجره جفت‌سازی پیدا نشد. دوباره آن را باز کنید و باز نگه دارید.</string>
+    <string name="selfpair_status_discovery_busy">جستجوی Android مشغول است. پنجره جفت‌سازی را باز بگذارید. اگر اتفاقی نیفتاد، لغو کنید و جفت‌سازی را دوباره شروع کنید.</string>
     <string name="selfpair_status_failed">انجام نشد. دوباره امتحان کنید یا مجوز را از رایانه بدهید.</string>
     <string name="selfpair_done_off">Wifi-ADB دوباره خاموش شد.</string>
     <string name="selfpair_done_still_on">Wifi-ADB همچنان روشن است. اگر دیگر به آن نیاز ندارید، آن را در KeepADB خاموش کنید.</string>

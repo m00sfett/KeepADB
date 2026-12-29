@@ -749,6 +749,7 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="selfpair_status_working">Uparivanje i dodjela dopuštenja…</string>
     <string name="selfpair_status_wrong_code">Taj kod nije prihvaćen. Unesite šest znamenki prikazanih u prozoru za uparivanje.</string>
     <string name="selfpair_status_no_dialog">Prozor za uparivanje nije pronađen. Otvorite ga ponovno i ostavite otvorenim.</string>
+    <string name="selfpair_status_discovery_busy">Pretraživanje na Androidu je zauzeto. Ostavi prozor za uparivanje otvoren. Ako se ništa ne dogodi, otkaži i ponovno pokreni uparivanje.</string>
     <string name="selfpair_status_failed">To nije uspjelo. Pokušajte ponovno ili dodijelite dopuštenje s računala.</string>
     <string name="selfpair_done_off">Wifi-ADB je ponovno isključen.</string>
     <string name="selfpair_done_still_on">Wifi-ADB je još uključen. Isključite ga u aplikaciji KeepADB ako vam više ne treba.</string>

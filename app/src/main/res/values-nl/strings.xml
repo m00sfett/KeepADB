@@ -756,6 +756,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="selfpair_status_working">Koppelen en toestemming geven…</string>
     <string name="selfpair_status_wrong_code">Die code is niet geaccepteerd. Voer de zes cijfers in die in het koppelingsvenster staan.</string>
     <string name="selfpair_status_no_dialog">Geen koppelingsvenster gevonden. Open het opnieuw en laat het open.</string>
+    <string name="selfpair_status_discovery_busy">Android is bezig met zoeken. Laat het koppelvenster open. Gebeurt er niets, annuleer dan en start het koppelen opnieuw.</string>
     <string name="selfpair_status_failed">Dat is niet gelukt. Probeer het opnieuw of geef de toestemming via een computer.</string>
     <string name="selfpair_done_off">Wifi-ADB is weer uitgezet.</string>
     <string name="selfpair_done_still_on">Wifi-ADB staat nog aan. Schakel het uit in KeepADB als je het niet meer nodig hebt.</string>

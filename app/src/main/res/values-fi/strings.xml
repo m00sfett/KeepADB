@@ -748,6 +748,7 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="selfpair_status_working">Muodostetaan paria ja myönnetään lupaa…</string>
     <string name="selfpair_status_wrong_code">Koodia ei hyväksytty. Syötä pariliitosikkunassa näkyvät kuusi numeroa.</string>
     <string name="selfpair_status_no_dialog">Pariliitosikkunaa ei löytynyt. Avaa se uudelleen ja jätä se auki.</string>
+    <string name="selfpair_status_discovery_busy">Androidin haku on varattu. Jätä pariliitosikkuna auki. Jos mitään ei tapahdu, peruuta ja aloita pariliitoksen muodostaminen uudelleen.</string>
     <string name="selfpair_status_failed">Toiminto epäonnistui. Yritä uudelleen tai myönnä lupa tietokoneelta.</string>
     <string name="selfpair_done_off">Wifi-ADB kytkettiin takaisin pois päältä.</string>
     <string name="selfpair_done_still_on">Wifi-ADB on yhä päällä. Kytke se pois KeepADB:ssä, jos et enää tarvitse sitä.</string>

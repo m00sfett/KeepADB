@@ -756,6 +756,7 @@
     <string name="selfpair_status_working">पेयर किया जा रहा है और अनुमति दी जा रही है…</string>
     <string name="selfpair_status_wrong_code">यह कोड स्वीकार नहीं हुआ। पेयरिंग विंडो में दिखे छह अंक दर्ज करें।</string>
     <string name="selfpair_status_no_dialog">कोई पेयरिंग विंडो नहीं मिली। उसे फिर से खोलें और खुली रहने दें।</string>
+    <string name="selfpair_status_discovery_busy">Android अभी दूसरी खोज में व्यस्त है। पेयरिंग विंडो खुली रखें। अगर कुछ न हो, तो रद्द करके पेयरिंग फिर से शुरू करें।</string>
     <string name="selfpair_status_failed">यह काम नहीं किया। फिर कोशिश करें या कंप्यूटर से अनुमति दें।</string>
     <string name="selfpair_done_off">Wifi-ADB फिर से बंद कर दिया गया।</string>
     <string name="selfpair_done_still_on">Wifi-ADB अभी भी चालू है। अगर आपको अब इसकी ज़रूरत नहीं है, तो इसे KeepADB में बंद करें।</string>

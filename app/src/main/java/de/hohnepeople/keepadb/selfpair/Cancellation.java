@@ -74,7 +74,12 @@ final class Cancellation {
         commandStarted = true;
     }
 
-    /** Whether the grant command may have reached the peer. */
+    /** The caller serializes attempts. A new code never clears a session cancellation. */
+    synchronized void beginAttempt() {
+        commandStarted = false;
+    }
+
+    /** Whether a command in the current attempt may have reached the peer. */
     synchronized boolean commandStarted() {
         return commandStarted;
     }

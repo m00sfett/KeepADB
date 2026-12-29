@@ -757,6 +757,7 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="selfpair_status_working">Association en cours et octroi de l\'autorisation…</string>
     <string name="selfpair_status_wrong_code">Ce code n\'a pas été accepté. Saisissez les six chiffres affichés dans la fenêtre d\'association.</string>
     <string name="selfpair_status_no_dialog">Aucune fenêtre d\'association trouvée. Rouvrez-la et laissez-la ouverte.</string>
+    <string name="selfpair_status_discovery_busy">La recherche Android est occupée. Laissez la fenêtre d’association ouverte. Si rien ne se passe, annulez et relancez l’association.</string>
     <string name="selfpair_status_failed">Cela n\'a pas fonctionné. Réessayez ou accordez l\'autorisation depuis un ordinateur.</string>
     <string name="selfpair_done_off">Wifi-ADB a été désactivé à nouveau.</string>
     <string name="selfpair_done_still_on">Wifi-ADB est toujours activé. Désactivez-le dans KeepADB si vous n\'en avez plus besoin.</string>

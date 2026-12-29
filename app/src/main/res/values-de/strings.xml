@@ -756,6 +756,7 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="selfpair_status_working">Kopplung läuft, Berechtigung wird erteilt …</string>
     <string name="selfpair_status_wrong_code">Der Code wurde nicht akzeptiert. Gib die sechs Ziffern aus dem Kopplungsfenster ein.</string>
     <string name="selfpair_status_no_dialog">Kein Kopplungsfenster gefunden. Öffne es erneut und lass es geöffnet.</string>
+    <string name="selfpair_status_discovery_busy">Die Android-Suche ist belegt. Lass das Kopplungsfenster offen. Wenn nichts passiert, brich ab und starte die Kopplung neu.</string>
     <string name="selfpair_status_failed">Das hat nicht geklappt. Versuche es erneut oder erteile die Berechtigung per Computer.</string>
     <string name="selfpair_done_off">Wifi-ADB wurde wieder ausgeschaltet.</string>
     <string name="selfpair_done_still_on">Wifi-ADB ist noch eingeschaltet. Schalte es in KeepADB aus, wenn du es nicht mehr brauchst.</string>

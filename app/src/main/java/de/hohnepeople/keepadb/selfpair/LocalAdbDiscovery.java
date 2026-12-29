@@ -13,9 +13,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Finds this device's own ADB mDNS services of one type (#962) and keeps their ports. Services
@@ -48,7 +50,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     private final Runnable onChange;
     /** Bounds for what a flood of announcements can make this object hold. */
     private static final int MAX_PENDING = 32;
-    private static final int MAX_SERVICES = 16;
+    static final int MAX_SERVICES = 16;
     private static final int MAX_ALREADY_ACTIVE_RETRIES = 4;
     static final long RETRY_DELAY_MS = 250;
     /** #1212: a resolve whose callback never arrives must not block the queue for the session. */
@@ -66,6 +68,13 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     private final ArrayDeque<Integer> pendingRetries = new ArrayDeque<>();
     /** Names currently announced; a resolution that finishes after the loss is dropped. */
     private final Map<String, Integer> announced = new HashMap<>();
+    // #1352: before Android 13 a silent connect resolve can occupy the only platform
+    // slot for the entire pairing window. Remember live announcements without resolving
+    // them until the session actually needs an ADB connection. Null means resolve now.
+    private Map<String, NsdServiceInfo> deferredConnect;
+    // A previous connect lookup can still hold the one Android 11/12 slot. Track
+    // rejected pairing announcements until resolution, loss or session stop.
+    private final Set<String> blocked = new HashSet<>();
     private int generation;
     /** Service name to port, in the order the services were resolved. */
     private final Map<String, Integer> ports = new LinkedHashMap<>();
@@ -113,6 +122,9 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
         this.nsd = nsd;
         this.type = type;
         this.onChange = onChange;
+        if (CONNECT.equals(type) && android.os.Build.VERSION.SDK_INT < 33) {
+            deferredConnect = new LinkedHashMap<>();
+        }
     }
 
     void start() {
@@ -130,6 +142,8 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             return;
         }
         stopped = true;
+        blocked.clear();
+        deferredConnect = null;
         handler.removeCallbacksAndMessages(null);
         try {
             if (nsd != null) {
@@ -152,11 +166,36 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
         return out;
     }
 
+    synchronized boolean discoveryBusy() {
+        return !blocked.isEmpty() && ports.isEmpty();
+    }
+
+    /** A cached port can still be listed after its window closed without a loss callback. */
+    synchronized boolean hasBlockedWindow() {
+        return !blocked.isEmpty();
+    }
+
+    /** Also used by reset with an existing key, which skips pairing entirely. */
+    synchronized void resolveConnectServices() {
+        if (stopped || deferredConnect == null) return;
+        Map<String, NsdServiceInfo> services = deferredConnect;
+        deferredConnect = null;
+        for (NsdServiceInfo service : services.values()) {
+            onServiceFound(service);
+        }
+    }
+
     @Override
     public synchronized void onServiceFound(NsdServiceInfo info) {
         String name = info.getServiceName();
         if (stopped || name == null || pending.size() >= MAX_PENDING
                 || announced.size() >= MAX_SERVICES || announced.containsKey(name)) {
+            return;
+        }
+        if (deferredConnect != null) {
+            if (deferredConnect.size() < MAX_SERVICES) {
+                deferredConnect.putIfAbsent(name, info);
+            }
             return;
         }
         announced.put(name, ++generation);
@@ -170,8 +209,10 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
     public void onServiceLost(NsdServiceInfo info) {
         boolean changed;
         synchronized (this) {
+            if (deferredConnect != null) deferredConnect.remove(info.getServiceName());
             announced.remove(info.getServiceName());
-            changed = ports.remove(info.getServiceName()) != null && !stopped;
+            boolean wasBlocked = blocked.remove(info.getServiceName());
+            changed = (ports.remove(info.getServiceName()) != null || wasBlocked) && !stopped;
         }
         if (changed) {
             onChange.run();
@@ -206,18 +247,22 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                 if (was == DONE) {
                     return;
                 }
-                Log.w(TAG, "resolve failed for " + type + ": " + errorCode);
+                if (attempt == 0) Log.w(TAG, "resolve failed for " + type + ": " + errorCode);
                 if (was == ORPHAN) {
                     release();
                     return;
                 }
-                if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE && waitForOrphan(next, token, attempt)) {
+                // Android will not re-announce a window just because the slot became free.
+                // Only retry discovery, never a pairing code. Back off after the short burst.
+                boolean keepWindow = PAIRING.equals(type) && android.os.Build.VERSION.SDK_INT < 33;
+                if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE && !keepWindow
+                        && waitForOrphan(next, token, attempt)) {
                     return;
                 }
                 if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE
-                        && attempt < MAX_ALREADY_ACTIVE_RETRIES
-                        && requeue(next, token, attempt + 1)) {
-                    scheduleDeferredRetry();
+                        && (keepWindow || attempt < MAX_ALREADY_ACTIVE_RETRIES)
+                        && requeue(next, token, attempt + 1, keepWindow)) {
+                    scheduleDeferredRetry(attempt < MAX_ALREADY_ACTIVE_RETRIES ? RETRY_DELAY_MS : 1000);
                     return;
                 }
                 release();
@@ -233,11 +278,15 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
             }
 
             /** Re-queues when NsdManager reports FAILURE_ALREADY_ACTIVE (Android < 13 single-resolve limit). */
-            private boolean requeue(NsdServiceInfo service, Integer entryToken, int nextAttempt) {
+            private boolean requeue(NsdServiceInfo service, Integer entryToken, int nextAttempt,
+                    boolean keepWindow) {
                 synchronized (LocalAdbDiscovery.this) {
                     if (stopped || pending.size() >= MAX_PENDING
                             || entryToken == null || !entryToken.equals(announced.get(name))) {
                         return false;
+                    }
+                    if (keepWindow && blocked.add(name)) {
+                        handler.post(() -> notifyIfChanged(discoveryBusy()));
                     }
                     pending.add(service);
                     pendingTokens.add(entryToken);
@@ -279,7 +328,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                 }
             }
 
-            private void scheduleDeferredRetry() {
+            private void scheduleDeferredRetry(long delayMs) {
                 handler.postDelayed(() -> {
                     synchronized (LocalAdbDiscovery.this) {
                         resolving = false;
@@ -287,7 +336,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                             resolveNext();
                         }
                     }
-                }, RETRY_DELAY_MS);
+                }, delayMs);
             }
 
             /** A rejected candidate must not keep occupying one of the bounded slots. */
@@ -295,6 +344,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                 synchronized (LocalAdbDiscovery.this) {
                     if (token != null && token.equals(announced.get(name))) {
                         announced.remove(name);
+                        if (blocked.remove(name)) handler.post(() -> notifyIfChanged(true));
                     }
                 }
             }
@@ -311,6 +361,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                 if (local && resolved > 0 && resolved <= 65535) {
                     synchronized (LocalAdbDiscovery.this) {
                         if (!stopped && token != null && token.equals(announced.get(name))) {
+                            blocked.remove(name);
                             Integer port = resolved;
                             changed = !port.equals(ports.remove(name));
                             ports.put(name, port);
@@ -355,6 +406,7 @@ final class LocalAdbDiscovery implements NsdManager.DiscoveryListener {
                 phase[0] = DONE;
                 if (token != null && token.equals(announced.get(name))) {
                     announced.remove(name);
+                    if (blocked.remove(name)) handler.post(() -> notifyIfChanged(true));
                 }
                 resolving = false;
                 resolveNext();

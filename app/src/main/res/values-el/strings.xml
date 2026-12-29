@@ -748,6 +748,7 @@
     <string name="selfpair_status_working">Σύζευξη και εκχώρηση άδειας…</string>
     <string name="selfpair_status_wrong_code">Αυτός ο κωδικός δεν έγινε δεκτός. Εισαγάγετε τα έξι ψηφία που εμφανίζονται στο παράθυρο σύζευξης.</string>
     <string name="selfpair_status_no_dialog">Δεν βρέθηκε παράθυρο σύζευξης. Ανοίξτε το ξανά και αφήστε το ανοιχτό.</string>
+    <string name="selfpair_status_discovery_busy">Η αναζήτηση του Android είναι απασχολημένη. Άφησε ανοιχτό το παράθυρο σύζευξης. Αν δεν συμβεί τίποτα, ακύρωσε τη σύζευξη και ξεκίνησέ την ξανά.</string>
     <string name="selfpair_status_failed">Αυτό δεν λειτούργησε. Δοκιμάστε ξανά ή εκχωρήστε την άδεια από υπολογιστή.</string>
     <string name="selfpair_done_off">Το Wifi-ADB απενεργοποιήθηκε ξανά.</string>
     <string name="selfpair_done_still_on">Το Wifi-ADB είναι ακόμη ενεργό. Απενεργοποιήστε το στο KeepADB αν δεν το χρειάζεστε πλέον.</string>

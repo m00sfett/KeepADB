@@ -745,6 +745,7 @@
     <string name="selfpair_status_working">পেয়ার করা হচ্ছে ও অনুমতি দেওয়া হচ্ছে…</string>
     <string name="selfpair_status_wrong_code">কোডটি গৃহীত হয়নি। পেয়ারিং উইন্ডোতে দেখানো ছয়টি অঙ্ক লিখুন।</string>
     <string name="selfpair_status_no_dialog">কোনো পেয়ারিং উইন্ডো পাওয়া যায়নি। এটি আবার খুলুন এবং খোলা রাখুন।</string>
+    <string name="selfpair_status_discovery_busy">Android এখন অন্য কিছু খুঁজছে। পেয়ারিং উইন্ডো খোলা রাখুন। কিছু না হলে বাতিল করে আবার পেয়ারিং শুরু করুন।</string>
     <string name="selfpair_status_failed">এটি কাজ করেনি। আবার চেষ্টা করুন অথবা কম্পিউটার থেকে অনুমতি দিন।</string>
     <string name="selfpair_done_off">Wifi-ADB আবার বন্ধ করা হয়েছে।</string>
     <string name="selfpair_done_still_on">Wifi-ADB এখনো চালু আছে। আর প্রয়োজন না হলে KeepADB থেকে বন্ধ করে দিন।</string>

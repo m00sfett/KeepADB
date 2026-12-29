@@ -755,6 +755,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="selfpair_status_working">Đang ghép nối và cấp quyền…</string>
     <string name="selfpair_status_wrong_code">Mã đó không được chấp nhận. Hãy nhập sáu chữ số hiển thị trong cửa sổ ghép nối.</string>
     <string name="selfpair_status_no_dialog">Không tìm thấy cửa sổ ghép nối. Hãy mở lại và để cửa sổ đó mở.</string>
+    <string name="selfpair_status_discovery_busy">Android đang bận tìm kiếm. Hãy để cửa sổ ghép nối mở. Nếu không có gì xảy ra, hãy hủy rồi bắt đầu ghép nối lại.</string>
     <string name="selfpair_status_failed">Không thành công. Hãy thử lại hoặc cấp quyền từ máy tính.</string>
     <string name="selfpair_done_off">Wifi-ADB đã được tắt lại.</string>
     <string name="selfpair_done_still_on">Wifi-ADB vẫn đang bật. Hãy tắt trong KeepADB nếu bạn không còn cần nữa.</string>

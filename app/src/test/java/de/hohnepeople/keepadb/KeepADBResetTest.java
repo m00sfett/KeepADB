@@ -71,6 +71,7 @@ public class KeepADBResetTest {
     private String usedCode;
     private Set<RevokeItem> asked;
     private boolean wifiAdbOnDuringAttempt;
+    private SelfPairSession.Listener pairingListener;
     private Script script = items -> new SelfPairSession.Result(null, null);
 
     private interface Script {
@@ -117,7 +118,7 @@ public class KeepADBResetTest {
         });
         KeepADBResetService.setSeamsForTesting((ctx, dialog) -> new KeepADBResetService.Runner() {
             @Override
-            public void start() {}
+            public void start() { pairingListener = dialog; }
 
             @Override
             public void stop() {}
@@ -237,6 +238,34 @@ public class KeepADBResetTest {
     }
 
     // ---- The service ----------------------------------------------------------------------------
+
+    @Test
+    public void resetKeepsAWindowFoundDuringSettlement() {
+        gateway.setEnabledByUser(true);
+        script = items -> {
+            pairingListener.onPairingDialogChanged(true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.DISCOVERY_BUSY, null);
+        };
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), true);
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        assertEquals(Phase.DIALOG_FOUND, KeepADBResetService.status().phase);
+        assertEquals(0, cleared);
+    }
+
+    @Test
+    public void blockedPairingDuringResetKeepsTheRunAndExplainsHowToRetry() {
+        gateway.setEnabledByUser(true);
+        script = items -> new SelfPairSession.Result(SelfPairSession.Failure.DISCOVERY_BUSY, null);
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), true);
+        KeepADBResetService.onCode("111111");
+        runWorker();
+        KeepADBResetService.Status status = KeepADBResetService.status();
+        assertTrue(status.isActive());
+        assertEquals(Phase.DISCOVERY_BUSY, status.phase);
+        assertEquals(R.string.selfpair_status_discovery_busy, KeepADBResetService.text(status));
+        assertEquals(0, cleared);
+    }
 
     @Test
     public void theKeptKeyTakesTheAccessBackAndOnlyThenTheDataGoes() {

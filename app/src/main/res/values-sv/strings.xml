@@ -769,6 +769,7 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="selfpair_status_working">Parkopplar och ger behörigheten…</string>
     <string name="selfpair_status_wrong_code">Koden godkändes inte. Ange de sex siffrorna som visas i parkopplingsfönstret.</string>
     <string name="selfpair_status_no_dialog">Inget parkopplingsfönster hittades. Öppna det igen och låt det vara öppet.</string>
+    <string name="selfpair_status_discovery_busy">Sökningen i Android är upptagen. Låt parkopplingsfönstret vara öppet. Om inget händer, avbryt och starta parkopplingen igen.</string>
     <string name="selfpair_status_failed">Det fungerade inte. Försök igen eller ge behörigheten från en dator.</string>
     <string name="selfpair_done_off">Wifi-ADB stängdes av igen.</string>
     <string name="selfpair_done_still_on">Wifi-ADB är fortfarande på. Stäng av det i KeepADB om du inte behöver det längre.</string>

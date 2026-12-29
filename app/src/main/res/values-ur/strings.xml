@@ -745,6 +745,7 @@
     <string name="selfpair_status_working">پیئر کیا جا رہا ہے اور اجازت دی جا رہی ہے…</string>
     <string name="selfpair_status_wrong_code">یہ کوڈ قبول نہیں ہوا۔ پیئرنگ ونڈو میں دکھائے گئے چھ ہندسے درج کریں۔</string>
     <string name="selfpair_status_no_dialog">کوئی پیئرنگ ونڈو نہیں ملی۔ اسے دوبارہ کھولیں اور کھلا رہنے دیں۔</string>
+    <string name="selfpair_status_discovery_busy">Android کی تلاش مصروف ہے۔ جوڑا بنانے کی ونڈو کھلی رکھیں۔ اگر کچھ نہ ہو تو منسوخ کریں اور دوبارہ جوڑا بنانا شروع کریں۔</string>
     <string name="selfpair_status_failed">یہ کام نہیں کر سکا۔ دوبارہ کوشش کریں یا کمپیوٹر سے اجازت دیں۔</string>
     <string name="selfpair_done_off">Wifi-ADB دوبارہ آف کر دیا گیا۔</string>
     <string name="selfpair_done_still_on">Wifi-ADB اب بھی آن ہے۔ اگر مزید ضرورت نہیں تو اسے KeepADB میں آف کر دیں۔</string>
