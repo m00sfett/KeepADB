@@ -69,6 +69,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- When Home sees an external permission grant on connected Wi-Fi, explain that Keep-Alive is waiting and offer a manual switch-on without changing Wifi-ADB automatically (#1351).
 - Greet people who open the setup assistant themselves with a neutral title and say that current values are kept, instead of announcing an update (#1347).
 - Refresh the Home warning and both switches after an external system permission grant or revocation while Home stays visible (#1342).
 - Keep the radio circle of the chosen setup card filled after a rotation or a language change (#1337).

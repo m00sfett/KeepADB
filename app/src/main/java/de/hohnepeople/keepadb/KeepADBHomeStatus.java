@@ -26,6 +26,8 @@ final class KeepADBHomeStatus {
         FIX(R.string.home_warning_action_fix),
         /** Dialog of Android not confirmed: the switch's own path. */
         RETRY(R.string.home_action_retry),
+        /** Manual enable while Keep-Alive has not run yet (#1351). */
+        TURN_ON(R.string.plugin_request_wifi_adb_on),
         /** Permission missing: the full setup assistant (#1345). */
         SETUP_ASSISTANT(R.string.settings_onboarding_title),
         /**
@@ -94,9 +96,8 @@ final class KeepADBHomeStatus {
     }
 
     /**
-     * @param wifiConnected whether the device is on Wi-Fi; only read while Wifi-ADB is on
-     *        without a known endpoint (#1027), where it separates "no Wi-Fi" from "Android does
-     *        not announce the port"
+     * @param wifiConnected separates a missing network from an unannounced endpoint (#1027)
+     *        or a pending Keep-Alive check on a connected network (#1351)
      */
     static Model of(KeepADB.State appState, boolean togglePending,
                     KeepAliveWaitingDetail waiting, Network network,
@@ -123,7 +124,7 @@ final class KeepADBHomeStatus {
             return new Model(R.string.home_state_off, 0, 0, Action.NONE);
         }
         if (appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING) {
-            return waitingModel(waiting, network);
+            return waitingModel(waiting, network, wifiConnected);
         }
         // ON, with Wi-Fi or without.
         boolean connected = appState != KeepADB.State.ENABLED_DISCONNECTED;
@@ -147,7 +148,8 @@ final class KeepADBHomeStatus {
                 systemRestartsWifiAdb ? R.string.status_on_no_wifi_system : 0, Action.NONE);
     }
 
-    private static Model waitingModel(KeepAliveWaitingDetail waiting, Network network) {
+    private static Model waitingModel(KeepAliveWaitingDetail waiting, Network network,
+            boolean wifiConnected) {
         if (waiting == KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK) {
             // #790: a network the user blocked is not "not trusted yet": say so, and lead to the
             // list where the block can be lifted instead of to a question with no answer.
@@ -172,6 +174,12 @@ final class KeepADBHomeStatus {
             // are paused; the switch itself is the sanctioned manual retry (KeepADB#setEnabled).
             return new Model(R.string.home_state_off, R.string.home_reason_backoff,
                     R.string.status_off_keep_alive_blocked_recovery_backoff, Action.RETRY);
+        }
+        // The resolver also returns WIFI_DISCONNECTED while a trusted Wi-Fi awaits a check.
+        // Leave the service alone: refreshing the permission must never enable Wifi-ADB.
+        if (wifiConnected) {
+            return new Model(R.string.home_state_off, R.string.notification_text_disabled_keepalive_waiting,
+                    0, Action.TURN_ON);
         }
         return new Model(R.string.home_state_off, R.string.home_reason_waiting,
                 R.string.status_off_keep_alive_waiting, Action.NONE);

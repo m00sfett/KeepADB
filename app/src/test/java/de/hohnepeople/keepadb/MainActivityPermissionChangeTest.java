@@ -11,9 +11,12 @@ import android.Manifest;
 import android.app.Application;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Looper;
 import android.view.View;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -156,6 +159,65 @@ public class MainActivityPermissionChangeTest {
         idle(30_000L);
         assertSame("unchanged permission must not refresh widgets on every tick",
                 after, widgets.getViewFor(id));
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void pilot1351TrustedWifiAfterGrantDoesNotClaimWifiIsMissing() {
+        String reason = waitingReasonAfterExternalGrant(true);
+        assertFalse("Expected a visible, non-empty reason", reason.trim().isEmpty());
+        assertFalse("Connected to trusted Wi-Fi, actual reason: " + reason,
+                context.getString(R.string.home_reason_waiting).equals(reason));
+        assertEquals(context.getString(R.string.notification_text_disabled_keepalive_waiting), reason);
+        TextView action = controller.get().findViewById(R.id.status_action);
+        assertEquals(View.VISIBLE, action.getVisibility());
+        assertEquals(context.getString(R.string.plugin_request_wifi_adb_on), action.getText().toString());
+        assertTrue(action.hasOnClickListeners());
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void pilot1351OfflineAfterGrantKeepsWifiExplanation() {
+        assertEquals(context.getString(R.string.home_reason_waiting),
+                waitingReasonAfterExternalGrant(false));
+        assertEquals(View.GONE, controller.get().findViewById(R.id.status_action).getVisibility());
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void trustedWifiActionEnablesOnlyOnExplicitClick() {
+        waitingReasonAfterExternalGrant(true);
+        assertTrue(controller.get().findViewById(R.id.status_action).performClick());
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(java.util.List.of(Boolean.TRUE), gateway.writes);
+    }
+
+    private String waitingReasonAfterExternalGrant(boolean connected) {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADB.recordExplicitIntent(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> connected);
+        if (connected) {
+            String bssid = "aa:bb:cc:dd:ee:ff";
+            KeepADBTrustedNetwork.addBssid(context, bssid, "Home");
+            WifiManager wifi = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+            shadowOf(wifi).setConnectionInfo(new WifiInfo.Builder().setBssid(bssid).build());
+        }
+        open();
+        assertAccessShown(false);
+        grant();
+        idle(MainActivity.PERMISSION_CHECK_INTERVAL_MS);
+        assertAccessShown(true);
+        assertNothingSwitched(true);
+        assertEquals(connected, KeepADBService.isWifiConnected(context));
+        if (connected) {
+            assertEquals(KeepADBTrustedNetwork.Decision.TRUSTED_ACCESS_POINT,
+                    KeepADBTrustedNetwork.evaluateCurrent(context));
+        }
+        assertEquals(KeepADB.State.OFF_KEEP_ALIVE_WAITING, KeepADB.getState(context));
+        assertEquals(View.VISIBLE, controller.get().findViewById(R.id.status_reason_row).getVisibility());
+        TextView reason = controller.get().findViewById(R.id.status_reason);
+        return reason.getText().toString();
     }
 
     private void open() {
