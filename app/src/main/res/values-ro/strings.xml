@@ -770,6 +770,7 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="selfpair_status_working">Se asociază și se acordă permisiunea…</string>
     <string name="selfpair_status_wrong_code">Codul nu a fost acceptat. Introdu cele șase cifre afișate în fereastra de asociere.</string>
     <string name="selfpair_status_no_dialog">Nu s-a găsit nicio fereastră de asociere. Deschide-o din nou și las-o deschisă.</string>
+    <string name="selfpair_status_discovery_busy">Căutarea Android este ocupată. Lasă fereastra de asociere deschisă. Dacă nu se întâmplă nimic, anulează și reia asocierea.</string>
     <string name="selfpair_status_failed">Nu a funcționat. Încearcă din nou sau acordă permisiunea de pe un computer.</string>
     <string name="selfpair_done_off">Wifi-ADB a fost oprit din nou.</string>
     <string name="selfpair_done_still_on">Wifi-ADB este încă pornit. Oprește-l în KeepADB dacă nu mai ai nevoie de el.</string>

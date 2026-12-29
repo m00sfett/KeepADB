@@ -757,6 +757,7 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="selfpair_status_working">Vinculando y concediendo el permiso…</string>
     <string name="selfpair_status_wrong_code">No se aceptó ese código. Introduce los seis dígitos que muestra la ventana de vinculación.</string>
     <string name="selfpair_status_no_dialog">No se encontró ninguna ventana de vinculación. Ábrela de nuevo y déjala abierta.</string>
+    <string name="selfpair_status_discovery_busy">La búsqueda de Android está ocupada. Deja abierta la ventana de vinculación. Si no pasa nada, cancela y vuelve a iniciar la vinculación.</string>
     <string name="selfpair_status_failed">No ha funcionado. Inténtalo de nuevo o concede el permiso desde un ordenador.</string>
     <string name="selfpair_done_off">Wifi-ADB se ha vuelto a desactivar.</string>
     <string name="selfpair_done_still_on">Wifi-ADB sigue activado. Desactívalo en KeepADB si ya no lo necesitas.</string>

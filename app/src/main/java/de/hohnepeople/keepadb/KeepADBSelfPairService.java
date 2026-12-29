@@ -34,6 +34,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Consumer;
 
 /**
  * Lets KeepADB grant itself the system permission on the device, without a computer (#962). The
@@ -57,7 +58,7 @@ import java.util.concurrent.RejectedExecutionException;
  */
 public final class KeepADBSelfPairService extends Service {
     /** What the setup assistant shows; held in memory only, gone with the process. */
-    enum Phase { IDLE, WAITING, DIALOG_FOUND, WORKING, WRONG_CODE, NO_DIALOG, FAILED, DONE }
+    enum Phase { IDLE, WAITING, DIALOG_FOUND, WORKING, WRONG_CODE, NO_DIALOG, DISCOVERY_BUSY, FAILED, DONE }
 
     /** What happened to Wifi-ADB after a successful grant. */
     enum Cleanup {
@@ -190,6 +191,7 @@ public final class KeepADBSelfPairService extends Service {
     private boolean paired;
     private PendingIntent replyPendingIntent;
     private boolean working;
+    private Phase dialogDuringAttempt;
     private boolean cancelRequested;
     private boolean destroyed;
 
@@ -435,22 +437,49 @@ public final class KeepADBSelfPairService extends Service {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         final String run = runId;
         runner = runnerFactory.create(this,
-                visible -> MAIN.post(() -> onDialogChanged(run, visible)));
+                dialogListener(next -> onDialogChanged(run, next)));
         runner.start();
         publishOwned(Phase.WAITING, Cleanup.LEFT_ON);
         MAIN.postDelayed(idleTimeout, IDLE_TIMEOUT_MS);
     }
 
-    private void onDialogChanged(String run, boolean visible) {
-        if (runner == null || working || !run.equals(runId)) {
-            return;
+    static SelfPairSession.Listener dialogListener(Consumer<Phase> update) {
+        return new SelfPairSession.Listener() {
+            @Override public void onPairingDialogChanged(boolean visible) {
+                MAIN.post(() -> update.accept(visible ? Phase.DIALOG_FOUND : Phase.WAITING));
+            }
+
+            @Override public void onDiscoveryBusy() {
+                MAIN.post(() -> update.accept(Phase.DISCOVERY_BUSY));
+            }
+        };
+    }
+
+    static boolean shouldUpdateDialog(Phase current, Phase next) {
+        if (next == current) return false;
+        if (next == Phase.WAITING) {
+            return current == Phase.DIALOG_FOUND || current == Phase.DISCOVERY_BUSY;
         }
-        Phase phase = status.phase;
-        if (visible && (phase == Phase.WAITING || phase == Phase.NO_DIALOG)) {
-            show(Phase.DIALOG_FOUND);
-        } else if (!visible && phase == Phase.DIALOG_FOUND) {
-            show(Phase.WAITING);
+        return current == Phase.WAITING || current == Phase.NO_DIALOG
+                || current == Phase.DISCOVERY_BUSY || next == Phase.DISCOVERY_BUSY;
+    }
+
+    /** Discovery may already have recovered by the time the worker finishes cleanup. */
+    static Phase retryPhase(SelfPairSession.Failure failure, Phase latest) {
+        if (failure == SelfPairSession.Failure.WRONG_CODE) return Phase.WRONG_CODE;
+        if (failure == SelfPairSession.Failure.DISCOVERY_BUSY) {
+            return latest == null ? Phase.DISCOVERY_BUSY : latest;
         }
+        if (failure == SelfPairSession.Failure.NO_PAIRING_DIALOG) {
+            return latest == null || latest == Phase.WAITING ? Phase.NO_DIALOG : latest;
+        }
+        return Phase.FAILED;
+    }
+
+    private void onDialogChanged(String run, Phase next) {
+        if (runner == null || !run.equals(runId)) return;
+        if (working) dialogDuringAttempt = next;
+        else if (shouldUpdateDialog(status.phase, next)) show(next);
     }
 
     void onCode(String code) {
@@ -461,6 +490,7 @@ public final class KeepADBSelfPairService extends Service {
             show(Phase.WRONG_CODE);
             return;
         }
+        dialogDuringAttempt = null;
         working = true;
         MAIN.removeCallbacks(idleTimeout);
         MAIN.removeCallbacks(lateCheck);
@@ -548,13 +578,7 @@ public final class KeepADBSelfPairService extends Service {
         // claim over to the watcher so a grant landing after the 3s check is still cleaned up.
         KeepADBSelfPairCleanup.release(getApplicationContext(), run);
         SelfPairSession.Failure failure = result == null ? null : result.failure;
-        if (failure == SelfPairSession.Failure.WRONG_CODE) {
-            show(Phase.WRONG_CODE);
-        } else if (failure == SelfPairSession.Failure.NO_PAIRING_DIALOG) {
-            show(Phase.NO_DIALOG);
-        } else {
-            show(Phase.FAILED);
-        }
+        show(retryPhase(failure, dialogDuringAttempt));
         MAIN.postDelayed(idleTimeout, IDLE_TIMEOUT_MS);
         if (result != null && result.fingerprint != null) {
             // Paired, so the command may have been sent; give a late grant one more look.
@@ -675,6 +699,8 @@ public final class KeepADBSelfPairService extends Service {
                 return R.string.selfpair_status_working;
             case WRONG_CODE:
                 return R.string.selfpair_status_wrong_code;
+            case DISCOVERY_BUSY:
+                return R.string.selfpair_status_discovery_busy;
             case NO_DIALOG:
                 return R.string.selfpair_status_no_dialog;
             case FAILED:

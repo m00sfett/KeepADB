@@ -755,6 +755,7 @@
     <string name="selfpair_status_working">ペア設定して権限を付与しています…</string>
     <string name="selfpair_status_wrong_code">そのコードは受け付けられませんでした。ペア設定ウィンドウに表示されている 6 桁を入力してください。</string>
     <string name="selfpair_status_no_dialog">ペア設定ウィンドウが見つかりません。もう一度開いて、開いたままにしてください。</string>
+    <string name="selfpair_status_discovery_busy">Android の検索が使用中です。ペア設定画面を開いたままにしてください。反応がない場合は、キャンセルしてペア設定をやり直してください。</string>
     <string name="selfpair_status_failed">うまくいきませんでした。もう一度試すか、パソコンから権限を付与してください。</string>
     <string name="selfpair_done_off">Wifi-ADB を再びオフにしました。</string>
     <string name="selfpair_done_still_on">Wifi-ADB はまだオンです。不要になった場合は、KeepADB でオフにしてください。</string>

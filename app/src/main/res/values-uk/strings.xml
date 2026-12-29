@@ -758,6 +758,7 @@
     <string name="selfpair_status_working">Виконується підключення та надання дозволу…</string>
     <string name="selfpair_status_wrong_code">Код не прийнято. Введіть шість цифр, показаних у вікні підключення.</string>
     <string name="selfpair_status_no_dialog">Вікно підключення не знайдено. Відкрийте його знову й залиште відкритим.</string>
+    <string name="selfpair_status_discovery_busy">Пошук в Android зайнятий. Залиште вікно створення пари відкритим. Якщо нічого не відбувається, скасуйте створення пари та почніть знову.</string>
     <string name="selfpair_status_failed">Не вдалося. Спробуйте ще раз або надайте дозвіл із комп’ютера.</string>
     <string name="selfpair_done_off">Wifi-ADB знову вимкнено.</string>
     <string name="selfpair_done_still_on">Wifi-ADB усе ще ввімкнено. Вимкніть його в KeepADB, якщо він більше не потрібен.</string>

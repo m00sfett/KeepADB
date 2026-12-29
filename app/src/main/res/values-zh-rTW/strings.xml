@@ -755,6 +755,7 @@
     <string name="selfpair_status_working">正在配對並授予權限…</string>
     <string name="selfpair_status_wrong_code">該配對碼未被接受。請輸入配對視窗中顯示的六位數字。</string>
     <string name="selfpair_status_no_dialog">找不到配對視窗。請重新開啟並保持開啟。</string>
+    <string name="selfpair_status_discovery_busy">Android 搜尋忙碌中。請保持配對視窗開啟。如果沒有反應，請取消後重新開始配對。</string>
     <string name="selfpair_status_failed">未成功。請重試，或改用電腦授予權限。</string>
     <string name="selfpair_done_off">Wifi-ADB 已再次關閉。</string>
     <string name="selfpair_done_still_on">Wifi-ADB 仍處於開啟狀態。如果不再需要，請在 KeepADB 中將其關閉。</string>

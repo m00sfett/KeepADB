@@ -747,6 +747,7 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="selfpair_status_working">Berganding dan memberikan kebenaran…</string>
     <string name="selfpair_status_wrong_code">Kod itu tidak diterima. Masukkan enam digit yang dipaparkan dalam tetingkap gandingan.</string>
     <string name="selfpair_status_no_dialog">Tiada tetingkap gandingan ditemui. Bukanya semula dan biarkannya terbuka.</string>
+    <string name="selfpair_status_discovery_busy">Carian Android sedang sibuk. Biarkan tetingkap penggandingan terbuka. Jika tiada apa-apa berlaku, batalkan dan mulakan penggandingan semula.</string>
     <string name="selfpair_status_failed">Ia tidak berjaya. Cuba lagi, atau berikan kebenaran daripada komputer.</string>
     <string name="selfpair_done_off">Wifi-ADB telah dimatikan semula.</string>
     <string name="selfpair_done_still_on">Wifi-ADB masih hidup. Matikannya dalam KeepADB jika anda tidak memerlukannya lagi.</string>

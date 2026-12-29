@@ -757,6 +757,7 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="selfpair_status_working">Pareando e concedendo a permissão…</string>
     <string name="selfpair_status_wrong_code">Esse código não foi aceito. Digite os seis dígitos exibidos na janela de pareamento.</string>
     <string name="selfpair_status_no_dialog">Nenhuma janela de pareamento encontrada. Abra-a novamente e deixe-a aberta.</string>
+    <string name="selfpair_status_discovery_busy">A busca do Android está ocupada. Deixe a janela de pareamento aberta. Se nada acontecer, cancele e reinicie o pareamento.</string>
     <string name="selfpair_status_failed">Não funcionou. Tente novamente ou conceda a permissão por um computador.</string>
     <string name="selfpair_done_off">O Wifi-ADB foi desativado novamente.</string>
     <string name="selfpair_done_still_on">O Wifi-ADB ainda está ativado. Desative-o no KeepADB se não precisar mais dele.</string>

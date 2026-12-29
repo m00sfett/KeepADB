@@ -260,6 +260,74 @@ public class KeepADBSelfPairServiceTest {
     }
 
     @Test
+    public void windowReturningDuringSettlementDoesNotLeaveThePromptStuck() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        script = (runner, onPaired) -> {
+            runner.dialog.onPairingDialogChanged(true);
+            return new SelfPairSession.Result(SelfPairSession.Failure.DISCOVERY_BUSY, null);
+        };
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DIALOG_FOUND, phase());
+        assertEquals(1, runners.get(0).runs);
+    }
+
+    @Test
+    public void lateBusyWindowRestoresThePromptAfterRefusal() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        script = (runner, onPaired) -> new SelfPairSession.Result(
+                SelfPairSession.Failure.NO_PAIRING_DIALOG, null);
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.NO_DIALOG, phase());
+        runners.get(0).dialog.onDiscoveryBusy();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        runners.get(0).dialog.onPairingDialogChanged(true);
+        idle();
+        assertEquals(Phase.DIALOG_FOUND, phase());
+        assertTrue(posted().actions[0].getRemoteInputs().length > 0);
+        assertEquals(1, runners.get(0).runs);
+    }
+
+    @Test
+    public void lateBusyDuringSettlementTakesPrecedenceOverMissingDialog() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        script = (runner, onPaired) -> {
+            runner.dialog.onDiscoveryBusy();
+            return new SelfPairSession.Result(SelfPairSession.Failure.NO_PAIRING_DIALOG, null);
+        };
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        assertEquals(1, runners.get(0).runs);
+    }
+
+    @Test
+    public void busyDiscoveryExplainsTheDelayAndRestoresTheCodePrompt() {
+        ServiceController<KeepADBSelfPairService> controller = start();
+        runners.get(0).dialog.onDiscoveryBusy();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        assertEquals(R.string.selfpair_status_discovery_busy, KeepADBSelfPairService.text(phase()));
+        runners.get(0).dialog.onPairingDialogChanged(true);
+        idle();
+        assertEquals(Phase.DIALOG_FOUND, phase());
+        script = (runner, onPaired) -> new SelfPairSession.Result(
+                SelfPairSession.Failure.DISCOVERY_BUSY, null);
+        controller.get().onCode("123456");
+        executor.runAll();
+        idle();
+        assertEquals(Phase.DISCOVERY_BUSY, phase());
+        runners.get(0).dialog.onPairingDialogChanged(false);
+        idle();
+        assertEquals(Phase.WAITING, phase());
+    }
+
+    @Test
     public void theSelfPairingNotificationsAreSecretWhileTheLockScreenOptionIsOn() {
         KeepADBPreferences.setLockScreenPrivacyEnabled(context, true);
         script = pairsThen("AA:93", null, true);

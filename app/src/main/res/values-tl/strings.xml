@@ -748,6 +748,7 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="selfpair_status_working">Nagpe-pair at ibinibigay ang pahintulot…</string>
     <string name="selfpair_status_wrong_code">Hindi tinanggap ang code na iyon. Ilagay ang anim na digit na ipinapakita sa window ng pag-pair.</string>
     <string name="selfpair_status_no_dialog">Walang nahanap na window ng pag-pair. Buksan ito ulit at hayaang bukas.</string>
+    <string name="selfpair_status_discovery_busy">Abala ang paghahanap ng Android. Hayaang nakabukas ang window ng pagpapares. Kung walang mangyari, kanselahin at simulan ulit ang pagpapares.</string>
     <string name="selfpair_status_failed">Hindi iyon gumana. Subukan ulit, o ibigay ang pahintulot mula sa computer.</string>
     <string name="selfpair_done_off">In-off ulit ang Wifi-ADB.</string>
     <string name="selfpair_done_still_on">Naka-on pa rin ang Wifi-ADB. I-off ito sa KeepADB kung hindi mo na ito kailangan.</string>

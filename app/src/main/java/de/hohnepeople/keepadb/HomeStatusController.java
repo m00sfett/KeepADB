@@ -202,8 +202,9 @@ final class HomeStatusController {
             case FIX:
                 activity.startActivity(KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(activity));
                 break;
+            case TURN_ON:
             case RETRY:
-                // Retry only ever enables: the state may have flipped to on since it was drawn, and
+                // Both actions only ever enable: the state may have flipped to on since it was drawn, and
                 // the switch's click semantics would then switch it off.
                 actions.retryEnable();
                 break;

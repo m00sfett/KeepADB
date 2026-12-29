@@ -213,6 +213,8 @@ public final class KeepADBFixedPortPairService extends Service {
             show(R.string.selfpair_status_wrong_code, true);
         } else if (result.failure == SelfPairSession.Failure.NO_PAIRING_DIALOG) {
             show(R.string.selfpair_status_no_dialog, true);
+        } else if (result.failure == SelfPairSession.Failure.DISCOVERY_BUSY) {
+            show(R.string.selfpair_status_discovery_busy, true);
         } else {
             show(R.string.fixed_port_pair_failed, true);
         }

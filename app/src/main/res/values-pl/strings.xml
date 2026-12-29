@@ -758,6 +758,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="selfpair_status_working">Parowanie i nadawanie uprawnienia…</string>
     <string name="selfpair_status_wrong_code">Ten kod nie został zaakceptowany. Wpisz sześć cyfr widocznych w oknie parowania.</string>
     <string name="selfpair_status_no_dialog">Nie znaleziono okna parowania. Otwórz je ponownie i zostaw otwarte.</string>
+    <string name="selfpair_status_discovery_busy">Wyszukiwanie w Androidzie jest zajęte. Zostaw otwarte okno parowania. Jeśli nic się nie dzieje, anuluj i rozpocznij parowanie ponownie.</string>
     <string name="selfpair_status_failed">Nie udało się. Spróbuj ponownie albo nadaj uprawnienie z komputera.</string>
     <string name="selfpair_done_off">Wifi-ADB zostało ponownie wyłączone.</string>
     <string name="selfpair_done_still_on">Wifi-ADB jest nadal włączone. Wyłącz je w KeepADB, jeśli już go nie potrzebujesz.</string>

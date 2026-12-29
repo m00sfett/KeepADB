@@ -160,6 +160,7 @@ public final class KeepADBResetService extends Service {
         /** Set by the worker: the fixed port could not be closed (#1293). */
         volatile boolean portLeft;
         boolean working;
+        Phase dialogDuringAttempt;
         Runner runner;
         KeepADBResetService service;
 
@@ -315,7 +316,7 @@ public final class KeepADBResetService extends Service {
             return;
         }
         run.runner = runnerFactory.create(this,
-                visible -> MAIN.post(() -> onDialogChanged(run, visible)));
+                KeepADBSelfPairService.dialogListener(next -> onDialogChanged(run, next)));
         run.runner.start();
         if (run.pairing) {
             MAIN.postDelayed(IDLE_TIMEOUT, IDLE_TIMEOUT_MS);
@@ -324,14 +325,10 @@ public final class KeepADBResetService extends Service {
         }
     }
 
-    private static void onDialogChanged(Run run, boolean visible) {
-        if (run != current || !run.pairing || run.working) return;
-        Phase phase = status.phase;
-        if (visible && (phase == Phase.WAITING || phase == Phase.NO_DIALOG)) {
-            show(run, Phase.DIALOG_FOUND);
-        } else if (!visible && phase == Phase.DIALOG_FOUND) {
-            show(run, Phase.WAITING);
-        }
+    private static void onDialogChanged(Run run, Phase next) {
+        if (run != current || !run.pairing) return;
+        if (run.working) run.dialogDuringAttempt = next;
+        else if (KeepADBSelfPairService.shouldUpdateDialog(status.phase, next)) show(run, next);
     }
 
     static void onCode(String code) {
@@ -348,6 +345,7 @@ public final class KeepADBResetService extends Service {
     }
 
     private static void attempt(Run run, String code) {
+        run.dialogDuringAttempt = null;
         run.working = true;
         MAIN.removeCallbacks(IDLE_TIMEOUT);
         show(run, Phase.WORKING);
@@ -472,7 +470,9 @@ public final class KeepADBResetService extends Service {
         // On only because of this reset, and out of the app's reach now.
         if (!putBack) left.add(RevokeItem.WIFI_ADB_OFF);
         boolean again = run.pairing && !run.cancelled && !left.isEmpty();
-        Status failed = new Status(again ? phaseOf(failure) : Phase.FAILED, again, failure, left,
+        Phase phase = again ? KeepADBSelfPairService.retryPhase(failure, run.dialogDuringAttempt)
+                : Phase.FAILED;
+        Status failed = new Status(phase, again, failure, left,
                 run.portLeft && left.isEmpty());
         if (again) {
             // The pairing window can be opened again; the next code starts another attempt.
@@ -482,12 +482,6 @@ public final class KeepADBResetService extends Service {
         } else {
             end(run, failed);
         }
-    }
-
-    private static Phase phaseOf(SelfPairSession.Failure failure) {
-        if (failure == SelfPairSession.Failure.WRONG_CODE) return Phase.WRONG_CODE;
-        if (failure == SelfPairSession.Failure.NO_PAIRING_DIALOG) return Phase.NO_DIALOG;
-        return Phase.FAILED;
     }
 
     /** What the dialog and the notification say about {@code status}. */
