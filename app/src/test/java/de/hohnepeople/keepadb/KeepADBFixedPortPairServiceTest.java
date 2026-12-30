@@ -221,10 +221,19 @@ public class KeepADBFixedPortPairServiceTest {
         try (var controller = Robolectric.buildActivity(SettingsActivity.class, open).setup()) {
             SettingsActivity settings = controller.get();
             TextView status = settings.findViewById(R.id.settings_fixed_port_status);
-            assertTrue(status.getText().toString().contains("could not identify"));
+            assertEquals(app.getString(R.string.fixed_port_status_not_active,
+                    app.getString(R.string.fixed_port_reason_identity)), status.getText().toString());
             assertTrue(engine.calls.isEmpty());
             settings.findViewById(R.id.settings_fixed_port_activate).performClick();
             assertTrue(engine.calls.contains("tcpip:5555"));
+        }
+    }
+
+    private void assertCardReason(int reason) {
+        try (var controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
+            TextView status = controller.get().findViewById(R.id.settings_fixed_port_status);
+            assertEquals(app.getString(R.string.fixed_port_status_not_active, app.getString(reason)),
+                    status.getText().toString());
         }
     }
 
@@ -233,6 +242,7 @@ public class KeepADBFixedPortPairServiceTest {
         preparePairing();
         connect("aa:bb:cc:dd:ee:20");
         assertSkipped("UNTRUSTED_NETWORK");
+        assertCardReason(R.string.fixed_port_reason_untrusted);
     }
 
     @Test
@@ -242,6 +252,7 @@ public class KeepADBFixedPortPairServiceTest {
         KeepADBOpenNetwork.setProbeForTesting(
                 KeepADBFixedPortTest.probe(KeepADBNetworkSecurity.TIER_OPEN, false));
         assertSkipped("OPEN_NETWORK");
+        assertCardReason(R.string.fixed_port_reason_open);
     }
 
     @Test
