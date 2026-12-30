@@ -17,7 +17,7 @@ project history rather than a product change.
 
 ## Release status
 
-`1.18.0` (versionCode 353 for `v1.18.0-beta.1`, 354 for `v1.18.0-beta.2`, 355 for `v1.18.0-rc.1`) is the candidate that follows `1.17.6`. All three tags are GitHub prereleases only; the stable `1.18.0` will carry a higher versionCode. The minor step was approved on 2026-12-24: new user-visible features (Reset App takes back the system permission, an opt-in kept pairing key and ten more languages) alongside the internal refactoring.
+`1.18.0` (versionCode 356) is the stable release that follows `1.17.6`. Its publication tag is `v1.18.0`. `v1.18.0-beta.1` (353) and `v1.18.0-beta.2` (354) were GitHub prereleases only. The release candidate with versionCode 355 was never tagged or published. The minor step was approved on 2026-12-24: new user-visible features (Reset App takes back the system permission, an opt-in kept pairing key and ten more languages) alongside the internal refactoring.
 
 `1.17.6` (versionCode 352) is the stable security and reliability patch for `1.17.5`. Its publication tag is `v1.17.6`.
 
@@ -38,7 +38,7 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [1.18.0] - Unreleased
+## [1.18.0] - 2026-12-30
 
 ### Added
 
