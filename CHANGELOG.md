@@ -47,6 +47,8 @@ are retrospective issue-version records and were never published as separate rel
   never retries activation automatically (#1370).
 - Dismiss the pairing result on tap and clear a skipped activation message when the fixed port
   is successfully activated later, without removing a new pairing prompt (#1379).
+- Shorten the profile message when KeepADB cannot identify the Wi-Fi network and name the
+  button to retry fixed-port activation (#1380).
 
 ## [1.18.0] - 2026-12-30
 

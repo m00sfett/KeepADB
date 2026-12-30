@@ -965,6 +965,7 @@
     <string name="profile_fixed_port_confirm_prompt">برای تأیید در این نمایه، شماره پورت %1$d را وارد کنید. هنگام روشن کردن نمایه دیگر سؤال نمی‌شود.</string>
     <string name="profile_fixed_port_no_timer_warning">این نمایه زمان‌سنج ندارد: پورت ثابت رمزگذاری‌نشده تا وقتی نمایه یا Wifi-ADB را خاموش نکنید باز می‌ماند.</string>
     <string name="profile_fixed_port_skipped_toast">نمایه بدون پورت ثابت روشن شد. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">نمایه بدون پورت فعال شد. Wi-Fi شناسایی نشد. در KeepADB روی «%1$s» بزنید.</string>
     <string name="profile_fixed_port_reason_unconfirmed">ابتدا پورت ثابت را در صفحه نمایه تأیید کنید.</string>
     <string name="profile_fixed_port_reason_off">پورت TCP ثابت در تنظیمات خاموش است.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive نتوانست در پس‌زمینه شروع شود. KeepADB را از بهینه‌سازی باتری مستثنا کنید یا برنامه را باز کنید.</string>

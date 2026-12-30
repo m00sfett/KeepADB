@@ -969,6 +969,7 @@
     <string name="profile_fixed_port_confirm_prompt">এই প্রোফাইলের জন্য নিশ্চিত করতে পোর্ট নম্বর %1$d লিখুন। প্রোফাইল চালু করার সময় আর জিজ্ঞাসা করবে না।</string>
     <string name="profile_fixed_port_no_timer_warning">এই প্রোফাইলে কোনো টাইমার নেই: আপনি প্রোফাইল বন্ধ না করা বা Wifi-ADB বন্ধ না হওয়া পর্যন্ত এনক্রিপ্টহীন স্থির পোর্ট খোলা থাকবে।</string>
     <string name="profile_fixed_port_skipped_toast">স্থির পোর্ট ছাড়াই প্রোফাইল চালু হয়েছে। %1$s</string>
+    <string name="profile_fixed_port_identity_toast">পোর্ট ছাড়া প্রোফাইল চালু। Wi-Fi শনাক্ত হয়নি। KeepADB-তে “%1$s” ট্যাপ করুন।</string>
     <string name="profile_fixed_port_reason_unconfirmed">প্রথমে প্রোফাইল স্ক্রিনে স্থির পোর্টটি নিশ্চিত করুন।</string>
     <string name="profile_fixed_port_reason_off">সেটিংসে স্থির TCP পোর্ট বন্ধ আছে।</string>
     <string name="keep_alive_background_start_refused_toast">ব্যাকগ্রাউন্ডে Keep-Alive চালু করা যায়নি। KeepADB কে ব্যাটারি অপ্টিমাইজেশন থেকে অব্যাহতি দিন বা অ্যাপটি খুলুন।</string>

@@ -986,6 +986,7 @@
     <string name="profile_fixed_port_confirm_prompt">इस प्रोफ़ाइल के लिए पुष्टि करने हेतु पोर्ट नंबर %1$d टाइप करें। प्रोफ़ाइल चालू करते समय दोबारा नहीं पूछा जाएगा।</string>
     <string name="profile_fixed_port_no_timer_warning">इस प्रोफ़ाइल में टाइमर नहीं है: बिना एन्क्रिप्शन वाला फ़िक्स्ड पोर्ट तब तक खुला रहता है जब तक आप प्रोफ़ाइल बंद न करें या Wifi-ADB बंद न हो।</string>
     <string name="profile_fixed_port_skipped_toast">प्रोफ़ाइल फ़िक्स्ड पोर्ट के बिना चालू हुई। %1$s</string>
+    <string name="profile_fixed_port_identity_toast">प्रोफ़ाइल बिना पोर्ट के चालू। Wi-Fi की पहचान नहीं हुई। KeepADB में “%1$s” टैप करें।</string>
     <string name="profile_fixed_port_reason_unconfirmed">पहले प्रोफ़ाइल स्क्रीन में फ़िक्स्ड पोर्ट की पुष्टि करें।</string>
     <string name="profile_fixed_port_reason_off">फ़िक्स्ड TCP पोर्ट सेटिंग्स में बंद है।</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive बैकग्राउंड में शुरू नहीं हो सका। KeepADB को बैटरी ऑप्टिमाइज़ेशन से छूट दें या ऐप खोलें।</string>

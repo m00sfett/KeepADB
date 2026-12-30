@@ -161,6 +161,10 @@ public abstract class KeepADBProfileTileService extends TileService {
 
     /** The toast text of {@link #showFixedPortSkipped}; shared with the #1099 trampoline. */
     static String fixedPortSkippedText(Context context, String reason) {
+        if (KeepADBFixedPort.REASON_IDENTITY.equals(reason)) {
+            return context.getString(R.string.profile_fixed_port_identity_toast,
+                    context.getString(R.string.fixed_port_activate));
+        }
         String why;
         if (KeepADBProfiles.REASON_NOT_CONFIRMED.equals(reason)) {
             why = context.getString(R.string.profile_fixed_port_reason_unconfirmed);

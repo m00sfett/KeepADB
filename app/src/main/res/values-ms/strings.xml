@@ -972,6 +972,7 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="profile_fixed_port_confirm_prompt">Taip nombor port %1$d untuk mengesahkannya bagi profil ini. Menghidupkan profil tidak akan bertanya lagi.</string>
     <string name="profile_fixed_port_no_timer_warning">Profil ini tiada pemasa: port tetap yang tidak disulitkan kekal terbuka sehingga anda mematikan profil atau Wifi-ADB dimatikan.</string>
     <string name="profile_fixed_port_skipped_toast">Profil hidup tanpa port tetap. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Profil tanpa port. Wi-Fi tidak dikenal pasti. Ketik “%1$s” di KeepADB.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Sahkan port tetap dalam skrin profil dahulu.</string>
     <string name="profile_fixed_port_reason_off">Port TCP tetap dimatikan dalam Tetapan.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive tidak dapat bermula di latar belakang. Kecualikan KeepADB daripada pengoptimuman bateri atau buka aplikasi.</string>

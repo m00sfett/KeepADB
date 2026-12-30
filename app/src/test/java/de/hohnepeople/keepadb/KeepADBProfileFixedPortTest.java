@@ -388,6 +388,20 @@ public class KeepADBProfileFixedPortTest {
     }
 
     @Test
+    public void unreadableWifiOffersAShortProfileRetryInEnglishAndGerman() {
+        for (String language : new String[] {"en", "de"}) {
+            var config = new android.content.res.Configuration(context.getResources().getConfiguration());
+            config.setLocale(java.util.Locale.forLanguageTag(language));
+            Context localized = context.createConfigurationContext(config);
+            String toast = KeepADBProfileTileService.fixedPortSkippedText(localized,
+                    KeepADBFixedPort.REASON_IDENTITY);
+            assertTrue(toast, toast.contains("KeepADB"));
+            assertTrue(toast, toast.contains(localized.getString(R.string.fixed_port_activate)));
+            assertTrue(toast, toast.length() <= 75);
+        }
+    }
+
+    @Test
     public void theTile_whileThePortMayNotOpen_showsTheExistingReason() {
         setUpGlobal();
         KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));

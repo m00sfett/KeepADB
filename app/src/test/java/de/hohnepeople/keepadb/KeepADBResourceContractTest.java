@@ -781,6 +781,7 @@ public class KeepADBResourceContractTest {
         result.put("profile_fixed_port_confirm_title", new Object[] {stringWitness});
         result.put("profile_fixed_port_confirm_prompt", new Object[] {5555});
         result.put("profile_fixed_port_skipped_toast", new Object[] {stringWitness});
+        result.put("profile_fixed_port_identity_toast", new Object[] {stringWitness});
         result.put("settings_profiles_summary", new Object[] {1, 3});
         result.put("onboarding_step_counter", new Object[] {integerWitness, integerWitness});
         result.put("onboarding_pane_title", new Object[] {integerWitness, integerWitness, stringWitness});

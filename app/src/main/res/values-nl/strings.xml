@@ -986,6 +986,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="profile_fixed_port_confirm_prompt">Typ het poortnummer %1$d om het voor dit profiel te bevestigen. Bij het aanzetten van het profiel wordt het niet opnieuw gevraagd.</string>
     <string name="profile_fixed_port_no_timer_warning">Dit profiel heeft geen timer: de onversleutelde vaste poort blijft open tot je het profiel uitzet of Wifi-ADB uitgaat.</string>
     <string name="profile_fixed_port_skipped_toast">Profiel aan zonder de vaste poort. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Profiel zonder poort. Wifi niet herkend. Tik in KeepADB op ‘%1$s’.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Bevestig eerst de vaste poort in het profielscherm.</string>
     <string name="profile_fixed_port_reason_off">De vaste TCP-poort staat uit in Instellingen.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive kon niet op de achtergrond starten. Zonder KeepADB uit van batterijoptimalisatie of open de app.</string>
