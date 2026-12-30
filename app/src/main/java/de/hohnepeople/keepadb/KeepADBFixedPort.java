@@ -497,7 +497,10 @@ final class KeepADBFixedPort {
         PAIRING_GENERATION.incrementAndGet();
         KeepADBFixedPortPairService.cancel(app);
         NotificationManager manager = app.getSystemService(NotificationManager.class);
-        if (manager != null) manager.cancel(KeepADBFixedPortPairService.NOTIFICATION_ID);
+        if (manager != null) {
+            manager.cancel(KeepADBFixedPortPairService.NOTIFICATION_ID);
+            manager.cancel(KeepADBFixedPortPairService.SKIPPED_ID);
+        }
     }
 
     /** On the key thread: deletes the key; the metadata goes only once that is confirmed. */
@@ -637,6 +640,11 @@ final class KeepADBFixedPort {
         FixedPortResult result = engine.activate(app, port, () -> notAllowedReason(app) == null
                 && (guard == null || guard.getAsBoolean()));
         record(app, result, wasOpen);
+        if (result.status == FixedPortResult.Status.ACTIVE) {
+            MAIN.post(() -> {
+                if (isActive(app)) KeepADBFixedPortPairService.dismissSkipped(app);
+            });
+        }
         if (result.reason == FixedPortResult.Reason.NOT_ALLOWED) {
             String why = notAllowedReason(app);
             if (why != null) recordSkipped(app, why);

@@ -213,8 +213,7 @@ public class KeepADBFixedPortPairServiceTest {
         assertSkipped("IDENTITY_UNAVAILABLE");
 
         connect(AP);
-        Notification done = shadowOf(app.getSystemService(NotificationManager.class))
-                .getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID);
+        Notification done = skippedNotification();
         Intent open = shadowOf(done.contentIntent).getSavedIntent();
         assertEquals(SettingsActivity.class.getName(), open.getComponent().getClassName());
         assertTrue(open.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, false));
@@ -226,7 +225,35 @@ public class KeepADBFixedPortPairServiceTest {
             assertTrue(engine.calls.isEmpty());
             settings.findViewById(R.id.settings_fixed_port_activate).performClick();
             assertTrue(engine.calls.contains("tcpip:5555"));
+            shadowOf(Looper.getMainLooper()).idle();
+            assertNull("an activation must retire the refusal even without a tap",
+                    skippedNotification());
         }
+    }
+
+    @Test
+    public void completionDismissesOnTapButCodeInputDoesNot() {
+        preparePairing();
+        var notifications = shadowOf(app.getSystemService(NotificationManager.class));
+        assertEquals(0, notifications.getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID)
+                .flags & Notification.FLAG_AUTO_CANCEL);
+        connect("02:00:00:00:00:00");
+        assertSkipped(KeepADBFixedPort.REASON_IDENTITY);
+        assertTrue((skippedNotification().flags & Notification.FLAG_AUTO_CANCEL) != 0);
+        assertNull(notifications.getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID));
+        KeepADBFixedPort.disable(app);
+        assertNull(skippedNotification());
+    }
+
+    @Test
+    public void activationCompletingDuringPairing_preservesTheCodePrompt() {
+        preparePairing();
+        connect(AP);
+        KeepADBPreferences.setFixedPortPaired(app, true);
+        KeepADBFixedPort.requestActivation(app);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(KeepADBFixedPort.isActive(app));
+        assertEquals(app.getString(R.string.fixed_port_pair_waiting), notificationText());
     }
 
     private void assertCardReason(int reason) {
@@ -304,9 +331,15 @@ public class KeepADBFixedPortPairServiceTest {
         service.onStartCommand(start, 0, 1);
     }
 
+    private Notification skippedNotification() {
+        return shadowOf(app.getSystemService(NotificationManager.class))
+                .getNotification(KeepADBFixedPortPairService.SKIPPED_ID);
+    }
+
     private String notificationText() {
         Notification notification = shadowOf(app.getSystemService(NotificationManager.class))
                 .getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID);
+        if (notification == null) notification = skippedNotification();
         assertNotNull(notification);
         return notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString();
     }

@@ -45,6 +45,8 @@ are retrospective issue-version records and were never published as separate rel
 - After pairing the fixed TCP port key, report a skipped activation and link to the port status.
   Distinguish an unreadable Wi-Fi identity from an untrusted or open network. Returning to Settings
   never retries activation automatically (#1370).
+- Dismiss the pairing result on tap and clear a skipped activation message when the fixed port
+  is successfully activated later, without removing a new pairing prompt (#1379).
 
 ## [1.18.0] - 2026-12-30
 

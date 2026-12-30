@@ -54,6 +54,8 @@ public final class KeepADBFixedPortPairService extends Service {
     /** The pairing generation of the user's tap (#1294). */
     private static final String EXTRA_GENERATION = "generation";
     static final int NOTIFICATION_ID = 1069;
+    // A successful retry must never dismiss another run's code prompt or key details.
+    static final int SKIPPED_ID = 1379;
     /** Nobody leaves a pairing dialog open this long; do not hold a foreground service for it. */
     private static final long IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -146,6 +148,11 @@ public final class KeepADBFixedPortPairService extends Service {
         return START_NOT_STICKY;
     }
 
+    static void dismissSkipped(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager != null) manager.cancel(SKIPPED_ID);
+    }
+
     private void begin(long asked) {
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
                 KeepADBSelfPairService.CHANNEL_ID, getString(R.string.selfpair_channel_name),
@@ -161,6 +168,7 @@ public final class KeepADBFixedPortPairService extends Service {
             return;
         }
         if (pairing == null) {
+            dismissSkipped(this);
             generation = asked;
             running = true;
             pairing = pairingFactory.create(this);
@@ -200,12 +208,16 @@ public final class KeepADBFixedPortPairService extends Service {
             int next = skipped == null ? R.string.fixed_port_pair_check : R.string.fixed_port_pair_skipped;
             String text = getString(R.string.fixed_port_pair_done, getString(next), result.fingerprint);
             release();
-            Notification done = builder(text).build();
-            KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, done,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-            stopForeground(STOP_FOREGROUND_DETACH);
+            Notification done = builder(text).setAutoCancel(true).build();
+            if (skipped == null) {
+                KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, done,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+                stopForeground(STOP_FOREGROUND_DETACH);
+            } else {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            }
             KeepADBLockScreen.post(this, getSystemService(NotificationManager.class),
-                    NOTIFICATION_ID, done);
+                    skipped == null ? NOTIFICATION_ID : SKIPPED_ID, done);
             running = false;
             stopSelf(lastStartId);
             return;
