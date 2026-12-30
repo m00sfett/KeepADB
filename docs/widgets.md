@@ -9,7 +9,7 @@ never polls.
 
 | Control | Tap | State words |
 |---|---|---|
-| Wifi-ADB | switches it, with the permission, trust and debounce behavior of the app and the tile | Off, “Off, waiting”, Switching…, Searching…, Disconnected, Connected, Permission missing |
+| Wifi-ADB | switches it, with the permission, trust and debounce behavior of the app and the tile | Off, “Off, waiting”, Switching…, Searching…, No address, Ready (the phone's own ADB address is known; this says nothing about a computer), Permission missing |
 | Keep-Alive | switches the Keep-Alive setting; Wi-Fi, trust and backoff rules stay with the service | Off, On, Waiting, Paused |
 | Auto-sync | switches automatic webhook synchronization to the opposite state; without a saved URL it opens the webhook form | Off, On, Set up |
 
@@ -27,7 +27,7 @@ look; the state is never told by color alone:
 
 | State | Fill | Symbol | Word |
 |---|---|---|---|
-| on / connected | yellow (the hero: gradient), dark text and symbol | filled (`adb`, arrows, cloud with arrow) | On, Connected |
+| on / ready | yellow (the hero: gradient), dark text and symbol | filled (`adb`, arrows, cloud with arrow) | On, Ready |
 | off | dark, yellow symbol | outlined or struck through | Off |
 | searching or switching (Wifi-ADB only) | lighter dark, yellow symbol | outlined bug with three dots | Searching…, Switching… |
 | needs you (permission, set up, paused) | dark red, pink text and symbol | cloud with an exclamation mark, struck-through arrows or outlined bug | Set up, Paused, Permission missing |

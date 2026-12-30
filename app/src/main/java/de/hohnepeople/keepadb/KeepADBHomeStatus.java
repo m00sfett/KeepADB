@@ -113,6 +113,18 @@ final class KeepADBHomeStatus {
     static Model of(KeepADB.State appState, boolean togglePending,
                     KeepAliveWaitingDetail waiting, Network network,
                     boolean wifiConnected, boolean systemRestartsWifiAdb) {
+        return of(appState, togglePending, waiting, network, wifiConnected, systemRestartsWifiAdb,
+                null);
+    }
+
+    /**
+     * @param ended what switched Wifi-ADB off last if it was not the user (#1446), or null; only
+     *        shown while it is plainly off, so a current Keep-Alive block always wins
+     */
+    static Model of(KeepADB.State appState, boolean togglePending,
+                    KeepAliveWaitingDetail waiting, Network network,
+                    boolean wifiConnected, boolean systemRestartsWifiAdb,
+                    KeepADBSessionEnd.Reason ended) {
         if (appState == KeepADB.State.PERMISSION_MISSING) {
             return new Model(R.string.home_state_setup, R.string.home_reason_permission, 0,
                     Action.SETUP_ASSISTANT);
@@ -121,7 +133,8 @@ final class KeepADBHomeStatus {
             return new Model(R.string.status_pending, 0, 0, Action.NONE);
         }
         if (appState == KeepADB.State.OFF) {
-            return new Model(R.string.home_state_off, 0, 0, Action.NONE);
+            return new Model(R.string.home_state_off, ended == null ? 0 : ended.textRes, 0,
+                    Action.NONE);
         }
         if (appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING) {
             return waitingModel(waiting, network, wifiConnected);

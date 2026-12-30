@@ -68,6 +68,7 @@ final class HomeStatusController {
     private KeepADBHomeStatus.Model resolve(KeepADB.State appState, boolean configured) {
         boolean pending = configured && KeepADB.isTogglePending();
         KeepAliveWaitingDetail waiting = null;
+        KeepADBSessionEnd.Reason ended = null;
         KeepADBHomeStatus.Network network = KeepADBHomeStatus.Network.NONE;
         if (!configured || pending) {
             // The state alone says it.
@@ -82,6 +83,8 @@ final class HomeStatusController {
             }
         } else if (appState == KeepADB.State.ENABLED_DISCONNECTED
                 || appState == KeepADB.State.ENABLED_CONNECTED) {
+            // #1446: without Keep-Alive no service sees an "on" from Android's settings.
+            KeepADB.dropSessionEndWhileOn(activity);
             // #949: while Wireless Debugging is on, Keep-Alive is enabled and the device sits on a
             // Wi-Fi that is not trusted (or blocked), the status says so and leads to the decision
             // (or the list). Without it, joining a public Wi-Fi with debugging already on left
@@ -92,9 +95,11 @@ final class HomeStatusController {
                 network = currentNetworkIsBlocked()
                         ? KeepADBHomeStatus.Network.BLOCKED : KeepADBHomeStatus.Network.UNDECIDED;
             }
+        } else if (appState == KeepADB.State.OFF) {
+            ended = KeepADBSessionEnd.get(activity);
         }
         return KeepADBHomeStatus.of(appState, pending, waiting, network,
-                KeepADBService.isWifiConnected(activity), KeepADB.systemRestartsWifiAdb());
+                KeepADBService.isWifiConnected(activity), KeepADB.systemRestartsWifiAdb(), ended);
     }
 
     /** #790: a network the user blocked is not "not trusted yet". */

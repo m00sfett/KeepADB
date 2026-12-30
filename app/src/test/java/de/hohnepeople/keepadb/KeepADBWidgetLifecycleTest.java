@@ -296,7 +296,7 @@ public class KeepADBWidgetLifecycleTest {
         shadowOf(Looper.getMainLooper()).idle();
         KeepADBRegisterClientResetRule.awaitIdle();
         String before = KeepADBWidgetTestSupport.allText(widgets.getViewFor(id));
-        assertTrue(before, before.contains("Connected"));
+        assertTrue(before, before.contains("Ready"));
         transport.recordedRequests.clear();
 
         org.robolectric.RuntimeEnvironment.setQualifiers("+de");
@@ -305,8 +305,8 @@ public class KeepADBWidgetLifecycleTest {
         shadowOf(Looper.getMainLooper()).idle();
 
         String after = KeepADBWidgetTestSupport.allText(widgets.getViewFor(id));
-        assertTrue(after, after.contains("Verbunden"));
-        assertFalse(after, after.contains("Connected"));
+        assertTrue(after, after.contains("Bereit"));
+        assertFalse(after, after.contains("Ready"));
         assertEquals("redrawing sent nothing", 0, transport.getRequestCount());
         assertFalse(KeepADBEndpointCoordinator.hasActiveDiscoveryAttemptForTesting());
     }
@@ -317,7 +317,7 @@ public class KeepADBWidgetLifecycleTest {
         shadowOf(Looper.getMainLooper()).idle();
         KeepADBApplication app = (KeepADBApplication) context;
         app.onCreate(); // remembers the current configuration
-        assertTrue(KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Connected"));
+        assertTrue(KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Ready"));
 
         org.robolectric.RuntimeEnvironment.setQualifiers("+de");
         android.content.res.Configuration german = new android.content.res.Configuration(
@@ -325,14 +325,14 @@ public class KeepADBWidgetLifecycleTest {
         app.onConfigurationChanged(german);
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue("the in-app language (Android 13+) arrives as a configuration change",
-                KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Verbunden"));
+                KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Bereit"));
 
         // Nothing relevant changed: no redraw (the widget keeps what it shows).
         gateway = new KeepADBFakeSettingsGateway(false);
         KeepADB.setGatewayForTesting(gateway);
         app.onConfigurationChanged(german);
         shadowOf(Looper.getMainLooper()).idle();
-        assertTrue(KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Verbunden"));
+        assertTrue(KeepADBWidgetTestSupport.allText(widgets.getViewFor(id)).contains("Bereit"));
 
         // A font scale change is one: the layout follows it.
         android.content.res.Configuration bigger = new android.content.res.Configuration(german);

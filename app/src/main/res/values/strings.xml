@@ -33,9 +33,9 @@
     <string name="keep_alive_subtext">Auto-reconnect on connection drop, network change, or reboot</string>
     <string name="tile_label" translatable="false">@string/app_name</string>
     <string name="tile_state_off">Off</string>
-    <string name="tile_state_disconnected">Disconnected</string>
+    <string name="tile_state_disconnected">No address</string>
     <string name="tile_state_searching">Searching…</string>
-    <string name="tile_state_connected">Connected</string>
+    <string name="tile_state_connected">Ready</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Permission missing</string>
     <string name="tile_permission_error">%1$s: Permission missing (pm grant required)</string>
@@ -335,6 +335,9 @@
     <string name="status_on_no_wifi_system">Android keeps Wifi-ADB switched on without Wi-Fi, but nothing can connect. On a Wi-Fi where you allowed Wifi-ADB permanently, Android starts it again by itself.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive stays off here: Wi-Fi not trusted</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive stays off here: Wi-Fi blocked</string>
+    <string name="home_reason_ended_timer">Turned off by the timer</string>
+    <string name="home_reason_ended_automation">Turned off by an automation</string>
+    <string name="home_reason_ended_network_protection">Turned off by network protection</string>
     <string name="home_action_networks">Wi-Fi networks</string>
     <string name="home_action_retry">Retry</string>
     <string name="home_reason_details_action">Show details</string>

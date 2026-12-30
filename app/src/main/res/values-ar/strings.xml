@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">نسخ أمر adb pair</string>
     <string name="status_permission_missing">إذن النظام مفقود</string>
     <string name="tile_state_off">متوقف</string>
-    <string name="tile_state_disconnected">غير متصل</string>
+    <string name="tile_state_disconnected">لا يوجد عنوان</string>
     <string name="tile_state_searching">جارٍ البحث…</string>
-    <string name="tile_state_connected">متصل</string>
+    <string name="tile_state_connected">جاهز</string>
     <string name="endpoint_port_only">منفذ %1$d</string>
     <string name="tile_state_permission_missing">الإذن مفقود</string>
     <string name="settings_section_version">الإصدار</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">يُبقي Android ميزة Wifi-ADB قيد التشغيل بدون Wi-Fi، لكن لا يمكن لأي جهاز الاتصال. على شبكة Wi-Fi سمحت فيها بـ Wifi-ADB بشكل دائم، يعيد Android تشغيلها من تلقاء نفسه.</string>
     <string name="home_reason_stays_off_untrusted">لن يتم تشغيل Keep-Alive هنا: شبكة Wi-Fi غير موثوقة</string>
     <string name="home_reason_stays_off_blocked">لن يتم تشغيل Keep-Alive هنا: شبكة Wi-Fi محظورة</string>
+    <string name="home_reason_ended_timer">أوقفه المؤقّت</string>
+    <string name="home_reason_ended_automation">أوقفته الأتمتة</string>
+    <string name="home_reason_ended_network_protection">أوقفته حماية الشبكة</string>
     <string name="home_action_networks">شبكات Wi-Fi</string>
     <string name="home_action_retry">إعادة المحاولة</string>
     <string name="home_reason_details_action">عرض التفاصيل</string>

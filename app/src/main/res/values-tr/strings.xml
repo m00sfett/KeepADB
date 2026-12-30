@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">adb pair komutunu kopyala</string>
     <string name="status_permission_missing">Sistem izni eksik</string>
     <string name="tile_state_off">Kapalı</string>
-    <string name="tile_state_disconnected">Bağlı değil</string>
+    <string name="tile_state_disconnected">Adres yok</string>
     <string name="tile_state_searching">Aranıyor…</string>
-    <string name="tile_state_connected">Bağlı</string>
+    <string name="tile_state_connected">Hazır</string>
     <string name="endpoint_port_only">Bağlantı noktası %1$d</string>
     <string name="tile_state_permission_missing">İzin eksik</string>
     <string name="settings_section_version">Sürüm</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android, Wi-Fi olmadan Wifi-ADB\'yi açık tutar, ancak hiçbir şey bağlanamaz. Wifi-ADB\'ye kalıcı olarak izin verdiğiniz bir Wi-Fi ağında Android onu kendiliğinden yeniden başlatır.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive burada kapalı kalır: Wi-Fi güvenilir değil</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive burada kapalı kalır: Wi-Fi engellendi</string>
+    <string name="home_reason_ended_timer">Zamanlayıcı kapattı</string>
+    <string name="home_reason_ended_automation">Otomasyon kapattı</string>
+    <string name="home_reason_ended_network_protection">Ağ koruması kapattı</string>
     <string name="home_action_networks">Wi-Fi ağları</string>
     <string name="home_action_retry">Yeniden dene</string>
     <string name="home_reason_details_action">Ayrıntıları göster</string>

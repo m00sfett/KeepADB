@@ -38,6 +38,21 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [Unreleased] - 2.0 development
+
+### Added
+
+- Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only, a manual off replaces it and the next “on” drops it; a current Keep-Alive block always takes the line instead (#1446).
+
+### Changed
+
+- The Quick Settings tile and the widgets say “Ready” instead of “Connected” and “No address” instead of “Disconnected”. KeepADB knows the phone's own ADB address there, not whether a computer is connected (#1445).
+
+### Fixed
+
+- The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
+- The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
+
 ## [1.18.1] - Unreleased
 
 ### Fixed

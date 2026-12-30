@@ -475,6 +475,9 @@ final class KeepADB {
      * on, which made MainActivity render its main switch as checked ("ON") while wireless debugging
      * was in fact off in the Android system. That case is now {@link #OFF_KEEP_ALIVE_WAITING}: an
      * off state with an explanatory subtext, never an on state.
+     *
+     * <p>#1445: {@code ENABLED_CONNECTED} means ready: on, Wi-Fi up and the phone's own ADB address
+     * found. It is no evidence that a computer is connected, and no text may say so.
      */
     enum State {
         PERMISSION_MISSING,
@@ -864,6 +867,8 @@ final class KeepADB {
                 return ToggleResult.GUARD_ABORTED;
             }
         }
+        // #1446: an off only ends a session that was on.
+        boolean endsSession = !on && Boolean.TRUE.equals(isEnabledOrNull(appContext, source));
         try {
             boolean writeAccepted = gateway.write(appContext, on);
             if (!writeAccepted) {
@@ -922,6 +927,8 @@ final class KeepADB {
                     KeepADBUntrustedShutdown.onManualToggleApplied(appContext, on && !confirmedOff);
                 }
             }
+            // Before the timer settles its outstanding off below, which forgets whose off it was.
+            KeepADBSessionEnd.onWriteApplied(appContext, on, source, endsSession, actualOrNull);
             if (isManualSource(source) || SOURCE_TIMER_EXPIRY.equals(source)) {
                 // #1000: a manual "on", or an "off" the readback shows (manual or the timer's own,
                 // also when it was debounced), settles a timer's outstanding switch-off. #1178: an
@@ -1004,6 +1011,9 @@ final class KeepADB {
         KeepADBDiagnostics.event(appContext, "policy_off", source,
                 Boolean.FALSE.equals(actualOrNull) ? "success" : "state_mismatch",
                 "actual=" + actualOrNull);
+        if (Boolean.FALSE.equals(actualOrNull)) {
+            KeepADBSessionEnd.record(appContext, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
+        }
         surfaces.refreshAll(appContext);
         // Only a readback that confirms "off" counts: an accepted write that still reads as on, or
         // whose state cannot be read, must be reported as a failure, never as "turned off".
@@ -1080,8 +1090,23 @@ final class KeepADB {
      * while one of our own automatic attempts is still awaiting its verdict: the transient "on"
      * that an accepted-then-reverted write produces is not evidence of success (#500).
      */
-    static synchronized void noteObservedEnabled() {
+    static synchronized void noteObservedEnabled(Context context) {
         recoveryBackoff.noteObservedEnabled();
+        dropSessionEndWhileOn(context);
+    }
+
+    /**
+     * #1446: Wifi-ADB was seen on, so the reason of an earlier off is over. Reads the setting again
+     * under the lock: an off written since the caller looked keeps its own reason.
+     */
+    static void dropSessionEndWhileOn(Context context) {
+        if (KeepADBSessionEnd.get(context) == null
+                || !Boolean.TRUE.equals(isEnabledOrNull(context, "session_end"))) return;
+        synchronized (KeepADB.class) {
+            if (Boolean.TRUE.equals(isEnabledOrNull(context, "session_end"))) {
+                KeepADBSessionEnd.clear(context);
+            }
+        }
     }
 
     private static String diagnosticEventName(String source) {

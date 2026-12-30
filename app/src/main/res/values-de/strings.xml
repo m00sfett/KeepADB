@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Automatischer Reconnect bei Verbindungsabbruch, Access-Point-Wechsel oder Neustart</string>
     <string name="tile_state_off">Aus</string>
-    <string name="tile_state_disconnected">Nicht verbunden</string>
+    <string name="tile_state_disconnected">Keine Adresse</string>
     <string name="tile_state_searching">Suche …</string>
-    <string name="tile_state_connected">Verbunden</string>
+    <string name="tile_state_connected">Bereit</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Berechtigung fehlt</string>
     <string name="tile_permission_error">%1$s: Berechtigung fehlt (pm grant nötig)</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android lässt Wifi-ADB ohne WLAN eingeschaltet, aber nichts kann sich verbinden. In einem WLAN, in dem du Wifi-ADB dauerhaft erlaubt hast, startet Android es von selbst wieder.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive bleibt hier aus: WLAN nicht vertraut</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive bleibt hier aus: WLAN blockiert</string>
+    <string name="home_reason_ended_timer">Vom Timer ausgeschaltet</string>
+    <string name="home_reason_ended_automation">Durch Automatisierung ausgeschaltet</string>
+    <string name="home_reason_ended_network_protection">Vom Netzwerkschutz ausgeschaltet</string>
     <string name="home_action_networks">WLAN-Netze</string>
     <string name="home_action_retry">Erneut versuchen</string>
     <string name="home_reason_details_action">Details anzeigen</string>

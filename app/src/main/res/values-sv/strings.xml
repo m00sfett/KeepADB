@@ -30,9 +30,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Återanslut automatiskt vid avbruten anslutning, nätverksbyte eller omstart</string>
     <string name="tile_state_off">Av</string>
-    <string name="tile_state_disconnected">Frånkopplad</string>
+    <string name="tile_state_disconnected">Ingen adress</string>
     <string name="tile_state_searching">Söker…</string>
-    <string name="tile_state_connected">Ansluten</string>
+    <string name="tile_state_connected">Redo</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Behörighet saknas</string>
     <string name="tile_permission_error">%1$s: Behörighet saknas (pm grant krävs)</string>
@@ -332,6 +332,9 @@
     <string name="status_on_no_wifi_system">Android håller Wifi-ADB påslaget utan Wi-Fi, men inget kan ansluta. På ett Wi-Fi där du tillåtit Wifi-ADB permanent startar Android det igen av sig självt.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive förblir av här: Wi-Fi är inte betrott</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive förblir av här: Wi-Fi är blockerat</string>
+    <string name="home_reason_ended_timer">Avstängt av timern</string>
+    <string name="home_reason_ended_automation">Avstängt av en automatisering</string>
+    <string name="home_reason_ended_network_protection">Avstängt av nätverksskyddet</string>
     <string name="home_action_networks">Wi-Fi-nätverk</string>
     <string name="home_action_retry">Försök igen</string>
     <string name="home_reason_details_action">Visa detaljer</string>

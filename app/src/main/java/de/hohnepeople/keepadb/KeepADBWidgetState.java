@@ -231,9 +231,9 @@ final class KeepADBWidgetState {
 
         KeepADBEndpointCoordinator.Snapshot snapshot = KeepADBEndpointCoordinator.snapshot();
         EndpointAvailability availability;
-        if (snapshot.hasEndpoint()) {
-            // A cached endpoint is only believed while Wi-Fi is up (see KeepADB#getState), but it is
-            // reported whatever Wireless Debugging reads: availability does not depend on the toggle.
+        // A cached endpoint is only believed while Wi-Fi is up (see KeepADB#getState) and Wireless
+        // Debugging does not read as off: the coordinator may not have seen that off yet (#1445).
+        if (snapshot.hasEndpoint() && (adbOn || adb == Adb.PERMISSION_FAILURE)) {
             availability = KeepADBService.isWifiConnected(app)
                     ? EndpointAvailability.AVAILABLE : EndpointAvailability.NO_WIFI;
         } else if (adb == Adb.PERMISSION_FAILURE) {
@@ -259,7 +259,10 @@ final class KeepADBWidgetState {
             keepAlive = KeepAlive.ACTIVE;
         } else if (KeepADB.wasLastExplicitIntentOff(app)) {
             keepAlive = KeepAlive.BLOCKED;
-            keepAliveReason = Reason.MANUAL_OFF;
+            // #1446: only a known manual off is called one.
+            if (KeepADBSessionEnd.get(app) == KeepADBSessionEnd.Reason.MANUAL) {
+                keepAliveReason = Reason.MANUAL_OFF;
+            }
         } else if (!KeepADBService.isWifiConnected(app)) {
             keepAlive = KeepAlive.WAITING;
             keepAliveReason = Reason.NO_WIFI;
