@@ -117,6 +117,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Documentation
 
+- Invite users to GitHub Discussions near the top of the README and link the automation guide there.
+- Link GitHub Discussions from the README, issue chooser, and device/OEM docs, including community threads for [device/OEM reports](https://github.com/m00sfett/KeepADB/discussions/1371), [hardware verification](https://github.com/m00sfett/KeepADB/discussions/1372), [translations](https://github.com/m00sfett/KeepADB/discussions/1373), and the [1.18.x automation poll](https://github.com/m00sfett/KeepADB/discussions/1374) (#1368).
 - Clarify when a copied ADB endpoint carries the sensitive clipboard flag and how Android handles the preview (#1344).
 
 ## [1.17.6] - 2026-12-20

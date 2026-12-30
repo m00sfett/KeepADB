@@ -7,7 +7,9 @@ grant. They are part of the operating system, not of KeepADB, and KeepADB cannot
 The notes below collect **user reports** from public forums and project issues. They were not
 reproduced on these devices by the KeepADB project, and builds change between versions. All three
 setup paths run the same grant as the ADB shell, so a restriction that blocks one of them most
-likely blocks the others as well.
+likely blocks the others as well. If you can confirm or update how your device behaves, share a
+short report in [Device & OEM compatibility reports](https://github.com/m00sfett/KeepADB/discussions/1371)
+(or via [keepadb.roteson.de/feedback](https://keepadb.roteson.de/feedback) without a GitHub account).
 
 ## Xiaomi, Redmi, POCO (MIUI, HyperOS)
 

@@ -81,3 +81,7 @@ stored on the phone.
 - Android 11, 12, and 12L forget “Always allow on this network” on every reboot, so activating the
   port after a reboot needs one tap on Android's dialog there. Android 13 and later are not
   affected.
+- Dual Wi-Fi (STA/STA) refusal and teardown (#1257) are covered by unit tests and single-Wi-Fi
+  probes, but have not yet been verified on a physical phone holding two concurrent Wi-Fi links.
+  If you have STA/STA hardware and want to help verify it, see the
+  [hardware verification thread](https://github.com/m00sfett/KeepADB/discussions/1372).

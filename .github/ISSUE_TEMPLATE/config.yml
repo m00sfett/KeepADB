@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: GitHub Discussions (Q&A, device/OEM reports, ideas & polls)
+    url: https://github.com/m00sfett/KeepADB/discussions
+    about: Ask questions, share real-device or OEM reports, suggest ideas, or vote in polls.
   - name: Report a security vulnerability privately
     url: https://github.com/m00sfett/KeepADB/security/advisories/new
     about: Please do not report security vulnerabilities through public GitHub issues.

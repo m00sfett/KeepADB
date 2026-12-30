@@ -189,7 +189,8 @@ It is defense in depth for automatic enabling, not authentication of the access 
 - **Limits:** a lookalike access point with the same BSSID and the same security tier passes. The
   tier is read at the moment of the decision; the evaluation is repeated immediately before an
   automatic write, as for every trust check. How OEM builds report the type has not yet been
-  validated through the app on real devices.
+  validated through the app on real devices; real-device reports are welcome in
+  [Device & OEM compatibility reports](https://github.com/m00sfett/KeepADB/discussions/1371).
 
 ## Prompt and decision dialog
 
