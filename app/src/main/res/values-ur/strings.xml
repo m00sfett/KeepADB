@@ -892,7 +892,10 @@
     <string name="fixed_port_reason_refused">Android نے پورٹ کھولنے سے انکار کر دیا۔</string>
     <string name="fixed_port_reason_not_verified">پورٹ نے وقت پر جواب نہیں دیا اور شاید اب بھی کھلا ہو۔</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB آف ہے۔</string>
-    <string name="fixed_port_reason_network">یہ Wi-Fi قابلِ اعتماد نہیں، یا کھلا ہے یا سائن ان مانگتا ہے۔</string>
+    <string name="fixed_port_reason_network">Wi-Fi سائن ان اور نیٹ ورک کے اصول چیک کریں۔</string>
+    <string name="fixed_port_reason_identity">KeepADB وائی فائی نیٹ ورک کو شناخت نہیں کر سکا۔ KeepADB کو کھلا رکھ کر پورٹ دوبارہ فعال کرنے کی کوشش کریں۔</string>
+    <string name="fixed_port_reason_untrusted">یہ وائی فائی نیٹ ورک قابل اعتماد کے طور پر درج نہیں ہے۔</string>
+    <string name="fixed_port_reason_open">کھلے وائی فائی نیٹ ورکس پر مقررہ پورٹ مسدود رہتی ہے۔</string>
     <string name="fixed_port_reason_locked">پہلے فون ان لاک کریں۔</string>
     <string name="fixed_port_activate">فعال کریں</string>
     <string name="fixed_port_pair">کلید پیئر کریں</string>
@@ -912,7 +915,9 @@
     <string name="fixed_port_pair_waiting">“پیئرنگ کوڈ سے آلہ پیئر کریں” کھولیں، اسے کھلا رہنے دیں اور یہاں چھ ہندسوں کا کوڈ درج کریں۔</string>
     <string name="fixed_port_pair_working">مقررہ پورٹ کی کلید پیئر کی جا رہی ہے…</string>
     <string name="fixed_port_pair_failed">پیئرنگ ناکام رہی۔ پیئرنگ ونڈو دوبارہ کھولیں اور نیا کوڈ درج کریں۔</string>
-    <string name="fixed_port_pair_done">کلید پیئر ہو گئی؛ KeepADB مقررہ پورٹ فعال کر رہا ہے۔ پیئر کردہ آلات میں یہ “KeepADB-fixed-port” کے نام سے درج ہے، فنگر پرنٹ %1$s۔</string>
+    <string name="fixed_port_pair_done">کلید پیئر ہو گئی۔ %1$s پیئر کردہ آلات میں یہ “KeepADB-fixed-port” کے نام سے درج ہے، فنگر پرنٹ %2$s۔</string>
+    <string name="fixed_port_pair_check">مقررہ پورٹ کی حالت دیکھنے کے لیے ٹیپ کریں۔</string>
+    <string name="fixed_port_pair_skipped">مقررہ پورٹ فعال نہیں ہوئی۔ وجہ جاننے کے لیے ٹیپ کریں۔</string>
     <string name="fixed_port_channel_name">مقررہ TCP پورٹ تنبیہات</string>
     <string name="fixed_port_teardown_failed_title">مقررہ پورٹ شاید اب بھی کھلا ہو</string>
     <string name="fixed_port_teardown_failed_text">KeepADB غیر مرموز پورٹ %1$d بند نہیں کر سکا۔ فون ری اسٹارٹ ہونے تک یہ کھلا رہ سکتا ہے۔ اسے بند کرنے کے لیے فون ری اسٹارٹ کریں۔</string>
@@ -964,6 +969,8 @@
     <string name="profile_fixed_port_confirm_prompt">اس پروفائل کے لیے تصدیق کرنے کی خاطر پورٹ نمبر %1$d ٹائپ کریں۔ پروفائل آن کرنے پر دوبارہ نہیں پوچھا جائے گا۔</string>
     <string name="profile_fixed_port_no_timer_warning">اس پروفائل میں کوئی ٹائمر نہیں: غیر مرموز مقررہ پورٹ پروفائل یا Wifi-ADB آف ہونے تک کھلا رہتا ہے۔</string>
     <string name="profile_fixed_port_skipped_toast">مقررہ پورٹ کے بغیر پروفائل آن ہے۔ %1$s</string>
+    <string name="profile_fixed_port_identity_toast">نامعلوم Wi-Fi۔ KeepADB میں ”%1$s“ دبائیں۔</string>
+    <string name="profile_fixed_port_network_toast">پورٹ بند ہے۔ Wi-Fi لاگ ان اور قواعد دیکھیں۔</string>
     <string name="profile_fixed_port_reason_unconfirmed">پہلے پروفائل اسکرین میں مقررہ پورٹ کی تصدیق کریں۔</string>
     <string name="profile_fixed_port_reason_off">ترتیبات میں مقررہ TCP پورٹ آف ہے۔</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive پسِ منظر میں شروع نہیں ہو سکا۔ KeepADB کو بیٹری کی اصلاح سے مستثنیٰ کریں یا ایپ کھولیں۔</string>

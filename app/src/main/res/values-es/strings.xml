@@ -909,7 +909,10 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="fixed_port_reason_refused">Android se negó a abrir el puerto.</string>
     <string name="fixed_port_reason_not_verified">El puerto no respondió a tiempo y puede que siga abierto.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB está desactivado.</string>
-    <string name="fixed_port_reason_network">Esta red Wi-Fi no es de confianza, es abierta o pide iniciar sesión.</string>
+    <string name="fixed_port_reason_network">Comprueba el inicio de sesión Wi-Fi y las reglas de red.</string>
+    <string name="fixed_port_reason_identity">KeepADB no pudo identificar la red Wi-Fi. Vuelve a activar el puerto con KeepADB abierto.</string>
+    <string name="fixed_port_reason_untrusted">Esta red Wi-Fi no es de confianza.</string>
+    <string name="fixed_port_reason_open">El puerto fijo está bloqueado en redes Wi-Fi abiertas.</string>
     <string name="fixed_port_reason_locked">Desbloquea primero el teléfono.</string>
     <string name="fixed_port_activate">Activar</string>
     <string name="fixed_port_pair">Vincular clave</string>
@@ -929,7 +932,9 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="fixed_port_pair_waiting">Abre “Vincular dispositivo con código de vinculación”, déjalo abierto e introduce aquí el código de seis dígitos.</string>
     <string name="fixed_port_pair_working">Vinculando la clave del puerto fijo…</string>
     <string name="fixed_port_pair_failed">La vinculación no funcionó. Abre de nuevo la ventana de vinculación e introduce el código nuevo.</string>
-    <string name="fixed_port_pair_done">Clave vinculada; KeepADB activa el puerto fijo. En los dispositivos vinculados aparece como “KeepADB-fixed-port”, huella digital %1$s.</string>
+    <string name="fixed_port_pair_done">Clave vinculada. %1$s En los dispositivos vinculados aparece como “KeepADB-fixed-port”, huella digital %2$s.</string>
+    <string name="fixed_port_pair_check">Toca aquí para consultar el estado del puerto fijo.</string>
+    <string name="fixed_port_pair_skipped">El puerto fijo no se activó. Toca aquí para ver el motivo.</string>
     <string name="fixed_port_channel_name">Avisos del puerto TCP fijo</string>
     <string name="fixed_port_teardown_failed_title">Puede que el puerto fijo siga abierto</string>
     <string name="fixed_port_teardown_failed_text">KeepADB no pudo cerrar el puerto sin cifrar %1$d. Puede seguir abierto hasta que se reinicie el teléfono. Reinicia el teléfono para cerrarlo.</string>
@@ -982,6 +987,8 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
     <string name="profile_fixed_port_confirm_prompt">Escribe el número de puerto %1$d para confirmarlo en este perfil. Al activar el perfil no se volverá a preguntar.</string>
     <string name="profile_fixed_port_no_timer_warning">Este perfil no tiene temporizador: el puerto fijo sin cifrar sigue abierto hasta que desactives el perfil o Wifi-ADB se desactive.</string>
     <string name="profile_fixed_port_skipped_toast">Perfil activado sin el puerto fijo. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi sin identificar. Pulsa «%1$s» en KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Puerto cerrado. Revisa acceso y reglas Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirma primero el puerto fijo en la pantalla del perfil.</string>
     <string name="profile_fixed_port_reason_off">El puerto TCP fijo está desactivado en Ajustes.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive no pudo iniciarse en segundo plano. Excluye KeepADB de la optimización de batería o abre la app.</string>

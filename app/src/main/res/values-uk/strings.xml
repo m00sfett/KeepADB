@@ -910,7 +910,10 @@
     <string name="fixed_port_reason_refused">Android відмовився відкрити порт.</string>
     <string name="fixed_port_reason_not_verified">Порт не відповів вчасно й, можливо, ще відкритий.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB вимкнено.</string>
-    <string name="fixed_port_reason_network">Ця мережа Wi-Fi не довірена, відкрита або вимагає входу.</string>
+    <string name="fixed_port_reason_network">Перевірте вхід до мережі Wi-Fi та правила мережі.</string>
+    <string name="fixed_port_reason_identity">KeepADB не вдалося визначити мережу Wi-Fi. Спробуйте активувати порт ще раз, залишивши KeepADB відкритим.</string>
+    <string name="fixed_port_reason_untrusted">Ця мережа Wi-Fi не є довіреною.</string>
+    <string name="fixed_port_reason_open">У відкритих мережах Wi-Fi фіксований порт заблоковано.</string>
     <string name="fixed_port_reason_locked">Спершу розблокуйте телефон.</string>
     <string name="fixed_port_activate">Активувати</string>
     <string name="fixed_port_pair">Підключити ключ</string>
@@ -930,7 +933,9 @@
     <string name="fixed_port_pair_waiting">Відкрийте «Підключити пристрій за кодом підключення», не закривайте вікно й введіть тут шестизначний код.</string>
     <string name="fixed_port_pair_working">Підключення ключа фіксованого порту…</string>
     <string name="fixed_port_pair_failed">Підключення не вдалося. Знову відкрийте вікно підключення й введіть новий код.</string>
-    <string name="fixed_port_pair_done">Ключ підключено; KeepADB активує фіксований порт. У списку підключених пристроїв він називається «KeepADB-fixed-port», відбиток %1$s.</string>
+    <string name="fixed_port_pair_done">Ключ підключено. %1$s У списку підключених пристроїв він називається «KeepADB-fixed-port», відбиток %2$s.</string>
+    <string name="fixed_port_pair_check">Торкніться, щоб перевірити стан фіксованого порту.</string>
+    <string name="fixed_port_pair_skipped">Фіксований порт не активовано. Торкніться, щоб дізнатися причину.</string>
     <string name="fixed_port_channel_name">Попередження фіксованого TCP-порту</string>
     <string name="fixed_port_teardown_failed_title">Фіксований порт, можливо, ще відкритий</string>
     <string name="fixed_port_teardown_failed_text">KeepADB не зміг закрити незашифрований порт %1$d. Він може залишатися відкритим до перезапуску телефона. Перезапустіть телефон, щоб закрити його.</string>
@@ -983,6 +988,8 @@
     <string name="profile_fixed_port_confirm_prompt">Введіть номер порту %1$d, щоб підтвердити його для цього профілю. Під час вмикання профілю запитання більше не з’явиться.</string>
     <string name="profile_fixed_port_no_timer_warning">У цього профілю немає таймера: незашифрований фіксований порт лишається відкритим, доки ви не вимкнете профіль або не вимкнеться Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">Профіль увімкнено без фіксованого порту. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi не визначено. «%1$s» у KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Порт закрито. Перевірте вхід і правила Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Спершу підтвердьте фіксований порт на екрані профілю.</string>
     <string name="profile_fixed_port_reason_off">Фіксований TCP-порт вимкнено в налаштуваннях.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive не вдалося запустити у фоні. Виключіть KeepADB з оптимізації батареї або відкрийте застосунок.</string>

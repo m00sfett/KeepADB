@@ -25,7 +25,7 @@ import de.hohnepeople.keepadb.selfpair.SelfPairSession;
  * user opens Android's "Pair device with pairing code" dialog and types the six digits into a
  * notification reply (the dialog must stay open, so the app cannot be in front). The session pairs
  * the persistent Keystore key instead of an ephemeral one and sends no command; the grant flow of
- * {@link KeepADBSelfPairService} is not involved. A successful pairing activates the fixed port.
+ * {@link KeepADBSelfPairService} is not involved. A successful pairing requests fixed-port activation.
  *
  * <p>Each run belongs to one pairing generation of {@link KeepADBFixedPort}. "Delete key &amp;
  * disable" or switching the feature off starts a new generation and cancels the run: replies and
@@ -54,6 +54,8 @@ public final class KeepADBFixedPortPairService extends Service {
     /** The pairing generation of the user's tap (#1294). */
     private static final String EXTRA_GENERATION = "generation";
     static final int NOTIFICATION_ID = 1069;
+    // A successful retry must never dismiss another run's code prompt or key details.
+    static final int SKIPPED_ID = 1379;
     /** Nobody leaves a pairing dialog open this long; do not hold a foreground service for it. */
     private static final long IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -146,6 +148,11 @@ public final class KeepADBFixedPortPairService extends Service {
         return START_NOT_STICKY;
     }
 
+    static void dismissSkipped(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager != null) manager.cancel(SKIPPED_ID);
+    }
+
     private void begin(long asked) {
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
                 KeepADBSelfPairService.CHANNEL_ID, getString(R.string.selfpair_channel_name),
@@ -161,6 +168,7 @@ public final class KeepADBFixedPortPairService extends Service {
             return;
         }
         if (pairing == null) {
+            dismissSkipped(this);
             generation = asked;
             running = true;
             pairing = pairingFactory.create(this);
@@ -195,16 +203,21 @@ public final class KeepADBFixedPortPairService extends Service {
             return;
         }
         if (accepted) {
-            KeepADBFixedPort.requestActivation(this);
-            // The pairing entry stays listed under Android's paired devices; say which one it is.
-            String text = getString(R.string.fixed_port_pair_done, result.fingerprint);
+            // An accepted request can still fail on the worker. Only the key is confirmed here.
+            String skipped = KeepADBFixedPort.requestActivation(this);
+            int next = skipped == null ? R.string.fixed_port_pair_check : R.string.fixed_port_pair_skipped;
+            String text = getString(R.string.fixed_port_pair_done, getString(next), result.fingerprint);
             release();
-            Notification done = builder(text).build();
-            KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, done,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-            stopForeground(STOP_FOREGROUND_DETACH);
+            Notification done = builder(text).setAutoCancel(true).build();
+            if (skipped == null) {
+                KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, done,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+                stopForeground(STOP_FOREGROUND_DETACH);
+            } else {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            }
             KeepADBLockScreen.post(this, getSystemService(NotificationManager.class),
-                    NOTIFICATION_ID, done);
+                    skipped == null ? NOTIFICATION_ID : SKIPPED_ID, done);
             running = false;
             stopSelf(lastStartId);
             return;

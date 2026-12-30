@@ -928,7 +928,10 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="fixed_port_reason_refused">Android refused to open the port.</string>
     <string name="fixed_port_reason_not_verified">The port did not answer in time and may still be open.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB is off.</string>
-    <string name="fixed_port_reason_network">This Wi-Fi is not trusted, or it is open or asks for a sign-in.</string>
+    <string name="fixed_port_reason_network">Check Wi-Fi sign-in and network rules.</string>
+    <string name="fixed_port_reason_identity">KeepADB could not identify the Wi-Fi network. Try activating the port again with KeepADB open.</string>
+    <string name="fixed_port_reason_untrusted">This Wi-Fi network is not trusted.</string>
+    <string name="fixed_port_reason_open">The fixed port is blocked on open Wi-Fi.</string>
     <string name="fixed_port_reason_locked">Unlock the phone first.</string>
     <string name="fixed_port_activate">Activate</string>
     <string name="fixed_port_pair">Pair key</string>
@@ -948,7 +951,9 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="fixed_port_pair_waiting">Open “Pair device with pairing code”, leave it open and enter the six-digit code here.</string>
     <string name="fixed_port_pair_working">Pairing the fixed-port key…</string>
     <string name="fixed_port_pair_failed">Pairing did not work. Open the pairing window again and enter the new code.</string>
-    <string name="fixed_port_pair_done">Key paired; KeepADB activates the fixed port. Under paired devices it is listed as “KeepADB-fixed-port”, fingerprint %1$s.</string>
+    <string name="fixed_port_pair_done">Key paired. %1$s Under paired devices it is listed as “KeepADB-fixed-port”, fingerprint %2$s.</string>
+    <string name="fixed_port_pair_check">Tap to check the fixed port status.</string>
+    <string name="fixed_port_pair_skipped">The fixed port was not activated. Tap to see why.</string>
     <string name="fixed_port_channel_name">Fixed TCP port warnings</string>
     <string name="fixed_port_teardown_failed_title">Fixed port may still be open</string>
     <string name="fixed_port_teardown_failed_text">KeepADB could not close the unencrypted port %1$d. It may stay open until the phone restarts. Restart the phone to close it.</string>
@@ -1002,6 +1007,8 @@ You can end it at any time from the home screen or the notification.</string>
     <string name="profile_fixed_port_confirm_prompt">Type the port number %1$d to confirm it for this profile. Switching the profile on will not ask again.</string>
     <string name="profile_fixed_port_no_timer_warning">This profile has no timer: the unencrypted fixed port stays open until you switch the profile off or Wifi-ADB goes off.</string>
     <string name="profile_fixed_port_skipped_toast">Profile on without the fixed port. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Unknown Wi-Fi. Tap “%1$s” in KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port off. Check Wi-Fi sign-in and rules.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirm the fixed port in the profile screen first.</string>
     <string name="profile_fixed_port_reason_off">The fixed TCP port is off in Settings.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive could not start in the background. Exempt KeepADB from battery optimization or open the app.</string>

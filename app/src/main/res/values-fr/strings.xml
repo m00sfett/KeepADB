@@ -909,7 +909,10 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_reason_refused">Android a refusé d\'ouvrir le port.</string>
     <string name="fixed_port_reason_not_verified">Le port n\'a pas répondu à temps et est peut-être encore ouvert.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB est désactivé.</string>
-    <string name="fixed_port_reason_network">Ce Wi-Fi n\'est pas approuvé, ou il est ouvert ou demande une connexion.</string>
+    <string name="fixed_port_reason_network">Vérifiez la connexion au Wi-Fi et les règles réseau.</string>
+    <string name="fixed_port_reason_identity">KeepADB n’a pas pu identifier le réseau Wi-Fi. Réessayez d’activer le port en gardant KeepADB ouvert.</string>
+    <string name="fixed_port_reason_untrusted">Ce réseau Wi-Fi n’est pas approuvé.</string>
+    <string name="fixed_port_reason_open">Le port fixe est bloqué sur les réseaux Wi-Fi ouverts.</string>
     <string name="fixed_port_reason_locked">Déverrouillez d\'abord le téléphone.</string>
     <string name="fixed_port_activate">Activer</string>
     <string name="fixed_port_pair">Associer la clé</string>
@@ -929,7 +932,9 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_pair_waiting">Ouvrez « Associer l\'appareil avec un code d\'association », laissez la fenêtre ouverte et saisissez ici le code à six chiffres.</string>
     <string name="fixed_port_pair_working">Association de la clé du port fixe…</string>
     <string name="fixed_port_pair_failed">L\'association n\'a pas fonctionné. Rouvrez la fenêtre d\'association et saisissez le nouveau code.</string>
-    <string name="fixed_port_pair_done">Clé associée ; KeepADB active le port fixe. Dans les appareils associés, elle s\'appelle « KeepADB-fixed-port », empreinte %1$s.</string>
+    <string name="fixed_port_pair_done">Clé associée. %1$s Dans les appareils associés, elle s\'appelle « KeepADB-fixed-port », empreinte %2$s.</string>
+    <string name="fixed_port_pair_check">Appuyez ici pour vérifier l’état du port fixe.</string>
+    <string name="fixed_port_pair_skipped">Le port fixe n’a pas été activé. Appuyez ici pour savoir pourquoi.</string>
     <string name="fixed_port_channel_name">Alertes du port TCP fixe</string>
     <string name="fixed_port_teardown_failed_title">Le port fixe est peut-être encore ouvert</string>
     <string name="fixed_port_teardown_failed_text">KeepADB n\'a pas pu fermer le port non chiffré %1$d. Il peut rester ouvert jusqu\'au redémarrage du téléphone. Redémarrez le téléphone pour le fermer.</string>
@@ -982,6 +987,8 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="profile_fixed_port_confirm_prompt">Saisissez le numéro de port %1$d pour le confirmer pour ce profil. L’activation du profil ne le redemandera pas.</string>
     <string name="profile_fixed_port_no_timer_warning">Ce profil n’a pas de minuteur : le port fixe non chiffré reste ouvert jusqu’à ce que vous désactiviez le profil ou que Wifi-ADB s’arrête.</string>
     <string name="profile_fixed_port_skipped_toast">Profil activé sans le port fixe. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi non identifié. « %1$s » dans KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port fermé. Vérifiez accès et règles Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirmez d’abord le port fixe dans l’écran du profil.</string>
     <string name="profile_fixed_port_reason_off">Le port TCP fixe est désactivé dans Paramètres.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive n\'a pas pu démarrer en arrière-plan. Exemptez KeepADB de l\'optimisation de la batterie ou ouvrez l\'application.</string>
