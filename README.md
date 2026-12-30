@@ -20,6 +20,17 @@ port** keeps ADB reachable on a port you choose (default 5555), so a script can 
 receiver or a port lookup. Both are off by default. The fixed port uses unencrypted TCP, so use it
 only on networks you trust.
 
+Tasker, MacroDroid and Automate can switch Wifi-ADB and Keep-Alive too. The
+[automation guide](docs/automation.md) explains how to turn this on, the access token and the
+available commands.
+
+> [!TIP]
+> **Join the conversation!** KeepADB now has a place to talk:
+> [GitHub Discussions](https://github.com/m00sfett/KeepADB/discussions). Ask a question, tell us how
+> KeepADB runs on your phone, show your setup, or
+> [vote on the next automation feature](https://github.com/m00sfett/KeepADB/discussions/1374).
+> Everyone is welcome, and short notes help as well.
+
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Home screen with the KeepADB controls and overview widgets">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="KeepADB main screen with Wifi-ADB, Keep-Alive and Webhook">
