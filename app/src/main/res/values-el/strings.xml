@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Αυτόματη επανασύνδεση μετά από διακοπή σύνδεσης, αλλαγή δικτύου ή επανεκκίνηση</string>
     <string name="tile_state_off">Ανενεργό</string>
-    <string name="tile_state_disconnected">Αποσυνδεδεμένο</string>
+    <string name="tile_state_disconnected">Χωρίς διεύθυνση</string>
     <string name="tile_state_searching">Αναζήτηση…</string>
-    <string name="tile_state_connected">Συνδεδεμένο</string>
+    <string name="tile_state_connected">Έτοιμο</string>
     <string name="endpoint_port_only">Θύρα %1$d</string>
     <string name="tile_state_permission_missing">Λείπει άδεια</string>
     <string name="tile_permission_error">%1$s: Λείπει άδεια (απαιτείται pm grant)</string>
@@ -324,6 +324,9 @@
     <string name="status_on_no_wifi_system">Το Android διατηρεί το Wifi-ADB ενεργοποιημένο χωρίς Wi-Fi, αλλά τίποτα δεν μπορεί να συνδεθεί. Σε ένα Wi-Fi όπου έχετε επιτρέψει μόνιμα το Wifi-ADB, το Android το ξεκινά ξανά μόνο του.</string>
     <string name="home_reason_stays_off_untrusted">Το Keep-Alive παραμένει ανενεργό εδώ: μη αξιόπιστο Wi-Fi</string>
     <string name="home_reason_stays_off_blocked">Το Keep-Alive παραμένει ανενεργό εδώ: αποκλεισμένο Wi-Fi</string>
+    <string name="home_reason_ended_timer">Απενεργοποιήθηκε από τον χρονοδιακόπτη</string>
+    <string name="home_reason_ended_automation">Απενεργοποιήθηκε από αυτοματισμό</string>
+    <string name="home_reason_ended_network_protection">Απενεργοποιήθηκε από την προστασία δικτύου</string>
     <string name="home_action_networks">Δίκτυα Wi-Fi</string>
     <string name="home_action_retry">Νέα προσπάθεια</string>
     <string name="home_reason_details_action">Εμφάνιση λεπτομερειών</string>

@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">adb pair-opdracht kopiëren</string>
     <string name="status_permission_missing">Systeemtoestemming ontbreekt</string>
     <string name="tile_state_off">Uit</string>
-    <string name="tile_state_disconnected">Niet verbonden</string>
+    <string name="tile_state_disconnected">Geen adres</string>
     <string name="tile_state_searching">Zoeken…</string>
-    <string name="tile_state_connected">Verbonden</string>
+    <string name="tile_state_connected">Klaar</string>
     <string name="endpoint_port_only">Poort %1$d</string>
     <string name="tile_state_permission_missing">Toestemming ontbreekt</string>
     <string name="settings_section_version">Versie</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android laat Wifi-ADB zonder wifi aan staan, maar niets kan verbinden. Op een wifi waar je Wifi-ADB permanent hebt toegestaan, start Android het vanzelf weer.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive blijft hier uit: wifi niet vertrouwd</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive blijft hier uit: wifi geblokkeerd</string>
+    <string name="home_reason_ended_timer">Uitgeschakeld door de timer</string>
+    <string name="home_reason_ended_automation">Uitgeschakeld door een automatisering</string>
+    <string name="home_reason_ended_network_protection">Uitgeschakeld door netwerkbeveiliging</string>
     <string name="home_action_networks">Wifi-netwerken</string>
     <string name="home_action_retry">Opnieuw proberen</string>
     <string name="home_reason_details_action">Details tonen</string>

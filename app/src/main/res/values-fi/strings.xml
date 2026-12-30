@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Yhdistää automaattisesti uudelleen yhteyden katketessa, verkon vaihtuessa tai uudelleenkäynnistyksen jälkeen</string>
     <string name="tile_state_off">Pois</string>
-    <string name="tile_state_disconnected">Ei yhteyttä</string>
+    <string name="tile_state_disconnected">Ei osoitetta</string>
     <string name="tile_state_searching">Etsitään…</string>
-    <string name="tile_state_connected">Yhdistetty</string>
+    <string name="tile_state_connected">Valmis</string>
     <string name="endpoint_port_only">Portti %1$d</string>
     <string name="tile_state_permission_missing">Lupa puuttuu</string>
     <string name="tile_permission_error">%1$s: Lupa puuttuu (pm grant vaaditaan)</string>
@@ -324,6 +324,9 @@
     <string name="status_on_no_wifi_system">Android pitää Wifi-ADB:n päällä ilman Wi-Fi-yhteyttä, mutta mikään ei voi yhdistää. Wi-Fi-verkossa, jossa olet sallinut Wifi-ADB:n pysyvästi, Android käynnistää sen taas itsestään.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive pysyy täällä pois: Wi-Fi ei ole luotettu</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive pysyy täällä pois: Wi-Fi on estetty</string>
+    <string name="home_reason_ended_timer">Ajastin poisti käytöstä</string>
+    <string name="home_reason_ended_automation">Automaatio poisti käytöstä</string>
+    <string name="home_reason_ended_network_protection">Verkon suojaus poisti käytöstä</string>
     <string name="home_action_networks">Wi-Fi-verkot</string>
     <string name="home_action_retry">Yritä uudelleen</string>
     <string name="home_reason_details_action">Näytä tiedot</string>

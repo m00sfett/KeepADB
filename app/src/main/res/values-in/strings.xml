@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">Salin perintah adb pair</string>
     <string name="status_permission_missing">Izin sistem tidak ada</string>
     <string name="tile_state_off">Nonaktif</string>
-    <string name="tile_state_disconnected">Terputus</string>
+    <string name="tile_state_disconnected">Tidak ada alamat</string>
     <string name="tile_state_searching">Mencari…</string>
-    <string name="tile_state_connected">Terhubung</string>
+    <string name="tile_state_connected">Siap</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Izin tidak ada</string>
     <string name="settings_section_version">Versi</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android membiarkan Wifi-ADB tetap aktif tanpa Wi-Fi, tetapi tidak ada yang dapat terhubung. Di Wi-Fi tempat Anda mengizinkan Wifi-ADB secara permanen, Android memulainya lagi dengan sendirinya.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive tetap nonaktif di sini: Wi-Fi tidak dipercaya</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive tetap nonaktif di sini: Wi-Fi diblokir</string>
+    <string name="home_reason_ended_timer">Dinonaktifkan oleh timer</string>
+    <string name="home_reason_ended_automation">Dinonaktifkan oleh otomatisasi</string>
+    <string name="home_reason_ended_network_protection">Dinonaktifkan oleh perlindungan jaringan</string>
     <string name="home_action_networks">Jaringan Wi-Fi</string>
     <string name="home_action_retry">Coba lagi</string>
     <string name="home_reason_details_action">Tampilkan detail</string>

@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">Skopiuj polecenie adb pair</string>
     <string name="status_permission_missing">Brak uprawnienia systemowego</string>
     <string name="tile_state_off">Wyłączone</string>
-    <string name="tile_state_disconnected">Rozłączone</string>
+    <string name="tile_state_disconnected">Brak adresu</string>
     <string name="tile_state_searching">Wyszukiwanie…</string>
-    <string name="tile_state_connected">Połączone</string>
+    <string name="tile_state_connected">Gotowe</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Brak uprawnień</string>
     <string name="settings_section_version">Wersja</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android pozostawia Wifi-ADB włączone bez Wi-Fi, ale nic nie może się połączyć. W sieci Wi-Fi, w której na stałe zezwolono na Wifi-ADB, Android sam uruchomi je ponownie.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive tu nie włączy: sieć Wi-Fi niezaufana</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive tu nie włączy: sieć Wi-Fi zablokowana</string>
+    <string name="home_reason_ended_timer">Wyłączone przez minutnik</string>
+    <string name="home_reason_ended_automation">Wyłączone przez automatyzację</string>
+    <string name="home_reason_ended_network_protection">Wyłączone przez ochronę sieci</string>
     <string name="home_action_networks">Sieci Wi-Fi</string>
     <string name="home_action_retry">Ponów</string>
     <string name="home_reason_details_action">Pokaż szczegóły</string>

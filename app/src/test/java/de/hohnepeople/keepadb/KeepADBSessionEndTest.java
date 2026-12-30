@@ -1,0 +1,304 @@
+package de.hohnepeople.keepadb;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+/**
+ * #1446: what switched Wifi-ADB off, at the real write paths: stored for the timer, an automation
+ * and the network protection only, only once the off is seen, and gone with the next decision.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class KeepADBSessionEndTest {
+
+    @Rule
+    public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
+
+    private final Context context = RuntimeEnvironment.getApplication();
+    private KeepADBForceTestSupport.TestClock clock;
+    private Gateway gateway;
+
+    /** Adds the two readbacks the shared fake cannot produce. */
+    private static final class Gateway implements KeepADBSettingsGateway {
+        boolean enabled;
+        boolean reject;
+        boolean ignoreWrites;
+        boolean unreadableAfterWrite;
+        boolean unreadable;
+
+        @Override
+        public boolean isEnabled(Context context) {
+            if (unreadable) throw new SecurityException("read refused");
+            return enabled;
+        }
+
+        @Override
+        public boolean write(Context appContext, boolean on) {
+            if (reject) return false;
+            if (!ignoreWrites) enabled = on;
+            if (unreadableAfterWrite) unreadable = true;
+            return true;
+        }
+    }
+
+    @Before
+    public void setUp() {
+        shadowOf((Application) context).grantPermissions(
+                android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        resetState();
+        clock = new KeepADBForceTestSupport.TestClock();
+        KeepADBTimer.setClockForTesting(clock);
+        KeepADBForceMode.setClockForTesting(clock);
+        gateway = new Gateway();
+        KeepADB.setGatewayForTesting(gateway);
+    }
+
+    @After
+    public void tearDown() {
+        resetState();
+    }
+
+    private void resetState() {
+        prefs().edit().clear().commit();
+        KeepADBTimer.resetForTesting();
+        KeepADBForceMode.resetForTesting();
+        KeepADBEndpointCoordinator.resetForTesting();
+        KeepADB.resetForTesting();
+        KeepADBSelfPairCleanup.supersede(context);
+    }
+
+    private SharedPreferences prefs() {
+        return context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE);
+    }
+
+    private static void drain() {
+        ShadowLooper.idleMainLooper(5_000L, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    private void startTimer() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.HOUR_1, "test");
+        drain();
+        assertTrue(gateway.enabled);
+    }
+
+    private void expireTimer() {
+        clock.advance(KeepADBForceTestSupport.HOUR);
+        KeepADBTimer.finishIfExpired(context);
+        drain();
+    }
+
+    private void on(String source) {
+        KeepADB.setEnabled(context, true, source);
+        drain();
+    }
+
+    private void off(String source) {
+        KeepADB.setEnabled(context, false, source);
+        drain();
+    }
+
+    private void assertReason(KeepADBSessionEnd.Reason expected) {
+        assertEquals(expected, KeepADBSessionEnd.get(context));
+    }
+
+    @Test
+    public void anExistingInstallationWithoutAValueHasNoReason() {
+        assertReason(null);
+        prefs().edit().putString(KeepADBSessionEnd.KEY_REASON, "from_a_newer_version").commit();
+        assertReason(null);
+    }
+
+    @Test
+    public void theTimerEndIsRemembered() {
+        startTimer();
+        expireTimer();
+
+        assertFalse(gateway.enabled);
+        assertReason(KeepADBSessionEnd.Reason.TIMER);
+        assertEquals("timer", prefs().getString(KeepADBSessionEnd.KEY_REASON, null));
+    }
+
+    @Test
+    public void anAutomationOffIsRemembered() {
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_AUTOMATION);
+        assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+    }
+
+    @Test
+    public void theNetworkProtectionOffIsRemembered() {
+        on(KeepADB.SOURCE_APP);
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADB.applyPolicyOff(context, KeepADBUntrustedShutdown.SOURCE, null));
+        assertReason(KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
+    }
+
+    @Test
+    public void aManualOffHasNoReasonAndDropsAnOlderOne() {
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_AUTOMATION);
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_TILE);
+        assertReason(null);
+
+        startTimer();
+        expireTimer();
+        off(KeepADB.SOURCE_APP);
+        assertReason(null);
+    }
+
+    @Test
+    public void everyAcceptedOnDropsTheReason() {
+        startTimer();
+        expireTimer();
+        on(KeepADB.SOURCE_AUTOMATION);
+        assertReason(null);
+    }
+
+    @Test
+    public void anOnObservedFromAndroidSettingsDropsTheReason() {
+        startTimer();
+        expireTimer();
+        gateway.enabled = true;
+        KeepADB.noteObservedEnabled(context);
+        assertReason(null);
+    }
+
+    @Test
+    public void anAutomationOffWhileAlreadyOffKeepsWhatEndedTheSession() {
+        startTimer();
+        expireTimer();
+        off(KeepADB.SOURCE_AUTOMATION);
+        assertReason(KeepADBSessionEnd.Reason.TIMER);
+    }
+
+    @Test
+    public void anOffThatDidNotHappenHasNoReason() {
+        on(KeepADB.SOURCE_APP);
+        gateway.reject = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        assertReason(null);
+
+        gateway.reject = false;
+        gateway.ignoreWrites = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        KeepADB.applyPolicyOff(context, KeepADBUntrustedShutdown.SOURCE, null);
+        assertReason(null);
+    }
+
+    @Test
+    public void anUnreadableReadbackIsNotAnEnd() {
+        on(KeepADB.SOURCE_APP);
+        gateway.unreadableAfterWrite = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        gateway.unreadable = false;
+        assertReason(null);
+    }
+
+    /** The timer's retry finishes an off that somebody else asked for; it must not claim it. */
+    @Test
+    public void aRejectedOffFinishedByTheTimerRetryKeepsItsOwner() {
+        startTimer();
+        gateway.reject = true;
+        off(KeepADB.SOURCE_APP);
+        gateway.reject = false;
+        KeepADBTimer.restore(context);
+        drain();
+        assertFalse(gateway.enabled);
+        assertReason(null);
+
+        startTimer();
+        gateway.reject = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        gateway.reject = false;
+        KeepADBTimer.restore(context);
+        drain();
+        assertFalse(gateway.enabled);
+        assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+    }
+
+    /** The second attempt after the owner case above: a plain timer end is the timer's again. */
+    @Test
+    public void aLaterTimerEndIsNotAttributedToAnEarlierManualOff() {
+        startTimer();
+        gateway.reject = true;
+        off(KeepADB.SOURCE_APP);
+        gateway.reject = false;
+        on(KeepADB.SOURCE_APP);
+
+        startTimer();
+        expireTimer();
+        assertReason(KeepADBSessionEnd.Reason.TIMER);
+    }
+
+    @Test
+    public void aRejectedTimerEndIsRememberedOnceItsRetrySucceeds() {
+        startTimer();
+        gateway.reject = true;
+        expireTimer();
+        assertReason(null);
+
+        gateway.reject = false;
+        KeepADB.resetForTesting(); // process death: only the preferences survive
+        KeepADB.setGatewayForTesting(gateway);
+        KeepADBTimer.restore(context);
+        drain();
+        assertFalse(gateway.enabled);
+        assertReason(KeepADBSessionEnd.Reason.TIMER);
+    }
+
+    @Test
+    public void theReasonDecidesNothing() {
+        startTimer();
+        expireTimer();
+        KeepADB.State with = KeepADB.getState(context);
+        prefs().edit().remove(KeepADBSessionEnd.KEY_REASON).commit();
+        assertEquals(with, KeepADB.getState(context));
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** Priority rule 1 for the automation: an unlimited "on" replaces a running timer. */
+    @Test
+    public void anAutomationOnReplacesTheTimerAndARejectedOneKeepsIt() {
+        startTimer();
+        gateway.reject = true;
+        on(KeepADB.SOURCE_AUTOMATION);
+        assertTrue(KeepADBTimer.isActive(context));
+
+        gateway.reject = false;
+        on(KeepADB.SOURCE_AUTOMATION);
+        assertFalse(KeepADBTimer.isActive(context));
+        assertTrue(gateway.enabled);
+    }
+
+    /** The overview widget must not call a timer or automation end "turned off manually". */
+    @Test
+    public void theWidgetSaysManuallyOnlyForAManualOff() {
+        prefs().edit().putBoolean("keep_alive_enabled", true).commit();
+        startTimer();
+        expireTimer();
+        assertEquals(KeepADBWidgetState.Reason.NONE, KeepADBWidgetState.project(context).keepAliveReason);
+
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_APP);
+        assertEquals(KeepADBWidgetState.Reason.MANUAL_OFF,
+                KeepADBWidgetState.project(context).keepAliveReason);
+    }
+}

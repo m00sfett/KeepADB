@@ -30,9 +30,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Reconectare automată la întreruperea conexiunii, schimbarea rețelei sau repornire</string>
     <string name="tile_state_off">Oprit</string>
-    <string name="tile_state_disconnected">Deconectat</string>
+    <string name="tile_state_disconnected">Fără adresă</string>
     <string name="tile_state_searching">Se caută…</string>
-    <string name="tile_state_connected">Conectat</string>
+    <string name="tile_state_connected">Pregătit</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Lipsește permisiunea</string>
     <string name="tile_permission_error">%1$s: Lipsește permisiunea (este necesar pm grant)</string>
@@ -332,6 +332,9 @@
     <string name="status_on_no_wifi_system">Android menține Wifi-ADB pornit fără Wi-Fi, dar nimic nu se poate conecta. Într-o rețea Wi-Fi în care ai permis permanent Wifi-ADB, Android îl pornește singur din nou.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive rămâne oprit aici: rețea Wi-Fi fără încredere</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive rămâne oprit aici: Wi-Fi blocat</string>
+    <string name="home_reason_ended_timer">Oprit de cronometru</string>
+    <string name="home_reason_ended_automation">Oprit de o automatizare</string>
+    <string name="home_reason_ended_network_protection">Oprit de protecția rețelei</string>
     <string name="home_action_networks">Rețele Wi-Fi</string>
     <string name="home_action_retry">Reîncearcă</string>
     <string name="home_reason_details_action">Arată detaliile</string>

@@ -720,7 +720,7 @@ public class KeepADBService extends Service {
                         // backoff that write had just engaged -- so the following revert looked
                         // like a fresh unblocked cycle and the 1.5s retry loop continued. While an
                         // attempt of ours is awaiting its verdict, only that verdict decides.
-                        KeepADB.noteObservedEnabled();
+                        KeepADB.noteObservedEnabled(KeepADBService.this);
                     }
                     if (!foregroundReady) {
                         Log.d(TAG, "Ignoring state change before foreground promotion");

@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Automatsko ponovno povezivanje pri prekidu veze, promjeni mreže ili ponovnom pokretanju uređaja</string>
     <string name="tile_state_off">Isključeno</string>
-    <string name="tile_state_disconnected">Odspojeno</string>
+    <string name="tile_state_disconnected">Nema adrese</string>
     <string name="tile_state_searching">Pretraživanje…</string>
-    <string name="tile_state_connected">Povezano</string>
+    <string name="tile_state_connected">Spremno</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Nedostaje dopuštenje</string>
     <string name="tile_permission_error">%1$s: Nedostaje dopuštenje (potreban je pm grant)</string>
@@ -324,6 +324,9 @@
     <string name="status_on_no_wifi_system">Android drži Wifi-ADB uključenim bez Wi-Fi veze, ali se ništa ne može povezati. Na Wi-Fi mreži na kojoj ste trajno dopustili Wifi-ADB, Android ga sam ponovno pokreće.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive ovdje ostaje isključen: Wi-Fi nije pouzdan</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive ovdje ostaje isključen: Wi-Fi je blokiran</string>
+    <string name="home_reason_ended_timer">Isključio tajmer</string>
+    <string name="home_reason_ended_automation">Isključila automatizacija</string>
+    <string name="home_reason_ended_network_protection">Isključila zaštita mreže</string>
     <string name="home_action_networks">Wi-Fi mreže</string>
     <string name="home_action_retry">Pokušaj ponovno</string>
     <string name="home_reason_details_action">Prikaži pojedinosti</string>

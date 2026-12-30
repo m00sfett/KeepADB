@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">adb pair 명령어 복사</string>
     <string name="status_permission_missing">시스템 권한 없음</string>
     <string name="tile_state_off">꺼짐</string>
-    <string name="tile_state_disconnected">연결 끊김</string>
+    <string name="tile_state_disconnected">주소 없음</string>
     <string name="tile_state_searching">검색 중…</string>
-    <string name="tile_state_connected">연결됨</string>
+    <string name="tile_state_connected">준비됨</string>
     <string name="endpoint_port_only">포트 %1$d</string>
     <string name="tile_state_permission_missing">권한 없음</string>
     <string name="settings_section_version">버전</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Wi-Fi가 없어도 Android는 Wifi-ADB를 켜 둔 상태로 두지만 연결할 수는 없습니다. Wifi-ADB를 항상 허용한 Wi-Fi에서는 Android가 자동으로 다시 시작합니다.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive가 여기서는 꺼진 상태 유지: Wi-Fi를 신뢰할 수 없음</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive가 여기서는 꺼진 상태 유지: Wi-Fi 차단됨</string>
+    <string name="home_reason_ended_timer">타이머가 끔</string>
+    <string name="home_reason_ended_automation">자동화가 끔</string>
+    <string name="home_reason_ended_network_protection">네트워크 보호가 끔</string>
     <string name="home_action_networks">Wi-Fi 네트워크</string>
     <string name="home_action_retry">다시 시도</string>
     <string name="home_reason_details_action">자세히 보기</string>

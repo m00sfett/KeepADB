@@ -28,9 +28,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">اتصال مجدد خودکار هنگام قطع اتصال، تغییر شبکه یا راه‌اندازی مجدد</string>
     <string name="tile_state_off">خاموش</string>
-    <string name="tile_state_disconnected">قطع‌شده</string>
+    <string name="tile_state_disconnected">بدون نشانی</string>
     <string name="tile_state_searching">در حال جست‌وجو…</string>
-    <string name="tile_state_connected">متصل</string>
+    <string name="tile_state_connected">آماده</string>
     <string name="endpoint_port_only">پورت %1$d</string>
     <string name="tile_state_permission_missing">مجوز موجود نیست</string>
     <string name="tile_permission_error">%1$s: مجوز موجود نیست (اجرای pm grant لازم است)</string>
@@ -323,6 +323,9 @@
     <string name="status_on_no_wifi_system">Android بدون Wi-Fi هم Wifi-ADB را روشن نگه می‌دارد، اما چیزی نمی‌تواند متصل شود. در شبکه‌های Wi-Fi که Wifi-ADB را برای همیشه مجاز کرده‌اید، Android خودش دوباره آن را راه‌اندازی می‌کند.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive اینجا خاموش می‌ماند: Wi-Fi مورد اعتماد نیست</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive اینجا خاموش می‌ماند: Wi-Fi مسدودشده است</string>
+    <string name="home_reason_ended_timer">زمان‌سنج آن را خاموش کرد</string>
+    <string name="home_reason_ended_automation">خودکارسازی آن را خاموش کرد</string>
+    <string name="home_reason_ended_network_protection">حفاظت شبکه آن را خاموش کرد</string>
     <string name="home_action_networks">شبکه‌های Wi-Fi</string>
     <string name="home_action_retry">تلاش مجدد</string>
     <string name="home_reason_details_action">نمایش جزئیات</string>

@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Awtomatikong kumonekta ulit kapag naputol ang koneksiyon, nagpalit ng network, o nag-reboot</string>
     <string name="tile_state_off">Naka-off</string>
-    <string name="tile_state_disconnected">Hindi nakakonekta</string>
+    <string name="tile_state_disconnected">Walang address</string>
     <string name="tile_state_searching">Naghahanap…</string>
-    <string name="tile_state_connected">Nakakonekta</string>
+    <string name="tile_state_connected">Handa na</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Kulang ang pahintulot</string>
     <string name="tile_permission_error">%1$s: Kulang ang pahintulot (kailangan ng pm grant)</string>
@@ -324,6 +324,9 @@
     <string name="status_on_no_wifi_system">Pinapanatili ng Android na naka-on ang Wifi-ADB kahit walang Wi-Fi, pero walang makakakonekta. Sa Wi-Fi kung saan mo permanenteng pinayagan ang Wifi-ADB, kusa itong sisimulan ulit ng Android.</string>
     <string name="home_reason_stays_off_untrusted">Mananatiling naka-off ang Keep-Alive dito: hindi pinagkakatiwalaan ang Wi-Fi</string>
     <string name="home_reason_stays_off_blocked">Mananatiling naka-off ang Keep-Alive dito: naka-block ang Wi-Fi</string>
+    <string name="home_reason_ended_timer">In-off ng timer</string>
+    <string name="home_reason_ended_automation">In-off ng awtomasyon</string>
+    <string name="home_reason_ended_network_protection">In-off ng proteksiyon ng network</string>
     <string name="home_action_networks">Mga Wi-Fi network</string>
     <string name="home_action_retry">Subukan ulit</string>
     <string name="home_reason_details_action">Ipakita ang mga detalye</string>

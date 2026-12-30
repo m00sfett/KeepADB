@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">Sao chép lệnh adb pair</string>
     <string name="status_permission_missing">Thiếu quyền hệ thống</string>
     <string name="tile_state_off">Tắt</string>
-    <string name="tile_state_disconnected">Đã ngắt kết nối</string>
+    <string name="tile_state_disconnected">Không có địa chỉ</string>
     <string name="tile_state_searching">Đang tìm…</string>
-    <string name="tile_state_connected">Đã kết nối</string>
+    <string name="tile_state_connected">Sẵn sàng</string>
     <string name="endpoint_port_only">Cổng %1$d</string>
     <string name="tile_state_permission_missing">Thiếu quyền</string>
     <string name="settings_section_version">Phiên bản</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android vẫn giữ Wifi-ADB bật khi không có Wi-Fi, nhưng không thiết bị nào kết nối được. Trên Wi-Fi mà bạn đã cho phép Wifi-ADB vĩnh viễn, Android sẽ tự bật lại.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive sẽ không bật ở đây: Wi-Fi không tin cậy</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive sẽ không bật ở đây: Wi-Fi bị chặn</string>
+    <string name="home_reason_ended_timer">Bị tắt bởi hẹn giờ</string>
+    <string name="home_reason_ended_automation">Bị tắt bởi tự động hóa</string>
+    <string name="home_reason_ended_network_protection">Bị tắt bởi bảo vệ mạng</string>
     <string name="home_action_networks">Mạng Wi-Fi</string>
     <string name="home_action_retry">Thử lại</string>
     <string name="home_reason_details_action">Hiện chi tiết</string>

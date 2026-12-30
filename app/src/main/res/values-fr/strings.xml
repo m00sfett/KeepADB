@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">Copier la commande adb pair</string>
     <string name="status_permission_missing">Autorisation système manquante</string>
     <string name="tile_state_off">Désactivé</string>
-    <string name="tile_state_disconnected">Déconnecté</string>
+    <string name="tile_state_disconnected">Aucune adresse</string>
     <string name="tile_state_searching">Recherche en cours…</string>
-    <string name="tile_state_connected">Connecté</string>
+    <string name="tile_state_connected">Prêt</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Autorisation manquante</string>
     <string name="settings_section_version">Version</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android garde Wifi-ADB activé sans Wi-Fi, mais rien ne peut s’y connecter. Sur un Wi-Fi où vous avez autorisé Wifi-ADB de façon permanente, Android le relance de lui-même.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive reste désactivé ici : Wi-Fi non approuvé</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive reste désactivé ici : Wi-Fi bloqué</string>
+    <string name="home_reason_ended_timer">Désactivé par le minuteur</string>
+    <string name="home_reason_ended_automation">Désactivé par une automatisation</string>
+    <string name="home_reason_ended_network_protection">Désactivé par la protection réseau</string>
     <string name="home_action_networks">Réseaux Wi-Fi</string>
     <string name="home_action_retry">Réessayer</string>
     <string name="home_reason_details_action">Afficher les détails</string>

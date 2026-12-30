@@ -29,9 +29,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">Sambung semula secara automatik apabila sambungan terputus, rangkaian bertukar atau telefon dibut semula</string>
     <string name="tile_state_off">Mati</string>
-    <string name="tile_state_disconnected">Terputus</string>
+    <string name="tile_state_disconnected">Tiada alamat</string>
     <string name="tile_state_searching">Mencari…</string>
-    <string name="tile_state_connected">Disambungkan</string>
+    <string name="tile_state_connected">Sedia</string>
     <string name="endpoint_port_only">Port %1$d</string>
     <string name="tile_state_permission_missing">Kebenaran tiada</string>
     <string name="tile_permission_error">%1$s: Kebenaran tiada (perlu pm grant)</string>
@@ -324,6 +324,9 @@
     <string name="status_on_no_wifi_system">Android membiarkan Wifi-ADB dihidupkan tanpa Wi-Fi, tetapi tiada apa-apa yang boleh bersambung. Pada Wi-Fi yang anda benarkan Wifi-ADB secara kekal, Android akan memulakannya semula sendiri.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive kekal mati di sini: Wi-Fi tidak dipercayai</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive kekal mati di sini: Wi-Fi disekat</string>
+    <string name="home_reason_ended_timer">Dimatikan oleh pemasa</string>
+    <string name="home_reason_ended_automation">Dimatikan oleh automasi</string>
+    <string name="home_reason_ended_network_protection">Dimatikan oleh perlindungan rangkaian</string>
     <string name="home_action_networks">Rangkaian Wi-Fi</string>
     <string name="home_action_retry">Cuba lagi</string>
     <string name="home_reason_details_action">Tunjukkan butiran</string>

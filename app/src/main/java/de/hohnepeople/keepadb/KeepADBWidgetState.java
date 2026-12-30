@@ -259,7 +259,8 @@ final class KeepADBWidgetState {
             keepAlive = KeepAlive.ACTIVE;
         } else if (KeepADB.wasLastExplicitIntentOff(app)) {
             keepAlive = KeepAlive.BLOCKED;
-            keepAliveReason = Reason.MANUAL_OFF;
+            // #1446: an off by the timer, an automation or the network protection was not manual.
+            if (KeepADBSessionEnd.get(app) == null) keepAliveReason = Reason.MANUAL_OFF;
         } else if (!KeepADBService.isWifiConnected(app)) {
             keepAlive = KeepAlive.WAITING;
             keepAliveReason = Reason.NO_WIFI;
