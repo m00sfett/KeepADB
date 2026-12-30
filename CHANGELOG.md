@@ -51,6 +51,9 @@ are retrospective issue-version records and were never published as separate rel
   button to retry fixed-port activation (#1380).
 - Suggest checking Wi-Fi sign-in and network rules when the fixed-port check cannot give a more
   specific explanation. Use a separate compact message on the profile tile (#1381).
+- Prevent a freeze when a background restart of Wifi-ADB met a redraw of the open home screen: each
+  waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it
+  (#1456).
 
 ## [1.18.0] - 2026-12-30
 
