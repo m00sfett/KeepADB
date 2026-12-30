@@ -910,7 +910,10 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_reason_refused">Android odmówił otwarcia portu.</string>
     <string name="fixed_port_reason_not_verified">Port nie odpowiedział na czas i może być nadal otwarty.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB jest wyłączone.</string>
-    <string name="fixed_port_reason_network">Ta sieć Wi-Fi nie jest zaufana, jest otwarta albo wymaga logowania.</string>
+    <string name="fixed_port_reason_network">Weryfikacja sieci uniemożliwiła aktywację.</string>
+    <string name="fixed_port_reason_identity">KeepADB nie rozpoznał sieci Wi-Fi. Spróbuj ponownie aktywować port, gdy aplikacja KeepADB jest otwarta.</string>
+    <string name="fixed_port_reason_untrusted">Ta sieć Wi-Fi nie jest zaufana.</string>
+    <string name="fixed_port_reason_open">Stały port jest blokowany w otwartych sieciach Wi-Fi.</string>
     <string name="fixed_port_reason_locked">Najpierw odblokuj telefon.</string>
     <string name="fixed_port_activate">Aktywuj</string>
     <string name="fixed_port_pair">Sparuj klucz</string>
@@ -930,7 +933,9 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_pair_waiting">Otwórz „Sparuj urządzenie za pomocą kodu parowania”, zostaw otwarte i wpisz tutaj sześciocyfrowy kod.</string>
     <string name="fixed_port_pair_working">Parowanie klucza stałego portu…</string>
     <string name="fixed_port_pair_failed">Parowanie się nie udało. Otwórz ponownie okno parowania i wpisz nowy kod.</string>
-    <string name="fixed_port_pair_done">Klucz sparowany; KeepADB aktywuje stały port. Na liście sparowanych urządzeń figuruje jako „KeepADB-fixed-port”, odcisk palca %1$s.</string>
+    <string name="fixed_port_pair_done">Klucz sparowany. %1$s Na liście sparowanych urządzeń figuruje jako „KeepADB-fixed-port”, odcisk palca %2$s.</string>
+    <string name="fixed_port_pair_check">Dotknij, aby sprawdzić stan stałego portu.</string>
+    <string name="fixed_port_pair_skipped">Stały port nie został aktywowany. Dotknij, aby poznać przyczynę.</string>
     <string name="fixed_port_channel_name">Ostrzeżenia stałego portu TCP</string>
     <string name="fixed_port_teardown_failed_title">Stały port może być nadal otwarty</string>
     <string name="fixed_port_teardown_failed_text">KeepADB nie mógł zamknąć nieszyfrowanego portu %1$d. Może pozostać otwarty do ponownego uruchomienia telefonu. Uruchom telefon ponownie, aby go zamknąć.</string>

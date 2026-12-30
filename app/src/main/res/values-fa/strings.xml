@@ -888,7 +888,10 @@
     <string name="fixed_port_reason_refused">Android باز کردن پورت را رد کرد.</string>
     <string name="fixed_port_reason_not_verified">پورت به موقع پاسخ نداد و ممکن است همچنان باز باشد.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB خاموش است.</string>
-    <string name="fixed_port_reason_network">این Wi-Fi مورد اعتماد نیست، یا باز است یا صفحه ورود می‌خواهد.</string>
+    <string name="fixed_port_reason_network">بررسی شبکه مانع فعال‌سازی شد.</string>
+    <string name="fixed_port_reason_identity">KeepADB نتوانست شبکهٔ Wi-Fi را شناسایی کند. در حالی که KeepADB باز است، دوباره برای فعال کردن پورت تلاش کنید.</string>
+    <string name="fixed_port_reason_untrusted">این شبکهٔ Wi-Fi مورد اعتماد نیست.</string>
+    <string name="fixed_port_reason_open">پورت ثابت در شبکه‌های Wi-Fi باز مسدود است.</string>
     <string name="fixed_port_reason_locked">ابتدا قفل گوشی را باز کنید.</string>
     <string name="fixed_port_activate">فعال‌سازی</string>
     <string name="fixed_port_pair">جفت کردن کلید</string>
@@ -908,7 +911,9 @@
     <string name="fixed_port_pair_waiting">«جفت کردن دستگاه با کد جفت‌سازی» را باز کنید، آن را باز نگه دارید و کد شش‌رقمی را اینجا وارد کنید.</string>
     <string name="fixed_port_pair_working">در حال جفت کردن کلید پورت ثابت…</string>
     <string name="fixed_port_pair_failed">جفت‌سازی انجام نشد. پنجره جفت‌سازی را دوباره باز کنید و کد جدید را وارد کنید.</string>
-    <string name="fixed_port_pair_done">کلید جفت شد؛ KeepADB پورت ثابت را فعال می‌کند. در دستگاه‌های جفت‌شده با نام «KeepADB-fixed-port» و اثر انگشت %1$s نمایش داده می‌شود.</string>
+    <string name="fixed_port_pair_done">کلید جفت شد. %1$s در دستگاه‌های جفت‌شده با نام «KeepADB-fixed-port» و اثر انگشت %2$s نمایش داده می‌شود.</string>
+    <string name="fixed_port_pair_check">برای بررسی وضعیت پورت ثابت ضربه بزنید.</string>
+    <string name="fixed_port_pair_skipped">پورت ثابت فعال نشد. برای دیدن دلیل ضربه بزنید.</string>
     <string name="fixed_port_channel_name">هشدارهای پورت TCP ثابت</string>
     <string name="fixed_port_teardown_failed_title">ممکن است پورت ثابت همچنان باز باشد</string>
     <string name="fixed_port_teardown_failed_text">KeepADB نتوانست پورت رمزگذاری‌نشده %1$d را ببندد. ممکن است تا زمان راه‌اندازی مجدد گوشی باز بماند. برای بستن آن، گوشی را راه‌اندازی مجدد کنید.</string>

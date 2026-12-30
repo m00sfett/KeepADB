@@ -897,7 +897,10 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="fixed_port_reason_refused">Android je odbio otvoriti port.</string>
     <string name="fixed_port_reason_not_verified">Port nije odgovorio na vrijeme i možda je još otvoren.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB je isključen.</string>
-    <string name="fixed_port_reason_network">Ova Wi-Fi mreža nije pouzdana, otvorena je ili traži prijavu.</string>
+    <string name="fixed_port_reason_network">Provjera mreže spriječila je aktivaciju.</string>
+    <string name="fixed_port_reason_identity">KeepADB nije mogao prepoznati Wi-Fi mrežu. Pokušaj ponovno aktivirati port dok je KeepADB otvoren.</string>
+    <string name="fixed_port_reason_untrusted">Ova Wi-Fi mreža nije pouzdana.</string>
+    <string name="fixed_port_reason_open">Fiksni port blokiran je na otvorenim Wi-Fi mrežama.</string>
     <string name="fixed_port_reason_locked">Prvo otključajte telefon.</string>
     <string name="fixed_port_activate">Aktiviraj</string>
     <string name="fixed_port_pair">Upari ključ</string>
@@ -917,7 +920,9 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="fixed_port_pair_waiting">Otvorite „Upari uređaj s kodom za uparivanje”, ostavite ga otvorenim i ovdje unesite šesteroznamenkasti kod.</string>
     <string name="fixed_port_pair_working">Uparivanje ključa fiksnog porta…</string>
     <string name="fixed_port_pair_failed">Uparivanje nije uspjelo. Ponovno otvorite prozor za uparivanje i unesite novi kod.</string>
-    <string name="fixed_port_pair_done">Ključ je uparen; KeepADB aktivira fiksni port. Pod uparenim uređajima naveden je kao „KeepADB-fixed-port”, otisak ključa %1$s.</string>
+    <string name="fixed_port_pair_done">Ključ je uparen. %1$s Pod uparenim uređajima naveden je kao „KeepADB-fixed-port”, otisak ključa %2$s.</string>
+    <string name="fixed_port_pair_check">Dodirni za provjeru stanja fiksnog porta.</string>
+    <string name="fixed_port_pair_skipped">Fiksni port nije aktiviran. Dodirni za prikaz razloga.</string>
     <string name="fixed_port_channel_name">Upozorenja fiksnog TCP porta</string>
     <string name="fixed_port_teardown_failed_title">Fiksni port možda je još otvoren</string>
     <string name="fixed_port_teardown_failed_text">KeepADB nije mogao zatvoriti nešifrirani port %1$d. Možda će ostati otvoren do ponovnog pokretanja telefona. Ponovno pokrenite telefon da biste ga zatvorili.</string>

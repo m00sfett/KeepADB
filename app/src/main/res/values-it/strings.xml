@@ -909,7 +909,10 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_reason_refused">Android ha rifiutato di aprire la porta.</string>
     <string name="fixed_port_reason_not_verified">La porta non ha risposto in tempo e potrebbe essere ancora aperta.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB è disattivato.</string>
-    <string name="fixed_port_reason_network">Questo Wi-Fi non è affidabile, oppure è aperto o richiede un accesso.</string>
+    <string name="fixed_port_reason_network">Il controllo della rete ha impedito l’attivazione.</string>
+    <string name="fixed_port_reason_identity">KeepADB non ha potuto identificare la rete Wi-Fi. Riprova ad attivare la porta con KeepADB aperto.</string>
+    <string name="fixed_port_reason_untrusted">Questa rete Wi-Fi non è affidabile.</string>
+    <string name="fixed_port_reason_open">La porta fissa è bloccata sulle reti Wi-Fi aperte.</string>
     <string name="fixed_port_reason_locked">Sblocca prima il telefono.</string>
     <string name="fixed_port_activate">Attiva</string>
     <string name="fixed_port_pair">Accoppia chiave</string>
@@ -929,7 +932,9 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_pair_waiting">Apri “Accoppia dispositivo con codice di accoppiamento”, lascialo aperto e inserisci qui il codice a sei cifre.</string>
     <string name="fixed_port_pair_working">Accoppiamento della chiave della porta fissa…</string>
     <string name="fixed_port_pair_failed">L\'accoppiamento non è riuscito. Riapri la finestra di accoppiamento e inserisci il nuovo codice.</string>
-    <string name="fixed_port_pair_done">Chiave accoppiata; KeepADB attiva la porta fissa. Tra i dispositivi accoppiati compare come “KeepADB-fixed-port”, impronta %1$s.</string>
+    <string name="fixed_port_pair_done">Chiave accoppiata. %1$s Tra i dispositivi accoppiati compare come “KeepADB-fixed-port”, impronta %2$s.</string>
+    <string name="fixed_port_pair_check">Tocca per controllare lo stato della porta fissa.</string>
+    <string name="fixed_port_pair_skipped">La porta fissa non è stata attivata. Tocca per scoprire perché.</string>
     <string name="fixed_port_channel_name">Avvisi della porta TCP fissa</string>
     <string name="fixed_port_teardown_failed_title">La porta fissa potrebbe essere ancora aperta</string>
     <string name="fixed_port_teardown_failed_text">KeepADB non è riuscito a chiudere la porta non crittografata %1$d. Può restare aperta fino al riavvio del telefono. Riavvia il telefono per chiuderla.</string>

@@ -907,7 +907,10 @@
     <string name="fixed_port_reason_refused">Android가 포트 열기를 거부했습니다.</string>
     <string name="fixed_port_reason_not_verified">포트가 제때 응답하지 않았으며 아직 열려 있을 수 있습니다.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB가 꺼져 있습니다.</string>
-    <string name="fixed_port_reason_network">이 Wi-Fi는 신뢰하지 않는 네트워크이거나, 개방형이거나 로그인을 요구합니다.</string>
+    <string name="fixed_port_reason_network">네트워크 검사 결과 활성화가 차단되었습니다.</string>
+    <string name="fixed_port_reason_identity">KeepADB에서 Wi-Fi 네트워크를 식별하지 못했습니다. KeepADB를 열어 둔 상태에서 포트 활성화를 다시 시도하세요.</string>
+    <string name="fixed_port_reason_untrusted">이 Wi-Fi 네트워크는 신뢰할 수 있는 네트워크로 등록되지 않았습니다.</string>
+    <string name="fixed_port_reason_open">개방형 Wi-Fi에서는 고정 포트가 차단됩니다.</string>
     <string name="fixed_port_reason_locked">먼저 휴대전화 잠금을 해제하세요.</string>
     <string name="fixed_port_activate">활성화</string>
     <string name="fixed_port_pair">키 페어링</string>
@@ -927,7 +930,9 @@
     <string name="fixed_port_pair_waiting">“페어링 코드로 기기 페어링”을 열어 둔 채 여기에 6자리 코드를 입력하세요.</string>
     <string name="fixed_port_pair_working">고정 포트 키를 페어링하는 중…</string>
     <string name="fixed_port_pair_failed">페어링하지 못했습니다. 페어링 창을 다시 열고 새 코드를 입력하세요.</string>
-    <string name="fixed_port_pair_done">키가 페어링되었습니다. KeepADB가 고정 포트를 활성화합니다. 페어링된 기기에는 “KeepADB-fixed-port”로 표시되며 지문은 %1$s입니다.</string>
+    <string name="fixed_port_pair_done">키가 페어링되었습니다. %1$s 페어링된 기기에는 “KeepADB-fixed-port”로 표시되며 지문은 %2$s입니다.</string>
+    <string name="fixed_port_pair_check">탭하여 고정 포트 상태를 확인하세요.</string>
+    <string name="fixed_port_pair_skipped">고정 포트가 활성화되지 않았습니다. 탭하여 이유를 확인하세요.</string>
     <string name="fixed_port_channel_name">고정 TCP 포트 경고</string>
     <string name="fixed_port_teardown_failed_title">고정 포트가 아직 열려 있을 수 있음</string>
     <string name="fixed_port_teardown_failed_text">KeepADB가 암호화되지 않은 포트 %1$d을(를) 닫지 못했습니다. 휴대전화를 다시 시작할 때까지 열려 있을 수 있습니다. 닫으려면 휴대전화를 다시 시작하세요.</string>

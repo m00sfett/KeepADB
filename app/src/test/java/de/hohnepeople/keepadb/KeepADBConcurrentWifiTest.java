@@ -1,6 +1,8 @@
 package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -104,9 +106,9 @@ public class KeepADBConcurrentWifiTest {
             KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
             KeepADBPreferences.setFixedPortConfirmations(context, true, true);
             addWifi(SAE, false);
-            assertTrue(KeepADBFixedPort.networkAllows(context));
+            assertNull(KeepADBFixedPort.networkBlockReason(context));
             addWifi(OPEN, false);
-            assertFalse(KeepADBFixedPort.networkAllows(context));
+            assertNotNull(KeepADBFixedPort.networkBlockReason(context));
         } finally {
             KeepADBOpenNetwork.setProbeForTesting(null);
         }

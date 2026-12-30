@@ -908,7 +908,10 @@
     <string name="fixed_port_reason_refused">Android ने पोर्ट खोलने से इनकार किया।</string>
     <string name="fixed_port_reason_not_verified">पोर्ट ने समय पर जवाब नहीं दिया और वह अब भी खुला हो सकता है।</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB बंद है।</string>
-    <string name="fixed_port_reason_network">यह Wi-Fi भरोसेमंद नहीं है, खुला है या साइन-इन माँगता है।</string>
+    <string name="fixed_port_reason_network">नेटवर्क की जाँच के कारण पोर्ट सक्रिय नहीं हुआ।</string>
+    <string name="fixed_port_reason_identity">KeepADB वाई-फ़ाई नेटवर्क की पहचान नहीं कर सका। KeepADB खुला रखते हुए पोर्ट फिर से सक्रिय करके देखें।</string>
+    <string name="fixed_port_reason_untrusted">यह वाई-फ़ाई नेटवर्क भरोसेमंद के तौर पर दर्ज नहीं है।</string>
+    <string name="fixed_port_reason_open">खुले वाई-फ़ाई नेटवर्क पर फ़िक्स्ड पोर्ट ब्लॉक रहता है।</string>
     <string name="fixed_port_reason_locked">पहले फ़ोन अनलॉक करें।</string>
     <string name="fixed_port_activate">सक्रिय करें</string>
     <string name="fixed_port_pair">कुंजी पेयर करें</string>
@@ -928,7 +931,9 @@
     <string name="fixed_port_pair_waiting">“पेयरिंग कोड से डिवाइस को जोड़ें” खोलें, उसे खुला रहने दें और छह अंकों का कोड यहाँ दर्ज करें।</string>
     <string name="fixed_port_pair_working">फ़िक्स्ड पोर्ट की कुंजी पेयर की जा रही है…</string>
     <string name="fixed_port_pair_failed">पेयरिंग नहीं हुई। पेयरिंग विंडो फिर से खोलें और नया कोड दर्ज करें।</string>
-    <string name="fixed_port_pair_done">कुंजी पेयर हो गई; KeepADB फ़िक्स्ड पोर्ट सक्रिय कर रहा है। पेयर किए गए डिवाइस में इसका नाम “KeepADB-fixed-port” है, फ़िंगरप्रिंट %1$s।</string>
+    <string name="fixed_port_pair_done">कुंजी पेयर हो गई। %1$s पेयर किए गए डिवाइस में इसका नाम “KeepADB-fixed-port” है, फ़िंगरप्रिंट %2$s।</string>
+    <string name="fixed_port_pair_check">फ़िक्स्ड पोर्ट की स्थिति देखने के लिए टैप करें।</string>
+    <string name="fixed_port_pair_skipped">फ़िक्स्ड पोर्ट सक्रिय नहीं हुआ। वजह जानने के लिए टैप करें।</string>
     <string name="fixed_port_channel_name">फ़िक्स्ड TCP पोर्ट की चेतावनियाँ</string>
     <string name="fixed_port_teardown_failed_title">फ़िक्स्ड पोर्ट अब भी खुला हो सकता है</string>
     <string name="fixed_port_teardown_failed_text">KeepADB बिना एन्क्रिप्शन वाला पोर्ट %1$d बंद नहीं कर सका। फ़ोन के रीस्टार्ट होने तक यह खुला रह सकता है। इसे बंद करने के लिए फ़ोन रीस्टार्ट करें।</string>

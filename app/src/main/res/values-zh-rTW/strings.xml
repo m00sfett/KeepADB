@@ -907,7 +907,10 @@
     <string name="fixed_port_reason_refused">Android 拒絕開啟該連接埠。</string>
     <string name="fixed_port_reason_not_verified">連接埠未及時回應，可能仍處於開啟狀態。</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB 已關閉。</string>
-    <string name="fixed_port_reason_network">此 Wi-Fi 未被信任，或是開放網路，或要求登入。</string>
+    <string name="fixed_port_reason_network">網路檢查未通過，無法啟動。</string>
+    <string name="fixed_port_reason_identity">KeepADB 無法辨識此 Wi-Fi 網路。請在 KeepADB 開啟時再次嘗試啟動連接埠。</string>
+    <string name="fixed_port_reason_untrusted">此 Wi-Fi 網路未信任。</string>
+    <string name="fixed_port_reason_open">開放式 Wi-Fi 網路禁止使用固定連接埠。</string>
     <string name="fixed_port_reason_locked">請先將手機解鎖。</string>
     <string name="fixed_port_activate">啟動</string>
     <string name="fixed_port_pair">配對金鑰</string>
@@ -927,7 +930,9 @@
     <string name="fixed_port_pair_waiting">開啟「使用配對碼配對裝置」並保持開啟，然後在此輸入六位數配對碼。</string>
     <string name="fixed_port_pair_working">正在配對固定連接埠金鑰…</string>
     <string name="fixed_port_pair_failed">配對未成功。請重新開啟配對視窗並輸入新的配對碼。</string>
-    <string name="fixed_port_pair_done">金鑰已配對；KeepADB 正在啟動固定連接埠。它在已配對裝置中顯示為「KeepADB-fixed-port」，指紋 %1$s。</string>
+    <string name="fixed_port_pair_done">金鑰已配對。%1$s它在已配對裝置中顯示為「KeepADB-fixed-port」，指紋 %2$s。</string>
+    <string name="fixed_port_pair_check">輕觸即可查看固定連接埠狀態。</string>
+    <string name="fixed_port_pair_skipped">固定連接埠未啟動。輕觸即可查看原因。</string>
     <string name="fixed_port_channel_name">固定 TCP 連接埠警告</string>
     <string name="fixed_port_teardown_failed_title">固定連接埠可能仍處於開啟狀態</string>
     <string name="fixed_port_teardown_failed_text">KeepADB 無法關閉未加密的連接埠 %1$d。在手機重新啟動前它可能一直開啟。請重新啟動手機以關閉它。</string>

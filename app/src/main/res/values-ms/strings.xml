@@ -895,7 +895,10 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="fixed_port_reason_refused">Android enggan membuka port tersebut.</string>
     <string name="fixed_port_reason_not_verified">Port tidak menjawab tepat pada masanya dan mungkin masih terbuka.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB mati.</string>
-    <string name="fixed_port_reason_network">Wi-Fi ini tidak dipercayai, atau terbuka atau meminta log masuk.</string>
+    <string name="fixed_port_reason_network">Semakan rangkaian menghalang pengaktifan.</string>
+    <string name="fixed_port_reason_identity">KeepADB tidak dapat mengenal pasti rangkaian Wi-Fi. Cuba aktifkan port sekali lagi semasa KeepADB dibuka.</string>
+    <string name="fixed_port_reason_untrusted">Rangkaian Wi-Fi ini tidak dipercayai.</string>
+    <string name="fixed_port_reason_open">Port tetap disekat pada rangkaian Wi-Fi terbuka.</string>
     <string name="fixed_port_reason_locked">Buka kunci telefon dahulu.</string>
     <string name="fixed_port_activate">Aktifkan</string>
     <string name="fixed_port_pair">Gandingkan kunci</string>
@@ -915,7 +918,9 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="fixed_port_pair_waiting">Buka “Gandingkan peranti dengan kod gandingan”, biarkannya terbuka dan masukkan kod enam digit di sini.</string>
     <string name="fixed_port_pair_working">Berganding kunci port tetap…</string>
     <string name="fixed_port_pair_failed">Gandingan tidak berjaya. Buka tetingkap gandingan sekali lagi dan masukkan kod baharu.</string>
-    <string name="fixed_port_pair_done">Kunci digandingkan; KeepADB mengaktifkan port tetap. Di bawah peranti digandingkan, ia disenaraikan sebagai “KeepADB-fixed-port”, cap jari %1$s.</string>
+    <string name="fixed_port_pair_done">Kunci digandingkan. %1$s Di bawah peranti digandingkan, ia disenaraikan sebagai “KeepADB-fixed-port”, cap jari %2$s.</string>
+    <string name="fixed_port_pair_check">Ketik untuk menyemak status port tetap.</string>
+    <string name="fixed_port_pair_skipped">Port tetap tidak diaktifkan. Ketik untuk melihat sebabnya.</string>
     <string name="fixed_port_channel_name">Amaran port TCP tetap</string>
     <string name="fixed_port_teardown_failed_title">Port tetap mungkin masih terbuka</string>
     <string name="fixed_port_teardown_failed_text">KeepADB tidak dapat menutup port tidak disulitkan %1$d. Ia mungkin kekal terbuka sehingga telefon dibut semula. But semula telefon untuk menutupnya.</string>

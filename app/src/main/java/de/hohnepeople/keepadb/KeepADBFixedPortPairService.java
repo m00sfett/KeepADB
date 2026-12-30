@@ -25,7 +25,7 @@ import de.hohnepeople.keepadb.selfpair.SelfPairSession;
  * user opens Android's "Pair device with pairing code" dialog and types the six digits into a
  * notification reply (the dialog must stay open, so the app cannot be in front). The session pairs
  * the persistent Keystore key instead of an ephemeral one and sends no command; the grant flow of
- * {@link KeepADBSelfPairService} is not involved. A successful pairing activates the fixed port.
+ * {@link KeepADBSelfPairService} is not involved. A successful pairing requests fixed-port activation.
  *
  * <p>Each run belongs to one pairing generation of {@link KeepADBFixedPort}. "Delete key &amp;
  * disable" or switching the feature off starts a new generation and cancels the run: replies and
@@ -195,9 +195,10 @@ public final class KeepADBFixedPortPairService extends Service {
             return;
         }
         if (accepted) {
-            KeepADBFixedPort.requestActivation(this);
-            // The pairing entry stays listed under Android's paired devices; say which one it is.
-            String text = getString(R.string.fixed_port_pair_done, result.fingerprint);
+            // An accepted request can still fail on the worker. Only the key is confirmed here.
+            String skipped = KeepADBFixedPort.requestActivation(this);
+            int next = skipped == null ? R.string.fixed_port_pair_check : R.string.fixed_port_pair_skipped;
+            String text = getString(R.string.fixed_port_pair_done, getString(next), result.fingerprint);
             release();
             Notification done = builder(text).build();
             KeepADBLockScreen.startForeground(this, NOTIFICATION_ID, done,

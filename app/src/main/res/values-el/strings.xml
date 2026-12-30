@@ -896,7 +896,10 @@
     <string name="fixed_port_reason_refused">Το Android αρνήθηκε να ανοίξει τη θύρα.</string>
     <string name="fixed_port_reason_not_verified">Η θύρα δεν απάντησε εγκαίρως και ενδέχεται να είναι ακόμη ανοιχτή.</string>
     <string name="fixed_port_reason_wifi_adb_off">Το Wifi-ADB είναι ανενεργό.</string>
-    <string name="fixed_port_reason_network">Αυτό το Wi-Fi δεν είναι αξιόπιστο, ή είναι ανοιχτό ή ζητά σύνδεση.</string>
+    <string name="fixed_port_reason_network">Ο έλεγχος δικτύου απέτρεψε την ενεργοποίηση.</string>
+    <string name="fixed_port_reason_identity">Το KeepADB δεν μπόρεσε να αναγνωρίσει το δίκτυο Wi-Fi. Δοκιμάστε ξανά να ενεργοποιήσετε τη θύρα με ανοιχτό το KeepADB.</string>
+    <string name="fixed_port_reason_untrusted">Αυτό το δίκτυο Wi-Fi δεν είναι αξιόπιστο.</string>
+    <string name="fixed_port_reason_open">Η σταθερή θύρα αποκλείεται σε ανοιχτά δίκτυα Wi-Fi.</string>
     <string name="fixed_port_reason_locked">Ξεκλειδώστε πρώτα το τηλέφωνο.</string>
     <string name="fixed_port_activate">Ενεργοποίηση</string>
     <string name="fixed_port_pair">Σύζευξη κλειδιού</string>
@@ -916,7 +919,9 @@
     <string name="fixed_port_pair_waiting">Ανοίξτε τη «Σύζευξη συσκευής με κωδικό σύζευξης», αφήστε την ανοιχτή και εισαγάγετε εδώ τον εξαψήφιο κωδικό.</string>
     <string name="fixed_port_pair_working">Σύζευξη του κλειδιού σταθερής θύρας…</string>
     <string name="fixed_port_pair_failed">Η σύζευξη δεν λειτούργησε. Ανοίξτε ξανά το παράθυρο σύζευξης και εισαγάγετε τον νέο κωδικό.</string>
-    <string name="fixed_port_pair_done">Το κλειδί συζεύχθηκε· το KeepADB ενεργοποιεί τη σταθερή θύρα. Στις συζευγμένες συσκευές εμφανίζεται ως «KeepADB-fixed-port», αποτύπωμα %1$s.</string>
+    <string name="fixed_port_pair_done">Το κλειδί συζεύχθηκε. %1$s Στις συζευγμένες συσκευές εμφανίζεται ως «KeepADB-fixed-port», αποτύπωμα %2$s.</string>
+    <string name="fixed_port_pair_check">Πατήστε για να ελέγξετε την κατάσταση της σταθερής θύρας.</string>
+    <string name="fixed_port_pair_skipped">Η σταθερή θύρα δεν ενεργοποιήθηκε. Πατήστε για να δείτε τον λόγο.</string>
     <string name="fixed_port_channel_name">Προειδοποιήσεις σταθερής θύρας TCP</string>
     <string name="fixed_port_teardown_failed_title">Η σταθερή θύρα ίσως είναι ακόμη ανοιχτή</string>
     <string name="fixed_port_teardown_failed_text">Το KeepADB δεν μπόρεσε να κλείσει τη μη κρυπτογραφημένη θύρα %1$d. Ενδέχεται να παραμείνει ανοιχτή μέχρι να επανεκκινηθεί το τηλέφωνο. Επανεκκινήστε το τηλέφωνο για να την κλείσετε.</string>

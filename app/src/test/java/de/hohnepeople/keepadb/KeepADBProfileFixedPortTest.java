@@ -399,10 +399,10 @@ public class KeepADBProfileFixedPortTest {
 
         assertTrue(KeepADBProfiles.isActive(context, 1));
         assertFalse(engine.calls.contains("tcpip:5555"));
-        assertEquals("recorded through the coordinator", KeepADBFixedPort.REASON_NETWORK,
+        assertEquals("recorded through the coordinator", KeepADBFixedPort.REASON_OPEN,
                 KeepADBFixedPort.lastReason(context));
         assertEquals(context.getString(R.string.profile_fixed_port_skipped_toast,
-                        context.getString(R.string.fixed_port_reason_network)),
+                        context.getString(R.string.fixed_port_reason_open)),
                 ShadowToast.getTextOfLatestToast());
     }
 

@@ -43,7 +43,7 @@ import java.util.function.Supplier;
  * <ul>
  *   <li><b>Activation</b> only on a user action ({@link #requestActivation}), never on its own and
  *       never after a reboot (owner decision 2026-12-02), not while the device is locked (#586),
- *       and only while Wifi-ADB is on in a Wi-Fi that {@link #networkAllows} the port. The
+ *       and only while Wifi-ADB is on and {@link #networkBlockReason} allows the port. The
  *       watcher service is started during the user action and must run in the foreground, and the
  *       "may be open" marker must be on disk, before anything is sent; every condition is checked
  *       again right before each {@code tcpip:} attempt. A failed activation keeps the TLS Wifi-ADB
@@ -67,6 +67,9 @@ final class KeepADBFixedPort {
     /** Reasons for an activation that was not even tried; the engine's are Reason names. */
     static final String REASON_WIFI_ADB_OFF = "WIFI_ADB_OFF";
     static final String REASON_NETWORK = "NETWORK_NOT_ALLOWED";
+    static final String REASON_IDENTITY = "IDENTITY_UNAVAILABLE";
+    static final String REASON_UNTRUSTED = "UNTRUSTED_NETWORK";
+    static final String REASON_OPEN = "OPEN_NETWORK";
     static final String REASON_LOCKED = "DEVICE_LOCKED";
     /** The feature is off, unconfirmed or unpaired (e.g. switched off during an activation). */
     static final String REASON_NOT_ENABLED = "NOT_ENABLED";
@@ -306,8 +309,8 @@ final class KeepADBFixedPort {
     /** Why the fixed port may not be open right now, or {@code null} when it may. */
     static String blockReason(Context app) {
         if (!Boolean.TRUE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return REASON_WIFI_ADB_OFF;
-        if (!KeepADBService.isWifiConnected(app) || !networkAllows(app)) return REASON_NETWORK;
-        return null;
+        if (!KeepADBService.isWifiConnected(app)) return REASON_NETWORK;
+        return networkBlockReason(app);
     }
 
     /**
@@ -319,24 +322,34 @@ final class KeepADBFixedPort {
      * only trusted access points allow the fixed port. An unreadable network fails closed. With a
      * second concurrent Wi-Fi association (#1257), every association must be known to be
      * protected; a trusted access point does not override that.
+     *
+     * @return the reason for refusing this network, or {@code null} if allowed
      */
-    static boolean networkAllows(Context app) {
-        if (KeepADBOpenNetwork.currentRegardlessOfSetting(app) != KeepADBOpenNetwork.Reason.NONE
-                || KeepADBOpenNetwork.concurrentWifiUnsafe(app)) {
-            return false;
+    static String networkBlockReason(Context app) {
+        // Keep the reason from this check. On return to the foreground Android may reveal the
+        // access point again, even though it was unreadable during pairing (#1370).
+        KeepADBOpenNetwork.Reason reason = KeepADBOpenNetwork.currentRegardlessOfSetting(app);
+        if (reason == KeepADBOpenNetwork.Reason.OPEN) return REASON_OPEN;
+        if (reason != KeepADBOpenNetwork.Reason.NONE || KeepADBOpenNetwork.concurrentWifiUnsafe(app)) {
+            return REASON_NETWORK;
         }
         Integer tier = KeepADBOpenNetwork.currentSecurityTier(app);
         boolean knownProtected = tier != null && tier != KeepADBNetworkSecurity.TIER_UNKNOWN
                 && tier != KeepADBNetworkSecurity.TIER_OPEN;
         switch (KeepADBTrustedNetwork.evaluateTrustLists(app)) {
             case TRUSTED_ACCESS_POINT:
-                return true;
+                return null;
             case TRUSTED_NAME:
-                return knownProtected;
+                return knownProtected ? null : REASON_NETWORK;
             case LEGACY_ALL_WIFI:
-                return knownProtected && KeepADBPreferences.isFixedPortAllWifiConfirmed(app);
+                return knownProtected && KeepADBPreferences.isFixedPortAllWifiConfirmed(app)
+                        ? null : REASON_NETWORK;
+            case IDENTITY_UNAVAILABLE:
+                return REASON_IDENTITY;
+            case UNKNOWN_NETWORK:
+                return REASON_UNTRUSTED;
             default:
-                return false;
+                return REASON_NETWORK;
         }
     }
 
@@ -357,9 +370,11 @@ final class KeepADBFixedPort {
      * A user action on the main thread: starts the watcher while the app may still start a
      * foreground service, then activates off the main thread if everything allows it. The result
      * is recorded either way.
+     *
+     * @return the immediate refusal reason, or {@code null} if active or queued
      */
-    static void requestActivation(Context context) {
-        requestActivation(context, null);
+    static String requestActivation(Context context) {
+        return requestActivation(context, null);
     }
 
     /**

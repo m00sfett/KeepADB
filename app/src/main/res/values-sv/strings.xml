@@ -923,7 +923,10 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="fixed_port_reason_refused">Android vägrade öppna porten.</string>
     <string name="fixed_port_reason_not_verified">Porten svarade inte i tid och kan fortfarande vara öppen.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB är av.</string>
-    <string name="fixed_port_reason_network">Det här Wi-Fi-nätverket är inte betrott, eller så är det öppet eller kräver inloggning.</string>
+    <string name="fixed_port_reason_network">Nätverkskontrollen hindrade aktiveringen.</string>
+    <string name="fixed_port_reason_identity">KeepADB kunde inte identifiera wifi-nätverket. Försök aktivera porten igen med KeepADB öppet.</string>
+    <string name="fixed_port_reason_untrusted">Det här wifi-nätverket är inte betrott.</string>
+    <string name="fixed_port_reason_open">Den fasta porten är blockerad på öppna wifi-nätverk.</string>
     <string name="fixed_port_reason_locked">Lås upp telefonen först.</string>
     <string name="fixed_port_activate">Aktivera</string>
     <string name="fixed_port_pair">Parkoppla nyckel</string>
@@ -943,7 +946,9 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="fixed_port_pair_waiting">Öppna ”Parkoppla enhet med parkopplingskod”, låt fönstret vara öppet och ange den sexsiffriga koden här.</string>
     <string name="fixed_port_pair_working">Parkopplar nyckeln för den fasta porten…</string>
     <string name="fixed_port_pair_failed">Parkopplingen fungerade inte. Öppna parkopplingsfönstret igen och ange den nya koden.</string>
-    <string name="fixed_port_pair_done">Nyckeln har parkopplats; KeepADB aktiverar den fasta porten. Under parkopplade enheter listas den som ”KeepADB-fixed-port”, fingeravtryck %1$s.</string>
+    <string name="fixed_port_pair_done">Nyckeln har parkopplats. %1$s Under parkopplade enheter listas den som ”KeepADB-fixed-port”, fingeravtryck %2$s.</string>
+    <string name="fixed_port_pair_check">Tryck för att se den fasta portens status.</string>
+    <string name="fixed_port_pair_skipped">Den fasta porten aktiverades inte. Tryck för att se varför.</string>
     <string name="fixed_port_channel_name">Varningar för fast TCP-port</string>
     <string name="fixed_port_teardown_failed_title">Fast port kan fortfarande vara öppen</string>
     <string name="fixed_port_teardown_failed_text">KeepADB kunde inte stänga den okrypterade porten %1$d. Den kan förbli öppen tills telefonen startas om. Starta om telefonen för att stänga den.</string>

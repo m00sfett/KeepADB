@@ -8,17 +8,24 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.os.Looper;
+import android.widget.TextView;
 
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
 
 import java.lang.reflect.Field;
+import java.util.ArrayDeque;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -34,7 +41,14 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class KeepADBFixedPortPairServiceTest {
+    @Rule
+    public final KeepADBNetworkResetRule networkReset = new KeepADBNetworkResetRule();
+
+    private static final String AP = "aa:bb:cc:dd:ee:10";
+    private final KeepADBFixedPortTest.FakeEngine engine = new KeepADBFixedPortTest.FakeEngine();
     private final Application app = RuntimeEnvironment.getApplication();
+    private SelfPairSession.Result result = new SelfPairSession.Result(
+            SelfPairSession.Failure.WRONG_CODE, null);
     private int created;
     private int started;
     private int stopped;
@@ -60,7 +74,7 @@ public class KeepADBFixedPortPairServiceTest {
                 @Override
                 public SelfPairSession.Result pair(String code) {
                     paired++;
-                    return new SelfPairSession.Result(SelfPairSession.Failure.WRONG_CODE, null);
+                    return result;
                 }
             };
         });
@@ -71,6 +85,10 @@ public class KeepADBFixedPortPairServiceTest {
     public void tearDown() {
         KeepADBFixedPortPairService.setSeamsForTesting(null);
         service.onDestroy();
+        KeepADBFixedPort.setForTesting(null, null);
+        KeepADBFixedPort.setWatcherForTesting(null);
+        KeepADBOpenNetwork.setProbeForTesting(null);
+        KeepADB.resetForTesting();
     }
 
     @Test
@@ -149,6 +167,123 @@ public class KeepADBFixedPortPairServiceTest {
         assertEquals(1, stopped);
         assertFalse(KeepADBFixedPortPairService.isRunning());
         assertTrue(shadowOf(service).isStoppedBySelf());
+    }
+
+    private void preparePairing() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
+        KeepADBFixedPort.setForTesting(engine, Runnable::run);
+        KeepADBFixedPort.setWatcherForTesting(new KeepADBFixedPortTest.FakeWatcher());
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        KeepADBOpenNetwork.setProbeForTesting(KeepADBFixedPortTest.PROTECTED);
+        KeepADBTrustedNetwork.setMode(app, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(app, AP, "Home");
+        KeepADBPreferences.setFixedPortEnabled(app, true);
+        KeepADBPreferences.setFixedPortConfirmations(app, true, false);
+        result = new SelfPairSession.Result(null, "AA:BB:CC");
+        begin();
+    }
+
+    private void connect(String bssid) {
+        shadowOf(app.getSystemService(WifiManager.class))
+                .setConnectionInfo(new WifiInfo.Builder().setBssid(bssid).build());
+    }
+
+    private void completePairing() {
+        service.onCode("123456");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(KeepADBPreferences.isFixedPortPaired(app));
+        assertTrue(notificationText().contains("KeepADB-fixed-port"));
+        assertTrue(notificationText().contains("AA:BB:CC"));
+    }
+
+    private void assertSkipped(String reason) {
+        completePairing();
+        assertTrue(engine.calls.isEmpty());
+        assertFalse(KeepADBFixedPort.portMayBeOpen(app));
+        assertEquals(reason, KeepADBFixedPort.lastReason(app));
+        assertTrue(notificationText(), notificationText().startsWith(
+                "Key paired. The fixed port was not activated. Tap to see why."));
+    }
+
+    @Test
+    public void unreadableDuringPairing_returningToSettingsNeedsAnExplicitRetry() {
+        preparePairing();
+        connect("02:00:00:00:00:00");
+        assertSkipped("IDENTITY_UNAVAILABLE");
+
+        connect(AP);
+        Notification done = shadowOf(app.getSystemService(NotificationManager.class))
+                .getNotification(KeepADBFixedPortPairService.NOTIFICATION_ID);
+        Intent open = shadowOf(done.contentIntent).getSavedIntent();
+        assertEquals(SettingsActivity.class.getName(), open.getComponent().getClassName());
+        assertTrue(open.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, false));
+        try (var controller = Robolectric.buildActivity(SettingsActivity.class, open).setup()) {
+            SettingsActivity settings = controller.get();
+            TextView status = settings.findViewById(R.id.settings_fixed_port_status);
+            assertTrue(status.getText().toString().contains("could not identify"));
+            assertTrue(engine.calls.isEmpty());
+            settings.findViewById(R.id.settings_fixed_port_activate).performClick();
+            assertTrue(engine.calls.contains("tcpip:5555"));
+        }
+    }
+
+    @Test
+    public void untrustedDuringPairing_keyIsKeptButPortIsSkipped() {
+        preparePairing();
+        connect("aa:bb:cc:dd:ee:20");
+        assertSkipped("UNTRUSTED_NETWORK");
+    }
+
+    @Test
+    public void openDuringPairing_evenATrustedAccessPointIsRefused() {
+        preparePairing();
+        connect(AP);
+        KeepADBOpenNetwork.setProbeForTesting(
+                KeepADBFixedPortTest.probe(KeepADBNetworkSecurity.TIER_OPEN, false));
+        assertSkipped("OPEN_NETWORK");
+    }
+
+    @Test
+    public void blockedAccessPointCannotBeActivatedEvenAfterPairing() {
+        preparePairing();
+        connect(AP);
+        KeepADBNetworkBlocklist.blockBssid(app, AP);
+        assertSkipped(KeepADBFixedPort.REASON_NETWORK);
+    }
+
+    @Test
+    public void trustedDuringPairing_activatesWithoutPromisingSuccessInTheNotification() {
+        preparePairing();
+        connect(AP);
+        completePairing();
+        assertTrue(engine.calls.contains("tcpip:5555"));
+        assertTrue(KeepADBFixedPort.isActive(app));
+        assertTrue(notificationText().contains(app.getString(R.string.fixed_port_pair_check)));
+    }
+
+    @Test
+    public void lockedDuringPairing_doesNotAnnounceActivation() {
+        preparePairing();
+        connect(AP);
+        shadowOf(app.getSystemService(KeyguardManager.class)).setIsDeviceLocked(true);
+        assertSkipped(KeepADBFixedPort.REASON_LOCKED);
+    }
+
+    @Test
+    public void trustedDuringPairing_queuedActivationCanStillLoseTrust() {
+        preparePairing();
+        connect(AP);
+        ArrayDeque<Runnable> work = new ArrayDeque<>();
+        KeepADBFixedPort.setForTesting(engine, work::add, Runnable::run);
+        completePairing();
+        assertTrue(KeepADBFixedPort.isActivating());
+        assertTrue(notificationText(), notificationText().startsWith(
+                "Key paired. Tap to check the fixed port status."));
+        connect("aa:bb:cc:dd:ee:20");
+        work.remove().run();
+        assertTrue(engine.calls.isEmpty());
+        assertEquals("UNTRUSTED_NETWORK", KeepADBFixedPort.lastReason(app));
     }
 
     private void begin() {

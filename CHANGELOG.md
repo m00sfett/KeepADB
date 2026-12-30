@@ -38,6 +38,14 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.18.1] - Unreleased
+
+### Fixed
+
+- After pairing the fixed TCP port key, report a skipped activation and link to the port status.
+  Distinguish an unreadable Wi-Fi identity from an untrusted or open network. Returning to Settings
+  never retries activation automatically (#1370).
+
 ## [1.18.0] - 2026-12-30
 
 ### Added
