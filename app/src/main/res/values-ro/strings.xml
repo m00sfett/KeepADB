@@ -927,7 +927,10 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="fixed_port_reason_refused">Android a refuzat să deschidă portul.</string>
     <string name="fixed_port_reason_not_verified">Portul nu a răspuns la timp și este posibil să fie încă deschis.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB este oprit.</string>
-    <string name="fixed_port_reason_network">Această rețea Wi-Fi nu este de încredere, este deschisă sau solicită autentificare.</string>
+    <string name="fixed_port_reason_network">Verifică autentificarea Wi-Fi și regulile rețelei.</string>
+    <string name="fixed_port_reason_identity">KeepADB nu a putut identifica rețeaua Wi-Fi. Încearcă din nou să activezi portul cu aplicația KeepADB deschisă.</string>
+    <string name="fixed_port_reason_untrusted">Această rețea Wi-Fi nu este de încredere.</string>
+    <string name="fixed_port_reason_open">Portul fix este blocat în rețelele Wi-Fi deschise.</string>
     <string name="fixed_port_reason_locked">Deblochează mai întâi telefonul.</string>
     <string name="fixed_port_activate">Activează</string>
     <string name="fixed_port_pair">Asociază cheia</string>
@@ -947,7 +950,9 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="fixed_port_pair_waiting">Deschide „Asociază dispozitivul cu un cod de asociere”, lasă fereastra deschisă și introdu aici codul de șase cifre.</string>
     <string name="fixed_port_pair_working">Se asociază cheia pentru portul fix…</string>
     <string name="fixed_port_pair_failed">Asocierea nu a funcționat. Deschide din nou fereastra de asociere și introdu codul nou.</string>
-    <string name="fixed_port_pair_done">Cheie asociată; KeepADB activează portul fix. La dispozitive asociate apare ca „KeepADB-fixed-port”, amprentă %1$s.</string>
+    <string name="fixed_port_pair_done">Cheie asociată. %1$s La dispozitive asociate apare ca „KeepADB-fixed-port”, amprentă %2$s.</string>
+    <string name="fixed_port_pair_check">Atinge pentru a verifica starea portului fix.</string>
+    <string name="fixed_port_pair_skipped">Portul fix nu a fost activat. Atinge pentru a vedea motivul.</string>
     <string name="fixed_port_channel_name">Avertismente port TCP fix</string>
     <string name="fixed_port_teardown_failed_title">Portul fix poate fi încă deschis</string>
     <string name="fixed_port_teardown_failed_text">KeepADB nu a putut închide portul necriptat %1$d. Acesta poate rămâne deschis până la repornirea telefonului. Repornește telefonul pentru a-l închide.</string>
@@ -1001,6 +1006,8 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="profile_fixed_port_confirm_prompt">Tastează numărul portului %1$d pentru a-l confirma pentru acest profil. Pornirea profilului nu va mai întreba.</string>
     <string name="profile_fixed_port_no_timer_warning">Acest profil nu are cronometru: portul fix necriptat rămâne deschis până când oprești profilul sau Wifi-ADB se oprește.</string>
     <string name="profile_fixed_port_skipped_toast">Profil pornit fără portul fix. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi neidentificat. Apasă „%1$s” în KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port închis. Verifică accesul și regulile Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirmă mai întâi portul fix în ecranul profilului.</string>
     <string name="profile_fixed_port_reason_off">Portul TCP fix este oprit în Setări.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive nu a putut porni în fundal. Exclude KeepADB de la optimizarea bateriei sau deschide aplicația.</string>

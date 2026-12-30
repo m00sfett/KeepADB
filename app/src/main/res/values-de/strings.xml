@@ -911,7 +911,10 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_reason_refused">Android hat das Öffnen des Ports abgelehnt.</string>
     <string name="fixed_port_reason_not_verified">Der Port hat nicht rechtzeitig geantwortet und ist eventuell noch offen.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB ist aus.</string>
-    <string name="fixed_port_reason_network">Dieses WLAN ist nicht vertraut, offen oder verlangt eine Anmeldung.</string>
+    <string name="fixed_port_reason_network">Prüfe die WLAN-Anmeldung und die Netzwerkregeln.</string>
+    <string name="fixed_port_reason_identity">KeepADB konnte das WLAN nicht erkennen. Versuche die Aktivierung erneut, während KeepADB geöffnet ist.</string>
+    <string name="fixed_port_reason_untrusted">Dieses WLAN ist nicht vertraut.</string>
+    <string name="fixed_port_reason_open">Der feste Port ist in offenen WLANs gesperrt.</string>
     <string name="fixed_port_reason_locked">Entsperre zuerst das Telefon.</string>
     <string name="fixed_port_activate">Aktivieren</string>
     <string name="fixed_port_pair">Schlüssel koppeln</string>
@@ -931,7 +934,9 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_pair_waiting">Öffne „Gerät über einen Kopplungscode koppeln“, lass das Fenster offen und gib hier den sechsstelligen Code ein.</string>
     <string name="fixed_port_pair_working">Schlüssel für den festen Port wird gekoppelt…</string>
     <string name="fixed_port_pair_failed">Die Kopplung hat nicht geklappt. Öffne das Kopplungsfenster erneut und gib den neuen Code ein.</string>
-    <string name="fixed_port_pair_done">Schlüssel gekoppelt; KeepADB aktiviert den festen Port. Unter den gekoppelten Geräten heißt er „KeepADB-fixed-port“, Fingerabdruck %1$s.</string>
+    <string name="fixed_port_pair_done">Schlüssel gekoppelt. %1$s Unter den gekoppelten Geräten heißt er „KeepADB-fixed-port“, Fingerabdruck %2$s.</string>
+    <string name="fixed_port_pair_check">Tippe hier, um den Status des festen Ports zu prüfen.</string>
+    <string name="fixed_port_pair_skipped">Der feste Port wurde nicht aktiviert. Tippe hier, um den Grund zu sehen.</string>
     <string name="fixed_port_channel_name">Warnungen zum festen TCP-Port</string>
     <string name="fixed_port_teardown_failed_title">Fester Port ist eventuell noch offen</string>
     <string name="fixed_port_teardown_failed_text">KeepADB konnte den unverschlüsselten Port %1$d nicht schließen. Er kann bis zum Neustart des Telefons offen bleiben. Starte das Telefon neu, um ihn zu schließen.</string>
@@ -984,6 +989,8 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="profile_fixed_port_confirm_prompt">Gib die Portnummer %1$d ein, um sie für dieses Profil zu bestätigen. Beim Einschalten des Profils wird nicht noch einmal gefragt.</string>
     <string name="profile_fixed_port_no_timer_warning">Dieses Profil hat keinen Timer: Der unverschlüsselte feste Port bleibt offen, bis du das Profil ausschaltest oder Wifi-ADB ausgeht.</string>
     <string name="profile_fixed_port_skipped_toast">Profil an, ohne festen Port. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">WLAN unbekannt. „%1$s“ in KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port aus. WLAN-Anmeldung und Regeln prüfen.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Bestätige den festen Port zuerst im Profil.</string>
     <string name="profile_fixed_port_reason_off">Der feste TCP-Port ist in den Einstellungen aus.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive konnte im Hintergrund nicht starten. Nimm KeepADB von der Akkuoptimierung aus oder öffne die App.</string>

@@ -899,7 +899,10 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="fixed_port_reason_refused">Android kieltäytyi avaamasta porttia.</string>
     <string name="fixed_port_reason_not_verified">Portti ei vastannut ajoissa ja saattaa olla yhä auki.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB on pois päältä.</string>
-    <string name="fixed_port_reason_network">Tämä Wi-Fi-verkko ei ole luotettu, se on avoin tai se pyytää kirjautumista.</string>
+    <string name="fixed_port_reason_network">Tarkista Wi-Fi-kirjautuminen ja verkkosäännöt.</string>
+    <string name="fixed_port_reason_identity">KeepADB ei tunnistanut Wi-Fi-verkkoa. Yritä aktivoida portti uudelleen, kun KeepADB on auki.</string>
+    <string name="fixed_port_reason_untrusted">Tämä Wi-Fi-verkko ei ole luotettu.</string>
+    <string name="fixed_port_reason_open">Kiinteä portti on estetty avoimissa Wi-Fi-verkoissa.</string>
     <string name="fixed_port_reason_locked">Avaa puhelimen lukitus ensin.</string>
     <string name="fixed_port_activate">Aktivoi</string>
     <string name="fixed_port_pair">Parita avain</string>
@@ -919,7 +922,9 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="fixed_port_pair_waiting">Avaa ”Yhdistä laite pariliitoskoodilla”, jätä se auki ja syötä kuusinumeroinen koodi tähän.</string>
     <string name="fixed_port_pair_working">Paritetaan kiinteän portin avainta…</string>
     <string name="fixed_port_pair_failed">Pariliitos epäonnistui. Avaa pariliitosikkuna uudelleen ja syötä uusi koodi.</string>
-    <string name="fixed_port_pair_done">Avain paritettu; KeepADB aktivoi kiinteän portin. Paritetuissa laitteissa se näkyy nimellä ”KeepADB-fixed-port”, sormenjälki %1$s.</string>
+    <string name="fixed_port_pair_done">Avain paritettu. %1$s Paritetuissa laitteissa se näkyy nimellä ”KeepADB-fixed-port”, sormenjälki %2$s.</string>
+    <string name="fixed_port_pair_check">Tarkista kiinteän portin tila napauttamalla.</string>
+    <string name="fixed_port_pair_skipped">Kiinteää porttia ei aktivoitu. Näytä syy napauttamalla.</string>
     <string name="fixed_port_channel_name">Kiinteän TCP-portin varoitukset</string>
     <string name="fixed_port_teardown_failed_title">Kiinteä portti saattaa olla yhä auki</string>
     <string name="fixed_port_teardown_failed_text">KeepADB ei voinut sulkea salaamatonta porttia %1$d. Se saattaa pysyä auki puhelimen uudelleenkäynnistykseen asti. Sulje se käynnistämällä puhelin uudelleen.</string>
@@ -971,6 +976,8 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="profile_fixed_port_confirm_prompt">Vahvista portti %1$d tälle profiilille kirjoittamalla porttinumero. Profiilia käynnistettäessä ei enää kysytä uudelleen.</string>
     <string name="profile_fixed_port_no_timer_warning">Tällä profiililla ei ole ajastinta: salaamaton kiinteä portti pysyy auki, kunnes kytket profiilin pois tai Wifi-ADB sammuu.</string>
     <string name="profile_fixed_port_skipped_toast">Profiili päällä ilman kiinteää porttia. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Tuntematon Wi-Fi. Valitse ”%1$s” KeepADB:ssä.</string>
+    <string name="profile_fixed_port_network_toast">Portti kiinni. Tarkista Wi-Fi-kirjautuminen ja säännöt.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Vahvista ensin kiinteä portti profiilinäytössä.</string>
     <string name="profile_fixed_port_reason_off">Kiinteä TCP-portti on pois päältä asetuksissa.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive ei voinut käynnistyä taustalla. Vapauta KeepADB akun optimoinnista tai avaa sovellus.</string>

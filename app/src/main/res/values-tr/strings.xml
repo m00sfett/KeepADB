@@ -911,7 +911,10 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_reason_refused">Android bağlantı noktasını açmayı reddetti.</string>
     <string name="fixed_port_reason_not_verified">Bağlantı noktası zamanında yanıt vermedi ve hâlâ açık olabilir.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB kapalı.</string>
-    <string name="fixed_port_reason_network">Bu Wi-Fi güvenilen bir ağ değil, açık bir ağ ya da oturum açma istiyor.</string>
+    <string name="fixed_port_reason_network">Wi-Fi oturumunu ve ağ kurallarını kontrol edin.</string>
+    <string name="fixed_port_reason_identity">KeepADB Wi-Fi ağını tanımlayamadı. KeepADB açıkken bağlantı noktasını tekrar etkinleştirmeyi deneyin.</string>
+    <string name="fixed_port_reason_untrusted">Bu Wi-Fi ağı güvenilir olarak işaretlenmemiş.</string>
+    <string name="fixed_port_reason_open">Açık Wi-Fi ağlarında sabit bağlantı noktası engellenir.</string>
     <string name="fixed_port_reason_locked">Önce telefonun kilidini açın.</string>
     <string name="fixed_port_activate">Etkinleştir</string>
     <string name="fixed_port_pair">Anahtarı eşle</string>
@@ -931,7 +934,9 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_pair_waiting">“Cihazı eşleme koduyla eşle”yi açın, açık bırakın ve altı haneli kodu buraya girin.</string>
     <string name="fixed_port_pair_working">Sabit bağlantı noktası anahtarı eşleniyor…</string>
     <string name="fixed_port_pair_failed">Eşleme olmadı. Eşleme penceresini yeniden açın ve yeni kodu girin.</string>
-    <string name="fixed_port_pair_done">Anahtar eşlendi; KeepADB sabit bağlantı noktasını etkinleştiriyor. Eşlenen cihazlarda “KeepADB-fixed-port” olarak görünür, parmak izi %1$s.</string>
+    <string name="fixed_port_pair_done">Anahtar eşlendi. %1$s Eşlenen cihazlarda “KeepADB-fixed-port” olarak görünür, parmak izi %2$s.</string>
+    <string name="fixed_port_pair_check">Sabit bağlantı noktasının durumunu görmek için dokunun.</string>
+    <string name="fixed_port_pair_skipped">Sabit bağlantı noktası etkinleştirilmedi. Nedenini görmek için dokunun.</string>
     <string name="fixed_port_channel_name">Sabit TCP bağlantı noktası uyarıları</string>
     <string name="fixed_port_teardown_failed_title">Sabit bağlantı noktası hâlâ açık olabilir</string>
     <string name="fixed_port_teardown_failed_text">KeepADB şifresiz %1$d numaralı bağlantı noktasını kapatamadı. Telefon yeniden başlayana kadar açık kalabilir. Kapatmak için telefonu yeniden başlatın.</string>
@@ -984,6 +989,8 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="profile_fixed_port_confirm_prompt">Bu profil için onaylamak üzere bağlantı noktası numarası %1$d değerini yazın. Profili açarken bir daha sorulmaz.</string>
     <string name="profile_fixed_port_no_timer_warning">Bu profilin zamanlayıcısı yok: şifrelenmemiş sabit bağlantı noktası, profili kapatana veya Wifi-ADB kapanana kadar açık kalır.</string>
     <string name="profile_fixed_port_skipped_toast">Profil sabit bağlantı noktası olmadan açıldı. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi tanınmadı. KeepADB’de “%1$s”.</string>
+    <string name="profile_fixed_port_network_toast">Port kapalı. Wi-Fi girişini ve kuralları kontrol et.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Önce profil ekranında sabit bağlantı noktasını onaylayın.</string>
     <string name="profile_fixed_port_reason_off">Sabit TCP bağlantı noktası Ayarlar’da kapalı.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive arka planda başlatılamadı. KeepADB\'yi pil optimizasyonundan muaf tutun veya uygulamayı açın.</string>

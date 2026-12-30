@@ -915,7 +915,10 @@
     <string name="fixed_port_reason_refused">رفض Android فتح المنفذ.</string>
     <string name="fixed_port_reason_not_verified">لم يستجب المنفذ في الوقت المناسب وقد يكون لا يزال مفتوحًا.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB متوقف.</string>
-    <string name="fixed_port_reason_network">شبكة Wi-Fi هذه غير موثوقة، أو مفتوحة، أو تطلب تسجيل الدخول.</string>
+    <string name="fixed_port_reason_network">تحقّق من تسجيل الدخول إلى Wi-Fi وقواعد الشبكة.</string>
+    <string name="fixed_port_reason_identity">تعذّر على KeepADB التعرّف على شبكة Wi-Fi. حاول تفعيل المنفذ مجددًا مع إبقاء KeepADB مفتوحًا.</string>
+    <string name="fixed_port_reason_untrusted">شبكة Wi-Fi هذه غير موثوق بها.</string>
+    <string name="fixed_port_reason_open">المنفذ الثابت محظور على شبكات Wi-Fi المفتوحة.</string>
     <string name="fixed_port_reason_locked">افتح قفل الهاتف أولًا.</string>
     <string name="fixed_port_activate">تفعيل</string>
     <string name="fixed_port_pair">إقران المفتاح</string>
@@ -935,7 +938,9 @@
     <string name="fixed_port_pair_waiting">افتح «إقران الجهاز باستخدام رمز الإقران» واتركه مفتوحًا، ثم أدخل الرمز المكون من ستة أرقام هنا.</string>
     <string name="fixed_port_pair_working">جارٍ إقران مفتاح المنفذ الثابت…</string>
     <string name="fixed_port_pair_failed">لم ينجح الإقران. افتح نافذة الإقران مرة أخرى وأدخل الرمز الجديد.</string>
-    <string name="fixed_port_pair_done">تم إقران المفتاح؛ يفعّل KeepADB المنفذ الثابت. يظهر ضمن الأجهزة المقترنة باسم «KeepADB-fixed-port»، والبصمة %1$s.</string>
+    <string name="fixed_port_pair_done">تم إقران المفتاح. %1$s يظهر ضمن الأجهزة المقترنة باسم «KeepADB-fixed-port»، والبصمة %2$s.</string>
+    <string name="fixed_port_pair_check">انقر للتحقق من حالة المنفذ الثابت.</string>
+    <string name="fixed_port_pair_skipped">لم يُفعّل المنفذ الثابت. انقر لمعرفة السبب.</string>
     <string name="fixed_port_channel_name">تحذيرات منفذ TCP الثابت</string>
     <string name="fixed_port_teardown_failed_title">قد يكون المنفذ الثابت لا يزال مفتوحًا</string>
     <string name="fixed_port_teardown_failed_text">تعذّر على KeepADB إغلاق المنفذ غير المشفر %1$d. قد يبقى مفتوحًا حتى إعادة تشغيل الهاتف. أعد تشغيل الهاتف لإغلاقه.</string>
@@ -988,6 +993,8 @@
     <string name="profile_fixed_port_confirm_prompt">اكتب رقم المنفذ %1$d لتأكيده لهذا الملف الشخصي. لن يُطلب ذلك مرة أخرى عند تشغيل الملف الشخصي.</string>
     <string name="profile_fixed_port_no_timer_warning">لا يحتوي هذا الملف الشخصي على مؤقت: يبقى المنفذ الثابت غير المشفر مفتوحًا حتى توقف الملف الشخصي أو يتوقف Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">تم تشغيل الملف الشخصي دون المنفذ الثابت. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi غير معروف. اضغط «%1$s» في KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">المنفذ مغلق. تحقق من دخول Wi-Fi وقواعده.</string>
     <string name="profile_fixed_port_reason_unconfirmed">أكّد المنفذ الثابت أولًا في شاشة الملف الشخصي.</string>
     <string name="profile_fixed_port_reason_off">منفذ TCP الثابت متوقف في الإعدادات.</string>
     <string name="keep_alive_background_start_refused_toast">تعذّر بدء Keep-Alive في الخلفية. استثنِ KeepADB من تحسين البطارية أو افتح التطبيق.</string>

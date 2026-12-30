@@ -911,7 +911,10 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_reason_refused">Android weigerde de poort te openen.</string>
     <string name="fixed_port_reason_not_verified">De poort antwoordde niet op tijd en is misschien nog open.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB staat uit.</string>
-    <string name="fixed_port_reason_network">Deze wifi is niet vertrouwd, is open of vraagt om in te loggen.</string>
+    <string name="fixed_port_reason_network">Controleer de wifi-aanmelding en de netwerkregels.</string>
+    <string name="fixed_port_reason_identity">KeepADB kon het wifi-netwerk niet herkennen. Probeer de poort opnieuw te activeren terwijl KeepADB open is.</string>
+    <string name="fixed_port_reason_untrusted">Dit wifi-netwerk is niet vertrouwd.</string>
+    <string name="fixed_port_reason_open">De vaste poort is geblokkeerd op open wifi-netwerken.</string>
     <string name="fixed_port_reason_locked">Ontgrendel eerst de telefoon.</string>
     <string name="fixed_port_activate">Activeren</string>
     <string name="fixed_port_pair">Sleutel koppelen</string>
@@ -931,7 +934,9 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_pair_waiting">Open “Apparaat koppelen met koppelingscode”, laat het open en voer hier de zescijferige code in.</string>
     <string name="fixed_port_pair_working">Sleutel voor de vaste poort wordt gekoppeld…</string>
     <string name="fixed_port_pair_failed">Koppelen is niet gelukt. Open het koppelingsvenster opnieuw en voer de nieuwe code in.</string>
-    <string name="fixed_port_pair_done">Sleutel gekoppeld; KeepADB activeert de vaste poort. Bij gekoppelde apparaten staat hij als “KeepADB-fixed-port”, vingerafdruk %1$s.</string>
+    <string name="fixed_port_pair_done">Sleutel gekoppeld. %1$s Bij gekoppelde apparaten staat hij als “KeepADB-fixed-port”, vingerafdruk %2$s.</string>
+    <string name="fixed_port_pair_check">Tik om de status van de vaste poort te bekijken.</string>
+    <string name="fixed_port_pair_skipped">De vaste poort is niet geactiveerd. Tik om te zien waarom.</string>
     <string name="fixed_port_channel_name">Waarschuwingen vaste TCP-poort</string>
     <string name="fixed_port_teardown_failed_title">Vaste poort is misschien nog open</string>
     <string name="fixed_port_teardown_failed_text">KeepADB kon de onversleutelde poort %1$d niet sluiten. Hij kan open blijven tot de telefoon opnieuw opstart. Start de telefoon opnieuw op om hem te sluiten.</string>
@@ -984,6 +989,8 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="profile_fixed_port_confirm_prompt">Typ het poortnummer %1$d om het voor dit profiel te bevestigen. Bij het aanzetten van het profiel wordt het niet opnieuw gevraagd.</string>
     <string name="profile_fixed_port_no_timer_warning">Dit profiel heeft geen timer: de onversleutelde vaste poort blijft open tot je het profiel uitzet of Wifi-ADB uitgaat.</string>
     <string name="profile_fixed_port_skipped_toast">Profiel aan zonder de vaste poort. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wifi onbekend. Tik op ‘%1$s’ in KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Poort dicht. Controleer wifi-aanmelding en regels.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Bevestig eerst de vaste poort in het profielscherm.</string>
     <string name="profile_fixed_port_reason_off">De vaste TCP-poort staat uit in Instellingen.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive kon niet op de achtergrond starten. Zonder KeepADB uit van batterijoptimalisatie of open de app.</string>

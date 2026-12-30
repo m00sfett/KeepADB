@@ -910,7 +910,10 @@
     <string name="fixed_port_reason_refused">Android がポートを開くことを拒否しました。</string>
     <string name="fixed_port_reason_not_verified">ポートが時間内に応答せず、まだ開いている可能性があります。</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB はオフです。</string>
-    <string name="fixed_port_reason_network">この Wi-Fi は信頼していないか、オープンかログインが必要です。</string>
+    <string name="fixed_port_reason_network">Wi-Fi のログインとネットワークルールを確認してください。</string>
+    <string name="fixed_port_reason_identity">KeepADB が Wi-Fi ネットワークを識別できませんでした。KeepADB を開いたまま、もう一度ポートを有効にしてみてください。</string>
+    <string name="fixed_port_reason_untrusted">この Wi-Fi ネットワークは信頼されていません。</string>
+    <string name="fixed_port_reason_open">オープン Wi-Fi では固定ポートがブロックされます。</string>
     <string name="fixed_port_reason_locked">先に端末のロックを解除してください。</string>
     <string name="fixed_port_activate">有効にする</string>
     <string name="fixed_port_pair">鍵をペア設定</string>
@@ -930,7 +933,9 @@
     <string name="fixed_port_pair_waiting">「ペア設定コードによるデバイスのペア設定」を開いたままにし、6 桁のコードをここに入力してください。</string>
     <string name="fixed_port_pair_working">固定ポートの鍵をペア設定しています…</string>
     <string name="fixed_port_pair_failed">ペア設定できませんでした。ペア設定ウィンドウをもう一度開き、新しいコードを入力してください。</string>
-    <string name="fixed_port_pair_done">鍵をペア設定しました。KeepADB が固定ポートを有効にします。ペア設定済みデバイスでは「KeepADB-fixed-port」と表示されます。フィンガープリント %1$s。</string>
+    <string name="fixed_port_pair_done">鍵をペア設定しました。%1$sペア設定済みデバイスでは「KeepADB-fixed-port」と表示されます。フィンガープリント %2$s。</string>
+    <string name="fixed_port_pair_check">タップして固定ポートの状態を確認してください。</string>
+    <string name="fixed_port_pair_skipped">固定ポートは有効になりませんでした。タップして理由を確認してください。</string>
     <string name="fixed_port_channel_name">固定 TCP ポートの警告</string>
     <string name="fixed_port_teardown_failed_title">固定ポートがまだ開いている可能性があります</string>
     <string name="fixed_port_teardown_failed_text">KeepADB は暗号化されないポート %1$d を閉じられませんでした。端末を再起動するまで開いたままの可能性があります。閉じるには端末を再起動してください。</string>
@@ -983,6 +988,8 @@
     <string name="profile_fixed_port_confirm_prompt">このプロファイルで確認するには、ポート番号 %1$d を入力してください。プロファイルをオンにするときに再び尋ねることはありません。</string>
     <string name="profile_fixed_port_no_timer_warning">このプロファイルにはタイマーがありません。暗号化されていない固定ポートは、プロファイルをオフにするか Wifi-ADB がオフになるまで開いたままです。</string>
     <string name="profile_fixed_port_skipped_toast">固定ポートなしでプロファイルをオンにしました。%1$s</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi を識別できません。KeepADB で「%1$s」。</string>
+    <string name="profile_fixed_port_network_toast">ポートは閉じています。Wi-Fi のログインとルールを確認。</string>
     <string name="profile_fixed_port_reason_unconfirmed">先にプロファイル画面で固定ポートを確認してください。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP ポートは設定でオフになっています。</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive をバックグラウンドで開始できませんでした。KeepADB をバッテリー最適化の対象外にするか、アプリを開いてください。</string>

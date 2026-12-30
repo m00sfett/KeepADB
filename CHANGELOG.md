@@ -52,7 +52,23 @@ are retrospective issue-version records and were never published as separate rel
 
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
 - The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
-- KeepADB could freeze when a recovery restart of Wifi-ADB in the background met a redraw of the open home screen: each waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it.
+
+## [1.18.1] - Unreleased
+
+### Fixed
+
+- After pairing the fixed TCP port key, report a skipped activation and link to the port status.
+  Distinguish an unreadable Wi-Fi identity from an untrusted or open network. Returning to Settings
+  never retries activation automatically (#1370).
+- Dismiss the pairing result on tap and clear a skipped activation message when the fixed port
+  is successfully activated later, without removing a new pairing prompt (#1379).
+- Shorten the profile message when KeepADB cannot identify the Wi-Fi network and name the
+  button to retry fixed-port activation (#1380).
+- Suggest checking Wi-Fi sign-in and network rules when the fixed-port check cannot give a more
+  specific explanation. Use a separate compact message on the profile tile (#1381).
+- Prevent a freeze when a background restart of Wifi-ADB met a redraw of the open home screen: each
+  waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it
+  (#1456).
 
 ## [1.18.0] - 2026-12-30
 
