@@ -98,6 +98,7 @@ public class KeepADBEndpointCopyTest {
     public void tappingTheRowCopiesTheCommandAndTheClipIsNotFlaggedWithoutPrivacy() throws Exception {
         MainActivity activity = open();
         endpointListener().onEndpoint("192.0.2.10", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         View row = activity.findViewById(R.id.endpoint_row);
         assertEquals("Port 40123 @ 192.0.2.10",
@@ -119,6 +120,7 @@ public class KeepADBEndpointCopyTest {
         KeepADBPreferences.setAppPrivacyEnabled(context, true);
         MainActivity activity = open();
         endpointListener().onEndpoint("192.0.2.10", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         String shown = ((TextView) activity.findViewById(R.id.endpoint)).getText().toString();
         assertEquals("Port 40123 @ 192.*.*.*", shown);
@@ -133,6 +135,7 @@ public class KeepADBEndpointCopyTest {
     public void anIpv6EndpointIsBracketedInTheRowAndInTheCommand() throws Exception {
         MainActivity activity = open();
         endpointListener().onEndpoint("fe80::1", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         assertEquals("Port 40123 @ [fe80::1]",
                 ((TextView) activity.findViewById(R.id.endpoint)).getText().toString());
@@ -153,8 +156,10 @@ public class KeepADBEndpointCopyTest {
 
         // An address that goes away takes the tap target with it.
         endpointListener().onEndpoint("192.0.2.10", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
         assertTrue(row.isClickable());
         endpointListener().onUnavailable();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
         assertFalse(row.isClickable());
         assertEquals(View.GONE, activity.findViewById(R.id.endpoint_copy_icon).getVisibility());
     }
@@ -163,6 +168,7 @@ public class KeepADBEndpointCopyTest {
     public void talkBackAnnouncesTheRowAsACopyActionWithoutRewritingItsText() throws Exception {
         MainActivity activity = open();
         endpointListener().onEndpoint("192.0.2.10", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         View row = activity.findViewById(R.id.endpoint_row);
         AccessibilityNodeInfo info = row.createAccessibilityNodeInfo();
@@ -182,6 +188,7 @@ public class KeepADBEndpointCopyTest {
     public void theRowIsA48dpBorderlessTargetAndNotTheCardBackground() throws Exception {
         MainActivity activity = open();
         endpointListener().onEndpoint("192.0.2.10", 40123);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         View row = activity.findViewById(R.id.endpoint_row);
         assertTrue(row.getMinimumHeight() >= 48 * context.getResources().getDisplayMetrics().density - 1);

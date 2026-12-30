@@ -98,7 +98,7 @@ final class HomeEndpointSection {
     }
 
     void postAvailable(long generation, String host, int port) {
-        activity.runOnUiThread(() -> {
+        KeepADBEndpointCoordinator.postToMain(() -> {
             if (!isActive(generation)) return;
             lastHost = host;
             lastPort = port;
@@ -108,7 +108,7 @@ final class HomeEndpointSection {
     }
 
     void postUnavailable(long generation) {
-        activity.runOnUiThread(() -> {
+        KeepADBEndpointCoordinator.postToMain(() -> {
             if (!isActive(generation)) return;
             lastHost = null;
             render();
