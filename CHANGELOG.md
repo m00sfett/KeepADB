@@ -38,6 +38,23 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
+## [1.18.1] - Unreleased
+
+### Fixed
+
+- After pairing the fixed TCP port key, report a skipped activation and link to the port status.
+  Distinguish an unreadable Wi-Fi identity from an untrusted or open network. Returning to Settings
+  never retries activation automatically (#1370).
+- Dismiss the pairing result on tap and clear a skipped activation message when the fixed port
+  is successfully activated later, without removing a new pairing prompt (#1379).
+- Shorten the profile message when KeepADB cannot identify the Wi-Fi network and name the
+  button to retry fixed-port activation (#1380).
+- Suggest checking Wi-Fi sign-in and network rules when the fixed-port check cannot give a more
+  specific explanation. Use a separate compact message on the profile tile (#1381).
+- Prevent a freeze when a background restart of Wifi-ADB met a redraw of the open home screen: each
+  waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it
+  (#1456).
+
 ## [1.18.0] - 2026-12-30
 
 ### Added

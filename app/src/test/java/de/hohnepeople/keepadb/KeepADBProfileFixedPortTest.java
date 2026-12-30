@@ -388,6 +388,35 @@ public class KeepADBProfileFixedPortTest {
     }
 
     @Test
+    public void unreadableWifiOffersAShortProfileRetryInEnglishAndGerman() {
+        for (String language : new String[] {"en", "de"}) {
+            var config = new android.content.res.Configuration(context.getResources().getConfiguration());
+            config.setLocale(java.util.Locale.forLanguageTag(language));
+            Context localized = context.createConfigurationContext(config);
+            String toast = KeepADBProfileTileService.fixedPortSkippedText(localized,
+                    KeepADBFixedPort.REASON_IDENTITY);
+            assertTrue(toast, toast.contains("KeepADB"));
+            assertTrue(toast, toast.contains(localized.getString(R.string.fixed_port_activate)));
+            assertTrue(toast, toast.length() <= 75);
+        }
+    }
+
+    @Test
+    public void genericNetworkRefusalGivesCompactGuidanceWithoutReusingTheCardText() {
+        for (String language : new String[] {"en", "de"}) {
+            var config = new android.content.res.Configuration(context.getResources().getConfiguration());
+            config.setLocale(java.util.Locale.forLanguageTag(language));
+            Context localized = context.createConfigurationContext(config);
+            String toast = KeepADBProfileTileService.fixedPortSkippedText(localized,
+                    KeepADBFixedPort.REASON_NETWORK);
+            String card = localized.getString(R.string.fixed_port_reason_network);
+            assertFalse(toast, toast.contains(card));
+            assertTrue(toast, toast.contains(language.equals("de") ? "WLAN" : "Wi-Fi"));
+            assertTrue(toast, toast.contains(language.equals("de") ? "Regeln" : "rules"));
+        }
+    }
+
+    @Test
     public void theTile_whileThePortMayNotOpen_showsTheExistingReason() {
         setUpGlobal();
         KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));
@@ -399,10 +428,10 @@ public class KeepADBProfileFixedPortTest {
 
         assertTrue(KeepADBProfiles.isActive(context, 1));
         assertFalse(engine.calls.contains("tcpip:5555"));
-        assertEquals("recorded through the coordinator", KeepADBFixedPort.REASON_NETWORK,
+        assertEquals("recorded through the coordinator", KeepADBFixedPort.REASON_OPEN,
                 KeepADBFixedPort.lastReason(context));
         assertEquals(context.getString(R.string.profile_fixed_port_skipped_toast,
-                        context.getString(R.string.fixed_port_reason_network)),
+                        context.getString(R.string.fixed_port_reason_open)),
                 ShadowToast.getTextOfLatestToast());
     }
 

@@ -896,7 +896,10 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="fixed_port_reason_refused">Tumanggi ang Android na buksan ang port.</string>
     <string name="fixed_port_reason_not_verified">Hindi sumagot sa oras ang port at posibleng bukas pa rin ito.</string>
     <string name="fixed_port_reason_wifi_adb_off">Naka-off ang Wifi-ADB.</string>
-    <string name="fixed_port_reason_network">Hindi pinagkakatiwalaan ang Wi-Fi na ito, o bukas ito o humihingi ng pag-sign in.</string>
+    <string name="fixed_port_reason_network">Suriin ang pag-sign in sa Wi-Fi at mga patakaran ng network.</string>
+    <string name="fixed_port_reason_identity">Hindi matukoy ng KeepADB ang Wi-Fi network. Subukang i-activate muli ang port habang bukas ang KeepADB.</string>
+    <string name="fixed_port_reason_untrusted">Hindi pinagkakatiwalaan ang Wi-Fi network na ito.</string>
+    <string name="fixed_port_reason_open">Naka-block ang nakapirming port sa mga bukas na Wi-Fi network.</string>
     <string name="fixed_port_reason_locked">I-unlock muna ang telepono.</string>
     <string name="fixed_port_activate">I-activate</string>
     <string name="fixed_port_pair">I-pair ang key</string>
@@ -916,7 +919,9 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="fixed_port_pair_waiting">Buksan ang “I-pair ang device gamit ang pairing code”, hayaang bukas at ilagay dito ang anim na digit na code.</string>
     <string name="fixed_port_pair_working">Ipini-pair ang key ng nakapirming port…</string>
     <string name="fixed_port_pair_failed">Hindi gumana ang pag-pair. Buksan ulit ang window ng pag-pair at ilagay ang bagong code.</string>
-    <string name="fixed_port_pair_done">Na-pair ang key; ina-activate ng KeepADB ang nakapirming port. Nakalista ito sa ilalim ng mga naka-pair na device bilang “KeepADB-fixed-port”, fingerprint %1$s.</string>
+    <string name="fixed_port_pair_done">Na-pair ang key. %1$s Nakalista ito sa ilalim ng mga naka-pair na device bilang “KeepADB-fixed-port”, fingerprint %2$s.</string>
+    <string name="fixed_port_pair_check">I-tap para tingnan ang status ng nakapirming port.</string>
+    <string name="fixed_port_pair_skipped">Hindi na-activate ang nakapirming port. I-tap para malaman kung bakit.</string>
     <string name="fixed_port_channel_name">Mga babala ng nakapirming TCP port</string>
     <string name="fixed_port_teardown_failed_title">Posibleng bukas pa rin ang nakapirming port</string>
     <string name="fixed_port_teardown_failed_text">Hindi maisara ng KeepADB ang hindi naka-encrypt na port %1$d. Posible itong manatiling bukas hanggang mag-restart ang telepono. I-restart ang telepono para isara ito.</string>
@@ -968,6 +973,8 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="profile_fixed_port_confirm_prompt">I-type ang numero ng port na %1$d para kumpirmahin ito para sa profile na ito. Hindi na magtatanong ulit kapag in-on ang profile.</string>
     <string name="profile_fixed_port_no_timer_warning">Walang timer ang profile na ito: mananatiling bukas ang hindi naka-encrypt na nakapirming port hanggang i-off mo ang profile o ma-off ang Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">Naka-on ang profile nang walang nakapirming port. %1$s</string>
+    <string name="profile_fixed_port_identity_toast">Di kilala ang Wi-Fi. “%1$s” sa KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Sarado ang port. Suriin ang Wi-Fi login at rules.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Kumpirmahin muna ang nakapirming port sa screen ng profile.</string>
     <string name="profile_fixed_port_reason_off">Naka-off ang nakapirming TCP port sa Mga Setting.</string>
     <string name="keep_alive_background_start_refused_toast">Hindi makapagsimula ang Keep-Alive sa background. Ibukod ang KeepADB sa pag-optimize ng baterya o buksan ang app.</string>

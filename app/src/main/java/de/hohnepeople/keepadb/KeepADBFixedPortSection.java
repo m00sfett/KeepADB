@@ -189,6 +189,12 @@ final class KeepADBFixedPortSection {
                 return R.string.fixed_port_reason_not_verified;
             case KeepADBFixedPort.REASON_WIFI_ADB_OFF:
                 return R.string.fixed_port_reason_wifi_adb_off;
+            case KeepADBFixedPort.REASON_IDENTITY:
+                return R.string.fixed_port_reason_identity;
+            case KeepADBFixedPort.REASON_UNTRUSTED:
+                return R.string.fixed_port_reason_untrusted;
+            case KeepADBFixedPort.REASON_OPEN:
+                return R.string.fixed_port_reason_open;
             case KeepADBFixedPort.REASON_NETWORK:
                 return R.string.fixed_port_reason_network;
             case KeepADBFixedPort.REASON_LOCKED:

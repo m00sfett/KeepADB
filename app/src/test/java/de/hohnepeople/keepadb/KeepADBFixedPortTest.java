@@ -227,7 +227,7 @@ public class KeepADBFixedPortTest {
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADBFixedPort.requestActivation(context);
         assertEquals(Collections.emptyList(), engine.calls);
-        assertEquals(KeepADBFixedPort.REASON_NETWORK, KeepADBFixedPort.lastReason(context));
+        assertEquals(KeepADBFixedPort.REASON_IDENTITY, KeepADBFixedPort.lastReason(context));
     }
 
     @Test
@@ -237,7 +237,7 @@ public class KeepADBFixedPortTest {
         assertFalse(KeepADBPreferences.isOpenNetworkShutdownEnabled(context));
         KeepADBFixedPort.requestActivation(context);
         assertEquals(Collections.emptyList(), engine.calls);
-        assertEquals(KeepADBFixedPort.REASON_NETWORK, KeepADBFixedPort.lastReason(context));
+        assertEquals(KeepADBFixedPort.REASON_OPEN, KeepADBFixedPort.lastReason(context));
     }
 
     @Test

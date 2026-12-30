@@ -43,6 +43,10 @@ stored on the phone.
 
 - The port opens only on your action, while the phone is unlocked and Wifi-ADB is on. After a
   reboot it stays closed until you activate it again.
+- Pairing saves the key and requests activation. Tap the pairing notification to check the
+  result. If Android hid the Wi-Fi identity while you entered the code in another app, the
+  network check can fail even on a trusted network. With KeepADB open, tap **Activate** to
+  retry. You do not need to pair again. Opening the notification alone never retries activation.
 - Since 1.17.0 (beta-tested as 1.16.x) a [profile switch](profile-switches.md) can include the fixed port. It needs the
   global confirmation and the pairing here, plus a one-time confirmation per profile (typing the
   port number). The profile tile then requests the port through the same path as “Activate” and

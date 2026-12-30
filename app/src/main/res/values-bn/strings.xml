@@ -892,7 +892,10 @@
     <string name="fixed_port_reason_refused">Android পোর্টটি খুলতে অস্বীকার করেছে।</string>
     <string name="fixed_port_reason_not_verified">পোর্টটি সময়মতো সাড়া দেয়নি এবং এখনো খোলা থাকতে পারে।</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB বন্ধ আছে।</string>
-    <string name="fixed_port_reason_network">এই Wi-Fi টি বিশ্বস্ত নয়, অথবা উন্মুক্ত বা সাইন-ইন চায়।</string>
+    <string name="fixed_port_reason_network">Wi-Fi সাইন-ইন ও নেটওয়ার্কের নিয়ম যাচাই করুন।</string>
+    <string name="fixed_port_reason_identity">KeepADB ওয়াই-ফাই নেটওয়ার্ক শনাক্ত করতে পারেনি। KeepADB খোলা রেখে আবার পোর্ট সক্রিয় করার চেষ্টা করুন।</string>
+    <string name="fixed_port_reason_untrusted">এই ওয়াই-ফাই নেটওয়ার্কটি বিশ্বস্ত হিসেবে চিহ্নিত নয়।</string>
+    <string name="fixed_port_reason_open">খোলা ওয়াই-ফাই নেটওয়ার্কে স্থির পোর্ট ব্লক করা থাকে।</string>
     <string name="fixed_port_reason_locked">আগে ফোনটি আনলক করুন।</string>
     <string name="fixed_port_activate">সক্রিয় করুন</string>
     <string name="fixed_port_pair">কী পেয়ার করুন</string>
@@ -912,7 +915,9 @@
     <string name="fixed_port_pair_waiting">“পেয়ারিং কোড দিয়ে ডিভাইস পেয়ার করুন” খুলুন, খোলা রাখুন এবং ছয় অঙ্কের কোডটি এখানে লিখুন।</string>
     <string name="fixed_port_pair_working">স্থির-পোর্টের কী পেয়ার করা হচ্ছে…</string>
     <string name="fixed_port_pair_failed">পেয়ারিং কাজ করেনি। পেয়ারিং উইন্ডোটি আবার খুলুন এবং নতুন কোডটি লিখুন।</string>
-    <string name="fixed_port_pair_done">কী পেয়ার হয়েছে; KeepADB স্থির পোর্ট সক্রিয় করছে। পেয়ার করা ডিভাইসের তালিকায় এটি “KeepADB-fixed-port” নামে দেখায়, ফিঙ্গারপ্রিন্ট %1$s।</string>
+    <string name="fixed_port_pair_done">কী পেয়ার হয়েছে। %1$s পেয়ার করা ডিভাইসের তালিকায় এটি “KeepADB-fixed-port” নামে দেখায়, ফিঙ্গারপ্রিন্ট %2$s।</string>
+    <string name="fixed_port_pair_check">স্থির পোর্টের অবস্থা দেখতে ট্যাপ করুন।</string>
+    <string name="fixed_port_pair_skipped">স্থির পোর্ট সক্রিয় হয়নি। কারণ জানতে ট্যাপ করুন।</string>
     <string name="fixed_port_channel_name">স্থির TCP পোর্ট সতর্কতা</string>
     <string name="fixed_port_teardown_failed_title">স্থির পোর্ট এখনো খোলা থাকতে পারে</string>
     <string name="fixed_port_teardown_failed_text">KeepADB এনক্রিপ্টহীন পোর্ট %1$d বন্ধ করতে পারেনি। ফোন রিস্টার্ট না হওয়া পর্যন্ত এটি খোলা থাকতে পারে। বন্ধ করতে ফোনটি রিস্টার্ট করুন।</string>
@@ -964,6 +969,8 @@
     <string name="profile_fixed_port_confirm_prompt">এই প্রোফাইলের জন্য নিশ্চিত করতে পোর্ট নম্বর %1$d লিখুন। প্রোফাইল চালু করার সময় আর জিজ্ঞাসা করবে না।</string>
     <string name="profile_fixed_port_no_timer_warning">এই প্রোফাইলে কোনো টাইমার নেই: আপনি প্রোফাইল বন্ধ না করা বা Wifi-ADB বন্ধ না হওয়া পর্যন্ত এনক্রিপ্টহীন স্থির পোর্ট খোলা থাকবে।</string>
     <string name="profile_fixed_port_skipped_toast">স্থির পোর্ট ছাড়াই প্রোফাইল চালু হয়েছে। %1$s</string>
+    <string name="profile_fixed_port_identity_toast">অচেনা Wi-Fi। KeepADB-তে “%1$s” চাপুন।</string>
+    <string name="profile_fixed_port_network_toast">পোর্ট বন্ধ। Wi-Fi লগইন ও নিয়ম দেখুন।</string>
     <string name="profile_fixed_port_reason_unconfirmed">প্রথমে প্রোফাইল স্ক্রিনে স্থির পোর্টটি নিশ্চিত করুন।</string>
     <string name="profile_fixed_port_reason_off">সেটিংসে স্থির TCP পোর্ট বন্ধ আছে।</string>
     <string name="keep_alive_background_start_refused_toast">ব্যাকগ্রাউন্ডে Keep-Alive চালু করা যায়নি। KeepADB কে ব্যাটারি অপ্টিমাইজেশন থেকে অব্যাহতি দিন বা অ্যাপটি খুলুন।</string>
