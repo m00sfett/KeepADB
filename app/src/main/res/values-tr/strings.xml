@@ -986,7 +986,8 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="profile_fixed_port_confirm_prompt">Bu profil için onaylamak üzere bağlantı noktası numarası %1$d değerini yazın. Profili açarken bir daha sorulmaz.</string>
     <string name="profile_fixed_port_no_timer_warning">Bu profilin zamanlayıcısı yok: şifrelenmemiş sabit bağlantı noktası, profili kapatana veya Wifi-ADB kapanana kadar açık kalır.</string>
     <string name="profile_fixed_port_skipped_toast">Profil sabit bağlantı noktası olmadan açıldı. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Profil portsuz etkin. Wi-Fi tanınmadı. KeepADB içinde “%1$s” düğmesine dokunun.</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi tanınmadı. KeepADB’de “%1$s”.</string>
+    <string name="profile_fixed_port_network_toast">Port kapalı. Wi-Fi girişini ve kuralları kontrol et.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Önce profil ekranında sabit bağlantı noktasını onaylayın.</string>
     <string name="profile_fixed_port_reason_off">Sabit TCP bağlantı noktası Ayarlar’da kapalı.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive arka planda başlatılamadı. KeepADB\'yi pil optimizasyonundan muaf tutun veya uygulamayı açın.</string>

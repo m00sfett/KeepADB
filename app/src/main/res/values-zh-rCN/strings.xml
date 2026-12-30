@@ -985,7 +985,8 @@
     <string name="profile_fixed_port_confirm_prompt">输入端口号 %1$d 以为此配置确认。之后开启该配置时不会再次询问。</string>
     <string name="profile_fixed_port_no_timer_warning">此配置没有计时器：未加密的固定端口会一直打开，直到你关闭该配置或 Wifi-ADB 关闭。</string>
     <string name="profile_fixed_port_skipped_toast">已开启配置，但未打开固定端口。%1$s</string>
-    <string name="profile_fixed_port_identity_toast">配置已开启，端口未开启。无法识别 Wi-Fi。请在 KeepADB 中点按“%1$s”。</string>
+    <string name="profile_fixed_port_identity_toast">无法识别 Wi-Fi。请在 KeepADB 中点按“%1$s”。</string>
+    <string name="profile_fixed_port_network_toast">端口未开启。请检查 Wi-Fi 登录和网络规则。</string>
     <string name="profile_fixed_port_reason_unconfirmed">请先在配置页面中确认固定端口。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP 端口已在设置中关闭。</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive 无法在后台启动。请将 KeepADB 从电池优化中排除，或打开应用。</string>

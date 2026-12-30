@@ -969,7 +969,8 @@
     <string name="profile_fixed_port_confirm_prompt">اس پروفائل کے لیے تصدیق کرنے کی خاطر پورٹ نمبر %1$d ٹائپ کریں۔ پروفائل آن کرنے پر دوبارہ نہیں پوچھا جائے گا۔</string>
     <string name="profile_fixed_port_no_timer_warning">اس پروفائل میں کوئی ٹائمر نہیں: غیر مرموز مقررہ پورٹ پروفائل یا Wifi-ADB آف ہونے تک کھلا رہتا ہے۔</string>
     <string name="profile_fixed_port_skipped_toast">مقررہ پورٹ کے بغیر پروفائل آن ہے۔ %1$s</string>
-    <string name="profile_fixed_port_identity_toast">پروفائل بغیر پورٹ کے فعال۔ Wi-Fi شناخت نہیں ہوا۔ KeepADB میں ”%1$s“ پر ٹیپ کریں۔</string>
+    <string name="profile_fixed_port_identity_toast">نامعلوم Wi-Fi۔ KeepADB میں ”%1$s“ دبائیں۔</string>
+    <string name="profile_fixed_port_network_toast">پورٹ بند ہے۔ Wi-Fi لاگ ان اور قواعد دیکھیں۔</string>
     <string name="profile_fixed_port_reason_unconfirmed">پہلے پروفائل اسکرین میں مقررہ پورٹ کی تصدیق کریں۔</string>
     <string name="profile_fixed_port_reason_off">ترتیبات میں مقررہ TCP پورٹ آف ہے۔</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive پسِ منظر میں شروع نہیں ہو سکا۔ KeepADB کو بیٹری کی اصلاح سے مستثنیٰ کریں یا ایپ کھولیں۔</string>

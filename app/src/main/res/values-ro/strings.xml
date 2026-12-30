@@ -1003,7 +1003,8 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="profile_fixed_port_confirm_prompt">Tastează numărul portului %1$d pentru a-l confirma pentru acest profil. Pornirea profilului nu va mai întreba.</string>
     <string name="profile_fixed_port_no_timer_warning">Acest profil nu are cronometru: portul fix necriptat rămâne deschis până când oprești profilul sau Wifi-ADB se oprește.</string>
     <string name="profile_fixed_port_skipped_toast">Profil pornit fără portul fix. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Profil fără port. Wi-Fi neidentificat. În KeepADB, atinge „%1$s”.</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi neidentificat. Apasă „%1$s” în KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port închis. Verifică accesul și regulile Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirmă mai întâi portul fix în ecranul profilului.</string>
     <string name="profile_fixed_port_reason_off">Portul TCP fix este oprit în Setări.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive nu a putut porni în fundal. Exclude KeepADB de la optimizarea bateriei sau deschide aplicația.</string>

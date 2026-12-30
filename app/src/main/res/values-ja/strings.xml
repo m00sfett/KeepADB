@@ -985,7 +985,8 @@
     <string name="profile_fixed_port_confirm_prompt">このプロファイルで確認するには、ポート番号 %1$d を入力してください。プロファイルをオンにするときに再び尋ねることはありません。</string>
     <string name="profile_fixed_port_no_timer_warning">このプロファイルにはタイマーがありません。暗号化されていない固定ポートは、プロファイルをオフにするか Wifi-ADB がオフになるまで開いたままです。</string>
     <string name="profile_fixed_port_skipped_toast">固定ポートなしでプロファイルをオンにしました。%1$s</string>
-    <string name="profile_fixed_port_identity_toast">ポートなしでプロファイルを有効化。Wi-Fi を識別できません。KeepADB で「%1$s」をタップ。</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi を識別できません。KeepADB で「%1$s」。</string>
+    <string name="profile_fixed_port_network_toast">ポートは閉じています。Wi-Fi のログインとルールを確認。</string>
     <string name="profile_fixed_port_reason_unconfirmed">先にプロファイル画面で固定ポートを確認してください。</string>
     <string name="profile_fixed_port_reason_off">固定 TCP ポートは設定でオフになっています。</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive をバックグラウンドで開始できませんでした。KeepADB をバッテリー最適化の対象外にするか、アプリを開いてください。</string>

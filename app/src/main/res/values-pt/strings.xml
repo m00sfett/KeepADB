@@ -987,7 +987,8 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="profile_fixed_port_confirm_prompt">Escreva o número da porta %1$d para a confirmar para este perfil. Ao ativar o perfil, não voltará a ser perguntado.</string>
     <string name="profile_fixed_port_no_timer_warning">Este perfil não tem temporizador: a porta fixa não encriptada fica aberta até desativar o perfil ou o Wifi-ADB ser desativado.</string>
     <string name="profile_fixed_port_skipped_toast">Perfil ativo sem a porta fixa. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Perfil sem porta. Wi-Fi não identificado. Toque em “%1$s” no KeepADB.</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi não identificado. Toque em “%1$s” no KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Porta fechada. Verifique login e regras de Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Confirme primeiro a porta fixa no ecrã do perfil.</string>
     <string name="profile_fixed_port_reason_off">A porta TCP fixa está desativada em Configurações.</string>
     <string name="keep_alive_background_start_refused_toast">O Keep-Alive não pôde iniciar em segundo plano. Isente o KeepADB da otimização de bateria ou abra o app.</string>

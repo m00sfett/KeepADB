@@ -402,6 +402,21 @@ public class KeepADBProfileFixedPortTest {
     }
 
     @Test
+    public void genericNetworkRefusalGivesCompactGuidanceWithoutReusingTheCardText() {
+        for (String language : new String[] {"en", "de"}) {
+            var config = new android.content.res.Configuration(context.getResources().getConfiguration());
+            config.setLocale(java.util.Locale.forLanguageTag(language));
+            Context localized = context.createConfigurationContext(config);
+            String toast = KeepADBProfileTileService.fixedPortSkippedText(localized,
+                    KeepADBFixedPort.REASON_NETWORK);
+            String card = localized.getString(R.string.fixed_port_reason_network);
+            assertFalse(toast, toast.contains(card));
+            assertTrue(toast, toast.contains(language.equals("de") ? "WLAN" : "Wi-Fi"));
+            assertTrue(toast, toast.contains(language.equals("de") ? "Regeln" : "rules"));
+        }
+    }
+
+    @Test
     public void theTile_whileThePortMayNotOpen_showsTheExistingReason() {
         setUpGlobal();
         KeepADBProfiles.save(context, profile(1, KeepADBTimer.Duration.HOUR_1, true));

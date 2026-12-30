@@ -973,7 +973,8 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="profile_fixed_port_confirm_prompt">Vahvista portti %1$d tälle profiilille kirjoittamalla porttinumero. Profiilia käynnistettäessä ei enää kysytä uudelleen.</string>
     <string name="profile_fixed_port_no_timer_warning">Tällä profiililla ei ole ajastinta: salaamaton kiinteä portti pysyy auki, kunnes kytket profiilin pois tai Wifi-ADB sammuu.</string>
     <string name="profile_fixed_port_skipped_toast">Profiili päällä ilman kiinteää porttia. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Profiili ilman porttia. Tuntematon Wi-Fi. Valitse KeepADB:ssä ”%1$s”.</string>
+    <string name="profile_fixed_port_identity_toast">Tuntematon Wi-Fi. Valitse ”%1$s” KeepADB:ssä.</string>
+    <string name="profile_fixed_port_network_toast">Portti kiinni. Tarkista Wi-Fi-kirjautuminen ja säännöt.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Vahvista ensin kiinteä portti profiilinäytössä.</string>
     <string name="profile_fixed_port_reason_off">Kiinteä TCP-portti on pois päältä asetuksissa.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive ei voinut käynnistyä taustalla. Vapauta KeepADB akun optimoinnista tai avaa sovellus.</string>

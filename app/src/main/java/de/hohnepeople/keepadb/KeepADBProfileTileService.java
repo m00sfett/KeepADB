@@ -165,6 +165,9 @@ public abstract class KeepADBProfileTileService extends TileService {
             return context.getString(R.string.profile_fixed_port_identity_toast,
                     context.getString(R.string.fixed_port_activate));
         }
+        if (KeepADBFixedPort.REASON_NETWORK.equals(reason)) {
+            return context.getString(R.string.profile_fixed_port_network_toast);
+        }
         String why;
         if (KeepADBProfiles.REASON_NOT_CONFIRMED.equals(reason)) {
             why = context.getString(R.string.profile_fixed_port_reason_unconfirmed);

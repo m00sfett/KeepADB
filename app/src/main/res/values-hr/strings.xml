@@ -974,7 +974,8 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="profile_fixed_port_confirm_prompt">Upišite broj porta %1$d kako biste ga potvrdili za ovaj profil. Uključivanje profila neće ponovno pitati.</string>
     <string name="profile_fixed_port_no_timer_warning">Ovaj profil nema tajmer: nešifrirani fiksni port ostaje otvoren dok ne isključite profil ili dok se Wifi-ADB ne isključi.</string>
     <string name="profile_fixed_port_skipped_toast">Profil je uključen bez fiksnog porta. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Profil bez porta. Wi-Fi nije prepoznat. U KeepADB dodirni „%1$s”.</string>
+    <string name="profile_fixed_port_identity_toast">Nepoznat Wi-Fi. Dodirni „%1$s” u KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Port zatvoren. Provjeri Wi-Fi prijavu i pravila.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Prvo potvrdite fiksni port na zaslonu profila.</string>
     <string name="profile_fixed_port_reason_off">Fiksni TCP port isključen je u Postavkama.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive se nije mogao pokrenuti u pozadini. Izuzmite KeepADB iz optimizacije baterije ili otvorite aplikaciju.</string>

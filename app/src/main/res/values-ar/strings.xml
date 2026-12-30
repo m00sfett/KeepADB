@@ -990,7 +990,8 @@
     <string name="profile_fixed_port_confirm_prompt">اكتب رقم المنفذ %1$d لتأكيده لهذا الملف الشخصي. لن يُطلب ذلك مرة أخرى عند تشغيل الملف الشخصي.</string>
     <string name="profile_fixed_port_no_timer_warning">لا يحتوي هذا الملف الشخصي على مؤقت: يبقى المنفذ الثابت غير المشفر مفتوحًا حتى توقف الملف الشخصي أو يتوقف Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">تم تشغيل الملف الشخصي دون المنفذ الثابت. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">الملف مفعّل بلا منفذ. تعذّر تحديد Wi-Fi. انقر على «%1$s» في KeepADB.</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi غير معروف. اضغط «%1$s» في KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">المنفذ مغلق. تحقق من دخول Wi-Fi وقواعده.</string>
     <string name="profile_fixed_port_reason_unconfirmed">أكّد المنفذ الثابت أولًا في شاشة الملف الشخصي.</string>
     <string name="profile_fixed_port_reason_off">منفذ TCP الثابت متوقف في الإعدادات.</string>
     <string name="keep_alive_background_start_refused_toast">تعذّر بدء Keep-Alive في الخلفية. استثنِ KeepADB من تحسين البطارية أو افتح التطبيق.</string>

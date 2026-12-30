@@ -973,7 +973,8 @@
     <string name="profile_fixed_port_confirm_prompt">Πληκτρολογήστε τον αριθμό θύρας %1$d για να τον επιβεβαιώσετε για αυτό το προφίλ. Η ενεργοποίηση του προφίλ δεν θα ρωτήσει ξανά.</string>
     <string name="profile_fixed_port_no_timer_warning">Αυτό το προφίλ δεν έχει χρονοδιακόπτη: η μη κρυπτογραφημένη σταθερή θύρα παραμένει ανοιχτή μέχρι να απενεργοποιήσετε το προφίλ ή να κλείσει το Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">Το προφίλ ενεργοποιήθηκε χωρίς τη σταθερή θύρα. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Προφίλ χωρίς θύρα. Άγνωστο Wi-Fi. Πατήστε «%1$s» στο KeepADB.</string>
+    <string name="profile_fixed_port_identity_toast">Άγνωστο Wi-Fi. «%1$s» στο KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Θύρα κλειστή. Ελέγξτε σύνδεση και κανόνες Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Επιβεβαιώστε πρώτα τη σταθερή θύρα στην οθόνη προφίλ.</string>
     <string name="profile_fixed_port_reason_off">Η σταθερή θύρα TCP είναι ανενεργή στις Ρυθμίσεις.</string>
     <string name="keep_alive_background_start_refused_toast">Το Keep-Alive δεν μπόρεσε να ξεκινήσει στο παρασκήνιο. Εξαιρέστε το KeepADB από τη βελτιστοποίηση μπαταρίας ή ανοίξτε την εφαρμογή.</string>

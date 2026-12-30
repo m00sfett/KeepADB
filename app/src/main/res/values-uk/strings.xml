@@ -988,7 +988,8 @@
     <string name="profile_fixed_port_confirm_prompt">Введіть номер порту %1$d, щоб підтвердити його для цього профілю. Під час вмикання профілю запитання більше не з’явиться.</string>
     <string name="profile_fixed_port_no_timer_warning">У цього профілю немає таймера: незашифрований фіксований порт лишається відкритим, доки ви не вимкнете профіль або не вимкнеться Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">Профіль увімкнено без фіксованого порту. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Профіль без порту. Wi-Fi не визначено. У KeepADB натисніть «%1$s».</string>
+    <string name="profile_fixed_port_identity_toast">Wi-Fi не визначено. «%1$s» у KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Порт закрито. Перевірте вхід і правила Wi-Fi.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Спершу підтвердьте фіксований порт на екрані профілю.</string>
     <string name="profile_fixed_port_reason_off">Фіксований TCP-порт вимкнено в налаштуваннях.</string>
     <string name="keep_alive_background_start_refused_toast">Keep-Alive не вдалося запустити у фоні. Виключіть KeepADB з оптимізації батареї або відкрийте застосунок.</string>

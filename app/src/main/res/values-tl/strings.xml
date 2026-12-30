@@ -973,7 +973,8 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="profile_fixed_port_confirm_prompt">I-type ang numero ng port na %1$d para kumpirmahin ito para sa profile na ito. Hindi na magtatanong ulit kapag in-on ang profile.</string>
     <string name="profile_fixed_port_no_timer_warning">Walang timer ang profile na ito: mananatiling bukas ang hindi naka-encrypt na nakapirming port hanggang i-off mo ang profile o ma-off ang Wifi-ADB.</string>
     <string name="profile_fixed_port_skipped_toast">Naka-on ang profile nang walang nakapirming port. %1$s</string>
-    <string name="profile_fixed_port_identity_toast">Profile na walang port. Di matukoy ang Wi-Fi. I-tap “%1$s” sa KeepADB.</string>
+    <string name="profile_fixed_port_identity_toast">Di kilala ang Wi-Fi. “%1$s” sa KeepADB.</string>
+    <string name="profile_fixed_port_network_toast">Sarado ang port. Suriin ang Wi-Fi login at rules.</string>
     <string name="profile_fixed_port_reason_unconfirmed">Kumpirmahin muna ang nakapirming port sa screen ng profile.</string>
     <string name="profile_fixed_port_reason_off">Naka-off ang nakapirming TCP port sa Mga Setting.</string>
     <string name="keep_alive_background_start_refused_toast">Hindi makapagsimula ang Keep-Alive sa background. Ibukod ang KeepADB sa pag-optimize ng baterya o buksan ang app.</string>
