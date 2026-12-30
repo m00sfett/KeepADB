@@ -214,7 +214,7 @@
     <string name="connect_help_copy_pair">adb pair कमांड कॉपी करें</string>
     <string name="status_permission_missing">सिस्टम अनुमति नहीं है</string>
     <string name="tile_state_off">बंद</string>
-    <string name="tile_state_disconnected">पता नहीं है</string>
+    <string name="tile_state_disconnected">कोई ADB पता नहीं</string>
     <string name="tile_state_searching">खोज रहा है…</string>
     <string name="tile_state_connected">तैयार</string>
     <string name="endpoint_port_only">पोर्ट %1$d</string>

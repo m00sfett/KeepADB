@@ -223,12 +223,14 @@ public class OnboardingActivity extends Activity {
         endpointListener = new KeepADBEndpointCoordinator.EndpointListener() {
                     @Override
                     public void onEndpoint(String host, int port) {
-                        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
+                        KeepADBEndpointCoordinator.postToMain(
+                                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
                     }
 
                     @Override
                     public void onUnavailable() {
-                        runOnUiThread(() -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
+                        KeepADBEndpointCoordinator.postToMain(
+                                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
                     }
                 };
         KeepADBEndpointCoordinator.setEndpointListener(endpointListener);

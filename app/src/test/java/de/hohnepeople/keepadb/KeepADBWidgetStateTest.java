@@ -176,7 +176,7 @@ public class KeepADBWidgetStateTest {
     public void keepAliveOnAfterAnExplicitOffIsBlockedByTheUser() {
         wifi(true);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
-        KeepADB.recordExplicitIntent(context, false);
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
 
         KeepADBWidgetState state = project();
         assertEquals(KeepADBWidgetState.KeepAlive.BLOCKED, state.keepAlive);
@@ -299,21 +299,23 @@ public class KeepADBWidgetStateTest {
     // ---- Endpoint ------------------------------------------------------------------------
 
     @Test
-    public void theEndpointIsAvailableWhateverWirelessDebuggingReads() {
+    public void aCachedEndpointIsNotAvailableWhileWirelessDebuggingIsOff() {
         wifi(true);
         KeepADBEndpointCoordinator.seedEndpointForTesting(HOST, PORT, 1234L);
 
-        // Off: availability does not depend on the toggle read (the coordinator clears it by itself).
+        // #1445: after an off in Android's settings the coordinator may not have cleared it yet.
         KeepADBWidgetState off = project();
         assertEquals(KeepADBWidgetState.Adb.OFF, off.adb);
-        assertEquals(KeepADBWidgetState.EndpointAvailability.AVAILABLE, off.endpoint);
-        assertEquals(HOST, off.endpointHost);
-        assertEquals(PORT, off.endpointPort);
-        assertEquals(1234L, off.endpointVerifiedAtMs);
+        assertEquals(KeepADBWidgetState.EndpointAvailability.ADB_OFF, off.endpoint);
+        assertNull(off.endpointHost);
+        assertEquals(KeepADBWidgetState.Delivery.UNKNOWN, off.webhook.delivery);
 
         KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
         KeepADBWidgetState on = project();
         assertEquals(KeepADBWidgetState.EndpointAvailability.AVAILABLE, on.endpoint);
+        assertEquals(HOST, on.endpointHost);
+        assertEquals(PORT, on.endpointPort);
+        assertEquals(1234L, on.endpointVerifiedAtMs);
         assertEquals(KeepADB.State.ENABLED_CONNECTED, on.systemState);
     }
 

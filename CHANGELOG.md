@@ -42,7 +42,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 
-- Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only and is dropped by a manual off and by the next “on”; a current Keep-Alive block always takes the line instead (#1446).
+- Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only, a manual off replaces it and the next “on” drops it; a current Keep-Alive block always takes the line instead (#1446).
 
 ### Changed
 
@@ -50,7 +50,9 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
-- The overview widget no longer says “turned off manually” after the timer or an automation switched Wifi-ADB off (#1446).
+- The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
+- The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
+- KeepADB could freeze when a recovery restart of Wifi-ADB in the background met a redraw of the open home screen: each waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it.
 
 ## [1.18.0] - 2026-12-30
 

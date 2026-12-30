@@ -223,6 +223,15 @@ final class KeepADBEndpointCoordinator {
         return new Snapshot(currentHost, currentPort, currentEndpointVerifiedAtMs);
     }
 
+    /**
+     * For {@link EndpointListener}s, which are called under this class's monitor: screens must not
+     * redraw inside the callback, not even on the main thread. A redraw takes the {@link KeepADB}
+     * monitor, and a recovery pulse holds that one while it waits for this one.
+     */
+    static void postToMain(Runnable update) {
+        MAIN_HANDLER.post(update);
+    }
+
     static synchronized void setEndpointListener(EndpointListener listener) {
         endpointListener = listener;
         if (currentHost != null && currentPort > 0) {

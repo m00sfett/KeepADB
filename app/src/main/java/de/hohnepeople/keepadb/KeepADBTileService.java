@@ -141,6 +141,8 @@ public class KeepADBTileService extends TileService {
     private void updateTile() {
         Tile tile = getQsTile();
         if (tile == null) return;
+        // #1446: without Keep-Alive no service sees an "on" from Android's settings.
+        KeepADB.dropSessionEndWhileOn(this);
         // #910: one read-only projection; it also decides what the tile may reveal (#904).
         KeepADBWidgetState projection = KeepADBWidgetState.project(this);
         KeepADB.State state = projection.systemState;

@@ -127,6 +127,7 @@ public class MainActivityDisplayFindingsTest {
         TextView endpoint = controller.get().findViewById(R.id.endpoint);
 
         endpointListener().onEndpoint("192.0.2.10", 10001);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         String shown = endpoint.getText().toString();
         assertFalse("the address must not be shown: " + shown, shown.contains("10001"));
@@ -136,6 +137,7 @@ public class MainActivityDisplayFindingsTest {
         shadowOf((Application) context).grantPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
         endpointListener().onEndpoint("192.0.2.10", 10002);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
         assertTrue(endpoint.getText().toString(), endpoint.getText().toString().contains("10002"));
     }
 
@@ -148,6 +150,7 @@ public class MainActivityDisplayFindingsTest {
             MainActivity home = controller.get();
             TextView endpoint = home.findViewById(R.id.endpoint);
             endpointListener().onEndpoint("192.0.2.10", 10002);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
             assertTrue(endpoint.getText().toString().contains("10002"));
 
             shadowOf((Application) context).denyPermissions(
@@ -158,6 +161,7 @@ public class MainActivityDisplayFindingsTest {
             String unavailable = context.getString(R.string.endpoint_unavailable);
             assertEquals(unavailable, endpoint.getText().toString());
             endpointListener().onEndpoint("192.0.2.10", 10002);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
             assertEquals(unavailable, endpoint.getText().toString());
             assertFalse(home.findViewById(R.id.toggle).isEnabled());
             assertFalse(home.findViewById(R.id.keep_alive_toggle).isEnabled());

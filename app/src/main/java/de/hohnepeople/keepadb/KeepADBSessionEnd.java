@@ -4,14 +4,16 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * #1446: what switched Wifi-ADB off last, if it was not the user. Display data only: no rule, no
+ * #1446: what switched Wifi-ADB off last, as far as KeepADB knows. Display data only: no rule, no
  * Keep-Alive decision and no write may read it. Stored once an off is seen after the write of one
- * of the {@link Reason}s, dropped by a manual off and by every "on". An on and off in Android's
+ * of the {@link Reason}s, dropped by every "on" that took effect. An on and off in Android's
  * settings while KeepADB does not run goes unnoticed, so an older reason can outlive it until the
  * next "on" KeepADB sees.
  */
 final class KeepADBSessionEnd {
     enum Reason {
+        /** The user, in KeepADB itself. The widget names it, Home does not. */
+        MANUAL("manual", 0),
         TIMER("timer", R.string.home_reason_ended_timer),
         AUTOMATION("automation", R.string.home_reason_ended_automation),
         NETWORK_PROTECTION("network_protection", R.string.home_reason_ended_network_protection);
@@ -30,7 +32,7 @@ final class KeepADBSessionEnd {
 
     private KeepADBSessionEnd() {}
 
-    /** The stored reason, or null for a manual off, an unknown value or none at all. Pure. */
+    /** The stored reason, or null while it is not known who switched off. Pure. */
     static Reason get(Context context) {
         String token = prefs(context).getString(KEY_REASON, null);
         for (Reason reason : Reason.values()) {
@@ -52,7 +54,7 @@ final class KeepADBSessionEnd {
      * An accepted write of {@link KeepADB#setEnabled}, called under its lock: preferences only.
      *
      * @param wasOn whether Wifi-ADB read as on right before the write; an off while it is already
-     *        off ends nothing and leaves the reason that did
+     *        off ends nothing and leaves the reason that did, unless the user decided it
      * @param confirmedOff whether the readback shows it off
      */
     static void onWriteApplied(Context context, boolean on, String source, boolean wasOn,
@@ -62,10 +64,14 @@ final class KeepADBSessionEnd {
                 ? KeepADBTimer.shutdownOwner(context) : source;
         Reason reason = null;
         if (KeepADB.SOURCE_TIMER_EXPIRY.equals(owner)) reason = Reason.TIMER;
-        if (KeepADB.SOURCE_AUTOMATION.equals(owner)) reason = Reason.AUTOMATION;
-        if (on || reason == null) {
+        else if (KeepADB.SOURCE_AUTOMATION.equals(owner)) reason = Reason.AUTOMATION;
+        else if (owner != null && KeepADB.isManualSource(owner)
+                && !KeepADB.SOURCE_SELF_PAIRING.equals(owner)) reason = Reason.MANUAL;
+        if (on) {
+            if (!confirmedOff) clear(context);
+        } else if (reason == null || (reason == Reason.MANUAL && !confirmedOff)) {
             clear(context);
-        } else if (wasOn && confirmedOff) {
+        } else if (confirmedOff && (wasOn || reason == Reason.MANUAL)) {
             record(context, reason);
         }
     }

@@ -1101,7 +1101,8 @@ final class KeepADB {
      * under the lock: an off written since the caller looked keeps its own reason.
      */
     static void dropSessionEndWhileOn(Context context) {
-        if (KeepADBSessionEnd.get(context) == null) return;
+        if (KeepADBSessionEnd.get(context) == null
+                || !Boolean.TRUE.equals(isEnabledOrNull(context, "session_end"))) return;
         synchronized (KeepADB.class) {
             if (Boolean.TRUE.equals(isEnabledOrNull(context, "session_end"))) {
                 KeepADBSessionEnd.clear(context);

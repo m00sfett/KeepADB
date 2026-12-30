@@ -151,17 +151,17 @@ public class KeepADBSessionEndTest {
     }
 
     @Test
-    public void aManualOffHasNoReasonAndDropsAnOlderOne() {
+    public void aManualOffReplacesAnOlderReason() {
         on(KeepADB.SOURCE_APP);
         off(KeepADB.SOURCE_AUTOMATION);
         on(KeepADB.SOURCE_APP);
         off(KeepADB.SOURCE_TILE);
-        assertReason(null);
+        assertReason(KeepADBSessionEnd.Reason.MANUAL);
 
         startTimer();
         expireTimer();
         off(KeepADB.SOURCE_APP);
-        assertReason(null);
+        assertReason(KeepADBSessionEnd.Reason.MANUAL);
     }
 
     @Test
@@ -222,7 +222,7 @@ public class KeepADBSessionEndTest {
         KeepADBTimer.restore(context);
         drain();
         assertFalse(gateway.enabled);
-        assertReason(null);
+        assertReason(KeepADBSessionEnd.Reason.MANUAL);
 
         startTimer();
         gateway.reject = true;
@@ -300,5 +300,75 @@ public class KeepADBSessionEndTest {
         off(KeepADB.SOURCE_APP);
         assertEquals(KeepADBWidgetState.Reason.MANUAL_OFF,
                 KeepADBWidgetState.project(context).keepAliveReason);
+    }
+
+    /** Review: a later manual off that fails as well is the user's, whoever's off is outstanding. */
+    @Test
+    public void aLaterRejectedManualOffTakesOverTheOutstandingOne() {
+        startTimer();
+        gateway.reject = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        off(KeepADB.SOURCE_APP);
+        gateway.reject = false;
+        KeepADBTimer.restore(context);
+        drain();
+        assertFalse(gateway.enabled);
+        assertReason(KeepADBSessionEnd.Reason.MANUAL);
+    }
+
+    /** Review: an off still outstanding from 1.18 has no owner; nobody is named. */
+    @Test
+    public void anOutstandingOffWithoutAnOwnerNamesNobody() {
+        startTimer();
+        gateway.reject = true;
+        off(KeepADB.SOURCE_APP);
+        prefs().edit().remove(KeepADBTimer.KEY_SHUTDOWN_OWNER).commit();
+        gateway.reject = false;
+        KeepADBTimer.restore(context);
+        drain();
+        assertFalse(gateway.enabled);
+        assertReason(null);
+    }
+
+    /** Review: without Keep-Alive the tile and the widget job are the only ones to see an "on". */
+    @Test
+    public void anOnSeenByTheTileOrTheWidgetJobDropsTheReason() {
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_AUTOMATION);
+        gateway.enabled = true;
+        org.robolectric.Robolectric.buildService(KeepADBTileService.class).create().get()
+                .onStartListening();
+        assertReason(null);
+
+        off(KeepADB.SOURCE_AUTOMATION);
+        assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+        gateway.enabled = true;
+        org.robolectric.Robolectric.buildService(KeepADBWidgetRefreshJob.class).create().get()
+                .onStartJob(null);
+        assertReason(null);
+    }
+
+    /** Review: an "on" that did not happen started no session, so the last end still stands. */
+    @Test
+    public void anOnThatDidNotHappenKeepsTheReason() {
+        on(KeepADB.SOURCE_APP);
+        off(KeepADB.SOURCE_AUTOMATION);
+        gateway.ignoreWrites = true;
+        on(KeepADB.SOURCE_APP);
+        assertFalse(gateway.enabled);
+        assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+    }
+
+    /** Review: with the source unknown (unreadable readback, 1.18 data) the widget claims nothing. */
+    @Test
+    public void theWidgetNamesNobodyWhenTheSourceIsUnknown() {
+        prefs().edit().putBoolean("keep_alive_enabled", true).commit();
+        on(KeepADB.SOURCE_APP);
+        gateway.unreadableAfterWrite = true;
+        off(KeepADB.SOURCE_AUTOMATION);
+        gateway.unreadable = false;
+        KeepADBWidgetState state = KeepADBWidgetState.project(context);
+        assertEquals(KeepADBWidgetState.KeepAlive.BLOCKED, state.keepAlive);
+        assertEquals(KeepADBWidgetState.Reason.NONE, state.keepAliveReason);
     }
 }
