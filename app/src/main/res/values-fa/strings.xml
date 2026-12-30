@@ -888,7 +888,7 @@
     <string name="fixed_port_reason_refused">Android باز کردن پورت را رد کرد.</string>
     <string name="fixed_port_reason_not_verified">پورت به موقع پاسخ نداد و ممکن است همچنان باز باشد.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB خاموش است.</string>
-    <string name="fixed_port_reason_network">بررسی شبکه مانع فعال‌سازی شد.</string>
+    <string name="fixed_port_reason_network">ورود به Wi-Fi و قوانین شبکه را بررسی کنید.</string>
     <string name="fixed_port_reason_identity">KeepADB نتوانست شبکهٔ Wi-Fi را شناسایی کند. در حالی که KeepADB باز است، دوباره برای فعال کردن پورت تلاش کنید.</string>
     <string name="fixed_port_reason_untrusted">این شبکهٔ Wi-Fi مورد اعتماد نیست.</string>
     <string name="fixed_port_reason_open">پورت ثابت در شبکه‌های Wi-Fi باز مسدود است.</string>

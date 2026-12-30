@@ -907,7 +907,7 @@
     <string name="fixed_port_reason_refused">Android가 포트 열기를 거부했습니다.</string>
     <string name="fixed_port_reason_not_verified">포트가 제때 응답하지 않았으며 아직 열려 있을 수 있습니다.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB가 꺼져 있습니다.</string>
-    <string name="fixed_port_reason_network">네트워크 검사 결과 활성화가 차단되었습니다.</string>
+    <string name="fixed_port_reason_network">Wi-Fi 로그인과 네트워크 규칙을 확인하세요.</string>
     <string name="fixed_port_reason_identity">KeepADB에서 Wi-Fi 네트워크를 식별하지 못했습니다. KeepADB를 열어 둔 상태에서 포트 활성화를 다시 시도하세요.</string>
     <string name="fixed_port_reason_untrusted">이 Wi-Fi 네트워크는 신뢰할 수 있는 네트워크로 등록되지 않았습니다.</string>
     <string name="fixed_port_reason_open">개방형 Wi-Fi에서는 고정 포트가 차단됩니다.</string>

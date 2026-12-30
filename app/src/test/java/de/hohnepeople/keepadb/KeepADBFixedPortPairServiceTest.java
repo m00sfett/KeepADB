@@ -283,6 +283,36 @@ public class KeepADBFixedPortPairServiceTest {
     }
 
     @Test
+    public void captivePortalOffersNetworkChecksWithoutGuessingTheCause() {
+        preparePairing();
+        connect(AP);
+        KeepADBOpenNetwork.setProbeForTesting(
+                KeepADBFixedPortTest.probe(KeepADBNetworkSecurity.TIER_PERSONAL, true));
+        assertSkipped(KeepADBFixedPort.REASON_NETWORK);
+        assertNetworkGuidance();
+    }
+
+    @Test
+    public void trustedNameWithoutSecurityInformationUsesTheSameGuidance() {
+        preparePairing();
+        KeepADBTrustedNetwork.setTrustByNameEnabled(app, true);
+        WifiInfo info = new WifiInfo.Builder().setBssid("aa:bb:cc:dd:ee:20").build();
+        shadowOf(info).setSSID("Home");
+        shadowOf(app.getSystemService(WifiManager.class)).setConnectionInfo(info);
+        KeepADBOpenNetwork.setProbeForTesting(KeepADBFixedPortTest.probe(null, false));
+        assertEquals(KeepADBTrustedNetwork.Decision.TRUSTED_NAME,
+                KeepADBTrustedNetwork.evaluateTrustLists(app));
+        assertSkipped(KeepADBFixedPort.REASON_NETWORK);
+        assertNetworkGuidance();
+    }
+
+    private void assertNetworkGuidance() {
+        assertCardReason(R.string.fixed_port_reason_network);
+        assertEquals("Check Wi-Fi sign-in and network rules.",
+                app.getString(R.string.fixed_port_reason_network));
+    }
+
+    @Test
     public void blockedAccessPointCannotBeActivatedEvenAfterPairing() {
         preparePairing();
         connect(AP);

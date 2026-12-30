@@ -912,7 +912,7 @@
     <string name="fixed_port_reason_refused">رفض Android فتح المنفذ.</string>
     <string name="fixed_port_reason_not_verified">لم يستجب المنفذ في الوقت المناسب وقد يكون لا يزال مفتوحًا.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB متوقف.</string>
-    <string name="fixed_port_reason_network">منع فحص الشبكة التفعيل.</string>
+    <string name="fixed_port_reason_network">تحقّق من تسجيل الدخول إلى Wi-Fi وقواعد الشبكة.</string>
     <string name="fixed_port_reason_identity">تعذّر على KeepADB التعرّف على شبكة Wi-Fi. حاول تفعيل المنفذ مجددًا مع إبقاء KeepADB مفتوحًا.</string>
     <string name="fixed_port_reason_untrusted">شبكة Wi-Fi هذه غير موثوق بها.</string>
     <string name="fixed_port_reason_open">المنفذ الثابت محظور على شبكات Wi-Fi المفتوحة.</string>

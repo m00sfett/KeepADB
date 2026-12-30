@@ -896,7 +896,7 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="fixed_port_reason_refused">Android kieltäytyi avaamasta porttia.</string>
     <string name="fixed_port_reason_not_verified">Portti ei vastannut ajoissa ja saattaa olla yhä auki.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB on pois päältä.</string>
-    <string name="fixed_port_reason_network">Verkkotarkistus esti aktivoinnin.</string>
+    <string name="fixed_port_reason_network">Tarkista Wi-Fi-kirjautuminen ja verkkosäännöt.</string>
     <string name="fixed_port_reason_identity">KeepADB ei tunnistanut Wi-Fi-verkkoa. Yritä aktivoida portti uudelleen, kun KeepADB on auki.</string>
     <string name="fixed_port_reason_untrusted">Tämä Wi-Fi-verkko ei ole luotettu.</string>
     <string name="fixed_port_reason_open">Kiinteä portti on estetty avoimissa Wi-Fi-verkoissa.</string>

@@ -924,7 +924,7 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="fixed_port_reason_refused">Android a refuzat să deschidă portul.</string>
     <string name="fixed_port_reason_not_verified">Portul nu a răspuns la timp și este posibil să fie încă deschis.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB este oprit.</string>
-    <string name="fixed_port_reason_network">Verificarea rețelei a împiedicat activarea.</string>
+    <string name="fixed_port_reason_network">Verifică autentificarea Wi-Fi și regulile rețelei.</string>
     <string name="fixed_port_reason_identity">KeepADB nu a putut identifica rețeaua Wi-Fi. Încearcă din nou să activezi portul cu aplicația KeepADB deschisă.</string>
     <string name="fixed_port_reason_untrusted">Această rețea Wi-Fi nu este de încredere.</string>
     <string name="fixed_port_reason_open">Portul fix este blocat în rețelele Wi-Fi deschise.</string>

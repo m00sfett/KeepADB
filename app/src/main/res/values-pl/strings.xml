@@ -910,7 +910,7 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="fixed_port_reason_refused">Android odmówił otwarcia portu.</string>
     <string name="fixed_port_reason_not_verified">Port nie odpowiedział na czas i może być nadal otwarty.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB jest wyłączone.</string>
-    <string name="fixed_port_reason_network">Weryfikacja sieci uniemożliwiła aktywację.</string>
+    <string name="fixed_port_reason_network">Sprawdź logowanie do Wi-Fi i reguły sieci.</string>
     <string name="fixed_port_reason_identity">KeepADB nie rozpoznał sieci Wi-Fi. Spróbuj ponownie aktywować port, gdy aplikacja KeepADB jest otwarta.</string>
     <string name="fixed_port_reason_untrusted">Ta sieć Wi-Fi nie jest zaufana.</string>
     <string name="fixed_port_reason_open">Stały port jest blokowany w otwartych sieciach Wi-Fi.</string>

@@ -909,7 +909,7 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
     <string name="fixed_port_reason_refused">Android ha rifiutato di aprire la porta.</string>
     <string name="fixed_port_reason_not_verified">La porta non ha risposto in tempo e potrebbe essere ancora aperta.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB è disattivato.</string>
-    <string name="fixed_port_reason_network">Il controllo della rete ha impedito l’attivazione.</string>
+    <string name="fixed_port_reason_network">Controlla l’accesso al Wi-Fi e le regole di rete.</string>
     <string name="fixed_port_reason_identity">KeepADB non ha potuto identificare la rete Wi-Fi. Riprova ad attivare la porta con KeepADB aperto.</string>
     <string name="fixed_port_reason_untrusted">Questa rete Wi-Fi non è affidabile.</string>
     <string name="fixed_port_reason_open">La porta fissa è bloccata sulle reti Wi-Fi aperte.</string>

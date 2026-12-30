@@ -907,7 +907,7 @@
     <string name="fixed_port_reason_refused">Android 拒絕開啟該連接埠。</string>
     <string name="fixed_port_reason_not_verified">連接埠未及時回應，可能仍處於開啟狀態。</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB 已關閉。</string>
-    <string name="fixed_port_reason_network">網路檢查未通過，無法啟動。</string>
+    <string name="fixed_port_reason_network">請檢查 Wi-Fi 登入狀態和網路規則。</string>
     <string name="fixed_port_reason_identity">KeepADB 無法辨識此 Wi-Fi 網路。請在 KeepADB 開啟時再次嘗試啟動連接埠。</string>
     <string name="fixed_port_reason_untrusted">此 Wi-Fi 網路未信任。</string>
     <string name="fixed_port_reason_open">開放式 Wi-Fi 網路禁止使用固定連接埠。</string>

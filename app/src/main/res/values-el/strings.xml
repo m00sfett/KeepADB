@@ -896,7 +896,7 @@
     <string name="fixed_port_reason_refused">Το Android αρνήθηκε να ανοίξει τη θύρα.</string>
     <string name="fixed_port_reason_not_verified">Η θύρα δεν απάντησε εγκαίρως και ενδέχεται να είναι ακόμη ανοιχτή.</string>
     <string name="fixed_port_reason_wifi_adb_off">Το Wifi-ADB είναι ανενεργό.</string>
-    <string name="fixed_port_reason_network">Ο έλεγχος δικτύου απέτρεψε την ενεργοποίηση.</string>
+    <string name="fixed_port_reason_network">Ελέγξτε τη σύνδεση στο Wi-Fi και τους κανόνες δικτύου.</string>
     <string name="fixed_port_reason_identity">Το KeepADB δεν μπόρεσε να αναγνωρίσει το δίκτυο Wi-Fi. Δοκιμάστε ξανά να ενεργοποιήσετε τη θύρα με ανοιχτό το KeepADB.</string>
     <string name="fixed_port_reason_untrusted">Αυτό το δίκτυο Wi-Fi δεν είναι αξιόπιστο.</string>
     <string name="fixed_port_reason_open">Η σταθερή θύρα αποκλείεται σε ανοιχτά δίκτυα Wi-Fi.</string>

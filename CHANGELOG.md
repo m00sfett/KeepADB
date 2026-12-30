@@ -49,6 +49,8 @@ are retrospective issue-version records and were never published as separate rel
   is successfully activated later, without removing a new pairing prompt (#1379).
 - Shorten the profile message when KeepADB cannot identify the Wi-Fi network and name the
   button to retry fixed-port activation (#1380).
+- Suggest checking Wi-Fi sign-in and network rules when the fixed-port check cannot give a more
+  specific explanation (#1381).
 
 ## [1.18.0] - 2026-12-30
 

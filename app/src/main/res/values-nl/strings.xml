@@ -908,7 +908,7 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="fixed_port_reason_refused">Android weigerde de poort te openen.</string>
     <string name="fixed_port_reason_not_verified">De poort antwoordde niet op tijd en is misschien nog open.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB staat uit.</string>
-    <string name="fixed_port_reason_network">De netwerkcontrole heeft de activering tegengehouden.</string>
+    <string name="fixed_port_reason_network">Controleer de wifi-aanmelding en de netwerkregels.</string>
     <string name="fixed_port_reason_identity">KeepADB kon het wifi-netwerk niet herkennen. Probeer de poort opnieuw te activeren terwijl KeepADB open is.</string>
     <string name="fixed_port_reason_untrusted">Dit wifi-netwerk is niet vertrouwd.</string>
     <string name="fixed_port_reason_open">De vaste poort is geblokkeerd op open wifi-netwerken.</string>

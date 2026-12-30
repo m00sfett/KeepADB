@@ -923,7 +923,7 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="fixed_port_reason_refused">Android vägrade öppna porten.</string>
     <string name="fixed_port_reason_not_verified">Porten svarade inte i tid och kan fortfarande vara öppen.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB är av.</string>
-    <string name="fixed_port_reason_network">Nätverkskontrollen hindrade aktiveringen.</string>
+    <string name="fixed_port_reason_network">Kontrollera Wi-Fi-inloggningen och nätverksreglerna.</string>
     <string name="fixed_port_reason_identity">KeepADB kunde inte identifiera wifi-nätverket. Försök aktivera porten igen med KeepADB öppet.</string>
     <string name="fixed_port_reason_untrusted">Det här wifi-nätverket är inte betrott.</string>
     <string name="fixed_port_reason_open">Den fasta porten är blockerad på öppna wifi-nätverk.</string>

@@ -892,7 +892,7 @@
     <string name="fixed_port_reason_refused">Android نے پورٹ کھولنے سے انکار کر دیا۔</string>
     <string name="fixed_port_reason_not_verified">پورٹ نے وقت پر جواب نہیں دیا اور شاید اب بھی کھلا ہو۔</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB آف ہے۔</string>
-    <string name="fixed_port_reason_network">نیٹ ورک کی جانچ نے پورٹ کو فعال ہونے سے روک دیا۔</string>
+    <string name="fixed_port_reason_network">Wi-Fi سائن ان اور نیٹ ورک کے اصول چیک کریں۔</string>
     <string name="fixed_port_reason_identity">KeepADB وائی فائی نیٹ ورک کو شناخت نہیں کر سکا۔ KeepADB کو کھلا رکھ کر پورٹ دوبارہ فعال کرنے کی کوشش کریں۔</string>
     <string name="fixed_port_reason_untrusted">یہ وائی فائی نیٹ ورک قابل اعتماد کے طور پر درج نہیں ہے۔</string>
     <string name="fixed_port_reason_open">کھلے وائی فائی نیٹ ورکس پر مقررہ پورٹ مسدود رہتی ہے۔</string>

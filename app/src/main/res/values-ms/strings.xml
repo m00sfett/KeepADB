@@ -895,7 +895,7 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="fixed_port_reason_refused">Android enggan membuka port tersebut.</string>
     <string name="fixed_port_reason_not_verified">Port tidak menjawab tepat pada masanya dan mungkin masih terbuka.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB mati.</string>
-    <string name="fixed_port_reason_network">Semakan rangkaian menghalang pengaktifan.</string>
+    <string name="fixed_port_reason_network">Semak log masuk Wi-Fi dan peraturan rangkaian.</string>
     <string name="fixed_port_reason_identity">KeepADB tidak dapat mengenal pasti rangkaian Wi-Fi. Cuba aktifkan port sekali lagi semasa KeepADB dibuka.</string>
     <string name="fixed_port_reason_untrusted">Rangkaian Wi-Fi ini tidak dipercayai.</string>
     <string name="fixed_port_reason_open">Port tetap disekat pada rangkaian Wi-Fi terbuka.</string>

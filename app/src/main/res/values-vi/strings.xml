@@ -907,7 +907,7 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <string name="fixed_port_reason_refused">Android đã từ chối mở cổng.</string>
     <string name="fixed_port_reason_not_verified">Cổng không phản hồi kịp và có thể vẫn đang mở.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB đang tắt.</string>
-    <string name="fixed_port_reason_network">Quá trình kiểm tra mạng đã ngăn kích hoạt cổng.</string>
+    <string name="fixed_port_reason_network">Kiểm tra đăng nhập Wi-Fi và quy tắc mạng.</string>
     <string name="fixed_port_reason_identity">KeepADB không nhận diện được mạng Wi-Fi. Hãy thử kích hoạt lại cổng khi KeepADB đang mở.</string>
     <string name="fixed_port_reason_untrusted">Mạng Wi-Fi này không được tin cậy.</string>
     <string name="fixed_port_reason_open">Cổng cố định bị chặn trên các mạng Wi-Fi mở.</string>

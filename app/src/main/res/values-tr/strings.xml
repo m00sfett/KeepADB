@@ -908,7 +908,7 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="fixed_port_reason_refused">Android bağlantı noktasını açmayı reddetti.</string>
     <string name="fixed_port_reason_not_verified">Bağlantı noktası zamanında yanıt vermedi ve hâlâ açık olabilir.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB kapalı.</string>
-    <string name="fixed_port_reason_network">Ağ denetimi etkinleştirmeyi engelledi.</string>
+    <string name="fixed_port_reason_network">Wi-Fi oturumunu ve ağ kurallarını kontrol edin.</string>
     <string name="fixed_port_reason_identity">KeepADB Wi-Fi ağını tanımlayamadı. KeepADB açıkken bağlantı noktasını tekrar etkinleştirmeyi deneyin.</string>
     <string name="fixed_port_reason_untrusted">Bu Wi-Fi ağı güvenilir olarak işaretlenmemiş.</string>
     <string name="fixed_port_reason_open">Açık Wi-Fi ağlarında sabit bağlantı noktası engellenir.</string>

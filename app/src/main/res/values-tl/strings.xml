@@ -896,7 +896,7 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="fixed_port_reason_refused">Tumanggi ang Android na buksan ang port.</string>
     <string name="fixed_port_reason_not_verified">Hindi sumagot sa oras ang port at posibleng bukas pa rin ito.</string>
     <string name="fixed_port_reason_wifi_adb_off">Naka-off ang Wifi-ADB.</string>
-    <string name="fixed_port_reason_network">Napigilan ng pagsusuri sa network ang pag-activate.</string>
+    <string name="fixed_port_reason_network">Suriin ang pag-sign in sa Wi-Fi at mga patakaran ng network.</string>
     <string name="fixed_port_reason_identity">Hindi matukoy ng KeepADB ang Wi-Fi network. Subukang i-activate muli ang port habang bukas ang KeepADB.</string>
     <string name="fixed_port_reason_untrusted">Hindi pinagkakatiwalaan ang Wi-Fi network na ito.</string>
     <string name="fixed_port_reason_open">Naka-block ang nakapirming port sa mga bukas na Wi-Fi network.</string>

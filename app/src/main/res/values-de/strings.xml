@@ -908,7 +908,7 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="fixed_port_reason_refused">Android hat das Öffnen des Ports abgelehnt.</string>
     <string name="fixed_port_reason_not_verified">Der Port hat nicht rechtzeitig geantwortet und ist eventuell noch offen.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB ist aus.</string>
-    <string name="fixed_port_reason_network">Die Netzwerkprüfung hat die Aktivierung verhindert.</string>
+    <string name="fixed_port_reason_network">Prüfe die WLAN-Anmeldung und die Netzwerkregeln.</string>
     <string name="fixed_port_reason_identity">KeepADB konnte das WLAN nicht erkennen. Versuche die Aktivierung erneut, während KeepADB geöffnet ist.</string>
     <string name="fixed_port_reason_untrusted">Dieses WLAN ist nicht vertraut.</string>
     <string name="fixed_port_reason_open">Der feste Port ist in offenen WLANs gesperrt.</string>

@@ -910,7 +910,7 @@
     <string name="fixed_port_reason_refused">Android відмовився відкрити порт.</string>
     <string name="fixed_port_reason_not_verified">Порт не відповів вчасно й, можливо, ще відкритий.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB вимкнено.</string>
-    <string name="fixed_port_reason_network">Перевірка мережі завадила активації.</string>
+    <string name="fixed_port_reason_network">Перевірте вхід до мережі Wi-Fi та правила мережі.</string>
     <string name="fixed_port_reason_identity">KeepADB не вдалося визначити мережу Wi-Fi. Спробуйте активувати порт ще раз, залишивши KeepADB відкритим.</string>
     <string name="fixed_port_reason_untrusted">Ця мережа Wi-Fi не є довіреною.</string>
     <string name="fixed_port_reason_open">У відкритих мережах Wi-Fi фіксований порт заблоковано.</string>

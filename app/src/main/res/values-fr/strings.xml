@@ -909,7 +909,7 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="fixed_port_reason_refused">Android a refusé d\'ouvrir le port.</string>
     <string name="fixed_port_reason_not_verified">Le port n\'a pas répondu à temps et est peut-être encore ouvert.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB est désactivé.</string>
-    <string name="fixed_port_reason_network">La vérification du réseau a empêché l’activation.</string>
+    <string name="fixed_port_reason_network">Vérifiez la connexion au Wi-Fi et les règles réseau.</string>
     <string name="fixed_port_reason_identity">KeepADB n’a pas pu identifier le réseau Wi-Fi. Réessayez d’activer le port en gardant KeepADB ouvert.</string>
     <string name="fixed_port_reason_untrusted">Ce réseau Wi-Fi n’est pas approuvé.</string>
     <string name="fixed_port_reason_open">Le port fixe est bloqué sur les réseaux Wi-Fi ouverts.</string>

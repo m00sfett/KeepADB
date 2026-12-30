@@ -897,7 +897,7 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="fixed_port_reason_refused">Android je odbio otvoriti port.</string>
     <string name="fixed_port_reason_not_verified">Port nije odgovorio na vrijeme i možda je još otvoren.</string>
     <string name="fixed_port_reason_wifi_adb_off">Wifi-ADB je isključen.</string>
-    <string name="fixed_port_reason_network">Provjera mreže spriječila je aktivaciju.</string>
+    <string name="fixed_port_reason_network">Provjeri prijavu na Wi-Fi i mrežna pravila.</string>
     <string name="fixed_port_reason_identity">KeepADB nije mogao prepoznati Wi-Fi mrežu. Pokušaj ponovno aktivirati port dok je KeepADB otvoren.</string>
     <string name="fixed_port_reason_untrusted">Ova Wi-Fi mreža nije pouzdana.</string>
     <string name="fixed_port_reason_open">Fiksni port blokiran je na otvorenim Wi-Fi mrežama.</string>
