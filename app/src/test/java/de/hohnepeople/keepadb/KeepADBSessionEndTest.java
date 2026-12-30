@@ -379,8 +379,17 @@ public class KeepADBSessionEndTest {
 
         gateway.unreadable = false;
         gateway.enabled = false;
+        KeepADBService.setForegroundRunningForTests(true);
+        try {
+            job.onStartJob(null);
+            assertTrue("the service handles it", KeepADBEndpointCoordinator.snapshot().hasEndpoint());
+        } finally {
+            KeepADBService.setForegroundRunningForTests(false);
+        }
+
+        // Keep-Alive on, but its service stopped with the last off: nobody else is watching.
+        prefs().edit().putBoolean("keep_alive_enabled", true).commit();
         job.onStartJob(null);
-        gateway.enabled = true;
         assertFalse(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
     }
 

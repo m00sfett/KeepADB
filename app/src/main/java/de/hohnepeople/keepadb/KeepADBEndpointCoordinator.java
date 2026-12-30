@@ -261,12 +261,12 @@ final class KeepADBEndpointCoordinator {
     }
 
     /**
-     * #1445: an off nobody but the widget job saw ends the session of the cached endpoint; the next
-     * "on" gets a new port. Local only: nothing is sent. The running service does this by itself,
+     * #1445: an off nobody but the widget job saw ends the session of the cached endpoint and of a
+     * search in flight; the next "on" gets a new port. Local only: nothing is sent. The running service does this by itself,
      * and a recovery pulse is off only for a moment.
      */
     static void forgetEndpointWhileOff(Context context) {
-        if (!snapshot().hasEndpoint() || KeepADBPreferences.isKeepAliveEffective(context)
+        if (KeepADBService.isForegroundRunning()
                 || KeepADB.isRecoveryPulseActive()
                 || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(context, "widget"))) return;
         invalidateEndpoint(context);

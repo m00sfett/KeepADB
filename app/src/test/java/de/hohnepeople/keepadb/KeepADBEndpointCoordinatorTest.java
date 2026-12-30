@@ -283,6 +283,18 @@ public class KeepADBEndpointCoordinatorTest {
         assertFalse(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
     }
 
+    /** #1445: a result on its way while the widget job sees the off belongs to the ended session. */
+    @Test
+    public void anOffSeenByTheWidgetJobVoidsASearchInFlight() throws Exception {
+        installFakeEndpoint();
+        KeepADBEndpointCoordinator.refresh(context);
+        KeepADBEndpoint.Listener late = capturedListener();
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBEndpointCoordinator.forgetEndpointWhileOff(context);
+        deliver(late, "192.0.2.7", 41234);
+        assertFalse(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
+    }
+
     private void installFakeEndpoint() {
         nsdProbe = new KeepADBFakeNsdProbe();
         KeepADBEndpointCoordinator.setEndpointForTesting(
