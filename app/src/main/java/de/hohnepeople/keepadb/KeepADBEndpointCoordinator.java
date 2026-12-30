@@ -260,6 +260,19 @@ final class KeepADBEndpointCoordinator {
                 KeepADBEndpoint.formatEndpoint(currentHost, currentPort));
     }
 
+    /**
+     * #1445: an off nobody but the widget job saw ends the session of the cached endpoint; the next
+     * "on" gets a new port. Local only: nothing is sent. The running service does this by itself,
+     * and a recovery pulse is off only for a moment.
+     */
+    static void forgetEndpointWhileOff(Context context) {
+        if (!snapshot().hasEndpoint() || KeepADBPreferences.isKeepAliveEffective(context)
+                || KeepADB.isRecoveryPulseActive()
+                || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(context, "widget"))) return;
+        invalidateEndpoint(context);
+        KeepADBNotification.remove(context);
+    }
+
     static synchronized void invalidateEndpoint(Context context) {
         KeepADBDiagnostics.event(context, "endpoint_invalidated", "network", "success", "cached_endpoint_cleared");
         cancelRetryLocked();

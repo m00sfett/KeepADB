@@ -928,8 +928,7 @@ final class KeepADB {
                 }
             }
             // Before the timer settles its outstanding off below, which forgets whose off it was.
-            KeepADBSessionEnd.onWriteApplied(appContext, on, source, endsSession,
-                    actualConfirmed && !actual);
+            KeepADBSessionEnd.onWriteApplied(appContext, on, source, endsSession, actualOrNull);
             if (isManualSource(source) || SOURCE_TIMER_EXPIRY.equals(source)) {
                 // #1000: a manual "on", or an "off" the readback shows (manual or the timer's own,
                 // also when it was debounced), settles a timer's outstanding switch-off. #1178: an

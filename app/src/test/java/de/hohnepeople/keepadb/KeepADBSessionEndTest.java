@@ -161,7 +161,7 @@ public class KeepADBSessionEndTest {
         startTimer();
         expireTimer();
         off(KeepADB.SOURCE_APP);
-        assertReason(KeepADBSessionEnd.Reason.MANUAL);
+        assertReason(null); // it was off already: nothing the user ended
     }
 
     @Test
@@ -357,6 +357,31 @@ public class KeepADBSessionEndTest {
         on(KeepADB.SOURCE_APP);
         assertFalse(gateway.enabled);
         assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+
+        gateway.unreadableAfterWrite = true;
+        on(KeepADB.SOURCE_APP);
+        assertReason(KeepADBSessionEnd.Reason.AUTOMATION);
+    }
+
+    /** Review: an off and on in Android's settings starts a new session on a new port. */
+    @Test
+    public void theWidgetJobForgetsTheEndpointOfASessionThatIsOff() {
+        on(KeepADB.SOURCE_APP);
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.0.2.10", 40123, 1L);
+        KeepADBWidgetRefreshJob job = org.robolectric.Robolectric
+                .buildService(KeepADBWidgetRefreshJob.class).create().get();
+        job.onStartJob(null);
+        assertTrue(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
+
+        gateway.unreadable = true;
+        job.onStartJob(null);
+        assertTrue("unknown is not off", KeepADBEndpointCoordinator.snapshot().hasEndpoint());
+
+        gateway.unreadable = false;
+        gateway.enabled = false;
+        job.onStartJob(null);
+        gateway.enabled = true;
+        assertFalse(KeepADBEndpointCoordinator.snapshot().hasEndpoint());
     }
 
     /** Review: with the source unknown (unreadable readback, 1.18 data) the widget claims nothing. */

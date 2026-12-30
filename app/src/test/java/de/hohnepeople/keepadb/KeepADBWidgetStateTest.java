@@ -176,6 +176,7 @@ public class KeepADBWidgetStateTest {
     public void keepAliveOnAfterAnExplicitOffIsBlockedByTheUser() {
         wifi(true);
         KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
         assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
 
         KeepADBWidgetState state = project();

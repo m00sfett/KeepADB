@@ -54,11 +54,11 @@ final class KeepADBSessionEnd {
      * An accepted write of {@link KeepADB#setEnabled}, called under its lock: preferences only.
      *
      * @param wasOn whether Wifi-ADB read as on right before the write; an off while it is already
-     *        off ends nothing and leaves the reason that did, unless the user decided it
-     * @param confirmedOff whether the readback shows it off
+     *        off ends nothing and leaves the reason that did; a manual one drops it
+     * @param actual what the readback shows, or null if it was refused
      */
     static void onWriteApplied(Context context, boolean on, String source, boolean wasOn,
-            boolean confirmedOff) {
+            Boolean actual) {
         // The timer's retry also finishes a rejected off of the user or an automation.
         String owner = KeepADB.SOURCE_TIMER_EXPIRY.equals(source)
                 ? KeepADBTimer.shutdownOwner(context) : source;
@@ -68,11 +68,11 @@ final class KeepADBSessionEnd {
         else if (owner != null && KeepADB.isManualSource(owner)
                 && !KeepADB.SOURCE_SELF_PAIRING.equals(owner)) reason = Reason.MANUAL;
         if (on) {
-            if (!confirmedOff) clear(context);
-        } else if (reason == null || (reason == Reason.MANUAL && !confirmedOff)) {
-            clear(context);
-        } else if (confirmedOff && (wasOn || reason == Reason.MANUAL)) {
+            if (Boolean.TRUE.equals(actual)) clear(context);
+        } else if (reason != null && wasOn && Boolean.FALSE.equals(actual)) {
             record(context, reason);
+        } else if (reason == null || reason == Reason.MANUAL) {
+            clear(context);
         }
     }
 
