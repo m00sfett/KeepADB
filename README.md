@@ -47,7 +47,9 @@ All three setup methods rely on that same grant, so switching methods may not he
   a `GRANT_RUNTIME_PERMISSIONS` error, even over USB ADB.
 
 These reports are build-specific. KeepADB cannot override a restriction enforced by the system.
-See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details.
+See [manufacturer setup restrictions](docs/oem-setup.md) for sources and details. If you run
+KeepADB on one of these devices or another manufacturer ROM, share your result in
+[Device & OEM compatibility reports](https://github.com/m00sfett/KeepADB/discussions/1371).
 
 ### Android 11–12L: “Always allow on this network” is forgotten on every reboot
 
@@ -132,7 +134,8 @@ What sets KeepADB apart:
   The protection rules act only while Keep-Alive runs: a manual “on” without Keep-Alive now stays on
   across reboots and comes back on every always-allowed network. If Wifi-ADB should end when you
   leave a network, turn on Keep-Alive with its protection rules or use the timer. This behavior was
-  measured on the Android 17 emulator, not yet on a physical device.
+  measured on the Android 17 emulator, not yet on a physical device; physical-device observations
+  are welcome in the [hardware verification thread](https://github.com/m00sfett/KeepADB/discussions/1372).
 - **Network protection:** automatic recovery runs only where the selected rule allows it (trusted
   access points by default on new installations), with an optional switch-off on untrusted Wi-Fi
   and, by default on new installations, switch-off on open Wi-Fi / captive portals and
@@ -381,10 +384,15 @@ through, so human code reviews and outside contributions are genuinely welcome.
 ## Contributing
 
 Bug reports, device- and OEM-specific findings, translations, and pull requests are welcome:
-open an [issue](https://github.com/m00sfett/KeepADB/issues) or a
-[pull request](https://github.com/m00sfett/KeepADB/pulls) on GitHub. Build requirements, local
-verification, test dependencies, CI, and the separate release toolchain are documented in
-[CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities privately;
+open an [issue](https://github.com/m00sfett/KeepADB/issues) for reproducible bugs, join
+[GitHub Discussions](https://github.com/m00sfett/KeepADB/discussions) for questions,
+[device/OEM reports](https://github.com/m00sfett/KeepADB/discussions/1371),
+[hardware checks](https://github.com/m00sfett/KeepADB/discussions/1372),
+[translation feedback](https://github.com/m00sfett/KeepADB/discussions/1373), and polls, or open a
+[pull request](https://github.com/m00sfett/KeepADB/pulls) on GitHub. Without a GitHub account, you
+can send feedback through [keepadb.roteson.de/feedback](https://keepadb.roteson.de/feedback). Build
+requirements, local verification, test dependencies, CI, and the separate release toolchain are
+documented in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities privately;
 [SECURITY.md](SECURITY.md) lists the reporting channels.
 
 ## License
