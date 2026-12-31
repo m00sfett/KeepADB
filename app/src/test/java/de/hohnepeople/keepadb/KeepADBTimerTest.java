@@ -1038,6 +1038,56 @@ public class KeepADBTimerTest {
     }
 
     @Test
+    public void theWidgetJobKeepsTheWaitingCardOfADebouncedStart() {
+        // #1461: the switch-on still waits and the service is not in the foreground yet.
+        gateway.setEnabledByUser(true);
+        startInsideTheReenableGap(KeepADBTimer.Duration.HOUR_1);
+        assertFalse(gateway.isEnabled(context));
+        assertFalse(KeepADBService.isForegroundRunning());
+        assertNotNull("Precondition: the waiting card is up", endpointCard());
+        KeepADBEndpointCoordinator.seedEndpointForTesting("192.0.2.10", 40123, 1L);
+
+        runWidgetJob();
+
+        assertNotNull("The waiting card stays", endpointCard());
+        assertFalse("#1445: the old endpoint is still forgotten",
+                KeepADBEndpointCoordinator.snapshot().hasEndpoint());
+
+        // Without a pending switch-on, an off seen by the job still removes the card.
+        drainToggles();
+        gateway.setEnabledByUser(false);
+        assertFalse(KeepADB.isTogglePending());
+        KeepADBNotification.renderEndpoint(context, "192.0.2.10", 40123);
+        assertNotNull(endpointCard());
+        runWidgetJob();
+        assertNull(endpointCard());
+    }
+
+    @Test
+    public void theWidgetJobRemovesTheCardWhileOnlyASwitchOffIsPending() {
+        // #1461: only a waiting switch-on keeps the card.
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE);
+        KeepADB.setEnabled(context, false, "keep_alive_check");
+        assertTrue("Precondition: the switch-off is debounced", KeepADB.isTogglePending());
+        gateway.setEnabledByUser(false);
+        KeepADBNotification.renderEndpoint(context, "192.0.2.10", 40123);
+        assertNotNull(endpointCard());
+
+        runWidgetJob();
+
+        assertNull(endpointCard());
+    }
+
+    private void runWidgetJob() {
+        Robolectric.buildService(KeepADBWidgetRefreshJob.class).create().get().onStartJob(null);
+    }
+
+    private android.app.Notification endpointCard() {
+        return shadowOf(context.getSystemService(NotificationManager.class))
+                .getNotification(KeepADBNotification.NOTIFICATION_ID);
+    }
+
+    @Test
     public void aDebouncedStartWhoseDelayedWriteIsRejectedLeavesNoTimer() {
         gateway.setEnabledByUser(true);
         startInsideTheReenableGap(KeepADBTimer.Duration.HOUR_1);
