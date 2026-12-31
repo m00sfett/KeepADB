@@ -205,26 +205,34 @@ public final class Catalog {
      * end. The language is that of {@code context}.
      */
     public List<Entry> search(Context context, String query) {
-        String[] words = fold(query).trim().split("\\s+");
         List<Entry> found = new ArrayList<>();
-        if (words[0].isEmpty()) return found;
+        if (isBlank(query)) return found;
+        String[] words = fold(query).trim().split("\\s+");
         int titleMatches = 0;
         for (Entry entry : entries.values()) {
+            String title = fold(context.getString(entry.titleRes));
+            boolean inTitle = containsAll(title, words);
+            // The text first: reading a state can write diagnostics or tidy up stale data.
+            if (!inTitle && !containsAll(title + otherText(context, entry), words)) continue;
             if (!entry.isAvailable(context)) continue;
             Prerequisite unmet = unmetPrerequisite(context, entry);
             if (unmet != null && !unmet.entry.isAvailable(context)) continue;
-            String title = fold(context.getString(entry.titleRes));
-            if (containsAll(title, words)) {
-                found.add(titleMatches++, entry);
-                continue;
-            }
-            StringBuilder text = new StringBuilder(title);
-            for (int term : entry.terms) text.append('\n').append(fold(context.getString(term)));
-            int topicTitle = topics.get(entry).titleRes;
-            if (topicTitle != 0) text.append('\n').append(fold(context.getString(topicTitle)));
-            if (containsAll(text.toString(), words)) found.add(entry);
+            found.add(inTitle ? titleMatches++ : found.size(), entry);
         }
         return found;
+    }
+
+    /** Whether {@code query} holds nothing to search for, e.g. only spaces or a hyphen. */
+    public static boolean isBlank(String query) {
+        return fold(query).trim().isEmpty();
+    }
+
+    private String otherText(Context context, Entry entry) {
+        StringBuilder text = new StringBuilder();
+        for (int term : entry.terms) text.append('\n').append(fold(context.getString(term)));
+        int topicTitle = topics.get(entry).titleRes;
+        if (topicTitle != 0) text.append('\n').append(fold(context.getString(topicTitle)));
+        return text.toString();
     }
 
     private static boolean containsAll(String text, String[] words) {

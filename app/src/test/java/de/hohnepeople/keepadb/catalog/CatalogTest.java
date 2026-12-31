@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -87,6 +88,22 @@ public class CatalogTest {
     public void unavailableEntriesAreNotFound() {
         available = false;
         assertEquals(List.of(), search("cancel"));
+    }
+
+    /** #1442: reading a state can write diagnostics or tidy up, so typing reads as few as possible. */
+    @Test
+    public void onlyEntriesWithMatchingTextHaveTheirStateRead() {
+        List<String> read = new ArrayList<>();
+        catalog = new Catalog(new Catalog.Group("g", 0, new Catalog.Topic("t", 0,
+                entry("t.parent", COPY)
+                        .satisfiedWhen(c -> read.add("parent satisfied"))
+                        .availableWhen(c -> read.add("parent available")),
+                entry("t.child", CANCEL).requires("t.parent")
+                        .availableWhen(c -> read.add("child available")))));
+        assertEquals(List.of(), search("nonsense"));
+        assertEquals(List.of(), read);
+        assertEquals(List.of("t.child"), search("cancel"));
+        assertEquals(List.of("child available", "parent satisfied"), read);
     }
 
     @Test
