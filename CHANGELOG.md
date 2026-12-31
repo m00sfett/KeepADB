@@ -38,10 +38,13 @@ record development snapshots; their dates describe implementation history, not p
 A version is released only when a corresponding tag or public release exists. `1.4.1` and `1.4.2`
 are retrospective issue-version records and were never published as separate releases.
 
-## [Unreleased] - 2.0 development
+## [Unreleased] - 1.19.0 development
 
 ### Added
 
+- Choose Light, Dark or Same as Android under Settings → Display. New installations follow
+  Android. Existing installations stay dark until you choose another theme. Widgets keep
+  their own colors (#1464).
 - Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only, a manual off replaces it and the next “on” drops it; a current Keep-Alive block always takes the line instead (#1446).
 
 ### Changed
@@ -52,11 +55,6 @@ are retrospective issue-version records and were never published as separate rel
 
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
 - The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
-
-## [1.18.1] - Unreleased
-
-### Fixed
-
 - After pairing the fixed TCP port key, report a skipped activation and link to the port status.
   Distinguish an unreadable Wi-Fi identity from an untrusted or open network. Returning to Settings
   never retries activation automatically (#1370).
