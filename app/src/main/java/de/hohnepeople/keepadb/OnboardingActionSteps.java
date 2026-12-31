@@ -10,6 +10,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 /**
  * The views shared by the setup assistant steps that act instead of choosing (#767, UX concept 1.3
  * steps 3 and 4): {@link OnboardingPermissionsStep} (the permissions Android has to give) and

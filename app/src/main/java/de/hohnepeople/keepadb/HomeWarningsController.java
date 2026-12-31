@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -454,6 +456,24 @@ final class HomeWarningsController {
             showExpansion(card, kind);
         });
         showExpansion(card, kind);
+        KeepADBWarningState.Snapshot shown = warningSnapshot;
+        row.announceOnce(() -> news(row, kind, shown));
+    }
+
+    /** #1464: the title with the reasons not spoken yet, which count as spoken from now on. */
+    private String news(KeepADBWarningRow row, KeepADBWarningState.Card kind,
+            KeepADBWarningState.Snapshot shown) {
+        Set<KeepADBWarningState.Reason> reasons =
+                KeepADBWarningState.claimAnnouncement(activity, kind, shown);
+        if (reasons.isEmpty()) return null;
+        StringBuilder text = new StringBuilder(row.getContentDescription());
+        // Only these two cards collect several reasons, so only there the title does not name them.
+        if (kind == KeepADBWarningState.Card.LESS_SECURE || kind == KeepADBWarningState.Card.LIMITED) {
+            for (KeepADBWarningState.Reason reason : reasons) {
+                text.append(", ").append(activity.getString(reason.label));
+            }
+        }
+        return text.toString();
     }
 
     private void showExpansion(View card, KeepADBWarningState.Card kind) {

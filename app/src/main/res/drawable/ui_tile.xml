@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1464: a shortcut tile. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ui_highlight">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="@android:color/white" />
+            <corners android:radius="@dimen/radius_control" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape>
+                    <solid android:color="@color/ui_soft" />
+                    <stroke android:width="2dp" android:color="@color/ui_ink" />
+                    <corners android:radius="@dimen/radius_control" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <solid android:color="@color/ui_soft" />
+                    <corners android:radius="@dimen/radius_control" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

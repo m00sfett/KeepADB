@@ -11,6 +11,9 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
+
 /**
  * Scrollable security reasons and the explicit, reversible per-reason mute controls. #897: the
  * header bar of the other secondary screens, each reason as a home-style warning card, the mutes
@@ -26,7 +29,7 @@ public final class WarningsActivity extends Activity {
     private boolean reviewing;
 
     @Override protected void attachBaseContext(Context base) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(base));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(base));
     }
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);

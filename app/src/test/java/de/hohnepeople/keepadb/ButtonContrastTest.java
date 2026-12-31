@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -76,64 +77,16 @@ public class ButtonContrastTest {
     }
 
     @Test
-    public void primaryButtonBackgroundColorsMeetWcagContrastRequirements() {
-        int bannerRed = context.getColor(R.color.banner_red);
-        int mutedRed = context.getColor(R.color.muted_red);
-        int titleYellow = context.getColor(R.color.title_yellow);
-        int nightText = context.getColor(R.color.night_text);
-        int white = Color.WHITE;
-
-        // Default state (banner_red background)
-        double ratioDefaultYellow = contrastRatio(titleYellow, bannerRed);
-        double ratioDefaultNight = contrastRatio(nightText, bannerRed);
-        double ratioDefaultWhite = contrastRatio(white, bannerRed);
-
-        assertTrue("title_yellow on default banner_red must meet >= 4.5:1 (was " + ratioDefaultYellow + ")",
-                ratioDefaultYellow >= 4.5);
-        assertTrue("night_text on default banner_red must meet >= 4.5:1 (was " + ratioDefaultNight + ")",
-                ratioDefaultNight >= 4.5);
-        assertTrue("white on default banner_red must meet >= 4.5:1 (was " + ratioDefaultWhite + ")",
-                ratioDefaultWhite >= 4.5);
-
-        // Focused state (muted_red background)
-        double ratioFocusedYellow = contrastRatio(titleYellow, mutedRed);
-        double ratioFocusedNight = contrastRatio(nightText, mutedRed);
-        double ratioFocusedWhite = contrastRatio(white, mutedRed);
-
-        assertTrue("title_yellow on focused muted_red must meet >= 4.5:1 (was " + ratioFocusedYellow + ")",
-                ratioFocusedYellow >= 4.5);
-        assertTrue("night_text on focused muted_red must meet >= 4.5:1 (was " + ratioFocusedNight + ")",
-                ratioFocusedNight >= 4.5);
-        assertTrue("white on focused muted_red must meet >= 4.5:1 (was " + ratioFocusedWhite + ")",
-                ratioFocusedWhite >= 4.5);
-
-        // Pressed state (muted_red background)
-        double ratioPressedYellow = contrastRatio(titleYellow, mutedRed);
-        double ratioPressedNight = contrastRatio(nightText, mutedRed);
-        double ratioPressedWhite = contrastRatio(white, mutedRed);
-
-        assertTrue("title_yellow on pressed muted_red must meet >= 4.5:1 (was " + ratioPressedYellow + ")",
-                ratioPressedYellow >= 4.5);
-        assertTrue("night_text on pressed muted_red must meet >= 4.5:1 (was " + ratioPressedNight + ")",
-                ratioPressedNight >= 4.5);
-        assertTrue("white on pressed muted_red must meet >= 4.5:1 (was " + ratioPressedWhite + ")",
-                ratioPressedWhite >= 4.5);
-    }
-
-    @Test
     public void primaryButtonFocusIndicatorHasHighContrast() {
-        int brightYellow = context.getColor(R.color.bright_yellow);
-        int mutedRed = context.getColor(R.color.muted_red);
+        int ring = context.getColor(R.color.ui_ink);
         int panel = context.getColor(R.color.panel);
         int ground = context.getColor(R.color.ground);
 
         // WCAG 2.1 Non-text contrast (1.4.11) requires >= 3.0:1 for focus indicators
-        double ratioAgainstBg = contrastRatio(brightYellow, mutedRed);
-        double ratioAgainstPanel = contrastRatio(brightYellow, panel);
-        double ratioAgainstGround = contrastRatio(brightYellow, ground);
+        double ratioAgainstPanel = contrastRatio(ring, panel);
+        double ratioAgainstGround = contrastRatio(ring, ground);
 
-        assertTrue("Focus indicator stroke against button fill must meet >= 3.0:1 (was " + ratioAgainstBg + ")",
-                ratioAgainstBg >= 3.0);
+        // The ring keeps a gap to the yellow fill, so only the surface around it counts.
         assertTrue("Focus indicator stroke against panel surface must meet >= 3.0:1 (was " + ratioAgainstPanel + ")",
                 ratioAgainstPanel >= 3.0);
         assertTrue("Focus indicator stroke against ground surface must meet >= 3.0:1 (was " + ratioAgainstGround + ")",
@@ -146,38 +99,37 @@ public class ButtonContrastTest {
         assertNotNull(drawable);
         assertTrue(drawable instanceof StateListDrawable);
 
-        int titleYellow = context.getColor(R.color.title_yellow);
-        int bannerRed = context.getColor(R.color.banner_red);
-        int mutedRed = context.getColor(R.color.muted_red);
+        int onButton = context.getColor(R.color.ui_on);
+        int yellow = context.getColor(R.color.ui_btn);
 
         // #895: a real button always carries its enabled flag; an empty state set is disabled.
         int[] enabledState = new int[]{android.R.attr.state_enabled};
         drawable.setState(enabledState);
         int defaultColor = extractSolidColor(drawable.getCurrent(), enabledState);
-        assertEquals(bannerRed, defaultColor);
-        assertTrue(contrastRatio(titleYellow, defaultColor) >= 4.5);
+        assertEquals(yellow, defaultColor);
+        assertTrue(contrastRatio(onButton, defaultColor) >= 4.5);
 
         // Focused state
         int[] focusedState = new int[]{android.R.attr.state_enabled, android.R.attr.state_focused};
         drawable.setState(focusedState);
         int focusedColor = extractSolidColor(drawable.getCurrent(), focusedState);
-        assertEquals(mutedRed, focusedColor);
-        assertTrue(contrastRatio(titleYellow, focusedColor) >= 4.5);
+        assertEquals(yellow, focusedColor);
+        assertTrue(contrastRatio(onButton, focusedColor) >= 4.5);
 
         // Pressed state
         int[] pressedState = new int[]{android.R.attr.state_enabled, android.R.attr.state_pressed};
         drawable.setState(pressedState);
         int pressedColor = extractSolidColor(drawable.getCurrent(), pressedState);
-        assertEquals(mutedRed, pressedColor);
-        assertTrue(contrastRatio(titleYellow, pressedColor) >= 4.5);
+        assertEquals(yellow, pressedColor);
+        assertTrue(contrastRatio(onButton, pressedColor) >= 4.5);
 
         // Focused and pressed state
         int[] focusedPressedState = new int[]{android.R.attr.state_enabled, android.R.attr.state_focused,
                 android.R.attr.state_pressed};
         drawable.setState(focusedPressedState);
         int focusedPressedColor = extractSolidColor(drawable.getCurrent(), focusedPressedState);
-        assertEquals(mutedRed, focusedPressedColor);
-        assertTrue(contrastRatio(titleYellow, focusedPressedColor) >= 4.5);
+        assertEquals(yellow, focusedPressedColor);
+        assertTrue(contrastRatio(onButton, focusedPressedColor) >= 4.5);
 
         // #895: disabled, the surface goes dark and the label muted, still readable.
         drawable.setState(new int[]{});
@@ -202,8 +154,8 @@ public class ButtonContrastTest {
     }
 
     @Test
-    public void allLayoutButtonsUsingPrimaryBackgroundUseTitleYellowTextColor() {
-        int titleYellow = context.getColor(R.color.title_yellow);
+    public void allLayoutButtonsUsingPrimaryBackgroundUseTheOnButtonTextColor() {
+        int onButton = context.getColor(R.color.ui_on);
         LayoutInflater inflater = LayoutInflater.from(context);
 
         int[] layouts = {
@@ -220,22 +172,21 @@ public class ButtonContrastTest {
         for (int layoutId : layouts) {
             android.widget.FrameLayout container = new android.widget.FrameLayout(context);
             View root = inflater.inflate(layoutId, container, true);
-            assertPrimaryButtonsHaveSafeContrast(root, titleYellow);
+            assertPrimaryButtonsHaveSafeContrast(root, onButton);
         }
     }
 
     @Test
     public void dynamicallyCreatedButtonsUseSafeTextColorForPrimaryBackground() throws Exception {
-        int titleYellow = context.getColor(R.color.title_yellow);
+        int onButton = context.getColor(R.color.ui_on);
 
         MainActivity main = Robolectric.buildActivity(MainActivity.class).setup().get();
 
         // The network list's stacked button (#1051: NetworkListViews over KeepADBUiKit)
         Button primaryStacked = new NetworkListViews(main).stackedButton("Trust", true, null);
         assertNotNull(primaryStacked);
-        assertEquals(titleYellow, primaryStacked.getCurrentTextColor());
-        assertTrue(contrastRatio(primaryStacked.getCurrentTextColor(), context.getColor(R.color.banner_red)) >= 4.5);
-        assertTrue(contrastRatio(primaryStacked.getCurrentTextColor(), context.getColor(R.color.muted_red)) >= 4.5);
+        assertEquals(onButton, primaryStacked.getCurrentTextColor());
+        assertTrue(contrastRatio(primaryStacked.getCurrentTextColor(), context.getColor(R.color.ui_btn)) >= 4.5);
 
         // OnboardingActionSteps actionButton
         Method actionBtnMethod = OnboardingActionSteps.class.getDeclaredMethod(
@@ -244,9 +195,8 @@ public class ButtonContrastTest {
 
         Button primaryAction = (Button) actionBtnMethod.invoke(null, main, "Action", true, null);
         assertNotNull(primaryAction);
-        assertEquals(titleYellow, primaryAction.getCurrentTextColor());
-        assertTrue(contrastRatio(primaryAction.getCurrentTextColor(), context.getColor(R.color.banner_red)) >= 4.5);
-        assertTrue(contrastRatio(primaryAction.getCurrentTextColor(), context.getColor(R.color.muted_red)) >= 4.5);
+        assertEquals(onButton, primaryAction.getCurrentTextColor());
+        assertTrue(contrastRatio(primaryAction.getCurrentTextColor(), context.getColor(R.color.ui_btn)) >= 4.5);
     }
 
     private void assertPrimaryButtonsHaveSafeContrast(View view, int expectedColor) {
@@ -254,16 +204,15 @@ public class ButtonContrastTest {
             Button button = (Button) view;
             Drawable bg = button.getBackground();
             if (bg instanceof StateListDrawable) {
-                // If it resolves to banner_red in default state, it is bg_btn_primary
+                // If it resolves to ui_btn in default state, it is bg_btn_primary
                 int[] enabled = new int[]{android.R.attr.state_enabled};
                 bg.setState(enabled);
                 int color = extractSolidColor(bg.getCurrent(), enabled);
-                if (color == context.getColor(R.color.banner_red)) {
+                if (color == context.getColor(R.color.ui_btn)) {
                     int textColor = button.getCurrentTextColor();
-                    assertEquals("Button " + resourceName(button) + " must use title_yellow text color",
+                    assertEquals("Button " + resourceName(button) + " must use ui_on as text color",
                             expectedColor, textColor);
-                    assertTrue(contrastRatio(textColor, context.getColor(R.color.banner_red)) >= 4.5);
-                    assertTrue(contrastRatio(textColor, context.getColor(R.color.muted_red)) >= 4.5);
+                    assertTrue(contrastRatio(textColor, context.getColor(R.color.ui_btn)) >= 4.5);
                 }
             }
         }
@@ -292,6 +241,10 @@ public class ButtonContrastTest {
             if (csl != null) {
                 return csl.getColorForState(state, csl.getDefaultColor());
             }
+        }
+        if (current instanceof LayerDrawable) { // #1464: the focus ring around the button
+            LayerDrawable layers = (LayerDrawable) current;
+            return extractSolidColor(layers.getDrawable(layers.getNumberOfLayers() - 1), state);
         }
         throw new IllegalArgumentException("Cannot extract solid color from drawable: " + current);
     }

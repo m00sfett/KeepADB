@@ -185,7 +185,7 @@
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 

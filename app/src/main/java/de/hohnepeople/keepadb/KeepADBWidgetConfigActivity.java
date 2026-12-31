@@ -15,6 +15,8 @@ import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -44,7 +46,7 @@ public class KeepADBWidgetConfigActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(newBase));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(newBase));
     }
 
     @Override

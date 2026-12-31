@@ -39,7 +39,7 @@ import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowWifiInfo;
 
 /**
- * #725: the privacy-mode eye sits in every red title bar, is one shared button with one shared
+ * #725: the privacy-mode eye sits in every title bar, is one shared button with one shared
  * setting, and redraws the page at once.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -96,11 +96,11 @@ public class PrivacyToggleTitleBarsTest {
         return false;
     }
 
-    /** Inventory guard: a future page with a red header must not forget the eye. */
+    /** Inventory guard: a future page with a header must not forget the eye. */
     @Test
-    public void everyLayoutWithARedHeaderBarIncludesThePrivacyToggle() throws Exception {
+    public void everyLayoutWithAHeaderBarIncludesThePrivacyToggle() throws Exception {
         Path layouts = Paths.get("src/main/res/layout").toAbsolutePath();
-        int redBars = 0;
+        int headerBars = 0;
         try (Stream<Path> files = Files.list(layouts)) {
             for (Path file : (Iterable<Path>) files::iterator) {
                 String xml = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
@@ -119,15 +119,15 @@ public class PrivacyToggleTitleBarsTest {
                 // #1068: the profile screen lists a name and option choices; it shows no network name
                 // or address either.
                 if (file.getFileName().toString().equals("activity_profile.xml")) continue;
-                if (xml.contains("@color/banner_red") && xml.contains("@+id/header_bar")) {
-                    redBars++;
-                    assertTrue(file.getFileName() + " has a red header bar and needs the eye",
+                if (xml.contains("@+id/header_bar")) {
+                    headerBars++;
+                    assertTrue(file.getFileName() + " has a header bar and needs the eye",
                             xml.contains("@layout/view_privacy_toggle"));
                 }
             }
         }
         assertEquals("main view, settings, Protection page, network list, report history", 5,
-                redBars);
+                headerBars);
         assertTrue(new File(layouts.toFile(), "view_privacy_toggle.xml").isFile());
     }
 

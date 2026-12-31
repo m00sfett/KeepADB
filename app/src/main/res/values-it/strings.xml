@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Mostra lo stato di Wifi-ADB e un accesso rapido nelle notifiche. Disattivandola si nasconde solo questo avviso; Keep-Alive, widget e riquadro delle impostazioni rapide continuano a funzionare. La visibilità dei dettagli di connessione dipende da «Nascondi nelle notifiche» in Privacy; possono mostrare indirizzi e nomi di rete.</string>
     <string name="settings_hide_notification_subtext_keepalive">Mostra lo stato di Wifi-ADB e un accesso rapido nelle notifiche. Disattivandola si nasconde solo questo avviso; Keep-Alive, widget e riquadro delle impostazioni rapide continuano a funzionare. La visibilità dei dettagli di connessione dipende da «Nascondi nelle notifiche» in Privacy; possono mostrare indirizzi e nomi di rete.\n\nQuando Keep-Alive è attivo, Android richiede questa notifica per il servizio in primo piano. L’interruttore è bloccato. Disattivando Keep-Alive si ripristina la scelta salvata.</string>
     <string name="settings_section_display">Schermo</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Come Android</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
     <string name="settings_keep_display_on_toggle">Mantieni lo schermo acceso mentre KeepADB è in primo piano</string>
     <string name="settings_keep_display_on_subtext">Mantiene lo schermo acceso solo mentre questa app è aperta. Lo schermo si spegne normalmente non appena esci dall’app.</string>
     <string name="settings_notification_hidden_toast">Notifica permanente disattivata</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">In questo momento: nessuna rete Wi-Fi connessa, quindi non c’è nulla da leggere.</string>
     <string name="card_state_expanded">Espanso</string>
     <string name="card_state_collapsed">Compresso</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Dettagli su %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Scheda</string>
     <string name="network_ap_allowed_toast">Punto di accesso «%1$s» ora affidabile</string>
     <string name="network_ap_removed_toast">Punto di accesso «%1$s» rimosso dalla lista di fiducia</string>
     <string name="network_ap_rename_title">Nome del punto di accesso (%1$d)</string>

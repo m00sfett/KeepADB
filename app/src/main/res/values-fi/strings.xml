@@ -210,6 +210,10 @@
     <string name="settings_hide_notification_subtext">Näyttää nykyisen Wifi-ADB-tilan ja pikatoiminnot ilmoituspaneelissa. Käytöstä poisto piilottaa vain tämän tilailmoituksen; Keep-Alive, widgetit ja Pika-asetusten ruutu toimivat edelleen. Yhteystietojen näkyvyys määräytyy osiossa ”Tietosuoja” olevalla asetuksella ”Piilota ilmoituksissa”; ne voivat paljastaa osoitteita ja verkon nimiä.</string>
     <string name="settings_hide_notification_subtext_keepalive">Näyttää nykyisen Wifi-ADB-tilan ja pikatoiminnot ilmoituspaneelissa. Käytöstä poisto piilottaa vain tämän tilailmoituksen; Keep-Alive, widgetit ja Pika-asetusten ruutu toimivat edelleen. Yhteystietojen näkyvyys määräytyy osiossa ”Tietosuoja” olevalla asetuksella ”Piilota ilmoituksissa”; ne voivat paljastaa osoitteita ja verkon nimiä.\n\nKun Keep-Alive on aktiivinen, Android vaatii tämän ilmoituksen sen etualapalvelulle. Kytkin on lukittu. Tallennettu valintasi tulee taas voimaan, kun Keep-Alive on pois päältä.</string>
     <string name="settings_section_display">Näyttö</string>
+    <string name="settings_theme_title">Teema</string>
+    <string name="settings_theme_system">Kuten Android</string>
+    <string name="settings_theme_light">Vaalea</string>
+    <string name="settings_theme_dark">Tumma</string>
     <string name="settings_keep_display_on_toggle">Pidä näyttö päällä, kun KeepADB on etualalla</string>
     <string name="settings_keep_display_on_subtext">Pitää näytön päällä vain tämän sovelluksen ollessa auki. Näyttö sammuu normaalisti heti, kun poistut sovelluksesta.</string>
     <string name="settings_notification_hidden_toast">Pysyvä ilmoitus poistettu käytöstä</string>
@@ -431,6 +435,8 @@
     <string name="network_detection_no_wifi">Juuri nyt: Wi-Fi-yhteyttä ei ole, joten luettavaa ei ole.</string>
     <string name="card_state_expanded">Laajennettu</string>
     <string name="card_state_collapsed">Pienennetty</string>
+    <string name="ui_info_details">Tiedot: %1$s</string>
+    <string name="ui_role_tab">Välilehti</string>
     <string name="network_ap_allowed_toast">Luotettiin tukiasemaan ”%1$s”</string>
     <string name="network_ap_removed_toast">Poistettiin tukiasema ”%1$s” luotettujen luettelosta</string>
     <string name="network_ap_rename_title">Tukiaseman nimi (%1$d)</string>

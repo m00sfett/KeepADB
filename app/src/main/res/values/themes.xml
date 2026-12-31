@@ -1,39 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.KeepADB" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:windowBackground">@color/ground</item>
-        <item name="android:colorAccent">@color/title_yellow</item>
-        <item name="android:colorControlActivated">@color/title_yellow</item>
-        <item name="android:colorControlHighlight">@color/border_red</item>
-        <item name="android:navigationBarColor">@color/ground</item>
-        <item name="android:statusBarColor">@color/banner_red</item>
+    <!-- #1464: only the platform parents differ between the looks (values-notnight/themes.xml);
+         everything below takes its colors from the ui_* tokens. -->
+    <style name="Base.KeepADB" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:textColorPrimary">@color/night_text</item>
-        <item name="android:textColorSecondary">@color/night_muted</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Base.KeepADB.Dialog" parent="android:style/Theme.Material.Dialog" />
+    <style name="Base.KeepADB.Alert" parent="android:style/Theme.Material.Dialog.Alert" />
+
+    <style name="Theme.KeepADB" parent="Base.KeepADB">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/ui_acc</item>
+        <item name="android:colorControlActivated">@color/ui_acc</item>
+        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_mut</item>
+        <item name="android:colorBackground">@color/ui_base</item>
+        <item name="android:colorBackgroundFloating">@color/ui_panel</item>
         <item name="android:textViewStyle">@style/Widget.KeepADB.TextView</item>
         <item name="android:checkboxStyle">@style/Widget.KeepADB.CompoundButton.CheckBox</item>
         <item name="android:radioButtonStyle">@style/Widget.KeepADB.CompoundButton.RadioButton</item>
+        <item name="android:switchStyle">@style/Widget.KeepADB.CompoundButton.Switch</item>
+        <item name="android:windowBackground">@color/ui_base</item>
+        <item name="android:navigationBarColor">@color/ui_base</item>
+        <item name="android:statusBarColor">@color/ui_base</item>
+        <item name="android:alertDialogTheme">@style/Theme.KeepADB.Alert</item>
     </style>
 
     <!-- #954: the invisible shortcut activity that toggles Wireless Debugging and finishes. -->
     <style name="Theme.KeepADB.Trampoline" parent="android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:alertDialogTheme">@style/Theme.KeepADB.Alert</item>
     </style>
 
     <!-- #766: the decision dialog of NetworkDecisionActivity. Floating dialog window in the app's
          own colors; the panel drawable supplies the background and the padding. -->
-    <style name="Theme.KeepADB.Dialog" parent="android:style/Theme.Material.Dialog">
+    <style name="Theme.KeepADB.Dialog" parent="Base.KeepADB.Dialog">
         <item name="android:fontFamily">sans-serif</item>
-        <item name="android:windowBackground">@drawable/bg_panel</item>
-        <item name="android:windowCloseOnTouchOutside">true</item>
-        <item name="android:colorAccent">@color/title_yellow</item>
-        <item name="android:colorControlActivated">@color/title_yellow</item>
-        <item name="android:colorControlHighlight">@color/border_red</item>
-        <item name="android:textColorPrimary">@color/night_text</item>
-        <item name="android:textColorSecondary">@color/night_muted</item>
+        <item name="android:colorAccent">@color/ui_acc</item>
+        <item name="android:colorControlActivated">@color/ui_acc</item>
+        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_mut</item>
+        <item name="android:colorBackground">@color/ui_base</item>
+        <item name="android:colorBackgroundFloating">@color/ui_panel</item>
         <item name="android:textViewStyle">@style/Widget.KeepADB.TextView</item>
         <item name="android:checkboxStyle">@style/Widget.KeepADB.CompoundButton.CheckBox</item>
         <item name="android:radioButtonStyle">@style/Widget.KeepADB.CompoundButton.RadioButton</item>
+        <item name="android:switchStyle">@style/Widget.KeepADB.CompoundButton.Switch</item>
+        <item name="android:windowBackground">@drawable/bg_panel</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:alertDialogTheme">@style/Theme.KeepADB.Alert</item>
+    </style>
+
+    <!-- #1464: every AlertDialog. Android's own dialog theme would bring back its gray and teal. -->
+    <style name="Theme.KeepADB.Alert" parent="Base.KeepADB.Alert">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/ui_acc</item>
+        <item name="android:colorControlActivated">@color/ui_acc</item>
+        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_mut</item>
+        <item name="android:colorBackground">@color/ui_panel</item>
+        <item name="android:dialogCornerRadius">@dimen/radius_panel</item>
+        <item name="android:colorBackgroundFloating">@color/ui_panel</item>
+        <item name="android:textViewStyle">@style/Widget.KeepADB.TextView</item>
+        <item name="android:checkboxStyle">@style/Widget.KeepADB.CompoundButton.CheckBox</item>
+        <item name="android:radioButtonStyle">@style/Widget.KeepADB.CompoundButton.RadioButton</item>
+        <item name="android:switchStyle">@style/Widget.KeepADB.CompoundButton.Switch</item>
     </style>
 </resources>

@@ -10,7 +10,7 @@
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/banner_red"
+        android:background="@color/ui_base"
         android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"

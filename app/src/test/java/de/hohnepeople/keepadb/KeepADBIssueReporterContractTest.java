@@ -175,7 +175,8 @@ public class KeepADBIssueReporterContractTest {
         Path valuesRoot = projectPath("app/src/main/res");
         try (Stream<Path> paths = Files.list(valuesRoot)) {
             long[] localeCount = {0};
-            paths.filter(path -> path.getFileName().toString().startsWith("values"))
+            paths.filter(path -> path.getFileName().toString().startsWith("values")
+                            && !path.endsWith("values-notnight")) // the light look, not a language
                     .forEach(path -> {
                         try {
                             localeCount[0]++;

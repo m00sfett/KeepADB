@@ -23,6 +23,8 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;

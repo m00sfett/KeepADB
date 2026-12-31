@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1464: large when on, small when off, both centered in 32dp, the height of the track. No
+     <inset>: Switch subtracts its insets from the thumb and would shrink with it. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:state_checked="true">
+        <layer-list>
+            <item
+                android:width="32dp"
+                android:height="32dp"
+                android:drawable="@android:color/transparent" />
+            <item
+                android:width="24dp"
+                android:height="24dp"
+                android:gravity="center">
+                <shape android:shape="oval">
+                    <solid android:color="@color/ui_mut" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_enabled="false">
+        <layer-list>
+            <item
+                android:width="32dp"
+                android:height="32dp"
+                android:drawable="@android:color/transparent" />
+            <item
+                android:width="16dp"
+                android:height="16dp"
+                android:gravity="center">
+                <shape android:shape="oval">
+                    <solid android:color="@color/ui_mut" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_checked="true">
+        <layer-list>
+            <item
+                android:width="32dp"
+                android:height="32dp"
+                android:drawable="@android:color/transparent" />
+            <item
+                android:width="24dp"
+                android:height="24dp"
+                android:gravity="center">
+                <shape android:shape="oval">
+                    <solid android:color="@color/ui_on" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item
+                android:width="32dp"
+                android:height="32dp"
+                android:drawable="@android:color/transparent" />
+            <item
+                android:width="16dp"
+                android:height="16dp"
+                android:gravity="center">
+                <shape android:shape="oval">
+                    <solid android:color="@color/ui_mut" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

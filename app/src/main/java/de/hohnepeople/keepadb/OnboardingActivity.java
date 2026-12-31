@@ -15,6 +15,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -139,7 +141,7 @@ public class OnboardingActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(newBase));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(newBase));
     }
 
     @Override

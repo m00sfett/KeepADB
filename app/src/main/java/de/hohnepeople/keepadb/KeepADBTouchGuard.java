@@ -6,6 +6,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.ui.KeepADBConfirmation;
+
 /**
  * #1210: sensitive controls (those that change Wifi-ADB state or weaken a protection, and the
  * buttons that confirm such a change) ignore touches that reached them through another app's
@@ -42,9 +44,12 @@ final class KeepADBTouchGuard {
         }
     }
 
-    /** Shows {@code dialog} and guards its positive button, the one that applies the change. */
+    /**
+     * Shows {@code dialog} as a {@link KeepADBConfirmation} and guards its positive button, the one
+     * that applies the change.
+     */
     static void showGuarded(AlertDialog dialog) {
-        dialog.show();
+        KeepADBConfirmation.show(dialog);
         guard(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
     }
 }

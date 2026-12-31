@@ -293,7 +293,10 @@ public class KeepADBAccessibilityContractTest {
                 R.id.warning_paused, R.id.warning_limited}) {
             assertTrue(main.findViewById(id).findViewById(R.id.home_warning_title)
                     .isAccessibilityHeading());
-            assertPoliteLiveRegion(main.findViewById(id).findViewById(R.id.home_warning_text));
+            // #1464: the row announces the episode (MainActivityWarningRowTest). An expanded
+            // explanation must not send a second announcement when another reason joins.
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE,
+                    main.findViewById(id).findViewById(R.id.home_warning_text).getAccessibilityLiveRegion());
         }
         assertHasText(settings.findViewById(R.id.settings_misc_panel),
                 context.getString(R.string.settings_section_notification));
@@ -517,14 +520,15 @@ public class KeepADBAccessibilityContractTest {
         int panel = context.getColor(R.color.panel);
         int panelStrong = context.getColor(R.color.panel_strong);
         int linkRed = context.getColor(R.color.link_red);
-        int borderRed = context.getColor(R.color.border_red);
+        // #1464: outlines of controls; ui_line only separates content.
+        int outline = context.getColor(R.color.ui_mut);
 
         assertTrue(contrastRatio(linkRed, ground) >= 4.5);
         assertTrue(contrastRatio(linkRed, panel) >= 4.5);
         assertTrue(contrastRatio(linkRed, panelStrong) >= 4.5);
-        assertTrue(contrastRatio(borderRed, ground) >= 3.0);
-        assertTrue(contrastRatio(borderRed, panel) >= 3.0);
-        assertTrue(contrastRatio(borderRed, panelStrong) >= 3.0);
+        assertTrue(contrastRatio(outline, ground) >= 3.0);
+        assertTrue(contrastRatio(outline, panel) >= 3.0);
+        assertTrue(contrastRatio(outline, panelStrong) >= 3.0);
     }
 
     private View runtimeView(int layout) {

@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(newBase));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(newBase));
     }
 
     @Override

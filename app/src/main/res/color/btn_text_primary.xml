@@ -2,5 +2,5 @@
 <!-- Label color of the primary button; muted while the button is disabled. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="@color/night_muted" android:state_enabled="false" />
-    <item android:color="@color/title_yellow" />
+    <item android:color="@color/ui_on" />
 </selector>

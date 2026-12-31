@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Bildirim alanında Wifi-ADB durumunu ve hızlı erişimi gösterir. Kapatmak yalnızca bu bildirimi gizler; Keep-Alive, widget’lar ve hızlı ayarlar kutucuğu çalışmaya devam eder. Bağlantı ayrıntılarının gösterilip gösterilmeyeceğini Gizlilik bölümündeki “Bildirimlerde gizle” belirler; adresleri ve ağ adlarını gösterebilir.</string>
     <string name="settings_hide_notification_subtext_keepalive">Bildirim alanında Wifi-ADB durumunu ve hızlı erişimi gösterir. Kapatmak yalnızca bu bildirimi gizler; Keep-Alive, widget’lar ve hızlı ayarlar kutucuğu çalışmaya devam eder. Bağlantı ayrıntılarının gösterilip gösterilmeyeceğini Gizlilik bölümündeki “Bildirimlerde gizle” belirler; adresleri ve ağ adlarını gösterebilir.\n\nKeep-Alive etkinken Android ön plan hizmeti için bu bildirimi zorunlu tutar. Anahtar kilitlenir. Keep-Alive kapatıldığında kayıtlı tercihiniz yeniden uygulanır.</string>
     <string name="settings_section_display">Ekran</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Android ile aynı</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
     <string name="settings_keep_display_on_toggle">KeepADB ön planda olduğu sürece ekranı açık tut</string>
     <string name="settings_keep_display_on_subtext">Ekranı yalnızca bu uygulama açıkken açık tutar. Uygulamadan çıkıldığında ekran normal şekilde kapanır.</string>
     <string name="settings_notification_hidden_toast">Kalıcı bildirim kapatıldı</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Şu anda: Wi-Fi bağlı değil, okunacak bir şey yok.</string>
     <string name="card_state_expanded">Genişletildi</string>
     <string name="card_state_collapsed">Daraltıldı</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">%1$s hakkında ayrıntılar</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Sekme</string>
     <string name="network_ap_allowed_toast">“%1$s” erişim noktası artık güvenilir</string>
     <string name="network_ap_removed_toast">“%1$s” erişim noktası güvenilenler listesinden kaldırıldı</string>
     <string name="network_ap_rename_title">Erişim noktasının adı (%1$d)</string>

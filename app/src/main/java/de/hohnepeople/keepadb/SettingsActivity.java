@@ -16,6 +16,9 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.ui.KeepADBChoiceGroup;
+import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
+
 /** Central settings screen for KeepADB options (Keep-Alive, Language, Webhook, etc.). */
 public class SettingsActivity extends Activity {
     /**
@@ -122,7 +125,7 @@ public class SettingsActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(newBase));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(newBase));
     }
 
     @Override
@@ -196,6 +199,8 @@ public class SettingsActivity extends Activity {
         keepDisplayOnToggle = findViewById(R.id.settings_keep_display_on_toggle);
         keepDisplayOnToggle.setOnClickListener(v ->
                 KeepADBPreferences.setKeepDisplayOnEnabled(this, keepDisplayOnToggle.isChecked()));
+
+        bindThemeChoice();
 
         // #761: the setup assistant, whole from the top row.
         onboardingSummary = findViewById(R.id.settings_onboarding_summary);
@@ -565,6 +570,19 @@ public class SettingsActivity extends Activity {
         ((TextView) findViewById(R.id.settings_profiles_summary)).setText(getString(
                 R.string.settings_profiles_summary, KeepADBProfiles.configuredCount(this),
                 KeepADBProfiles.SLOTS));
+    }
+
+    /** #1464: the look of the app; a choice applies at once. */
+    private void bindThemeChoice() {
+        KeepADBChoiceGroup choice = findViewById(R.id.settings_theme_choice);
+        choice.addChoice(R.id.theme_system, getText(R.string.settings_theme_system));
+        choice.addChoice(R.id.theme_light, getText(R.string.settings_theme_light));
+        choice.addChoice(R.id.theme_dark, getText(R.string.settings_theme_dark));
+        KeepADBThemeMode mode = KeepADBPreferences.getThemeMode(this);
+        choice.bind(mode == KeepADBThemeMode.LIGHT ? R.id.theme_light
+                : mode == KeepADBThemeMode.DARK ? R.id.theme_dark : R.id.theme_system,
+                id -> KeepADBTheme.select(this, id == R.id.theme_light ? KeepADBThemeMode.LIGHT
+                        : id == R.id.theme_dark ? KeepADBThemeMode.DARK : KeepADBThemeMode.SYSTEM));
     }
 
     /** #1068: one entry per profile switch; each opens its own screen. */

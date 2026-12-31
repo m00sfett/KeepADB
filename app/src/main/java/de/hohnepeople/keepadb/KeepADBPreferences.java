@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
+
 import de.hohnepeople.keepadb.selfpair.FixedPortEngine;
 
 /** Manages persistent preferences such as keep-alive auto-reconnect and webhook sync. */
@@ -37,6 +39,17 @@ final class KeepADBPreferences {
     static final String KEY_AUTOMATION_TOKEN = "automation_token";
     static final String KEY_AUTOMATION_REJECTED_COUNT = "automation_rejected_count";
     static final String KEY_AUTOMATION_LAST_REJECTED_AT = "automation_last_rejected_at";
+    /** #1464: the look of the app, a {@link KeepADBThemeMode}; stored once at the first start. */
+    static final String KEY_THEME = "app_theme";
+
+    static KeepADBThemeMode getThemeMode(Context context) {
+        return KeepADBThemeMode.fromStored(prefs(context).getString(KEY_THEME, null));
+    }
+
+    static void setThemeMode(Context context, KeepADBThemeMode mode) {
+        prefs(context).edit().putString(KEY_THEME, mode.stored).apply();
+    }
+
     /** #1000: the preselected Wifi-ADB timer duration, a {@link KeepADBTimer.Duration} token. */
     static final String KEY_TIMER_DEFAULT_DURATION = "timer_default_duration";
     // #904: three independent, opt-in privacy switches (all off on a new installation). Each one

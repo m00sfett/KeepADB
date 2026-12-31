@@ -1,33 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- #895: disabled comes first. The first matching item wins, so it also covers a pressed or
+     focused state the button may still carry (Codex review). -->
+<!-- #1464: the outline keeps the yellow button visible on white; the ring marks
+     focus, with a gap because it is as bright as the button in the dark look. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Disabled: dark surface and muted border; first, so it wins over a pressed or
-         focused state the button may still carry (Codex review). -->
     <item android:state_enabled="false">
         <shape>
-            <solid android:color="@color/panel" />
-            <stroke android:width="1dp" android:color="@color/muted_red" />
-            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="@color/ui_panel" />
+            <stroke android:width="1dp" android:color="@color/ui_line" />
+            <corners android:radius="@dimen/radius_pill" />
         </shape>
     </item>
     <item android:state_pressed="true">
         <shape>
-            <solid android:color="@color/muted_red" />
-            <stroke android:width="1.5dp" android:color="@color/bright_yellow" />
-            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="@color/ui_btn" />
+            <stroke android:width="2dp" android:color="@color/ui_ink" />
+            <corners android:radius="@dimen/radius_pill" />
         </shape>
     </item>
     <item android:state_focused="true">
-        <shape>
-            <solid android:color="@color/muted_red" />
-            <stroke android:width="2dp" android:color="@color/bright_yellow" />
-            <corners android:radius="@dimen/radius_control" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape>
+                    <stroke android:width="2dp" android:color="@color/ui_ink" />
+                    <corners android:radius="@dimen/radius_pill" />
+                </shape>
+            </item>
+            <item
+                android:bottom="4dp"
+                android:end="4dp"
+                android:start="4dp"
+                android:top="4dp">
+                <shape>
+                    <solid android:color="@color/ui_btn" />
+                    <corners android:radius="@dimen/radius_pill" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
     <item>
         <shape>
-            <solid android:color="@color/banner_red" />
-            <stroke android:width="1dp" android:color="@color/border_red" />
-            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="@color/ui_btn" />
+            <stroke android:width="1dp" android:color="@color/ui_acc" />
+            <corners android:radius="@dimen/radius_pill" />
         </shape>
     </item>
 </selector>

@@ -13,7 +13,7 @@
     android:paddingEnd="8dp"
     android:paddingBottom="8dp">
 
-    <de.hohnepeople.keepadb.KeepADBWarningRow
+    <de.hohnepeople.keepadb.ui.KeepADBWarningRow
         android:id="@+id/warning_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -36,7 +36,7 @@
             android:drawablePadding="4dp"
             android:fontFamily="sans-serif-condensed"
             android:hyphenationFrequency="normal"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/ui_warn"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -53,7 +53,7 @@
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -81,7 +81,6 @@
             <TextView
                 android:id="@+id/home_warning_text"
                 android:focusable="true"
-                android:accessibilityLiveRegion="polite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif"
@@ -89,5 +88,5 @@
                 android:textColor="@color/night_text"
                 android:textSize="13sp" />
         </LinearLayout>
-    </de.hohnepeople.keepadb.KeepADBWarningRow>
+    </de.hohnepeople.keepadb.ui.KeepADBWarningRow>
 </LinearLayout>

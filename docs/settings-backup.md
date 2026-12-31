@@ -50,6 +50,7 @@ up in the file.
   must never open the entry point for other apps, and the token never leaves the device; switch it
   on again on the new device to get a new token.
 - **The app language**: Android keeps it per app.
+- **The theme** (`app_theme`, #1464): it belongs to the device, like the language.
 - **Widget settings**: they are keyed by widget ID, and a reinstall gives every widget a new ID,
   so they cannot be matched to the new widgets.
 

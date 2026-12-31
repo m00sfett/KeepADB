@@ -173,6 +173,23 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
+        <!-- #1464: applied at once; the rows are added by SettingsActivity. -->
+        <TextView
+            android:id="@+id/settings_theme_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_theme_title"
+            android:textColor="@color/ui_ink"
+            android:textSize="16sp" />
+
+        <de.hohnepeople.keepadb.ui.KeepADBChoiceGroup
+            android:id="@+id/settings_theme_choice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:contentDescription="@string/settings_theme_title" />
+
         <Switch
             android:id="@+id/settings_keep_display_on_toggle"
             android:layout_width="match_parent"

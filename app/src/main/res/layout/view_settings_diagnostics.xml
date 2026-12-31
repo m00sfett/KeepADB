@@ -94,7 +94,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/settings_issue_report_button"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -110,7 +110,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/settings_general_feedback"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -125,7 +125,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/settings_reset_app"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>

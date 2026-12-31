@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1464: the light look. The meaning of each token is in values/colors.xml. Widgets keep their
+     own palette and must not appear here. -->
+<resources>
+    <color name="ui_base">#F3F0ED</color>
+    <color name="ui_panel">#FFFFFF</color>
+    <color name="ui_soft">#EAE5DF</color>
+    <color name="ui_line">#E4DDD6</color>
+    <color name="ui_ink">#211B16</color>
+    <color name="ui_mut">#635C54</color>
+    <color name="ui_acc">#765200</color>
+    <color name="ui_tint">#FFF1BD</color>
+    <color name="ui_green">#256338</color>
+    <color name="ui_warn">#821C18</color>
+    <color name="ui_bad">#FFE2DC</color>
+    <color name="ui_highlight">#33765200</color>
+</resources>

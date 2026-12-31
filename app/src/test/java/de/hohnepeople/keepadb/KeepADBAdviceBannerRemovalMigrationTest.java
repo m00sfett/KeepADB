@@ -64,6 +64,7 @@ public class KeepADBAdviceBannerRemovalMigrationTest {
         for (Map.Entry<String, ?> entry : before.entrySet()) {
             if (!KEY.equals(entry.getKey())) expected.put(entry.getKey(), entry.getValue());
         }
+        expected.put("app_theme", "dark"); // #1464: existing installation
         expected.put("privacy_split_initialized", true);
         expected.put("notification_privacy_enabled", true);
         expected.put("widget_privacy_enabled", false);
@@ -99,6 +100,7 @@ public class KeepADBAdviceBannerRemovalMigrationTest {
         // #1184: KeepADBApplication.onCreate() freezes onboarding_existing_install=false right
         // after first-start migrations; the advice-banner cleanup itself adds nothing else.
         prefs().edit().clear().commit();
+        KeepADBPreferencesMigrations.migrateTheme(app);
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
         KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);

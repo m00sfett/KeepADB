@@ -210,6 +210,10 @@
     <string name="settings_hide_notification_subtext">Prikazuje trenutačno stanje za Wifi-ADB i brzi pristup u traci obavijesti. Isključivanje skriva samo ovu obavijest o stanju; Keep-Alive, widgeti i pločica u Brzim postavkama i dalje rade. Prikazuju li se pojedinosti o vezi određuje opcija „Sakrij u obavijestima” u odjeljku „Privatnost”; one mogu otkriti adrese i nazive mreža.</string>
     <string name="settings_hide_notification_subtext_keepalive">Prikazuje trenutačno stanje za Wifi-ADB i brzi pristup u traci obavijesti. Isključivanje skriva samo ovu obavijest o stanju; Keep-Alive, widgeti i pločica u Brzim postavkama i dalje rade. Prikazuju li se pojedinosti o vezi određuje opcija „Sakrij u obavijestima” u odjeljku „Privatnost”; one mogu otkriti adrese i nazive mreža.\n\nDok je Keep-Alive aktivan, Android zahtijeva ovu obavijest za uslugu u prvom planu. Prekidač je zaključan. Vaš spremljeni odabir ponovno vrijedi kada se Keep-Alive isključi.</string>
     <string name="settings_section_display">Zaslon</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Kao Android</string>
+    <string name="settings_theme_light">Svijetla</string>
+    <string name="settings_theme_dark">Tamna</string>
     <string name="settings_keep_display_on_toggle">Ostavi zaslon uključenim dok je KeepADB u prvom planu</string>
     <string name="settings_keep_display_on_subtext">Drži zaslon uključenim samo dok je ova aplikacija otvorena. Zaslon se normalno gasi čim napustite aplikaciju.</string>
     <string name="settings_notification_hidden_toast">Stalna obavijest je isključena</string>
@@ -431,6 +435,8 @@
     <string name="network_detection_no_wifi">Trenutačno: nijedna Wi-Fi mreža nije povezana, pa se nema što očitati.</string>
     <string name="card_state_expanded">Prošireno</string>
     <string name="card_state_collapsed">Sažeto</string>
+    <string name="ui_info_details">Pojedinosti: %1$s</string>
+    <string name="ui_role_tab">Kartica</string>
     <string name="network_ap_allowed_toast">Pristupna točka „%1$s” označena je kao pouzdana</string>
     <string name="network_ap_removed_toast">Pristupna točka „%1$s” uklonjena je s popisa pouzdanih</string>
     <string name="network_ap_rename_title">Naziv pristupne točke (%1$d)</string>

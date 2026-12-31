@@ -6,6 +6,8 @@ import android.content.res.Configuration;
 /**
  * The application object. It exists for these reasons and holds nothing else:
  * <ul>
+ *   <li>It stores the theme once (#1464, {@link KeepADBPreferencesMigrations#migrateTheme}): like
+ *       Android for a new installation, dark for an existing one, and repeats it to Android.</li>
  *   <li>It stores the defaults of the open-network rule ({@link
  *       KeepADBPreferencesMigrations#migrateOpenNetworkShutdown}, #997) and the trusted-AP security
  *       check ({@link KeepADBPreferencesMigrations#migrateTrustedNetworkSecurityCheck}, #1139)
@@ -40,6 +42,9 @@ public class KeepADBApplication extends Application {
     public void onCreate() {
         super.onCreate();
         remember(getResources().getConfiguration());
+        // #1464 first: only it needs a completely empty file, the others ignore what it stores.
+        KeepADBPreferencesMigrations.migrateTheme(this);
+        KeepADBTheme.syncAtStart(this);
         // #997 and #1139 before the privacy split: all three need "nothing stored yet" to see a new installation.
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(this);
         KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(this);

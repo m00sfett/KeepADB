@@ -209,6 +209,10 @@
     <string name="settings_hide_notification_subtext">اطلاع پینل میں Wifi-ADB کی موجودہ حالت اور فوری رسائی دکھاتا ہے۔ اسے آف کرنے سے صرف یہ حالت کی اطلاع چھپتی ہے؛ Keep-Alive، ویجیٹس اور فوری ترتیبات ٹائل بدستور کام کرتے ہیں۔ کنکشن کی تفصیلات دکھانی ہیں یا نہیں، یہ رازداری میں “اطلاعات میں چھپائیں” سے طے ہوتا ہے؛ ان سے پتے اور نیٹ ورک نام ظاہر ہو سکتے ہیں۔</string>
     <string name="settings_hide_notification_subtext_keepalive">اطلاع پینل میں Wifi-ADB کی موجودہ حالت اور فوری رسائی دکھاتا ہے۔ اسے آف کرنے سے صرف یہ حالت کی اطلاع چھپتی ہے؛ Keep-Alive، ویجیٹس اور فوری ترتیبات ٹائل بدستور کام کرتے ہیں۔ کنکشن کی تفصیلات دکھانی ہیں یا نہیں، یہ رازداری میں “اطلاعات میں چھپائیں” سے طے ہوتا ہے؛ ان سے پتے اور نیٹ ورک نام ظاہر ہو سکتے ہیں۔\n\nجب Keep-Alive فعال ہو تو Android کو اس کی پیشِ منظر سروس کے لیے یہ اطلاع درکار ہوتی ہے۔ سوئچ لاک ہے۔ Keep-Alive آف ہونے پر آپ کا محفوظ کردہ انتخاب دوبارہ لاگو ہو جائے گا۔</string>
     <string name="settings_section_display">ڈسپلے</string>
+    <string name="settings_theme_title">تھیم</string>
+    <string name="settings_theme_system">Android جیسا</string>
+    <string name="settings_theme_light">ہلکا</string>
+    <string name="settings_theme_dark">گہرا</string>
     <string name="settings_keep_display_on_toggle">KeepADB پیشِ منظر میں ہونے کے دوران اسکرین آن رکھیں</string>
     <string name="settings_keep_display_on_subtext">اسکرین صرف اس وقت آن رہتی ہے جب یہ ایپ کھلی ہو۔ ایپ چھوڑتے ہی اسکرین معمول کے مطابق بند ہو جاتی ہے۔</string>
     <string name="settings_notification_hidden_toast">مسلسل اطلاع آف کر دی گئی</string>
@@ -430,6 +434,8 @@
     <string name="network_detection_no_wifi">اس وقت: کوئی Wi-Fi منسلک نہیں ہے، اس لیے پڑھنے کے لیے کچھ نہیں۔</string>
     <string name="card_state_expanded">پھیلا ہوا</string>
     <string name="card_state_collapsed">سمٹا ہوا</string>
+    <string name="ui_info_details">%1$s کی تفصیلات</string>
+    <string name="ui_role_tab">ٹیب</string>
     <string name="network_ap_allowed_toast">رسائی پوائنٹ “%1$s” پر اعتماد کر لیا گیا</string>
     <string name="network_ap_removed_toast">رسائی پوائنٹ “%1$s” قابلِ اعتماد فہرست سے ہٹا دیا گیا</string>
     <string name="network_ap_rename_title">رسائی پوائنٹ کا نام (%1$d)</string>

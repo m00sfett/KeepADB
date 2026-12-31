@@ -14,7 +14,7 @@
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/banner_red"
+        android:background="@color/ui_base"
         android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -123,7 +123,7 @@
                     android:paddingTop="8dp"
                     android:paddingEnd="16dp"
                     android:paddingBottom="8dp"
-                    android:textColor="@color/title_yellow"
+                    android:textColor="@color/btn_text_primary"
                     android:textSize="15sp"
                     android:visibility="gone" />
 

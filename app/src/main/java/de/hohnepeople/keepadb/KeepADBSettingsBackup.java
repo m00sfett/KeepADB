@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  * to Wifi-ADB being turned on), the webhook main switch (an import never turns the webhook on),
  * run-time state such as force mode, a running timer and the active profile, histories,
  * diagnostics and bookkeeping, the app language
- * (Android keeps it per app) and the widgets (their IDs do not survive a reinstall). A secret such
+ * (Android keeps it per app), the theme (#1464) and the widgets (their IDs do not survive a reinstall). A secret such
  * as an automation token can never be exported: no rule matches it, and the export reads the rules,
  * never the whole preference file.
  *

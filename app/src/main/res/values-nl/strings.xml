@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Toont de Wifi-ADB-status en snelle toegang in het meldingenpaneel. Uitschakelen verbergt alleen deze statusmelding; Keep-Alive, widgets en de tegel voor snelle instellingen blijven werken. Of verbindingsdetails verschijnen, bepaalt “Verbergen in meldingen” onder Privacy; ze kunnen adressen en netwerknamen tonen.</string>
     <string name="settings_hide_notification_subtext_keepalive">Toont de Wifi-ADB-status en snelle toegang in het meldingenpaneel. Uitschakelen verbergt alleen deze statusmelding; Keep-Alive, widgets en de tegel voor snelle instellingen blijven werken. Of verbindingsdetails verschijnen, bepaalt “Verbergen in meldingen” onder Privacy; ze kunnen adressen en netwerknamen tonen.\n\nAls Keep-Alive actief is, vereist Android deze melding voor de voorgrondservice. De schakelaar is geblokkeerd. Na uitschakelen van Keep-Alive geldt je opgeslagen keuze weer.</string>
     <string name="settings_section_display">Scherm</string>
+    <string name="settings_theme_title">Thema</string>
+    <string name="settings_theme_system">Zoals Android</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_dark">Donker</string>
     <string name="settings_keep_display_on_toggle">Scherm aan houden zolang KeepADB op de voorgrond is</string>
     <string name="settings_keep_display_on_subtext">Houdt het scherm alleen aan zolang deze app geopend is. Het scherm gaat normaal weer uit zodra je de app verlaat.</string>
     <string name="settings_notification_hidden_toast">Permanente melding uitgeschakeld</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Nu: er is geen wifi verbonden, dus er valt niets te lezen.</string>
     <string name="card_state_expanded">Uitgevouwen</string>
     <string name="card_state_collapsed">Ingeklapt</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Details over %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Tabblad</string>
     <string name="network_ap_allowed_toast">Access point ‘%1$s’ vertrouwd</string>
     <string name="network_ap_removed_toast">Access point ‘%1$s’ van de lijst met vertrouwde access points verwijderd</string>
     <string name="network_ap_rename_title">Naam voor access point (%1$d)</string>

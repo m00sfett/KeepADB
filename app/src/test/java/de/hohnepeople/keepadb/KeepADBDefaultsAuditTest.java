@@ -178,6 +178,9 @@ public class KeepADBDefaultsAuditTest {
                     c -> KeepADBPreferences.getTimerDefaultDuration(c).token),
             new Setting("app_language", Kind.CONVENIENCE, "", "de",
                     c -> KeepADBPreferences.getAppLanguage(c)),
+            // #1464: an update stores "dark" instead; KeepADBThemeTest covers it.
+            new Setting("app_theme", Kind.CONVENIENCE, "system", "light",
+                    c -> KeepADBPreferences.getThemeMode(c).stored),
             // Not a setting: the persisted last explicit on/off intent
             new Setting("last_desired_on", Kind.RUNTIME_STATE, true, false,
                     c -> KeepADBPreferences.getLastDesiredOn(c))));
@@ -238,10 +241,10 @@ public class KeepADBDefaultsAuditTest {
             // #1068: which profile switch was activated last (run-time state, not in the backup)
             "profile_active")));
 
-    /** What {@link KeepADBApplication#onCreate} leaves behind on a new installation (#904, #997, #1139). */
+    /** What {@link KeepADBApplication#onCreate} leaves behind on a new installation (#904, #997, #1139, #1464). */
     private static final Set<String> FIRST_START_KEYS = new TreeSet<>(Arrays.asList(
             "privacy_split_initialized", "open_network_shutdown_enabled",
-            "trusted_network_security_check"));
+            "trusted_network_security_check", "app_theme"));
 
     @Before
     public void setUp() {
@@ -252,6 +255,7 @@ public class KeepADBDefaultsAuditTest {
     /** Nothing stored but what the application writes at the first start, in its order. */
     private void freshInstallation() {
         prefs().edit().clear().commit();
+        KeepADBPreferencesMigrations.migrateTheme(app);
         KeepADBPreferencesMigrations.migrateOpenNetworkShutdown(app);
         KeepADBPreferencesMigrations.migrateTrustedNetworkSecurityCheck(app);
         KeepADBPreferencesMigrations.migratePrivacySplit(app);

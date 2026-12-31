@@ -209,6 +209,10 @@
     <string name="settings_hide_notification_subtext">وضعیت فعلی Wifi-ADB و دسترسی سریع را در پنل اعلان‌ها نمایش می‌دهد. خاموش کردن آن فقط همین اعلان وضعیت را پنهان می‌کند؛ Keep-Alive، ابزارک‌ها و کاشی تنظیمات سریع همچنان کار می‌کنند. نمایش جزئیات اتصال با گزینه «پنهان کردن در اعلان‌ها» در بخش «حریم خصوصی» تعیین می‌شود؛ این جزئیات ممکن است نشانی‌ها و نام شبکه‌ها را آشکار کنند.</string>
     <string name="settings_hide_notification_subtext_keepalive">وضعیت فعلی Wifi-ADB و دسترسی سریع را در پنل اعلان‌ها نمایش می‌دهد. خاموش کردن آن فقط همین اعلان وضعیت را پنهان می‌کند؛ Keep-Alive، ابزارک‌ها و کاشی تنظیمات سریع همچنان کار می‌کنند. نمایش جزئیات اتصال با گزینه «پنهان کردن در اعلان‌ها» در بخش «حریم خصوصی» تعیین می‌شود؛ این جزئیات ممکن است نشانی‌ها و نام شبکه‌ها را آشکار کنند.\n\nوقتی Keep-Alive فعال است، Android این اعلان را برای سرویس پیش‌زمینه لازم دارد. کلید قفل است. وقتی Keep-Alive خاموش شود، انتخاب ذخیره‌شده شما دوباره اعمال می‌شود.</string>
     <string name="settings_section_display">نمایشگر</string>
+    <string name="settings_theme_title">زمینه</string>
+    <string name="settings_theme_system">مانند Android</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تیره</string>
     <string name="settings_keep_display_on_toggle">روشن نگه داشتن صفحه‌نمایش تا وقتی KeepADB در پیش‌زمینه است</string>
     <string name="settings_keep_display_on_subtext">صفحه‌نمایش را فقط تا زمانی که این برنامه باز است روشن نگه می‌دارد. به محض خروج از برنامه، صفحه به صورت عادی خاموش می‌شود.</string>
     <string name="settings_notification_hidden_toast">اعلان دائمی خاموش شد</string>
@@ -430,6 +434,8 @@
     <string name="network_detection_no_wifi">همین الان: هیچ Wi-Fi متصل نیست، بنابراین چیزی برای خواندن وجود ندارد.</string>
     <string name="card_state_expanded">بازشده</string>
     <string name="card_state_collapsed">بسته‌شده</string>
+    <string name="ui_info_details">جزئیات %1$s</string>
+    <string name="ui_role_tab">برگه</string>
     <string name="network_ap_allowed_toast">به نقطه دسترسی «%1$s» اعتماد شد</string>
     <string name="network_ap_removed_toast">نقطه دسترسی «%1$s» از فهرست مورد اعتماد حذف شد</string>
     <string name="network_ap_rename_title">نام برای نقطه دسترسی (%1$d)</string>

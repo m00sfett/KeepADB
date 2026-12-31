@@ -3,8 +3,8 @@
      dark amber surface and gold hairline accent (issue #228) so the card still reads
      as a distinct warning among the other setup cards (issue #517). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/advice_surface" />
-    <stroke android:width="1dp" android:color="@color/advice_border" />
+    <solid android:color="@color/ui_bad" />
+    <stroke android:width="1dp" android:color="@color/ui_warn" />
     <corners android:radius="@dimen/radius_panel" />
     <padding android:left="16dp" android:top="16dp" android:right="16dp" android:bottom="16dp" />
 </shape>

@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">알림창에 Wifi-ADB 상태와 빠른 접근을 표시합니다. 끄면 이 상태 알림만 숨겨지며 Keep-Alive, 위젯 및 빠른 설정 타일은 계속 작동합니다. 연결 세부 정보를 표시할지는 개인정보 보호의 “알림에서 숨기기”로 정하며, 주소와 네트워크 이름이 표시될 수 있습니다.</string>
     <string name="settings_hide_notification_subtext_keepalive">알림창에 Wifi-ADB 상태와 빠른 접근을 표시합니다. 끄면 이 상태 알림만 숨겨지며 Keep-Alive, 위젯 및 빠른 설정 타일은 계속 작동합니다. 연결 세부 정보를 표시할지는 개인정보 보호의 “알림에서 숨기기”로 정하며, 주소와 네트워크 이름이 표시될 수 있습니다.\n\nKeep-Alive가 켜져 있으면 Android는 포그라운드 서비스에 이 알림을 요구하므로 스위치가 잠깁니다. Keep-Alive를 끄면 저장된 선택이 다시 적용됩니다.</string>
     <string name="settings_section_display">디스플레이</string>
+    <string name="settings_theme_title">테마</string>
+    <string name="settings_theme_system">Android와 같음</string>
+    <string name="settings_theme_light">라이트</string>
+    <string name="settings_theme_dark">다크</string>
     <string name="settings_keep_display_on_toggle">KeepADB가 포그라운드에 있는 동안 화면 켜짐 유지</string>
     <string name="settings_keep_display_on_subtext">이 앱이 열려 있는 동안에만 화면을 켜진 상태로 유지합니다. 앱을 벗어나면 화면은 평소처럼 꺼집니다.</string>
     <string name="settings_notification_hidden_toast">고정 알림이 꺼졌습니다</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">지금: 연결된 Wi-Fi가 없어 읽을 내용이 없습니다.</string>
     <string name="card_state_expanded">펼쳐짐</string>
     <string name="card_state_collapsed">접힘</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">%1$s 세부 정보</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">탭</string>
     <string name="network_ap_allowed_toast">액세스 포인트 “%1$s” 신뢰함</string>
     <string name="network_ap_removed_toast">액세스 포인트 “%1$s”이(가) 신뢰 목록에서 제거됨</string>
     <string name="network_ap_rename_title">액세스 포인트 이름 (%1$d)</string>

@@ -1,13 +1,20 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.ui;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.TextView;
+
+import java.util.function.Supplier;
+
+import de.hohnepeople.keepadb.R;
 
 /**
  * #963: the collapsed row of a home warning: icon, title with a small chevron, the action button
@@ -95,11 +102,11 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     /** Whether the last measure pass put the action below the title. */
-    boolean isActionStacked() {
+    public boolean isActionStacked() {
         return stacked;
     }
 
-    boolean isExpanded() {
+    public boolean isExpanded() {
         return expanded;
     }
 
@@ -107,13 +114,106 @@ public class KeepADBWarningRow extends ViewGroup {
      * Shows the title and uses {@code description} as the row's label, so a title with a styled
      * second line ("Active until 14:30") reads as plain text.
      */
-    void setTitle(CharSequence text, CharSequence description) {
+    public void setTitle(CharSequence text, CharSequence description) {
         TextView title = title();
         if (!TextUtils.equals(title.getText(), text)) title.setText(text);
         if (!TextUtils.equals(getContentDescription(), description)) setContentDescription(description);
     }
 
-    void setExpanded(boolean value) {
+    private Supplier<String> news = () -> null;
+    private boolean preparingRegion;
+
+    private final AccessibilityManager.AccessibilityStateChangeListener stateListener =
+            enabled -> announcePending();
+    private final AccessibilityManager.TouchExplorationStateChangeListener touchListener =
+            enabled -> announcePending();
+    /** Created on API 33+ only, where the interface exists. */
+    private AccessibilityManager.AccessibilityServicesStateChangeListener servicesListener;
+
+    /**
+     * #1464: speaks what {@code news} returns, without interrupting. It is asked only while a
+     * screen reader can speak the row, and has to count its answer as spoken; null means nothing
+     * is new. What nobody could hear waits until a screen reader is turned on, the next redraw or
+     * the return to the screen. This is the only live region of the card: a second one on the
+     * explanation would have TalkBack speak the same news twice.
+     */
+    public void announceOnce(Supplier<String> news) {
+        this.news = news;
+        // Posted: on the first draw of a screen the row is not attached yet and could not speak.
+        post(this::announcePending);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) announcePending();
+    }
+
+    /**
+     * A reader can be turned on over the focused screen (volume keys), while another service
+     * already keeps accessibility itself on. API 33 reports every service; before that, Explore
+     * by touch, which TalkBack turns on once it is connected, is the only such signal.
+     * shortcut: a reader without Explore by touch on API 30 to 32 may be heard only at the next
+     * redraw or return, until minSdk is 33.
+     */
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        AccessibilityManager manager = accessibilityManager();
+        manager.addAccessibilityStateChangeListener(stateListener);
+        manager.addTouchExplorationStateChangeListener(touchListener);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            servicesListener = changed -> announcePending();
+            manager.addAccessibilityServicesStateChangeListener(servicesListener);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        AccessibilityManager manager = accessibilityManager();
+        manager.removeAccessibilityStateChangeListener(stateListener);
+        manager.removeTouchExplorationStateChangeListener(touchListener);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            manager.removeAccessibilityServicesStateChangeListener(servicesListener);
+        }
+        super.onDetachedFromWindow();
+    }
+
+    private void announcePending() {
+        if (getContentDescription() == null || !isShown() || !hasWindowFocus()
+                || !isScreenReaderOn()) return;
+        String text = news.get();
+        if (text == null) return;
+        // The live region is the icon: it has no content of its own that a redraw could change,
+        // and inside the tappable row it is no extra stop. Turning it on sends the one update.
+        View region = getChildAt(0);
+        preparingRegion = true;
+        region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
+        region.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        region.setContentDescription(text);
+        preparingRegion = false;
+        region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+    }
+
+    /** Android reports each preparing step, too; TalkBack would read the warning twice. */
+    @Override
+    public void notifySubtreeAccessibilityStateChanged(View child, View source, int changeType) {
+        if (!preparingRegion) super.notifySubtreeAccessibilityStateChanged(child, source, changeType);
+    }
+
+    /** Password managers and automation apps also turn accessibility on, but read nothing out. */
+    private boolean isScreenReaderOn() {
+        AccessibilityManager manager = accessibilityManager();
+        return manager.isEnabled() && !manager.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_SPOKEN
+                        | AccessibilityServiceInfo.FEEDBACK_BRAILLE).isEmpty();
+    }
+
+    private AccessibilityManager accessibilityManager() {
+        return getContext().getSystemService(AccessibilityManager.class);
+    }
+
+    public void setExpanded(boolean value) {
         if (expanded == value) return;
         expanded = value;
         renderState();
@@ -123,7 +223,7 @@ public class KeepADBWarningRow extends ViewGroup {
      * A row that does not open anything (the list of security reasons reuses the card): no
      * chevron, no tap target, no state.
      */
-    void setExpandable(boolean value) {
+    public void setExpandable(boolean value) {
         expandable = value;
         setClickable(value);
         setFocusable(value);

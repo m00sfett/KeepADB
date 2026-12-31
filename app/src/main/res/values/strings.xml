@@ -218,6 +218,10 @@
     <string name="settings_hide_notification_subtext">Shows the current Wifi-ADB status and quick access in the notification drawer. Turning it off hides only this status notification; Keep-Alive, widgets and the Quick Settings tile still work. Whether connection details are shown is set by “Hide in notifications” under Privacy; they may reveal addresses and network names.</string>
     <string name="settings_hide_notification_subtext_keepalive">Shows the current Wifi-ADB status and quick access in the notification drawer. Turning it off hides only this status notification; Keep-Alive, widgets and the Quick Settings tile still work. Whether connection details are shown is set by “Hide in notifications” under Privacy; they may reveal addresses and network names.\n\nWhile Keep-Alive is active, Android requires this notification for its foreground service. The switch is locked. Your saved choice applies again when Keep-Alive is off.</string>
     <string name="settings_section_display">Display</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">Same as Android</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
     <string name="settings_keep_display_on_toggle">Keep display on while KeepADB is in the foreground</string>
     <string name="settings_keep_display_on_subtext">Keeps the screen on only while this app is open. The screen turns off normally as soon as you leave the app.</string>
     <string name="settings_notification_hidden_toast">Persistent notification turned off</string>
@@ -444,6 +448,10 @@
     <string name="network_detection_no_wifi">Right now: no Wi-Fi is connected, so there is nothing to read.</string>
     <string name="card_state_expanded">Expanded</string>
     <string name="card_state_collapsed">Collapsed</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Details about %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Tab</string>
     <string name="network_ap_allowed_toast">Trusted access point “%1$s”</string>
     <string name="network_ap_removed_toast">Removed access point “%1$s” from the trusted list</string>
     <string name="network_ap_rename_title">Name for access point (%1$d)</string>
