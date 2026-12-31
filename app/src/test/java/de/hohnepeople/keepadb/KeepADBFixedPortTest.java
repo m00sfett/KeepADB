@@ -756,6 +756,8 @@ public class KeepADBFixedPortTest {
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         android.app.Notification n = shadowOf(nm).getNotification(KeepADBFixedPort.NOTIFICATION_ID);
         assertNotNull(n);
+        assertTrue("reuses an open Settings page", (shadowOf(n.contentIntent).getSavedIntent()
+                .getFlags() & android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0);
         String text = String.valueOf(n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT));
         assertFalse("port must be omitted when notification privacy is on (#1155): " + text,
                 text.contains("5555"));

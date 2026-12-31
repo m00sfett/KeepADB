@@ -217,6 +217,8 @@ public class KeepADBFixedPortPairServiceTest {
         Intent open = shadowOf(done.contentIntent).getSavedIntent();
         assertEquals(SettingsActivity.class.getName(), open.getComponent().getClassName());
         assertTrue(open.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, false));
+        assertTrue("reuses an open Settings page",
+                (open.getFlags() & Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0);
         try (var controller = Robolectric.buildActivity(SettingsActivity.class, open).setup()) {
             SettingsActivity settings = controller.get();
             TextView status = settings.findViewById(R.id.settings_fixed_port_status);

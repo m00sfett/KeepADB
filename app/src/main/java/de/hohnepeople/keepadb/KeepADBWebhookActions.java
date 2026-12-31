@@ -37,7 +37,7 @@ final class KeepADBWebhookActions {
         Context app = context.getApplicationContext();
         Intent intent = new Intent(app, SettingsActivity.class)
                 .putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(app, REQUEST_CODE_SETUP, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

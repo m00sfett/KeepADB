@@ -200,6 +200,7 @@ final class KeepADBWebhookAlert {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent batteryTips = PendingIntent.getActivity(localized, REQUEST_CODE_BATTERY_TIPS,
                 new Intent(localized, SettingsActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK_VPN_HINT, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent reportNow = PendingIntent.getBroadcast(localized, REQUEST_CODE_REPORT_NOW,

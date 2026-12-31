@@ -798,6 +798,7 @@ final class KeepADBFixedPort {
                 : localized.getString(R.string.fixed_port_teardown_failed_text, activePort(app));
         PendingIntent open = PendingIntent.getActivity(localized, NOTIFICATION_ID,
                 new Intent(localized, SettingsActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification publicVersion = new Notification.Builder(localized, CHANNEL_ID)
