@@ -176,6 +176,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             showConnectHelp();
         }
+        SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
     }
 
     /** #952: how to connect a new computer; the dialog survives a rotation. */

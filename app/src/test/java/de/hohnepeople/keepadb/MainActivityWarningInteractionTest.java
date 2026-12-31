@@ -367,6 +367,9 @@ public class MainActivityWarningInteractionTest {
                 .getBooleanExtra(SettingsActivity.EXTRA_FOCUS_DETAILS, false));
         assertTrue(KeepADBWarningState.reviewIntent(context, KeepADBWarningState.Reason.WEBHOOK_CLEARTEXT)
                 .getBooleanExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, false));
+        assertEquals("connection.reset_key", KeepADBWarningState.reviewIntent(context,
+                KeepADBWarningState.Reason.RESET_KEY_STORED)
+                .getStringExtra(SettingsNavigation.EXTRA_DESTINATION));
         Intent system = KeepADBWarningState.reviewIntent(context, KeepADBWarningState.Reason.SYSTEM_PERMISSION);
         assertEquals(OnboardingActivity.class.getName(), system.getComponent().getClassName());
         assertEquals("system",

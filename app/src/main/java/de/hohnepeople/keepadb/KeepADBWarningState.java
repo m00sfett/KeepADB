@@ -373,8 +373,10 @@ final class KeepADBWarningState {
             case NOTIFICATION_DETAILS: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_DETAILS, true);
             case WEBHOOK_CLEARTEXT: return settings.putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true);
             case PAIRING_TIMEOUT_OFF:
-            case RESET_KEY_STORED:
                 return settings.putExtra(SettingsActivity.EXTRA_FOCUS_PAIRING_TIMEOUT, true);
+            case RESET_KEY_STORED:
+                return settings.putExtra(SettingsActivity.EXTRA_FOCUS_PAIRING_TIMEOUT, true)
+                        .putExtra(SettingsNavigation.EXTRA_DESTINATION, "connection.reset_key");
             case NETWORK_IDENTITY_UNAVAILABLE:
                 return KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(context);
             default:
