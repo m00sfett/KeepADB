@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Menampilkan status Wifi-ADB dan akses cepat di panel notifikasi. Menonaktifkannya hanya menyembunyikan notifikasi ini; Keep-Alive, widget, dan ubin setelan cepat tetap berfungsi. Apakah detail koneksi tampil diatur oleh “Sembunyikan di notifikasi” di bagian Privasi; detail ini dapat menampilkan alamat serta nama jaringan.</string>
     <string name="settings_hide_notification_subtext_keepalive">Menampilkan status Wifi-ADB dan akses cepat di panel notifikasi. Menonaktifkannya hanya menyembunyikan notifikasi ini; Keep-Alive, widget, dan ubin setelan cepat tetap berfungsi. Apakah detail koneksi tampil diatur oleh “Sembunyikan di notifikasi” di bagian Privasi; detail ini dapat menampilkan alamat serta nama jaringan.\n\nSaat Keep-Alive aktif, Android mewajibkan notifikasi ini untuk layanan latar depan. Sakelar dikunci. Setelah Keep-Alive dinonaktifkan, pilihan tersimpan berlaku kembali.</string>
     <string name="settings_section_display">Layar</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Sama seperti Android</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
     <string name="settings_keep_display_on_toggle">Jaga layar tetap menyala selama KeepADB berada di latar depan</string>
     <string name="settings_keep_display_on_subtext">Menjaga layar tetap menyala hanya selama aplikasi ini terbuka. Layar akan mati seperti biasa segera setelah Anda meninggalkan aplikasi.</string>
     <string name="settings_notification_hidden_toast">Notifikasi persisten dimatikan</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Saat ini: tidak ada Wi-Fi yang terhubung, jadi tidak ada yang dapat dibaca.</string>
     <string name="card_state_expanded">Terbuka</string>
     <string name="card_state_collapsed">Tertutup</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Detail tentang %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Tab</string>
     <string name="network_ap_allowed_toast">Titik akses “%1$s” dipercaya</string>
     <string name="network_ap_removed_toast">Titik akses “%1$s” dihapus dari daftar kepercayaan</string>
     <string name="network_ap_rename_title">Nama untuk titik akses (%1$d)</string>

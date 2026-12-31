@@ -210,6 +210,10 @@
     <string name="settings_hide_notification_subtext">Ipinapakita ang kasalukuyang status ng Wifi-ADB at mabilisang access sa drawer ng notification. Itinatago lang ng pag-off nito ang notification na ito ng status; gumagana pa rin ang Keep-Alive, mga widget at ang tile sa Mabilisang Setting. Kung ipapakita ang mga detalye ng koneksiyon ay itinatakda ng “Itago sa mga notification” sa ilalim ng Pribasiya; puwedeng ilantad ng mga ito ang mga address at pangalan ng network.</string>
     <string name="settings_hide_notification_subtext_keepalive">Ipinapakita ang kasalukuyang status ng Wifi-ADB at mabilisang access sa drawer ng notification. Itinatago lang ng pag-off nito ang notification na ito ng status; gumagana pa rin ang Keep-Alive, mga widget at ang tile sa Mabilisang Setting. Kung ipapakita ang mga detalye ng koneksiyon ay itinatakda ng “Itago sa mga notification” sa ilalim ng Pribasiya; puwedeng ilantad ng mga ito ang mga address at pangalan ng network.\n\nHabang aktibo ang Keep-Alive, kinakailangan ng Android ang notification na ito para sa foreground service nito. Naka-lock ang switch. Muling malalapat ang naka-save mong pinili kapag naka-off ang Keep-Alive.</string>
     <string name="settings_section_display">Pagpapakita</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Katulad ng Android</string>
+    <string name="settings_theme_light">Maliwanag</string>
+    <string name="settings_theme_dark">Madilim</string>
     <string name="settings_keep_display_on_toggle">Panatilihing naka-on ang screen habang nasa foreground ang KeepADB</string>
     <string name="settings_keep_display_on_subtext">Pinapanatiling naka-on ang screen habang bukas lang ang app na ito. Normal na namamatay ang screen sa oras na umalis ka sa app.</string>
     <string name="settings_notification_hidden_toast">Na-off ang permanenteng notification</string>
@@ -431,6 +435,8 @@
     <string name="network_detection_no_wifi">Sa ngayon: walang nakakonektang Wi-Fi kaya walang mababasa.</string>
     <string name="card_state_expanded">Nakabukas</string>
     <string name="card_state_collapsed">Nakatiklop</string>
+    <string name="ui_info_details">Mga detalye tungkol sa %1$s</string>
+    <string name="ui_role_tab">Tab</string>
     <string name="network_ap_allowed_toast">Pinagkatiwalaan ang access point na “%1$s”</string>
     <string name="network_ap_removed_toast">Inalis ang access point na “%1$s” sa listahan ng mga pinagkakatiwalaan</string>
     <string name="network_ap_rename_title">Pangalan para sa access point (%1$d)</string>

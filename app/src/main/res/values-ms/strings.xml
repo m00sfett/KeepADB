@@ -210,6 +210,10 @@
     <string name="settings_hide_notification_subtext">Memaparkan status Wifi-ADB semasa dan akses pantas dalam ruang pemberitahuan. Mematikannya hanya menyembunyikan pemberitahuan status ini; Keep-Alive, widget dan jubin Tetapan Pantas tetap berfungsi. Sama ada butiran sambungan dipaparkan ditentukan oleh “Sembunyikan dalam pemberitahuan” di bawah Privasi; ia mungkin mendedahkan alamat dan nama rangkaian.</string>
     <string name="settings_hide_notification_subtext_keepalive">Memaparkan status Wifi-ADB semasa dan akses pantas dalam ruang pemberitahuan. Mematikannya hanya menyembunyikan pemberitahuan status ini; Keep-Alive, widget dan jubin Tetapan Pantas tetap berfungsi. Sama ada butiran sambungan dipaparkan ditentukan oleh “Sembunyikan dalam pemberitahuan” di bawah Privasi; ia mungkin mendedahkan alamat dan nama rangkaian.\n\nSemasa Keep-Alive aktif, Android memerlukan pemberitahuan ini untuk perkhidmatan latar depannya. Suis dikunci. Pilihan anda yang disimpan akan digunakan semula apabila Keep-Alive dimatikan.</string>
     <string name="settings_section_display">Paparan</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Sama seperti Android</string>
+    <string name="settings_theme_light">Cerah</string>
+    <string name="settings_theme_dark">Gelap</string>
     <string name="settings_keep_display_on_toggle">Biarkan paparan hidup semasa KeepADB di latar depan</string>
     <string name="settings_keep_display_on_subtext">Memastikan skrin sentiasa hidup hanya semasa aplikasi ini dibuka. Skrin dimatikan seperti biasa sebaik sahaja anda meninggalkan aplikasi.</string>
     <string name="settings_notification_hidden_toast">Pemberitahuan berterusan dimatikan</string>
@@ -431,6 +435,8 @@
     <string name="network_detection_no_wifi">Buat masa ini: tiada Wi-Fi disambungkan, jadi tiada apa-apa untuk dibaca.</string>
     <string name="card_state_expanded">Dikembangkan</string>
     <string name="card_state_collapsed">Diruntuhkan</string>
+    <string name="ui_info_details">Butiran tentang %1$s</string>
+    <string name="ui_role_tab">Tab</string>
     <string name="network_ap_allowed_toast">Titik akses “%1$s” dipercayai</string>
     <string name="network_ap_removed_toast">Titik akses “%1$s” dialih keluar daripada senarai dipercayai</string>
     <string name="network_ap_rename_title">Nama untuk titik akses (%1$d)</string>

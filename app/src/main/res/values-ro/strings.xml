@@ -215,6 +215,10 @@
     <string name="settings_hide_notification_subtext">Afișează starea curentă Wifi-ADB și acces rapid în panoul de notificări. Dezactivarea ascunde doar această notificare de stare; Keep-Alive, widgeturile și dala din Setări rapide continuă să funcționeze. Afișarea detaliilor conexiunii este stabilită de „Ascunde în notificări” sub Confidențialitate; acestea pot dezvălui adrese și nume de rețele.</string>
     <string name="settings_hide_notification_subtext_keepalive">Afișează starea curentă Wifi-ADB și acces rapid în panoul de notificări. Dezactivarea ascunde doar această notificare de stare; Keep-Alive, widgeturile și dala din Setări rapide continuă să funcționeze. Afișarea detaliilor conexiunii este stabilită de „Ascunde în notificări” sub Confidențialitate; acestea pot dezvălui adrese și nume de rețele.\n\nCât timp Keep-Alive este activ, Android necesită această notificare pentru serviciul său în prim-plan. Comutatorul este blocat. Alegerea salvată se aplică din nou când Keep-Alive este oprit.</string>
     <string name="settings_section_display">Afișaj</string>
+    <string name="settings_theme_title">Temă</string>
+    <string name="settings_theme_system">Ca în Android</string>
+    <string name="settings_theme_light">Luminoasă</string>
+    <string name="settings_theme_dark">Întunecată</string>
     <string name="settings_keep_display_on_toggle">Menține ecranul aprins cât timp KeepADB este în prim-plan</string>
     <string name="settings_keep_display_on_subtext">Menține ecranul aprins doar cât timp aplicația este deschisă. Ecranul se stinge normal imediat ce părăsești aplicația.</string>
     <string name="settings_notification_hidden_toast">Notificarea persistentă a fost oprită</string>
@@ -441,6 +445,10 @@
     <string name="network_detection_no_wifi">Acum: nu este conectată nicio rețea Wi-Fi, deci nu există nimic de citit.</string>
     <string name="card_state_expanded">Extins</string>
     <string name="card_state_collapsed">Restrâns</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Detalii despre %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Filă</string>
     <string name="network_ap_allowed_toast">Punct de acces de încredere: „%1$s”</string>
     <string name="network_ap_removed_toast">Punctul de acces „%1$s” a fost eliminat din lista de încredere</string>
     <string name="network_ap_rename_title">Nume pentru punctul de acces (%1$d)</string>

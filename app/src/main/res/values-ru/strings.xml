@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Показывает состояние Wifi-ADB и быстрый доступ в уведомлениях. Выключение скрывает только это уведомление; Keep-Alive, виджеты и плитка быстрых настроек продолжают работать. Показ деталей подключения задаёт переключатель «Скрывать в уведомлениях» в разделе «Конфиденциальность»; они могут показывать адреса и названия сетей.</string>
     <string name="settings_hide_notification_subtext_keepalive">Показывает состояние Wifi-ADB и быстрый доступ в уведомлениях. Выключение скрывает только это уведомление; Keep-Alive, виджеты и плитка быстрых настроек продолжают работать. Показ деталей подключения задаёт переключатель «Скрывать в уведомлениях» в разделе «Конфиденциальность»; они могут показывать адреса и названия сетей.\n\nПри активном Keep-Alive Android требует это уведомление для службы переднего плана. Переключатель заблокирован. После выключения Keep-Alive снова применяется сохранённый выбор.</string>
     <string name="settings_section_display">Экран</string>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Как в Android</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_keep_display_on_toggle">Не выключать экран, пока KeepADB на переднем плане</string>
     <string name="settings_keep_display_on_subtext">Экран остаётся включённым только пока это приложение открыто. При выходе из приложения экран гаснет как обычно.</string>
     <string name="settings_notification_hidden_toast">Постоянное уведомление отключено</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Сейчас: Wi-Fi не подключён, читать нечего.</string>
     <string name="card_state_expanded">Развёрнуто</string>
     <string name="card_state_collapsed">Свёрнуто</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Подробности: %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Вкладка</string>
     <string name="network_ap_allowed_toast">Точка доступа «%1$s» теперь доверенная</string>
     <string name="network_ap_removed_toast">Точка доступа «%1$s» удалена из списка доверенных</string>
     <string name="network_ap_rename_title">Название точки доступа (%1$d)</string>

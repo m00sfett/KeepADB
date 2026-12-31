@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Hiển thị trạng thái Wifi-ADB và lối truy cập nhanh trong bảng thông báo. Tắt chỉ ẩn thông báo này; Keep-Alive, tiện ích và ô cài đặt nhanh vẫn hoạt động. Việc hiển thị chi tiết kết nối do công tắc “Ẩn trong thông báo” trong mục Quyền riêng tư quyết định; chúng có thể hiển thị địa chỉ và tên mạng.</string>
     <string name="settings_hide_notification_subtext_keepalive">Hiển thị trạng thái Wifi-ADB và lối truy cập nhanh trong bảng thông báo. Tắt chỉ ẩn thông báo này; Keep-Alive, tiện ích và ô cài đặt nhanh vẫn hoạt động. Việc hiển thị chi tiết kết nối do công tắc “Ẩn trong thông báo” trong mục Quyền riêng tư quyết định; chúng có thể hiển thị địa chỉ và tên mạng.\n\nKhi Keep-Alive hoạt động, Android yêu cầu thông báo này cho dịch vụ tiền cảnh. Công tắc bị khóa. Khi tắt Keep-Alive, lựa chọn đã lưu sẽ được áp dụng lại.</string>
     <string name="settings_section_display">Màn hình</string>
+    <string name="settings_theme_title">Chủ đề</string>
+    <string name="settings_theme_system">Giống Android</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
     <string name="settings_keep_display_on_toggle">Giữ màn hình sáng khi KeepADB đang ở nền trước</string>
     <string name="settings_keep_display_on_subtext">Chỉ giữ màn hình sáng khi ứng dụng này đang mở. Màn hình sẽ tắt bình thường ngay khi bạn rời khỏi ứng dụng.</string>
     <string name="settings_notification_hidden_toast">Đã tắt thông báo liên tục</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Ngay lúc này: chưa kết nối Wi-Fi nên không có gì để đọc.</string>
     <string name="card_state_expanded">Đã mở rộng</string>
     <string name="card_state_collapsed">Đã thu gọn</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Chi tiết về %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Thẻ</string>
     <string name="network_ap_allowed_toast">Đã tin cậy điểm truy cập “%1$s”</string>
     <string name="network_ap_removed_toast">Đã xóa điểm truy cập “%1$s” khỏi danh sách tin cậy</string>
     <string name="network_ap_rename_title">Tên cho điểm truy cập (%1$d)</string>

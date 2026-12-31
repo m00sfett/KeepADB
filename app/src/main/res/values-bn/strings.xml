@@ -209,6 +209,10 @@
     <string name="settings_hide_notification_subtext">বিজ্ঞপ্তি প্যানেলে বর্তমান Wifi-ADB অবস্থা ও দ্রুত অ্যাক্সেস দেখায়। এটি বন্ধ করলে শুধু এই স্থিতির বিজ্ঞপ্তিটি লুকায়; Keep-Alive, উইজেট এবং কুইক সেটিংস টাইল কাজ করতে থাকে। সংযোগের বিবরণ দেখানো হবে কি না তা গোপনীয়তা এর অধীনে “বিজ্ঞপ্তিতে লুকান” থেকে নির্ধারিত হয়; সেগুলোতে ঠিকানা ও নেটওয়ার্কের নাম থাকতে পারে।</string>
     <string name="settings_hide_notification_subtext_keepalive">বিজ্ঞপ্তি প্যানেলে বর্তমান Wifi-ADB অবস্থা ও দ্রুত অ্যাক্সেস দেখায়। এটি বন্ধ করলে শুধু এই স্থিতির বিজ্ঞপ্তিটি লুকায়; Keep-Alive, উইজেট এবং কুইক সেটিংস টাইল কাজ করতে থাকে। সংযোগের বিবরণ দেখানো হবে কি না তা গোপনীয়তা এর অধীনে “বিজ্ঞপ্তিতে লুকান” থেকে নির্ধারিত হয়; সেগুলোতে ঠিকানা ও নেটওয়ার্কের নাম থাকতে পারে।\n\nKeep-Alive সক্রিয় থাকা অবস্থায় Android তার ফোরগ্রাউন্ড সেবার জন্য এই বিজ্ঞপ্তিটি বাধ্যতামূলক করে। সুইচটি লক করা আছে। Keep-Alive বন্ধ হলে আপনার সংরক্ষিত পছন্দ আবার প্রযোজ্য হবে।</string>
     <string name="settings_section_display">ডিসপ্লে</string>
+    <string name="settings_theme_title">থিম</string>
+    <string name="settings_theme_system">Android-এর মতো</string>
+    <string name="settings_theme_light">লাইট</string>
+    <string name="settings_theme_dark">ডার্ক</string>
     <string name="settings_keep_display_on_toggle">KeepADB সামনে খোলা থাকা অবস্থায় ডিসপ্লে চালু রাখুন</string>
     <string name="settings_keep_display_on_subtext">শুধু এই অ্যাপটি খোলা থাকলেই স্ক্রিন চালু রাখে। অ্যাপটি ছেড়ে যাওয়ার সাথে সাথেই স্ক্রিন স্বাভাবিকভাবে বন্ধ হয়ে যাবে।</string>
     <string name="settings_notification_hidden_toast">স্থায়ী বিজ্ঞপ্তি বন্ধ করা হয়েছে</string>
@@ -430,6 +434,8 @@
     <string name="network_detection_no_wifi">এখন: কোনো Wi-Fi যুক্ত নেই, তাই পড়ার কিছু নেই।</string>
     <string name="card_state_expanded">প্রসারিত</string>
     <string name="card_state_collapsed">সংকুচিত</string>
+    <string name="ui_info_details">%1$s সম্পর্কে বিবরণ</string>
+    <string name="ui_role_tab">ট্যাব</string>
     <string name="network_ap_allowed_toast">“%1$s” অ্যাক্সেস পয়েন্টটিকে বিশ্বস্ত ধরা হয়েছে</string>
     <string name="network_ap_removed_toast">বিশ্বস্ত তালিকা থেকে “%1$s” অ্যাক্সেস পয়েন্টটি সরানো হয়েছে</string>
     <string name="network_ap_rename_title">অ্যাক্সেস পয়েন্টের নাম (%1$d)</string>

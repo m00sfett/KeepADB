@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Mostra o estado do Wifi-ADB e acesso rápido nas notificações. Desativar oculta apenas este aviso; Keep-Alive, widgets e o bloco de definições rápidas continuam a funcionar. Se os detalhes da ligação aparecem é definido por «Ocultar nas notificações» em Privacidade; podem mostrar endereços e nomes de redes.</string>
     <string name="settings_hide_notification_subtext_keepalive">Mostra o estado do Wifi-ADB e acesso rápido nas notificações. Desativar oculta apenas este aviso; Keep-Alive, widgets e o bloco de definições rápidas continuam a funcionar. Se os detalhes da ligação aparecem é definido por «Ocultar nas notificações» em Privacidade; podem mostrar endereços e nomes de redes.\n\nCom Keep-Alive ativo, o Android exige esta notificação para o serviço em primeiro plano. O interruptor fica bloqueado. Ao desativar Keep-Alive, volta a aplicar-se a escolha guardada.</string>
     <string name="settings_section_display">Tela</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Igual ao Android</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
     <string name="settings_keep_display_on_toggle">Manter a tela ligada enquanto o KeepADB estiver em primeiro plano</string>
     <string name="settings_keep_display_on_subtext">Mantém a tela ligada apenas enquanto este app está aberto. A tela se apaga normalmente assim que você sai do app.</string>
     <string name="settings_notification_hidden_toast">Notificação persistente desativada</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Agora: nenhum Wi-Fi conectado, então não há nada para ler.</string>
     <string name="card_state_expanded">Expandido</string>
     <string name="card_state_collapsed">Recolhido</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Detalhes sobre %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Guia</string>
     <string name="network_ap_allowed_toast">Ponto de acesso “%1$s” agora é fiável</string>
     <string name="network_ap_removed_toast">Ponto de acesso “%1$s” removido da lista de confiança</string>
     <string name="network_ap_rename_title">Nome do ponto de acesso (%1$d)</string>

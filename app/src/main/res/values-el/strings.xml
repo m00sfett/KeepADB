@@ -210,6 +210,10 @@
     <string name="settings_hide_notification_subtext">Εμφανίζει την τρέχουσα κατάσταση Wifi-ADB και γρήγορη πρόσβαση στο πλαίσιο ειδοποιήσεων. Η απενεργοποίηση αποκρύπτει μόνο αυτή την ειδοποίηση κατάστασης· το Keep-Alive, τα γραφικά στοιχεία και το πλακίδιο στις Γρήγορες ρυθμίσεις συνεχίζουν να λειτουργούν. Το αν εμφανίζονται λεπτομέρειες σύνδεσης καθορίζεται από την επιλογή «Απόκρυψη στις ειδοποιήσεις» στην ενότητα Απόρρητο· ενδέχεται να αποκαλύπτουν διευθύνσεις και ονόματα δικτύων.</string>
     <string name="settings_hide_notification_subtext_keepalive">Εμφανίζει την τρέχουσα κατάσταση Wifi-ADB και γρήγορη πρόσβαση στο πλαίσιο ειδοποιήσεων. Η απενεργοποίηση αποκρύπτει μόνο αυτή την ειδοποίηση κατάστασης· το Keep-Alive, τα γραφικά στοιχεία και το πλακίδιο στις Γρήγορες ρυθμίσεις συνεχίζουν να λειτουργούν. Το αν εμφανίζονται λεπτομέρειες σύνδεσης καθορίζεται από την επιλογή «Απόκρυψη στις ειδοποιήσεις» στην ενότητα Απόρρητο· ενδέχεται να αποκαλύπτουν διευθύνσεις και ονόματα δικτύων.\n\nΕνώ το Keep-Alive είναι ενεργό, το Android απαιτεί αυτή την ειδοποίηση για την υπηρεσία προσκηνίου. Ο διακόπτης είναι κλειδωμένος. Η αποθηκευμένη επιλογή σας ισχύει ξανά όταν απενεργοποιηθεί το Keep-Alive.</string>
     <string name="settings_section_display">Οθόνη</string>
+    <string name="settings_theme_title">Θέμα</string>
+    <string name="settings_theme_system">Όπως το Android</string>
+    <string name="settings_theme_light">Φωτεινό</string>
+    <string name="settings_theme_dark">Σκούρο</string>
     <string name="settings_keep_display_on_toggle">Διατήρηση οθόνης ενεργής όσο το KeepADB είναι στο προσκήνιο</string>
     <string name="settings_keep_display_on_subtext">Κρατά την οθόνη ενεργή μόνο όσο είναι ανοιχτή αυτή η εφαρμογή. Η οθόνη απενεργοποιείται κανονικά μόλις φύγετε από την εφαρμογή.</string>
     <string name="settings_notification_hidden_toast">Η μόνιμη ειδοποίηση απενεργοποιήθηκε</string>
@@ -431,6 +435,8 @@
     <string name="network_detection_no_wifi">Αυτή τη στιγμή: δεν υπάρχει συνδεδεμένο Wi-Fi, οπότε δεν υπάρχει τίποτα προς ανάγνωση.</string>
     <string name="card_state_expanded">Αναπτυγμένο</string>
     <string name="card_state_collapsed">Συμπτυγμένο</string>
+    <string name="ui_info_details">Λεπτομέρειες: %1$s</string>
+    <string name="ui_role_tab">Καρτέλα</string>
     <string name="network_ap_allowed_toast">Το σημείο πρόσβασης «%1$s» προστέθηκε στα αξιόπιστα</string>
     <string name="network_ap_removed_toast">Το σημείο πρόσβασης «%1$s» αφαιρέθηκε από τα αξιόπιστα</string>
     <string name="network_ap_rename_title">Όνομα για το σημείο πρόσβασης (%1$d)</string>

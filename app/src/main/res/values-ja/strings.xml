@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">通知欄に Wifi-ADB の状態とクイックアクセスを表示します。オフにしてもこの通知が非表示になるだけで、Keep-Alive、ウィジェット、クイック設定タイルは引き続き動作します。接続詳細を表示するかどうかは、プライバシーの「通知で非表示」で設定します。アドレスやネットワーク名が表示される場合があります。</string>
     <string name="settings_hide_notification_subtext_keepalive">通知欄に Wifi-ADB の状態とクイックアクセスを表示します。オフにしてもこの通知が非表示になるだけで、Keep-Alive、ウィジェット、クイック設定タイルは引き続き動作します。接続詳細を表示するかどうかは、プライバシーの「通知で非表示」で設定します。アドレスやネットワーク名が表示される場合があります。\n\nKeep-Alive が有効な間は、Android がフォアグラウンドサービスの通知を必要とするため、スイッチは操作できません。Keep-Alive をオフにすると保存済みの選択が再び適用されます。</string>
     <string name="settings_section_display">ディスプレイ</string>
+    <string name="settings_theme_title">テーマ</string>
+    <string name="settings_theme_system">Androidと同じ</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
     <string name="settings_keep_display_on_toggle">KeepADBが前面表示されている間、画面をオンのままにする</string>
     <string name="settings_keep_display_on_subtext">このアプリを開いている間だけ画面をオンのままにします。アプリを離れると画面は通常どおり消灯します。</string>
     <string name="settings_notification_hidden_toast">常駐通知をオフにしました</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">現在：Wi-Fi が接続されておらず、読み取るものがありません。</string>
     <string name="card_state_expanded">展開済み</string>
     <string name="card_state_collapsed">折りたたみ済み</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">%1$s の詳細</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">タブ</string>
     <string name="network_ap_allowed_toast">アクセスポイント「%1$s」を信頼済みにしました</string>
     <string name="network_ap_removed_toast">アクセスポイント「%1$s」を信頼リストから削除しました</string>
     <string name="network_ap_rename_title">アクセスポイントの名前 (%1$d)</string>

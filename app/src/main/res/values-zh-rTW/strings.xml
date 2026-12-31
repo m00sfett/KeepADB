@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">在通知欄中顯示 Wifi-ADB 狀態和快捷入口。關閉後僅隱藏此狀態通知；Keep-Alive、小工具和快速設定圖塊仍可正常使用。是否顯示連線詳細資訊由「隱私」中的「在通知中隱藏」決定，可能顯示位址和網路名稱。</string>
     <string name="settings_hide_notification_subtext_keepalive">在通知欄中顯示 Wifi-ADB 狀態和快捷入口。關閉後僅隱藏此狀態通知；Keep-Alive、小工具和快速設定圖塊仍可正常使用。是否顯示連線詳細資訊由「隱私」中的「在通知中隱藏」決定，可能顯示位址和網路名稱。\n\nKeep-Alive 開啟時，Android 要求前景服務顯示此通知，因此開關被鎖定。關閉 Keep-Alive 後將重新套用已儲存的選擇。</string>
     <string name="settings_section_display">螢幕</string>
+    <string name="settings_theme_title">主題</string>
+    <string name="settings_theme_system">與 Android 相同</string>
+    <string name="settings_theme_light">淺色</string>
+    <string name="settings_theme_dark">深色</string>
     <string name="settings_keep_display_on_toggle">KeepADB 在前景執行時保持螢幕開啟</string>
     <string name="settings_keep_display_on_subtext">僅在此應用程式開啟期間保持螢幕開啟。離開應用程式後螢幕會照常熄滅。</string>
     <string name="settings_notification_hidden_toast">常駐通知已關閉</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">此刻：未連接 Wi-Fi，沒有可讀取的內容。</string>
     <string name="card_state_expanded">已展開</string>
     <string name="card_state_collapsed">已收合</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">%1$s 的詳細資訊</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">分頁</string>
     <string name="network_ap_allowed_toast">已信任存取點「%1$s」</string>
     <string name="network_ap_removed_toast">已將存取點「%1$s」從信任清單中移除</string>
     <string name="network_ap_rename_title">存取點的名稱 (%1$d)</string>

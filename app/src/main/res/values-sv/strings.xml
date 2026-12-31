@@ -215,6 +215,10 @@
     <string name="settings_hide_notification_subtext">Visar aktuell status för Wifi-ADB och snabbåtkomst i aviseringspanelen. Om du stänger av den döljs bara den här statusaviseringen; Keep-Alive, widgetar och rutan i Snabbinställningar fungerar fortfarande. Om anslutningsdetaljer ska visas styrs av ”Dölj i aviseringar” under Integritet; de kan avslöja adresser och nätverksnamn.</string>
     <string name="settings_hide_notification_subtext_keepalive">Visar aktuell status för Wifi-ADB och snabbåtkomst i aviseringspanelen. Om du stänger av den döljs bara den här statusaviseringen; Keep-Alive, widgetar och rutan i Snabbinställningar fungerar fortfarande. Om anslutningsdetaljer ska visas styrs av ”Dölj i aviseringar” under Integritet; de kan avslöja adresser och nätverksnamn.\n\nMedan Keep-Alive är aktivt kräver Android den här aviseringen för sin förgrundstjänst. Brytaren är låst. Ditt sparade val gäller igen när Keep-Alive är av.</string>
     <string name="settings_section_display">Skärm</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Som Android</string>
+    <string name="settings_theme_light">Ljust</string>
+    <string name="settings_theme_dark">Mörkt</string>
     <string name="settings_keep_display_on_toggle">Håll skärmen tänd medan KeepADB är i förgrunden</string>
     <string name="settings_keep_display_on_subtext">Håller skärmen tänd bara medan den här appen är öppen. Skärmen släcks som vanligt så fort du lämnar appen.</string>
     <string name="settings_notification_hidden_toast">Permanent avisering avstängd</string>
@@ -441,6 +445,10 @@
     <string name="network_detection_no_wifi">Just nu: inget Wi-Fi är anslutet, så det finns inget att läsa.</string>
     <string name="card_state_expanded">Expanderad</string>
     <string name="card_state_collapsed">Ihopfälld</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Detaljer om %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Flik</string>
     <string name="network_ap_allowed_toast">Litar på åtkomstpunkten ”%1$s”</string>
     <string name="network_ap_removed_toast">Tog bort åtkomstpunkten ”%1$s” från listan över betrodda</string>
     <string name="network_ap_rename_title">Namn på åtkomstpunkt (%1$d)</string>

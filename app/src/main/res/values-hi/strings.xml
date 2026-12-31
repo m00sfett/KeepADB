@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">सूचना पैनल में डिबगिंग की स्थिति और त्वरित पहुँच दिखाता है। बंद करने पर केवल यह सूचना छिपती है; Keep-Alive, विजेट और त्वरित सेटिंग टाइल काम करते रहते हैं। कनेक्शन विवरण दिखेंगे या नहीं, यह गोपनीयता में “सूचनाओं में छिपाएँ” स्विच तय करता है; वे पते तथा नेटवर्क नाम दिखा सकते हैं।</string>
     <string name="settings_hide_notification_subtext_keepalive">सूचना पैनल में डिबगिंग की स्थिति और त्वरित पहुँच दिखाता है। बंद करने पर केवल यह सूचना छिपती है; Keep-Alive, विजेट और त्वरित सेटिंग टाइल काम करते रहते हैं। कनेक्शन विवरण दिखेंगे या नहीं, यह गोपनीयता में “सूचनाओं में छिपाएँ” स्विच तय करता है; वे पते तथा नेटवर्क नाम दिखा सकते हैं।\n\nKeep-Alive सक्रिय होने पर Android को अग्रभूमि सेवा के लिए यह सूचना चाहिए। स्विच लॉक रहता है। Keep-Alive बंद करने पर आपका सहेजा हुआ विकल्प फिर लागू होता है।</string>
     <string name="settings_section_display">डिस्प्ले</string>
+    <string name="settings_theme_title">थीम</string>
+    <string name="settings_theme_system">Android जैसा</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
     <string name="settings_keep_display_on_toggle">जब तक KeepADB फ़ोरग्राउंड में है, डिस्प्ले चालू रखें</string>
     <string name="settings_keep_display_on_subtext">यह सेटिंग केवल तब तक स्क्रीन को चालू रखती है जब तक यह ऐप खुला है। ऐप छोड़ते ही स्क्रीन सामान्य रूप से बंद हो जाती है।</string>
     <string name="settings_notification_hidden_toast">स्थायी सूचना बंद की गई</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">अभी: कोई Wi-Fi जुड़ा नहीं है, इसलिए पढ़ने को कुछ नहीं है।</string>
     <string name="card_state_expanded">फैला हुआ</string>
     <string name="card_state_collapsed">सिमटा हुआ</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">विवरण: %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">टैब</string>
     <string name="network_ap_allowed_toast">ऐक्सेस पॉइंट “%1$s” अब भरोसेमंद है</string>
     <string name="network_ap_removed_toast">ऐक्सेस पॉइंट “%1$s” भरोसे की सूची से हटाया गया</string>
     <string name="network_ap_rename_title">ऐक्सेस पॉइंट का नाम (%1$d)</string>

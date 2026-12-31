@@ -154,6 +154,10 @@
     <string name="settings_hide_notification_subtext">Показує стан Wifi-ADB та швидкий доступ у сповіщеннях. Вимкнення приховує лише це сповіщення; Keep-Alive, віджети та плитка швидких налаштувань працюють далі. Показ деталей з’єднання визначає перемикач «Приховувати в сповіщеннях» у розділі «Конфіденційність»; вони можуть показувати адреси та назви мереж.</string>
     <string name="settings_hide_notification_subtext_keepalive">Показує стан Wifi-ADB та швидкий доступ у сповіщеннях. Вимкнення приховує лише це сповіщення; Keep-Alive, віджети та плитка швидких налаштувань працюють далі. Показ деталей з’єднання визначає перемикач «Приховувати в сповіщеннях» у розділі «Конфіденційність»; вони можуть показувати адреси та назви мереж.\n\nКоли Keep-Alive активний, Android вимагає це сповіщення для служби переднього плану. Перемикач заблоковано. Після вимкнення Keep-Alive знову діє збережений вибір.</string>
     <string name="settings_section_display">Екран</string>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Як в Android</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
     <string name="settings_keep_display_on_toggle">Тримати екран увімкненим, поки KeepADB на передньому плані</string>
     <string name="settings_keep_display_on_subtext">Тримає екран увімкненим лише поки цей додаток відкритий. Екран вимикається як зазвичай, щойно ви виходите з додатка.</string>
     <string name="settings_notification_hidden_toast">Постійне сповіщення вимкнено</string>
@@ -432,6 +436,10 @@
     <string name="network_detection_no_wifi">Зараз: Wi-Fi не підключено, тож читати нічого.</string>
     <string name="card_state_expanded">Розгорнуто</string>
     <string name="card_state_collapsed">Згорнуто</string>
+    <!-- Screen reader only: the button that opens the help of a row, %1$s is the row's title. -->
+    <string name="ui_info_details">Подробиці: %1$s</string>
+    <!-- Screen reader only: the kind of control, spoken after a tab's label. -->
+    <string name="ui_role_tab">Вкладка</string>
     <string name="network_ap_allowed_toast">Точка доступу «%1$s» тепер довірена</string>
     <string name="network_ap_removed_toast">Точку доступу «%1$s» видалено зі списку довірених</string>
     <string name="network_ap_rename_title">Назва точки доступу (%1$d)</string>
