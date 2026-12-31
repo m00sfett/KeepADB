@@ -158,6 +158,7 @@ final class KeepADBUpgradeTestSupport {
         KeepADBSelfPairCleanup.setDeferrerForTesting(null);
         KeepADBResetKey.setStoreForTesting(null);
         KeepADBBuildFlags.setOverrideForTesting(null);
+        deliveredNotices();
     }
 
     // ---- Stored data ------------------------------------------------------------------------------

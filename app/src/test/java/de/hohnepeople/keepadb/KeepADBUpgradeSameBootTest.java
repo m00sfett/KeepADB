@@ -227,8 +227,8 @@ public class KeepADBUpgradeSameBootTest {
 
         device.startAfterUpdate();
         assertTrue(KeepADBFixedPort.isActive(app));
-        assertTrue("the service that closes the port is asked for, also without Keep-Alive",
-                device.requestedServices().contains(KeepADBService.class.getName()));
+        assertEquals("watch the port exactly once, even without Keep-Alive",
+                Collections.singletonList(KeepADBService.class.getName()), device.requestedServices());
         assertEquals(Collections.emptyList(), device.fixedPortCalls);
 
         device.clock.reboot(MINUTE, MINUTE);

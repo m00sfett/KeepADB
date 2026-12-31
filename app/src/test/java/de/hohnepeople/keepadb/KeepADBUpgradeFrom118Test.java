@@ -281,15 +281,17 @@ public class KeepADBUpgradeFrom118Test {
             device.prefs().edit().putBoolean("last_desired_on", lastIntentOn)
                     .remove("timer_state").remove("force_state").remove("profile_active").commit();
 
-            device.startAfterUpdate();
-            device.startAfterUpdate();
-            settle();
+            List<String> expectedServices = lastIntentOn
+                    ? Collections.singletonList(KeepADBService.class.getName()) : Collections.emptyList();
+            for (int start = 1; start <= 2; start++) {
+                device.startAfterUpdate();
+                settle();
+                assertEquals("start " + start, expectedServices, device.requestedServices());
+            }
 
             assertTrue(device.gateway.writes.isEmpty());
             assertEquals(lastIntentOn, KeepADBPreferences.getLastDesiredOn(app));
             assertTrue(KeepADBPreferences.isKeepAliveEnabled(app));
-            // Control: with the last intent "on" the same start does ask for the service.
-            assertEquals(lastIntentOn, !device.requestedServices().isEmpty());
         }
     }
 
