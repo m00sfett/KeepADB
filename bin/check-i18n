@@ -131,6 +131,7 @@ ALLOWLIST = {
     # Widget port description (#912): "port" is the same word in these languages.
     "widget_description_port_format": {"fr", "hr", "in", "ms", "pl", "ro", "sv", "tl"},
     "fixed_port_port_label": {"hr", "ms", "ro", "sv", "tl"},  # "Port" is the native/standard word in these languages
+    "ui_role_tab": {"in", "ms", "tl"},  # "Tab" is the borrowed UI term in Indonesian, Malay and Filipino.
     "settings_backup_import_confirm": {"ms"},  # "Import" is standard Malaysian Malay (vs Indonesian "Impor")
     "profile_tile_label_1": {"tl"},  # "Profile" is the standard Filipino/Taglish term
     "profile_tile_label_2": {"tl"},
