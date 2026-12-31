@@ -7,7 +7,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 /**
- * The "Force mode" row inside Settings' Network area (#763): the status, and the buttons that open
+ * The "Force mode" row on the Keep-Alive page of the Settings (#763): the status, and the buttons that open
  * the confirmation dialog, change its duration (which is a new full start through the same dialog,
  * never a silent extension) or end it. Everything it shows is read from the pure state, so it is
  * right at the deadline even before the expiry transition has run.

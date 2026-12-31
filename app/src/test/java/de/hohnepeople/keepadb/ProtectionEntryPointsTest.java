@@ -100,7 +100,8 @@ public class ProtectionEntryPointsTest {
         ShadowLooper.idleMainLooper();
         assertTrue("A late window focus must restore the level card", level.hasFocus());
 
-        View other = page.findViewById(R.id.settings_force_activate);
+        View other = page.findViewById(R.id.network_networks_row);
+        other.setFocusable(true);
         assertTrue(other.requestFocusFromTouch());
         controller.windowFocusChanged(false);
         controller.windowFocusChanged(true);
@@ -110,17 +111,13 @@ public class ProtectionEntryPointsTest {
     }
 
     @Test
-    public void theForceExtraFocusesTheForceButtonAndIsConsumed() {
-        ProtectionActivity page = start(ProtectionActivity.forceIntent(context));
-
-        assertTrue("The activate button takes the focus while the mode is off",
-                page.findViewById(R.id.settings_force_activate).hasFocus());
-        assertFalse(page.getIntent().hasExtra(ProtectionActivity.EXTRA_FOCUS_FORCE));
+    public void theForceExtraLeadsToTheButtonThatFitsTheState() {
+        assertForceFocused(start(ProtectionActivity.forceIntent(context)));
+        assertForceFocused(new Intent(context, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_FOCUS_FORCE, true));
 
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
-        ProtectionActivity running = start(ProtectionActivity.forceIntent(context));
-        assertTrue("The end button takes the focus while the mode runs",
-                running.findViewById(R.id.settings_force_end).hasFocus());
+        assertForceFocused(start(ProtectionActivity.forceIntent(context)));
     }
 
     // --- the senders ------------------------------------------------------------------------------------
@@ -177,7 +174,7 @@ public class ProtectionEntryPointsTest {
     @Test
     public void theSettingsRowLeadsToTheTopOfThePage() {
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        settings.findViewById(R.id.settings_protection_row).performClick();
+        settings.topicRow("protection").performClick();
 
         Intent opened = shadowOf(settings).getNextStartedActivity();
         assertOpensPage(opened, null);
@@ -224,7 +221,6 @@ public class ProtectionEntryPointsTest {
      */
     @Test
     public void theFormerSettingsExtrasAreForwardedToTheSameSectionOfThePage() {
-        assertForwarded(SettingsActivity.EXTRA_FOCUS_FORCE, ProtectionActivity.EXTRA_FOCUS_FORCE);
         assertForwarded(SettingsActivity.EXTRA_FOCUS_NETWORK, ProtectionActivity.EXTRA_FOCUS_LEVEL);
         assertForwarded(SettingsActivity.EXTRA_FOCUS_NETWORK_CARD, null);
     }
@@ -262,13 +258,28 @@ public class ProtectionEntryPointsTest {
         if (ProtectionActivity.EXTRA_FOCUS_LEVEL.equals(expectedExtra)) {
             assertTrue("The level is focused", storedLevelCard(page).hasFocus());
         } else if (ProtectionActivity.EXTRA_FOCUS_FORCE.equals(expectedExtra)) {
-            assertTrue("The force row is focused", page.findViewById(
-                    KeepADBForceMode.isActive(context) ? R.id.settings_force_end
-                            : R.id.settings_force_activate).hasFocus());
+            assertForceFocused(page);
         } else {
             assertNull("No section is focused", page.getCurrentFocus());
         }
         controller.pause().stop().destroy();
+    }
+
+    /** #1441: the page hands over to the force mode on the Keep-Alive page and is gone itself. */
+    private void assertForceFocused(ProtectionActivity page) {
+        assertTrue(page.isFinishing());
+        assertForceFocused(shadowOf(page).getNextStartedActivity());
+    }
+
+    private void assertForceFocused(Intent intent) {
+        SettingsActivity settings =
+                Robolectric.buildActivity(SettingsActivity.class, intent).setup().get();
+        ShadowLooper.idleMainLooper();
+        assertEquals("keep_alive", settings.currentTopic());
+        assertNull(shadowOf(settings).getNextStartedActivity());
+        assertTrue("The force row is focused", settings.findViewById(
+                KeepADBForceMode.isActive(context) ? R.id.settings_force_end
+                        : R.id.settings_force_activate).hasFocus());
     }
 
     private ProtectionActivity start(Intent intent) {

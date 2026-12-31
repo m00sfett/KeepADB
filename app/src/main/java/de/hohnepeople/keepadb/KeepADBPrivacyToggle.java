@@ -138,7 +138,7 @@ final class KeepADBPrivacyToggle {
     /** On Settings the Privacy card opens in place; elsewhere Settings opens at it. */
     private static void openPrivacySettings(Activity activity) {
         if (activity instanceof SettingsActivity) {
-            ((SettingsActivity) activity).focusPrivacyCard();
+            ((SettingsActivity) activity).openTopic("privacy");
         } else {
             KeepADBSettingsMenu.openSettingsAt(activity, SettingsActivity.EXTRA_FOCUS_PRIVACY);
         }

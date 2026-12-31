@@ -215,7 +215,7 @@ public class KeepADBRegisterExplicitResyncTest {
         exhaustSeries();
         transport.setPostSuccess(true);
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
-        activity.setContentView(R.layout.activity_settings);
+        activity.setContentView(R.layout.page_settings_webhook);
         new KeepADBWebhookForm(activity, () -> { });
         EditText input = activity.findViewById(R.id.settings_webhook_url);
         Button save = activity.findViewById(R.id.settings_webhook_save);

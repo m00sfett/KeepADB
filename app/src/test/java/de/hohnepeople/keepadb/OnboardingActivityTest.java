@@ -559,11 +559,10 @@ public class OnboardingActivityTest {
         assertFalse(whole.hasExtra(OnboardingActivity.EXTRA_STEP));
 
         // #959: the level is chosen on the Protection page, not in the assistant's step.
-        activity.findViewById(R.id.settings_protection_row).performClick();
+        activity.topicRow("protection").performClick();
         Intent page = shadowOf(activity).getNextStartedActivity();
         assertEquals(new ComponentName(context, ProtectionActivity.class), page.getComponent());
         assertFalse(page.hasExtra(OnboardingActivity.EXTRA_STEP));
-        assertTrue(activity.findViewById(R.id.settings_protection_row).isClickable());
     }
 
     // ---- Rotation and accessibility -----------------------------------------------------------------

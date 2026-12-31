@@ -78,24 +78,6 @@ public class SettingsActivityTest {
         KeepADBEndpointCoordinator.resetForTesting();
     }
 
-    /** #677: every main card header announces its expanded/collapsed state to TalkBack. */
-    @Test
-    public void mainCardHeadersKeepStateDescriptionInSyncWithExpandedState() {
-        KeepADBPreferences.setAppLanguage(RuntimeEnvironment.getApplication(), "en");
-        SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        int[] headers = {R.id.settings_webhook_header,
-                R.id.settings_misc_header,
-                R.id.settings_diagnostics_header};
-        for (int id : headers) {
-            View header = activity.findViewById(id);
-            assertEquals("Collapsed initially", "Collapsed", String.valueOf(header.getStateDescription()));
-            header.performClick();
-            assertEquals("Expanded after click", "Expanded", String.valueOf(header.getStateDescription()));
-            header.performClick();
-            assertEquals("Collapsed again", "Collapsed", String.valueOf(header.getStateDescription()));
-        }
-    }
-
     /**
      * #597/#904: the persistent main notification gates its port/IP endpoint text behind the
      * notification privacy switch too, so it needs the same "switch re-renders the already-visible
@@ -281,7 +263,7 @@ public class SettingsActivityTest {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).create();
         SettingsActivity activity = controller.get();
-        activity.findViewById(R.id.settings_muted_warnings).performClick();
+        activity.openEntry("diagnostics.muted_warnings");
         android.content.Intent started = org.robolectric.Shadows.shadowOf(activity).getNextStartedActivity();
         assertNotNull(started);
         assertEquals(WarningsActivity.class.getName(), started.getComponent().getClassName());
@@ -516,182 +498,17 @@ public class SettingsActivityTest {
     // #485: the recently-blocked dialog's listing/allow/empty-state tests moved to
     // MainActivityTrustedNetworkTest -- that entry point now lives on the home screen.
 
-    /**
-     * #475: the manual "add current network" button must immediately attempt the connection it
-     * was blocking too, matching MainActivity's per-access-point trust button (#470) instead of
-     * only the notification's own "allow" action doing so.
-     */
-    // #471: settings cards start collapsed and expand/collapse independently, without any
-    // persisted state. #478: the language and version cards are no longer part of this group --
-    // they are permanently visible and never collapse -- so they were removed from this list.
-    private static final int[][] COLLAPSIBLE_CARDS = {
-            {R.id.settings_webhook_header, R.id.settings_webhook_body},
-            {R.id.settings_privacy_header, R.id.settings_privacy_body},
-            {R.id.settings_misc_header, R.id.settings_misc_body},
-            {R.id.settings_diagnostics_header, R.id.settings_diagnostics_body},
-    };
-
+    /** #1034: one switch with the state above it. */
     @Test
-    public void allSettingsCardsAreCollapsedByDefault() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity activity = controller.get();
-
-        for (int[] card : COLLAPSIBLE_CARDS) {
-            assertEquals("Card body must start collapsed: " + card[1],
-                    View.GONE, activity.findViewById(card[1]).getVisibility());
-        }
-    }
-
-    @Test
-    public void clickingACardHeaderTogglesOnlyThatCardsBodyAndArrow() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity activity = controller.get();
-
-        View webhookHeader = activity.findViewById(R.id.settings_webhook_header);
-        View webhookBody = activity.findViewById(R.id.settings_webhook_body);
-        TextView webhookArrow = activity.findViewById(R.id.settings_webhook_arrow);
-        View diagnosticsBody = activity.findViewById(R.id.settings_diagnostics_body);
-
-        webhookHeader.performClick();
-        assertEquals(View.VISIBLE, webhookBody.getVisibility());
-        assertEquals("−", webhookArrow.getText().toString());
-        // The untouched card must stay exactly as it was -- collapse is per card, not global.
-        assertEquals(View.GONE, diagnosticsBody.getVisibility());
-
-        webhookHeader.performClick();
-        assertEquals(View.GONE, webhookBody.getVisibility());
-        assertEquals("+", webhookArrow.getText().toString());
-    }
-
-    @Test
-    public void everyCardExpandsAndCollapsesIndependentlyOfTheOthers() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity activity = controller.get();
-
-        // Expand every other card and confirm the untouched ones are unaffected in both
-        // directions -- this is the actual independence guarantee behind acceptance criterion 2,
-        // not just "clicking one card doesn't crash the others".
-        for (int i = 0; i < COLLAPSIBLE_CARDS.length; i += 2) {
-            activity.findViewById(COLLAPSIBLE_CARDS[i][0]).performClick();
-        }
-        for (int i = 0; i < COLLAPSIBLE_CARDS.length; i++) {
-            int expected = (i % 2 == 0) ? View.VISIBLE : View.GONE;
-            assertEquals("Card " + i + " expand state must be independent of the others",
-                    expected, activity.findViewById(COLLAPSIBLE_CARDS[i][1]).getVisibility());
-        }
-    }
-
-    @Test
-    public void expandedCardStateIsNotPersistedAcrossReopeningTheSettingsPage() {
-        ActivityController<SettingsActivity> firstOpen =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity firstActivity = firstOpen.get();
-        firstActivity.findViewById(R.id.settings_webhook_header).performClick();
-        assertEquals(View.VISIBLE,
-                firstActivity.findViewById(R.id.settings_webhook_body).getVisibility());
-        firstOpen.pause().stop().destroy();
-
-        // A fresh SettingsActivity instance -- standing in for the user closing and reopening
-        // the settings page -- must start collapsed again: nothing but the instance state of the
-        // same visit (#1336) carries the expand state over (#471 acceptance criterion 3).
-        ActivityController<SettingsActivity> secondOpen =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity secondActivity = secondOpen.get();
-        assertEquals(View.GONE,
-                secondActivity.findViewById(R.id.settings_webhook_body).getVisibility());
-        secondOpen.pause().stop().destroy();
-    }
-
-    /** #1336: a rotation or unfold recreates the page within the same visit. */
-    @Test
-    public void expandedCardsAndTheFocusInsideSurviveARecreation() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        controller.get().findViewById(R.id.settings_webhook_header).performClick();
-        controller.get().findViewById(R.id.settings_privacy_header).performClick();
-        assertTrue(controller.get().findViewById(R.id.settings_webhook_url).requestFocus());
-
-        controller.recreate();
-
-        SettingsActivity again = controller.get();
-        for (int[] card : COLLAPSIBLE_CARDS) {
-            boolean expanded = card[0] == R.id.settings_webhook_header
-                    || card[0] == R.id.settings_privacy_header;
-            assertEquals(expanded ? View.VISIBLE : View.GONE,
-                    again.findViewById(card[1]).getVisibility());
-            assertEquals(again.getString(expanded ? R.string.card_state_expanded
-                            : R.string.card_state_collapsed),
-                    String.valueOf(again.findViewById(card[0]).getStateDescription()));
-        }
-        assertEquals("−", ((TextView) again.findViewById(R.id.settings_privacy_arrow))
-                .getText().toString());
-        assertTrue(again.findViewById(R.id.settings_webhook_url).isFocused());
-
-        // Collapsing counts as well: the next recreation must not open the card again.
-        again.findViewById(R.id.settings_privacy_header).performClick();
-        controller.recreate();
-        assertEquals(View.GONE,
-                controller.get().findViewById(R.id.settings_privacy_body).getVisibility());
-        controller.pause().stop().destroy();
-    }
-
-    /** #1336: a shortcut opens its section once; what the user does afterwards stands. */
-    @Test
-    public void aSectionOpenedByAShortcutStaysAsTheUserLeftItAfterARecreation() {
-        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(
-                SettingsActivity.class, new Intent(RuntimeEnvironment.getApplication(),
-                        SettingsActivity.class).putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true))
-                .setup();
-        controller.recreate();
-        assertEquals(View.VISIBLE,
-                controller.get().findViewById(R.id.settings_webhook_body).getVisibility());
-
-        controller.get().findViewById(R.id.settings_webhook_header).performClick();
-        controller.recreate();
-        assertEquals("the consumed shortcut does not open it again", View.GONE,
-                controller.get().findViewById(R.id.settings_webhook_body).getVisibility());
-        controller.pause().stop().destroy();
-    }
-
-    /**
-     * #478: the last (version) settings entry is pinned -- always visible and never collapsible
-     * -- unlike every other card in {@link #COLLAPSIBLE_CARDS}. #518: the former language entry
-     * was removed from this content column entirely (it is now a button in the header, #942), so it is no longer part of this contract.
-     */
-    @Test
-    public void versionCardIsPermanentlyVisibleAndDoesNotCollapse() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity activity = controller.get();
-
-        View versionBody = activity.findViewById(R.id.settings_version_body);
-        View versionHeader = activity.findViewById(R.id.settings_version_header);
-
-        assertEquals(View.VISIBLE, versionBody.getVisibility());
-        assertFalse("Version header must not be clickable -- it no longer collapses",
-                versionHeader.hasOnClickListeners());
-
-        // Clicking the (non-interactive) header row must not toggle anything.
-        versionHeader.performClick();
-        assertEquals(View.VISIBLE, versionBody.getVisibility());
-
-        controller.pause().stop().destroy();
-    }
-
-    /** #1034: one switch, in the header, with the state above it, visible while collapsed. */
-    @Test
-    public void theWebhookSwitchAndStatusSitInTheCollapsedHeader() {
+    public void theWebhookSwitchAndStatusSitAtTheTopOfThePage() {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         Switch header = activity.findViewById(R.id.settings_webhook_header_toggle);
         TextView status = activity.findViewById(R.id.settings_webhook_status);
 
-        assertEquals(View.GONE, activity.findViewById(R.id.settings_webhook_body).getVisibility());
-        assertTrue("the switch is usable without expanding", header.isShown());
+        activity.openTopic("webhook");
+        assertTrue(header.isShown());
         assertFalse(header.isChecked());
         assertEquals(View.GONE, activity.findViewById(R.id.settings_webhook_toggle).getVisibility());
         assertEquals(activity.getString(R.string.webhook_status_unconfigured),
@@ -713,8 +530,6 @@ public class SettingsActivityTest {
         assertTrue(KeepADBPreferences.isRegisterWebhookEnabled(activity));
         assertTrue(header.isChecked());
         assertEquals("On · last reported: never", status.getText().toString());
-        assertEquals("Switching does not open the card",
-                View.GONE, activity.findViewById(R.id.settings_webhook_body).getVisibility());
 
         header.performClick();
         ShadowLooper.idleMainLooper();
@@ -726,22 +541,22 @@ public class SettingsActivityTest {
     }
 
     /**
-     * #1034 design review: an enable without a valid URL is refused; the collapsed card opens so
-     * the message and the field are visible.
+     * #1034 design review: an enable without a valid URL is refused; the message and the field are
+     * visible.
      */
     @Test
-    public void aRefusedEnableOpensTheCardAndShowsTheError() {
+    public void aRefusedEnableShowsTheErrorAndTheField() {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         Switch header = activity.findViewById(R.id.settings_webhook_header_toggle);
 
+        activity.openTopic("webhook");
         header.performClick();
         ShadowLooper.idleMainLooper();
 
         assertFalse(header.isChecked());
         assertFalse(KeepADBPreferences.isRegisterWebhookEnabled(activity));
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.settings_webhook_body).getVisibility());
         TextView error = activity.findViewById(R.id.settings_webhook_error);
         assertTrue(error.isShown());
         assertEquals(activity.getString(R.string.settings_webhook_error_missing_url),
@@ -751,15 +566,13 @@ public class SettingsActivityTest {
     }
 
     @Test
-    public void expandingTheWebhookCardKeepsItsControlsFullyFunctional() {
+    public void theWebhookPageKeepsItsControlsFullyFunctional() {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
 
-        activity.findViewById(R.id.settings_webhook_header).performClick();
-        assertTrue("Expanded card contents must actually be shown, not merely VISIBLE while a "
-                        + "collapsed ancestor still clips them",
-                activity.findViewById(R.id.settings_webhook_url).isShown());
+        activity.openTopic("webhook");
+        assertTrue(activity.findViewById(R.id.settings_webhook_url).isShown());
 
         EditText input = activity.findViewById(R.id.settings_webhook_url);
         Switch toggle = activity.findViewById(R.id.settings_webhook_header_toggle);
@@ -789,6 +602,7 @@ public class SettingsActivityTest {
         Switch toggle = activity.findViewById(R.id.settings_webhook_header_toggle);
         TextView error = activity.findViewById(R.id.settings_webhook_error);
 
+        activity.openTopic("webhook");
         input.setText("https://100.111.111.21:50829/register/s20");
         toggle.performClick();
         ShadowLooper.idleMainLooper();
@@ -975,12 +789,12 @@ public class SettingsActivityTest {
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
 
-        View row = activity.findViewById(R.id.settings_protection_row);
+        View row = activity.topicRow("protection");
         assertNotNull(row);
         assertTrue(row.isShown());
         assertTrue(row.isClickable());
         for (int gone : new int[] {R.id.network_status_label, R.id.network_networks_row,
-                R.id.settings_background_location_button, R.id.settings_force_panel,
+                R.id.settings_background_location_button,
                 R.id.settings_untrusted_shutdown_toggle, R.id.settings_security_check_toggle}) {
             assertNull("The former card's content is on the Protection page: " + gone,
                     activity.findViewById(gone));
@@ -1009,7 +823,7 @@ public class SettingsActivityTest {
     /** #959: an old extra only forwards to the Protection page and the shell then finishes. */
     @Test
     public void anOldProtectionExtraForwardsAndFinishesTheSettingsShell() {
-        for (String extra : new String[] {SettingsActivity.EXTRA_FOCUS_FORCE,
+        for (String extra : new String[] {
                 SettingsActivity.EXTRA_FOCUS_NETWORK, SettingsActivity.EXTRA_FOCUS_NETWORK_CARD}) {
             Intent launch = new Intent(RuntimeEnvironment.getApplication(), SettingsActivity.class)
                     .putExtra(extra, true);
@@ -1029,7 +843,7 @@ public class SettingsActivityTest {
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         assertFalse(activity.isFinishing());
-        activity.findViewById(R.id.settings_protection_row).performClick();
+        activity.topicRow("protection").performClick();
         controller.pause();
         controller.resume();
         assertFalse(activity.isFinishing());
@@ -1043,58 +857,21 @@ public class SettingsActivityTest {
         KeepADBTrustedNetwork.addBssid(context, "aa:bb:cc:dd:ee:01", "Home");
         KeepADBPreferences.setAppPrivacyEnabled(context, false);
         SettingsActivity shown = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        TextView summary = shown.findViewById(R.id.settings_protection_summary);
         assertEquals(context.getString(R.string.networks_level,
                         context.getString(R.string.force_level_maximum))
                         + " \u00b7 " + context.getString(R.string.networks_count, 1, 0),
-                summary.getText().toString());
+                protectionValue(shown));
 
         KeepADBPreferences.setAppPrivacyEnabled(context, true);
         SettingsActivity hidden = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         assertEquals(context.getString(R.string.networks_level,
                         context.getString(R.string.force_level_maximum))
                         + " \u00b7 " + context.getString(R.string.networks_count_hidden),
-                ((TextView) hidden.findViewById(R.id.settings_protection_summary)).getText()
-                        .toString());
+                protectionValue(hidden));
     }
 
-    /**
-     * #510/#521: the four notice/display-preference switches (persistent notification, keep
-     * display on, security/network advice banner, battery-optimization advice) are bundled
-     * directly inside the single collapsible "Sonstiges" card. None
-     * is independently collapsible; they all become visible together as soon as the outer card
-     * is expanded.
-     */
-    @Test
-    public void miscCardBundlesTheFourNoticeSwitchesDirectlyWithoutSubCards() {
-        ActivityController<SettingsActivity> controller =
-                Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsActivity activity = controller.get();
-
-        View outerPanel = activity.findViewById(R.id.settings_misc_panel);
-        assertNotNull(outerPanel);
-        assertEquals(View.VISIBLE, outerPanel.getVisibility());
-
-        View outerBody = activity.findViewById(R.id.settings_misc_body);
-        assertEquals(View.GONE, outerBody.getVisibility());
-
-        int[] miscSwitches = {
-                R.id.settings_hide_notification_toggle,
-                R.id.settings_keep_display_on_toggle,
-        };
-        for (int id : miscSwitches) {
-            assertNotNull("Switch must exist before expansion: " + id, activity.findViewById(id));
-        }
-
-        activity.findViewById(R.id.settings_misc_header).performClick();
-        assertEquals(View.VISIBLE, outerBody.getVisibility());
-
-        // All three switches must become visible together, with no further click needed -- there
-        // is exactly one expand step, not one per section (acceptance criterion 2).
-        for (int id : miscSwitches) {
-            assertTrue("Switch must be shown once the outer card is expanded: " + id,
-                    activity.findViewById(id).isShown());
-        }
+    private static String protectionValue(SettingsActivity activity) {
+        return ((TextView) activity.topicRow("protection").getChildAt(1)).getText().toString();
     }
 
     /**
@@ -1115,8 +892,7 @@ public class SettingsActivityTest {
                 KeepADBTrustedNetwork.isSsidMatchingEnabled(activity));
 
         assertFalse(KeepADBTrustedNetwork.isTrustByNameEnabled(activity));
-        assertTrue(((TextView) activity.findViewById(R.id.settings_protection_summary)).getText()
-                .toString().startsWith(activity.getString(R.string.networks_level,
+        assertTrue(protectionValue(activity).startsWith(activity.getString(R.string.networks_level,
                         KeepADBForceNotice.levelLabel(activity))));
     }
 

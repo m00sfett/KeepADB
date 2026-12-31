@@ -93,6 +93,10 @@ final class HomeWebhookCard {
         panel.setVisibility(View.VISIBLE);
     }
 
+    void hide() {
+        panel.setVisibility(View.GONE);
+    }
+
     private void showSetupHint(int textRes, int actionRes) {
         urlCopyValue = null;
         endpointCopyValue = null;

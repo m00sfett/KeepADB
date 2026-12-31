@@ -94,7 +94,7 @@ public class ProtectionNetworkCardTest {
         View status = activity.findViewById(R.id.settings_network_status_panel);
         ViewGroup column = (ViewGroup) status.getParent();
         int[] order = {R.id.settings_network_status_panel, R.id.protection_level_panel,
-                R.id.protection_automatic_panel, R.id.settings_force_panel,
+                R.id.protection_automatic_panel,
                 R.id.settings_network_manage_panel, R.id.settings_network_background_panel};
         int previous = -1;
         for (int id : order) {

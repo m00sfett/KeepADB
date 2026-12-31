@@ -102,6 +102,10 @@ final class KeepADBAutomationSection {
     /** Leaving the screen hides the token again, also in the recents thumbnail. */
     void onPause() {
         KeepADBAutomation.clearRejectionListener(rejectionListener);
+        hideToken();
+    }
+
+    void hideToken() {
         if (!revealed) return;
         revealed = false;
         refresh();

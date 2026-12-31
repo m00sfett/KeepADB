@@ -102,10 +102,7 @@ public class KeepADBAccessibilityContractTest {
         View systemWarningAction = main.findViewById(R.id.warning_system)
                 .findViewById(R.id.home_warning_action);
         assertTrue(systemWarningAction.isShown());
-        // #471: every settings card starts collapsed; expand them all so the controls inside are
-        // actually part of the measured layout (a GONE body's children never get a measured
-        // size).
-        expandAllSettingsCards(settings);
+        showAllSettingsPages(settings);
         measureAndLayout(main, 360, 2400);
         measureAndLayout(settings, 360, 2400);
         measureAndLayout(protection, 360, 2400);
@@ -120,21 +117,25 @@ public class KeepADBAccessibilityContractTest {
 
         int[] settingsControls = {
                 R.id.btn_back, R.id.btn_toggle_privacy_mode, R.id.btn_settings_language,
-                R.id.settings_privacy_header, R.id.privacy_switch_app,
+                R.id.privacy_switch_app,
                 R.id.privacy_switch_notifications, R.id.privacy_switch_lockscreen,
                 R.id.privacy_switch_widgets,
-                R.id.settings_webhook_header, R.id.settings_webhook_header_toggle,
+                R.id.settings_webhook_header_toggle,
                 R.id.settings_webhook_url, R.id.settings_webhook_clear, R.id.settings_webhook_save,
-                R.id.settings_protection_row,
-                R.id.settings_misc_header,
+                R.id.settings_keep_alive_switch, R.id.settings_force_activate,
                 R.id.settings_hide_notification_toggle,
                 R.id.settings_keep_display_on_toggle,
-                R.id.settings_diagnostics_header,
                 R.id.settings_diagnostics_export, R.id.settings_issue_report,
                 R.id.settings_reset_app,
                 R.id.settings_website_link
         };
         for (int id : settingsControls) assertMinSize(settings.findViewById(id));
+        ViewGroup groups = settings.findViewById(R.id.settings_groups);
+        for (int i = 0; i < groups.getChildCount(); i++) {
+            if (!(groups.getChildAt(i) instanceof ViewGroup)) continue;
+            ViewGroup panel = (ViewGroup) groups.getChildAt(i);
+            for (int j = 0; j < panel.getChildCount(); j++) assertMinSize(panel.getChildAt(j));
+        }
         // #959: the Protection page: the status action, the force row, the Wi-Fi networks entry,
         // the background button, the two switches and the help lines with "More".
         int[] protectionControls = {
@@ -142,7 +143,6 @@ public class KeepADBAccessibilityContractTest {
                 R.id.network_status_action, R.id.network_status_decide,
                 R.id.settings_untrusted_shutdown_toggle, R.id.protection_untrusted_shutdown_hint,
                 R.id.settings_security_check_toggle, R.id.settings_security_check_hint,
-                R.id.settings_force_activate,
                 R.id.network_networks_row,
                 R.id.settings_background_location_status,
                 R.id.settings_background_location_button
@@ -155,20 +155,12 @@ public class KeepADBAccessibilityContractTest {
         assertMinSize(widget.findViewById(R.id.widget_tile));
     }
 
-    /** #471: clicks every collapsible settings card's header so its body (and everything inside)
-     * becomes part of the measured/shown layout -- cards start collapsed, and a GONE view's
-     * children never receive a measured size or count as isShown(). #478: the language and
-     * version headers are excluded -- they are permanently visible and no longer clickable. */
-    private void expandAllSettingsCards(View settings) {
-        int[] headers = {
-                R.id.settings_webhook_header,
-                // #521: the outer "Sonstiges" card must be expanded to make its four directly
-                // nested sections' controls measurable/reachable; they are not independently collapsible sub-cards with headers of their own.
-                R.id.settings_privacy_header,
-                R.id.settings_misc_header,
-                R.id.settings_diagnostics_header
-        };
-        for (int id : headers) settings.findViewById(id).performClick();
+    /** #1441: only one page is open at a time; the children of a GONE page have no size. */
+    private void showAllSettingsPages(View settings) {
+        ViewGroup pages = settings.findViewById(R.id.settings_pages);
+        for (int i = 0; i < pages.getChildCount(); i++) {
+            pages.getChildAt(i).setVisibility(View.VISIBLE);
+        }
     }
 
     @Test
@@ -222,7 +214,7 @@ public class KeepADBAccessibilityContractTest {
                 R.id.btn_back, R.id.btn_toggle_privacy_mode, R.id.btn_settings_language,
                 R.id.settings_webhook_header_toggle, // #1034: the one switch in Settings
                 R.id.settings_webhook_clear, R.id.settings_webhook_save,
-                R.id.settings_protection_row,
+                R.id.settings_keep_alive_switch, R.id.settings_force_activate,
                 R.id.settings_hide_notification_toggle,
                 R.id.settings_keep_display_on_toggle,
                 R.id.settings_diagnostics_export, R.id.settings_issue_report,
@@ -242,7 +234,7 @@ public class KeepADBAccessibilityContractTest {
         for (int id : new int[] {R.id.btn_back, R.id.btn_toggle_privacy_mode,
                 R.id.settings_untrusted_shutdown_toggle, R.id.protection_untrusted_shutdown_hint,
                 R.id.settings_security_check_toggle, R.id.settings_security_check_hint,
-                R.id.settings_force_activate, R.id.network_networks_row,
+                R.id.network_networks_row,
                 R.id.settings_background_location_status,
                 R.id.settings_background_location_button, R.id.network_status_decide,
                 R.id.network_status_action}) {
@@ -293,9 +285,7 @@ public class KeepADBAccessibilityContractTest {
             assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE,
                     main.findViewById(id).findViewById(R.id.home_warning_text).getAccessibilityLiveRegion());
         }
-        assertHasText(settings.findViewById(R.id.settings_misc_panel),
-                context.getString(R.string.settings_section_notification));
-        assertHasText(settings.findViewById(R.id.settings_misc_panel),
+        assertHasText(settings.findViewById(R.id.settings_pages),
                 context.getString(R.string.settings_hide_notification_toggle));
         // #654/#959: every section of the Protection page starts with a non-interactive
         // accessibility heading (the Wi-Fi networks entry is a row of its own, not a heading).
@@ -347,71 +337,9 @@ public class KeepADBAccessibilityContractTest {
         controller.pause().stop().destroy();
     }
 
-    @Test
-    public void settingsProtectionRowIsTheFirstCardAfterTheConditionalPermissionWarning() {
-        // #735/#959: the Protection row is the first card on the settings page, before webhook and
-        // all others; only the hidden-by-default permission warning may precede it.
-        View settings = runtimeView(R.layout.activity_settings);
-        ViewGroup content = (ViewGroup) ((android.widget.ScrollView)
-                settings.findViewById(R.id.settings_scroll_view)).getChildAt(0);
-        View permission = content.findViewById(R.id.settings_permission_panel);
-        View protection = content.findViewById(R.id.settings_protection_row);
-        assertNotNull(permission);
-        assertNotNull(protection);
-        assertTrue("Only the permission warning may precede the Protection row",
-                content.indexOfChild(protection) <= content.indexOfChild(permission) + 1);
-        assertTrue(content.indexOfChild(protection) < content.indexOfChild(
-                content.findViewById(R.id.settings_webhook_panel)));
-        // #959: the row opens a page; nothing of the former card expands inline any more.
-        assertNull(content.findViewById(R.id.settings_network_status_panel));
-        assertNull(content.findViewById(R.id.network_networks_row));
-    }
-
-    @Test
-    public void settingsPanelsFollowProductOrderInTheInflatedHierarchy() {
-        View settings = runtimeView(R.layout.activity_settings);
-        ViewGroup content = (ViewGroup) ((android.widget.ScrollView)
-                settings.findViewById(R.id.settings_scroll_view)).getChildAt(0);
-        // #735/#959: the Protection row comes first, as the most important settings area. The
-        // remaining cards keep their relative order: the webhook card, then the "Sonstiges" card.
-        // #518: the language panel no longer exists in this content column at all -- it moved to
-        // the header (a language button since #942) -- so it is no longer part of this table.
-        int[] panels = {
-                R.id.settings_protection_row,
-                R.id.settings_webhook_panel,
-                R.id.settings_misc_panel,
-                R.id.settings_diagnostics_panel,
-                R.id.settings_version_panel
-        };
-        int previous = -1;
-        for (int panelId : panels) {
-            View panel = content.findViewById(panelId);
-            assertNotNull("Missing settings panel " + panelId, panel);
-            int current = content.indexOfChild(panel);
-            assertTrue("Settings panel is out of product order: " + panelId, current > previous);
-            previous = current;
-        }
-
-        // #521: persistent notification, keep-display-on and battery-optimization
-        // are no longer direct children of the settings content column either -- they sit
-        // directly inside the "Sonstiges" card's body (not as sub-cards with their own panel ids),
-        // so their relative order is checked by switch id within that body instead.
-        ViewGroup miscBody = content.findViewById(R.id.settings_misc_body);
-        assertNotNull(miscBody);
-        View hideNotificationToggle = miscBody.findViewById(R.id.settings_hide_notification_toggle);
-        View keepDisplayOnToggle = miscBody.findViewById(R.id.settings_keep_display_on_toggle);
-        assertNotNull(hideNotificationToggle);
-        assertNotNull(keepDisplayOnToggle);
-        assertTrue("Persistent notification must come before keep-display-on inside Sonstiges",
-                miscBody.indexOfChild(hideNotificationToggle) < miscBody.indexOfChild(keepDisplayOnToggle));
-        // #764: the battery-optimization toggle is gone with the home card it controlled, #958 the
-        // advice-banner switch: the keep-display-on switch (with its subtext) closes Sonstiges.
-        assertEquals(miscBody.getChildCount() - 2, miscBody.indexOfChild(keepDisplayOnToggle));
-    }
-
     /**
      * #959: the Protection page reads, top to bottom: current connection, protection level,
-     * automatic behavior, force mode, the Wi-Fi networks entry and the background detection last.
+     * automatic behavior, the Wi-Fi networks entry and the background detection last.
      */
     @Test
     public void protectionSectionsFollowTheProductOrderInTheInflatedHierarchy() {
@@ -422,7 +350,6 @@ public class KeepADBAccessibilityContractTest {
                 R.id.settings_network_status_panel,
                 R.id.protection_level_panel,
                 R.id.protection_automatic_panel,
-                R.id.settings_force_panel,
                 R.id.settings_network_manage_panel,
                 R.id.settings_network_background_panel
         };
@@ -442,8 +369,7 @@ public class KeepADBAccessibilityContractTest {
     @Test
     public void websiteLinkKeepsItsMeasuredTargetAndRuntimeAccessibilityProperties() {
         View settings = runtimeView(R.layout.activity_settings);
-        // #478: the version card (which holds the website link) is permanently visible now, so
-        // there is no header to expand first.
+        showAllSettingsPages(settings);
         measureAndLayout(settings, 360, 2400);
         TextView link = (TextView) settings.findViewById(R.id.settings_website_link);
         int minimum = dp(48);

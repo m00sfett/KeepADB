@@ -16,4 +16,7 @@
     <item name="theme_system" type="id" />
     <item name="theme_light" type="id" />
     <item name="theme_dark" type="id" />
+    <!-- #1441: rows of the Settings pages that are built in code and that a link leads to. -->
+    <item name="settings_connect_help" type="id" />
+    <item name="settings_language_row" type="id" />
 </resources>

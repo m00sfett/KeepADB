@@ -345,14 +345,14 @@ public class PrivacyToggleTitleBarsTest {
     }
 
     @Test
-    public void onSettingsTheLinkOpensThePrivacyCardInPlace() {
+    public void onSettingsTheLinkOpensThePrivacyPageInPlace() {
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        assertEquals(View.GONE, settings.findViewById(R.id.settings_privacy_body).getVisibility());
+        assertFalse(settings.findViewById(R.id.privacy_switch_app).isShown());
         KeepADBSettingsMenu menu = KeepADBEyeMenuTestSupport.open(settings);
         menu.onMenuItemClicked(KeepADBEyeMenuTestSupport.find(menu,
                 KeepADBPrivacyToggle.ITEM_PRIVACY_SETTINGS));
         ShadowLooper.idleMainLooper();
-        assertEquals(View.VISIBLE, settings.findViewById(R.id.settings_privacy_body).getVisibility());
+        assertTrue(settings.findViewById(R.id.privacy_switch_app).isShown());
         assertNull("no second Settings screen", shadowOf(settings).getNextStartedActivity());
     }
 

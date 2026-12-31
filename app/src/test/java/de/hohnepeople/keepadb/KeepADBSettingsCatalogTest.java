@@ -191,9 +191,6 @@ public class KeepADBSettingsCatalogTest {
      */
     @Test
     public void everyDestinationShowsItsControl() {
-        // shortcut: 1.18.0 has no link that opens the backup card, so only the control itself is
-        // checked; drop this once the topic pages open entries by ID.
-        Set<String> closedCard = Set.of("diagnostics.backup_export", "diagnostics.backup_import");
         List<String> wrong = new ArrayList<>();
         assertFalse(entries().isEmpty());
         for (Catalog.Entry entry : entries()) {
@@ -208,7 +205,7 @@ public class KeepADBSettingsCatalogTest {
                 }
             } else if (controller.get().findViewById(entry.anchorId) == null) {
                 wrong.add(entry.id + ": missing");
-            } else if (!closedCard.contains(entry.id) && !isOperable(controller, entry)) {
+            } else if (!isOperable(controller, entry)) {
                 wrong.add(entry.id + ": not visible or locked");
             }
             controller.pause().stop().destroy();
@@ -597,10 +594,10 @@ public class KeepADBSettingsCatalogTest {
         PART_OF.put("settings_background_location_status", "protection.background");
         PART_OF.put("choice_card", "protection.level");
         PART_OF.put("settings_webhook_history", "webhook.history");
-        PART_OF.put("settings_muted_warnings", "diagnostics.muted_warnings");
+        // Home's hint to set up the webhook; the page shows the form itself instead.
+        PART_OF.put("webhook_status_action", "webhook.url");
         PART_OF.put("settings_reset_key_delete", "connection.reset_key");
         PART_OF.put("settings_website_link", "help.about");
-        PART_OF.put("settings_protection_row", "protection.level");
         PART_OF.put("network_status_action", "protection.current_network");
         PART_OF.put("network_status_decide", "protection.current_network");
         PART_OF.put("network_networks_row", "protection.networks");
@@ -837,13 +834,6 @@ public class KeepADBSettingsCatalogTest {
 
     // Texts and search
 
-    /**
-     * Headings of the approved design that 1.18.0 has no string for. Adding the string and its ID
-     * here must work without touching this test, so it only forbids further gaps.
-     */
-    private static final Set<String> TITLES_WITHOUT_A_STRING = Set.of("connection_protection",
-            "automation_integrations", "app_help", "connection", "home", "appearance", "help");
-
     private static final Pattern NOT_PLAIN = Pattern.compile("%(\\d+\\$)?[sd]|://");
 
     /** S-3: a text with a placeholder would need a stored value to read well. */
@@ -851,23 +841,15 @@ public class KeepADBSettingsCatalogTest {
     public void everyTextIsPlainInEveryLanguage() {
         for (Context localized : languages()) {
             for (Catalog.Group group : CATALOG.groups) {
-                assertHeading(localized, group.id, group.titleRes);
+                assertPlain(localized, group.id, group.titleRes);
                 for (Catalog.Topic topic : group.topics) {
-                    assertHeading(localized, topic.id, topic.titleRes);
+                    assertPlain(localized, topic.id, topic.titleRes);
                     for (Catalog.Entry entry : topic.entries) {
                         assertPlain(localized, entry.id, entry.titleRes);
                         for (int term : entry.terms()) assertPlain(localized, entry.id, term);
                     }
                 }
             }
-        }
-    }
-
-    private static void assertHeading(Context context, String id, int titleRes) {
-        if (titleRes == 0) {
-            assertTrue(id + " has no title", TITLES_WITHOUT_A_STRING.contains(id));
-        } else {
-            assertPlain(context, id, titleRes);
         }
     }
 
