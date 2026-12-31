@@ -410,6 +410,12 @@ public class SettingsNavigationTest {
             String extra = (String) field.get(null);
             // Only the catalog itself used it; its card held entries of several topics.
             if (extra.equals(SettingsActivity.EXTRA_FOCUS_MISC)) continue;
+            // Carries the destination itself.
+            if (extra.equals(SettingsActivity.EXTRA_ENTRY)) {
+                assertEquals("privacy.app", SettingsNavigation.destination(
+                        SettingsActivity.entryIntent(RuntimeEnvironment.getApplication(), "privacy.app")));
+                continue;
+            }
             String id = SettingsNavigation.destination(new Intent().putExtra(extra, true));
             assertEquals(extra, expected.get(extra), id);
             assertTrue(id, topics.contains(id) || KeepADBSettingsCatalog.CATALOG.entry(id) != null);
@@ -423,15 +429,20 @@ public class SettingsNavigationTest {
 
     @Test
     public void homeFocusesTheControlOfALinkOnceAndLeavesItUnused() {
-        Context app = RuntimeEnvironment.getApplication();
+        android.app.Application app = RuntimeEnvironment.getApplication();
+        // Without the grant Home locks the switch.
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        shadowOf(app).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         Intent intent = new Intent(app, MainActivity.class)
                 .putExtra(MainActivity.EXTRA_SKIP_ASSISTANT_ONCE, true)
-                .putExtra(SettingsNavigation.EXTRA_DESTINATION, "connection.pair_computer");
+                .putExtra(SettingsNavigation.EXTRA_DESTINATION, "connection.wifi_adb");
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class, intent).setup();
         ShadowLooper.idleMainLooper();
-        assertTrue(controller.get().findViewById(R.id.connect_help).isFocused());
+        assertTrue(controller.get().findViewById(R.id.toggle).isFocused());
+        assertFalse(((Switch) controller.get().findViewById(R.id.toggle)).isChecked());
         assertNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
         controller.pause().stop().destroy();
+        KeepADB.resetForTesting(app);
     }
 }

@@ -39,7 +39,7 @@ final class SettingsKeepAlivePage extends SettingsPage {
                 activity.findViewById(R.id.settings_keep_alive_state),
                 activity.findViewById(R.id.settings_keep_alive_reason));
         force.refresh();
-        notification.setValue(KeepADBSettingsCatalog.persistentNotification(activity));
+        notification.setValue(KeepADBSettingsValues.persistentNotification(activity));
     }
 
     @Override

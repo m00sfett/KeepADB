@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -18,8 +19,11 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,6 +35,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 import java.util.ArrayList;
@@ -263,7 +268,9 @@ public class SettingsOverviewTest {
         activity.openTopic("webhook");
         Bundle state = new Bundle();
         controller.pause().saveInstanceState(state).stop().destroy();
-        state.putStringArrayList("settings_trail", new ArrayList<>(List.of("", "removed")));
+        ArrayList<Bundle> places = state.getParcelableArrayList("settings_places");
+        assertEquals(2, places.size());
+        places.get(1).putString("topic", "removed");
         controller = Robolectric.buildActivity(SettingsActivity.class)
                 .create(state).start().restoreInstanceState(state).resume().visible();
         assertTrue(overviewShown(controller.get()));
@@ -372,5 +379,245 @@ public class SettingsOverviewTest {
         assertSame(activity.findViewById(R.id.settings_overview), slot.getParent());
         activity.openTopic("help");
         assertFalse(slot.isShown());
+    }
+
+    // #1442 and #1444 in the real screen: the search, the way back and links into an open page
+
+    /** A keyboard or a remote: rows take the focus. */
+    private SettingsActivity openWithKeyboard() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
+        return open();
+    }
+
+    private static EditText searchField(SettingsActivity activity) {
+        return activity.findViewById(R.id.settings_search_field);
+    }
+
+    private static void type(SettingsActivity activity, String query) {
+        searchField(activity).setText(query);
+        ShadowLooper.idleMainLooper();
+    }
+
+    private static ScrollView scroller(SettingsActivity activity) {
+        return activity.findViewById(R.id.settings_scroll_view);
+    }
+
+    private static KeepADBValueRow result(SettingsActivity activity, String entryId) {
+        return scroller(activity).findViewWithTag("search:" + entryId);
+    }
+
+    private static void click(View view) {
+        assertTrue(view.isShown());
+        view.performClick();
+        ShadowLooper.idleMainLooper();
+    }
+
+    private static void back(SettingsActivity activity) {
+        activity.onBackPressed();
+        ShadowLooper.idleMainLooper();
+    }
+
+    /** Puts {@code row} into the middle of the window, and proves that the page scrolls. */
+    private static int scrollTo(SettingsActivity activity, View row) {
+        android.graphics.Rect rect = new android.graphics.Rect();
+        row.getDrawingRect(rect);
+        scroller(activity).offsetDescendantRectToMyCoords(row, rect);
+        scroller(activity).scrollTo(0, rect.top - 100);
+        int scrolled = scroller(activity).getScrollY();
+        assertTrue("the page has to scroll for this test", scrolled > 0);
+        return scrolled;
+    }
+
+    /** S-1, S-4, P-2. */
+    @Test
+    public void aSearchResultOpensItsControlAndBackRestoresQueryScrollAndFocus() {
+        SettingsActivity activity = openWithKeyboard();
+        Map<String, ?> before = new HashMap<>(prefs().getAll());
+        type(activity, "o");
+        assertFalse("results replace the overview",
+                activity.findViewById(R.id.settings_groups).isShown());
+        KeepADBValueRow row = result(activity, "privacy.lockscreen");
+        int scrolled = scrollTo(activity, row);
+        click(row);
+        assertEquals("privacy", activity.currentTopic());
+        assertTrue(activity.findViewById(R.id.privacy_switch_lockscreen).isFocused());
+        assertFalse(searchField(activity).isShown());
+
+        back(activity);
+        assertTrue(overviewShown(activity));
+        assertEquals("o", searchField(activity).getText().toString());
+        assertEquals(scrolled, scroller(activity).getScrollY());
+        assertSame(row, result(activity, "privacy.lockscreen"));
+        assertTrue(row.isFocused());
+        assertEquals(before, prefs().getAll());
+        assertFalse(activity.isFinishing());
+    }
+
+    /** S-2, S-4: the prerequisite opens, and Back returns to the result that led there. */
+    @Test
+    public void aResultWithAnUnmetPrerequisiteLeadsThereAndBackReturnsToTheResult() {
+        SettingsActivity activity = openWithKeyboard();
+        Map<String, ?> before = new HashMap<>(prefs().getAll());
+        String query = activity.getString(R.string.untrusted_shutdown_title);
+        type(activity, query);
+        KeepADBValueRow row = result(activity, "protection.untrusted_shutdown");
+        assertTrue(row.getContentDescription().toString(), row.getContentDescription().toString()
+                .contains("Required first: " + activity.getString(R.string.keep_alive_toggle)));
+        click(row);
+        assertEquals("keep_alive", activity.currentTopic());
+        Switch keepAlive = activity.findViewById(R.id.settings_keep_alive_switch);
+        assertTrue(keepAlive.isFocused());
+        assertFalse("nothing is switched on", keepAlive.isChecked());
+
+        back(activity);
+        assertEquals(query, searchField(activity).getText().toString());
+        assertTrue(result(activity, "protection.untrusted_shutdown").isFocused());
+        assertEquals(before, prefs().getAll());
+        assertNull(shadowOf(activity).getNextStartedActivity());
+    }
+
+    /** The overview and the results show what was changed on the page the user returns from. */
+    @Test
+    public void backShowsWhatChangedOnThePage() {
+        SettingsActivity activity = open();
+        type(activity, activity.getString(R.string.settings_automation_token_label));
+        assertTrue(result(activity, "automation.token").getContentDescription().toString()
+                .contains("Required first"));
+        click(result(activity, "automation.token"));
+        click(activity.findViewById(R.id.settings_automation_toggle));
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE)
+                .performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(KeepADBPreferences.isAutomationEnabled(app));
+        back(activity);
+        assertFalse(result(activity, "automation.token").getContentDescription().toString()
+                .contains("Required first"));
+        assertEquals("Automation, On", spoken(activity, "automation"));
+    }
+
+    /** S-4: Back first ends the search, only then it leaves the settings. */
+    @Test
+    public void backOnTheOverviewEndsTheSearchBeforeItLeaves() {
+        SettingsActivity activity = open();
+        type(activity, "webhook");
+        activity.findViewById(R.id.btn_back).performClick();
+        assertFalse(activity.isFinishing());
+        assertEquals("", searchField(activity).getText().toString());
+        assertTrue(activity.findViewById(R.id.settings_groups).isShown());
+        type(activity, "webhook");
+        back(activity);
+        assertFalse(activity.isFinishing());
+        back(activity);
+        assertTrue(activity.isFinishing());
+    }
+
+    @Test
+    public void backFocusesTheRowThatOpenedThePage() {
+        SettingsActivity activity = openWithKeyboard();
+        KeepADBValueRow row = activity.topicRow("appearance");
+        int scrolled = scrollTo(activity, row);
+        click(row);
+        assertEquals("a page opens at its top", 0, scroller(activity).getScrollY());
+        back(activity);
+        assertEquals(scrolled, scroller(activity).getScrollY());
+        assertTrue(row.isFocused());
+
+        // The same for a row on a page that leads to another page.
+        click(activity.topicRow("keep_alive"));
+        ViewGroup rows = activity.findViewById(R.id.settings_keep_alive_rows);
+        View notification = rows.getChildAt(rows.getChildCount() - 1);
+        click(notification);
+        assertEquals("notifications", activity.currentTopic());
+        back(activity);
+        assertEquals("keep_alive", activity.currentTopic());
+        assertTrue(notification.isFocused());
+    }
+
+    /** S-5. */
+    @Test
+    public void aRotationKeepsTheFocusedRowAndTheSearch() {
+        SettingsActivity activity = openWithKeyboard();
+        scrollTo(activity, activity.topicRow("appearance"));
+        assertTrue(activity.topicRow("appearance").requestFocus());
+        int scrolled = scroller(activity).getScrollY();
+        controller.recreate();
+        ShadowLooper.idleMainLooper();
+        activity = controller.get();
+        assertTrue(activity.topicRow("appearance").isFocused());
+        assertEquals(scrolled, scroller(activity).getScrollY());
+
+        type(activity, "o");
+        scrollTo(activity, result(activity, "privacy.lockscreen"));
+        assertTrue(result(activity, "privacy.lockscreen").requestFocus());
+        scrolled = scroller(activity).getScrollY();
+        controller.recreate();
+        ShadowLooper.idleMainLooper();
+        activity = controller.get();
+        assertEquals("o", searchField(activity).getText().toString());
+        assertFalse(activity.findViewById(R.id.settings_groups).isShown());
+        assertTrue(result(activity, "privacy.lockscreen").isFocused());
+        assertEquals(scrolled, scroller(activity).getScrollY());
+    }
+
+    /** S-4 and S-5 together: a rotation on the page does not cost the way back to the result. */
+    @Test
+    public void aRotationOnThePageOfAResultKeepsTheDraftAndTheWayBackToTheResult() {
+        SettingsActivity activity = openWithKeyboard();
+        type(activity, "o");
+        int scrolled = scrollTo(activity, result(activity, "webhook.url"));
+        click(result(activity, "webhook.url"));
+        EditText url = activity.findViewById(R.id.settings_webhook_url);
+        assertTrue(url.isFocused());
+        url.setText("https://draft.example/x");
+        controller.recreate();
+        ShadowLooper.idleMainLooper();
+        activity = controller.get();
+        assertEquals("webhook", activity.currentTopic());
+        url = activity.findViewById(R.id.settings_webhook_url);
+        assertEquals("https://draft.example/x", url.getText().toString());
+        assertTrue(url.isFocused());
+        back(activity);
+        assertEquals("o", searchField(activity).getText().toString());
+        assertTrue(result(activity, "webhook.url").isFocused());
+        assertEquals(scrolled, scroller(activity).getScrollY());
+    }
+
+    /** #1444: a notification reuses the open page, which stays the way back with its input. */
+    @Test
+    public void aLinkIntoOpenSettingsOpensItsPageAndBackReturnsToTheOneBefore() {
+        SettingsActivity activity = open(new Intent(app, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true));
+        EditText url = activity.findViewById(R.id.settings_webhook_url);
+        url.setText("https://draft.example/x");
+        Intent link = new Intent(app, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true);
+        controller.pause().newIntent(link).resume();
+        ShadowLooper.idleMainLooper();
+        assertEquals("connection", activity.currentTopic());
+        Switch toggle = activity.findViewById(R.id.settings_fixed_port_toggle);
+        assertTrue(toggle.isFocused());
+        assertFalse(toggle.isChecked());
+        assertSame("the page belongs to the new link", link, activity.getIntent());
+        assertFalse(link.hasExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT));
+
+        back(activity);
+        assertEquals("webhook", activity.currentTopic());
+        assertEquals("https://draft.example/x", url.getText().toString());
+        back(activity);
+        assertTrue("back to where the first link was", activity.isFinishing());
+    }
+
+    /** #959: a link that leads elsewhere leaves an open page alone. */
+    @Test
+    public void aForwardedLinkIntoOpenSettingsKeepsThePage() {
+        SettingsActivity activity = open();
+        activity.openTopic("webhook");
+        controller.newIntent(new Intent(app, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_FOCUS_NETWORK, true));
+        ShadowLooper.idleMainLooper();
+        assertTrue(shadowOf(activity).getNextStartedActivity()
+                .hasExtra(ProtectionActivity.EXTRA_FOCUS_LEVEL));
+        assertFalse(activity.isFinishing());
+        assertEquals("webhook", activity.currentTopic());
     }
 }

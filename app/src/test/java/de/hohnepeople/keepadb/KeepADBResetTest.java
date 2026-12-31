@@ -1403,6 +1403,52 @@ public class KeepADBResetTest {
         assertNotNull(activity.getActiveResetAppDialog());
     }
 
+    /** #1444: without the flag a tap opens a second Settings page or none. */
+    @Test
+    public void resetNotificationReusesOpenSettings() {
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), true);
+        Intent link = resetLink();
+        assertEquals(SettingsActivity.class.getName(), link.getComponent().getClassName());
+        assertTrue((link.getFlags() & Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0);
+        assertTrue(link.getBooleanExtra(SettingsActivity.EXTRA_SHOW_RESET, false));
+    }
+
+    private Intent resetLink() {
+        List<android.app.Notification> shown = shadowOf(context.getSystemService(
+                android.app.NotificationManager.class)).getAllNotifications();
+        return shadowOf(shown.get(shown.size() - 1).contentIntent).getSavedIntent();
+    }
+
+    /** P-2: the link shows the dialog, starting the reset stays the user's own tap. */
+    @Test
+    public void resetLinkDeliveredToOpenSettingsShowsDialogWithoutStartingReset() {
+        SettingsActivity activity = open(null);
+        activity.openTopic("webhook");
+        idle();
+        assertNull(activity.getActiveResetAppDialog());
+
+        Intent link = new Intent(context, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_SHOW_RESET, true);
+        activities.get(0).newIntent(link);
+        idle();
+        AlertDialog dialog = activity.getActiveResetAppDialog();
+        assertNotNull(dialog);
+        assertTrue(dialog.isShowing());
+        assertEquals("diagnostics", activity.currentTopic());
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+        assertNull("no reset was started", nextStart());
+        assertEquals(0, cleared);
+
+        // A second tap on the notification does not stack a second dialog.
+        activities.get(0).newIntent(new Intent(link).putExtra(SettingsActivity.EXTRA_SHOW_RESET, true));
+        idle();
+        org.junit.Assert.assertSame(dialog, activity.getActiveResetAppDialog());
+        dialog.dismiss();
+        idle();
+        activity.onBackPressed();
+        assertEquals("the page the link interrupted", "webhook", activity.currentTopic());
+    }
+
     @Test
     public void aRotationKeepsTheDialogAndTheTicks() {
         SettingsActivity activity = open(null);

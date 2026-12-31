@@ -54,6 +54,8 @@ are retrospective issue-version records and were never published as separate rel
 - The gear on Home opens Settings directly instead of a menu. Wi-Fi networks, the setup assistant and the language are reached from there (#1444).
 - The Quick Settings tile and the widgets say “Ready” instead of “Connected” and “No address” instead of “Disconnected”. KeepADB knows the phone's own ADB address there, not whether a computer is connected (#1445).
 - Settings open with an overview in three groups: connection and protection, automation and integrations, app and help. Each topic shows its current value and has its own page. The timer shortcut's length is under Timer, muted warnings, backup and the reset under Diagnostics & Maintenance, the key kept for a reset under Connection, Force mode under Keep-Alive, and the problem report and ideas under Help & feedback (#1441).
+- Search in Settings, at the top of the overview: it finds a function by its name, its purpose or a common word such as "night mode", in the language of the app. A result names its topic and what has to be on or off first, and leads there without changing anything (#1442).
+- Back in Settings returns to the row or search result that was used, with the search and the scroll position; the first Back on the overview ends a search. A notification tapped while Settings is open now opens its page there, and Back returns to the page before (#1444).
 
 ### Fixed
 

@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
  * #1442: the search field of Settings with its results below. It goes first into the scrolling
@@ -38,7 +38,7 @@ final class KeepADBSettingsSearch extends LinearLayout {
 
     private final Catalog catalog;
     private final View overview;
-    private final Consumer<Catalog.Entry> open;
+    private final BiConsumer<Catalog.Entry, View> open;
     private final EditText field;
     private final LinearLayout results;
     private final View empty;
@@ -47,10 +47,11 @@ final class KeepADBSettingsSearch extends LinearLayout {
     /**
      * @param overview what the results replace while there is a query
      * @param open leads to the page of an entry; gets the unmet prerequisite of a result instead of
-     *             the result itself
+     *             the result itself, and the row that was used, for the way back. A row carries the
+     *             tag "search:" and the ID of its own entry
      */
     KeepADBSettingsSearch(Context context, Catalog catalog, View overview,
-            Consumer<Catalog.Entry> open) {
+            BiConsumer<Catalog.Entry, View> open) {
         super(context);
         this.catalog = catalog;
         this.overview = overview;
@@ -162,8 +163,10 @@ final class KeepADBSettingsSearch extends LinearLayout {
     }
 
     private KeepADBValueRow row(Catalog.Entry entry) {
-        return new KeepADBValueRow(getContext(), getContext().getString(entry.titleRes),
-                v -> open(entry));
+        KeepADBValueRow row = new KeepADBValueRow(getContext(),
+                getContext().getString(entry.titleRes), v -> open(entry, v));
+        row.setTag("search:" + entry.id);
+        return row;
     }
 
     private String describe(Catalog.Entry entry) {
@@ -178,10 +181,10 @@ final class KeepADBSettingsSearch extends LinearLayout {
         return topic.isEmpty() ? first : topic + "\n" + first;
     }
 
-    private void open(Catalog.Entry entry) {
+    private void open(Catalog.Entry entry, View row) {
         refresh(); // the state may have changed since the row was drawn
         if (!rows.containsKey(entry)) return;
         Catalog.Prerequisite unmet = catalog.unmetPrerequisite(getContext(), entry);
-        open.accept(unmet == null ? entry : unmet.entry);
+        open.accept(unmet == null ? entry : unmet.entry, row);
     }
 }

@@ -40,6 +40,11 @@ final class SettingsNavigation {
          */
         ScrollView scroller();
 
+        /** The ID of the control that takes the focus for {@code entry}. */
+        default int anchor(Catalog.Entry entry) {
+            return entry.anchorId;
+        }
+
         /** Only shows the dialog; resetting stays the user's own tap. */
         void showResetDialog();
     }
@@ -237,7 +242,7 @@ final class SettingsNavigation {
     private void reveal(ScrollView scroller, Bundle place, String id) {
         place.remove(TARGET);
         Catalog.Entry entry = catalog.entry(id);
-        View target = entry == null ? null : scroller.findViewById(entry.anchorId);
+        View target = entry == null ? null : scroller.findViewById(host.anchor(entry));
         if (target == null || !target.isShown()) {
             // E.g. an option whose parent is off: its page explains that from the top.
             scroller.scrollTo(0, 0);
