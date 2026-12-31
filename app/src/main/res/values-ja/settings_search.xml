@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">設定を検索</string>
+    <string name="settings_search_empty">一致する設定がありません。別の言葉で試してください。</string>
+    <string name="settings_search_show_all">すべての設定を表示</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">先に必要: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">先にオフ: %1$s</string>
+    <string name="settings_search_terms_grant">セキュア設定、WebUSB、ブラウザー設定</string>
+    <string name="settings_search_terms_computers">RSA キー、ADB 認証、認証済みのパソコン、ペア設定済みのパソコン</string>
+    <string name="settings_search_terms_fixed_port">固定 TCP ポート、永続ポート、tcpip</string>
+    <string name="settings_search_terms_battery">Doze、バッテリーセーバー、バックグラウンド制限、バッテリー最適化</string>
+    <string name="settings_search_terms_networks">許可リスト、ブロックリスト、ホワイトリスト、ブラックリスト、自宅のネットワーク、MAC アドレス</string>
+    <string name="settings_search_terms_open_network">公衆 Wi-Fi、ホットスポット、暗号化なし</string>
+    <string name="settings_search_terms_location">GPS、位置情報サービス</string>
+    <string name="settings_search_terms_timer">カウントダウン、タイマー、スリープタイマー、自動オフ、時間制限</string>
+    <string name="settings_search_terms_webhook">Home Assistant、サーバー、HTTP リクエスト</string>
+    <string name="settings_search_terms_setup">セットアップアシスタント、チュートリアル、最初の手順</string>
+    <string name="settings_search_terms_notification">ステータスバー、常駐通知</string>
+    <string name="settings_search_terms_theme">ダークモード、ナイトモード、ライトモード、色、テーマ</string>
+    <string name="settings_search_terms_language">言語、ロケール、翻訳</string>
+    <string name="settings_search_terms_display">画面を点けたままにする、画面タイムアウト</string>
+    <string name="settings_search_terms_diagnostics">ログ、デバッグレポート、エラーの詳細</string>
+    <string name="settings_search_terms_backup">転送、新しいスマホ、設定を保存、バックアップ</string>
+    <string name="settings_search_terms_reset">初期化、工場出荷時の状態に戻す、データ消去</string>
+    <string name="settings_search_terms_problem">クラッシュ、エラー、GitHub の issue</string>
+    <string name="settings_search_terms_feedback">アイデア、要望、機能リクエスト、連絡</string>
+    <string name="settings_search_terms_about">ソースコード、オープンソース、リリース</string>
+</resources>

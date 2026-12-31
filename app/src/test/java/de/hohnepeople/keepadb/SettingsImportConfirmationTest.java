@@ -136,6 +136,28 @@ public class SettingsImportConfirmationTest {
         }
     }
 
+    /** The confirmation belongs to its page; a link that left it ends the import unconfirmed. */
+    @Test
+    public void aFileStillBeingReadAsksNothingOnAnotherPage() throws Exception {
+        String file = fileWithAllSwitchesOff();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().openTopic("diagnostics");
+        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(context.getContentResolver()).registerInputStream(FILE,
+                new ByteArrayInputStream(file.getBytes(StandardCharsets.UTF_8)));
+        controller.get().onActivityResult(KeepADBSettingsBackupController.REQUEST_IMPORT,
+                Activity.RESULT_OK, new Intent().setData(FILE));
+        controller.newIntent(SettingsActivity.entryIntent(context, "timer"));
+        long deadline = System.currentTimeMillis() + 5_000;
+        while (KeepADBSettingsBackupController.inFlight != null
+                && System.currentTimeMillis() < deadline) Thread.sleep(10);
+        Thread.sleep(50); // the reader posts its result right after it is done
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("timer", controller.get().currentTopic());
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue("No dialog of the page before", dialog == null || !dialog.isShowing());
+    }
+
     // ---- Helpers ---------------------------------------------------------------------------------
 
     /** A file in which all three shutdown/check switches are off; the device is reset after. */

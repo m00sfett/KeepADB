@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">الإخفاء في الأدوات والبلاطة</string>
     <string name="privacy_widgets_body">تعرض أداة الشاشة الرئيسية وبلاطة الإعدادات السريعة الحالة فقط، دون المنفذ أو عنوان.</string>
     <string name="title_settings">الإعدادات</string>
+    <string name="settings_group_connection">الاتصال والحماية</string>
+    <string name="settings_group_automation">الأتمتة والتكاملات</string>
+    <string name="settings_group_app">التطبيق والمساعدة</string>
+    <string name="settings_topic_connection">الاتصال</string>
+    <string name="settings_topic_home">الشاشة الرئيسية</string>
+    <string name="settings_topic_appearance">المظهر</string>
+    <string name="settings_topic_help">المساعدة والملاحظات</string>
+    <string name="settings_value_granted">مسموح</string>
+    <string name="settings_value_not_allowed">غير مسموح</string>
+    <string name="settings_value_fixed_port">منفذ ثابت %1$d</string>
+    <string name="settings_value_timer_default">افتراضي: %1$s</string>
+    <string name="settings_value_privacy">%1$d من %2$d قيد التشغيل</string>
     <string name="settings_section_general">عام</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">مزامنة Webhook ونقطة النهاية</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">اختر اللغة</string>
     <string name="settings_language_search_hint">البحث عن لغة</string>
     <string name="settings_language_search_empty">لا توجد لغات مطابقة</string>
-    <string name="settings_section_misc">أخرى</string>
-    <string name="settings_section_notification">الإشعارات</string>
     <string name="settings_hide_notification_toggle">الإشعار الدائم</string>
     <string name="settings_hide_notification_subtext">يعرض حالة Wifi-ADB والوصول السريع في لوحة الإشعارات. إيقافه يخفي هذا الإشعار فقط؛ يستمر Keep-Alive والأدوات ومربع الإعدادات السريعة في العمل. يتحكم المفتاح «الإخفاء في الإشعارات» ضمن «الخصوصية» في عرض تفاصيل الاتصال، وقد تعرض العناوين وأسماء الشبكات.</string>
     <string name="settings_hide_notification_subtext_keepalive">يعرض حالة Wifi-ADB والوصول السريع في لوحة الإشعارات. إيقافه يخفي هذا الإشعار فقط؛ يستمر Keep-Alive والأدوات ومربع الإعدادات السريعة في العمل. يتحكم المفتاح «الإخفاء في الإشعارات» ضمن «الخصوصية» في عرض تفاصيل الاتصال، وقد تعرض العناوين وأسماء الشبكات.\n\nعند تفعيل Keep-Alive، يتطلب Android هذا الإشعار لخدمة المقدمة. يكون المفتاح مقفلاً. بعد إيقاف Keep-Alive يُطبق اختيارك المحفوظ مجدداً.</string>
@@ -596,8 +606,6 @@
     <string name="home_warning_limited_title">Keep-Alive محدود</string>
     <string name="home_warning_limited_text">تنقص أذونات لعمل Keep-Alive بموثوقية.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">اللغة</string>
-    <string name="menu_item_all_settings">الإعدادات</string>
     <string name="shortcut_toggle_short">تبديل Wifi-ADB</string>
     <string name="shortcut_toggle_long">تشغيل Wifi-ADB أو إيقافه</string>
 

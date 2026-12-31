@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Rechercher dans les réglages</string>
+    <string name="settings_search_empty">Aucun réglage correspondant. Essayez un autre mot.</string>
+    <string name="settings_search_show_all">Afficher tous les réglages</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Requis d’abord : %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">À désactiver d’abord : %1$s</string>
+    <string name="settings_search_terms_grant">Réglages sécurisés, WebUSB, configuration du navigateur</string>
+    <string name="settings_search_terms_computers">Clé RSA, autorisation ADB, ordinateurs autorisés, associations d’ordinateurs</string>
+    <string name="settings_search_terms_fixed_port">Port TCP fixe, port permanent, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, économiseur de batterie, limites d’arrière-plan</string>
+    <string name="settings_search_terms_networks">Liste d’autorisation, liste de blocage, liste blanche, liste noire, réseau domestique, adresse MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi public, point d’accès, hotspot, non chiffré</string>
+    <string name="settings_search_terms_location">GPS, services de localisation</string>
+    <string name="settings_search_terms_timer">Compte à rebours, minuteur, arrêt automatique, durée limite</string>
+    <string name="settings_search_terms_webhook">Home Assistant, serveur, requête HTTP</string>
+    <string name="settings_search_terms_setup">Assistant de configuration, tutoriel, premiers pas</string>
+    <string name="settings_search_terms_notification">Barre d’état, notification permanente</string>
+    <string name="settings_search_terms_theme">Mode sombre, mode nuit, mode clair, couleurs, thème</string>
+    <string name="settings_search_terms_language">Langue, paramètres régionaux, traduction</string>
+    <string name="settings_search_terms_display">Garder l’écran allumé, délai de mise en veille</string>
+    <string name="settings_search_terms_diagnostics">Journal, rapport de débogage, détails de l’erreur</string>
+    <string name="settings_search_terms_backup">Sauvegarde, transfert, nouveau téléphone, enregistrer les réglages</string>
+    <string name="settings_search_terms_reset">Réinitialisation d’usine, effacer les données</string>
+    <string name="settings_search_terms_problem">Plantage, erreur, ticket GitHub</string>
+    <string name="settings_search_terms_feedback">Idée, souhait, demande de fonctionnalité, contact</string>
+    <string name="settings_search_terms_about">Code source, open source, version</string>
+</resources>

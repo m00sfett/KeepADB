@@ -145,6 +145,8 @@ public class KeepADBWebhookActionsTest {
         assertEquals(SettingsActivity.class.getName(), intent.getComponent().getClassName());
         assertEquals(context.getPackageName(), intent.getComponent().getPackageName());
         assertTrue(intent.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, false));
+        assertTrue("reuses an open Settings page",
+                (intent.getFlags() & Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0);
     }
 
     /** One PendingIntent per control: a widget's control never replaces another one. */

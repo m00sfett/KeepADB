@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1441: the Connection page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/settings_connection_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel"
+        android:padding="2dp"
+        android:orientation="vertical" />
+
+    <include layout="@layout/view_settings_pairing" />
+
+    <include layout="@layout/view_settings_fixed_port" />
+</LinearLayout>

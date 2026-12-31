@@ -248,7 +248,7 @@ used up.
 
 ## The “Wi-Fi networks” list
 
-The list (#762, part a; Settings → Protection → “Wi-Fi networks”, or “Wi-Fi networks” in the home menu since #949;
+The list (#762, part a; Settings → Protection → “Wi-Fi networks”;
 renamed from “Networks” in 1.14.1, #964)
 shows trust and blocks in one place: the current network at the top, then recently asked access
 points (#949), then saved access points grouped by Wi-Fi name. A “Protection” heading at the end

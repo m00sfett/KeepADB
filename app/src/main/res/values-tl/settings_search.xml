@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Maghanap sa mga setting</string>
+    <string name="settings_search_empty">Walang tugmang setting. Subukan ang ibang salita.</string>
+    <string name="settings_search_show_all">Ipakita ang lahat ng setting</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Kailangan muna: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">I-off muna: %1$s</string>
+    <string name="settings_search_terms_grant">Ligtas na setting, WebUSB, pag-setup sa browser</string>
+    <string name="settings_search_terms_computers">RSA susi, ADB pahintulot, awtorisadong computer, pag-pair ng computer</string>
+    <string name="settings_search_terms_fixed_port">Nakapirming TCP port, permanenteng port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, pantipid ng baterya, limitasyon sa background, pag-optimize ng baterya</string>
+    <string name="settings_search_terms_networks">Listahan ng pinapayagan, listahan ng hinarang, whitelist, blacklist, network sa bahay, MAC address</string>
+    <string name="settings_search_terms_open_network">Pampublikong Wi-Fi, hotspot, walang enkripsiyon</string>
+    <string name="settings_search_terms_location">GPS, serbisyo ng lokasyon</string>
+    <string name="settings_search_terms_timer">Countdown, timer, timer sa pagtulog, auto-off, limitasyon sa oras</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, HTTP na hiling</string>
+    <string name="settings_search_terms_setup">Gabay sa pag-setup, tutorial, unang hakbang</string>
+    <string name="settings_search_terms_notification">Bar ng status, patuloy na abiso</string>
+    <string name="settings_search_terms_theme">Madilim na mode, mode sa gabi, maliwanag na mode, kulay, tema</string>
+    <string name="settings_search_terms_language">Lokal, pagsasalin, wika</string>
+    <string name="settings_search_terms_display">Manatiling gising, oras ng pag-off ng screen</string>
+    <string name="settings_search_terms_diagnostics">Log, ulat ng debug, detalye ng error</string>
+    <string name="settings_search_terms_backup">Ilipat ang data, bagong telepono, i-save ang mga setting</string>
+    <string name="settings_search_terms_reset">Ibalik sa factory settings, burahin ang data</string>
+    <string name="settings_search_terms_problem">Pag-crash, error, isyu sa GitHub</string>
+    <string name="settings_search_terms_feedback">Ideya, hiling, kahilingan sa feature, kontak</string>
+    <string name="settings_search_terms_about">Source code, open source, bersyon</string>
+</resources>

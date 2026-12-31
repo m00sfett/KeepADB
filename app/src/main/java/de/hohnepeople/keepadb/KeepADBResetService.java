@@ -512,7 +512,8 @@ public final class KeepADBResetService extends Service {
     private Notification notification(Status shown) {
         PendingIntent open = PendingIntent.getActivity(this, NOTIFICATION_ID,
                 new Intent(this, SettingsActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(SettingsActivity.EXTRA_SHOW_RESET, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String text = getString(text(shown));

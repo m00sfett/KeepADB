@@ -31,7 +31,7 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <!-- #768: the same force row as on the Protection page, driven by KeepADBForceSection. -->
+        <!-- #768: the same force row as on the Keep-Alive page, driven by KeepADBForceSection. -->
         <include layout="@layout/view_force_panel" />
     </LinearLayout>
 </LinearLayout>

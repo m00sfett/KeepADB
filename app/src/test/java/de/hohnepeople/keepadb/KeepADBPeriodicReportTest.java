@@ -480,7 +480,7 @@ public class KeepADBPeriodicReportTest {
 
         android.app.Activity activity = Robolectric.buildActivity(android.app.Activity.class)
                 .setup().get();
-        activity.setContentView(R.layout.activity_settings);
+        activity.setContentView(R.layout.page_settings_webhook);
         new KeepADBWebhookForm(activity, () -> {});
         activity.findViewById(R.id.settings_webhook_clear).performClick();
         settle();

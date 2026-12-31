@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">ウィジェットとタイルで非表示</string>
     <string name="privacy_widgets_body">ホーム画面のウィジェットとクイック設定タイルには状態のみを表示し、ポートやアドレスは表示しません。</string>
     <string name="title_settings">設定</string>
+    <string name="settings_group_connection">接続と保護</string>
+    <string name="settings_group_automation">自動化と連携</string>
+    <string name="settings_group_app">アプリとヘルプ</string>
+    <string name="settings_topic_connection">接続</string>
+    <string name="settings_topic_home">ホーム画面</string>
+    <string name="settings_topic_appearance">外観</string>
+    <string name="settings_topic_help">ヘルプとフィードバック</string>
+    <string name="settings_value_granted">許可済み</string>
+    <string name="settings_value_not_allowed">未許可</string>
+    <string name="settings_value_fixed_port">固定ポート %1$d</string>
+    <string name="settings_value_timer_default">デフォルト: %1$s</string>
+    <string name="settings_value_privacy">%1$d/%2$d件がオン</string>
     <string name="settings_section_general">一般</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; エンドポイント同期</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">言語を選択</string>
     <string name="settings_language_search_hint">言語を検索</string>
     <string name="settings_language_search_empty">一致する言語がありません</string>
-    <string name="settings_section_misc">その他</string>
-    <string name="settings_section_notification">通知</string>
     <string name="settings_hide_notification_toggle">常駐通知</string>
     <string name="settings_hide_notification_subtext">通知欄に Wifi-ADB の状態とクイックアクセスを表示します。オフにしてもこの通知が非表示になるだけで、Keep-Alive、ウィジェット、クイック設定タイルは引き続き動作します。接続詳細を表示するかどうかは、プライバシーの「通知で非表示」で設定します。アドレスやネットワーク名が表示される場合があります。</string>
     <string name="settings_hide_notification_subtext_keepalive">通知欄に Wifi-ADB の状態とクイックアクセスを表示します。オフにしてもこの通知が非表示になるだけで、Keep-Alive、ウィジェット、クイック設定タイルは引き続き動作します。接続詳細を表示するかどうかは、プライバシーの「通知で非表示」で設定します。アドレスやネットワーク名が表示される場合があります。\n\nKeep-Alive が有効な間は、Android がフォアグラウンドサービスの通知を必要とするため、スイッチは操作できません。Keep-Alive をオフにすると保存済みの選択が再び適用されます。</string>
@@ -596,8 +606,6 @@
     <string name="home_warning_limited_title">Keep-Alive が制限されています</string>
     <string name="home_warning_limited_text">Keep-Alive を確実に動かすために必要な権限が足りません。</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">言語</string>
-    <string name="menu_item_all_settings">設定</string>
     <string name="shortcut_toggle_short">Wifi-ADBを切替</string>
     <string name="shortcut_toggle_long">Wifi-ADBをオンまたはオフにする</string>
 

@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Приховувати у віджетах і плитці</string>
     <string name="privacy_widgets_body">Віджет на головному екрані та плитка швидких налаштувань показують лише стан, без порту й адреси.</string>
     <string name="title_settings">Налаштування</string>
+    <string name="settings_group_connection">Підключення та захист</string>
+    <string name="settings_group_automation">Автоматизація та інтеграції</string>
+    <string name="settings_group_app">Застосунок і довідка</string>
+    <string name="settings_topic_connection">Підключення</string>
+    <string name="settings_topic_home">Головний екран</string>
+    <string name="settings_topic_appearance">Оформлення</string>
+    <string name="settings_topic_help">Довідка та відгуки</string>
+    <string name="settings_value_granted">Дозволено</string>
+    <string name="settings_value_not_allowed">Не дозволено</string>
+    <string name="settings_value_fixed_port">Фіксований порт %1$d</string>
+    <string name="settings_value_timer_default">Типово: %1$s</string>
+    <string name="settings_value_privacy">Увімкнено %1$d з %2$d</string>
     <string name="settings_section_general">Загальні</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Синхронізація Webhook та кінцевої точки</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Виберіть мову</string>
     <string name="settings_language_search_hint">Пошук мови</string>
     <string name="settings_language_search_empty">Відповідних мов не знайдено</string>
-    <string name="settings_section_misc">Інше</string>
-    <string name="settings_section_notification">Сповіщення</string>
     <string name="settings_hide_notification_toggle">Постійне сповіщення</string>
     <string name="settings_hide_notification_subtext">Показує стан Wifi-ADB та швидкий доступ у сповіщеннях. Вимкнення приховує лише це сповіщення; Keep-Alive, віджети та плитка швидких налаштувань працюють далі. Показ деталей з’єднання визначає перемикач «Приховувати в сповіщеннях» у розділі «Конфіденційність»; вони можуть показувати адреси та назви мереж.</string>
     <string name="settings_hide_notification_subtext_keepalive">Показує стан Wifi-ADB та швидкий доступ у сповіщеннях. Вимкнення приховує лише це сповіщення; Keep-Alive, віджети та плитка швидких налаштувань працюють далі. Показ деталей з’єднання визначає перемикач «Приховувати в сповіщеннях» у розділі «Конфіденційність»; вони можуть показувати адреси та назви мереж.\n\nКоли Keep-Alive активний, Android вимагає це сповіщення для служби переднього плану. Перемикач заблоковано. Після вимкнення Keep-Alive знову діє збережений вибір.</string>
@@ -596,8 +606,6 @@
     <string name="home_warning_limited_title">Keep-Alive обмежено</string>
     <string name="home_warning_limited_text">Бракує дозволів для надійної роботи Keep-Alive.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Мова</string>
-    <string name="menu_item_all_settings">Налаштування</string>
     <string name="shortcut_toggle_short">Перемкнути Wifi-ADB</string>
     <string name="shortcut_toggle_long">Увімкнути або вимкнути Wifi-ADB</string>
 

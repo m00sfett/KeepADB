@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_empty">没有匹配的设置，请尝试其他词语。</string>
+    <string name="settings_search_show_all">显示所有设置</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">需先完成：%1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">需先关闭：%1$s</string>
+    <string name="settings_search_terms_grant">安全设置，WebUSB，浏览器配置</string>
+    <string name="settings_search_terms_computers">RSA 密钥，ADB 授权，已授权的电脑，已配对的电脑</string>
+    <string name="settings_search_terms_fixed_port">固定 TCP 端口，永久端口，tcpip</string>
+    <string name="settings_search_terms_battery">Doze，省电模式，后台限制，电池优化</string>
+    <string name="settings_search_terms_networks">允许列表，阻止列表，白名单，黑名单，家庭网络，MAC 地址</string>
+    <string name="settings_search_terms_open_network">公共 Wi-Fi，热点，未加密</string>
+    <string name="settings_search_terms_location">GPS，位置服务</string>
+    <string name="settings_search_terms_timer">倒计时，定时器，睡眠定时器，自动关闭，时间限制</string>
+    <string name="settings_search_terms_webhook">Home Assistant，服务器，HTTP 请求</string>
+    <string name="settings_search_terms_setup">设置向导，教程，入门</string>
+    <string name="settings_search_terms_notification">状态栏，常驻通知</string>
+    <string name="settings_search_terms_theme">深色模式，夜间模式，浅色模式，颜色，主题</string>
+    <string name="settings_search_terms_language">语言，区域设置，翻译</string>
+    <string name="settings_search_terms_display">保持亮屏，屏幕超时</string>
+    <string name="settings_search_terms_diagnostics">日志，调试报告，错误详情</string>
+    <string name="settings_search_terms_backup">迁移，新手机，保存设置，备份</string>
+    <string name="settings_search_terms_reset">恢复出厂设置，清除数据</string>
+    <string name="settings_search_terms_problem">崩溃，错误，GitHub 问题</string>
+    <string name="settings_search_terms_feedback">想法，建议，功能请求，联系</string>
+    <string name="settings_search_terms_about">源代码，开源，版本</string>
+</resources>

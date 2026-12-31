@@ -62,7 +62,7 @@ public class KeepADBWebhookFormTest {
 
     private Activity newActivityWithSettingsLayout() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
-        activity.setContentView(R.layout.activity_settings);
+        activity.setContentView(R.layout.page_settings_webhook);
         return activity;
     }
 

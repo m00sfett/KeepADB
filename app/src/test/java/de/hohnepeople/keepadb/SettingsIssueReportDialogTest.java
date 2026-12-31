@@ -550,7 +550,7 @@ public class SettingsIssueReportDialogTest {
         SettingsActivity activity = controller.get();
         AlertDialog original = openIssueDialog(activity);
         KeepADBDiagnosticsController diagnosticsController =
-                getField(activity, "diagnosticsController");
+                getField(activity.page("help"), "diagnosticsController");
         EditText originalPreview = preview(original);
         CheckBox originalDiagnostics = checkBox(original);
         AlertDialog replacement = new AlertDialog.Builder(activity).create();

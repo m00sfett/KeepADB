@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Ukryj w widżetach i kafelku</string>
     <string name="privacy_widgets_body">Widżet na ekranie głównym i kafelek szybkich ustawień pokazują tylko stan, bez portu i adresu.</string>
     <string name="title_settings">Ustawienia</string>
+    <string name="settings_group_connection">Połączenie i ochrona</string>
+    <string name="settings_group_automation">Automatyzacja i integracje</string>
+    <string name="settings_group_app">Aplikacja i pomoc</string>
+    <string name="settings_topic_connection">Połączenie</string>
+    <string name="settings_topic_home">Ekran główny</string>
+    <string name="settings_topic_appearance">Wygląd</string>
+    <string name="settings_topic_help">Pomoc i opinie</string>
+    <string name="settings_value_granted">Przyznano</string>
+    <string name="settings_value_not_allowed">Nie przyznano</string>
+    <string name="settings_value_fixed_port">Stały port %1$d</string>
+    <string name="settings_value_timer_default">Domyślnie: %1$s</string>
+    <string name="settings_value_privacy">Włączono %1$d z %2$d</string>
     <string name="settings_section_general">Ogólne</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Synchronizacja Webhook i punktu końcowego</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Wybierz język</string>
     <string name="settings_language_search_hint">Szukaj języka</string>
     <string name="settings_language_search_empty">Brak pasujących języków</string>
-    <string name="settings_section_misc">Inne</string>
-    <string name="settings_section_notification">Powiadomienie</string>
     <string name="settings_hide_notification_toggle">Stałe powiadomienie</string>
     <string name="settings_hide_notification_subtext">Pokazuje stan Wifi-ADB i szybki dostęp w powiadomieniach. Wyłączenie ukrywa tylko to powiadomienie; Keep-Alive, widżety i kafelek szybkich ustawień nadal działają. To, czy pokazywać szczegóły połączenia, ustawia „Ukryj w powiadomieniach” w sekcji Prywatność; mogą ujawniać adresy i nazwy sieci.</string>
     <string name="settings_hide_notification_subtext_keepalive">Pokazuje stan Wifi-ADB i szybki dostęp w powiadomieniach. Wyłączenie ukrywa tylko to powiadomienie; Keep-Alive, widżety i kafelek szybkich ustawień nadal działają. To, czy pokazywać szczegóły połączenia, ustawia „Ukryj w powiadomieniach” w sekcji Prywatność; mogą ujawniać adresy i nazwy sieci.\n\nGdy Keep-Alive działa, Android wymaga tego powiadomienia dla usługi pierwszoplanowej. Przełącznik jest zablokowany. Po wyłączeniu Keep-Alive ponownie obowiązuje zapisany wybór.</string>
@@ -596,8 +606,6 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
     <string name="home_warning_limited_title">Keep-Alive ograniczone</string>
     <string name="home_warning_limited_text">Brakuje uprawnień potrzebnych do niezawodnego Keep-Alive.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Język</string>
-    <string name="menu_item_all_settings">Ustawienia</string>
     <string name="shortcut_toggle_short">Przełącz Wifi-ADB</string>
     <string name="shortcut_toggle_long">Włącz lub wyłącz Wifi-ADB</string>
 

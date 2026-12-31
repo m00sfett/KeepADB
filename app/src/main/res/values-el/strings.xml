@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">Απόκρυψη σε γραφικά στοιχεία και πλακίδιο</string>
     <string name="privacy_widgets_body">Το γραφικό στοιχείο της αρχικής οθόνης και το πλακίδιο στις Γρήγορες ρυθμίσεις εμφανίζουν μόνο την κατάσταση, χωρίς τη θύρα ή διεύθυνση.</string>
     <string name="title_settings">Ρυθμίσεις</string>
+    <string name="settings_group_connection">Σύνδεση και προστασία</string>
+    <string name="settings_group_automation">Αυτοματισμοί και ενσωματώσεις</string>
+    <string name="settings_group_app">Εφαρμογή και βοήθεια</string>
+    <string name="settings_topic_connection">Σύνδεση</string>
+    <string name="settings_topic_home">Αρχική οθόνη</string>
+    <string name="settings_topic_appearance">Εμφάνιση</string>
+    <string name="settings_topic_help">Βοήθεια και σχόλια</string>
+    <string name="settings_value_granted">Επιτρέπεται</string>
+    <string name="settings_value_not_allowed">Δεν επιτρέπεται</string>
+    <string name="settings_value_fixed_port">Σταθερή θύρα %1$d</string>
+    <string name="settings_value_timer_default">Προεπιλογή: %1$s</string>
+    <string name="settings_value_privacy">%1$d από %2$d ενεργά</string>
     <string name="settings_section_general">Γενικά</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; συγχρονισμός τελικού σημείου</string>
@@ -204,8 +216,6 @@
     <string name="reset_key_deleted">Το κλειδί διαγράφηκε. Μπορείτε τώρα να αφαιρέσετε την καταχώριση «KeepADB-reset» από τις συζευγμένες συσκευές.</string>
     <string name="reset_key_delete_failed">Δεν ήταν δυνατή η διαγραφή του κλειδιού.</string>
     <string name="reset_key_warning_label">Το κλειδί σύζευξης για την «Επαναφορά εφαρμογής» είναι αποθηκευμένο</string>
-    <string name="settings_section_misc">Άλλα</string>
-    <string name="settings_section_notification">Ειδοποίηση</string>
     <string name="settings_hide_notification_toggle">Μόνιμη ειδοποίηση</string>
     <string name="settings_hide_notification_subtext">Εμφανίζει την τρέχουσα κατάσταση Wifi-ADB και γρήγορη πρόσβαση στο πλαίσιο ειδοποιήσεων. Η απενεργοποίηση αποκρύπτει μόνο αυτή την ειδοποίηση κατάστασης· το Keep-Alive, τα γραφικά στοιχεία και το πλακίδιο στις Γρήγορες ρυθμίσεις συνεχίζουν να λειτουργούν. Το αν εμφανίζονται λεπτομέρειες σύνδεσης καθορίζεται από την επιλογή «Απόκρυψη στις ειδοποιήσεις» στην ενότητα Απόρρητο· ενδέχεται να αποκαλύπτουν διευθύνσεις και ονόματα δικτύων.</string>
     <string name="settings_hide_notification_subtext_keepalive">Εμφανίζει την τρέχουσα κατάσταση Wifi-ADB και γρήγορη πρόσβαση στο πλαίσιο ειδοποιήσεων. Η απενεργοποίηση αποκρύπτει μόνο αυτή την ειδοποίηση κατάστασης· το Keep-Alive, τα γραφικά στοιχεία και το πλακίδιο στις Γρήγορες ρυθμίσεις συνεχίζουν να λειτουργούν. Το αν εμφανίζονται λεπτομέρειες σύνδεσης καθορίζεται από την επιλογή «Απόκρυψη στις ειδοποιήσεις» στην ενότητα Απόρρητο· ενδέχεται να αποκαλύπτουν διευθύνσεις και ονόματα δικτύων.\n\nΕνώ το Keep-Alive είναι ενεργό, το Android απαιτεί αυτή την ειδοποίηση για την υπηρεσία προσκηνίου. Ο διακόπτης είναι κλειδωμένος. Η αποθηκευμένη επιλογή σας ισχύει ξανά όταν απενεργοποιηθεί το Keep-Alive.</string>
@@ -590,8 +600,6 @@
     <string name="home_warning_action_fix">Διόρθωση</string>
     <string name="home_warning_limited_title">Το Keep-Alive είναι περιορισμένο</string>
     <string name="home_warning_limited_text">Το Keep-Alive χρειάζεται περισσότερες άδειες για αξιόπιστη λειτουργία.</string>
-    <string name="menu_item_language">Γλώσσα</string>
-    <string name="menu_item_all_settings">Ρυθμίσεις</string>
     <string name="shortcut_toggle_short">Εναλλαγή Wifi-ADB</string>
     <string name="shortcut_toggle_long">Ενεργοποίηση ή απενεργοποίηση Wifi-ADB</string>
 

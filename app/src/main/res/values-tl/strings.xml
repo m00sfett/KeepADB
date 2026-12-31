@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">Itago sa mga widget at tile</string>
     <string name="privacy_widgets_body">Status lang ang ipinapakita ng widget sa home screen at ng tile sa Mabilisang Setting, nang walang port o address.</string>
     <string name="title_settings">Mga Setting</string>
+    <string name="settings_group_connection">Koneksyon at proteksyon</string>
+    <string name="settings_group_automation">Automation at integrasyon</string>
+    <string name="settings_group_app">App at tulong</string>
+    <string name="settings_topic_connection">Koneksyon</string>
+    <string name="settings_topic_home">Pangunahing screen</string>
+    <string name="settings_topic_appearance">Itsura</string>
+    <string name="settings_topic_help">Tulong at feedback</string>
+    <string name="settings_value_granted">Pinapayagan</string>
+    <string name="settings_value_not_allowed">Hindi pinapayagan</string>
+    <string name="settings_value_fixed_port">Nakapirming port %1$d</string>
+    <string name="settings_value_timer_default">Karaniwan: %1$s</string>
+    <string name="settings_value_privacy">%1$d sa %2$d naka-on</string>
     <string name="settings_section_general">Pangkalahatan</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook at pag-sync ng endpoint</string>
@@ -204,8 +216,6 @@
     <string name="reset_key_deleted">Na-delete ang key. Puwede mo nang alisin ang entry na “KeepADB-reset” sa ilalim ng mga naka-pair na device.</string>
     <string name="reset_key_delete_failed">Hindi ma-delete ang key.</string>
     <string name="reset_key_warning_label">Nakaimbak ang pairing key para sa “I-reset ang app”</string>
-    <string name="settings_section_misc">Iba pa</string>
-    <string name="settings_section_notification">Mga notification</string>
     <string name="settings_hide_notification_toggle">Permanenteng notification</string>
     <string name="settings_hide_notification_subtext">Ipinapakita ang kasalukuyang status ng Wifi-ADB at mabilisang access sa drawer ng notification. Itinatago lang ng pag-off nito ang notification na ito ng status; gumagana pa rin ang Keep-Alive, mga widget at ang tile sa Mabilisang Setting. Kung ipapakita ang mga detalye ng koneksiyon ay itinatakda ng “Itago sa mga notification” sa ilalim ng Pribasiya; puwedeng ilantad ng mga ito ang mga address at pangalan ng network.</string>
     <string name="settings_hide_notification_subtext_keepalive">Ipinapakita ang kasalukuyang status ng Wifi-ADB at mabilisang access sa drawer ng notification. Itinatago lang ng pag-off nito ang notification na ito ng status; gumagana pa rin ang Keep-Alive, mga widget at ang tile sa Mabilisang Setting. Kung ipapakita ang mga detalye ng koneksiyon ay itinatakda ng “Itago sa mga notification” sa ilalim ng Pribasiya; puwedeng ilantad ng mga ito ang mga address at pangalan ng network.\n\nHabang aktibo ang Keep-Alive, kinakailangan ng Android ang notification na ito para sa foreground service nito. Naka-lock ang switch. Muling malalapat ang naka-save mong pinili kapag naka-off ang Keep-Alive.</string>
@@ -590,8 +600,6 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="home_warning_action_fix">Ayusin</string>
     <string name="home_warning_limited_title">Limitado ang Keep-Alive</string>
     <string name="home_warning_limited_text">Kailangan ng Keep-Alive ng higit pang pahintulot para gumana nang maaasahan.</string>
-    <string name="menu_item_language">Wika</string>
-    <string name="menu_item_all_settings">Mga Setting</string>
     <string name="shortcut_toggle_short">I-toggle ang Wifi-ADB</string>
     <string name="shortcut_toggle_long">I-on o i-off ang Wifi-ADB</string>
 

@@ -304,6 +304,8 @@ public class KeepADBWebhookAlertTest {
         assertEquals(ReportHistoryActivity.class.getName(), tap.getComponent().getClassName());
         Intent tips = Shadows.shadowOf(posted.actions[0].actionIntent).getSavedIntent();
         assertTrue(tips.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK_VPN_HINT, false));
+        assertTrue("reuses an open Settings page",
+                (tips.getFlags() & Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0);
         Intent reportNow = Shadows.shadowOf(posted.actions[1].actionIntent).getSavedIntent();
         assertEquals(KeepADBReceiver.ACTION_WEBHOOK_REPORT_NOW, reportNow.getAction());
     }

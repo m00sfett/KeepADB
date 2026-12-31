@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">Sakrij u widgetima i pločici</string>
     <string name="privacy_widgets_body">Widget na početnom zaslonu i pločica u Brzim postavkama prikazuju samo stanje, bez porta ili adrese.</string>
     <string name="title_settings">Postavke</string>
+    <string name="settings_group_connection">Veza i zaštita</string>
+    <string name="settings_group_automation">Automatizacija i integracije</string>
+    <string name="settings_group_app">Aplikacija i pomoć</string>
+    <string name="settings_topic_connection">Veza</string>
+    <string name="settings_topic_home">Početni zaslon</string>
+    <string name="settings_topic_appearance">Izgled</string>
+    <string name="settings_topic_help">Pomoć i povratne informacije</string>
+    <string name="settings_value_granted">Dopušteno</string>
+    <string name="settings_value_not_allowed">Nije dopušteno</string>
+    <string name="settings_value_fixed_port">Fiksni port %1$d</string>
+    <string name="settings_value_timer_default">Zadano: %1$s</string>
+    <string name="settings_value_privacy">%1$d od %2$d uključeno</string>
     <string name="settings_section_general">Općenito</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook i sinkronizacija krajnje točke</string>
@@ -204,8 +216,6 @@
     <string name="reset_key_deleted">Ključ je izbrisan. Sada možete ukloniti unos „KeepADB-reset” pod uparenim uređajima.</string>
     <string name="reset_key_delete_failed">Ključ nije bilo moguće izbrisati.</string>
     <string name="reset_key_warning_label">Ključ za uparivanje za „Resetiraj aplikaciju” je pohranjen</string>
-    <string name="settings_section_misc">Ostalo</string>
-    <string name="settings_section_notification">Obavijest</string>
     <string name="settings_hide_notification_toggle">Stalna obavijest</string>
     <string name="settings_hide_notification_subtext">Prikazuje trenutačno stanje za Wifi-ADB i brzi pristup u traci obavijesti. Isključivanje skriva samo ovu obavijest o stanju; Keep-Alive, widgeti i pločica u Brzim postavkama i dalje rade. Prikazuju li se pojedinosti o vezi određuje opcija „Sakrij u obavijestima” u odjeljku „Privatnost”; one mogu otkriti adrese i nazive mreža.</string>
     <string name="settings_hide_notification_subtext_keepalive">Prikazuje trenutačno stanje za Wifi-ADB i brzi pristup u traci obavijesti. Isključivanje skriva samo ovu obavijest o stanju; Keep-Alive, widgeti i pločica u Brzim postavkama i dalje rade. Prikazuju li se pojedinosti o vezi određuje opcija „Sakrij u obavijestima” u odjeljku „Privatnost”; one mogu otkriti adrese i nazive mreža.\n\nDok je Keep-Alive aktivan, Android zahtijeva ovu obavijest za uslugu u prvom planu. Prekidač je zaključan. Vaš spremljeni odabir ponovno vrijedi kada se Keep-Alive isključi.</string>
@@ -590,8 +600,6 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="home_warning_action_fix">Popravi</string>
     <string name="home_warning_limited_title">Keep-Alive je ograničen</string>
     <string name="home_warning_limited_text">Keep-Alive treba više dopuštenja da bi pouzdano radio.</string>
-    <string name="menu_item_language">Jezik</string>
-    <string name="menu_item_all_settings">Postavke</string>
     <string name="shortcut_toggle_short">Prebaci Wifi-ADB</string>
     <string name="shortcut_toggle_long">Uključi ili isključi Wifi-ADB</string>
 

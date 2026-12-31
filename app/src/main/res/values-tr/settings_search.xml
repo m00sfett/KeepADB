@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="settings_search_empty">Eşleşen ayar yok. Başka bir kelime deneyin.</string>
+    <string name="settings_search_show_all">Tüm ayarları göster</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Önce gerekli: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Önce kapatın: %1$s</string>
+    <string name="settings_search_terms_grant">Güvenli ayarlar, WebUSB, tarayıcı kurulumu</string>
+    <string name="settings_search_terms_computers">RSA anahtarı, ADB yetkilendirmesi, yetkili bilgisayarlar, bilgisayar eşlemeleri</string>
+    <string name="settings_search_terms_fixed_port">Sabit TCP bağlantı noktası, kalıcı port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, pil tasarrufu, arka plan sınırlamaları, pil optimizasyonu</string>
+    <string name="settings_search_terms_networks">İzin verilenler listesi, engellenenler listesi, beyaz liste, kara liste, ev ağı, MAC adresi</string>
+    <string name="settings_search_terms_open_network">Genel Wi-Fi, açık Wi-Fi, hotspot, şifrelenmemiş</string>
+    <string name="settings_search_terms_location">GPS, konum hizmetleri</string>
+    <string name="settings_search_terms_timer">Geri sayım, zamanlayıcı, uyku zamanlayıcısı, otomatik kapanma, zaman sınırı</string>
+    <string name="settings_search_terms_webhook">Home Assistant, sunucu, HTTP isteği</string>
+    <string name="settings_search_terms_setup">Kurulum sihirbazı, eğitim, ilk adımlar</string>
+    <string name="settings_search_terms_notification">Durum çubuğu, sürekli bildirim</string>
+    <string name="settings_search_terms_theme">Karanlık mod, gece modu, aydınlık mod, renkler, tema</string>
+    <string name="settings_search_terms_language">Dil, yerel ayar, çeviri</string>
+    <string name="settings_search_terms_display">Ekranı açık tut, ekran zaman aşımı</string>
+    <string name="settings_search_terms_diagnostics">Günlük, hata raporu, hata ayrıntıları</string>
+    <string name="settings_search_terms_backup">Yedekleme, aktarım, yeni telefon, ayarları kaydet</string>
+    <string name="settings_search_terms_reset">Fabrika ayarlarına sıfırlama, verileri temizle</string>
+    <string name="settings_search_terms_problem">Çökme, hata, GitHub sorunu</string>
+    <string name="settings_search_terms_feedback">Fikir, istek, özellik isteği, iletişim</string>
+    <string name="settings_search_terms_about">Kaynak kodu, açık kaynak, sürüm</string>
+</resources>

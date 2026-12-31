@@ -56,7 +56,7 @@ public class SettingsWebLinkTest {
     /** #900: the visible link text and its spoken label name the host the link opens. */
     @Test
     public void websiteLinkTextNamesTheOpenedHostInEveryLanguage() throws java.io.IOException {
-        String host = Uri.parse(SettingsActivity.WEBSITE_URL).getHost();
+        String host = Uri.parse(SettingsHelpPage.WEBSITE_URL).getHost();
         java.nio.file.Path directory = java.nio.file.Paths.get("").toAbsolutePath();
         while (!java.nio.file.Files.exists(directory.resolve("settings.gradle"))) {
             directory = directory.getParent();

@@ -154,7 +154,7 @@ public class ButtonContrastTest {
     }
 
     @Test
-    public void allLayoutButtonsUsingPrimaryBackgroundUseTheOnButtonTextColor() {
+    public void allLayoutButtonsUsingPrimaryBackgroundUseTheOnButtonTextColor() throws Exception {
         int onButton = context.getColor(R.color.ui_on);
         LayoutInflater inflater = LayoutInflater.from(context);
 
@@ -169,7 +169,14 @@ public class ButtonContrastTest {
                 R.layout.view_webhook_form
         };
 
-        for (int layoutId : layouts) {
+        java.util.List<Integer> all = new java.util.ArrayList<>();
+        for (int layoutId : layouts) all.add(layoutId);
+        // #1441: the Settings add their pages in code, so the page layouts are not in the list above.
+        for (java.lang.reflect.Field field : R.layout.class.getFields()) {
+            if (field.getName().matches("(page|view)_settings_.*")) all.add(field.getInt(null));
+        }
+        assertTrue(all.size() > layouts.length);
+        for (int layoutId : all) {
             android.widget.FrameLayout container = new android.widget.FrameLayout(context);
             View root = inflater.inflate(layoutId, container, true);
             assertPrimaryButtonsHaveSafeContrast(root, onButton);

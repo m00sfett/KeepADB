@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">在小组件和快捷设置磁贴中隐藏</string>
     <string name="privacy_widgets_body">主屏幕小组件和快捷设置磁贴只显示状态，不含端口或地址。</string>
     <string name="title_settings">设置</string>
+    <string name="settings_group_connection">连接与保护</string>
+    <string name="settings_group_automation">自动化与集成</string>
+    <string name="settings_group_app">应用与帮助</string>
+    <string name="settings_topic_connection">连接</string>
+    <string name="settings_topic_home">主屏幕</string>
+    <string name="settings_topic_appearance">外观</string>
+    <string name="settings_topic_help">帮助与反馈</string>
+    <string name="settings_value_granted">已允许</string>
+    <string name="settings_value_not_allowed">未允许</string>
+    <string name="settings_value_fixed_port">固定端口 %1$d</string>
+    <string name="settings_value_timer_default">默认：%1$s</string>
+    <string name="settings_value_privacy">已开启 %1$d/%2$d 项</string>
     <string name="settings_section_general">通用</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook 与端点同步</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">选择语言</string>
     <string name="settings_language_search_hint">搜索语言</string>
     <string name="settings_language_search_empty">没有匹配的语言</string>
-    <string name="settings_section_misc">其他</string>
-    <string name="settings_section_notification">通知</string>
     <string name="settings_hide_notification_toggle">常驻通知</string>
     <string name="settings_hide_notification_subtext">在通知栏中显示 Wifi-ADB 状态和快捷入口。关闭后仅隐藏此状态通知；Keep-Alive、小部件和快捷设置磁贴仍可正常使用。是否显示连接详情由“隐私”中的“在通知中隐藏”决定，可能显示地址和网络名称。</string>
     <string name="settings_hide_notification_subtext_keepalive">在通知栏中显示 Wifi-ADB 状态和快捷入口。关闭后仅隐藏此状态通知；Keep-Alive、小部件和快捷设置磁贴仍可正常使用。是否显示连接详情由“隐私”中的“在通知中隐藏”决定，可能显示地址和网络名称。\n\nKeep-Alive 开启时，Android 要求前台服务显示此通知，因此开关被锁定。关闭 Keep-Alive 后将重新应用已保存的选择。</string>
@@ -596,8 +606,6 @@
     <string name="home_warning_limited_title">Keep-Alive 受限</string>
     <string name="home_warning_limited_text">缺少让 Keep-Alive 稳定运行所需的权限。</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">语言</string>
-    <string name="menu_item_all_settings">设置</string>
     <string name="shortcut_toggle_short">切换 Wifi-ADB</string>
     <string name="shortcut_toggle_long">开启或关闭 Wifi-ADB</string>
 

@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Sembunyikan di widget dan kartu</string>
     <string name="privacy_widgets_body">Widget layar utama dan kartu Pengaturan Cepat hanya menampilkan status, tanpa port atau alamat.</string>
     <string name="title_settings">Pengaturan</string>
+    <string name="settings_group_connection">Koneksi &amp; perlindungan</string>
+    <string name="settings_group_automation">Otomatisasi &amp; integrasi</string>
+    <string name="settings_group_app">Aplikasi &amp; bantuan</string>
+    <string name="settings_topic_connection">Koneksi</string>
+    <string name="settings_topic_home">Layar beranda</string>
+    <string name="settings_topic_appearance">Tampilan</string>
+    <string name="settings_topic_help">Bantuan &amp; masukan</string>
+    <string name="settings_value_granted">Diizinkan</string>
+    <string name="settings_value_not_allowed">Tidak diizinkan</string>
+    <string name="settings_value_fixed_port">Port tetap %1$d</string>
+    <string name="settings_value_timer_default">Bawaan: %1$s</string>
+    <string name="settings_value_privacy">%1$d dari %2$d aktif</string>
     <string name="settings_section_general">Umum</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Sinkronisasi Webhook &amp; Endpoint</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Pilih Bahasa</string>
     <string name="settings_language_search_hint">Cari bahasa</string>
     <string name="settings_language_search_empty">Tidak ada bahasa yang cocok</string>
-    <string name="settings_section_misc">Lainnya</string>
-    <string name="settings_section_notification">Notifikasi</string>
     <string name="settings_hide_notification_toggle">Notifikasi persisten</string>
     <string name="settings_hide_notification_subtext">Menampilkan status Wifi-ADB dan akses cepat di panel notifikasi. Menonaktifkannya hanya menyembunyikan notifikasi ini; Keep-Alive, widget, dan ubin setelan cepat tetap berfungsi. Apakah detail koneksi tampil diatur oleh “Sembunyikan di notifikasi” di bagian Privasi; detail ini dapat menampilkan alamat serta nama jaringan.</string>
     <string name="settings_hide_notification_subtext_keepalive">Menampilkan status Wifi-ADB dan akses cepat di panel notifikasi. Menonaktifkannya hanya menyembunyikan notifikasi ini; Keep-Alive, widget, dan ubin setelan cepat tetap berfungsi. Apakah detail koneksi tampil diatur oleh “Sembunyikan di notifikasi” di bagian Privasi; detail ini dapat menampilkan alamat serta nama jaringan.\n\nSaat Keep-Alive aktif, Android mewajibkan notifikasi ini untuk layanan latar depan. Sakelar dikunci. Setelah Keep-Alive dinonaktifkan, pilihan tersimpan berlaku kembali.</string>
@@ -596,8 +606,6 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="home_warning_limited_title">Keep-Alive terbatas</string>
     <string name="home_warning_limited_text">Izin yang dibutuhkan agar Keep-Alive andal belum lengkap.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Bahasa</string>
-    <string name="menu_item_all_settings">Pengaturan</string>
     <string name="shortcut_toggle_short">Alihkan Wifi-ADB</string>
     <string name="shortcut_toggle_long">Aktifkan atau nonaktifkan Wifi-ADB</string>
 

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Поиск по настройкам</string>
+    <string name="settings_search_empty">Подходящих настроек нет. Попробуйте другое слово.</string>
+    <string name="settings_search_show_all">Показать все настройки</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Сначала нужно: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Сначала выключить: %1$s</string>
+    <string name="settings_search_terms_grant">Безопасные настройки, WebUSB, настройка браузера</string>
+    <string name="settings_search_terms_computers">RSA-ключ, авторизация ADB, авторизованные компьютеры, сопряжённые компьютеры</string>
+    <string name="settings_search_terms_fixed_port">Фиксированный TCP-порт, постоянный порт, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, экономия батареи, ограничения в фоне</string>
+    <string name="settings_search_terms_networks">Список разрешённых, список блокировки, белый список, чёрный список, домашняя сеть, MAC-адрес</string>
+    <string name="settings_search_terms_open_network">Публичный Wi-Fi, точка доступа, хотспот, без шифрования</string>
+    <string name="settings_search_terms_location">GPS, геолокация, местоположение</string>
+    <string name="settings_search_terms_timer">Обратный отсчёт, таймер, автовыключение, ограничение времени</string>
+    <string name="settings_search_terms_webhook">Home Assistant, сервер, HTTP-запрос</string>
+    <string name="settings_search_terms_setup">Помощник настройки, инструкция, первые шаги</string>
+    <string name="settings_search_terms_notification">Строка состояния, постоянное уведомление</string>
+    <string name="settings_search_terms_theme">Тёмная тема, ночной режим, светлая тема, цвета, тема</string>
+    <string name="settings_search_terms_language">Язык, локаль, перевод</string>
+    <string name="settings_search_terms_display">Не выключать экран, время ожидания экрана</string>
+    <string name="settings_search_terms_diagnostics">Журнал, отчёт об ошибке, подробности ошибки</string>
+    <string name="settings_search_terms_backup">Резервная копия, перенос, новый телефон, сохранить настройки</string>
+    <string name="settings_search_terms_reset">Сброс до заводских настроек, очистка данных</string>
+    <string name="settings_search_terms_problem">Сбой, ошибка, issue на GitHub</string>
+    <string name="settings_search_terms_feedback">Идея, пожелание, запрос функции, контакт</string>
+    <string name="settings_search_terms_about">Исходный код, открытый код, версия</string>
+</resources>

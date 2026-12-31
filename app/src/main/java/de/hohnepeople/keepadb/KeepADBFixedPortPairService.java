@@ -265,6 +265,7 @@ public final class KeepADBFixedPortPairService extends Service {
     private Notification.Builder builder(String text) {
         PendingIntent open = PendingIntent.getActivity(this, NOTIFICATION_ID,
                 new Intent(this, SettingsActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(this,

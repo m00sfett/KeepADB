@@ -93,6 +93,13 @@ final class KeepADBSettingsBackupController {
         activeDialog = null;
     }
 
+    /** Its page was left: closes the dialog and ends an import that was not confirmed yet. */
+    void leave() {
+        readGeneration++;
+        pendingImport = null;
+        if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+    }
+
     AlertDialog getActiveDialog() {
         return activeDialog;
     }
@@ -182,9 +189,7 @@ final class KeepADBSettingsBackupController {
     void startImport() {
         // A new pick supersedes every earlier attempt: its read publishes nothing, and its
         // confirmation (possibly still open behind the picker) is closed and can no longer apply.
-        readGeneration++;
-        pendingImport = null;
-        if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+        leave();
         // "*/*": file managers label a .json file differently (application/json, text/plain,
         // application/octet-stream); the strict parser decides what is a settings file.
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)

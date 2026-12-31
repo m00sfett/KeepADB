@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Instellingen doorzoeken</string>
+    <string name="settings_search_empty">Geen passende instellingen. Probeer een ander woord.</string>
+    <string name="settings_search_show_all">Alle instellingen tonen</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Eerst nodig: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Eerst uitschakelen: %1$s</string>
+    <string name="settings_search_terms_grant">Beveiligde instellingen, WebUSB, browserinstelling</string>
+    <string name="settings_search_terms_computers">RSA-sleutel, ADB-autorisatie, geautoriseerde computers, computerkoppelingen</string>
+    <string name="settings_search_terms_fixed_port">Vaste TCP-poort, permanente poort, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, batterijbesparing, achtergrondlimieten</string>
+    <string name="settings_search_terms_networks">Toegestane lijst, blokkeerlijst, whitelist, blacklist, thuisnetwerk, MAC-adres</string>
+    <string name="settings_search_terms_open_network">Openbare wifi, hotspot, niet versleuteld</string>
+    <string name="settings_search_terms_location">GPS, locatiediensten</string>
+    <string name="settings_search_terms_timer">Aftellen, timer, automatisch uit, tijdslimiet</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, HTTP-verzoek</string>
+    <string name="settings_search_terms_setup">Installatieassistent, uitleg, eerste stappen</string>
+    <string name="settings_search_terms_notification">Statusbalk, doorlopende melding</string>
+    <string name="settings_search_terms_theme">Donkere modus, nachtmodus, lichte modus, kleuren, thema</string>
+    <string name="settings_search_terms_language">Taal, landinstelling, vertaling</string>
+    <string name="settings_search_terms_display">Scherm aanhouden, schermtime-out</string>
+    <string name="settings_search_terms_diagnostics">Logboek, foutrapport, foutdetails</string>
+    <string name="settings_search_terms_backup">Back-up, overzetten, nieuwe telefoon, instellingen opslaan</string>
+    <string name="settings_search_terms_reset">Fabrieksinstellingen, gegevens wissen</string>
+    <string name="settings_search_terms_problem">Crash, fout, GitHub-issue</string>
+    <string name="settings_search_terms_feedback">Idee, wens, functieverzoek, contact</string>
+    <string name="settings_search_terms_about">Broncode, open source, release</string>
+</resources>

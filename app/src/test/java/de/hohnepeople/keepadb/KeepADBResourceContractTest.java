@@ -759,6 +759,8 @@ public class KeepADBResourceContractTest {
         long longWitness = integerWitness;
         result.put("warnings_close", new Object[] {stringWitness});
         result.put("ui_info_details", new Object[] {stringWitness});
+        result.put("settings_search_required_first", new Object[] {stringWitness});
+        result.put("settings_search_turn_off_first", new Object[] {stringWitness});
         result.put("selfpair_done_removable", new Object[] {"AA:BB:CC", "KeepADB"});
         result.put("fixed_port_pair_done", new Object[] {"Check status.", "AA:BB:CC"});
         result.put("fixed_port_status_active", new Object[] {5555});
@@ -784,6 +786,9 @@ public class KeepADBResourceContractTest {
         result.put("profile_fixed_port_skipped_toast", new Object[] {stringWitness});
         result.put("profile_fixed_port_identity_toast", new Object[] {stringWitness});
         result.put("settings_profiles_summary", new Object[] {1, 3});
+        result.put("settings_value_fixed_port", new Object[] {5555});
+        result.put("settings_value_timer_default", new Object[] {stringWitness});
+        result.put("settings_value_privacy", new Object[] {1, 4});
         result.put("onboarding_step_counter", new Object[] {integerWitness, integerWitness});
         result.put("onboarding_pane_title", new Object[] {integerWitness, integerWitness, stringWitness});
         result.put("onboarding_intro_title_new", new Object[] {integerWitness});

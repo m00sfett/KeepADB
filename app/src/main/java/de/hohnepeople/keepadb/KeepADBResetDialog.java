@@ -134,6 +134,16 @@ final class KeepADBResetDialog {
         dialog = null;
     }
 
+    /** Its page was left: like Cancel, but a run goes on and is shown again with its choice. */
+    void leave() {
+        if (KeepADBResetService.status().isActive()) {
+            destroy();
+            cancelling = false;
+        } else {
+            close();
+        }
+    }
+
     /** Back from Android's settings: the state may have changed there. */
     void refresh() {
         if (dialog != null) render();

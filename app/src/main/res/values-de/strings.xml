@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">In Widgets und der Kachel ausblenden</string>
     <string name="privacy_widgets_body">Das Startbildschirm-Widget und die Schnelleinstellungs-Kachel zeigen nur den Zustand, ohne Port oder Adresse.</string>
     <string name="title_settings">Einstellungen</string>
+    <string name="settings_group_connection">Verbindung &amp; Schutz</string>
+    <string name="settings_group_automation">Automatisierung &amp; Integrationen</string>
+    <string name="settings_group_app">App &amp; Hilfe</string>
+    <string name="settings_topic_connection">Verbindung</string>
+    <string name="settings_topic_home">Startseite</string>
+    <string name="settings_topic_appearance">Darstellung</string>
+    <string name="settings_topic_help">Hilfe &amp; Feedback</string>
+    <string name="settings_value_granted">Erlaubt</string>
+    <string name="settings_value_not_allowed">Nicht erlaubt</string>
+    <string name="settings_value_fixed_port">Fester Port %1$d</string>
+    <string name="settings_value_timer_default">Standard: %1$s</string>
+    <string name="settings_value_privacy">%1$d von %2$d an</string>
     <string name="settings_section_general">Allgemein</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; Endpunkt-Synchronisierung</string>
@@ -205,8 +217,6 @@
     <string name="reset_key_deleted">Schlüssel gelöscht. Den Eintrag „KeepADB-reset“ unter den gekoppelten Geräten kannst du jetzt entfernen.</string>
     <string name="reset_key_delete_failed">Der Schlüssel konnte nicht gelöscht werden.</string>
     <string name="reset_key_warning_label">Kopplungsschlüssel für „App zurücksetzen“ ist gespeichert</string>
-    <string name="settings_section_misc">Sonstiges</string>
-    <string name="settings_section_notification">Benachrichtigung</string>
     <string name="settings_hide_notification_toggle">Dauerhafte Benachrichtigung</string>
     <string name="settings_hide_notification_subtext">Zeigt den aktuellen Wifi-ADB-Status und Schnellzugriff in der Benachrichtigungsleiste. Ausschalten blendet nur diese Statusmeldung aus; Keep-Alive, Widgets und die Schnellkachel funktionieren weiter. Ob Verbindungsdetails erscheinen, bestimmt „In Benachrichtigungen ausblenden“ unter „Privatsphäre“; sie können Adressen und WLAN-Namen zeigen.</string>
     <string name="settings_hide_notification_subtext_keepalive">Zeigt den aktuellen Wifi-ADB-Status und Schnellzugriff in der Benachrichtigungsleiste. Ausschalten blendet nur diese Statusmeldung aus; Keep-Alive, Widgets und die Schnellkachel funktionieren weiter. Ob Verbindungsdetails erscheinen, bestimmt „In Benachrichtigungen ausblenden“ unter „Privatsphäre“; sie können Adressen und WLAN-Namen zeigen.\n\nBei aktivem Keep-Alive verlangt Android diese Benachrichtigung für den Vordergrunddienst. Der Schalter ist gesperrt. Nach dem Ausschalten von Keep-Alive gilt wieder deine gespeicherte Auswahl.</string>
@@ -596,8 +606,6 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="home_warning_limited_title">Keep-Alive ist eingeschränkt</string>
     <string name="home_warning_limited_text">Für ein zuverlässiges Keep-Alive fehlen noch Berechtigungen.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Sprache</string>
-    <string name="menu_item_all_settings">Einstellungen</string>
     <string name="shortcut_toggle_short">Wifi-ADB umschalten</string>
     <string name="shortcut_toggle_long">Wifi-ADB ein- oder ausschalten</string>
 

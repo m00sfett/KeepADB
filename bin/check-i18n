@@ -143,7 +143,6 @@ ALLOWLIST = {
     "onboarding_later": {"nl"},                  # "Later" is the correct Dutch word (#761)
     "onboarding_badge_optional": {"de"},         # "Optional" is the correct German word (#767)
     "settings_section_general": {"es"},         # "General" is the correct Spanish word
-    "settings_section_notification": {"fr"},    # "Notification" is the correct French word
     "privacy_switches_title": {"it", "nl"},     # "Privacy" is the established Italian and Dutch word (#904)
     "protection_title": {"fr"},                 # "Protection" is the correct French word (#959)
     "network_decision_ap_label": {"nl", "tl"},  # "Access point (BSSID)": same loanword in nl (#766) and tl (Taglish)

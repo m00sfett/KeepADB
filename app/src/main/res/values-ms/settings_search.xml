@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Cari tetapan</string>
+    <string name="settings_search_empty">Tiada tetapan yang sepadan. Cuba perkataan lain.</string>
+    <string name="settings_search_show_all">Tunjukkan semua tetapan</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Diperlukan dahulu: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Matikan dahulu: %1$s</string>
+    <string name="settings_search_terms_grant">Tetapan selamat, WebUSB, persediaan pelayar</string>
+    <string name="settings_search_terms_computers">Kunci RSA, kebenaran ADB, komputer yang dibenarkan, gandingan komputer</string>
+    <string name="settings_search_terms_fixed_port">Port TCP tetap, port kekal, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, penjimat bateri, had latar belakang, pengoptimuman bateri</string>
+    <string name="settings_search_terms_networks">Senarai benar, senarai sekat, whitelist, blacklist, rangkaian rumah, alamat MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi awam, hotspot, tidak disulitkan</string>
+    <string name="settings_search_terms_location">GPS, perkhidmatan lokasi</string>
+    <string name="settings_search_terms_timer">Kiraan mundur, pemasa, pemasa tidur, mati automatik, had masa</string>
+    <string name="settings_search_terms_webhook">Home Assistant, pelayan, permintaan HTTP</string>
+    <string name="settings_search_terms_setup">Pembantu persediaan, tutorial, langkah pertama</string>
+    <string name="settings_search_terms_notification">Bar status, pemberitahuan berterusan</string>
+    <string name="settings_search_terms_theme">Mod gelap, mod malam, mod cerah, warna, tema</string>
+    <string name="settings_search_terms_language">Bahasa, lokal, terjemahan</string>
+    <string name="settings_search_terms_display">Kekalkan skrin, tamat masa skrin</string>
+    <string name="settings_search_terms_diagnostics">Log, laporan nyahpepijat, butiran ralat</string>
+    <string name="settings_search_terms_backup">Sandaran, pindahkan, telefon baharu, simpan tetapan</string>
+    <string name="settings_search_terms_reset">Tetapan kilang, kosongkan data</string>
+    <string name="settings_search_terms_problem">Ranap, ralat, isu GitHub</string>
+    <string name="settings_search_terms_feedback">Idea, hasrat, permintaan ciri, hubungi</string>
+    <string name="settings_search_terms_about">Kod sumber, sumber terbuka, keluaran</string>
+</resources>

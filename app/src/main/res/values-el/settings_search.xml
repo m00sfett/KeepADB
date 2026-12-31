@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Αναζήτηση ρυθμίσεων</string>
+    <string name="settings_search_empty">Δεν βρέθηκαν ρυθμίσεις. Δοκιμάστε μια άλλη λέξη.</string>
+    <string name="settings_search_show_all">Εμφάνιση όλων των ρυθμίσεων</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Απαιτείται πρώτα: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Απενεργοποιήστε πρώτα: %1$s</string>
+    <string name="settings_search_terms_grant">Ασφαλείς ρυθμίσεις, WebUSB, ρύθμιση προγράμματος περιήγησης</string>
+    <string name="settings_search_terms_computers">Κλειδί RSA, εξουσιοδότηση ADB, εξουσιοδοτημένοι υπολογιστές, συζεύξεις υπολογιστών</string>
+    <string name="settings_search_terms_fixed_port">Σταθερή θύρα TCP, μόνιμη θύρα, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, εξοικονόμηση μπαταρίας, όρια στο παρασκήνιο</string>
+    <string name="settings_search_terms_networks">Λίστα επιτρεπόμενων, λίστα αποκλεισμού, whitelist, blacklist, οικιακό δίκτυο, διεύθυνση MAC</string>
+    <string name="settings_search_terms_open_network">Δημόσιο Wi-Fi, hotspot, χωρίς κρυπτογράφηση</string>
+    <string name="settings_search_terms_location">GPS, υπηρεσίες τοποθεσίας</string>
+    <string name="settings_search_terms_timer">Αντίστροφη μέτρηση, χρονοδιακόπτης, αυτόματη απενεργοποίηση, χρονικό όριο</string>
+    <string name="settings_search_terms_webhook">Home Assistant, διακομιστής, αίτημα HTTP</string>
+    <string name="settings_search_terms_setup">Βοηθός ρύθμισης, οδηγός, πρώτα βήματα</string>
+    <string name="settings_search_terms_notification">Γραμμή κατάστασης, μόνιμη ειδοποίηση</string>
+    <string name="settings_search_terms_theme">Σκούρο θέμα, νυχτερινή λειτουργία, φωτεινό θέμα, χρώματα</string>
+    <string name="settings_search_terms_language">Γλώσσα, τοπικές ρυθμίσεις, μετάφραση</string>
+    <string name="settings_search_terms_display">Διατήρηση ενεργής οθόνης, χρονικό όριο οθόνης</string>
+    <string name="settings_search_terms_diagnostics">Καταγραφή, log, αναφορά σφάλματος, λεπτομέρειες σφάλματος</string>
+    <string name="settings_search_terms_backup">Αντίγραφο ασφαλείας, μεταφορά, νέο τηλέφωνο, αποθήκευση ρυθμίσεων</string>
+    <string name="settings_search_terms_reset">Επαναφορά εργοστασιακών ρυθμίσεων, διαγραφή δεδομένων</string>
+    <string name="settings_search_terms_problem">Κράσιμο, σφάλμα, ζήτημα στο GitHub</string>
+    <string name="settings_search_terms_feedback">Ιδέα, επιθυμία, αίτημα λειτουργίας, επικοινωνία</string>
+    <string name="settings_search_terms_about">Πηγαίος κώδικας, ανοιχτός κώδικας, έκδοση</string>
+</resources>

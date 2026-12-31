@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">搜尋設定</string>
+    <string name="settings_search_empty">沒有符合的設定，請嘗試其他字詞。</string>
+    <string name="settings_search_show_all">顯示所有設定</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">需先完成：%1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">需先關閉：%1$s</string>
+    <string name="settings_search_terms_grant">安全設定，WebUSB，瀏覽器設定</string>
+    <string name="settings_search_terms_computers">RSA 金鑰，ADB 授權，已授權的電腦，已配對的電腦</string>
+    <string name="settings_search_terms_fixed_port">固定 TCP 連接埠，永久連接埠，tcpip</string>
+    <string name="settings_search_terms_battery">Doze，省電模式，背景限制，電池最佳化</string>
+    <string name="settings_search_terms_networks">允許清單，封鎖清單，白名單，黑名單，家用網路，MAC 位址</string>
+    <string name="settings_search_terms_open_network">公共 Wi-Fi，熱點，未加密</string>
+    <string name="settings_search_terms_location">GPS，定位服務</string>
+    <string name="settings_search_terms_timer">倒數計時，計時器，睡眠計時器，自動關閉，時間限制</string>
+    <string name="settings_search_terms_webhook">Home Assistant，伺服器，HTTP 要求</string>
+    <string name="settings_search_terms_setup">設定精靈，教學，入門</string>
+    <string name="settings_search_terms_notification">狀態列，常駐通知</string>
+    <string name="settings_search_terms_theme">深色模式，夜間模式，淺色模式，顏色，主題</string>
+    <string name="settings_search_terms_language">語言，地區設定，翻譯</string>
+    <string name="settings_search_terms_display">保持螢幕開啟，螢幕逾時</string>
+    <string name="settings_search_terms_diagnostics">記錄，除錯報告，錯誤詳情</string>
+    <string name="settings_search_terms_backup">轉移，新手機，儲存設定，備份</string>
+    <string name="settings_search_terms_reset">恢復原廠設定，清除資料</string>
+    <string name="settings_search_terms_problem">當機，錯誤，GitHub 問題</string>
+    <string name="settings_search_terms_feedback">想法，建議，功能要求，聯絡</string>
+    <string name="settings_search_terms_about">原始碼，開放原始碼，版本</string>
+</resources>

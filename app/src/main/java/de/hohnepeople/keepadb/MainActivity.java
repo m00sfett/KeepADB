@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -27,11 +28,8 @@ public class MainActivity extends Activity {
     /** #889: the feedback bar after closing a card goes away by itself, like a snackbar. */
     static final int WARNING_FEEDBACK_TIMEOUT_MS = HomeWarningsController.FEEDBACK_TIMEOUT_MS;
 
-    private static final String STATE_LANGUAGE_PICKER = "main_language_picker_showing";
     private static final String STATE_CONNECT_HELP = "main_connect_help_showing";
-    private AlertDialog activeLanguageSelectionDialog;
     private AlertDialog activeConnectHelpDialog;
-    private KeepADBSettingsMenu settingsMenu;
 
     private Switch toggle;
     private Switch keepAliveToggle;
@@ -109,7 +107,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void showToggleError(KeepADB.ToggleResult result) {
-                showToggleErrorToast(result);
+                showToggleErrorToast(MainActivity.this, result);
             }
 
             @Override
@@ -120,10 +118,10 @@ public class MainActivity extends Activity {
         endpointSection = new HomeEndpointSection(this, this::refresh);
         webhookCard = new HomeWebhookCard(this);
         warnings = new HomeWarningsController(this, this::refresh, endpointSection::isSurfaceActive);
-        settingsMenu = KeepADBSettingsMenu.forHome(this, findViewById(R.id.btn_open_settings));
         // #941: tap masks or shows this screen, long press opens the privacy switches.
         KeepADBPrivacyToggle.bind(this, this::refreshUiAndComponents);
-        findViewById(R.id.btn_open_settings).setOnClickListener(v -> settingsMenu.show());
+        findViewById(R.id.btn_open_settings).setOnClickListener(
+                v -> startActivity(new Intent(this, SettingsActivity.class)));
         warnings.restore(savedInstanceState);
 
         // #764: no setup cards here any more. What is missing is shown as a warning (see
@@ -134,48 +132,15 @@ public class MainActivity extends Activity {
         toggle.setOnClickListener(v -> requestMainSwitchChange());
 
         keepAliveToggle.setOnClickListener(v -> {
-            boolean wantKeepAlive = keepAliveToggle.isChecked();
-            KeepADBDiagnostics.event(this, "user_action", "app", wantKeepAlive ? "enable" : "disable", "keep_alive_toggle");
-            KeepADBPreferences.setKeepAliveEnabled(this, wantKeepAlive);
-            // #582: an unreadable current state must not be treated as "off, so enable it" -- that
-            // is exactly the automatic write this branch exists to gate. Only a positively known
-            // "off" triggers it; an unknown read simply skips this immediate enable, same as the
-            // other Keep-Alive/service paths that make automatic writes.
-            Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(this, "app");
-            if (wantKeepAlive && KeepADBService.isWifiConnected(this)
-                    && adbEnabledOrNull != null && !adbEnabledOrNull) {
-                // #577: "Keep-Alive ON" means "keep it alive wherever that's permitted", not
-                // "switch it on right here regardless of trust" -- so this immediate enable now
-                // shares the automatic-enable guard the service itself re-checks
-                // (KeepADBService#isAutoEnableStillPermittedIgnoringBackoff: Keep-Alive, Wi-Fi and
-                // trust, minus the #496 backoff, see #680 below) instead of a second, parallel
-                // trust check. On an untrusted network this falls through to the same trust-prompt path
-                // the automatic recheck already uses, rather than writing immediately. The main
-                // switch, tile and widget are untouched and keep writing without this gate (#245).
-                // #680: deliberately switching Keep-Alive on is a user intent, so it overrides an
-                // active #496 recovery backoff (which only throttles automatic retries), like the
-                // trust prompt's "allow" (#670); Keep-Alive, Wi-Fi and trust must still hold.
-                if (KeepADBService.isAutoEnableStillPermittedIgnoringBackoff(this)) {
-                    KeepADB.ToggleResult result = KeepADB.setEnabled(this, true, "app");
-                    if (!result.isSuccess()) {
-                        showToggleErrorToast(result);
-                    }
-                } else if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(this)) {
-                    KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(this);
-                }
-            }
-            KeepADBService.sync(this);
-            KeepADBWidget.refreshAll(this);
-            KeepADBEndpointCoordinator.refresh(this);
+            KeepADB.ToggleResult result = KeepAliveSwitch.apply(this, keepAliveToggle.isChecked());
+            if (result != null && !result.isSuccess()) showToggleErrorToast(this, result);
             refresh();
         });
 
-        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_LANGUAGE_PICKER, false)) {
-            showLanguageSelectionDialog();
-        }
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             showConnectHelp();
         }
+        SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
     }
 
     /** #952: how to connect a new computer; the dialog survives a rotation. */
@@ -206,32 +171,16 @@ public class MainActivity extends Activity {
         KeepADB.ToggleResult result = KeepADB.setEnabled(this, want, "app");
         if (!result.isSuccess()) {
             toggle.setChecked(!want);
-            showToggleErrorToast(result);
+            showToggleErrorToast(this, result);
         }
         KeepADBService.sync(this);
         refreshUiAndComponents();
-    }
-
-    void showLanguageSelectionDialog() {
-        if (activeLanguageSelectionDialog != null && activeLanguageSelectionDialog.isShowing()) return;
-        AlertDialog picker = KeepADBLanguagePicker.create(this);
-        activeLanguageSelectionDialog = picker;
-        picker.setOnDismissListener(dialog -> {
-            if (activeLanguageSelectionDialog == dialog) activeLanguageSelectionDialog = null;
-        });
-        picker.show();
-    }
-
-    void openSetupAssistant() {
-        startActivity(OnboardingActivity.fullIntent(this));
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (warnings != null) warnings.save(outState);
         super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_LANGUAGE_PICKER,
-                activeLanguageSelectionDialog != null && activeLanguageSelectionDialog.isShowing());
         outState.putBoolean(STATE_CONNECT_HELP,
                 activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing());
     }
@@ -239,21 +188,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (warnings != null) warnings.destroy();
-        if (settingsMenu != null) {
-            settingsMenu.dismiss();
-            settingsMenu = null;
-        }
-        if (activeLanguageSelectionDialog != null) activeLanguageSelectionDialog.dismiss();
         if (timerSection != null) timerSection.dismissChoice(); // #1220
-        activeLanguageSelectionDialog = null;
         if (statusController != null) statusController.destroy();
         if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
         activeConnectHelpDialog = null;
         super.onDestroy();
-    }
-
-    KeepADBSettingsMenu getSettingsMenu() {
-        return settingsMenu;
     }
 
     /** Test hook (#1047): the mute choice while it is open, or null. */
@@ -521,15 +460,17 @@ public class MainActivity extends Activity {
      * granted and the Settings.Global write itself was rejected (#309). Report the two causes
      * separately so a rejected write is visible instead of being disguised as a setup problem.
      */
-    private void showToggleErrorToast(KeepADB.ToggleResult result) {
+    static void showToggleErrorToast(android.content.Context context,
+                                     KeepADB.ToggleResult result) {
         // #795: the cause comes from the toggle result instead of a second permission read.
         // #817: every permission cause (also a SecurityException) points at the grant.
         if (result.isPermissionFailure()) {
-            Toast.makeText(this, getString(R.string.permission_error_toast, KeepADB.grantTarget(this)),
+            Toast.makeText(context, context.getString(R.string.permission_error_toast,
+                            KeepADB.grantTarget(context)),
                     Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(this, getString(R.string.toggle_failed_toast), Toast.LENGTH_LONG).show();
+        Toast.makeText(context, R.string.toggle_failed_toast, Toast.LENGTH_LONG).show();
     }
 
     private static boolean safeBooleanExtra(android.content.Intent intent, String name,

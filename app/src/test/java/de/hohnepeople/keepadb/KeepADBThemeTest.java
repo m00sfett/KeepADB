@@ -242,13 +242,12 @@ public class KeepADBThemeTest {
 
     @Test
     @Config(sdk = 30, qualifiers = "notnight")
-    public void onAndroid11SettingsRedrawsAtOnceAndKeepsInputCardsAndFocus() {
+    public void onAndroid11SettingsRedrawsAtOnceAndKeepsInputPageAndFocus() {
         KeepADBPreferences.setThemeMode(context, KeepADBThemeMode.DARK);
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity before = controller.get();
-        before.findViewById(R.id.settings_webhook_header).performClick();
-        before.findViewById(R.id.settings_misc_header).performClick();
+        before.openTopic("appearance");
         ((EditText) before.findViewById(R.id.settings_webhook_url)).setText("https://half.exam");
         assertTrue(before.findViewById(R.id.theme_light).requestFocus());
 
@@ -259,7 +258,7 @@ public class KeepADBThemeTest {
         assertEquals(LIGHT_BASE, base(after));
         assertEquals("https://half.exam",
                 ((EditText) after.findViewById(R.id.settings_webhook_url)).getText().toString());
-        assertEquals(View.VISIBLE, after.findViewById(R.id.settings_misc_body).getVisibility());
+        assertEquals("appearance", after.currentTopic());
         assertTrue(after.findViewById(R.id.theme_light).isFocused());
         assertTrue(((RadioButton) after.findViewById(R.id.theme_light)).isChecked());
         assertEquals("redrawing chooses nothing", "light", prefs().getString("app_theme", null));
