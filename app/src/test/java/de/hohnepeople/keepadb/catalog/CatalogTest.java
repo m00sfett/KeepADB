@@ -109,6 +109,20 @@ public class CatalogTest {
         assertRejected(entry("t.a", COPY), entry("t.b", COPY).requires("t.a"));
     }
 
+    @Test
+    public void rejectsPrerequisitesThatRequireEachOther() {
+        Catalog.Condition no = c -> false;
+        // Two ways to the same prerequisite are fine.
+        new Catalog(new Catalog.Group("g", 0, new Catalog.Topic("t", 0,
+                entry("t.a", COPY).satisfiedWhen(no),
+                entry("t.b", COPY).satisfiedWhen(no).requires("t.a"),
+                entry("t.c", COPY).requires("t.a", "t.b"))));
+        assertRejected(entry("t.a", COPY).satisfiedWhen(no).requires("t.a"));
+        assertRejected(entry("t.a", COPY).satisfiedWhen(no).requires("t.c"),
+                entry("t.b", COPY).satisfiedWhen(no).requires("t.a"),
+                entry("t.c", COPY).satisfiedWhen(no).requires("t.b"));
+    }
+
     private static void assertRejected(Catalog.Entry... entries) {
         assertThrows(IllegalArgumentException.class, () -> new Catalog(
                 new Catalog.Group("g", 0, new Catalog.Topic("t", 0, entries))));

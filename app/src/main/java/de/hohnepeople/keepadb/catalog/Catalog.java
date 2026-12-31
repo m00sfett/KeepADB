@@ -6,10 +6,12 @@ import android.content.Intent;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -98,7 +100,10 @@ public final class Catalog {
             return this;
         }
 
-        /** Hides the entry while no action of the user could make it usable, e.g. an old Android. */
+        /**
+         * When the control can be used once everything required is satisfied. False hides the entry,
+         * e.g. on an old Android or while there is nothing to act on.
+         */
         public Entry availableWhen(Condition condition) {
             available = condition;
             return this;
@@ -117,7 +122,10 @@ public final class Catalog {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<Entry, Topic> topics = new HashMap<>();
 
-    /** Fails on a duplicate, misplaced or unresolvable ID, so a broken registration never ships. */
+    /**
+     * Fails on a duplicate, misplaced or unresolvable ID and on entries that require each other, so
+     * a broken registration never ships.
+     */
     public Catalog(Group... groups) {
         this.groups = List.of(groups);
         for (Group group : groups) {
@@ -137,6 +145,13 @@ public final class Catalog {
                 }
             }
         }
+        for (Entry entry : entries.values()) rejectCycle(entry, new HashSet<>());
+    }
+
+    private void rejectCycle(Entry entry, Set<Entry> path) {
+        if (!path.add(entry)) throw new IllegalArgumentException(entry.id + " requires itself");
+        for (String id : entry.requires) rejectCycle(entries.get(id), path);
+        path.remove(entry);
     }
 
     /** The entry with this ID, or null: a stored ID may be gone after an update. */

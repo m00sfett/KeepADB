@@ -4,12 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Activity;
 import android.app.Application;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -18,6 +20,8 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +41,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -46,6 +51,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 import de.hohnepeople.keepadb.catalog.Catalog;
 
@@ -60,9 +66,10 @@ public class KeepADBSettingsCatalogTest {
     /** The approved table of the UI specification, section 5. IDs may be stored, so they stay. */
     private static final Map<String, List<String>> TOPICS = new LinkedHashMap<>();
     static {
-        TOPICS.put("connection", List.of("grant", "keep_grants", "reset_key", "pair_computer",
-                "pairing_expiry", "developer_options", "fixed_port", "fixed_port_number",
-                "fixed_port_pair", "fixed_port_activate", "fixed_port_delete"));
+        TOPICS.put("connection", List.of("grant", "wifi_adb", "endpoint", "copy_connect",
+                "keep_grants", "reset_key", "pair_computer", "pairing_expiry",
+                "developer_options", "fixed_port", "fixed_port_number", "fixed_port_pair",
+                "fixed_port_activate", "fixed_port_delete"));
         TOPICS.put("keep_alive", List.of("switch", "force", "battery"));
         TOPICS.put("protection", List.of("current_network", "level", "networks", "location",
                 "background", "untrusted_shutdown", "open_network_shutdown", "security_check"));
@@ -85,6 +92,17 @@ public class KeepADBSettingsCatalogTest {
     @Before
     public void setUp() {
         app = RuntimeEnvironment.getApplication();
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
+        KeepADBTimer.setClockForTesting(new KeepADBForceTestSupport.TestClock());
+    }
+
+    @After
+    public void tearDown() {
+        KeepADBTimer.resetForTesting();
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(null);
+        KeepADBEndpointCoordinator.seedEndpointForTesting(null, 0, 0);
+        KeepADBEndpointCoordinator.resetForTesting();
+        KeepADB.resetForTesting(app);
     }
 
     private static List<Catalog.Topic> topics() {
@@ -114,9 +132,28 @@ public class KeepADBSettingsCatalogTest {
                 .putBoolean("register_webhook_enabled", true)
                 .putString("register_webhook_last_endpoint", "192.168.77.12:41234")
                 .putBoolean("fixed_port_enabled", true)
+                .putBoolean("fixed_port_risk_confirmed", true)
                 .putBoolean("fixed_port_paired", true)
                 .putString("reset_key_fingerprint", "9C:4E:77")
                 .commit();
+        // Home checks a known address in the background and would drop this unreachable one.
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(worker -> { });
+        KeepADBEndpointCoordinator.seedEndpointForTesting(
+                "192.0.2.10", 40123, System.currentTimeMillis());
+    }
+
+    /** The few controls that a fully configured app hides or locks, each in its own state. */
+    private void configureFor(String id) {
+        configureEverything();
+        prefs().edit().remove("timer_state")
+                .putBoolean("fixed_port_paired", !id.equals("connection.fixed_port_pair"))
+                .putBoolean("fixed_port_enabled", !id.equals("connection.fixed_port_number"))
+                // Keep-Alive locks this switch; its row then says why.
+                .putBoolean("keep_alive_enabled", !id.equals("notifications.persistent"))
+                .commit();
+        if (id.equals("timer.extend") || id.equals("timer.remove")) {
+            KeepADBTimer.start(app, KeepADBTimer.Duration.MINUTES_30, "test");
+        }
     }
 
     // Mapping
@@ -149,40 +186,229 @@ public class KeepADBSettingsCatalogTest {
     // Destinations
 
     /**
-     * Opens each destination for real. With the prerequisites met, its control must exist and be
-     * visible, so an ID that points to the wrong page or into a closed card fails here.
+     * Opens each destination for real, in a state in which the catalog calls it usable. Its control
+     * must then be visible and enabled, so an ID that points to the wrong page, into a closed card
+     * or to a locked control fails here.
      */
     @Test
     public void everyDestinationShowsItsControl() {
-        configureEverything();
-        // These controls only exist in a state that excludes the one above.
-        Set<String> otherState = Set.of("timer.extend", "timer.remove",
-                "connection.fixed_port_pair");
         // shortcut: 1.18.0 has no link that opens the backup card, so only the control itself is
         // checked; drop this once the topic pages open entries by ID.
         Set<String> closedCard = Set.of("diagnostics.backup_export", "diagnostics.backup_import");
         List<String> wrong = new ArrayList<>();
         assertFalse(entries().isEmpty());
         for (Catalog.Entry entry : entries()) {
+            configureFor(entry.id);
+            if (!usable(entry)) wrong.add(entry.id + ": not usable in its own state");
             Intent intent = entry.page.intent(app);
             assertNotNull(entry.id, app.getPackageManager().resolveActivity(intent, 0));
+            ActivityController<? extends Activity> controller = open(entry);
             if (entry.anchorId == 0) {
-                assertNotNull(entry.id + " names no target",
-                        intent.getStringExtra(OnboardingActivity.EXTRA_FOCUS_ITEM));
-                continue;
-            }
-            ActivityController<? extends Activity> controller =
-                    Robolectric.buildActivity(activityClass(intent), intent).setup();
-            View anchor = controller.get().findViewById(entry.anchorId);
-            if (anchor == null) {
+                if (!targetRowText(controller.get()).contains(rowTitle(entry))) {
+                    wrong.add(entry.id + ": its row is not the target");
+                }
+            } else if (controller.get().findViewById(entry.anchorId) == null) {
                 wrong.add(entry.id + ": missing");
-            } else if (!otherState.contains(entry.id) && !closedCard.contains(entry.id)
-                    && !anchor.isShown()) {
-                wrong.add(entry.id + ": not visible");
+            } else if (!closedCard.contains(entry.id) && !isOperable(controller, entry)) {
+                wrong.add(entry.id + ": not visible or locked");
             }
             controller.pause().stop().destroy();
         }
         assertEquals(List.of(), wrong);
+    }
+
+    private boolean usable(Catalog.Entry entry) {
+        return entry.isAvailable(app) && CATALOG.unmetPrerequisite(app, entry) == null;
+    }
+
+    private static ActivityController<? extends Activity> open(Catalog.Entry entry) {
+        Intent intent = entry.page.intent(RuntimeEnvironment.getApplication());
+        ActivityController<? extends Activity> controller =
+                Robolectric.buildActivity(activityClass(intent), intent).setup();
+        ShadowLooper.idleMainLooper();
+        return controller;
+    }
+
+    private static boolean isOperable(ActivityController<? extends Activity> controller,
+            Catalog.Entry entry) {
+        View anchor = controller.get().findViewById(entry.anchorId);
+        return anchor.isShown() && anchor.isEnabled();
+    }
+
+    /**
+     * The permission rows have no ID of their own. The page makes exactly the one the intent names
+     * focusable by touch, so that is the row a result leads to.
+     */
+    private static String targetRowText(Activity activity) {
+        StringBuilder text = new StringBuilder();
+        appendTargetRow(activity.findViewById(android.R.id.content), text);
+        return text.toString();
+    }
+
+    private static void appendTargetRow(View view, StringBuilder text) {
+        if (view instanceof LinearLayout && view.isFocusableInTouchMode()) {
+            appendText(view, text);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) appendTargetRow(group.getChildAt(i), text);
+        }
+    }
+
+    private static void appendText(View view, StringBuilder text) {
+        if (view instanceof TextView) text.append(((TextView) view).getText()).append('\n');
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) appendText(group.getChildAt(i), text);
+        }
+    }
+
+    private String rowTitle(Catalog.Entry entry) {
+        return app.getString(entry.id.equals("notifications.permission")
+                ? R.string.notification_permission_panel_title : entry.titleRes);
+    }
+
+    /** The fixed-port card is the reference: the catalog offers exactly what it lets one tap. */
+    @Test
+    public void fixedPortEntriesMatchTheCardInEveryState() {
+        configureEverything();
+        List<String> wrong = new ArrayList<>();
+        for (int bits = 0; bits < 64; bits++) {
+            boolean wifiAdb = (bits & 32) != 0;
+            KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(wifiAdb));
+            prefs().edit().putBoolean("fixed_port_enabled", (bits & 1) != 0)
+                    .putBoolean("fixed_port_paired", (bits & 2) != 0)
+                    .putString("fixed_port_last_reason", (bits & 4) != 0 ? "NEEDS_REPAIR" : null)
+                    .putBoolean("fixed_port_may_be_open", (bits & 8) != 0)
+                    .putString("fixed_port_last_status", (bits & 16) != 0 ? "ACTIVE" : null)
+                    .commit();
+            ActivityController<? extends Activity> card =
+                    open(CATALOG.entry("connection.fixed_port"));
+            for (String part : new String[]{"", "_number", "_pair", "_activate", "_delete"}) {
+                Catalog.Entry entry = CATALOG.entry("connection.fixed_port" + part);
+                if (isOperable(card, entry) != usable(entry)) {
+                    wrong.add(entry.id + " enabled=" + (bits & 1) + " paired=" + (bits >> 1 & 1)
+                            + " repair=" + (bits >> 2 & 1) + " mayBeOpen=" + (bits >> 3 & 1)
+                            + " active=" + (bits >> 4 & 1) + " wifiAdb=" + wifiAdb);
+                }
+            }
+            card.pause().stop().destroy();
+        }
+        assertEquals(List.of(), wrong);
+    }
+
+    @Test
+    public void activatingAPairedPortNamesTheSwitchThenWifiAdb() {
+        configureEverything();
+        Catalog.Entry activate = CATALOG.entry("connection.fixed_port_activate");
+        prefs().edit().putBoolean("fixed_port_enabled", false).commit();
+        assertSame(CATALOG.entry("connection.fixed_port"),
+                CATALOG.unmetPrerequisite(app, activate));
+        prefs().edit().putBoolean("fixed_port_enabled", true).commit();
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        assertNotNull(CATALOG.unmetPrerequisite(app, activate));
+        assertEquals("connection.wifi_adb", CATALOG.unmetPrerequisite(app, activate).id);
+        KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
+        assertNull("an unreadable state blocks nothing", CATALOG.unmetPrerequisite(app, activate));
+        assertFound(language("en"), "65535", "connection.fixed_port");
+    }
+
+    /** A profile needs the confirmed risk and the paired key, but not the switch itself. */
+    @Test
+    public void theProfileOptionMatchesTheProfilePage() {
+        for (int bits = 0; bits < 4; bits++) {
+            configureEverything();
+            prefs().edit().putBoolean("fixed_port_paired", (bits & 1) != 0)
+                    .putBoolean("fixed_port_enabled", (bits & 2) != 0).commit();
+            ActivityController<ProfileActivity> page = Robolectric.buildActivity(
+                    ProfileActivity.class, ProfileActivity.intent(app, 1, false)).setup();
+            assertEquals("paired and enabled: " + bits,
+                    page.get().findViewById(R.id.profile_fixed_port).isEnabled(),
+                    usable(CATALOG.entry("profiles.fixed_port")));
+            page.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void timerEntriesMatchHomeWhetherOrNotATimerRuns() {
+        configureEverything();
+        assertTimerMatchesHome("timer.start");
+        KeepADBTimer.start(app, KeepADBTimer.Duration.MINUTES_30, "test");
+        assertTimerMatchesHome("timer.extend", "timer.remove");
+        KeepADBTimer.start(app, KeepADBTimer.Duration.HOURS_24, "test");
+        assertTimerMatchesHome("timer.remove");
+    }
+
+    private void assertTimerMatchesHome(String... expected) {
+        List<String> shown = new ArrayList<>();
+        List<String> offered = new ArrayList<>();
+        for (String id : new String[]{"timer.start", "timer.extend", "timer.remove"}) {
+            Catalog.Entry entry = CATALOG.entry(id);
+            ActivityController<? extends Activity> home = open(entry);
+            if (isOperable(home, entry)) shown.add(id);
+            if (usable(entry)) offered.add(id);
+            home.pause().stop().destroy();
+        }
+        assertEquals("on Home", List.of(expected), shown);
+        assertEquals("in the catalog", List.of(expected), offered);
+    }
+
+    /** #951: the row stays, copying needs a found address; masking changes only what is shown. */
+    @Test
+    public void theEndpointIsFoundAndCopyingNeedsAnAddress() {
+        for (boolean masked : new boolean[]{false, true}) {
+            configureEverything();
+            KeepADBPreferences.setAppPrivacyEnabled(app, masked);
+            assertCopyMatchesHome(true);
+            for (String secret : new String[]{"192.0.2", "192.*", "40123"}) {
+                assertEquals(secret, List.of(), search(app, secret));
+            }
+            KeepADBEndpointCoordinator.seedEndpointForTesting(null, 0, 0);
+            assertCopyMatchesHome(false);
+        }
+        configureEverything();
+        shadowOf(app).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertCopyMatchesHome(false);
+        assertNull("nothing copies by itself",
+                app.getSystemService(ClipboardManager.class).getPrimaryClip());
+    }
+
+    private void assertCopyMatchesHome(boolean expected) {
+        Catalog.Entry copy = CATALOG.entry("connection.copy_connect");
+        Catalog.Entry row = CATALOG.entry("connection.endpoint");
+        assertNotNull("the endpoint row is indexed", row);
+        assertNotNull("the copy action is indexed", copy);
+        ActivityController<? extends Activity> home = open(copy);
+        assertEquals("a tap on the row copies", expected,
+                home.get().findViewById(copy.anchorId).hasOnClickListeners());
+        assertEquals(expected, usable(copy));
+        assertTrue("the row itself stays", usable(row) && isOperable(home, row));
+        assertFound(language("en"), "adb connect", "connection.endpoint");
+        assertEquals(expected, search(language("en"), "adb connect")
+                .contains("connection.copy_connect"));
+        home.pause().stop().destroy();
+    }
+
+    @Test
+    @Config(sdk = {30, 32})
+    public void olderAndroidHasNoNotificationPermission() {
+        Catalog.Entry entry = CATALOG.entry("notifications.permission");
+        ActivityController<? extends Activity> page = open(entry);
+        assertEquals("the page has no such row", "", targetRowText(page.get()));
+        page.pause().stop().destroy();
+        assertFalse(entry.isAvailable(app));
+        assertFalse(search(app, app.getString(entry.titleRes)).contains(entry.id));
+    }
+
+    @Test
+    @Config(sdk = {33, 34})
+    public void theNotificationPermissionOpensItsRowFromAndroid13() {
+        Catalog.Entry entry = CATALOG.entry("notifications.permission");
+        assertTrue(entry.isAvailable(app));
+        ActivityController<? extends Activity> page = open(entry);
+        String row = targetRowText(page.get());
+        assertTrue(row, row.contains(rowTitle(entry))
+                && row.contains(app.getString(entry.titleRes)));
+        page.pause().stop().destroy();
     }
 
     @SuppressWarnings("unchecked")
@@ -408,6 +634,7 @@ public class KeepADBSettingsCatalogTest {
     public void dependentEntriesNameTheirPrerequisiteUntilItIsMet() {
         Map<String, String> expected = new HashMap<>();
         expected.put("connection.pairing_expiry", "connection.grant");
+        expected.put("connection.wifi_adb", "connection.grant");
         expected.put("connection.fixed_port_pair", "connection.fixed_port");
         expected.put("connection.fixed_port_activate", "connection.fixed_port");
         expected.put("keep_alive.switch", "connection.grant");
@@ -450,10 +677,11 @@ public class KeepADBSettingsCatalogTest {
 
     @Test
     public void entriesWithoutAnythingToActOnAreUnavailable() {
-        assertEquals(Set.of("connection.reset_key", "connection.fixed_port_delete",
+        assertEquals(Set.of("connection.copy_connect", "connection.reset_key", "connection.fixed_port_delete",
                 "timer.extend", "timer.remove", "webhook.copy_endpoint"), unavailable());
         configureEverything();
-        assertEquals("a paired port needs no pairing", Set.of("connection.fixed_port_pair",
+        assertEquals("an enabled port is locked, a paired one needs no pairing", Set.of(
+                "connection.fixed_port_number", "connection.fixed_port_pair",
                 "timer.extend", "timer.remove"), unavailable());
     }
 

@@ -20,6 +20,7 @@ import de.hohnepeople.keepadb.selfpair.FixedPortResult;
  */
 final class KeepADBSettingsCatalog {
     private static final String GRANT = "connection.grant";
+    private static final String WIFI_ADB = "connection.wifi_adb";
     private static final String FIXED_PORT = "connection.fixed_port";
     private static final String FIXED_PORT_PAIR = "connection.fixed_port_pair";
     private static final String KEEP_ALIVE = "keep_alive.switch";
@@ -50,6 +51,20 @@ final class KeepADBSettingsCatalog {
                                 R.string.setup_body, R.string.selfpair_start_button,
                                 R.string.onboarding_perm_browser_toggle)
                         .satisfiedWhen(KeepADB::hasPermission),
+                new Entry(WIFI_ADB, R.string.toggle_label, KeepADBSettingsCatalog::main, R.id.toggle)
+                        .describedBy(R.string.toggle_subtext)
+                        .requires(GRANT)
+                        .satisfiedWhen(KeepADBSettingsCatalog::isWifiAdbNotOff),
+                new Entry("connection.endpoint", R.string.notification_channel_name,
+                        KeepADBSettingsCatalog::main, R.id.endpoint_row)
+                        .describedBy(R.string.endpoint_copy_action, R.string.endpoint_searching,
+                                R.string.endpoint_unavailable),
+                // The row copies on a tap only while Home knows an address; Home forgets it without
+                // the grant.
+                new Entry("connection.copy_connect", R.string.endpoint_copy_action,
+                        KeepADBSettingsCatalog::main, R.id.endpoint_row)
+                        .availableWhen(context -> KeepADB.hasPermission(context)
+                                && KeepADBEndpointCoordinator.snapshot().host != null),
                 permission("connection.keep_grants", R.string.onboarding_perm_unused_title,
                         KeepADBOnboarding.ITEM_UNUSED_APP)
                         .describedBy(R.string.onboarding_perm_unused_body),
@@ -71,11 +86,15 @@ final class KeepADBSettingsCatalog {
                         .describedBy(R.string.pairing_timeout_revoke_hint),
                 new Entry(FIXED_PORT, R.string.fixed_port_toggle, fixedPort,
                         R.id.settings_fixed_port_toggle)
-                        .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_subtext)
+                        .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_subtext,
+                                R.string.fixed_port_port_label)
                         .satisfiedWhen(KeepADBPreferences::isFixedPortEnabled),
                 new Entry("connection.fixed_port_number", R.string.fixed_port_port_label, fixedPort,
                         R.id.settings_fixed_port_port)
-                        .describedBy(R.string.fixed_port_section_title),
+                        .describedBy(R.string.fixed_port_section_title)
+                        // Locked while the port is in use; the switch above it is found instead.
+                        .availableWhen(context -> !KeepADBPreferences.isFixedPortEnabled(context)
+                                && !KeepADBFixedPort.portMayBeOpen(context)),
                 new Entry(FIXED_PORT_PAIR, R.string.fixed_port_pair, fixedPort,
                         R.id.settings_fixed_port_pair)
                         .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_repair)
@@ -87,8 +106,9 @@ final class KeepADBSettingsCatalog {
                 new Entry("connection.fixed_port_activate", R.string.fixed_port_activate, fixedPort,
                         R.id.settings_fixed_port_activate)
                         .describedBy(R.string.fixed_port_section_title)
-                        .requires(FIXED_PORT_PAIR)
-                        .availableWhen(context -> !KeepADBFixedPort.isActive(context)),
+                        .requires(FIXED_PORT, FIXED_PORT_PAIR, WIFI_ADB)
+                        .availableWhen(context -> !KeepADBFixedPort.isActive(context)
+                                && !KeepADBFixedPort.isActivating()),
                 new Entry("connection.fixed_port_delete", R.string.fixed_port_delete, fixedPort,
                         R.id.settings_fixed_port_delete)
                         .describedBy(R.string.fixed_port_section_title)
@@ -164,7 +184,8 @@ final class KeepADBSettingsCatalog {
                 new Entry("timer.start", R.string.timer_action_open, KeepADBSettingsCatalog::main,
                         R.id.timer_start)
                         .describedBy(TIMER_DURATIONS)
-                        .requires(GRANT),
+                        .requires(GRANT)
+                        .availableWhen(context -> KeepADBTimer.status(context) == null),
                 new Entry("timer.extend", R.string.notification_action_extend,
                         KeepADBSettingsCatalog::main, R.id.timer_extend)
                         .availableWhen(context -> {
@@ -276,6 +297,7 @@ final class KeepADBSettingsCatalog {
 
     private static Topic notifications() {
         return new Topic("notifications", R.string.notification_permission_panel_title,
+                // Keep-Alive locks this switch while it is on; the row itself says so.
                 new Entry("notifications.persistent", R.string.settings_hide_notification_toggle,
                         settings(SettingsActivity.EXTRA_FOCUS_MISC),
                         R.id.settings_hide_notification_toggle)
@@ -284,7 +306,9 @@ final class KeepADBSettingsCatalog {
                 permission("notifications.permission",
                         R.string.notification_permission_request_button,
                         KeepADBOnboarding.ITEM_NOTIFICATIONS)
-                        .describedBy(R.string.notification_permission_panel_body));
+                        .describedBy(R.string.notification_permission_panel_body)
+                        .availableWhen(
+                                context -> OnboardingPermissions.hasNotificationPermission()));
     }
 
     private static Topic privacy() {
@@ -355,6 +379,14 @@ final class KeepADBSettingsCatalog {
                 new Entry("help.about", R.string.settings_section_version, settings(null),
                         R.id.settings_version_panel)
                         .describedBy(R.string.settings_license_line));
+    }
+
+    /**
+     * Only a positively known "off" counts, like on the fixed-port card (#1141). Changes nothing;
+     * a refused read is reported to the diagnostics like everywhere else (#582, throttled).
+     */
+    private static boolean isWifiAdbNotOff(Context context) {
+        return !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(context, "settings_catalog"));
     }
 
     private static Intent main(Context context) {
