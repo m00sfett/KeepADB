@@ -13,3 +13,5 @@ Zur Erkennung der Zugangspunkte verlangt Android die Berechtigung für den genau
 Einrichtung
 
 Ab Android 11, ohne Root. Erteile einmalig die Berechtigung WRITE_SECURE_SETTINGS. Der Assistent führt dich direkt auf dem Smartphone durch die Kopplung. Alternativ geht es am Computer per WebUSB unter https://keepadb.roteson.de/setup oder per ADB über USB.
+
+Du kannst Fehlerberichte, Übersetzungshinweise und Vorschläge ohne GitHub-Konto über https://keepadb.roteson.de/feedback senden.

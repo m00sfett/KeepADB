@@ -13,3 +13,5 @@ Aby rozpoznać punkty dostępu, Android wymaga uprawnienia do dokładnej lokaliz
 Konfiguracja
 
 Od Androida 11, bez roota. Nadaj jednorazowo uprawnienie WRITE_SECURE_SETTINGS przez parowanie w kreatorze na telefonie, WebUSB na https://keepadb.roteson.de/setup lub ADB przez USB.
+
+Możesz wysyłać zgłoszenia błędów, uwagi do tłumaczenia i sugestie bez konta GitHub pod adresem https://keepadb.roteson.de/feedback.

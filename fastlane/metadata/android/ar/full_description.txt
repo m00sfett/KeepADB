@@ -13,3 +13,5 @@
 الإعداد
 
 يتطلب Android 11 أو أحدث ولا يحتاج إلى صلاحيات الروت. امنح إذن WRITE_SECURE_SETTINGS مرة واحدة عبر الاقتران بمساعدة معالج الإعداد على الهاتف، أو عبر WebUSB على https://keepadb.roteson.de/setup أو باستخدام ADB عبر USB.
+
+يمكنك إرسال تقارير الأخطاء وملاحظات الترجمة والاقتراحات دون حساب GitHub عبر https://keepadb.roteson.de/feedback.

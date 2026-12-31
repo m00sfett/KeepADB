@@ -13,3 +13,5 @@ Android에서 액세스 포인트를 식별하려면 정확한 위치 권한이 
 설정
 
 Android 11 이상에서 루팅 없이 사용하세요. 휴대전화의 설정 마법사에서 페어링하거나 컴퓨터에서 https://keepadb.roteson.de/setup 의 WebUSB 또는 USB를 통한 ADB로 WRITE_SECURE_SETTINGS 권한을 한 번만 부여하세요.
+
+GitHub 계정 없이도 버그 리포트, 번역 참고 사항, 제안을 다음 주소로 보내실 수 있습니다: https://keepadb.roteson.de/feedback.

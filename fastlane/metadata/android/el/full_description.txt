@@ -13,3 +13,5 @@
 Ρύθμιση
 
 Android 11 ή νεότερο, χωρίς root. Εκχωρήστε το WRITE_SECURE_SETTINGS μία φορά με σύζευξη στο τηλέφωνο μέσω του βοηθού ρύθμισης, μέσω WebUSB στη διεύθυνση https://keepadb.roteson.de/setup ή με ADB μέσω USB.
+
+Μπορείτε να στείλετε αναφορές σφαλμάτων, σημειώσεις μετάφρασης και προτάσεις χωρίς λογαριασμό GitHub στη διεύθυνση https://keepadb.roteson.de/feedback.

@@ -13,3 +13,5 @@ Android memerlukan kebenaran lokasi tepat untuk mengenal pasti titik akses. Keep
 Persediaan
 
 Android 11 atau lebih baharu, tanpa root. Berikan WRITE_SECURE_SETTINGS sekali dengan berganding pada telefon melalui pembantu persediaan, melalui WebUSB di https://keepadb.roteson.de/setup atau dengan ADB melalui USB.
+
+Anda boleh menghantar laporan pepijat, nota terjemahan dan cadangan tanpa akaun GitHub di https://keepadb.roteson.de/feedback.

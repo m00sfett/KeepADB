@@ -13,3 +13,5 @@ O Android exige permissão de localização precisa para identificar os pontos d
 Configuração
 
 Android 11 ou superior, sem root. Conceda WRITE_SECURE_SETTINGS uma vez pelo assistente de pareamento no celular, via WebUSB em https://keepadb.roteson.de/setup ou via ADB por USB.
+
+Você pode enviar relatórios de bugs, notas de tradução e sugestões sem conta no GitHub em https://keepadb.roteson.de/feedback.
