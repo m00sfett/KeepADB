@@ -549,6 +549,11 @@ final class KeepADB {
         return isManualIntentPending() && pendingToggle.on;
     }
 
+    /** #1461: any "on", manual or automatic, is still waiting for its write. */
+    static synchronized boolean isEnablePending() {
+        return pendingToggle != null && pendingToggle.on;
+    }
+
     /**
      * True while a toggle write has been accepted but not yet applied, i.e. during the debounce
      * window of up to {@link #TOGGLE_COOLDOWN_MS}. The surfaces render this as an explicit pending

@@ -59,6 +59,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wireless Debugging is still pending. (#1461)
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
 - The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
 - After pairing the fixed TCP port key, report a skipped activation and link to the port status.
