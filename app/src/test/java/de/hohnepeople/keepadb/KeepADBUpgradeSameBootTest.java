@@ -113,18 +113,19 @@ public class KeepADBUpgradeSameBootTest {
                 String at = "killed before write " + death + " of " + writes;
                 installOwedRestart();
                 assertEquals(at, death, device.startAfterUpdate(death));
-                List<Boolean> expected = restartOwed() ? ON : new ArrayList<>(device.gateway.writes);
-                if (restartOwed()) {
-                    assertEquals(at, NOTHING, device.gateway.writes);
-                    resumed++;
-                }
+                boolean owed = restartOwed();
+                boolean switched = device.gateway.isEnabled(app);
+                assertEquals(at + ", first attempt", switched ? ON : NOTHING, takeWrites());
+                assertFalse(at + ": switched on, but still owed", switched && owed);
 
                 recovery.run();
-                assertEquals(at, expected, device.gateway.writes);
+                assertEquals(at + ", recovery", owed ? ON : NOTHING, takeWrites());
+                assertEquals(at, switched || owed, device.gateway.isEnabled(app));
                 assertFalse(at, restartOwed());
-                if (expected.isEmpty()) stayedOff++;
+                if (owed) resumed++;
+                else if (!switched) stayedOff++;
                 recovery.run();
-                assertEquals(at + ", next start", expected, device.gateway.writes);
+                assertEquals(at + ", next start", NOTHING, takeWrites());
             }
             assertTrue("a death before the record goes", resumed > 0);
             assertTrue("a death between the record and the switch", stayedOff > 0);
@@ -161,29 +162,35 @@ public class KeepADBUpgradeSameBootTest {
         assertTrue(selfPair().getAll().isEmpty());
     }
 
+    /**
+     * Each start writes at most one off. A second one follows only where the first went through and
+     * the death left its record standing: the next start cannot know that it did, as in 1.18.0.
+     */
     @Test
     public void anInterruptedOffAfterPairingIsFinishedByTheNextStart() {
         for (Runnable recovery : recoveries()) {
             installOwedSelfPair();
             int writes = device.startAfterUpdate();
+            assertEquals("undisturbed", OFF, takeWrites());
+            int repeated = 0;
             for (int death = 0; death < writes; death++) {
                 String at = "killed before write " + death + " of " + writes;
                 installOwedSelfPair();
                 assertEquals(at, death, device.startAfterUpdate(death));
                 boolean owed = KeepADBSelfPairCleanup.hasClaim(app);
-                List<Boolean> expected = new ArrayList<>(device.gateway.writes);
-                // While the record stands the off is written again, also if Wifi-ADB is off already.
-                if (owed) expected.add(false);
-                assertFalse(at, expected.isEmpty());
+                boolean switched = !device.gateway.isEnabled(app);
+                assertEquals(at + ", first attempt", switched ? OFF : NOTHING, takeWrites());
+                assertTrue(at + ": neither done nor owed", switched || owed);
 
                 recovery.run();
-                assertEquals(at, expected, device.gateway.writes);
-                assertFalse(at + ": nothing switches on", expected.contains(true));
+                assertEquals(at + ", recovery", owed ? OFF : NOTHING, takeWrites());
                 assertFalse(at, device.gateway.isEnabled(app));
                 assertTrue(at, selfPair().getAll().isEmpty());
+                if (switched && owed) repeated++;
                 recovery.run();
-                assertEquals(at + ", next start", expected, device.gateway.writes);
+                assertEquals(at + ", next start", NOTHING, takeWrites());
             }
+            assertTrue("a death between the switch and the record", repeated > 0);
         }
     }
 
@@ -294,6 +301,13 @@ public class KeepADBUpgradeSameBootTest {
 
     private boolean restartOwed() {
         return KeepADBRuntimeMarkers.getRestartOnPendingAt(app) >= 0;
+    }
+
+    /** What was written to the Wifi-ADB switch since the last call or install. */
+    private List<Boolean> takeWrites() {
+        List<Boolean> writes = new ArrayList<>(device.gateway.writes);
+        device.gateway.writes.clear();
+        return writes;
     }
 
     private void assertRestartFinished(String at) {

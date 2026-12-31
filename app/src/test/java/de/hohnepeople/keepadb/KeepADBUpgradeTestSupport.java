@@ -5,6 +5,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.Application;
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
@@ -43,8 +44,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowNotificationManager;
 import org.robolectric.shadows.ShadowSystemClock;
 
 import de.hohnepeople.keepadb.selfpair.FixedPortResult;
@@ -171,7 +175,8 @@ final class KeepADBUpgradeTestSupport {
         gateway = new KeepADBFakeSettingsGateway(wifiAdbOn);
         resetProcessState();
         application.getSystemService(NotificationManager.class).cancelAll();
-        while (shadowOf(application).getNextStartedService() != null) { /* drain */ }
+        requestedServices();
+        deliveredNotices();
     }
 
     SharedPreferences prefs() {
@@ -323,7 +328,28 @@ final class KeepADBUpgradeTestSupport {
         ShadowLooper.idleMainLooper(5L, TimeUnit.SECONDS);
     }
 
-    /** Which services the starts asked for since the last {@link #install}. */
+    /** Records every delivery; the shadow itself keeps one notification for each id. */
+    @Implements(NotificationManager.class)
+    public static class CountingNotificationManager extends ShadowNotificationManager {
+        /** Static: every screen has a manager of its own. */
+        private static final List<Integer> DELIVERED = new ArrayList<>();
+
+        @Implementation
+        @Override
+        protected void notify(String tag, int id, Notification notification) {
+            DELIVERED.add(id);
+            super.notify(tag, id, notification);
+        }
+    }
+
+    /** The ids of the notifications delivered since the last call or {@link #install}, in order. */
+    List<Integer> deliveredNotices() {
+        List<Integer> ids = new ArrayList<>(CountingNotificationManager.DELIVERED);
+        CountingNotificationManager.DELIVERED.clear();
+        return ids;
+    }
+
+    /** Which services the starts asked for since the last call or {@link #install}. */
     List<String> requestedServices() {
         List<String> names = new ArrayList<>();
         for (Intent next; (next = shadowOf(application).getNextStartedService()) != null; ) {

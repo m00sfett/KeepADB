@@ -56,7 +56,7 @@ import de.hohnepeople.keepadb.KeepADBTrustedNetwork.ProtectionLevel;
  * <p>The original characterization ran against 1.18.0 before adding the theme migration.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
+@Config(sdk = 34, shadows = KeepADBUpgradeTestSupport.CountingNotificationManager.class)
 public class KeepADBUpgradeFrom118Test {
 
     /**
@@ -325,6 +325,8 @@ public class KeepADBUpgradeFrom118Test {
         assertTrue("the setting itself stays", KeepADBPreferences.isKeepAliveEnabled(app));
         assertFalse(KeepADBPreferences.getLastDesiredOn(app));
         assertNotNull("the user is told", posted(app, KeepADBTimerNotice.NOTIFICATION_ID));
+        assertEquals("once", Collections.singletonList(KeepADBTimerNotice.NOTIFICATION_ID),
+                device.deliveredNotices());
     }
 
     @Test
@@ -375,6 +377,8 @@ public class KeepADBUpgradeFrom118Test {
         settle();
         assertEquals(Collections.emptySet(), changes(after, withoutEvents(device.stored())));
         assertEquals(1, device.gateway.writes.size());
+        assertEquals("each notice once", Arrays.asList(KeepADBForceNotice.NOTIFICATION_ID,
+                KeepADBTimerNotice.NOTIFICATION_ID), device.deliveredNotices());
     }
 
     // ---- Older data and interruptions ----------------------------------------------------------------------
@@ -411,8 +415,9 @@ public class KeepADBUpgradeFrom118Test {
      * The process dies before its first, second, ... last write, then starts again: once with the
      * broadcast of the update repeated, once only because the user opens the app. Every time the
      * result is that of an undisturbed start, no setting and no hidden warning is different in
-     * between, Wifi-ADB is switched as often as without the interruption, and the Keep-Alive service
-     * is asked for exactly where it would have been.
+     * between, Wifi-ADB is switched as often as without the interruption, and both starts deliver
+     * the notices and ask for the services of the undisturbed sequence. Only a notice whose delivery
+     * was not stored yet comes twice.
      *
      * <p>Only writes that were completed before the death are covered, not an {@code apply()} the
      * death overtakes, see {@link KeepADBUpgradeTestSupport}.
@@ -447,11 +452,14 @@ public class KeepADBUpgradeFrom118Test {
     private List<Boolean> killBeforeEveryWrite(String muted, Runnable install, Runnable recovery) {
         install.run();
         int writes = device.startAfterUpdate();
+        List<Integer> healthyNotices = device.deliveredNotices();
+        List<String> healthyServices = device.requestedServices();
         recovery.run();
+        List<Integer> laterNotices = device.deliveredNotices();
+        List<String> laterServices = device.requestedServices();
         Map<String, Object> undisturbed = withoutEvents(device.stored());
         List<Boolean> switched = device.gateway.writes;
         List<Boolean> notices = notices();
-        boolean service = serviceRequested();
         assertTrue("the start must write something", writes > 0);
 
         for (int death = 0; death < writes; death++) {
@@ -465,8 +473,20 @@ public class KeepADBUpgradeFrom118Test {
             between.keySet().retainAll(settings.keySet());
             assertEquals(at, settings, between);
             assertEquals(at, muted, device.mutedWarnings());
+            // The first start got through a part of the healthy sequence and did nothing twice.
+            List<Integer> told = device.deliveredNotices();
+            assertEquals(at, healthyNotices.subList(0, Math.min(told.size(), healthyNotices.size())), told);
+            List<String> asked = device.requestedServices();
+            assertEquals(at, healthyServices.subList(0, Math.min(asked.size(), healthyServices.size())), asked);
+            // The next one tells what is left. It repeats a notice only if the death came between
+            // posting it and storing that: twice under the same id rather than never.
+            List<Integer> owedNotices = new ArrayList<>(healthyNotices);
+            owedNotices.removeIf(id -> told.contains(id) && !device.prefs().contains(pendingKey(id)));
+            owedNotices.addAll(laterNotices);
 
             recovery.run();
+            assertEquals(at, owedNotices, device.deliveredNotices());
+            assertEquals(at, laterServices, device.requestedServices());
             assertEquals(at, muted, device.mutedWarnings());
             Set<String> differences = changes(undisturbed, withoutEvents(device.stored()));
             // Not owed work: the next look at the warnings records which apply (the hidden ones are
@@ -477,15 +497,16 @@ public class KeepADBUpgradeFrom118Test {
             assertEquals(at, Collections.emptySet(), differences);
             assertEquals(at, switched, device.gateway.writes);
             assertEquals(at, notices, notices());
-            assertEquals(at, service, serviceRequested());
         }
         return switched;
     }
 
     // ---- Helpers ---------------------------------------------------------------------------------------------
 
-    private boolean serviceRequested() {
-        return device.requestedServices().contains(KeepADBService.class.getName());
+    private static String pendingKey(int noticeId) {
+        if (noticeId == KeepADBTimerNotice.NOTIFICATION_ID) return KeepADBTimer.KEY_NOTICE_PENDING;
+        assertEquals("a notice the first start delivers", KeepADBForceNotice.NOTIFICATION_ID, noticeId);
+        return KeepADBForceMode.KEY_NOTICE_PENDING;
     }
 
     /** Whether the user was told about the end of the timer and of the force mode. */
