@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Hae asetuksista</string>
+    <string name="settings_search_empty">Ei vastaavia asetuksia. Kokeile toista sanaa.</string>
+    <string name="settings_search_show_all">Näytä kaikki asetukset</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Vaaditaan ensin: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Poista käytöstä ensin: %1$s</string>
+    <string name="settings_search_terms_grant">Suojatut asetukset, WebUSB, selaimen käyttöönotto</string>
+    <string name="settings_search_terms_computers">RSA-avain, ADB-valtuutus, valtuutetut tietokoneet, tietokonepariliitokset</string>
+    <string name="settings_search_terms_fixed_port">Kiinteä TCP-portti, pysyvä portti, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, akunsäästö, taustarajoitukset, akun optimointi</string>
+    <string name="settings_search_terms_networks">Sallittujen luettelo, estettyjen luettelo, whitelist, blacklist, kotiverkko, MAC-osoite</string>
+    <string name="settings_search_terms_open_network">Julkinen Wi-Fi, hotspot, salaamaton</string>
+    <string name="settings_search_terms_location">GPS, sijaintipalvelut</string>
+    <string name="settings_search_terms_timer">Lähtölaskenta, ajastin, uniajastin, automaattinen sammutus, aikaraja</string>
+    <string name="settings_search_terms_webhook">Home Assistant, palvelin, HTTP-pyyntö</string>
+    <string name="settings_search_terms_setup">Käyttöönottoavustaja, opas, ensimmäiset vaiheet</string>
+    <string name="settings_search_terms_notification">Tilapalkki, jatkuva ilmoitus</string>
+    <string name="settings_search_terms_theme">Tumma tila, yötila, vaalea tila, värit, teema</string>
+    <string name="settings_search_terms_language">Kieli, kielialue, käännös</string>
+    <string name="settings_search_terms_display">Pidä näyttö päällä, näytön aikakatkaisu</string>
+    <string name="settings_search_terms_diagnostics">Loki, vianetsintäraportti, virheen tiedot</string>
+    <string name="settings_search_terms_backup">Siirto, uusi puhelin, tallenna asetukset, varmuuskopio</string>
+    <string name="settings_search_terms_reset">Tehdasasetukset, tyhjennä tiedot</string>
+    <string name="settings_search_terms_problem">Kaatuminen, virhe, GitHub-ongelma</string>
+    <string name="settings_search_terms_feedback">Idea, toive, ominaisuuspyyntö, yhteys</string>
+    <string name="settings_search_terms_about">Lähdekoodi, avoin lähdekoodi, versio</string>
+</resources>

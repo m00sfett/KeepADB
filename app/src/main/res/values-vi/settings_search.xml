@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Tìm trong cài đặt</string>
+    <string name="settings_search_empty">Không có cài đặt phù hợp. Hãy thử từ khác.</string>
+    <string name="settings_search_show_all">Hiển thị tất cả cài đặt</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Cần thực hiện trước: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Tắt trước: %1$s</string>
+    <string name="settings_search_terms_grant">Cài đặt bảo mật, WebUSB, thiết lập trình duyệt</string>
+    <string name="settings_search_terms_computers">Khóa RSA, ủy quyền ADB, máy tính đã ủy quyền, ghép nối máy tính</string>
+    <string name="settings_search_terms_fixed_port">Cổng TCP cố định, cổng vĩnh viễn, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, tiết kiệm pin, giới hạn chạy nền</string>
+    <string name="settings_search_terms_networks">Danh sách cho phép, danh sách chặn, whitelist, blacklist, mạng gia đình, địa chỉ MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi công cộng, điểm phát sóng, hotspot, không mã hóa</string>
+    <string name="settings_search_terms_location">GPS, dịch vụ vị trí</string>
+    <string name="settings_search_terms_timer">Đếm ngược, hẹn giờ, tự tắt, giới hạn thời gian</string>
+    <string name="settings_search_terms_webhook">Home Assistant, máy chủ, yêu cầu HTTP</string>
+    <string name="settings_search_terms_setup">Trình hướng dẫn thiết lập, hướng dẫn, bước đầu tiên</string>
+    <string name="settings_search_terms_notification">Thanh trạng thái, thông báo liên tục</string>
+    <string name="settings_search_terms_theme">Chế độ tối, chế độ ban đêm, chế độ sáng, màu sắc, chủ đề</string>
+    <string name="settings_search_terms_language">Ngôn ngữ, bản địa hóa, bản dịch</string>
+    <string name="settings_search_terms_display">Giữ màn hình sáng, thời gian chờ màn hình</string>
+    <string name="settings_search_terms_diagnostics">Nhật ký, báo cáo gỡ lỗi, chi tiết lỗi</string>
+    <string name="settings_search_terms_backup">Sao lưu, chuyển dữ liệu, điện thoại mới, lưu cài đặt</string>
+    <string name="settings_search_terms_reset">Khôi phục cài đặt gốc, xóa dữ liệu</string>
+    <string name="settings_search_terms_problem">Sự cố, lỗi, vấn đề trên GitHub</string>
+    <string name="settings_search_terms_feedback">Ý tưởng, mong muốn, yêu cầu tính năng, liên hệ</string>
+    <string name="settings_search_terms_about">Mã nguồn, mã nguồn mở, phiên bản</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">ابحث في الإعدادات</string>
+    <string name="settings_search_empty">لا توجد إعدادات مطابقة. جرّب كلمة أخرى.</string>
+    <string name="settings_search_show_all">عرض كل الإعدادات</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">مطلوب أولاً: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">أوقِف أولاً: %1$s</string>
+    <string name="settings_search_terms_grant">إعدادات الأمان، WebUSB، إعداد المتصفح</string>
+    <string name="settings_search_terms_computers">مفتاح RSA، تفويض ADB، الحواسيب المفوّضة، الحواسيب المقترنة</string>
+    <string name="settings_search_terms_fixed_port">منفذ TCP ثابت، منفذ دائم، tcpip</string>
+    <string name="settings_search_terms_battery">Doze، توفير البطارية، قيود الخلفية</string>
+    <string name="settings_search_terms_networks">قائمة السماح، قائمة الحظر، القائمة البيضاء، القائمة السوداء، شبكة المنزل، عنوان MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi العام، نقطة الاتصال، hotspot، غير مشفّر</string>
+    <string name="settings_search_terms_location">GPS، خدمات الموقع</string>
+    <string name="settings_search_terms_timer">العد التنازلي، مؤقّت، إيقاف تلقائي، حد زمني</string>
+    <string name="settings_search_terms_webhook">Home Assistant، خادم، طلب HTTP</string>
+    <string name="settings_search_terms_setup">معالج الإعداد، شرح، الخطوات الأولى</string>
+    <string name="settings_search_terms_notification">شريط الحالة، إشعار دائم</string>
+    <string name="settings_search_terms_theme">الوضع الداكن، الوضع الليلي، الوضع الفاتح، الألوان، المظهر</string>
+    <string name="settings_search_terms_language">اللغة، اللغة المحلية، الترجمة</string>
+    <string name="settings_search_terms_display">إبقاء الشاشة مضاءة، مهلة الشاشة</string>
+    <string name="settings_search_terms_diagnostics">السجل، تقرير التصحيح، تفاصيل الخطأ</string>
+    <string name="settings_search_terms_backup">النسخ الاحتياطي، النقل، هاتف جديد، حفظ الإعدادات</string>
+    <string name="settings_search_terms_reset">إعادة ضبط المصنع، مسح البيانات</string>
+    <string name="settings_search_terms_problem">تعطل، خطأ، مشكلة GitHub</string>
+    <string name="settings_search_terms_feedback">فكرة، رغبة، طلب ميزة، تواصل</string>
+    <string name="settings_search_terms_about">الشيفرة المصدرية، المصدر المفتوح، الإصدار</string>
+</resources>

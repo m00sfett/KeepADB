@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Cari pengaturan</string>
+    <string name="settings_search_empty">Tidak ada pengaturan yang cocok. Coba kata lain.</string>
+    <string name="settings_search_show_all">Tampilkan semua pengaturan</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Wajib dahulu: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Matikan dahulu: %1$s</string>
+    <string name="settings_search_terms_grant">Pengaturan aman, WebUSB, penyiapan browser</string>
+    <string name="settings_search_terms_computers">Kunci RSA, otorisasi ADB, komputer yang diotorisasi, pemasangan komputer</string>
+    <string name="settings_search_terms_fixed_port">Port TCP tetap, port permanen, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, penghemat baterai, batasan latar belakang, pengoptimalan baterai</string>
+    <string name="settings_search_terms_networks">Daftar izin, daftar blokir, whitelist, blacklist, jaringan rumah, alamat MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi publik, hotspot, tidak terenkripsi</string>
+    <string name="settings_search_terms_location">GPS, layanan lokasi</string>
+    <string name="settings_search_terms_timer">Hitung mundur, timer, timer tidur, mati otomatis, batas waktu</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, permintaan HTTP</string>
+    <string name="settings_search_terms_setup">Asisten penyiapan, tutorial, langkah pertama</string>
+    <string name="settings_search_terms_notification">Bilah status, notifikasi berkelanjutan</string>
+    <string name="settings_search_terms_theme">Mode gelap, mode malam, mode terang, warna, tema</string>
+    <string name="settings_search_terms_language">Bahasa, lokal, terjemahan</string>
+    <string name="settings_search_terms_display">Layar tetap menyala, batas waktu layar</string>
+    <string name="settings_search_terms_diagnostics">Log, laporan debug, detail kesalahan</string>
+    <string name="settings_search_terms_backup">Transfer, ponsel baru, simpan pengaturan, cadangan</string>
+    <string name="settings_search_terms_reset">Reset pabrik, hapus data</string>
+    <string name="settings_search_terms_problem">Crash, kesalahan, isu GitHub</string>
+    <string name="settings_search_terms_feedback">Ide, keinginan, permintaan fitur, kontak</string>
+    <string name="settings_search_terms_about">Kode sumber, open source, rilis</string>
+</resources>

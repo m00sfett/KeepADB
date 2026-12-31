@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">ترتیبات میں تلاش کریں</string>
+    <string name="settings_search_empty">کوئی مماثل ترتیب نہیں ملی۔ کوئی اور لفظ آزمائیں۔</string>
+    <string name="settings_search_show_all">تمام ترتیبات دکھائیں</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">پہلے درکار: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">پہلے بند کریں: %1$s</string>
+    <string name="settings_search_terms_grant">محفوظ ترتیبات، WebUSB، براؤزر سیٹ اپ</string>
+    <string name="settings_search_terms_computers">RSA کلید، ADB اجازت، مجاز کمپیوٹرز، کمپیوٹر پیئرنگ</string>
+    <string name="settings_search_terms_fixed_port">مقررہ TCP پورٹ، مستقل پورٹ، tcpip</string>
+    <string name="settings_search_terms_battery">Doze، بیٹری سیور، پس منظر کی حدیں</string>
+    <string name="settings_search_terms_networks">اجازت شدہ فہرست، مسدود فہرست، وائٹ لسٹ، بلیک لسٹ، ہوم نیٹ ورک، MAC ایڈریس</string>
+    <string name="settings_search_terms_open_network">عوامی Wi-Fi، ہاٹ اسپاٹ، غیر خفیہ شدہ</string>
+    <string name="settings_search_terms_location">GPS، مقام کی خدمات</string>
+    <string name="settings_search_terms_timer">الٹی گنتی، ٹائمر، خودکار آف، وقت کی حد</string>
+    <string name="settings_search_terms_webhook">Home Assistant، سرور، HTTP درخواست</string>
+    <string name="settings_search_terms_setup">سیٹ اپ معاون، ٹیوٹوریل، پہلے اقدامات</string>
+    <string name="settings_search_terms_notification">اسٹیٹس بار، مسلسل اطلاع</string>
+    <string name="settings_search_terms_theme">ڈارک موڈ، نائٹ موڈ، لائٹ موڈ، رنگ، تھیم</string>
+    <string name="settings_search_terms_language">زبان، مقامی ترتیب، ترجمہ</string>
+    <string name="settings_search_terms_display">اسکرین جاگتی رکھیں، اسکرین ٹائم آؤٹ</string>
+    <string name="settings_search_terms_diagnostics">لاگ، ڈیبگ رپورٹ، خرابی کی تفصیلات</string>
+    <string name="settings_search_terms_backup">منتقلی، نیا فون، ترتیبات محفوظ کریں</string>
+    <string name="settings_search_terms_reset">فیکٹری ری سیٹ، ڈیٹا صاف کریں</string>
+    <string name="settings_search_terms_problem">کریش، خرابی، GitHub کا مسئلہ</string>
+    <string name="settings_search_terms_feedback">آئیڈیا، خواہش، فیچر کی درخواست، رابطہ</string>
+    <string name="settings_search_terms_about">سورس کوڈ، اوپن سورس، ریلیز</string>
+</resources>

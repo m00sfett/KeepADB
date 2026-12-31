@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">설정 검색</string>
+    <string name="settings_search_empty">일치하는 설정이 없습니다. 다른 단어로 검색해 보세요.</string>
+    <string name="settings_search_show_all">모든 설정 표시</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">먼저 필요: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">먼저 끄기: %1$s</string>
+    <string name="settings_search_terms_grant">보안 설정, WebUSB, 브라우저 설정</string>
+    <string name="settings_search_terms_computers">RSA 키, ADB 인증, 인증된 컴퓨터, 페어링된 컴퓨터</string>
+    <string name="settings_search_terms_fixed_port">고정 TCP 포트, 영구 포트, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, 배터리 절전, 백그라운드 제한, 배터리 최적화</string>
+    <string name="settings_search_terms_networks">허용 목록, 차단 목록, 화이트리스트, 블랙리스트, 집 네트워크, MAC 주소</string>
+    <string name="settings_search_terms_open_network">공용 Wi-Fi, 핫스팟, 암호화되지 않음</string>
+    <string name="settings_search_terms_location">GPS, 위치 서비스</string>
+    <string name="settings_search_terms_timer">카운트다운, 타이머, 슬립 타이머, 자동 끄기, 시간 제한</string>
+    <string name="settings_search_terms_webhook">Home Assistant, 서버, HTTP 요청</string>
+    <string name="settings_search_terms_setup">설정 도우미, 튜토리얼, 첫 단계</string>
+    <string name="settings_search_terms_notification">상태 표시줄, 상시 알림</string>
+    <string name="settings_search_terms_theme">다크 모드, 야간 모드, 라이트 모드, 색상, 테마</string>
+    <string name="settings_search_terms_language">언어, 로케일, 번역</string>
+    <string name="settings_search_terms_display">화면 켜짐 유지, 화면 시간 제한</string>
+    <string name="settings_search_terms_diagnostics">로그, 디버그 보고서, 오류 세부 정보</string>
+    <string name="settings_search_terms_backup">전송, 새 휴대전화, 설정 저장, 백업</string>
+    <string name="settings_search_terms_reset">초기화, 공장 초기화, 데이터 지우기</string>
+    <string name="settings_search_terms_problem">충돌, 오류, GitHub 이슈</string>
+    <string name="settings_search_terms_feedback">아이디어, 의견, 기능 요청, 연락처</string>
+    <string name="settings_search_terms_about">소스 코드, 오픈 소스, 릴리스</string>
+</resources>

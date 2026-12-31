@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">جستجو در تنظیمات</string>
+    <string name="settings_search_empty">تنظیم مطابقی پیدا نشد. کلمهٔ دیگری امتحان کنید.</string>
+    <string name="settings_search_show_all">نمایش همه تنظیمات</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">اول لازم است: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">اول خاموش کنید: %1$s</string>
+    <string name="settings_search_terms_grant">تنظیمات امن، WebUSB، راه‌اندازی مرورگر</string>
+    <string name="settings_search_terms_computers">کلید RSA، مجوز ADB، رایانه‌های مجاز، جفت‌سازی‌های رایانه</string>
+    <string name="settings_search_terms_fixed_port">پورت TCP ثابت، پورت دائمی، tcpip</string>
+    <string name="settings_search_terms_battery">Doze، بهینه‌سازی باتری، محدودیت‌های پس‌زمینه</string>
+    <string name="settings_search_terms_networks">فهرست مجاز، فهرست مسدود، whitelist، blacklist، شبکهٔ خانه، نشانی MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi عمومی، نقطهٔ اتصال، hotspot، رمزنگاری‌نشده</string>
+    <string name="settings_search_terms_location">GPS، خدمات مکان</string>
+    <string name="settings_search_terms_timer">شمارش معکوس، زمان‌سنج، خاموش خودکار، محدودیت زمان</string>
+    <string name="settings_search_terms_webhook">Home Assistant، سرور، درخواست HTTP</string>
+    <string name="settings_search_terms_setup">دستیار راه‌اندازی، آموزش، گام‌های اول</string>
+    <string name="settings_search_terms_notification">نوار وضعیت، اعلان دائمی</string>
+    <string name="settings_search_terms_theme">حالت تاریک، حالت شب، حالت روشن، رنگ‌ها، زمینه</string>
+    <string name="settings_search_terms_language">زبان، محلی‌سازی، ترجمه</string>
+    <string name="settings_search_terms_display">روشن ماندن صفحه، زمان خاموشی صفحه</string>
+    <string name="settings_search_terms_diagnostics">لاگ، گزارش اشکال‌زدایی، جزئیات خطا</string>
+    <string name="settings_search_terms_backup">انتقال، گوشی جدید، ذخیرهٔ تنظیمات</string>
+    <string name="settings_search_terms_reset">بازنشانی به تنظیمات کارخانه، پاک کردن داده‌ها</string>
+    <string name="settings_search_terms_problem">کرش، خطا، مسئلهٔ GitHub</string>
+    <string name="settings_search_terms_feedback">ایده، آرزو، درخواست قابلیت، تماس</string>
+    <string name="settings_search_terms_about">کد منبع، متن‌باز، نسخه</string>
+</resources>

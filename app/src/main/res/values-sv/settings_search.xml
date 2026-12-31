@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Sök i inställningarna</string>
+    <string name="settings_search_empty">Inga matchande inställningar. Prova ett annat ord.</string>
+    <string name="settings_search_show_all">Visa alla inställningar</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Krävs först: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Stäng av först: %1$s</string>
+    <string name="settings_search_terms_grant">Säkra inställningar, WebUSB, webbläsarinställning</string>
+    <string name="settings_search_terms_computers">RSA-nyckel, ADB-auktorisering, auktoriserade datorer, datorparkopplingar</string>
+    <string name="settings_search_terms_fixed_port">Fast TCP-port, permanent port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, batterisparläge, bakgrundsbegränsningar</string>
+    <string name="settings_search_terms_networks">Tillåtelselista, blockeringslista, vitlista, svartlista, hemmanät, MAC-adress</string>
+    <string name="settings_search_terms_open_network">Offentligt Wi-Fi, hotspot, okrypterat</string>
+    <string name="settings_search_terms_location">GPS, platstjänster</string>
+    <string name="settings_search_terms_timer">Nedräkning, timer, automatisk avstängning, tidsgräns</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, HTTP-förfrågan</string>
+    <string name="settings_search_terms_setup">Konfigurationsguide, handledning, första stegen</string>
+    <string name="settings_search_terms_notification">Statusfält, pågående avisering</string>
+    <string name="settings_search_terms_theme">Mörkt läge, nattläge, ljust läge, färger, tema</string>
+    <string name="settings_search_terms_language">Språk, språkinställning, översättning</string>
+    <string name="settings_search_terms_display">Håll skärmen på, skärmtidsgräns</string>
+    <string name="settings_search_terms_diagnostics">Logg, felrapport, feldetaljer</string>
+    <string name="settings_search_terms_backup">Säkerhetskopiering, överföring, ny telefon, spara inställningar</string>
+    <string name="settings_search_terms_reset">Återställning till fabriksinställningar, rensa data</string>
+    <string name="settings_search_terms_problem">Krasch, fel, GitHub-ärende</string>
+    <string name="settings_search_terms_feedback">Idé, önskemål, funktionsförfrågan, kontakt</string>
+    <string name="settings_search_terms_about">Källkod, öppen källkod, version</string>
+</resources>

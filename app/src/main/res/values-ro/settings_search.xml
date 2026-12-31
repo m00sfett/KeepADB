@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Caută în setări</string>
+    <string name="settings_search_empty">Nu există setări potrivite. Încearcă alt cuvânt.</string>
+    <string name="settings_search_show_all">Afișează toate setările</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Necesar mai întâi: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Dezactivează mai întâi: %1$s</string>
+    <string name="settings_search_terms_grant">Setări sigure, WebUSB, configurare browser</string>
+    <string name="settings_search_terms_computers">Cheie RSA, autorizare ADB, computere autorizate, asocieri computer</string>
+    <string name="settings_search_terms_fixed_port">Port TCP fix, port permanent, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, economisire baterie, limite în fundal</string>
+    <string name="settings_search_terms_networks">Listă permisă, listă blocată, whitelist, blacklist, rețea de acasă, adresă MAC</string>
+    <string name="settings_search_terms_open_network">Wi-Fi public, hotspot, necriptat</string>
+    <string name="settings_search_terms_location">GPS, servicii de localizare</string>
+    <string name="settings_search_terms_timer">Numărătoare inversă, cronometru, oprire automată, limită de timp</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, cerere HTTP</string>
+    <string name="settings_search_terms_setup">Asistent de configurare, tutorial, primii pași</string>
+    <string name="settings_search_terms_notification">Bară de stare, notificare permanentă</string>
+    <string name="settings_search_terms_theme">Mod întunecat, mod noapte, mod luminos, culori, temă</string>
+    <string name="settings_search_terms_language">Limbă, setări regionale, traducere</string>
+    <string name="settings_search_terms_display">Ecranul rămâne aprins, expirare ecran</string>
+    <string name="settings_search_terms_diagnostics">Jurnal, raport de depanare, detalii eroare</string>
+    <string name="settings_search_terms_backup">Copie de rezervă, transfer, telefon nou, salvează setările</string>
+    <string name="settings_search_terms_reset">Resetare din fabrică, șterge datele</string>
+    <string name="settings_search_terms_problem">Blocare, eroare, problemă GitHub</string>
+    <string name="settings_search_terms_feedback">Idee, dorință, solicitare de funcție, contact</string>
+    <string name="settings_search_terms_about">Cod sursă, open source, versiune</string>
+</resources>

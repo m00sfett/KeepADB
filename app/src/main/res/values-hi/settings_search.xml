@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">सेटिंग्स खोजें</string>
+    <string name="settings_search_empty">कोई मिलती-जुलती सेटिंग नहीं मिली। कोई और शब्द आज़माएँ।</string>
+    <string name="settings_search_show_all">सभी सेटिंग्स दिखाएँ</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">पहले ज़रूरी: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">पहले बंद करें: %1$s</string>
+    <string name="settings_search_terms_grant">सुरक्षित सेटिंग्स, WebUSB, ब्राउज़र सेटअप</string>
+    <string name="settings_search_terms_computers">RSA कुंजी, ADB प्राधिकरण, अधिकृत कंप्यूटर, पेयर किए गए कंप्यूटर</string>
+    <string name="settings_search_terms_fixed_port">फ़िक्स्ड TCP पोर्ट, स्थायी पोर्ट, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, बैटरी सेवर, बैकग्राउंड सीमाएँ, बैटरी ऑप्टिमाइज़ेशन</string>
+    <string name="settings_search_terms_networks">अनुमति सूची, ब्लॉक सूची, whitelist, blacklist, होम नेटवर्क, MAC एड्रेस</string>
+    <string name="settings_search_terms_open_network">पब्लिक Wi-Fi, हॉटस्पॉट, बिना एन्क्रिप्शन वाला</string>
+    <string name="settings_search_terms_location">GPS, लोकेशन सेवाएँ</string>
+    <string name="settings_search_terms_timer">काउंटडाउन, टाइमर, स्लीप टाइमर, ऑटो-ऑफ़, समय सीमा</string>
+    <string name="settings_search_terms_webhook">Home Assistant, सर्वर, HTTP अनुरोध</string>
+    <string name="settings_search_terms_setup">सेटअप सहायक, ट्यूटोरियल, शुरुआती कदम</string>
+    <string name="settings_search_terms_notification">स्टेटस बार, लगातार सूचना</string>
+    <string name="settings_search_terms_theme">डार्क मोड, नाइट मोड, लाइट मोड, रंग, थीम</string>
+    <string name="settings_search_terms_language">भाषा, लोकेल, अनुवाद</string>
+    <string name="settings_search_terms_display">स्क्रीन चालू रखें, स्क्रीन टाइमआउट</string>
+    <string name="settings_search_terms_diagnostics">लॉग, डीबग रिपोर्ट, त्रुटि विवरण</string>
+    <string name="settings_search_terms_backup">ट्रांसफ़र, नया फ़ोन, सेटिंग्स सहेजें</string>
+    <string name="settings_search_terms_reset">फ़ैक्टरी रीसेट, डेटा मिटाएँ</string>
+    <string name="settings_search_terms_problem">क्रैश, त्रुटि, GitHub की समस्या</string>
+    <string name="settings_search_terms_feedback">आइडिया, सुझाव, फ़ीचर अनुरोध, संपर्क</string>
+    <string name="settings_search_terms_about">सोर्स कोड, ओपन सोर्स, रिलीज़</string>
+</resources>

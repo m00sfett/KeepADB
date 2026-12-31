@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Einstellungen durchsuchen</string>
+    <string name="settings_search_empty">Keine passenden Einstellungen. Probiere ein anderes Wort.</string>
+    <string name="settings_search_show_all">Alle Einstellungen anzeigen</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Vorher nötig: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Vorher ausschalten: %1$s</string>
+    <string name="settings_search_terms_grant">Sichere Einstellungen, WebUSB, Browser-Einrichtung</string>
+    <string name="settings_search_terms_computers">RSA-Schlüssel, ADB-Autorisierung, Computer-Kopplungen, autorisierte Computer</string>
+    <string name="settings_search_terms_fixed_port">Fester Port, dauerhafter Port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, Akkusparmodus, Hintergrundbeschränkungen</string>
+    <string name="settings_search_terms_networks">Erlaubnisliste, Sperrliste, Whitelist, Blacklist, Heimnetzwerk, MAC-Adresse</string>
+    <string name="settings_search_terms_open_network">Öffentliches WLAN, Hotspot, unverschlüsselt</string>
+    <string name="settings_search_terms_location">GPS, Standortdienste</string>
+    <string name="settings_search_terms_timer">Countdown, Timer, Sleep-Timer, Auto-Aus, Zeitlimit</string>
+    <string name="settings_search_terms_webhook">Home Assistant, Server, HTTP-Anfrage</string>
+    <string name="settings_search_terms_setup">Einrichtungsassistent, Anleitung, erste Schritte</string>
+    <string name="settings_search_terms_notification">Statusleiste, dauerhafte Benachrichtigung</string>
+    <string name="settings_search_terms_theme">Dunkelmodus, Nachtmodus, Hellmodus, Farben, Design</string>
+    <string name="settings_search_terms_language">Sprache, Gebietsschema, Übersetzung</string>
+    <string name="settings_search_terms_display">Wach bleiben, Bildschirmzeitlimit, Display-Timeout</string>
+    <string name="settings_search_terms_diagnostics">Protokoll, Fehlerbericht, Fehlerdetails</string>
+    <string name="settings_search_terms_backup">Übertragen, neues Handy, Einstellungen sichern</string>
+    <string name="settings_search_terms_reset">Werkseinstellungen, Daten löschen</string>
+    <string name="settings_search_terms_problem">Absturz, Fehler, GitHub-Issue</string>
+    <string name="settings_search_terms_feedback">Idee, Wunsch, Funktionswunsch, Kontakt</string>
+    <string name="settings_search_terms_about">Quellcode, Open Source, Version</string>
+</resources>

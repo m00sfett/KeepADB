@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Szukaj w ustawieniach</string>
+    <string name="settings_search_empty">Brak pasujących ustawień. Spróbuj innego słowa.</string>
+    <string name="settings_search_show_all">Pokaż wszystkie ustawienia</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Najpierw wymagane: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Najpierw wyłącz: %1$s</string>
+    <string name="settings_search_terms_grant">Bezpieczne ustawienia, WebUSB, konfiguracja przeglądarki</string>
+    <string name="settings_search_terms_computers">Klucz RSA, autoryzacja ADB, autoryzowane komputery, sparowane komputery</string>
+    <string name="settings_search_terms_fixed_port">Stały port TCP, trwały port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, oszczędzanie baterii, ograniczenia w tle</string>
+    <string name="settings_search_terms_networks">Lista dozwolonych, lista zablokowanych, biała lista, czarna lista, sieć domowa, adres MAC</string>
+    <string name="settings_search_terms_open_network">Publiczne Wi-Fi, hotspot, niezaszyfrowane</string>
+    <string name="settings_search_terms_location">GPS, usługi lokalizacji</string>
+    <string name="settings_search_terms_timer">Odliczanie, minutnik, automatyczne wyłączenie, limit czasu</string>
+    <string name="settings_search_terms_webhook">Home Assistant, serwer, żądanie HTTP</string>
+    <string name="settings_search_terms_setup">Kreator konfiguracji, samouczek, pierwsze kroki</string>
+    <string name="settings_search_terms_notification">Pasek stanu, stałe powiadomienie</string>
+    <string name="settings_search_terms_theme">Tryb ciemny, tryb nocny, tryb jasny, kolory, motyw</string>
+    <string name="settings_search_terms_language">Język, ustawienia regionalne, tłumaczenie</string>
+    <string name="settings_search_terms_display">Nie wygaszaj ekranu, limit czasu ekranu</string>
+    <string name="settings_search_terms_diagnostics">Dziennik, raport debugowania, szczegóły błędu</string>
+    <string name="settings_search_terms_backup">Kopia zapasowa, przenoszenie, nowy telefon, zapisz ustawienia</string>
+    <string name="settings_search_terms_reset">Reset do ustawień fabrycznych, wyczyść dane</string>
+    <string name="settings_search_terms_problem">Awaria, błąd, zgłoszenie na GitHubie</string>
+    <string name="settings_search_terms_feedback">Pomysł, życzenie, prośba o funkcję, kontakt</string>
+    <string name="settings_search_terms_about">Kod źródłowy, open source, wydanie</string>
+</resources>

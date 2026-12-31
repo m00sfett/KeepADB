@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Pretraži postavke</string>
+    <string name="settings_search_empty">Nema odgovarajućih postavki. Pokušajte s drugom riječi.</string>
+    <string name="settings_search_show_all">Prikaži sve postavke</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Prvo potrebno: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Prvo isključite: %1$s</string>
+    <string name="settings_search_terms_grant">Sigurne postavke, WebUSB, postavljanje preglednika</string>
+    <string name="settings_search_terms_computers">RSA ključ, ADB autorizacija, odobrena računala, uparivanja računala</string>
+    <string name="settings_search_terms_fixed_port">Fiksni TCP port, trajni port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, štednja baterije, ograničenja u pozadini, optimizacija baterije</string>
+    <string name="settings_search_terms_networks">Popis dopuštenih, popis blokiranih, whitelist, blacklist, kućna mreža, MAC adresa</string>
+    <string name="settings_search_terms_open_network">Javni Wi-Fi, hotspot, nešifrirano</string>
+    <string name="settings_search_terms_location">GPS, usluge lokacije</string>
+    <string name="settings_search_terms_timer">Odbrojavanje, tajmer, automatsko isključivanje, vremensko ograničenje</string>
+    <string name="settings_search_terms_webhook">Home Assistant, poslužitelj, HTTP zahtjev</string>
+    <string name="settings_search_terms_setup">Pomoćnik za postavljanje, vodič, prvi koraci</string>
+    <string name="settings_search_terms_notification">Statusna traka, trajna obavijest</string>
+    <string name="settings_search_terms_theme">Tamni način, noćni način, svijetli način, boje, tema</string>
+    <string name="settings_search_terms_language">Jezik, lokalizacija, prijevod</string>
+    <string name="settings_search_terms_display">Ostani budan, vremensko ograničenje zaslona</string>
+    <string name="settings_search_terms_diagnostics">Dnevnik, izvještaj o pogreškama, pojedinosti o pogrešci</string>
+    <string name="settings_search_terms_backup">Sigurnosna kopija, prijenos, novi telefon, spremi postavke</string>
+    <string name="settings_search_terms_reset">Tvorničke postavke, obriši podatke</string>
+    <string name="settings_search_terms_problem">Rušenje, pogreška, problem na GitHubu</string>
+    <string name="settings_search_terms_feedback">Ideja, želja, zahtjev za značajkom, kontakt</string>
+    <string name="settings_search_terms_about">Izvorni kod, otvoreni kod, izdanje</string>
+</resources>
