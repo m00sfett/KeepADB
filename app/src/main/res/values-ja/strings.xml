@@ -185,6 +185,8 @@
     <string name="reset_revoke_title">あわせて取り消す</string>
     <string name="reset_item_battery">バッテリー最適化の対象外設定</string>
     <string name="reset_item_wifi_adb_off">その後 Wifi-ADB をオフにする</string>
+    <string name="reset_stays_title">このスマートフォンに残るもの:</string>
+    <string name="reset_stays_pairings">パソコンとのペア設定（Android が管理）</string>
     <string name="reset_key_ready">KeepADB は保存済みのペア設定キーを使います。完了後、ペア設定済みのデバイスにある「KeepADB-reset」のエントリは削除できます。</string>
     <string name="reset_key_missing">Android ではアプリ自身がこれらを手放すことはできず、使えるペア設定キーもありません（パソコンから権限を付与した場合や、キーを残さなかった場合など）。KeepADB は今このスマートフォンと一度だけペア設定できます。ペア設定済みのデバイスにある「KeepADB」のエントリは後で削除できます。または、アプリのデータだけを削除し、パソコンで USB 経由（USB デバッグを有効にして）または Wifi-ADB 経由で次を実行してください:</string>
     <string name="reset_computer_fallback">または、アプリのデータだけを削除し、パソコンで USB 経由（USB デバッグを有効にして）または Wifi-ADB 経由で次を実行してください:</string>
