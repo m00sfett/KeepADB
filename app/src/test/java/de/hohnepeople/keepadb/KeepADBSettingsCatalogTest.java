@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -301,15 +300,145 @@ public class KeepADBSettingsCatalogTest {
         configureEverything();
         Catalog.Entry activate = CATALOG.entry("connection.fixed_port_activate");
         prefs().edit().putBoolean("fixed_port_enabled", false).commit();
-        assertSame(CATALOG.entry("connection.fixed_port"),
-                CATALOG.unmetPrerequisite(app, activate));
+        assertUnmet("connection.fixed_port", false, activate);
         prefs().edit().putBoolean("fixed_port_enabled", true).commit();
         KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
-        assertNotNull(CATALOG.unmetPrerequisite(app, activate));
-        assertEquals("connection.wifi_adb", CATALOG.unmetPrerequisite(app, activate).id);
+        assertUnmet("connection.wifi_adb", false, activate);
         KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
         assertNull("an unreadable state blocks nothing", CATALOG.unmetPrerequisite(app, activate));
-        assertFound(language("en"), "65535", "connection.fixed_port");
+    }
+
+    private void assertUnmet(String id, boolean mustBeOff, Catalog.Entry entry) {
+        Catalog.Prerequisite unmet = CATALOG.unmetPrerequisite(app, entry);
+        assertNotNull(entry.id + " has a prerequisite", unmet);
+        assertEquals(id, unmet.entry.id);
+        assertEquals(id + " must be off", mustBeOff, unmet.mustBeOff);
+        ActivityController<? extends Activity> page = open(unmet.entry);
+        if (unmet.entry.anchorId != 0) {
+            assertTrue(id + " can be used there", isOperable(page, unmet.entry));
+        }
+        page.pause().stop().destroy();
+    }
+
+    /** A port left open after a failed teardown is closed by the cleanup, not by the off switch. */
+    @Test
+    public void theLockedPortNumberLeadsToWhatUnlocksIt() {
+        configureEverything();
+        Catalog.Entry number = CATALOG.entry("connection.fixed_port_number");
+        for (boolean mayBeOpen : new boolean[]{false, true}) {
+            prefs().edit().putBoolean("fixed_port_enabled", true)
+                    .putBoolean("fixed_port_may_be_open", mayBeOpen).commit();
+            assertEquals(List.of(number.id), search(language("en"), "65535"));
+            assertUnmet("connection.fixed_port", true, number);
+        }
+        for (boolean paired : new boolean[]{false, true}) {
+            prefs().edit().putBoolean("fixed_port_enabled", false)
+                    .putBoolean("fixed_port_paired", paired)
+                    .putString("fixed_port_last_status", "TEARDOWN_FAILED")
+                    .putBoolean("fixed_port_teardown_failed", true).commit();
+            Map<String, ?> before = new HashMap<>(prefs().getAll());
+            assertEquals(List.of(number.id), search(language("en"), "65535"));
+            assertNotNull(CATALOG.unmetPrerequisite(app, number));
+            assertEquals("looking up changes nothing", before, prefs().getAll());
+            assertUnmet("connection.fixed_port_delete", false, number);
+            Map<String, ?> after = new HashMap<>(prefs().getAll());
+            before.keySet().removeIf(key -> !key.startsWith("fixed_port_"));
+            after.keySet().removeIf(key -> !key.startsWith("fixed_port_"));
+            assertEquals("opening the card starts no cleanup", before, after);
+        }
+        prefs().edit().putBoolean("fixed_port_may_be_open", false).commit();
+        assertEquals(List.of(number.id), search(language("en"), "65535"));
+        assertTrue(usable(number));
+    }
+
+    @Test
+    public void keepAliveUnlocksSomeEntriesByBeingOnAndOneByBeingOff() {
+        Catalog.Entry persistent = CATALOG.entry("notifications.persistent");
+        Catalog.Entry shutdown = CATALOG.entry("protection.untrusted_shutdown");
+        for (boolean keepAlive : new boolean[]{true, false}) {
+            configureEverything();
+            prefs().edit().putBoolean("keep_alive_enabled", keepAlive).commit();
+            ActivityController<? extends Activity> page = open(persistent);
+            assertEquals("Keep-Alive locks the switch", !keepAlive, isOperable(page, persistent));
+            page.pause().stop().destroy();
+            assertEquals(!keepAlive, usable(persistent));
+            assertEquals(keepAlive, usable(shutdown));
+            assertUnmet("keep_alive.switch", keepAlive, keepAlive ? persistent : shutdown);
+            assertTrue(search(app, app.getString(persistent.titleRes)).contains(persistent.id));
+            assertEquals("looking up switches nothing", keepAlive,
+                    KeepADBPreferences.isKeepAliveEnabled(app));
+        }
+        prefs().edit().putBoolean("keep_alive_enabled", true).commit();
+        shadowOf(app).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertUnmet("connection.grant", false, persistent);
+        shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
+        assertFalse("Home locks Keep-Alive too",
+                search(app, app.getString(persistent.titleRes)).contains(persistent.id));
+    }
+
+    /** Home locks or hides these without the grant, and also while Android refuses the read. */
+    @Test
+    public void homeEntriesFollowTheGrantAndAReadableState() {
+        for (boolean running : new boolean[]{false, true}) {
+            configureEverything();
+            if (running) KeepADBTimer.start(app, KeepADBTimer.Duration.MINUTES_30, "test");
+            List<String> entries = new ArrayList<>(List.of("connection.wifi_adb",
+                    "keep_alive.switch"));
+            entries.addAll(running ? List.of("timer.extend", "timer.remove")
+                    : List.of("timer.start"));
+            assertHomeOffers(entries);
+
+            shadowOf(app).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+            assertHomeOffers(List.of());
+            for (String id : entries) {
+                Catalog.Entry entry = CATALOG.entry(id);
+                assertTrue(id, search(app, app.getString(entry.titleRes)).contains(id));
+                assertUnmet("connection.grant", false, entry);
+            }
+            shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+            assertHomeOffers(entries);
+
+            KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
+            assertHomeOffers(List.of());
+            for (String id : entries) {
+                Catalog.Entry entry = CATALOG.entry(id);
+                assertFalse(id, search(app, app.getString(entry.titleRes)).contains(id));
+            }
+            KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
+            assertHomeOffers(entries);
+        }
+    }
+
+    private void assertHomeOffers(List<String> expected) {
+        List<String> shown = new ArrayList<>();
+        List<String> offered = new ArrayList<>();
+        for (String id : new String[]{"connection.wifi_adb", "keep_alive.switch", "timer.start",
+                "timer.extend", "timer.remove"}) {
+            Catalog.Entry entry = CATALOG.entry(id);
+            ActivityController<? extends Activity> home = open(entry);
+            if (isOperable(home, entry)) shown.add(id);
+            if (usable(entry)) offered.add(id);
+            home.pause().stop().destroy();
+        }
+        assertEquals("on Home", expected, shown);
+        assertEquals("in the catalog", expected, offered);
+    }
+
+    @Test
+    public void thePairingExpiryNeedsAReadableValue() {
+        configureEverything();
+        Catalog.Entry expiry = CATALOG.entry("connection.pairing_expiry");
+        for (boolean readable : new boolean[]{true, false}) {
+            if (!readable) {
+                Settings.Global.putString(app.getContentResolver(), KeepADBPairingTimeout.SETTING,
+                        "unparsable");
+            }
+            ActivityController<? extends Activity> page = open(expiry);
+            assertEquals("on the page", readable, isOperable(page, expiry));
+            assertEquals("in the catalog", readable, usable(expiry));
+            page.pause().stop().destroy();
+        }
     }
 
     /** A profile needs the confirmed risk and the paired key, but not the switch itself. */
@@ -367,6 +496,9 @@ public class KeepADBSettingsCatalogTest {
         }
         configureEverything();
         shadowOf(app).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertCopyMatchesHome(false);
+        configureEverything();
+        KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
         assertCopyMatchesHome(false);
         assertNull("nothing copies by itself",
                 app.getSystemService(ClipboardManager.class).getPrimaryClip());
@@ -642,6 +774,8 @@ public class KeepADBSettingsCatalogTest {
         expected.put("protection.untrusted_shutdown", "connection.grant");
         expected.put("protection.open_network_shutdown", "connection.grant");
         expected.put("timer.start", "connection.grant");
+        expected.put("timer.extend", "connection.grant");
+        expected.put("timer.remove", "connection.grant");
         expected.put("profiles.fixed_port", "connection.fixed_port");
         expected.put("automation.token", "automation.access");
         expected.put("automation.new_token", "automation.access");
@@ -663,14 +797,16 @@ public class KeepADBSettingsCatalogTest {
         assertNull("force mode turns Keep-Alive on itself", second.get("keep_alive.force"));
 
         configureEverything();
-        assertEquals(Map.of(), unmet());
+        assertEquals("only what an active function locks", Map.of(
+                "connection.fixed_port_number", "connection.fixed_port",
+                "notifications.persistent", "keep_alive.switch"), unmet());
     }
 
     private Map<String, String> unmet() {
         Map<String, String> unmet = new HashMap<>();
         for (Catalog.Entry entry : entries()) {
-            Catalog.Entry missing = CATALOG.unmetPrerequisite(app, entry);
-            if (missing != null) unmet.put(entry.id, missing.id);
+            Catalog.Prerequisite missing = CATALOG.unmetPrerequisite(app, entry);
+            if (missing != null) unmet.put(entry.id, missing.entry.id);
         }
         return unmet;
     }
@@ -680,8 +816,7 @@ public class KeepADBSettingsCatalogTest {
         assertEquals(Set.of("connection.copy_connect", "connection.reset_key", "connection.fixed_port_delete",
                 "timer.extend", "timer.remove", "webhook.copy_endpoint"), unavailable());
         configureEverything();
-        assertEquals("an enabled port is locked, a paired one needs no pairing", Set.of(
-                "connection.fixed_port_number", "connection.fixed_port_pair",
+        assertEquals("a paired port needs no pairing", Set.of("connection.fixed_port_pair",
                 "timer.extend", "timer.remove"), unavailable());
     }
 

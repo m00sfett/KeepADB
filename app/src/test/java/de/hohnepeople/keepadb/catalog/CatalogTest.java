@@ -2,8 +2,8 @@ package de.hohnepeople.keepadb.catalog;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -92,13 +92,55 @@ public class CatalogTest {
     @Test
     public void namesTheOutermostUnmetPrerequisite() {
         Catalog.Entry child = catalog.entry("b.child");
-        assertSame(catalog.entry("a.grandparent"), catalog.unmetPrerequisite(context, child));
+        assertUnmet("a.grandparent", false, child);
         grandparentOn = true;
-        assertSame(catalog.entry("a.parent"), catalog.unmetPrerequisite(context, child));
+        assertUnmet("a.parent", false, child);
         parentOn = true;
         assertNull(catalog.unmetPrerequisite(context, child));
         assertEquals("an unmet prerequisite does not hide the entry",
                 List.of("b.child"), search("cancel"));
+    }
+
+    private void assertUnmet(String id, boolean mustBeOff, Catalog.Entry entry) {
+        Catalog.Prerequisite unmet = catalog.unmetPrerequisite(context, entry);
+        assertNotNull(entry.id, unmet);
+        assertEquals(id, unmet.entry.id);
+        assertEquals(id + " must be off", mustBeOff, unmet.mustBeOff);
+    }
+
+    @Test
+    public void tellsAnEntryThatMustBeOffFromOneThatMustBeOn() {
+        catalog = new Catalog(new Catalog.Group("g", 0, new Catalog.Topic("t", 0,
+                entry("t.grant", COPY).satisfiedWhen(c -> grandparentOn),
+                entry("t.lock", COPY).requires("t.grant").satisfiedWhen(c -> parentOn),
+                entry("t.locked", CANCEL).requiresOff("t.lock"),
+                entry("t.needing", CANCEL).requires("t.lock"))));
+        Catalog.Entry locked = catalog.entry("t.locked");
+        Catalog.Entry needing = catalog.entry("t.needing");
+        grandparentOn = true;
+        assertNull(catalog.unmetPrerequisite(context, locked));
+        assertUnmet("t.lock", false, needing);
+        parentOn = true;
+        assertUnmet("t.lock", true, locked);
+        assertNull(catalog.unmetPrerequisite(context, needing));
+        grandparentOn = false;
+        assertUnmet("t.grant", false, locked);
+        assertRejected(entry("t.a", COPY).satisfiedWhen(c -> true).requiresOff("t.b"),
+                entry("t.b", COPY).satisfiedWhen(c -> true).requires("t.a"));
+    }
+
+    @Test
+    public void aResultNeverLeadsToAnUnusablePrerequisite() {
+        catalog = new Catalog(new Catalog.Group("g", 0, new Catalog.Topic("t", 0,
+                entry("t.lock", COPY).satisfiedWhen(c -> parentOn).availableWhen(c -> available),
+                entry("t.needing", CANCEL).requires("t.lock"))));
+        available = false;
+        assertEquals(List.of(), search("cancel"));
+        available = true;
+        assertEquals(List.of("t.needing"), search("cancel"));
+        available = false;
+        parentOn = true;
+        assertEquals(List.of("t.needing"), search("cancel"));
     }
 
     @Test

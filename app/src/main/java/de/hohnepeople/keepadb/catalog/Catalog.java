@@ -71,7 +71,8 @@ public final class Catalog {
         /** The control on {@link #page}, or 0 when the intent itself names the target. */
         public final int anchorId;
         private int[] terms = {};
-        private String[] requires = {};
+        /** Prerequisite ID to whether it must be satisfied (true) or must not be (false). */
+        private final Map<String, Boolean> requires = new LinkedHashMap<>();
         private Condition satisfied;
         private Condition available = context -> true;
 
@@ -90,7 +91,13 @@ public final class Catalog {
 
         /** IDs of the entries that must be satisfied before this one has an effect. */
         public Entry requires(String... entryIds) {
-            requires = entryIds;
+            for (String id : entryIds) requires.put(id, true);
+            return this;
+        }
+
+        /** IDs of the entries that lock this one while they are satisfied, i.e. on. */
+        public Entry requiresOff(String... entryIds) {
+            for (String id : entryIds) requires.put(id, false);
             return this;
         }
 
@@ -118,6 +125,18 @@ public final class Catalog {
         }
     }
 
+    /** What the user has to deal with first, and in which direction. */
+    public static final class Prerequisite {
+        public final Entry entry;
+        /** True when {@link #entry} is on and has to be off; false when it still has to be done. */
+        public final boolean mustBeOff;
+
+        private Prerequisite(Entry entry, boolean mustBeOff) {
+            this.entry = entry;
+            this.mustBeOff = mustBeOff;
+        }
+    }
+
     public final List<Group> groups;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<Entry, Topic> topics = new HashMap<>();
@@ -139,7 +158,7 @@ public final class Catalog {
             }
         }
         for (Entry entry : entries.values()) {
-            for (String id : entry.requires) {
+            for (String id : entry.requires.keySet()) {
                 if (entries.get(id) == null || entries.get(id).satisfied == null) {
                     throw new IllegalArgumentException(entry.id + " cannot require " + id);
                 }
@@ -150,7 +169,7 @@ public final class Catalog {
 
     private void rejectCycle(Entry entry, Set<Entry> path) {
         if (!path.add(entry)) throw new IllegalArgumentException(entry.id + " requires itself");
-        for (String id : entry.requires) rejectCycle(entries.get(id), path);
+        for (String id : entry.requires.keySet()) rejectCycle(entries.get(id), path);
         path.remove(entry);
     }
 
@@ -165,23 +184,25 @@ public final class Catalog {
     }
 
     /**
-     * The entry the user has to deal with first before {@code entry} has an effect, or null. A
-     * result names it by its title and leads to its page; it is never switched on from here.
+     * What the user has to deal with first before {@code entry} has an effect, or null. A result
+     * names it by its title and leads to its page; it is never switched on or off from here.
      */
-    public Entry unmetPrerequisite(Context context, Entry entry) {
-        for (String id : entry.requires) {
-            Entry required = entries.get(id);
-            if (required.satisfied.holds(context)) continue;
-            Entry first = unmetPrerequisite(context, required);
-            return first != null ? first : required;
+    public Prerequisite unmetPrerequisite(Context context, Entry entry) {
+        for (Map.Entry<String, Boolean> requirement : entry.requires.entrySet()) {
+            Entry required = entries.get(requirement.getKey());
+            boolean needed = requirement.getValue();
+            if (required.satisfied.holds(context) == needed) continue;
+            Prerequisite first = unmetPrerequisite(context, required);
+            return first != null ? first : new Prerequisite(required, !needed);
         }
         return null;
     }
 
     /**
      * The available entries that contain every word of {@code query} in their title, their terms or
-     * the title of their topic; matches in the title come first, otherwise in catalog order. The
-     * language is that of {@code context}.
+     * the title of their topic; matches in the title come first, otherwise in catalog order. An
+     * entry whose unmet prerequisite cannot be used right now is left out: it would lead to a dead
+     * end. The language is that of {@code context}.
      */
     public List<Entry> search(Context context, String query) {
         String[] words = fold(query).trim().split("\\s+");
@@ -190,6 +211,8 @@ public final class Catalog {
         int titleMatches = 0;
         for (Entry entry : entries.values()) {
             if (!entry.isAvailable(context)) continue;
+            Prerequisite unmet = unmetPrerequisite(context, entry);
+            if (unmet != null && !unmet.entry.isAvailable(context)) continue;
             String title = fold(context.getString(entry.titleRes));
             if (containsAll(title, words)) {
                 found.add(titleMatches++, entry);

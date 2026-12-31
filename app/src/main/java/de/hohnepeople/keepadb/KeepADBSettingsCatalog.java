@@ -23,6 +23,7 @@ final class KeepADBSettingsCatalog {
     private static final String WIFI_ADB = "connection.wifi_adb";
     private static final String FIXED_PORT = "connection.fixed_port";
     private static final String FIXED_PORT_PAIR = "connection.fixed_port_pair";
+    private static final String FIXED_PORT_DELETE = "connection.fixed_port_delete";
     private static final String KEEP_ALIVE = "keep_alive.switch";
     private static final String AUTOMATION = "automation.access";
     private static final String WEBHOOK = "webhook.switch";
@@ -54,7 +55,8 @@ final class KeepADBSettingsCatalog {
                 new Entry(WIFI_ADB, R.string.toggle_label, KeepADBSettingsCatalog::main, R.id.toggle)
                         .describedBy(R.string.toggle_subtext)
                         .requires(GRANT)
-                        .satisfiedWhen(KeepADBSettingsCatalog::isWifiAdbNotOff),
+                        .satisfiedWhen(KeepADBSettingsCatalog::isWifiAdbNotOff)
+                        .availableWhen(KeepADBSettingsCatalog::isHomeUsable),
                 new Entry("connection.endpoint", R.string.notification_channel_name,
                         KeepADBSettingsCatalog::main, R.id.endpoint_row)
                         .describedBy(R.string.endpoint_copy_action, R.string.endpoint_searching,
@@ -64,6 +66,7 @@ final class KeepADBSettingsCatalog {
                 new Entry("connection.copy_connect", R.string.endpoint_copy_action,
                         KeepADBSettingsCatalog::main, R.id.endpoint_row)
                         .availableWhen(context -> KeepADB.hasPermission(context)
+                                && isHomeUsable(context)
                                 && KeepADBEndpointCoordinator.snapshot().host != null),
                 permission("connection.keep_grants", R.string.onboarding_perm_unused_title,
                         KeepADBOnboarding.ITEM_UNUSED_APP)
@@ -80,21 +83,23 @@ final class KeepADBSettingsCatalog {
                         R.id.settings_pairing_toggle)
                         .describedBy(R.string.pairing_timeout_title,
                                 R.string.pairing_timeout_explanation)
-                        .requires(GRANT),
+                        .requires(GRANT)
+                        .availableWhen(context -> !KeepADB.hasPermission(context)
+                                || KeepADBPairingTimeout.read(context) != null),
                 new Entry("connection.developer_options", R.string.selfpair_open_developer_options,
                         pairings, R.id.settings_pairing_open_developer)
                         .describedBy(R.string.pairing_timeout_revoke_hint),
                 new Entry(FIXED_PORT, R.string.fixed_port_toggle, fixedPort,
                         R.id.settings_fixed_port_toggle)
-                        .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_subtext,
-                                R.string.fixed_port_port_label)
+                        .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_subtext)
                         .satisfiedWhen(KeepADBPreferences::isFixedPortEnabled),
                 new Entry("connection.fixed_port_number", R.string.fixed_port_port_label, fixedPort,
                         R.id.settings_fixed_port_port)
                         .describedBy(R.string.fixed_port_section_title)
-                        // Locked while the port is in use; the switch above it is found instead.
-                        .availableWhen(context -> !KeepADBPreferences.isFixedPortEnabled(context)
-                                && !KeepADBFixedPort.portMayBeOpen(context)),
+                        // Switching off normally closes the port; if it may still be open then,
+                        // only the cleanup is left.
+                        .requiresOff(FIXED_PORT)
+                        .requires(FIXED_PORT_DELETE),
                 new Entry(FIXED_PORT_PAIR, R.string.fixed_port_pair, fixedPort,
                         R.id.settings_fixed_port_pair)
                         .describedBy(R.string.fixed_port_section_title, R.string.fixed_port_repair)
@@ -109,9 +114,10 @@ final class KeepADBSettingsCatalog {
                         .requires(FIXED_PORT, FIXED_PORT_PAIR, WIFI_ADB)
                         .availableWhen(context -> !KeepADBFixedPort.isActive(context)
                                 && !KeepADBFixedPort.isActivating()),
-                new Entry("connection.fixed_port_delete", R.string.fixed_port_delete, fixedPort,
+                new Entry(FIXED_PORT_DELETE, R.string.fixed_port_delete, fixedPort,
                         R.id.settings_fixed_port_delete)
                         .describedBy(R.string.fixed_port_section_title)
+                        .satisfiedWhen(context -> !KeepADBFixedPort.portMayBeOpen(context))
                         .availableWhen(context -> KeepADBPreferences.isFixedPortEnabled(context)
                                 || KeepADBPreferences.isFixedPortPaired(context)
                                 || KeepADBFixedPort.portMayBeOpen(context)
@@ -126,7 +132,8 @@ final class KeepADBSettingsCatalog {
                                 R.string.onboarding_keep_alive_question,
                                 R.string.onboarding_keep_alive_on_body)
                         .requires(GRANT)
-                        .satisfiedWhen(KeepADBPreferences::isKeepAliveEnabled),
+                        .satisfiedWhen(KeepADBPreferences::isKeepAliveEnabled)
+                        .availableWhen(KeepADBSettingsCatalog::isHomeUsable),
                 // Starting force mode turns Keep-Alive on, so only the grant is required.
                 new Entry("keep_alive.force", R.string.force_section_title,
                         ProtectionActivity::forceIntent, R.id.settings_force_panel)
@@ -185,16 +192,20 @@ final class KeepADBSettingsCatalog {
                         R.id.timer_start)
                         .describedBy(TIMER_DURATIONS)
                         .requires(GRANT)
-                        .availableWhen(context -> KeepADBTimer.status(context) == null),
+                        .availableWhen(context -> KeepADBTimer.status(context) == null
+                                && isHomeUsable(context)),
                 new Entry("timer.extend", R.string.notification_action_extend,
                         KeepADBSettingsCatalog::main, R.id.timer_extend)
+                        .requires(GRANT)
                         .availableWhen(context -> {
                             KeepADBTimer.Status status = KeepADBTimer.status(context);
-                            return status != null && status.canExtend();
+                            return status != null && status.canExtend() && isHomeUsable(context);
                         }),
                 new Entry("timer.remove", R.string.timer_action_no_limit,
                         KeepADBSettingsCatalog::main, R.id.timer_no_limit)
-                        .availableWhen(context -> KeepADBTimer.status(context) != null),
+                        .requires(GRANT)
+                        .availableWhen(context -> KeepADBTimer.status(context) != null
+                                && isHomeUsable(context)),
                 new Entry("timer.default_duration", R.string.settings_timer_default_title,
                         settings(SettingsActivity.EXTRA_FOCUS_MISC),
                         R.id.settings_timer_default_row)
@@ -297,12 +308,12 @@ final class KeepADBSettingsCatalog {
 
     private static Topic notifications() {
         return new Topic("notifications", R.string.notification_permission_panel_title,
-                // Keep-Alive locks this switch while it is on; the row itself says so.
                 new Entry("notifications.persistent", R.string.settings_hide_notification_toggle,
                         settings(SettingsActivity.EXTRA_FOCUS_MISC),
                         R.id.settings_hide_notification_toggle)
                         .describedBy(R.string.settings_hide_notification_subtext,
-                                R.string.settings_hide_notification_subtext_keepalive),
+                                R.string.settings_hide_notification_subtext_keepalive)
+                        .requiresOff(KEEP_ALIVE),
                 permission("notifications.permission",
                         R.string.notification_permission_request_button,
                         KeepADBOnboarding.ITEM_NOTIFICATIONS)
@@ -379,6 +390,15 @@ final class KeepADBSettingsCatalog {
                 new Entry("help.about", R.string.settings_section_version, settings(null),
                         R.id.settings_version_panel)
                         .describedBy(R.string.settings_license_line));
+    }
+
+    /**
+     * Home hides the timer and locks its switches while Android refuses the read although the grant
+     * is there (#580); no step in the app helps then. Without the grant that comes first.
+     */
+    private static boolean isHomeUsable(Context context) {
+        return !KeepADB.hasPermission(context)
+                || KeepADB.isEnabledOrNull(context, "settings_catalog") != null;
     }
 
     /**
