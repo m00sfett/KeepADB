@@ -34,6 +34,11 @@ final class SettingsNavigation {
          */
         void showPage(String topicId, Catalog.Entry target);
 
+        /** False for a topic whose page is a screen of its own. */
+        default boolean hasPage(String topicId) {
+            return true;
+        }
+
         /**
          * Scrolls the page shown last. Controls are found again by their XML ID; a row made in code
          * needs a String tag that is unique on its page, e.g. the ID of its topic.
@@ -89,6 +94,8 @@ final class SettingsNavigation {
     private final ArrayList<Bundle> places = new ArrayList<>();
     /** False until the open page was laid out and its position applied. */
     private boolean settled;
+    /** The row that led to another screen, until the user is back from there. */
+    private View leftFrom;
 
     SettingsNavigation(Activity activity, Catalog catalog, Host host) {
         this.activity = activity;
@@ -161,11 +168,16 @@ final class SettingsNavigation {
     void open(String id, View from) {
         Catalog.Entry entry = catalog.entry(id);
         String topicId = entry != null ? catalog.topicOf(entry).id : id;
-        if (topic(topicId) == null) return;
-        if (entry != null) {
-            Intent page = entry.page.intent(activity);
+        Catalog.Topic topic = topic(topicId);
+        if (topic == null) return;
+        // The entries of a topic with a screen of its own know that screen.
+        Catalog.Entry onPage = entry == null && !host.hasPage(topicId) ? topic.entries.get(0) : entry;
+        if (onPage != null) {
+            Intent page = onPage.page.intent(activity);
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
-                activity.startActivity(page.putExtra(EXTRA_DESTINATION, id));
+                if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
+                leftFrom = from;
+                activity.startActivity(page);
                 // Back then returns to the origin, not to a Settings page nobody asked for (#959).
                 if (places.isEmpty()) activity.finish();
                 return;
@@ -194,10 +206,14 @@ final class SettingsNavigation {
         return true;
     }
 
+    void onResume() {
+        leftFrom = null;
+    }
+
     /** From onSaveInstanceState. */
     void save(Bundle out) {
         if (places.isEmpty()) return;
-        capture(null);
+        capture(leftFrom);
         out.putParcelableArrayList(STATE_PLACES, new ArrayList<>(places));
     }
 
@@ -270,10 +286,20 @@ final class SettingsNavigation {
         }
     }
 
-    /** Notes scroll position and focus of the open page, unless they were not applied yet. */
+    /**
+     * Notes scroll position and focus of the open page. While they were not applied yet, the noted
+     * ones stay and only a row that was used replaces the focus or the target.
+     */
     private void capture(View from) {
-        if (!settled) return;
         ScrollView scroller = host.scroller();
+        if (!settled) {
+            if (from == null) return;
+            Bundle place = current();
+            for (String key : new String[]{TARGET, FOCUS, FOCUS_VISIBLE}) place.remove(key);
+            // Who used the row saw it, whatever the noted scroll position shows.
+            if (put(scroller, place, FOCUS, from)) place.putBoolean(FOCUS_VISIBLE, true);
+            return;
+        }
         Bundle place = new Bundle();
         place.putString(TOPIC, current().getString(TOPIC));
         int scroll = scroller.getScrollY();

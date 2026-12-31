@@ -445,4 +445,35 @@ public class SettingsNavigationTest {
         controller.pause().stop().destroy();
         KeepADB.resetForTesting(app);
     }
+
+    // Rows used before the page was laid out, and rows that lead to another screen
+
+    /** A tap right after Back, before its position was applied, is the row the next Back focuses. */
+    @Test
+    public void aRowTappedBeforeTheLayoutIsTheOneBackFocuses() {
+        Page page = launch().get();
+        page.scroll.scrollTo(0, 800);
+        open(page, "diagnostics", page.scroll.findViewWithTag("diagnostics"));
+        assertTrue(page.navigation.back());
+        page.scroll.findViewWithTag("first").performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("first", page.page());
+        assertTrue(back(page));
+        assertTrue(page.scroll.findViewWithTag("first").isFocused());
+        assertEquals("the stored position stays", 800, page.scroll.getScrollY());
+    }
+
+    /** The process may end while the other screen is open; the search field still has the focus. */
+    @Test
+    public void theRowThatLedToAnotherScreenIsFocusedAfterARecreation() {
+        ActivityController<Page> controller = launch();
+        Page page = controller.get();
+        page.scroll.scrollTo(0, 800);
+        assertTrue(page.findViewById(SEARCH).requestFocus());
+        open(page, "second.elsewhere", page.scroll.findViewWithTag("first"));
+        assertNotNull(shadowOf(page).getNextStartedActivity());
+        page = recreate(controller, null).get();
+        assertTrue(page.scroll.findViewWithTag("first").isFocused());
+        assertEquals(800, page.scroll.getScrollY());
+    }
 }

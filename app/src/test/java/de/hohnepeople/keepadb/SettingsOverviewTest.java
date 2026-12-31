@@ -620,4 +620,97 @@ public class SettingsOverviewTest {
         assertFalse(activity.isFinishing());
         assertEquals("webhook", activity.currentTopic());
     }
+
+    // Links to a topic, and what they may leave open
+
+    private void deliver(Intent link) {
+        controller.pause().newIntent(link).resume();
+        ShadowLooper.idleMainLooper();
+    }
+
+    private static void assertStartedProtection(SettingsActivity activity) {
+        Intent started = shadowOf(activity).getNextStartedActivity();
+        assertNotNull("the screen of the topic opens", started);
+        assertEquals(ProtectionActivity.class.getName(), started.getComponent().getClassName());
+        assertNull("once", shadowOf(activity).getNextStartedActivity());
+    }
+
+    /** #1444: a topic with a screen of its own has no page here that could be shown. */
+    @Test
+    public void aLinkToATopicWithItsOwnScreenOpensThatScreenAndLeavesNoEmptyPage() {
+        SettingsActivity activity = open(SettingsActivity.entryIntent(app, "protection"));
+        assertStartedProtection(activity);
+        assertTrue(activity.isFinishing());
+    }
+
+    @Test
+    public void aLinkToATopicWithItsOwnScreenKeepsTheOpenPage() {
+        SettingsActivity activity = open();
+        activity.openTopic("webhook");
+        ShadowLooper.idleMainLooper();
+        deliver(SettingsActivity.entryIntent(app, "protection"));
+        assertStartedProtection(activity);
+        assertFalse(activity.isFinishing());
+        assertEquals("webhook", activity.currentTopic());
+        assertTrue(activity.findViewById(R.id.settings_webhook_header_toggle).isShown());
+        assertEquals("Webhook", title(activity));
+    }
+
+    /** #904: with the app privacy the field is hidden; its "Show" button stands in, unused. */
+    @Test
+    public void aLinkToAMaskedWebhookTargetFocusesShowAndRevealsNothing() {
+        prefs().edit().putBoolean("privacy_mode_enabled", true)
+                .putString("register_webhook_url", "https://secret-host.example/x").commit();
+        SettingsActivity activity = openWithKeyboard();
+        activity.openEntry("webhook.url");
+        ShadowLooper.idleMainLooper();
+        assertEquals("webhook", activity.currentTopic());
+        assertEquals(View.GONE, activity.findViewById(R.id.settings_webhook_url).getVisibility());
+        TextView masked = activity.findViewById(R.id.settings_webhook_url_masked);
+        assertTrue(masked.isShown());
+        assertFalse(masked.getText().toString().contains("secret-host"));
+        assertTrue(activity.findViewById(R.id.settings_webhook_url_show).isFocused());
+        assertTrue("scrolled to it", scroller(activity).getScrollY() > 0);
+    }
+
+    /** Back means the row that was tapped, not the control the page was opened for. */
+    @Test
+    public void aRowTappedBeforeTheTargetWasShownIsTheOneBackFocuses() {
+        SettingsActivity activity = openWithKeyboard();
+        activity.openEntry("keep_alive.force");
+        View row = scroller(activity).findViewWithTag("entry:notifications.persistent");
+        click(row);
+        assertEquals("notifications", activity.currentTopic());
+        back(activity);
+        assertEquals("keep_alive", activity.currentTopic());
+        assertTrue(row.isFocused());
+    }
+
+    /** Once the user is back, the row that led to the other screen no longer counts. */
+    @Test
+    public void afterTheReturnFromAnotherScreenARotationKeepsTheNewFocus() {
+        SettingsActivity activity = openWithKeyboard();
+        click(activity.topicRow("protection"));
+        controller.pause().stop().restart().start().resume();
+        assertTrue(activity.topicRow("appearance").requestFocus());
+        controller.recreate();
+        ShadowLooper.idleMainLooper();
+        assertTrue(controller.get().topicRow("appearance").isFocused());
+    }
+
+    /** S-5. */
+    @Test
+    public void aRotationKeepsTheFocusedProfile() {
+        SettingsActivity activity = openWithKeyboard();
+        activity.openTopic("profiles");
+        ShadowLooper.idleMainLooper();
+        for (int slot = 0; slot < KeepADBProfiles.SLOTS; slot++) {
+            ViewGroup rows = controller.get().findViewById(R.id.settings_profiles_rows);
+            assertTrue(rows.getChildAt(slot).requestFocus());
+            controller.recreate();
+            ShadowLooper.idleMainLooper();
+            rows = controller.get().findViewById(R.id.settings_profiles_rows);
+            assertTrue("profile " + (slot + 1), rows.getChildAt(slot).isFocused());
+        }
+    }
 }

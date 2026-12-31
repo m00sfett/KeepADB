@@ -15,6 +15,7 @@ final class SettingsProfilesPage extends SettingsPage {
             rows[i] = addRow(R.id.settings_profiles_rows,
                     KeepADBProfileTileService.defaultName(activity, slot),
                     v -> activity.startActivity(ProfileActivity.intent(activity, slot, false)));
+            rows[i].setTag("profile:" + slot); // how a rotation finds it again
         }
     }
 

@@ -160,7 +160,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
             groups.addView(panel);
             for (Catalog.Topic topic : group.topics) {
                 KeepADBValueRow row = new KeepADBValueRow(this, getString(topic.titleRes),
-                        v -> openTopic(topic.id, v));
+                        v -> navigation.open(topic.id, v));
                 row.setTag("topic:" + topic.id); // how Back and a rotation find it again
                 panel.addView(row);
                 rows.put(topic, row);
@@ -172,18 +172,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
 
     /** Opens the page of a topic; the current page stays on the way back. */
     void openTopic(String topicId) {
-        openTopic(topicId, null);
-    }
-
-    private void openTopic(String topicId, View from) {
-        if (pages.containsKey(topicId)) {
-            navigation.open(topicId, from);
-            return;
-        }
-        // Its page is a screen of its own.
-        for (Catalog.Topic topic : rows.keySet()) {
-            if (topic.id.equals(topicId)) startActivity(topic.entries.get(0).page.intent(this));
-        }
+        navigation.open(topicId, null);
     }
 
     /** Opens the page of a catalog entry at its control; an ID that no longer exists is ignored. */
@@ -242,16 +231,31 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     }
 
     @Override
+    public boolean hasPage(String topicId) {
+        return pages.containsKey(topicId);
+    }
+
+    @Override
     public ScrollView scroller() {
         return scrollView;
     }
 
-    /** #763: the force mode is a group; the button that fits its state takes the focus. */
+    /**
+     * #763: the force mode is a group; the button that fits its state takes the focus. #904: while
+     * the webhook URL is masked, the button that would show it does.
+     */
     @Override
     public int anchor(Catalog.Entry entry) {
-        if (entry.anchorId != R.id.settings_force_panel) return entry.anchorId;
-        return KeepADBForceMode.isActive(this)
-                ? R.id.settings_force_end : R.id.settings_force_activate;
+        if (entry.anchorId == R.id.settings_force_panel) {
+            return KeepADBForceMode.isActive(this)
+                    ? R.id.settings_force_end : R.id.settings_force_activate;
+        }
+        if (entry.anchorId == R.id.settings_webhook_url
+                && !findViewById(R.id.settings_webhook_url).isShown()) {
+            return findViewById(R.id.settings_webhook_url_show).isShown()
+                    ? R.id.settings_webhook_url_show : R.id.settings_webhook_url_masked;
+        }
+        return entry.anchorId;
     }
 
     @Override
@@ -262,6 +266,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     @Override
     protected void onResume() {
         super.onResume();
+        navigation.onResume();
         KeepADBPrivacyToggle.update(this);
         for (SettingsPage page : pages.values()) page.onResume();
         refresh();
