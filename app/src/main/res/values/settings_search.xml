@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1442: the settings search. -->
+<resources>
+    <item name="settings_search_field" type="id" />
+    <item name="settings_search_focus" type="id" />
+
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_empty">No matching settings. Try another word.</string>
+    <string name="settings_search_show_all">Show all settings</string>
+    <!-- The placeholder is the title of another setting that has to be on or done first. -->
+    <string name="settings_search_required_first">Required first: %1$s</string>
+    <!-- The placeholder is the title of another setting that is on and has to be off. -->
+    <string name="settings_search_turn_off_first">Turn off first: %1$s</string>
+
+    <!-- Search words, never shown: what people type when they do not know the name of a setting.
+         Translate the meaning, not the words: list what people would type in your language. -->
+    <string name="settings_search_terms_grant">Secure settings, WebUSB, browser setup</string>
+    <string name="settings_search_terms_computers">RSA key, ADB authorization, authorized computers</string>
+    <string name="settings_search_terms_fixed_port">Static port, permanent port, tcpip</string>
+    <string name="settings_search_terms_battery">Doze, battery saver, background limits</string>
+    <string name="settings_search_terms_networks">Allowlist, blocklist, whitelist, blacklist, home network, MAC address</string>
+    <string name="settings_search_terms_open_network">Public Wi-Fi, hotspot, unencrypted</string>
+    <string name="settings_search_terms_location">GPS, location services</string>
+    <string name="settings_search_terms_timer">Countdown, sleep timer, auto-off, time limit</string>
+    <string name="settings_search_terms_webhook">Home Assistant, server, HTTP request</string>
+    <string name="settings_search_terms_setup">Wizard, tutorial, first steps</string>
+    <string name="settings_search_terms_notification">Status bar, ongoing notification</string>
+    <string name="settings_search_terms_theme">Dark mode, night mode, light mode, colors</string>
+    <string name="settings_search_terms_language">Locale, translation</string>
+    <string name="settings_search_terms_display">Stay awake, screen timeout</string>
+    <string name="settings_search_terms_diagnostics">Log, debug report, error details</string>
+    <string name="settings_search_terms_backup">Transfer, new phone, save settings</string>
+    <string name="settings_search_terms_reset">Factory reset, clear data</string>
+    <string name="settings_search_terms_problem">Crash, error, GitHub issue</string>
+    <string name="settings_search_terms_feedback">Idea, wish, feature request, contact</string>
+    <string name="settings_search_terms_about">Source code, open source, release</string>
+</resources>
