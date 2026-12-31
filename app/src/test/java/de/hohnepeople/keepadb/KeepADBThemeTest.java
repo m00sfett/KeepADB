@@ -51,6 +51,24 @@ public class KeepADBThemeTest {
 
     private final Context context = RuntimeEnvironment.getApplication();
 
+    @Test
+    @Config(sdk = {30, 32}, qualifiers = "en-notnight")
+    public void explicitThemeKeepsTheSelectedAppLanguageOnResume() {
+        for (String tag : List.of("de", "ar")) {
+            KeepADBPreferences.setAppLanguage(context, tag);
+            for (KeepADBThemeMode mode : KeepADBThemeMode.values()) {
+                KeepADBPreferences.setThemeMode(context, mode);
+                Context screen = KeepADBTheme.wrapScreen(context);
+                Configuration config = screen.getResources().getConfiguration();
+                assertEquals(mode.name(), tag, config.getLocales().get(0).getLanguage());
+                assertEquals(tag.equals("ar") ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR,
+                        config.getLayoutDirection());
+                assertTrue(KeepADBLocaleHelper.isSelectedLanguageApplied(screen));
+                assertTrue(mode.isAppliedTo(screen));
+            }
+        }
+    }
+
     private SharedPreferences prefs() {
         return context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE);
     }

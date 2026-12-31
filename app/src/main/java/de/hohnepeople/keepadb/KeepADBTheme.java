@@ -20,7 +20,9 @@ final class KeepADBTheme {
 
     /** The base context of a screen: the chosen language and the chosen look. */
     static Context wrapScreen(Context base) {
-        return KeepADBPreferences.getThemeMode(base).wrap(KeepADBLocaleHelper.wrapContext(base));
+        // The pre-33 locale helper copies the entire configuration, including the night mode.
+        // A subsequent night-only override can discard the locale and trigger repeated recreation.
+        return KeepADBLocaleHelper.wrapContext(KeepADBPreferences.getThemeMode(base).wrap(base));
     }
 
     /** Stores {@code mode} and shows it at once. */
