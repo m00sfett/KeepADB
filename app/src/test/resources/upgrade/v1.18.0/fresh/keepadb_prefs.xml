@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="onboarding_existing_install" value="false" />
+    <boolean name="open_network_shutdown_enabled" value="true" />
+    <boolean name="privacy_split_initialized" value="true" />
+    <boolean name="trusted_network_security_check" value="true" />
+</map>

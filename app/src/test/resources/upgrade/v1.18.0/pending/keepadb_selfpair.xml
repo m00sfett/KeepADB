@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="claim_boot" value="40" />
+    <long name="claim_elapsed" value="1000" />
+    <string name="claim_run">run-1</string>
+    <int name="found_off_boot" value="40" />
+    <long name="found_off_elapsed" value="1000" />
+    <boolean name="found_off_restore" value="false" />
+    <string name="reset_claim_owner">run-1</string>
+    <boolean name="reset_intent_before" value="true" />
+</map>

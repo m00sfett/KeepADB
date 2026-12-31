@@ -1,0 +1,120 @@
+# #1453: everything KeepADB 1.18.0 (tag v1.18.0, b0c56e40) can hold in its shared_prefs files.
+# Columns, separated by one tab: file, key (regular expression), type, kind.
+#   setting  chosen by the user, or a protection default stored once; an update must not touch it
+#   record   the user's lists, histories, confirmations and bookkeeping; must not get lost
+#   runtime  state of something running or owed; may end by its own rules only
+#   legacy   no longer read as a setting, but still stored
+# The snapshots beside this file are synthetic and have the format Android stores.
+#
+# Not in shared_prefs, so only a real in-place update can prove that these survive: the Keystore keys
+# "keepadb-fixed-port" and "keepadb-selfpair", granted permissions, the app language Android 13+ keeps,
+# notification channel choices, placed widgets and tiles, armed alarms and jobs, and
+# Settings.Global (adb_wifi_enabled, adb_allowed_connection_time).
+# The debug build names the *Activity files with the package in front and keeps
+# files/keepadb_diagnostics_journal.log instead of the diagnostics events.
+keepadb_prefs	keep_alive_enabled	Boolean	setting
+keepadb_prefs	hide_notification_enabled	Boolean	setting
+keepadb_prefs	keep_display_on_enabled	Boolean	setting
+keepadb_prefs	app_language	String	setting
+keepadb_prefs	timer_default_duration	String	setting
+keepadb_prefs	privacy_mode_enabled	Boolean	setting
+keepadb_prefs	notification_privacy_enabled	Boolean	setting
+keepadb_prefs	widget_privacy_enabled	Boolean	setting
+keepadb_prefs	lockscreen_privacy_enabled	Boolean	setting
+keepadb_prefs	untrusted_shutdown_enabled	Boolean	setting
+keepadb_prefs	open_network_shutdown_enabled	Boolean	setting
+keepadb_prefs	trusted_network_mode	String	setting
+keepadb_prefs	trusted_network_ssid_matching	Boolean	setting
+keepadb_prefs	trusted_network_security_check	Boolean	setting
+keepadb_prefs	trust_by_name	Boolean	setting
+keepadb_prefs	trusted_network_ids	String	setting
+keepadb_prefs	trusted_network_\d+_(label|bssid|name|ssid)	String	setting
+keepadb_prefs	trusted_network_\d+_security	Integer	setting
+keepadb_prefs	trusted_ssid_ids	String	setting
+keepadb_prefs	trusted_ssid_\d+_ssid	String	setting
+keepadb_prefs	blocked_(bssids|ssids)	Set	setting
+keepadb_prefs	blocked_bssid_(ssid|name)_.+	String	setting
+keepadb_prefs	profile_[1-3]_(label|keep_alive|timer|force|webhook)	String	setting
+keepadb_prefs	profile_[1-3]_fixed_port	Boolean	setting
+keepadb_prefs	profile_[1-3]_fixed_port_confirmed	String	setting
+keepadb_prefs	automation_enabled	Boolean	setting
+keepadb_prefs	automation_token	String	setting
+keepadb_prefs	fixed_port_enabled	Boolean	setting
+keepadb_prefs	fixed_port_port	Integer	setting
+keepadb_prefs	fixed_port_risk_confirmed	Boolean	setting
+keepadb_prefs	fixed_port_all_wifi_confirmed	Boolean	setting
+keepadb_prefs	register_webhook_url	String	setting
+keepadb_prefs	register_webhook_enabled	Boolean	setting
+keepadb_prefs	register_webhook_periodic_enabled	Boolean	setting
+keepadb_prefs	register_webhook_periodic_interval	String	setting
+keepadb_prefs	trusted_network_mode_initialized	Boolean	record
+keepadb_prefs	trusted_network_next_id	Integer	record
+keepadb_prefs	trusted_ssid_next_id	Integer	record
+keepadb_prefs	blocked_network_entries	String	record
+keepadb_prefs	blocked_network_\d+_(bssid|ssid)	String	record
+keepadb_prefs	blocked_network_\d+_seen	Long	record
+keepadb_prefs	network_prompt_(history|bssid|posted_bssid|posted_label)	String	record
+keepadb_prefs	network_prompt_at	Long	record
+keepadb_prefs	observation_history_discarded	Boolean	record
+keepadb_prefs	privacy_split_initialized	Boolean	record
+keepadb_prefs	onboarding_completed_version	Integer	record
+keepadb_prefs	onboarding_existing_install	Boolean	record
+keepadb_prefs	upgrade_notice_1_10_shown	Boolean	record
+keepadb_prefs	pairing_timeout_previous	Long	record
+keepadb_prefs	pairing_hint_dismissed	Boolean	record
+keepadb_prefs	reset_key_fingerprint	String	record
+keepadb_prefs	profile_fixed_port_consent_generation	Integer	record
+keepadb_prefs	fixed_port_risk_confirmation_id	Integer	record
+keepadb_prefs	fixed_port_paired	Boolean	record
+keepadb_prefs	automation_rejected_count	Integer	record
+keepadb_prefs	automation_last_rejected_at	Long	record
+keepadb_prefs	warnings_v1_state	String	record
+keepadb_prefs	warnings_force_(episode|fingerprint)	String	record
+keepadb_prefs	register_webhook_last_(reported|success_at)	Long	record
+keepadb_prefs	register_webhook_last_(endpoint|url|status|success_url)	String	record
+keepadb_prefs	register_webhook_failure_since	Long	record
+keepadb_prefs	register_webhook_alerts_shown	Integer	record
+keepadb_prefs	register_webhook_pending_cleanup	Set	record
+keepadb_prefs	register_webhook_pending_cleanup_order	String	record
+keepadb_prefs	register_webhook_pending_cleanup_retry_state:.+	String	record
+keepadb_prefs	register_webhook_dispatched_(url|endpoint)	String	record
+keepadb_prefs	register_webhook_dispatch_failed	Boolean	record
+keepadb_prefs	last_desired_on	Boolean	runtime
+keepadb_prefs	timer_state	String	runtime
+keepadb_prefs	timer_expired_notice_pending	Boolean	runtime
+keepadb_prefs	timer_expired_reason	String	runtime
+keepadb_prefs	timer_shutdown_pending	Boolean	runtime
+keepadb_prefs	timer_shutdown_retry_count	Integer	runtime
+keepadb_prefs	force_state	String	runtime
+keepadb_prefs	force_expired_notice_pending	Boolean	runtime
+keepadb_prefs	force_expired_reason	String	runtime
+keepadb_prefs	profile_active	Integer	runtime
+keepadb_prefs	untrusted_shutdown_manual_bssid	String	runtime
+keepadb_prefs	untrusted_shutdown_manual_at	Long	runtime
+keepadb_prefs	restart_on_pending_at	Long	runtime
+keepadb_prefs	restart_on_pending_boot	Integer	runtime
+keepadb_prefs	restart_on_pending_bssid	String	runtime
+keepadb_prefs	last_adb_port	Integer	runtime
+keepadb_prefs	last_adb_port_boot	Integer	runtime
+keepadb_prefs	service_last_heartbeat	Long	runtime
+keepadb_prefs	fixed_port_(cleanup_required|may_be_open|teardown_failed)	Boolean	runtime
+keepadb_prefs	fixed_port_(active_port|boot)	Integer	runtime
+keepadb_prefs	fixed_port_last_(status|reason)	String	runtime
+keepadb_prefs	notification_details_enabled	Boolean	legacy
+keepadb_prefs	wifi_aps_feature_enabled	Boolean	legacy
+keepadb_widget_config	widget\.\d+	String	setting
+keepadb_report_history	entries	String	record
+keepadb_diagnostics	events	String	record
+keepadb_permission_asks	location_asked	Boolean	record
+SettingsActivity	location_permission_requested	Boolean	record
+NetworkListActivity	networks_location_requested	Boolean	record
+OnboardingActivity	networks_location_requested	Boolean	record
+OnboardingActivity	notification_permission_requested	Boolean	record
+keepadb_selfpair	claim_run	String	runtime
+keepadb_selfpair	reset_claim_owner	String	runtime
+keepadb_selfpair	claim_elapsed	Long	runtime
+keepadb_selfpair	claim_boot	Integer	runtime
+keepadb_selfpair	found_off_elapsed	Long	runtime
+keepadb_selfpair	found_off_boot	Integer	runtime
+keepadb_selfpair	found_off_restore	Boolean	runtime
+keepadb_selfpair	reset_intent_before	Boolean	runtime
