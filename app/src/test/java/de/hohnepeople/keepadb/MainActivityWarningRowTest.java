@@ -361,4 +361,36 @@ public class MainActivityWarningRowTest {
         assertNull(((TextView) list.findViewById(R.id.home_warning_title))
                 .getCompoundDrawablesRelative()[2]);
     }
+
+    /** #1464: Home speaks a new warning once; returning, redrawing and recreating stay silent. */
+    @Test
+    public void homeAnnouncesAWarningOncePerEpisode() {
+        android.view.accessibility.AccessibilityManager manager =
+                context.getSystemService(android.view.accessibility.AccessibilityManager.class);
+        shadowOf(manager).setEnabled(true);
+        makeKeepAliveLimited();
+        ActivityController<MainActivity> controller = start();
+        assertEquals(1, limitedAnnouncements(controller.get()));
+
+        controller.pause().resume();
+        assertEquals(1, limitedAnnouncements(controller.get()));
+        controller.recreate();
+        assertEquals(1, limitedAnnouncements(controller.get()));
+
+        setBatteryExempt(true);
+        controller.pause().resume();
+        setBatteryExempt(false);
+        controller.pause().resume();
+        assertEquals("the cause ended and came back", 2, limitedAnnouncements(controller.get()));
+    }
+
+    private static long limitedAnnouncements(MainActivity activity) {
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        String title = activity.getString(R.string.home_warning_limited_title);
+        return shadowOf(activity.getSystemService(android.view.accessibility.AccessibilityManager.class))
+                .getSentAccessibilityEvents().stream()
+                .filter(e -> e.getEventType()
+                        == android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT)
+                .filter(e -> e.getText().toString().contains(title)).count();
+    }
 }

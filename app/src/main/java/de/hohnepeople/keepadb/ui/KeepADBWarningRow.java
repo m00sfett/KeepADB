@@ -9,6 +9,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 import de.hohnepeople.keepadb.R;
 
 /**
@@ -113,6 +117,22 @@ public class KeepADBWarningRow extends ViewGroup {
         TextView title = title();
         if (!TextUtils.equals(title.getText(), text)) title.setText(text);
         if (!TextUtils.equals(getContentDescription(), description)) setContentDescription(description);
+    }
+
+    /** Episodes already spoken by this process; a recreated or redrawn row must stay silent. */
+    private static final Set<String> ANNOUNCED = new HashSet<>();
+
+    /**
+     * #1464: speaks the warning once, without interrupting, when {@code episodes} holds one that
+     * was not spoken yet.
+     */
+    public void announceOnce(Collection<String> episodes) {
+        // Posted: on the first draw of a screen the row is not attached yet and could not speak.
+        post(() -> {
+            if (isShown() && ANNOUNCED.addAll(episodes)) {
+                announceForAccessibility(getContentDescription());
+            }
+        });
     }
 
     public void setExpanded(boolean value) {

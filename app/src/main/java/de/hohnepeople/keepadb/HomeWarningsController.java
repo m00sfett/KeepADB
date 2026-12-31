@@ -456,6 +456,13 @@ final class HomeWarningsController {
             showExpansion(card, kind);
         });
         showExpansion(card, kind);
+        // #1464: a reason that joins a card already showing is new, too.
+        List<String> episodes = new ArrayList<>();
+        for (KeepADBWarningState.Reason reason : warningSnapshot.reasons(kind)) {
+            episodes.add(kind == KeepADBWarningState.Card.FORCE ? warningSnapshot.forceEpisode
+                    : warningSnapshot.reasonEpisodes.get(reason));
+        }
+        row.announceOnce(episodes);
     }
 
     private void showExpansion(View card, KeepADBWarningState.Card kind) {
