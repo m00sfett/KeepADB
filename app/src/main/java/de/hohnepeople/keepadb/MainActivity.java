@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void showToggleError(KeepADB.ToggleResult result) {
-                showToggleErrorToast(result);
+                showToggleErrorToast(MainActivity.this, result);
             }
 
             @Override
@@ -134,39 +134,8 @@ public class MainActivity extends Activity {
         toggle.setOnClickListener(v -> requestMainSwitchChange());
 
         keepAliveToggle.setOnClickListener(v -> {
-            boolean wantKeepAlive = keepAliveToggle.isChecked();
-            KeepADBDiagnostics.event(this, "user_action", "app", wantKeepAlive ? "enable" : "disable", "keep_alive_toggle");
-            KeepADBPreferences.setKeepAliveEnabled(this, wantKeepAlive);
-            // #582: an unreadable current state must not be treated as "off, so enable it" -- that
-            // is exactly the automatic write this branch exists to gate. Only a positively known
-            // "off" triggers it; an unknown read simply skips this immediate enable, same as the
-            // other Keep-Alive/service paths that make automatic writes.
-            Boolean adbEnabledOrNull = KeepADB.isEnabledOrNull(this, "app");
-            if (wantKeepAlive && KeepADBService.isWifiConnected(this)
-                    && adbEnabledOrNull != null && !adbEnabledOrNull) {
-                // #577: "Keep-Alive ON" means "keep it alive wherever that's permitted", not
-                // "switch it on right here regardless of trust" -- so this immediate enable now
-                // shares the automatic-enable guard the service itself re-checks
-                // (KeepADBService#isAutoEnableStillPermittedIgnoringBackoff: Keep-Alive, Wi-Fi and
-                // trust, minus the #496 backoff, see #680 below) instead of a second, parallel
-                // trust check. On an untrusted network this falls through to the same trust-prompt path
-                // the automatic recheck already uses, rather than writing immediately. The main
-                // switch, tile and widget are untouched and keep writing without this gate (#245).
-                // #680: deliberately switching Keep-Alive on is a user intent, so it overrides an
-                // active #496 recovery backoff (which only throttles automatic retries), like the
-                // trust prompt's "allow" (#670); Keep-Alive, Wi-Fi and trust must still hold.
-                if (KeepADBService.isAutoEnableStillPermittedIgnoringBackoff(this)) {
-                    KeepADB.ToggleResult result = KeepADB.setEnabled(this, true, "app");
-                    if (!result.isSuccess()) {
-                        showToggleErrorToast(result);
-                    }
-                } else if (!KeepADBTrustedNetwork.isCurrentNetworkTrusted(this)) {
-                    KeepADBNetworkTrustPrompt.onBlockedByUntrustedNetwork(this);
-                }
-            }
-            KeepADBService.sync(this);
-            KeepADBWidget.refreshAll(this);
-            KeepADBEndpointCoordinator.refresh(this);
+            KeepADB.ToggleResult result = KeepAliveSwitch.apply(this, keepAliveToggle.isChecked());
+            if (result != null && !result.isSuccess()) showToggleErrorToast(this, result);
             refresh();
         });
 
@@ -206,7 +175,7 @@ public class MainActivity extends Activity {
         KeepADB.ToggleResult result = KeepADB.setEnabled(this, want, "app");
         if (!result.isSuccess()) {
             toggle.setChecked(!want);
-            showToggleErrorToast(result);
+            showToggleErrorToast(this, result);
         }
         KeepADBService.sync(this);
         refreshUiAndComponents();
@@ -521,15 +490,17 @@ public class MainActivity extends Activity {
      * granted and the Settings.Global write itself was rejected (#309). Report the two causes
      * separately so a rejected write is visible instead of being disguised as a setup problem.
      */
-    private void showToggleErrorToast(KeepADB.ToggleResult result) {
+    static void showToggleErrorToast(android.content.Context context,
+                                     KeepADB.ToggleResult result) {
         // #795: the cause comes from the toggle result instead of a second permission read.
         // #817: every permission cause (also a SecurityException) points at the grant.
         if (result.isPermissionFailure()) {
-            Toast.makeText(this, getString(R.string.permission_error_toast, KeepADB.grantTarget(this)),
+            Toast.makeText(context, context.getString(R.string.permission_error_toast,
+                            KeepADB.grantTarget(context)),
                     Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(this, getString(R.string.toggle_failed_toast), Toast.LENGTH_LONG).show();
+        Toast.makeText(context, R.string.toggle_failed_toast, Toast.LENGTH_LONG).show();
     }
 
     private static boolean safeBooleanExtra(android.content.Intent intent, String name,
