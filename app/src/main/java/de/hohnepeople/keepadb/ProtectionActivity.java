@@ -84,6 +84,10 @@ public class ProtectionActivity extends Activity {
             // #672/#682: the page re-shows its own background-location dialog.
             networkCard.restore(savedInstanceState);
         }
+        // The level extra has its own target, the card of the stored level.
+        if (!getIntent().hasExtra(EXTRA_FOCUS_LEVEL)) {
+            SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
+        }
     }
 
     @Override

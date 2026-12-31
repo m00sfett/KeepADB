@@ -222,26 +222,60 @@ public class ProtectionEntryPointsTest {
     @Test
     public void theFormerSettingsExtrasAreForwardedToTheSameSectionOfThePage() {
         assertForwarded(SettingsActivity.EXTRA_FOCUS_NETWORK, ProtectionActivity.EXTRA_FOCUS_LEVEL);
-        assertForwarded(SettingsActivity.EXTRA_FOCUS_NETWORK_CARD, null);
+        // #1444: the former card's first section, the current network, is the exact destination now.
+        assertForwarded(SettingsActivity.EXTRA_FOCUS_NETWORK_CARD, null,
+                R.id.settings_network_status_panel);
     }
 
     private void assertForwarded(String formerExtra, String expectedExtra) {
+        assertForwarded(formerExtra, expectedExtra, 0);
+    }
+
+    private void assertForwarded(String formerExtra, String expectedExtra, int focused) {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(
                 SettingsActivity.class,
                 new Intent(context, SettingsActivity.class).putExtra(formerExtra, true)).setup();
         SettingsActivity settings = controller.get();
 
         Intent forwarded = shadowOf(settings).getNextStartedActivity();
-        assertOpensPage(forwarded, expectedExtra);
+        assertOpensPage(forwarded, expectedExtra, focused);
         assertFalse("The former extra is used up", settings.getIntent().hasExtra(formerExtra));
         assertNull("... and forwards once only", shadowOf(settings).getNextStartedActivity());
         controller.pause().stop().destroy();
+    }
+
+    /** #1442/#1444: a search result lands on its control, once, and changes nothing. */
+    @Test
+    public void aCatalogDestinationFocusesItsControlWithoutUsingIt() {
+        start(ProtectionActivity.intent(context)); // the first visit stores the default level
+        java.util.Map<String, ?> before = new java.util.HashMap<>(prefs().getAll());
+        for (String id : new String[] {"protection.current_network", "protection.background",
+                "protection.untrusted_shutdown", "protection.open_network_shutdown",
+                "protection.security_check", "protection.level"}) {
+            de.hohnepeople.keepadb.catalog.Catalog.Entry entry =
+                    KeepADBSettingsCatalog.CATALOG.entry(id);
+            Intent intent = entry.page.intent(context)
+                    .putExtra(SettingsNavigation.EXTRA_DESTINATION, id);
+            ActivityController<ProtectionActivity> controller =
+                    Robolectric.buildActivity(ProtectionActivity.class, intent).setup();
+            ShadowLooper.idleMainLooper();
+            ProtectionActivity page = controller.get();
+            View target = id.equals("protection.level")
+                    ? storedLevelCard(page) : page.findViewById(entry.anchorId);
+            assertTrue(id, target.isFocused());
+            controller.pause().stop().destroy();
+        }
+        assertEquals(before, prefs().getAll());
     }
 
     // --- helpers ----------------------------------------------------------------------------------------
 
     /** The intent resolves to the page, names the expected section (or none) and starts it. */
     private void assertOpensPage(Intent intent, String expectedExtra) {
+        assertOpensPage(intent, expectedExtra, 0);
+    }
+
+    private void assertOpensPage(Intent intent, String expectedExtra, int focused) {
         assertNotNull("The entry must start something", intent);
         assertEquals(ProtectionActivity.class.getName(), intent.getComponent().getClassName());
         assertNotNull("... which resolves through the manifest",
@@ -259,6 +293,8 @@ public class ProtectionEntryPointsTest {
             assertTrue("The level is focused", storedLevelCard(page).hasFocus());
         } else if (ProtectionActivity.EXTRA_FOCUS_FORCE.equals(expectedExtra)) {
             assertForceFocused(page);
+        } else if (focused != 0) {
+            assertTrue("The section is focused", page.findViewById(focused).isFocused());
         } else {
             assertNull("No section is focused", page.getCurrentFocus());
         }

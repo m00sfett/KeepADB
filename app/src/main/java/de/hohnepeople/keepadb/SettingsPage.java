@@ -30,9 +30,11 @@ abstract class SettingsPage {
 
     /** Adds a row that opens another entry of the catalog and is named like it. */
     final KeepADBValueRow addEntryRow(int containerId, String entryId) {
-        return addRow(containerId, activity.getString(
+        KeepADBValueRow row = addRow(containerId, activity.getString(
                 KeepADBSettingsCatalog.CATALOG.entry(entryId).titleRes),
-                v -> activity.openEntry(entryId));
+                v -> activity.openEntry(entryId, v));
+        row.setTag("entry:" + entryId); // how Back finds it again
+        return row;
     }
 
     final KeepADBValueRow addRow(int containerId, CharSequence title, View.OnClickListener open) {
