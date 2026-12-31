@@ -99,6 +99,18 @@
     <string name="privacy_widgets_title">Dölj i widgetar och rutan</string>
     <string name="privacy_widgets_body">Startskärmswidgeten och rutan i Snabbinställningar visar bara status, utan port eller adress.</string>
     <string name="title_settings">Inställningar</string>
+    <string name="settings_group_connection">Anslutning och skydd</string>
+    <string name="settings_group_automation">Automatisering och integrationer</string>
+    <string name="settings_group_app">App och hjälp</string>
+    <string name="settings_topic_connection">Anslutning</string>
+    <string name="settings_topic_home">Startskärm</string>
+    <string name="settings_topic_appearance">Utseende</string>
+    <string name="settings_topic_help">Hjälp och feedback</string>
+    <string name="settings_value_granted">Tillåten</string>
+    <string name="settings_value_not_allowed">Inte tillåten</string>
+    <string name="settings_value_fixed_port">Fast port %1$d</string>
+    <string name="settings_value_timer_default">Standard: %1$s</string>
+    <string name="settings_value_privacy">%1$d av %2$d på</string>
     <string name="settings_section_general">Allmänt</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook och slutpunktssynk</string>
@@ -209,8 +221,6 @@
     <string name="reset_key_deleted">Nyckeln har tagits bort. Du kan nu ta bort posten ”KeepADB-reset” under parkopplade enheter.</string>
     <string name="reset_key_delete_failed">Nyckeln kunde inte tas bort.</string>
     <string name="reset_key_warning_label">Parkopplingsnyckel för ”Återställ app” är sparad</string>
-    <string name="settings_section_misc">Övrigt</string>
-    <string name="settings_section_notification">Avisering</string>
     <string name="settings_hide_notification_toggle">Permanent avisering</string>
     <string name="settings_hide_notification_subtext">Visar aktuell status för Wifi-ADB och snabbåtkomst i aviseringspanelen. Om du stänger av den döljs bara den här statusaviseringen; Keep-Alive, widgetar och rutan i Snabbinställningar fungerar fortfarande. Om anslutningsdetaljer ska visas styrs av ”Dölj i aviseringar” under Integritet; de kan avslöja adresser och nätverksnamn.</string>
     <string name="settings_hide_notification_subtext_keepalive">Visar aktuell status för Wifi-ADB och snabbåtkomst i aviseringspanelen. Om du stänger av den döljs bara den här statusaviseringen; Keep-Alive, widgetar och rutan i Snabbinställningar fungerar fortfarande. Om anslutningsdetaljer ska visas styrs av ”Dölj i aviseringar” under Integritet; de kan avslöja adresser och nätverksnamn.\n\nMedan Keep-Alive är aktivt kräver Android den här aviseringen för sin förgrundstjänst. Brytaren är låst. Ditt sparade val gäller igen när Keep-Alive är av.</string>

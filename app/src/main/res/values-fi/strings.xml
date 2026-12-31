@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">Piilota widgeteissä ja ruudussa</string>
     <string name="privacy_widgets_body">Aloitusnäytön widget ja Pika-asetusten ruutu näyttävät vain tilan ilman porttia tai osoitetta.</string>
     <string name="title_settings">Asetukset</string>
+    <string name="settings_group_connection">Yhteys ja suojaus</string>
+    <string name="settings_group_automation">Automaatio ja integraatiot</string>
+    <string name="settings_group_app">Sovellus ja ohje</string>
+    <string name="settings_topic_connection">Yhteys</string>
+    <string name="settings_topic_home">Aloitusnäyttö</string>
+    <string name="settings_topic_appearance">Ulkoasu</string>
+    <string name="settings_topic_help">Ohje ja palaute</string>
+    <string name="settings_value_granted">Sallittu</string>
+    <string name="settings_value_not_allowed">Ei sallittu</string>
+    <string name="settings_value_fixed_port">Kiinteä portti %1$d</string>
+    <string name="settings_value_timer_default">Oletus: %1$s</string>
+    <string name="settings_value_privacy">%1$d / %2$d päällä</string>
     <string name="settings_section_general">Yleiset</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook ja osoitteen synkronointi</string>
@@ -204,8 +216,6 @@
     <string name="reset_key_deleted">Avain poistettu. Voit nyt poistaa merkinnän ”KeepADB-reset” paritetuista laitteista.</string>
     <string name="reset_key_delete_failed">Avainta ei voitu poistaa.</string>
     <string name="reset_key_warning_label">Sovelluksen nollauksen pariliitosavain on tallennettu</string>
-    <string name="settings_section_misc">Muut</string>
-    <string name="settings_section_notification">Ilmoitus</string>
     <string name="settings_hide_notification_toggle">Pysyvä ilmoitus</string>
     <string name="settings_hide_notification_subtext">Näyttää nykyisen Wifi-ADB-tilan ja pikatoiminnot ilmoituspaneelissa. Käytöstä poisto piilottaa vain tämän tilailmoituksen; Keep-Alive, widgetit ja Pika-asetusten ruutu toimivat edelleen. Yhteystietojen näkyvyys määräytyy osiossa ”Tietosuoja” olevalla asetuksella ”Piilota ilmoituksissa”; ne voivat paljastaa osoitteita ja verkon nimiä.</string>
     <string name="settings_hide_notification_subtext_keepalive">Näyttää nykyisen Wifi-ADB-tilan ja pikatoiminnot ilmoituspaneelissa. Käytöstä poisto piilottaa vain tämän tilailmoituksen; Keep-Alive, widgetit ja Pika-asetusten ruutu toimivat edelleen. Yhteystietojen näkyvyys määräytyy osiossa ”Tietosuoja” olevalla asetuksella ”Piilota ilmoituksissa”; ne voivat paljastaa osoitteita ja verkon nimiä.\n\nKun Keep-Alive on aktiivinen, Android vaatii tämän ilmoituksen sen etualapalvelulle. Kytkin on lukittu. Tallennettu valintasi tulee taas voimaan, kun Keep-Alive on pois päältä.</string>

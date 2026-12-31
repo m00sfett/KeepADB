@@ -225,8 +225,6 @@
     <string name="reset_key_deleted">Key deleted. You can now remove the entry “KeepADB-reset” under paired devices.</string>
     <string name="reset_key_delete_failed">The key could not be deleted.</string>
     <string name="reset_key_warning_label">Pairing key for “Reset App” is stored</string>
-    <string name="settings_section_misc">Other</string>
-    <string name="settings_section_notification">Notification</string>
     <string name="settings_hide_notification_toggle">Persistent notification</string>
     <string name="settings_hide_notification_subtext">Shows the current Wifi-ADB status and quick access in the notification drawer. Turning it off hides only this status notification; Keep-Alive, widgets and the Quick Settings tile still work. Whether connection details are shown is set by “Hide in notifications” under Privacy; they may reveal addresses and network names.</string>
     <string name="settings_hide_notification_subtext_keepalive">Shows the current Wifi-ADB status and quick access in the notification drawer. Turning it off hides only this status notification; Keep-Alive, widgets and the Quick Settings tile still work. Whether connection details are shown is set by “Hide in notifications” under Privacy; they may reveal addresses and network names.\n\nWhile Keep-Alive is active, Android requires this notification for its foreground service. The switch is locked. Your saved choice applies again when Keep-Alive is off.</string>

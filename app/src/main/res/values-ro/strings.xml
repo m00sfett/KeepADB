@@ -99,6 +99,18 @@
     <string name="privacy_widgets_title">Ascunde în widgeturi și în dală</string>
     <string name="privacy_widgets_body">Widgetul de pe ecranul principal și dala din Setări rapide afișează doar starea, fără port sau adresă.</string>
     <string name="title_settings">Setări</string>
+    <string name="settings_group_connection">Conexiune și protecție</string>
+    <string name="settings_group_automation">Automatizare și integrări</string>
+    <string name="settings_group_app">Aplicație și ajutor</string>
+    <string name="settings_topic_connection">Conexiune</string>
+    <string name="settings_topic_home">Ecran de pornire</string>
+    <string name="settings_topic_appearance">Aspect</string>
+    <string name="settings_topic_help">Ajutor și feedback</string>
+    <string name="settings_value_granted">Permis</string>
+    <string name="settings_value_not_allowed">Nepermis</string>
+    <string name="settings_value_fixed_port">Port fix %1$d</string>
+    <string name="settings_value_timer_default">Implicit: %1$s</string>
+    <string name="settings_value_privacy">%1$d din %2$d pornite</string>
     <string name="settings_section_general">Generalități</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook și sincronizare punct terminal</string>
@@ -209,8 +221,6 @@
     <string name="reset_key_deleted">Cheie ștearsă. Acum poți elimina intrarea „KeepADB-reset” de la dispozitive asociate.</string>
     <string name="reset_key_delete_failed">Cheia nu a putut fi ștearsă.</string>
     <string name="reset_key_warning_label">Cheia de asociere pentru „Resetează aplicația” este salvată</string>
-    <string name="settings_section_misc">Altele</string>
-    <string name="settings_section_notification">Notificare</string>
     <string name="settings_hide_notification_toggle">Notificare persistentă</string>
     <string name="settings_hide_notification_subtext">Afișează starea curentă Wifi-ADB și acces rapid în panoul de notificări. Dezactivarea ascunde doar această notificare de stare; Keep-Alive, widgeturile și dala din Setări rapide continuă să funcționeze. Afișarea detaliilor conexiunii este stabilită de „Ascunde în notificări” sub Confidențialitate; acestea pot dezvălui adrese și nume de rețele.</string>
     <string name="settings_hide_notification_subtext_keepalive">Afișează starea curentă Wifi-ADB și acces rapid în panoul de notificări. Dezactivarea ascunde doar această notificare de stare; Keep-Alive, widgeturile și dala din Setări rapide continuă să funcționeze. Afișarea detaliilor conexiunii este stabilită de „Ascunde în notificări” sub Confidențialitate; acestea pot dezvălui adrese și nume de rețele.\n\nCât timp Keep-Alive este activ, Android necesită această notificare pentru serviciul său în prim-plan. Comutatorul este blocat. Alegerea salvată se aplică din nou când Keep-Alive este oprit.</string>

@@ -97,6 +97,18 @@
     <string name="privacy_widgets_title">پنهان کردن در ابزارک‌ها و کاشی</string>
     <string name="privacy_widgets_body">ابزارک صفحه اصلی و کاشی تنظیمات سریع فقط وضعیت را بدون پورت یا نشانی نمایش می‌دهند.</string>
     <string name="title_settings">تنظیمات</string>
+    <string name="settings_group_connection">اتصال و حفاظت</string>
+    <string name="settings_group_automation">خودکارسازی و یکپارچه‌سازی</string>
+    <string name="settings_group_app">برنامه و راهنما</string>
+    <string name="settings_topic_connection">اتصال</string>
+    <string name="settings_topic_home">صفحه اصلی</string>
+    <string name="settings_topic_appearance">ظاهر</string>
+    <string name="settings_topic_help">راهنما و بازخورد</string>
+    <string name="settings_value_granted">مجاز</string>
+    <string name="settings_value_not_allowed">غیرمجاز</string>
+    <string name="settings_value_fixed_port">پورت ثابت %1$d</string>
+    <string name="settings_value_timer_default">پیش‌فرض: %1$s</string>
+    <string name="settings_value_privacy">%1$d از %2$d روشن</string>
     <string name="settings_section_general">عمومی</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">همگام‌سازی Webhook و نقطه پایانی</string>
@@ -203,8 +215,6 @@
     <string name="reset_key_deleted">کلید حذف شد. اکنون می‌توانید مورد «KeepADB-reset» را از بخش دستگاه‌های جفت‌شده حذف کنید.</string>
     <string name="reset_key_delete_failed">حذف کلید ممکن نشد.</string>
     <string name="reset_key_warning_label">کلید جفت‌سازی برای «بازنشانی برنامه» ذخیره شده است</string>
-    <string name="settings_section_misc">سایر</string>
-    <string name="settings_section_notification">اعلان</string>
     <string name="settings_hide_notification_toggle">اعلان دائمی</string>
     <string name="settings_hide_notification_subtext">وضعیت فعلی Wifi-ADB و دسترسی سریع را در پنل اعلان‌ها نمایش می‌دهد. خاموش کردن آن فقط همین اعلان وضعیت را پنهان می‌کند؛ Keep-Alive، ابزارک‌ها و کاشی تنظیمات سریع همچنان کار می‌کنند. نمایش جزئیات اتصال با گزینه «پنهان کردن در اعلان‌ها» در بخش «حریم خصوصی» تعیین می‌شود؛ این جزئیات ممکن است نشانی‌ها و نام شبکه‌ها را آشکار کنند.</string>
     <string name="settings_hide_notification_subtext_keepalive">وضعیت فعلی Wifi-ADB و دسترسی سریع را در پنل اعلان‌ها نمایش می‌دهد. خاموش کردن آن فقط همین اعلان وضعیت را پنهان می‌کند؛ Keep-Alive، ابزارک‌ها و کاشی تنظیمات سریع همچنان کار می‌کنند. نمایش جزئیات اتصال با گزینه «پنهان کردن در اعلان‌ها» در بخش «حریم خصوصی» تعیین می‌شود؛ این جزئیات ممکن است نشانی‌ها و نام شبکه‌ها را آشکار کنند.\n\nوقتی Keep-Alive فعال است، Android این اعلان را برای سرویس پیش‌زمینه لازم دارد. کلید قفل است. وقتی Keep-Alive خاموش شود، انتخاب ذخیره‌شده شما دوباره اعمال می‌شود.</string>

@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">위젯과 타일에서 숨기기</string>
     <string name="privacy_widgets_body">홈 화면 위젯과 빠른 설정 타일에는 상태만 표시하며 포트나 주소는 표시하지 않습니다.</string>
     <string name="title_settings">설정</string>
+    <string name="settings_group_connection">연결 및 보호</string>
+    <string name="settings_group_automation">자동화 및 통합</string>
+    <string name="settings_group_app">앱 및 도움말</string>
+    <string name="settings_topic_connection">연결</string>
+    <string name="settings_topic_home">홈 화면</string>
+    <string name="settings_topic_appearance">외관</string>
+    <string name="settings_topic_help">도움말 및 피드백</string>
+    <string name="settings_value_granted">허용됨</string>
+    <string name="settings_value_not_allowed">허용되지 않음</string>
+    <string name="settings_value_fixed_port">고정 포트 %1$d</string>
+    <string name="settings_value_timer_default">기본값: %1$s</string>
+    <string name="settings_value_privacy">%1$d/%2$d 켜짐</string>
     <string name="settings_section_general">일반</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">웹훅 및 엔드포인트 동기화</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">언어 선택</string>
     <string name="settings_language_search_hint">언어 검색</string>
     <string name="settings_language_search_empty">일치하는 언어가 없습니다</string>
-    <string name="settings_section_misc">기타</string>
-    <string name="settings_section_notification">알림</string>
     <string name="settings_hide_notification_toggle">고정 알림</string>
     <string name="settings_hide_notification_subtext">알림창에 Wifi-ADB 상태와 빠른 접근을 표시합니다. 끄면 이 상태 알림만 숨겨지며 Keep-Alive, 위젯 및 빠른 설정 타일은 계속 작동합니다. 연결 세부 정보를 표시할지는 개인정보 보호의 “알림에서 숨기기”로 정하며, 주소와 네트워크 이름이 표시될 수 있습니다.</string>
     <string name="settings_hide_notification_subtext_keepalive">알림창에 Wifi-ADB 상태와 빠른 접근을 표시합니다. 끄면 이 상태 알림만 숨겨지며 Keep-Alive, 위젯 및 빠른 설정 타일은 계속 작동합니다. 연결 세부 정보를 표시할지는 개인정보 보호의 “알림에서 숨기기”로 정하며, 주소와 네트워크 이름이 표시될 수 있습니다.\n\nKeep-Alive가 켜져 있으면 Android는 포그라운드 서비스에 이 알림을 요구하므로 스위치가 잠깁니다. Keep-Alive를 끄면 저장된 선택이 다시 적용됩니다.</string>

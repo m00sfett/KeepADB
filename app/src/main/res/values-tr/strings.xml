@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Widget’larda ve karoda gizle</string>
     <string name="privacy_widgets_body">Ana ekran widget’ı ve Hızlı Ayarlar karosu yalnızca durumu gösterir; bağlantı noktası veya adres olmaz.</string>
     <string name="title_settings">Ayarlar</string>
+    <string name="settings_group_connection">Bağlantı ve koruma</string>
+    <string name="settings_group_automation">Otomasyon ve entegrasyonlar</string>
+    <string name="settings_group_app">Uygulama ve yardım</string>
+    <string name="settings_topic_connection">Bağlantı</string>
+    <string name="settings_topic_home">Ana ekran</string>
+    <string name="settings_topic_appearance">Görünüm</string>
+    <string name="settings_topic_help">Yardım ve geri bildirim</string>
+    <string name="settings_value_granted">İzin verildi</string>
+    <string name="settings_value_not_allowed">İzin verilmedi</string>
+    <string name="settings_value_fixed_port">Sabit bağlantı noktası %1$d</string>
+    <string name="settings_value_timer_default">Varsayılan: %1$s</string>
+    <string name="settings_value_privacy">%1$d / %2$d açık</string>
     <string name="settings_section_general">Genel</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; Uç Nokta Senkronizasyonu</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Dil Seçin</string>
     <string name="settings_language_search_hint">Dil ara</string>
     <string name="settings_language_search_empty">Eşleşen dil yok</string>
-    <string name="settings_section_misc">Diğer</string>
-    <string name="settings_section_notification">Bildirim</string>
     <string name="settings_hide_notification_toggle">Kalıcı bildirim</string>
     <string name="settings_hide_notification_subtext">Bildirim alanında Wifi-ADB durumunu ve hızlı erişimi gösterir. Kapatmak yalnızca bu bildirimi gizler; Keep-Alive, widget’lar ve hızlı ayarlar kutucuğu çalışmaya devam eder. Bağlantı ayrıntılarının gösterilip gösterilmeyeceğini Gizlilik bölümündeki “Bildirimlerde gizle” belirler; adresleri ve ağ adlarını gösterebilir.</string>
     <string name="settings_hide_notification_subtext_keepalive">Bildirim alanında Wifi-ADB durumunu ve hızlı erişimi gösterir. Kapatmak yalnızca bu bildirimi gizler; Keep-Alive, widget’lar ve hızlı ayarlar kutucuğu çalışmaya devam eder. Bağlantı ayrıntılarının gösterilip gösterilmeyeceğini Gizlilik bölümündeki “Bildirimlerde gizle” belirler; adresleri ve ağ adlarını gösterebilir.\n\nKeep-Alive etkinken Android ön plan hizmeti için bu bildirimi zorunlu tutar. Anahtar kilitlenir. Keep-Alive kapatıldığında kayıtlı tercihiniz yeniden uygulanır.</string>

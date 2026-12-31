@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Verbergen in widgets en de tegel</string>
     <string name="privacy_widgets_body">De widget op het startscherm en de tegel in de snelle instellingen tonen alleen de status, zonder de poort of een adres.</string>
     <string name="title_settings">Instellingen</string>
+    <string name="settings_group_connection">Verbinding &amp; bescherming</string>
+    <string name="settings_group_automation">Automatisering &amp; integraties</string>
+    <string name="settings_group_app">App &amp; hulp</string>
+    <string name="settings_topic_connection">Verbinding</string>
+    <string name="settings_topic_home">Startscherm</string>
+    <string name="settings_topic_appearance">Weergave</string>
+    <string name="settings_topic_help">Hulp &amp; feedback</string>
+    <string name="settings_value_granted">Toegestaan</string>
+    <string name="settings_value_not_allowed">Niet toegestaan</string>
+    <string name="settings_value_fixed_port">Vaste poort %1$d</string>
+    <string name="settings_value_timer_default">Standaard: %1$s</string>
+    <string name="settings_value_privacy">%1$d van %2$d aan</string>
     <string name="settings_section_general">Algemeen</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook- &amp; eindpuntsynchronisatie</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Taal selecteren</string>
     <string name="settings_language_search_hint">Taal zoeken</string>
     <string name="settings_language_search_empty">Geen overeenkomende talen</string>
-    <string name="settings_section_misc">Overig</string>
-    <string name="settings_section_notification">Melding</string>
     <string name="settings_hide_notification_toggle">Permanente melding</string>
     <string name="settings_hide_notification_subtext">Toont de Wifi-ADB-status en snelle toegang in het meldingenpaneel. Uitschakelen verbergt alleen deze statusmelding; Keep-Alive, widgets en de tegel voor snelle instellingen blijven werken. Of verbindingsdetails verschijnen, bepaalt “Verbergen in meldingen” onder Privacy; ze kunnen adressen en netwerknamen tonen.</string>
     <string name="settings_hide_notification_subtext_keepalive">Toont de Wifi-ADB-status en snelle toegang in het meldingenpaneel. Uitschakelen verbergt alleen deze statusmelding; Keep-Alive, widgets en de tegel voor snelle instellingen blijven werken. Of verbindingsdetails verschijnen, bepaalt “Verbergen in meldingen” onder Privacy; ze kunnen adressen en netwerknamen tonen.\n\nAls Keep-Alive actief is, vereist Android deze melding voor de voorgrondservice. De schakelaar is geblokkeerd. Na uitschakelen van Keep-Alive geldt je opgeslagen keuze weer.</string>

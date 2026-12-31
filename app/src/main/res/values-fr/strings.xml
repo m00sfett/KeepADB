@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Masquer dans les widgets et la vignette</string>
     <string name="privacy_widgets_body">Le widget de l’écran d’accueil et la vignette des réglages rapides n’affichent que l’état, sans port ni adresse.</string>
     <string name="title_settings">Paramètres</string>
+    <string name="settings_group_connection">Connexion &amp; protection</string>
+    <string name="settings_group_automation">Automatisation &amp; intégrations</string>
+    <string name="settings_group_app">Application &amp; aide</string>
+    <string name="settings_topic_connection">Connexion</string>
+    <string name="settings_topic_home">Écran d’accueil</string>
+    <string name="settings_topic_appearance">Apparence</string>
+    <string name="settings_topic_help">Aide &amp; retours</string>
+    <string name="settings_value_granted">Autorisée</string>
+    <string name="settings_value_not_allowed">Non autorisée</string>
+    <string name="settings_value_fixed_port">Port fixe %1$d</string>
+    <string name="settings_value_timer_default">Par défaut : %1$s</string>
+    <string name="settings_value_privacy">%1$d sur %2$d activés</string>
     <string name="settings_section_general">Général</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Synchronisation Webhook et point de terminaison</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Sélectionner la langue</string>
     <string name="settings_language_search_hint">Rechercher une langue</string>
     <string name="settings_language_search_empty">Aucune langue correspondante</string>
-    <string name="settings_section_misc">Autre</string>
-    <string name="settings_section_notification">Notification</string>
     <string name="settings_hide_notification_toggle">Notification persistante</string>
     <string name="settings_hide_notification_subtext">Affiche l’état de Wifi-ADB et un accès rapide dans les notifications. La désactivation masque seulement cet avis ; Keep-Alive, les widgets et la tuile des réglages rapides restent actifs. L’option « Masquer dans les notifications » de Confidentialité décide si les détails de connexion apparaissent ; ils peuvent révéler les adresses et noms de réseaux.</string>
     <string name="settings_hide_notification_subtext_keepalive">Affiche l’état de Wifi-ADB et un accès rapide dans les notifications. La désactivation masque seulement cet avis ; Keep-Alive, les widgets et la tuile des réglages rapides restent actifs. L’option « Masquer dans les notifications » de Confidentialité décide si les détails de connexion apparaissent ; ils peuvent révéler les adresses et noms de réseaux.\n\nQuand Keep-Alive est actif, Android exige cette notification pour le service de premier plan. Le commutateur est verrouillé. Votre choix enregistré s’applique à nouveau après la désactivation de Keep-Alive.</string>

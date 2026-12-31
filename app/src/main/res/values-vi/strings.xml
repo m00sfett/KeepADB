@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">Ẩn trong tiện ích và ô</string>
     <string name="privacy_widgets_body">Tiện ích trên màn hình chính và ô Cài đặt nhanh chỉ hiện trạng thái, không có cổng hoặc địa chỉ.</string>
     <string name="title_settings">Cài đặt</string>
+    <string name="settings_group_connection">Kết nối và bảo vệ</string>
+    <string name="settings_group_automation">Tự động hóa và tích hợp</string>
+    <string name="settings_group_app">Ứng dụng và trợ giúp</string>
+    <string name="settings_topic_connection">Kết nối</string>
+    <string name="settings_topic_home">Màn hình chính</string>
+    <string name="settings_topic_appearance">Giao diện</string>
+    <string name="settings_topic_help">Trợ giúp và phản hồi</string>
+    <string name="settings_value_granted">Đã cho phép</string>
+    <string name="settings_value_not_allowed">Chưa cho phép</string>
+    <string name="settings_value_fixed_port">Cổng cố định %1$d</string>
+    <string name="settings_value_timer_default">Mặc định: %1$s</string>
+    <string name="settings_value_privacy">Bật %1$d trên %2$d</string>
     <string name="settings_section_general">Chung</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Đồng bộ hóa Webhook &amp; Điểm cuối</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
     <string name="settings_language_search_hint">Tìm kiếm ngôn ngữ</string>
     <string name="settings_language_search_empty">Không có ngôn ngữ phù hợp</string>
-    <string name="settings_section_misc">Khác</string>
-    <string name="settings_section_notification">Thông báo</string>
     <string name="settings_hide_notification_toggle">Thông báo liên tục</string>
     <string name="settings_hide_notification_subtext">Hiển thị trạng thái Wifi-ADB và lối truy cập nhanh trong bảng thông báo. Tắt chỉ ẩn thông báo này; Keep-Alive, tiện ích và ô cài đặt nhanh vẫn hoạt động. Việc hiển thị chi tiết kết nối do công tắc “Ẩn trong thông báo” trong mục Quyền riêng tư quyết định; chúng có thể hiển thị địa chỉ và tên mạng.</string>
     <string name="settings_hide_notification_subtext_keepalive">Hiển thị trạng thái Wifi-ADB và lối truy cập nhanh trong bảng thông báo. Tắt chỉ ẩn thông báo này; Keep-Alive, tiện ích và ô cài đặt nhanh vẫn hoạt động. Việc hiển thị chi tiết kết nối do công tắc “Ẩn trong thông báo” trong mục Quyền riêng tư quyết định; chúng có thể hiển thị địa chỉ và tên mạng.\n\nKhi Keep-Alive hoạt động, Android yêu cầu thông báo này cho dịch vụ tiền cảnh. Công tắc bị khóa. Khi tắt Keep-Alive, lựa chọn đã lưu sẽ được áp dụng lại.</string>

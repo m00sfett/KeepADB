@@ -74,6 +74,18 @@
     <string name="privacy_widgets_title">विजेट और टाइल में छिपाएँ</string>
     <string name="privacy_widgets_body">होम स्क्रीन विजेट और त्वरित सेटिंग टाइल केवल स्थिति दिखाते हैं, पोर्ट या पते के बिना।</string>
     <string name="title_settings">सेटिंग्स</string>
+    <string name="settings_group_connection">कनेक्शन और सुरक्षा</string>
+    <string name="settings_group_automation">ऑटोमेशन और इंटिग्रेशन</string>
+    <string name="settings_group_app">ऐप और सहायता</string>
+    <string name="settings_topic_connection">कनेक्शन</string>
+    <string name="settings_topic_home">होम स्क्रीन</string>
+    <string name="settings_topic_appearance">दिखावट</string>
+    <string name="settings_topic_help">सहायता और प्रतिक्रिया</string>
+    <string name="settings_value_granted">अनुमति है</string>
+    <string name="settings_value_not_allowed">अनुमति नहीं है</string>
+    <string name="settings_value_fixed_port">फ़िक्स्ड पोर्ट %1$d</string>
+    <string name="settings_value_timer_default">डिफ़ॉल्ट: %1$s</string>
+    <string name="settings_value_privacy">%1$d/%2$d चालू</string>
     <string name="settings_section_general">सामान्य</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">वेबहुक और एंडपॉइंट सिंक</string>
@@ -148,8 +160,6 @@
     <string name="settings_language_dialog_title">भाषा चुनें</string>
     <string name="settings_language_search_hint">भाषा खोजें</string>
     <string name="settings_language_search_empty">कोई मेल खाने वाली भाषा नहीं</string>
-    <string name="settings_section_misc">अन्य</string>
-    <string name="settings_section_notification">सूचना</string>
     <string name="settings_hide_notification_toggle">स्थायी सूचना</string>
     <string name="settings_hide_notification_subtext">सूचना पैनल में डिबगिंग की स्थिति और त्वरित पहुँच दिखाता है। बंद करने पर केवल यह सूचना छिपती है; Keep-Alive, विजेट और त्वरित सेटिंग टाइल काम करते रहते हैं। कनेक्शन विवरण दिखेंगे या नहीं, यह गोपनीयता में “सूचनाओं में छिपाएँ” स्विच तय करता है; वे पते तथा नेटवर्क नाम दिखा सकते हैं।</string>
     <string name="settings_hide_notification_subtext_keepalive">सूचना पैनल में डिबगिंग की स्थिति और त्वरित पहुँच दिखाता है। बंद करने पर केवल यह सूचना छिपती है; Keep-Alive, विजेट और त्वरित सेटिंग टाइल काम करते रहते हैं। कनेक्शन विवरण दिखेंगे या नहीं, यह गोपनीयता में “सूचनाओं में छिपाएँ” स्विच तय करता है; वे पते तथा नेटवर्क नाम दिखा सकते हैं।\n\nKeep-Alive सक्रिय होने पर Android को अग्रभूमि सेवा के लिए यह सूचना चाहिए। स्विच लॉक रहता है। Keep-Alive बंद करने पर आपका सहेजा हुआ विकल्प फिर लागू होता है।</string>

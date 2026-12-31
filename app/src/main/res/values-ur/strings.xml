@@ -97,6 +97,18 @@
     <string name="privacy_widgets_title">ویجیٹس اور ٹائل میں چھپائیں</string>
     <string name="privacy_widgets_body">ہوم اسکرین ویجیٹ اور فوری ترتیبات ٹائل صرف حالت دکھاتے ہیں، پورٹ یا پتے کے بغیر۔</string>
     <string name="title_settings">ترتیبات</string>
+    <string name="settings_group_connection">کنکشن اور تحفظ</string>
+    <string name="settings_group_automation">خودکاری اور انضمامات</string>
+    <string name="settings_group_app">ایپ اور مدد</string>
+    <string name="settings_topic_connection">کنکشن</string>
+    <string name="settings_topic_home">ہوم اسکرین</string>
+    <string name="settings_topic_appearance">ظاہری شکل</string>
+    <string name="settings_topic_help">مدد اور تاثرات</string>
+    <string name="settings_value_granted">اجازت یافتہ</string>
+    <string name="settings_value_not_allowed">اجازت نہیں</string>
+    <string name="settings_value_fixed_port">مقررہ پورٹ %1$d</string>
+    <string name="settings_value_timer_default">ڈیفالٹ: %1$s</string>
+    <string name="settings_value_privacy">%1$d/%2$d آن</string>
     <string name="settings_section_general">عمومی</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook اور اینڈ پوائنٹ ہم وقت سازی</string>
@@ -203,8 +215,6 @@
     <string name="reset_key_deleted">کلید حذف ہو گئی۔ اب آپ پیئر کردہ آلات میں “KeepADB-reset” اندراج ہٹا سکتے ہیں۔</string>
     <string name="reset_key_delete_failed">کلید حذف نہیں کی جا سکی۔</string>
     <string name="reset_key_warning_label">“ایپ ری سیٹ کریں” کی پیئرنگ کلید محفوظ ہے</string>
-    <string name="settings_section_misc">دیگر</string>
-    <string name="settings_section_notification">اطلاع</string>
     <string name="settings_hide_notification_toggle">مسلسل اطلاع</string>
     <string name="settings_hide_notification_subtext">اطلاع پینل میں Wifi-ADB کی موجودہ حالت اور فوری رسائی دکھاتا ہے۔ اسے آف کرنے سے صرف یہ حالت کی اطلاع چھپتی ہے؛ Keep-Alive، ویجیٹس اور فوری ترتیبات ٹائل بدستور کام کرتے ہیں۔ کنکشن کی تفصیلات دکھانی ہیں یا نہیں، یہ رازداری میں “اطلاعات میں چھپائیں” سے طے ہوتا ہے؛ ان سے پتے اور نیٹ ورک نام ظاہر ہو سکتے ہیں۔</string>
     <string name="settings_hide_notification_subtext_keepalive">اطلاع پینل میں Wifi-ADB کی موجودہ حالت اور فوری رسائی دکھاتا ہے۔ اسے آف کرنے سے صرف یہ حالت کی اطلاع چھپتی ہے؛ Keep-Alive، ویجیٹس اور فوری ترتیبات ٹائل بدستور کام کرتے ہیں۔ کنکشن کی تفصیلات دکھانی ہیں یا نہیں، یہ رازداری میں “اطلاعات میں چھپائیں” سے طے ہوتا ہے؛ ان سے پتے اور نیٹ ورک نام ظاہر ہو سکتے ہیں۔\n\nجب Keep-Alive فعال ہو تو Android کو اس کی پیشِ منظر سروس کے لیے یہ اطلاع درکار ہوتی ہے۔ سوئچ لاک ہے۔ Keep-Alive آف ہونے پر آپ کا محفوظ کردہ انتخاب دوبارہ لاگو ہو جائے گا۔</string>

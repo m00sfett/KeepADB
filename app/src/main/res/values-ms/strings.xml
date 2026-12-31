@@ -98,6 +98,18 @@
     <string name="privacy_widgets_title">Sembunyikan dalam widget dan jubin</string>
     <string name="privacy_widgets_body">Widget skrin utama dan jubin Tetapan Pantas hanya memaparkan status, tanpa port atau alamat.</string>
     <string name="title_settings">Tetapan</string>
+    <string name="settings_group_connection">Sambungan dan perlindungan</string>
+    <string name="settings_group_automation">Automasi dan integrasi</string>
+    <string name="settings_group_app">Aplikasi dan bantuan</string>
+    <string name="settings_topic_connection">Sambungan</string>
+    <string name="settings_topic_home">Skrin utama</string>
+    <string name="settings_topic_appearance">Penampilan</string>
+    <string name="settings_topic_help">Bantuan dan maklum balas</string>
+    <string name="settings_value_granted">Dibenarkan</string>
+    <string name="settings_value_not_allowed">Tidak dibenarkan</string>
+    <string name="settings_value_fixed_port">Port tetap %1$d</string>
+    <string name="settings_value_timer_default">Lalai: %1$s</string>
+    <string name="settings_value_privacy">%1$d daripada %2$d dihidupkan</string>
     <string name="settings_section_general">Umum</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; Penyegerakan Titik Hujung</string>
@@ -204,8 +216,6 @@
     <string name="reset_key_deleted">Kunci dipadam. Anda kini boleh mengalih keluar entri “KeepADB-reset” di bawah peranti digandingkan.</string>
     <string name="reset_key_delete_failed">Kunci tidak dapat dipadam.</string>
     <string name="reset_key_warning_label">Kunci gandingan untuk “Tetapkan Semula Aplikasi” disimpan</string>
-    <string name="settings_section_misc">Lain-lain</string>
-    <string name="settings_section_notification">Pemberitahuan</string>
     <string name="settings_hide_notification_toggle">Pemberitahuan berterusan</string>
     <string name="settings_hide_notification_subtext">Memaparkan status Wifi-ADB semasa dan akses pantas dalam ruang pemberitahuan. Mematikannya hanya menyembunyikan pemberitahuan status ini; Keep-Alive, widget dan jubin Tetapan Pantas tetap berfungsi. Sama ada butiran sambungan dipaparkan ditentukan oleh “Sembunyikan dalam pemberitahuan” di bawah Privasi; ia mungkin mendedahkan alamat dan nama rangkaian.</string>
     <string name="settings_hide_notification_subtext_keepalive">Memaparkan status Wifi-ADB semasa dan akses pantas dalam ruang pemberitahuan. Mematikannya hanya menyembunyikan pemberitahuan status ini; Keep-Alive, widget dan jubin Tetapan Pantas tetap berfungsi. Sama ada butiran sambungan dipaparkan ditentukan oleh “Sembunyikan dalam pemberitahuan” di bawah Privasi; ia mungkin mendedahkan alamat dan nama rangkaian.\n\nSemasa Keep-Alive aktif, Android memerlukan pemberitahuan ini untuk perkhidmatan latar depannya. Suis dikunci. Pilihan anda yang disimpan akan digunakan semula apabila Keep-Alive dimatikan.</string>
