@@ -48,6 +48,12 @@ final class SettingsDiagnosticsPage extends SettingsPage {
     }
 
     @Override
+    void onLeft() {
+        backupController.leave();
+        resetDialog.leave();
+    }
+
+    @Override
     void destroy() {
         backupController.destroy();
         resetDialog.destroy();

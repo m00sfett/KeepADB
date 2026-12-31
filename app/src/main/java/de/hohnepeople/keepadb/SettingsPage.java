@@ -61,7 +61,10 @@ abstract class SettingsPage {
 
     void onPause() {}
 
-    /** The user went to another page of the settings: what was shown on request is hidden again. */
+    /**
+     * The user went to another page of the settings, or a link did: what was shown on request is
+     * hidden again, and no dialog of this page stays open over the next one.
+     */
     void onLeft() {}
 
     void onSettingsImported() {}

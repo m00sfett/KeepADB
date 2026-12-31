@@ -65,11 +65,16 @@ final class SettingsConnectionPage extends SettingsPage {
     }
 
     @Override
-    void destroy() {
+    void onLeft() {
         if (connectHelp != null) connectHelp.dismiss();
         connectHelp = null;
         fixedPortSection.destroy();
         pairingSection.destroy();
+    }
+
+    @Override
+    void destroy() {
+        onLeft();
     }
 
     AlertDialog getFixedPortDialog() {

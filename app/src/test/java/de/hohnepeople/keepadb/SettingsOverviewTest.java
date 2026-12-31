@@ -691,6 +691,80 @@ public class SettingsOverviewTest {
         assertTrue(activity.findViewById(R.id.settings_force_end).isFocused());
     }
 
+    /** A link must not leave the dialog of the page before on top of the page it opens. */
+    @Test
+    public void aLinkToAnotherPageClosesTheDialogOfThePageBefore() {
+        Object[][] dialogs = {
+                {null, R.id.btn_settings_language}, // the header offers it on every page
+                {"timer", R.id.btn_settings_language},
+                {"appearance", R.id.settings_language_row},
+                {"connection", R.id.settings_connect_help},
+                {"connection", R.id.settings_fixed_port_toggle},
+                {"connection", R.id.settings_pairing_toggle},
+                {"keep_alive", R.id.settings_force_activate},
+                {"timer", R.id.timer_start},
+                {"timer", R.id.settings_timer_default_row},
+                {"automation", R.id.settings_automation_toggle},
+                {"diagnostics", R.id.settings_reset_app},
+                {"diagnostics", R.id.settings_backup_export},
+                {"help", R.id.settings_issue_report},
+        };
+        List<String> stillOpen = new ArrayList<>();
+        for (Object[] row : dialogs) {
+            SettingsActivity activity = open();
+            if (row[0] != null) activity.openTopic((String) row[0]);
+            ShadowLooper.idleMainLooper();
+            String name = row[0] + "/" + app.getResources().getResourceEntryName((int) row[1]);
+            ShadowAlertDialog.reset();
+            activity.findViewById((int) row[1]).performClick();
+            ShadowLooper.idleMainLooper();
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull(name, dialog);
+            assertTrue(name, dialog.isShowing());
+
+            deliver(new Intent(app, SettingsActivity.class)
+                    .putExtra(SettingsActivity.EXTRA_FOCUS_WEBHOOK, true));
+            assertEquals("webhook", activity.currentTopic());
+            if (dialog.isShowing()) stillOpen.add(name);
+
+            // A dismissed dialog does not come back with a rotation either.
+            ShadowAlertDialog.reset();
+            controller.recreate();
+            ShadowLooper.idleMainLooper();
+            if (ShadowAlertDialog.getLatestAlertDialog() != null) stillOpen.add(name + " again");
+            controller.pause().stop().destroy();
+            controller = null;
+        }
+        assertEquals(List.of(), stillOpen);
+    }
+
+    /** #1268: the link of a running reset: from another page, again on its page, and later on. */
+    @Test
+    public void theResetLinkReplacesAForeignDialogAndKeepsItsOwn() {
+        SettingsActivity activity = open();
+        activity.openTopic("help");
+        activity.findViewById(R.id.settings_issue_report).performClick();
+        AlertDialog report = activity.getActiveIssueReportDialog();
+        assertTrue(report.isShowing());
+        Intent link = new Intent(app, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_SHOW_RESET, true);
+        deliver(new Intent(link));
+        assertFalse(report.isShowing());
+        assertEquals("diagnostics", activity.currentTopic());
+        AlertDialog reset = activity.getActiveResetAppDialog();
+        assertTrue(reset.isShowing());
+
+        deliver(new Intent(link));
+        assertSame(reset, activity.getActiveResetAppDialog());
+        assertTrue(reset.isShowing());
+
+        deliver(SettingsActivity.entryIntent(app, "timer"));
+        assertFalse(reset.isShowing());
+        assertNull(activity.getActiveResetAppDialog());
+        deliver(new Intent(link));
+        assertTrue(activity.getActiveResetAppDialog().isShowing());
+    }
+
     /** Back means the row that was tapped, not the control the page was opened for. */
     @Test
     public void aRowTappedBeforeTheTargetWasShownIsTheOneBackFocuses() {

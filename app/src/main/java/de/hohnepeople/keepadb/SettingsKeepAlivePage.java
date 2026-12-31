@@ -65,7 +65,12 @@ final class SettingsKeepAlivePage extends SettingsPage {
     }
 
     @Override
-    void destroy() {
+    void onLeft() {
         force.destroy();
+    }
+
+    @Override
+    void destroy() {
+        onLeft();
     }
 }

@@ -56,10 +56,16 @@ final class SettingsAppearancePage extends SettingsPage {
         }
     }
 
+    /** Also called when a link leaves another page: the header opens this dialog there. */
     @Override
-    void destroy() {
+    void onLeft() {
         if (activeLanguageDialog != null) activeLanguageDialog.dismiss();
         activeLanguageDialog = null;
+    }
+
+    @Override
+    void destroy() {
+        onLeft();
     }
 
     private void showLanguageDialog() {

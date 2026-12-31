@@ -31,6 +31,7 @@ final class SettingsAutomationPage extends SettingsPage {
     @Override
     void onLeft() {
         section.hideToken();
+        section.destroy(); // closes its dialog
     }
 
     @Override

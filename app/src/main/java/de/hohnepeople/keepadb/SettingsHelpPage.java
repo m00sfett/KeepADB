@@ -39,8 +39,13 @@ final class SettingsHelpPage extends SettingsPage {
     }
 
     @Override
-    void destroy() {
+    void onLeft() {
         diagnosticsController.destroy();
+    }
+
+    @Override
+    void destroy() {
+        onLeft();
     }
 
     AlertDialog getIssueReportDialog() {

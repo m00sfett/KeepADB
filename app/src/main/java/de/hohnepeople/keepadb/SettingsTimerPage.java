@@ -44,9 +44,14 @@ final class SettingsTimerPage extends SettingsPage {
     }
 
     @Override
-    void destroy() {
+    void onLeft() {
         section.dismissChoice(); // #1220
         dismissDefaultChoice();
+    }
+
+    @Override
+    void destroy() {
+        onLeft();
     }
 
     private void dismissDefaultChoice() {
