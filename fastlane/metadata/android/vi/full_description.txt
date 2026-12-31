@@ -13,3 +13,5 @@ Android cần quyền truy cập vị trí chính xác để nhận diện đi�
 Thiết lập
 
 Android 11 trở lên, không cần root. Cấp quyền WRITE_SECURE_SETTINGS một lần bằng cách ghép nối theo hướng dẫn trên điện thoại, dùng WebUSB tại https://keepadb.roteson.de/setup hoặc dùng ADB qua USB.
+
+Bạn có thể gửi báo cáo lỗi, ghi chú dịch thuật và góp ý mà không cần tài khoản GitHub tại https://keepadb.roteson.de/feedback.

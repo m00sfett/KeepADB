@@ -13,3 +13,5 @@ Kinakailangan ng Android ang eksaktong pahintulot sa lokasyon para matukoy ang m
 Pag-set up
 
 Android 11 o mas bago, walang root. Ibigay ang WRITE_SECURE_SETTINGS nang isang beses sa pamamagitan ng pag-pair sa telepono gamit ang setup assistant, sa WebUSB sa https://keepadb.roteson.de/setup o gamit ang ADB sa USB.
+
+Puwede kang magpadala ng mga bug report, tala sa pagsasalin, at mungkahi nang walang GitHub account sa https://keepadb.roteson.de/feedback.

@@ -13,3 +13,5 @@ Android 要求授予精确位置权限才能识别接入点。KeepADB 不会读�
 设置
 
 适用于 Android 11 及以上版本，无需 root。只需授予一次 WRITE_SECURE_SETTINGS 权限。你可以按照手机上的设置向导完成配对，也可以在电脑上访问 https://keepadb.roteson.de/setup 使用 WebUSB，或通过 USB 使用 ADB。
+
+你无需 GitHub 账号，即可通过 https://keepadb.roteson.de/feedback 提交错误报告、翻译反馈和建议。

@@ -13,3 +13,5 @@ Android requires precise location permission to identify access points. KeepADB 
 Setup
 
 Android 11 or later, no root. Grant WRITE_SECURE_SETTINGS once by pairing on the phone with the setup assistant, via WebUSB at https://keepadb.roteson.de/setup or with ADB over USB.
+
+You can send bug reports, translation notes and suggestions without a GitHub account at https://keepadb.roteson.de/feedback.

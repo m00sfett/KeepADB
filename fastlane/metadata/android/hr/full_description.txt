@@ -13,3 +13,5 @@ Android zahtijeva precizno dopuštenje za lokaciju radi prepoznavanja pristupnih
 Postavljanje
 
 Android 11 ili noviji, bez roota. Dodijelite WRITE_SECURE_SETTINGS jednom uparivanjem na telefonu pomoću pomoćnika za postavljanje, putem WebUSB-a na adresi https://keepadb.roteson.de/setup ili pomoću ADB-a preko USB-a.
+
+Možete poslati izvješća o pogreškama, napomene o prijevodu i prijedloge bez GitHub računa na adresi https://keepadb.roteson.de/feedback.

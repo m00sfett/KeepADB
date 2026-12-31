@@ -13,3 +13,5 @@ Android exige l’autorisation de localisation précise pour identifier les poin
 Configuration
 
 Android 11 ou plus récent, sans root. Accordez une fois WRITE_SECURE_SETTINGS via l’association sur le téléphone avec l’assistant, via WebUSB sur https://keepadb.roteson.de/setup ou via ADB par USB.
+
+Vous pouvez envoyer des rapports de bogue, des notes de traduction et des suggestions sans compte GitHub à l’adresse https://keepadb.roteson.de/feedback.

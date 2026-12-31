@@ -13,3 +13,5 @@
 Налаштування
 
 Android 11 і новіші версії, без root. Один раз надайте дозвіл WRITE_SECURE_SETTINGS через майстер створення пари на телефоні, WebUSB на https://keepadb.roteson.de/setup або ADB через USB.
+
+Ви можете надсилати звіти про помилки, зауваження щодо перекладу та пропозиції без облікового запису GitHub за адресою https://keepadb.roteson.de/feedback.
