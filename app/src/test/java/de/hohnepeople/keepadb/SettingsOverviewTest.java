@@ -742,6 +742,7 @@ public class SettingsOverviewTest {
     @Test
     public void aLinkToTheOpenPageClosesItsForeignDialogs() {
         Object[][] dialogs = {
+                {"diagnostics", R.id.settings_reset_app, SettingsActivity.EXTRA_FOCUS_DIAGNOSTICS},
                 {"diagnostics", R.id.settings_backup_export, SettingsActivity.EXTRA_SHOW_RESET},
                 {"diagnostics", R.id.btn_settings_language, SettingsActivity.EXTRA_SHOW_RESET},
                 {"connection", R.id.btn_settings_language, SettingsActivity.EXTRA_FOCUS_FIXED_PORT},

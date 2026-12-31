@@ -2,7 +2,6 @@ package de.hohnepeople.keepadb;
 
 import android.content.Intent;
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.ViewGroup;
 

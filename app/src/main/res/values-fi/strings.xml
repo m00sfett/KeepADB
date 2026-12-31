@@ -195,7 +195,7 @@
     <string name="reset_revoke_title">Peruuta myös</string>
     <string name="reset_item_battery">Vapautus akun optimoinnista</string>
     <string name="reset_item_wifi_adb_off">Kytke Wifi-ADB pois päältä jälkeenpäin</string>
-    <string name="reset_stays_title">Pysyy tähän puhelimeen:</string>
+    <string name="reset_stays_title">Pysyy tässä puhelimessa:</string>
     <string name="reset_stays_pairings">Pariliitokset tietokoneisiisi (Androidin hallinnoimat)</string>
     <string name="reset_key_ready">KeepADB käyttää tähän tallennettua pariliitosavaintaan. Sen jälkeen voit poistaa merkinnän ”KeepADB-reset” paritetuista laitteista.</string>
     <string name="reset_key_missing">Android ei anna sovelluksen luopua näistä itse, eikä käytettävissä ole toimivaa pariliitosavainta — esimerkiksi koska lupa myönnettiin tietokoneelta tai avainta ei säilytetty. KeepADB voi nyt muodostaa parin kerran tämän puhelimen kanssa; sen merkinnän ”KeepADB” paritetuissa laitteissa voi poistaa jälkeenpäin. Voit myös poistaa pelkät sovellustiedot ja suorittaa tietokoneella tämän komennon USB:n kautta (kun USB-virheenkorjaus on päällä) tai Wifi-ADB:n kautta:</string>

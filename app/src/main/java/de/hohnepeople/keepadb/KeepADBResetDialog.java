@@ -368,7 +368,7 @@ final class KeepADBResetDialog {
         });
         Button data = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
         data.setVisibility(appOnly ? View.VISIBLE : View.GONE);
-        data.setOnClickListener(v -> resetAppData());
+        data.setOnClickListener(appOnly ? v -> resetAppData() : null);
     }
 
     private void checkBox(RevokeItem item, Runnable onChanged) {
@@ -382,18 +382,22 @@ final class KeepADBResetDialog {
         box.setChecked(ticked.contains(item));
         box.setOnCheckedChangeListener((view, checked) -> {
             if (!view.isEnabled()) return; // Rendering mandatory cleanup.
+            boolean hadAccess = ticked.contains(RevokeItem.SYSTEM_PERMISSION)
+                    || ticked.contains(RevokeItem.BATTERY);
             if (checked) {
                 ticked.add(item);
             } else {
                 ticked.remove(item);
             }
+            boolean hasAccess = ticked.contains(RevokeItem.SYSTEM_PERMISSION)
+                    || ticked.contains(RevokeItem.BATTERY);
             // Off before: a run may need Wifi-ADB switched on, so it goes off again afterwards.
+            // Only the first and last access item move it: the user's own choice stays.
             if (item != RevokeItem.WIFI_ADB_OFF
                     && Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
-                if (checked) {
+                if (!hadAccess && hasAccess) {
                     ticked.add(RevokeItem.WIFI_ADB_OFF);
-                } else if (!ticked.contains(RevokeItem.SYSTEM_PERMISSION)
-                        && !ticked.contains(RevokeItem.BATTERY)) {
+                } else if (hadAccess && !hasAccess) {
                     ticked.remove(RevokeItem.WIFI_ADB_OFF);
                 }
             }

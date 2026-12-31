@@ -284,6 +284,16 @@ public class KeepADBResetTest {
         assertEquals(context.getString(R.string.settings_reset_app_confirm), positive(dialog));
     }
 
+    @Test
+    public void anUncheckedWifiAdbOffStaysUncheckedWhenASecondAccessIsTicked() {
+        AlertDialog dialog = openDialog(open(null));
+        box(dialog, RevokeItem.SYSTEM_PERMISSION).performClick();
+        assertTrue(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+        box(dialog, RevokeItem.WIFI_ADB_OFF).performClick();
+        box(dialog, RevokeItem.BATTERY).performClick();
+        assertFalse(box(dialog, RevokeItem.WIFI_ADB_OFF).isChecked());
+    }
+
     /** Section 3: a key press without a look must not reset anything. */
     @Test
     public void theFocusStartsOnCancel() {
@@ -1015,7 +1025,8 @@ public class KeepADBResetTest {
     public void appDataOnlyClosesTheFixedPortFirstWithoutAnyCommand() {
         openFixedPort(true);
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        tickAccess(dialog);
+        click(dialog, AlertDialog.BUTTON_NEUTRAL);
         assertEquals("not yet", 0, cleared);
         idle();
         assertTrue(text(dialog).contains(context.getString(R.string.reset_status_closing_port)));
@@ -1028,10 +1039,35 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void theDefaultResetClosesTheFixedPortFirstWithoutAnyCommand() {
+        openFixedPort(true);
+        AlertDialog dialog = openDialog(open(null));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        assertEquals("not yet", 0, cleared);
+        idle();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(1, closings.size());
+        assertNull("no command was sent", asked);
+        assertEquals(1, cleared);
+    }
+
+    /** A hidden button must not act. */
+    @Test
+    public void theHiddenAppDataButtonDoesNothing() {
+        AlertDialog dialog = openDialog(open(null));
+        assertEquals(View.GONE,
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertEquals(0, cleared);
+    }
+
+    @Test
     public void aFixedPortThatCannotBeClosedLeavesTheDecisionToTheUser() {
         openFixedPort(false);
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
         assertEquals(0, cleared);
@@ -1040,7 +1076,7 @@ public class KeepADBResetTest {
         assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
         assertEquals(context.getString(R.string.reset_action_app_only), positive(dialog));
 
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         assertEquals("not tried again", 1, closings.size());
         assertEquals("the user's choice", 1, cleared);
     }
@@ -1049,8 +1085,8 @@ public class KeepADBResetTest {
     public void aDoubleTapDoesNotDeleteTheDataWhileThePortIsStillOpen() {
         openFixedPort(true);
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); // not rendered yet
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        click(dialog, AlertDialog.BUTTON_POSITIVE); // not rendered yet
         assertEquals(0, cleared);
         assertTrue(closings.isEmpty());
     }
@@ -1059,12 +1095,12 @@ public class KeepADBResetTest {
     public void aPortOpenedAgainAfterAFailedCloseIsClosedAgainFirst() {
         openFixedPort(false);
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
         KeepADBFixedPort.record(context, FixedPortResult.active(5678), true);
         openFixedPort(true);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         assertEquals("the failure is out of date", 0, cleared);
         deliver(nextStart());
         runWorker();
@@ -1076,12 +1112,12 @@ public class KeepADBResetTest {
     public void anActivationUnderWayMakesTheFailedCloseOutOfDate() {
         openFixedPort(false);
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
         org.robolectric.util.ReflectionHelpers.<java.util.concurrent.atomic.AtomicInteger>
                 getStaticField(KeepADBFixedPort.class, "ACTIVATING").set(1);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         assertEquals(0, cleared);
     }
 
@@ -1090,12 +1126,12 @@ public class KeepADBResetTest {
         openFixedPort(true);
         closingError = new IllegalStateException("keystore");
         AlertDialog dialog = openDialog(open(null));
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
         assertEquals(0, cleared);
         assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
         assertEquals("never stuck", 1, cleared);
     }
 
@@ -1215,6 +1251,11 @@ public class KeepADBResetTest {
         activity.findViewById(R.id.settings_reset_app).performClick();
         idle();
         return activity.getActiveResetAppDialog();
+    }
+
+    private static void click(AlertDialog dialog, int which) {
+        assertEquals(View.VISIBLE, dialog.getButton(which).getVisibility());
+        dialog.getButton(which).performClick();
     }
 
     private static CheckBox box(AlertDialog dialog, RevokeItem item) {
@@ -1462,7 +1503,8 @@ public class KeepADBResetTest {
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
         runWorker();
         KeepADBReset.setClearForTesting(ctx -> false);
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        box(dialog, RevokeItem.BATTERY).performClick();
+        click(dialog, AlertDialog.BUTTON_NEUTRAL);
         idle();
         assertTrue(dialog.isShowing());
         assertNotNull(activity.getActiveResetAppDialog());
