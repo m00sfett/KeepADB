@@ -305,18 +305,7 @@
                 android:layout_marginBottom="12dp"
                 android:background="@color/border_red" />
 
-            <!-- 4. Force mode (#763): a time-limited override of blocks and trust. The status is
-                 read from the pure state; the buttons open the dialog with its warnings. -->
-            <include layout="@layout/view_force_panel" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
-                android:background="@color/border_red" />
-
-            <!-- 5. The Wi-Fi networks list (#654/#762/#769): trusted and blocked networks. -->
+            <!-- 4. The Wi-Fi networks list (#654/#762/#769): trusted and blocked networks. -->
             <LinearLayout
                 android:id="@+id/settings_network_manage_panel"
                 android:layout_width="match_parent"
@@ -375,7 +364,7 @@
                 android:layout_marginBottom="12dp"
                 android:background="@color/border_red" />
 
-            <!-- 6. Detection in the background (#616/#644/#654): the grant and the current reading
+            <!-- 5. Detection in the background (#616/#644/#654): the grant and the current reading
                  are two separate facts; the full wording sits behind "More". -->
             <LinearLayout
                 android:id="@+id/settings_network_background_panel"

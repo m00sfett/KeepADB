@@ -175,8 +175,8 @@ final class KeepADBSettingsCatalog {
                         .satisfiedWhen(KeepADBPreferences::isKeepAliveEnabled)
                         .availableWhen(KeepADBSettingsCatalog::isHomeUsable),
                 // Starting force mode turns Keep-Alive on, so only the grant is required.
-                new Entry("keep_alive.force", R.string.force_section_title,
-                        ProtectionActivity::forceIntent, R.id.settings_force_panel)
+                settings("keep_alive.force", R.string.force_section_title,
+                        R.id.settings_force_panel)
                         .describedBy(R.string.force_section_hint, R.string.force_action_end,
                                 R.string.force_action_change,
                                 R.string.onboarding_protection_force_title)

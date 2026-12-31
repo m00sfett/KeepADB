@@ -83,7 +83,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void theRowStartsOffAndOffersOnlyTheActivationButton() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
 
         assertEquals("Off", text(activity, R.id.settings_force_status));
         assertEquals(View.VISIBLE, activity.findViewById(R.id.settings_force_activate).getVisibility());
@@ -205,7 +205,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void confirmingActivatesTheSelectedSpanSwitchesKeepAliveOnAndUpdatesTheRow() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
         AlertDialog dialog = openDialog(activity);
         ((RadioButton) dialog.findViewById(R.id.force_span_24h)).setChecked(true);
@@ -247,7 +247,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void thereIsNoRefusalHintWhenTheBootCounterIsReadableOrTheChoiceHasNoTimeLimit() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         AlertDialog dialog = openDialog(activity);
         dialog.findViewById(R.id.force_dialog_confirm).performClick();
         ShadowLooper.idleMainLooper();
@@ -269,7 +269,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void cancelAndBackChangeNothing() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         AlertDialog dialog = openDialog(activity);
         ((RadioButton) dialog.findViewById(R.id.force_span_30d)).setChecked(true);
 
@@ -303,7 +303,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void changingTheDurationGoesThroughTheFullDialogAndStartsTheTimeAnew() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.DAYS_7, false));
         clock.advance(2 * HOUR);
         ShadowLooper.idleMainLooper();
@@ -322,7 +322,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void theEndButtonEndsTheModeAndTheRowShowsOffAgain() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
         ShadowLooper.idleMainLooper();
         assertEquals("Active, no end time", text(activity, R.id.settings_force_status));
@@ -339,7 +339,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void theRowReadsOffAtTheDeadlineBeforeAnyTransitionAndTheOpenScreenRedrawsOnExpiry() {
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         ShadowLooper.idleMainLooper();
         assertTrue(text(activity, R.id.settings_force_status).startsWith("Active until "));
@@ -355,7 +355,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void settingsListensForTheModeOnlyWhileItIsResumed() {
-        ActivityController<ProtectionActivity> controller = Robolectric.buildActivity(ProtectionActivity.class).setup();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         assertTrue(KeepADBForceMode.hasStateListenerForTesting());
 
         controller.pause();
@@ -370,7 +370,7 @@ public class KeepADBForceDialogTest {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         clock.advance(2 * HOUR);
 
-        ProtectionActivity activity = open();
+        SettingsActivity activity = open();
 
         assertEquals("Off", text(activity, R.id.settings_force_status));
         assertNotNull("Opening the screen delivered the expiry notice",
@@ -381,7 +381,7 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void theSelectionSurvivesARotationButTheRestoredDialogStillNeedsItsOwnTap() {
-        ActivityController<ProtectionActivity> controller = Robolectric.buildActivity(ProtectionActivity.class).setup();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         AlertDialog dialog = openDialog(controller.get());
         ((RadioButton) dialog.findViewById(R.id.force_span_unlimited)).setChecked(true);
         ((CheckBox) dialog.findViewById(R.id.force_dialog_ack)).setChecked(true);
@@ -390,8 +390,8 @@ public class KeepADBForceDialogTest {
         assertTrue(saved.getBoolean(KeepADBForceDialog.STATE_SHOWING));
         controller.pause().stop().destroy();
 
-        ActivityController<ProtectionActivity> restored =
-                Robolectric.buildActivity(ProtectionActivity.class).setup(saved);
+        ActivityController<SettingsActivity> restored =
+                Robolectric.buildActivity(SettingsActivity.class).setup(saved);
 
         AlertDialog again = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue("The dialog is back", again.isShowing());
@@ -404,41 +404,41 @@ public class KeepADBForceDialogTest {
 
     @Test
     public void aDismissedDialogIsNotRestored() {
-        ActivityController<ProtectionActivity> controller = Robolectric.buildActivity(ProtectionActivity.class).setup();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         openDialog(controller.get()).dismiss();
         Bundle saved = new Bundle();
         controller.saveInstanceState(saved);
         assertFalse(saved.getBoolean(KeepADBForceDialog.STATE_SHOWING));
         controller.pause().stop().destroy();
 
-        Robolectric.buildActivity(ProtectionActivity.class).setup(saved);
+        Robolectric.buildActivity(SettingsActivity.class).setup(saved);
 
         AlertDialog latest = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue("No force dialog: " + latest, latest == null || latest.findViewById(R.id.force_dialog_spans) == null
                 || !latest.isShowing());
     }
 
+    /** #1441: the entry on the Protection page forwards; Back from the force mode skips that page. */
     @Test
-    public void theFocusExtraOpensTheProtectionPageAtTheForceRow() {
-        Intent intent = ProtectionActivity.forceIntent(context);
-
-        ProtectionActivity activity =
-                Robolectric.buildActivity(ProtectionActivity.class, intent).setup().get();
-
-        View panel = activity.findViewById(R.id.settings_force_panel);
-        assertEquals("The force row is on the page", View.VISIBLE, panel.getVisibility());
-        assertTrue(isDescendantOf(panel, activity.findViewById(R.id.protection_scroll)));
-        assertFalse("The extra is consumed so a later resume does not scroll again",
-                activity.getIntent().hasExtra(ProtectionActivity.EXTRA_FOCUS_FORCE));
+    public void theForceIntentOpensTheKeepAlivePageAtTheForceRow() {
+        ProtectionActivity forwarding = Robolectric.buildActivity(
+                ProtectionActivity.class, ProtectionActivity.forceIntent(context)).setup().get();
+        assertTrue(forwarding.isFinishing());
+        Intent forwarded = org.robolectric.Shadows.shadowOf(forwarding).getNextStartedActivity();
+        SettingsActivity activity =
+                Robolectric.buildActivity(SettingsActivity.class, forwarded).setup().get();
+        ShadowLooper.idleMainLooper();
+        assertEquals("keep_alive", activity.currentTopic());
+        assertTrue(activity.findViewById(R.id.settings_force_activate).hasFocus());
     }
 
     // --- Helpers ----------------------------------------------------------------------------------------------------------------------
 
-    private ProtectionActivity open() {
-        return Robolectric.buildActivity(ProtectionActivity.class).setup().get();
+    private SettingsActivity open() {
+        return Robolectric.buildActivity(SettingsActivity.class).setup().get();
     }
 
-    private AlertDialog openDialog(ProtectionActivity activity) {
+    private AlertDialog openDialog(SettingsActivity activity) {
         activity.findViewById(R.id.settings_force_activate).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull(dialog);
@@ -446,7 +446,7 @@ public class KeepADBForceDialogTest {
         return dialog;
     }
 
-    private static String text(ProtectionActivity activity, int id) {
+    private static String text(SettingsActivity activity, int id) {
         return ((TextView) activity.findViewById(id)).getText().toString();
     }
 

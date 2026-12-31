@@ -794,7 +794,7 @@ public class SettingsActivityTest {
         assertTrue(row.isShown());
         assertTrue(row.isClickable());
         for (int gone : new int[] {R.id.network_status_label, R.id.network_networks_row,
-                R.id.settings_background_location_button, R.id.settings_force_panel,
+                R.id.settings_background_location_button,
                 R.id.settings_untrusted_shutdown_toggle, R.id.settings_security_check_toggle}) {
             assertNull("The former card's content is on the Protection page: " + gone,
                     activity.findViewById(gone));
@@ -823,7 +823,7 @@ public class SettingsActivityTest {
     /** #959: an old extra only forwards to the Protection page and the shell then finishes. */
     @Test
     public void anOldProtectionExtraForwardsAndFinishesTheSettingsShell() {
-        for (String extra : new String[] {SettingsActivity.EXTRA_FOCUS_FORCE,
+        for (String extra : new String[] {
                 SettingsActivity.EXTRA_FOCUS_NETWORK, SettingsActivity.EXTRA_FOCUS_NETWORK_CARD}) {
             Intent launch = new Intent(RuntimeEnvironment.getApplication(), SettingsActivity.class)
                     .putExtra(extra, true);

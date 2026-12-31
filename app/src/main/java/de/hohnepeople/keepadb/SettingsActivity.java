@@ -31,9 +31,8 @@ import de.hohnepeople.keepadb.ui.KeepADBValueRow;
  */
 public class SettingsActivity extends Activity {
     /**
-     * #763: formerly the request to expand the force-mode row of the Network card. The card is the
-     * Protection page since #959 ({@link ProtectionActivity#EXTRA_FOCUS_FORCE}); a stale
-     * notification of an older version that still carries this extra is forwarded there.
+     * #763: opens the Keep-Alive page at the force mode. Only a notification of an older version
+     * still carries it; current senders go through {@link ProtectionActivity#forceIntent}.
      */
     public static final String EXTRA_FOCUS_FORCE = "focus_force";
     /**
@@ -109,8 +108,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         startedOnlyToForward = savedInstanceState != null
                 ? savedInstanceState.getBoolean(STATE_STARTED_ONLY_TO_FORWARD, false)
-                : getIntent().hasExtra(EXTRA_FOCUS_FORCE)
-                        || getIntent().hasExtra(EXTRA_FOCUS_NETWORK)
+                : getIntent().hasExtra(EXTRA_FOCUS_NETWORK)
                         || getIntent().hasExtra(EXTRA_FOCUS_NETWORK_CARD);
         setContentView(R.layout.activity_settings);
         // #324: keep header and content clear of the system bars and the keyboard under forced
@@ -207,7 +205,7 @@ public class SettingsActivity extends Activity {
             return;
         }
         openTopic(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id);
-        focusTarget(findViewById(entry.anchorId));
+        focusEntry(entry);
     }
 
     /** The same for an entry point from outside: Back then leaves the settings. */
@@ -281,13 +279,9 @@ public class SettingsActivity extends Activity {
         for (SettingsPage page : pages.values()) page.onResume();
         refresh();
 
-        // #959: the three extras of the former Network card lead to the Protection page. Current
+        // #959: two extras of the former Network card lead to the Protection page. Current
         // senders open it directly; these only come from a notification an older version posted.
         boolean forwarded = false;
-        if (consumeFocus(EXTRA_FOCUS_FORCE)) {
-            startActivity(ProtectionActivity.forceIntent(this));
-            forwarded = true;
-        }
         if (consumeFocus(EXTRA_FOCUS_NETWORK)) {
             startActivity(ProtectionActivity.levelIntent(this));
             forwarded = true;
@@ -329,16 +323,29 @@ public class SettingsActivity extends Activity {
             startAtTopic("diagnostics");
             diagnosticsPage().showReset();
         }
+        if (consumeFocus(EXTRA_FOCUS_FORCE)) startAtEntry("keep_alive.force");
         consumeFocus(EXTRA_FOCUS_MISC);
         String entryId = getIntent().getStringExtra(EXTRA_ENTRY);
-        if (consumeFocus(EXTRA_ENTRY)) {
-            Catalog.Entry entry = KeepADBSettingsCatalog.CATALOG.entry(entryId);
-            if (entry != null && pages.containsKey(
-                    KeepADBSettingsCatalog.CATALOG.topicOf(entry).id)) {
-                startAtTopic(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id);
-                focusTarget(findViewById(entry.anchorId));
-            }
+        if (consumeFocus(EXTRA_ENTRY)) startAtEntry(entryId);
+    }
+
+    private void startAtEntry(String entryId) {
+        Catalog.Entry entry = KeepADBSettingsCatalog.CATALOG.entry(entryId);
+        if (entry == null) return;
+        String topicId = KeepADBSettingsCatalog.CATALOG.topicOf(entry).id;
+        if (!pages.containsKey(topicId)) return;
+        startAtTopic(topicId);
+        focusEntry(entry);
+    }
+
+    private void focusEntry(Catalog.Entry entry) {
+        int id = entry.anchorId;
+        // #763: the force mode is a group; the button that fits its state takes the focus.
+        if (id == R.id.settings_force_panel) {
+            id = KeepADBForceMode.isActive(this)
+                    ? R.id.settings_force_end : R.id.settings_force_activate;
         }
+        focusTarget(findViewById(id));
     }
 
     @Override

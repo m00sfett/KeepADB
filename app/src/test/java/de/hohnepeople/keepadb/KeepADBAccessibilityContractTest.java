@@ -122,7 +122,7 @@ public class KeepADBAccessibilityContractTest {
                 R.id.privacy_switch_widgets,
                 R.id.settings_webhook_header_toggle,
                 R.id.settings_webhook_url, R.id.settings_webhook_clear, R.id.settings_webhook_save,
-                R.id.settings_keep_alive_switch,
+                R.id.settings_keep_alive_switch, R.id.settings_force_activate,
                 R.id.settings_hide_notification_toggle,
                 R.id.settings_keep_display_on_toggle,
                 R.id.settings_diagnostics_export, R.id.settings_issue_report,
@@ -143,7 +143,6 @@ public class KeepADBAccessibilityContractTest {
                 R.id.network_status_action, R.id.network_status_decide,
                 R.id.settings_untrusted_shutdown_toggle, R.id.protection_untrusted_shutdown_hint,
                 R.id.settings_security_check_toggle, R.id.settings_security_check_hint,
-                R.id.settings_force_activate,
                 R.id.network_networks_row,
                 R.id.settings_background_location_status,
                 R.id.settings_background_location_button
@@ -220,7 +219,7 @@ public class KeepADBAccessibilityContractTest {
                 R.id.btn_back, R.id.btn_toggle_privacy_mode, R.id.btn_settings_language,
                 R.id.settings_webhook_header_toggle, // #1034: the one switch in Settings
                 R.id.settings_webhook_clear, R.id.settings_webhook_save,
-                R.id.settings_keep_alive_switch,
+                R.id.settings_keep_alive_switch, R.id.settings_force_activate,
                 R.id.settings_hide_notification_toggle,
                 R.id.settings_keep_display_on_toggle,
                 R.id.settings_diagnostics_export, R.id.settings_issue_report,
@@ -240,7 +239,7 @@ public class KeepADBAccessibilityContractTest {
         for (int id : new int[] {R.id.btn_back, R.id.btn_toggle_privacy_mode,
                 R.id.settings_untrusted_shutdown_toggle, R.id.protection_untrusted_shutdown_hint,
                 R.id.settings_security_check_toggle, R.id.settings_security_check_hint,
-                R.id.settings_force_activate, R.id.network_networks_row,
+                R.id.network_networks_row,
                 R.id.settings_background_location_status,
                 R.id.settings_background_location_button, R.id.network_status_decide,
                 R.id.network_status_action}) {
@@ -345,7 +344,7 @@ public class KeepADBAccessibilityContractTest {
 
     /**
      * #959: the Protection page reads, top to bottom: current connection, protection level,
-     * automatic behavior, force mode, the Wi-Fi networks entry and the background detection last.
+     * automatic behavior, the Wi-Fi networks entry and the background detection last.
      */
     @Test
     public void protectionSectionsFollowTheProductOrderInTheInflatedHierarchy() {
@@ -356,7 +355,6 @@ public class KeepADBAccessibilityContractTest {
                 R.id.settings_network_status_panel,
                 R.id.protection_level_panel,
                 R.id.protection_automatic_panel,
-                R.id.settings_force_panel,
                 R.id.settings_network_manage_panel,
                 R.id.settings_network_background_panel
         };
