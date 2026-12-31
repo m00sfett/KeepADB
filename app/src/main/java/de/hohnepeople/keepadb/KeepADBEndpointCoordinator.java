@@ -270,7 +270,8 @@ final class KeepADBEndpointCoordinator {
                 || KeepADB.isRecoveryPulseActive()
                 || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(context, "widget"))) return;
         invalidateEndpoint(context);
-        KeepADBNotification.remove(context);
+        // #1461: a waiting "on" keeps its card (a timer's "waiting"); its write redraws it.
+        if (!KeepADB.isEnablePending()) KeepADBNotification.remove(context);
     }
 
     static synchronized void invalidateEndpoint(Context context) {
