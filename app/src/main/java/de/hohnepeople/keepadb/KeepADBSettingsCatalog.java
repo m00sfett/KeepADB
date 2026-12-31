@@ -341,6 +341,10 @@ final class KeepADBSettingsCatalog {
 
     private static Topic appearance() {
         return new Topic("appearance", 0,
+                new Entry("appearance.theme", R.string.settings_theme_title,
+                        settings(SettingsActivity.EXTRA_FOCUS_MISC), R.id.settings_theme_choice)
+                        .describedBy(R.string.settings_theme_system, R.string.settings_theme_light,
+                                R.string.settings_theme_dark),
                 new Entry("appearance.language", R.string.settings_language_menu_label,
                         settings(null), R.id.btn_settings_language)
                         .describedBy(R.string.settings_language_dialog_title,

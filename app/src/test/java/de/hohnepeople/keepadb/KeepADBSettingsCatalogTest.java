@@ -80,7 +80,7 @@ public class KeepADBSettingsCatalogTest {
         TOPICS.put("home", List.of("setup_assistant"));
         TOPICS.put("notifications", List.of("persistent", "permission"));
         TOPICS.put("privacy", List.of("app", "notifications", "lockscreen", "widgets"));
-        TOPICS.put("appearance", List.of("language", "keep_display_on"));
+        TOPICS.put("appearance", List.of("theme", "language", "keep_display_on"));
         TOPICS.put("diagnostics", List.of("export", "muted_warnings", "backup_export",
                 "backup_import", "reset"));
         TOPICS.put("help", List.of("report_problem", "feedback", "about"));
@@ -575,6 +575,9 @@ public class KeepADBSettingsCatalogTest {
     /** Controls that belong to a neighbouring entry instead of having one of their own. */
     private static final Map<String, String> PART_OF = new HashMap<>();
     static {
+        for (String id : List.of("theme_system", "theme_light", "theme_dark")) {
+            PART_OF.put(id, "appearance.theme");
+        }
         for (String id : new String[]{"token_reveal", "token_copy"}) {
             PART_OF.put("settings_automation_" + id, "automation.token");
         }
@@ -669,6 +672,7 @@ public class KeepADBSettingsCatalogTest {
         SETTING_KEYS.put("notification_privacy_enabled", "privacy.notifications");
         SETTING_KEYS.put("lockscreen_privacy_enabled", "privacy.lockscreen");
         SETTING_KEYS.put("widget_privacy_enabled", "privacy.widgets");
+        SETTING_KEYS.put("app_theme", "appearance.theme");
         SETTING_KEYS.put("app_language", "appearance.language");
         SETTING_KEYS.put("keep_display_on_enabled", "appearance.keep_display_on");
         SETTING_KEYS.put("fixed_port_enabled", "connection.fixed_port");
@@ -902,6 +906,9 @@ public class KeepADBSettingsCatalogTest {
         Context german = language("de");
         assertFound(german, "timer", "timer.default_duration");
         assertFound(german, "sprache", "appearance.language");
+        assertFound(german, "wie android", "appearance.theme");
+        assertFound(german, "dunkel", "appearance.theme");
+        assertFound(english, "light", "appearance.theme");
         assertFound(german, "MACRODROID", "automation.access");
     }
 
