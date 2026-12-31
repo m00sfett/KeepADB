@@ -521,6 +521,7 @@ public class MainActivityWarningRowTest {
             }
             for (Object at = source; at instanceof View; at = ((View) at).getParent()) {
                 if (at != card) continue;
+                assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, source.getAccessibilityLiveRegion());
                 spoken.add(event.getContentDescription() != null
                         ? event.getContentDescription().toString() : event.getText().toString());
             }
@@ -531,7 +532,7 @@ public class MainActivityWarningRowTest {
     private long limitedAnnouncements(MainActivity activity) {
         String title = activity.getString(R.string.home_warning_limited_title);
         return contentChanges().stream().filter(e -> source(e) != null
-                && source(e).getAccessibilityLiveRegion() != View.ACCESSIBILITY_LIVE_REGION_NONE
+                && source(e).getAccessibilityLiveRegion() == View.ACCESSIBILITY_LIVE_REGION_POLITE
                 && String.valueOf(e.getContentDescription()).startsWith(title)).count();
     }
 }
