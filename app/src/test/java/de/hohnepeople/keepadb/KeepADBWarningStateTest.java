@@ -329,4 +329,92 @@ public class KeepADBWarningStateTest {
         prefs().edit().remove(KeepADBWarningState.KEY).commit();
         assertTrue(shown(KeepADBWarningState.Card.LESS_SECURE));
     }
+
+    // ---- #1464: spoken warnings ----
+
+    private org.json.JSONObject stored() {
+        try { return new org.json.JSONObject(prefs().getString(KeepADBWarningState.KEY, "{}")); }
+        catch (org.json.JSONException e) { throw new AssertionError(e); }
+    }
+    private java.util.Set<KeepADBWarningState.Reason> claim(KeepADBWarningState.Snapshot shown) {
+        return KeepADBWarningState.claimAnnouncement(context, KeepADBWarningState.Card.LESS_SECURE, shown);
+    }
+    @Test public void aSpokenWarningAddsOnlyItsEpisodeInsideTheExistingState() throws Exception {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADBWarningState.Snapshot shown = snapshot();
+        java.util.Map<String, Object> before = new java.util.HashMap<>(prefs().getAll());
+        org.json.JSONObject expected = stored();
+        assertEquals(java.util.EnumSet.of(KeepADBWarningState.Reason.PROTECTION_ALL_WIFI), claim(shown));
+        expected.put("reason_announced_protection_all_wifi",
+                expected.getString("reason_episode_protection_all_wifi"));
+        assertEquals(expected.toString(), stored().toString());
+        java.util.Map<String, Object> after = new java.util.HashMap<>(prefs().getAll());
+        before.remove(KeepADBWarningState.KEY);
+        after.remove(KeepADBWarningState.KEY);
+        assertEquals("no other preference, so no startup check sees a new key", before, after);
+
+        assertTrue(claim(shown).isEmpty());
+        assertTrue("a later observation keeps it", claim(snapshot()).isEmpty());
+        assertTrue("speaking is no acknowledgement", shown(KeepADBWarningState.Card.LESS_SECURE));
+        dismiss(KeepADBWarningState.Card.LESS_SECURE);
+        assertTrue(claim(snapshot()).isEmpty());
+        assertFalse(shown(KeepADBWarningState.Card.LESS_SECURE));
+    }
+    @Test public void everyReturnReplacesTheSpokenEpisodeInsteadOfAddingOne() {
+        int size = -1;
+        for (int i = 0; i < 5; i++) {
+            http(true);
+            assertEquals(java.util.EnumSet.of(KeepADBWarningState.Reason.WEBHOOK_CLEARTEXT), claim(snapshot()));
+            if (size >= 0) assertEquals(size, stored().toString().length());
+            size = stored().toString().length();
+            http(false);
+            snapshot();
+        }
+    }
+    @Test public void anOutdatedSnapshotClaimsNothingAndNeverRestoresClearedState() {
+        http(true);
+        KeepADBWarningState.Snapshot old = snapshot();
+        http(false);
+        snapshot();
+        http(true);
+        KeepADBWarningState.Snapshot current = snapshot();
+        assertTrue(claim(old).isEmpty());
+        assertEquals("the returned one is still news", 1, claim(current).size());
+
+        prefs().edit().clear().commit();
+        assertTrue(claim(current).isEmpty());
+        assertTrue("a reset stays empty", prefs().getAll().isEmpty());
+    }
+    @Test public void unusableStateIsSpokenOncePerProcessAndLeftAlone() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        prefs().edit().putString(KeepADBWarningState.KEY, "{\"schema\":2}").commit();
+        assertEquals(1, KeepADBWarningState.claimAnnouncement(
+                context, KeepADBWarningState.Card.SYSTEM, snapshot()).size());
+        assertTrue(KeepADBWarningState.claimAnnouncement(
+                context, KeepADBWarningState.Card.SYSTEM, snapshot()).isEmpty());
+        assertEquals("{\"schema\":2}", prefs().getString(KeepADBWarningState.KEY, ""));
+    }
+    @Test public void aSpokenWarningNeverWaitsForTheDisk() {
+        http(true);
+        KeepADBWarningState.Snapshot shown = snapshot();
+        SharedPreferences delegate = prefs();
+        java.util.List<String> writes = new java.util.ArrayList<>();
+        SharedPreferences watched = (SharedPreferences) java.lang.reflect.Proxy.newProxyInstance(
+                SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class}, (proxy, method, args) -> {
+                    if (!method.getName().equals("edit")) return method.invoke(delegate, args);
+                    SharedPreferences.Editor editor = delegate.edit();
+                    return java.lang.reflect.Proxy.newProxyInstance(SharedPreferences.Editor.class.getClassLoader(),
+                            new Class<?>[]{SharedPreferences.Editor.class}, (ep, em, ea) -> {
+                                if (!em.getName().startsWith("put")) writes.add(em.getName());
+                                Object result = em.invoke(editor, ea);
+                                return result == editor ? ep : result;
+                            });
+                });
+        Context watchedContext = new ContextWrapper(context) {
+            @Override public SharedPreferences getSharedPreferences(String name, int mode) { return watched; }
+        };
+        KeepADBWarningState.claimAnnouncement(watchedContext, KeepADBWarningState.Card.LESS_SECURE, shown);
+        KeepADBWarningState.claimAnnouncement(watchedContext, KeepADBWarningState.Card.LESS_SECURE, shown);
+        assertEquals("one write, in the background", java.util.List.of("apply"), writes);
+    }
 }

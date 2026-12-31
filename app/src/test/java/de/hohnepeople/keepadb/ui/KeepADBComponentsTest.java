@@ -45,9 +45,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -317,10 +318,11 @@ public class KeepADBComponentsTest {
                 .count();
     }
 
-    private static void announce(KeepADBWarningRow row, String... episodes) {
-        Map<String, String> news = new LinkedHashMap<>();
-        for (String episode : episodes) news.put(episode, "");
-        row.announceOnce(news);
+    private final Set<String> spoken = new HashSet<>();
+
+    /** Offers these episodes the way Home does: whatever the row asks for counts as spoken. */
+    private void announce(KeepADBWarningRow row, String... episodes) {
+        row.announceOnce(() -> spoken.addAll(List.of(episodes)) ? "Force mode is on" : null);
     }
 
     private ShadowAccessibilityManager accessibility() {
@@ -507,22 +509,25 @@ public class KeepADBComponentsTest {
     }
 
     @Test
-    public void aFurtherCauseIsNamedWithoutRepeatingTheKnownOnes() {
-        screenReader();
+    public void theRowAsksForTheNewsOnlyWhenItCanBeHeardAndSpeaksItAsGiven() {
         windowFocus(true);
+        int[] asked = {0};
         KeepADBWarningRow row = warning();
-        Map<String, String> news = new LinkedHashMap<>();
-        news.put("named-1", "Battery optimization");
-        row.announceOnce(news);
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("Force mode is on, Battery optimization",
-                String.valueOf(row.getChildAt(0).getContentDescription()));
+        row.announceOnce(() -> asked[0]++ == 0 ? "Force mode is on, until 14:30" : null);
+        assertEquals(0, announcements());
+        accessibility().setEnabled(true);
+        servicesChanged();
+        windowFocus(false);
+        bindScreenReader();
+        servicesChanged();
+        assertEquals("asking counts as speaking", 0, asked[0]);
 
-        news.put("named-2", "Notifications");
-        row.announceOnce(news);
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("Force mode is on, Notifications",
+        windowFocus(true);
+        assertEquals(1, announcements());
+        assertEquals("Force mode is on, until 14:30",
                 String.valueOf(row.getChildAt(0).getContentDescription()));
+        servicesChanged();
+        assertEquals("nothing new", 1, announcements());
     }
 
     @Test

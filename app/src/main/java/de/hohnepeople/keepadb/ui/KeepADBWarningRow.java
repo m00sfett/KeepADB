@@ -12,9 +12,7 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.TextView;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.function.Supplier;
 
 import de.hohnepeople.keepadb.R;
 
@@ -122,10 +120,7 @@ public class KeepADBWarningRow extends ViewGroup {
         if (!TextUtils.equals(getContentDescription(), description)) setContentDescription(description);
     }
 
-    /** Episodes already spoken by this process; a recreated or redrawn row must stay silent. */
-    private static final Set<String> ANNOUNCED = new HashSet<>();
-
-    private Map<String, String> episodes = Map.of();
+    private Supplier<String> news = () -> null;
     private boolean preparingRegion;
 
     private final AccessibilityManager.AccessibilityStateChangeListener stateListener =
@@ -136,14 +131,14 @@ public class KeepADBWarningRow extends ViewGroup {
     private AccessibilityManager.AccessibilityServicesStateChangeListener servicesListener;
 
     /**
-     * #1464: speaks the warning once, without interrupting, when {@code episodes} holds one that
-     * was not spoken yet. Each comes with the words that name it after the title, or "" when the
-     * title says it all. What nobody could hear stays unspoken until a screen reader is turned
-     * on, the next redraw or the return to the screen. This is the only live region of the card:
-     * a second one on the explanation would have TalkBack speak the same news twice.
+     * #1464: speaks what {@code news} returns, without interrupting. It is asked only while a
+     * screen reader can speak the row, and has to count its answer as spoken; null means nothing
+     * is new. What nobody could hear waits until a screen reader is turned on, the next redraw or
+     * the return to the screen. This is the only live region of the card: a second one on the
+     * explanation would have TalkBack speak the same news twice.
      */
-    public void announceOnce(Map<String, String> episodes) {
-        this.episodes = episodes;
+    public void announceOnce(Supplier<String> news) {
+        this.news = news;
         // Posted: on the first draw of a screen the row is not attached yet and could not speak.
         post(this::announcePending);
     }
@@ -185,20 +180,17 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     private void announcePending() {
-        CharSequence label = getContentDescription();
-        if (label == null || ANNOUNCED.containsAll(episodes.keySet()) || !isShown()
-                || !hasWindowFocus() || !isScreenReaderOn()) return;
-        StringBuilder news = new StringBuilder(label);
-        episodes.forEach((episode, name) -> {
-            if (ANNOUNCED.add(episode) && !name.isEmpty()) news.append(", ").append(name);
-        });
+        if (getContentDescription() == null || !isShown() || !hasWindowFocus()
+                || !isScreenReaderOn()) return;
+        String text = news.get();
+        if (text == null) return;
         // The live region is the icon: it has no content of its own that a redraw could change,
         // and inside the tappable row it is no extra stop. Turning it on sends the one update.
         View region = getChildAt(0);
         preparingRegion = true;
         region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
         region.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-        region.setContentDescription(news);
+        region.setContentDescription(text);
         preparingRegion = false;
         region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
     }

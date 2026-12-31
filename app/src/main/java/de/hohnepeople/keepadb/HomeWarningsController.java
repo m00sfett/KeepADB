@@ -20,7 +20,6 @@ import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -457,17 +456,24 @@ final class HomeWarningsController {
             showExpansion(card, kind);
         });
         showExpansion(card, kind);
-        // #1464: a reason that joins a card already showing is new, too.
+        KeepADBWarningState.Snapshot shown = warningSnapshot;
+        row.announceOnce(() -> news(row, kind, shown));
+    }
+
+    /** #1464: the title with the reasons not spoken yet, which count as spoken from now on. */
+    private String news(KeepADBWarningRow row, KeepADBWarningState.Card kind,
+            KeepADBWarningState.Snapshot shown) {
+        Set<KeepADBWarningState.Reason> reasons =
+                KeepADBWarningState.claimAnnouncement(activity, kind, shown);
+        if (reasons.isEmpty()) return null;
+        StringBuilder text = new StringBuilder(row.getContentDescription());
         // Only these two cards collect several reasons, so only there the title does not name them.
-        boolean named = kind == KeepADBWarningState.Card.LESS_SECURE
-                || kind == KeepADBWarningState.Card.LIMITED;
-        Map<String, String> episodes = new LinkedHashMap<>();
-        for (KeepADBWarningState.Reason reason : warningSnapshot.reasons(kind)) {
-            episodes.put(kind == KeepADBWarningState.Card.FORCE ? warningSnapshot.forceEpisode
-                    : warningSnapshot.reasonEpisodes.get(reason),
-                    named ? activity.getString(reason.label) : "");
+        if (kind == KeepADBWarningState.Card.LESS_SECURE || kind == KeepADBWarningState.Card.LIMITED) {
+            for (KeepADBWarningState.Reason reason : reasons) {
+                text.append(", ").append(activity.getString(reason.label));
+            }
         }
-        row.announceOnce(episodes);
+        return text.toString();
     }
 
     private void showExpansion(View card, KeepADBWarningState.Card kind) {

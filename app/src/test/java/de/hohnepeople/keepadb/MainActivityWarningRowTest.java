@@ -483,6 +483,131 @@ public class MainActivityWarningRowTest {
         assertEquals("Force mode on, Active, no end time", spoken.get(1));
     }
 
+    // ---- #1464: what was spoken survives the end of the process ---------------------------------
+
+    private static final String LIMITED_BATTERY = "Keep-Alive is limited, Battery optimization";
+
+    /** Android ended the process: static memory is gone and the preferences come from the disk. */
+    private void startNewProcess() {
+        for (ActivityController<MainActivity> controller : controllers) controller.pause().stop().destroy();
+        controllers.clear();
+        try {
+            org.robolectric.util.ReflectionHelpers.callStaticMethod(
+                    Class.forName("android.app.QueuedWork"), "waitToFinish"); // apply() reached the disk
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                    Class.forName("android.app.ContextImpl"), "sSharedPrefsCache", null);
+            for (Class<?> owner : new Class<?>[] {KeepADBWarningRow.class, KeepADBWarningState.class}) {
+                for (java.lang.reflect.Field field : owner.getDeclaredFields()) {
+                    if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                            || !java.util.Collection.class.isAssignableFrom(field.getType())) continue;
+                    field.setAccessible(true);
+                    ((java.util.Collection<?>) field.get(null)).clear();
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Opens Home with the focus and returns what the card then speaks. */
+    private java.util.List<String> openHome(int cardId) {
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        return spoken(controller.get(), cardId);
+    }
+
+    @Test
+    public void anUnchangedWarningStaysSilentInANewProcess() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void aNewProcessNamesOnlyTheReasonThatJoined() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        startNewProcess();
+        shadowOf((Application) context).denyPermissions(
+                android.Manifest.permission.POST_NOTIFICATIONS,
+                android.Manifest.permission.ACCESS_BACKGROUND_LOCATION);
+        assertEquals(java.util.List.of(
+                "Keep-Alive is limited, Notifications, Detection in the background"),
+                openHome(R.id.warning_limited));
+
+        startNewProcess();
+        assertEquals("all three are known", java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void aWarningThatEndedAndReturnedIsSpokenAgainInANewProcess() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        startNewProcess();
+        setBatteryExempt(true);
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        startNewProcess();
+        setBatteryExempt(false);
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void whatNobodyCouldHearIsStillSpokenInALaterProcess() {
+        makeKeepAliveLimited();
+        assertEquals("no reader", java.util.List.of(), openHome(R.id.warning_limited));
+
+        startNewProcess();
+        turnScreenReaderOn();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+
+        // The reader goes off and on again around a process end.
+        shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
+                .setEnabled(false);
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        turnScreenReaderOn();
+        assertEquals(java.util.List.of(), spoken(controllers.get(0).get(), R.id.warning_limited));
+    }
+
+    @Test
+    public void theForceCardIsSpokenOncePerActivationAcrossProcesses() {
+        turnScreenReaderOn();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
+        assertEquals(1, openHome(R.id.force_warning_panel).size());
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.force_warning_panel));
+
+        startNewProcess();
+        assertTrue(KeepADBForceMode.endNow(context));
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
+        assertEquals(1, openHome(R.id.force_warning_panel).size());
+    }
+
+    /** "Reset App" clears the stored data and ends the process. */
+    @Test
+    public void aResetAppStartsWithoutSpokenWarnings() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+        startNewProcess();
+        KeepADBPreferences.setAppLanguage(context, "en");
+        makeKeepAliveLimited();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+    }
+
     private void turnScreenReaderOn() {
         bindScreenReader();
         shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
