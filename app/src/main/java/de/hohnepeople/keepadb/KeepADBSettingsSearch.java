@@ -125,10 +125,11 @@ final class KeepADBSettingsSearch extends LinearLayout {
         empty.setVisibility(searching && found.isEmpty() ? VISIBLE : GONE);
     }
 
-    /** Ends the search and shows the overview again; false when there was no query. */
+    /** Ends the search and shows the overview again; false when there was no query, or a blank one. */
     boolean clear() {
-        if (field.length() == 0) return false;
-        field.setText("");
+        boolean searching = !Catalog.isBlank(field.getText().toString());
+        if (field.length() > 0) field.setText("");
+        if (!searching) return false;
         field.requestFocus();
         return true;
     }

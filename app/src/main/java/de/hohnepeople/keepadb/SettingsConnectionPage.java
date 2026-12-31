@@ -31,6 +31,7 @@ final class SettingsConnectionPage extends SettingsPage {
                 ? R.string.settings_value_granted : R.string.home_reason_permission));
         KeepADBConnectHelp.refresh(connectHelp); // #1066: the page may hide addresses again
         fixedPortSection.refresh();
+        pairingSection.refresh();
     }
 
     @Override

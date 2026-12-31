@@ -294,4 +294,18 @@ public class KeepADBSettingsSearchTest {
         assertTrue(field().getMinimumHeight() >= KeepADBUiKit.dp(page, 48));
         assertNotNull(field().getBackground());
     }
+
+    /** S-4: with only spaces or a hyphen the overview is shown, so Back must leave at once. */
+    @Test
+    public void clearingABlankFieldIsNoSearchThatEnds() {
+        for (String blank : new String[]{"   ", "-"}) {
+            type(blank);
+            field().clearFocus();
+            page.overview.setFocusable(true);
+            assertTrue(page.overview.requestFocus());
+            assertFalse(blank, page.search.clear());
+            assertEquals("", field().getText().toString());
+            assertTrue("the focus stays", page.overview.isFocused());
+        }
+    }
 }

@@ -805,4 +805,28 @@ public class SettingsOverviewTest {
             assertTrue("profile " + (slot + 1), rows.getChildAt(slot).isFocused());
         }
     }
+
+    /** S-4: spaces or a hyphen are no search, so there is nothing to end first. */
+    @Test
+    public void backLeavesRightAwayWhenTheSearchIsBlank() {
+        SettingsActivity activity = open();
+        type(activity, " - ");
+        back(activity);
+        assertTrue(activity.isFinishing());
+    }
+
+    /** #1120: a change that no observer reported yet, e.g. after an import or the eye. */
+    @Test
+    public void refreshingTheConnectionPageAlsoUpdatesThePairings() {
+        SettingsActivity activity = open();
+        activity.openTopic("connection");
+        ShadowLooper.idleMainLooper();
+        Switch toggle = activity.findViewById(R.id.settings_pairing_toggle);
+        assertFalse(toggle.isChecked());
+        Settings.Global.putLong(app.getContentResolver(), KeepADBPairingTimeout.SETTING, 0);
+        activity.refresh();
+        assertTrue(toggle.isChecked());
+        assertEquals(KeepADBPairingTimeout.status(app), ((TextView) activity.findViewById(
+                R.id.settings_pairing_status)).getText().toString());
+    }
 }
