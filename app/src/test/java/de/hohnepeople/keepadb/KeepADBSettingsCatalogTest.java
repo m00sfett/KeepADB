@@ -23,11 +23,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -625,8 +627,10 @@ public class KeepADBSettingsCatalogTest {
                 && (view.hasOnClickListeners() || view instanceof EditText)
                 && !anchors.contains(view.getId())) {
             String name = view.getResources().getResourceEntryName(view.getId());
-            // Page chrome: back, the per-screen eye and the headers that open and close a card.
-            if (!name.startsWith("btn_") && !name.endsWith("_header")) homeless.add(name);
+            // Page chrome: back, the per-screen eye, the search and the headers that open and close
+            // a card.
+            if (!name.startsWith("btn_") && !name.endsWith("_header")
+                    && !name.equals("settings_search_field")) homeless.add(name);
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
@@ -892,6 +896,33 @@ public class KeepADBSettingsCatalogTest {
         assertFound(german, "dunkel", "appearance.theme");
         assertFound(english, "light", "appearance.theme");
         assertFound(german, "MACRODROID", "automation.access");
+        // #1442: words that no visible text contains.
+        assertFound(english, "countdown", "timer.default_duration");
+        assertFound(english, "night mode", "appearance.theme");
+        assertFound(english, "new phone", "diagnostics.backup_import");
+        assertFound(german, "zeitlimit", "timer.default_duration");
+        assertFound(german, "nachtmodus", "appearance.theme");
+        assertFound(german, "neues handy", "diagnostics.backup_import");
+        Context arabic = language("ar");
+        assertFound(arabic, "العد التنازلي", "timer.default_duration");
+        assertFound(arabic, "الوضع الليلي", "appearance.theme");
+        assertFound(arabic, "هاتف جديد", "diagnostics.backup_import");
+    }
+
+    /** #1442: a translated search word that no entry uses would never find anything. */
+    @Test
+    public void everySearchTermResourceBelongsToAnEntry() throws Exception {
+        Set<Integer> used = entries().stream().flatMapToInt(e -> Arrays.stream(e.terms()))
+                .boxed().collect(Collectors.toSet());
+        Set<String> unused = new TreeSet<>();
+        int terms = 0;
+        for (Field field : R.string.class.getFields()) {
+            if (!field.getName().startsWith("settings_search_terms_")) continue;
+            terms++;
+            if (!used.contains(field.getInt(null))) unused.add(field.getName());
+        }
+        assertEquals(20, terms);
+        assertEquals(Set.of(), unused);
     }
 
     /** S-2: an option that is off or not ready yet is still found, together with its reason. */
