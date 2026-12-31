@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb.ui;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
@@ -11,9 +12,8 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.TextView;
 
-import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import de.hohnepeople.keepadb.R;
@@ -125,14 +125,24 @@ public class KeepADBWarningRow extends ViewGroup {
     /** Episodes already spoken by this process; a recreated or redrawn row must stay silent. */
     private static final Set<String> ANNOUNCED = new HashSet<>();
 
-    private Collection<String> episodes = List.of();
+    private Map<String, String> episodes = Map.of();
     private boolean preparingRegion;
+
+    private final AccessibilityManager.AccessibilityStateChangeListener stateListener =
+            enabled -> announcePending();
+    private final AccessibilityManager.TouchExplorationStateChangeListener touchListener =
+            enabled -> announcePending();
+    /** Created on API 33+ only, where the interface exists. */
+    private AccessibilityManager.AccessibilityServicesStateChangeListener servicesListener;
 
     /**
      * #1464: speaks the warning once, without interrupting, when {@code episodes} holds one that
-     * was not spoken yet. What nobody could hear stays unspoken until the next redraw or return.
+     * was not spoken yet. Each comes with the words that name it after the title, or "" when the
+     * title says it all. What nobody could hear stays unspoken until a screen reader is turned
+     * on, the next redraw or the return to the screen. This is the only live region of the card:
+     * a second one on the explanation would have TalkBack speak the same news twice.
      */
-    public void announceOnce(Collection<String> episodes) {
+    public void announceOnce(Map<String, String> episodes) {
         this.episodes = episodes;
         // Posted: on the first draw of a screen the row is not attached yet and could not speak.
         post(this::announcePending);
@@ -144,17 +154,51 @@ public class KeepADBWarningRow extends ViewGroup {
         if (hasWindowFocus) announcePending();
     }
 
+    /**
+     * A reader can be turned on over the focused screen (volume keys), while another service
+     * already keeps accessibility itself on. API 33 reports every service; before that, Explore
+     * by touch, which TalkBack turns on once it is connected, is the only such signal.
+     * shortcut: a reader without Explore by touch on API 30 to 32 may be heard only at the next
+     * redraw or return, until minSdk is 33.
+     */
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        AccessibilityManager manager = accessibilityManager();
+        manager.addAccessibilityStateChangeListener(stateListener);
+        manager.addTouchExplorationStateChangeListener(touchListener);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            servicesListener = changed -> announcePending();
+            manager.addAccessibilityServicesStateChangeListener(servicesListener);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        AccessibilityManager manager = accessibilityManager();
+        manager.removeAccessibilityStateChangeListener(stateListener);
+        manager.removeTouchExplorationStateChangeListener(touchListener);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            manager.removeAccessibilityServicesStateChangeListener(servicesListener);
+        }
+        super.onDetachedFromWindow();
+    }
+
     private void announcePending() {
-        if (ANNOUNCED.containsAll(episodes) || !isShown() || !hasWindowFocus()
-                || !isScreenReaderOn()) return;
-        ANNOUNCED.addAll(episodes);
+        CharSequence label = getContentDescription();
+        if (label == null || ANNOUNCED.containsAll(episodes.keySet()) || !isShown()
+                || !hasWindowFocus() || !isScreenReaderOn()) return;
+        StringBuilder news = new StringBuilder(label);
+        episodes.forEach((episode, name) -> {
+            if (ANNOUNCED.add(episode) && !name.isEmpty()) news.append(", ").append(name);
+        });
         // The live region is the icon: it has no content of its own that a redraw could change,
         // and inside the tappable row it is no extra stop. Turning it on sends the one update.
         View region = getChildAt(0);
         preparingRegion = true;
         region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
         region.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-        region.setContentDescription(getContentDescription());
+        region.setContentDescription(news);
         preparingRegion = false;
         region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
     }
@@ -167,10 +211,14 @@ public class KeepADBWarningRow extends ViewGroup {
 
     /** Password managers and automation apps also turn accessibility on, but read nothing out. */
     private boolean isScreenReaderOn() {
-        AccessibilityManager manager = getContext().getSystemService(AccessibilityManager.class);
+        AccessibilityManager manager = accessibilityManager();
         return manager.isEnabled() && !manager.getEnabledAccessibilityServiceList(
                 AccessibilityServiceInfo.FEEDBACK_SPOKEN
                         | AccessibilityServiceInfo.FEEDBACK_BRAILLE).isEmpty();
+    }
+
+    private AccessibilityManager accessibilityManager() {
+        return getContext().getSystemService(AccessibilityManager.class);
     }
 
     public void setExpanded(boolean value) {

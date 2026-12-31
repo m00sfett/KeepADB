@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityRecord;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -36,13 +37,17 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowAccessibilityManager;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -298,23 +303,57 @@ public class KeepADBComponentsTest {
 
     // --- Warning, confirmation, tile, empty state -------------------------------------------------
 
-    /** Updates of a polite live region that carry the warning's text; TalkBack reads each one. */
+    /** Updates sent by a live region, whatever they carry; TalkBack reads each one. */
     private long announcements() {
-        shadowOf(Looper.getMainLooper()).idle();
-        return shadowOf(activity.getSystemService(AccessibilityManager.class))
-                .getSentAccessibilityEvents().stream()
+        // Android holds content updates back for 100 ms to merge them.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));
+        return accessibility().getSentAccessibilityEvents().stream()
                 .filter(e -> e.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-                .filter(e -> "Force mode is on".contentEquals(String.valueOf(e.getContentDescription())))
+                .filter(e -> {
+                    View source = shadowOf((AccessibilityRecord) e).getSourceRoot();
+                    return source != null && source.getAccessibilityLiveRegion()
+                            != View.ACCESSIBILITY_LIVE_REGION_NONE;
+                })
                 .count();
     }
 
-    private void screenReader() {
-        ShadowAccessibilityManager manager =
-                shadowOf(activity.getSystemService(AccessibilityManager.class));
+    private static void announce(KeepADBWarningRow row, String... episodes) {
+        Map<String, String> news = new LinkedHashMap<>();
+        for (String episode : episodes) news.put(episode, "");
+        row.announceOnce(news);
+    }
+
+    private ShadowAccessibilityManager accessibility() {
+        return shadowOf(activity.getSystemService(AccessibilityManager.class));
+    }
+
+    /** Binds the reader without any of Android's callbacks. */
+    private void bindScreenReader() {
         AccessibilityServiceInfo reader = new AccessibilityServiceInfo();
         reader.feedbackType = AccessibilityServiceInfo.FEEDBACK_SPOKEN;
-        manager.setEnabledAccessibilityServiceList(List.of(reader));
-        manager.setEnabled(true);
+        accessibility().setEnabledAccessibilityServiceList(List.of(reader));
+    }
+
+    private void screenReader() {
+        bindScreenReader();
+        accessibility().setEnabled(true);
+    }
+
+    /** What Android calls when a service was bound, unbound or changed (public from API 33 on). */
+    private void servicesChanged() {
+        Object client = ReflectionHelpers.getField(
+                activity.getSystemService(AccessibilityManager.class), "mClient");
+        ReflectionHelpers.callInstanceMethod(client, "notifyServicesStateChanged",
+                ReflectionHelpers.ClassParameter.from(long.class, 0L));
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private int registeredListeners() {
+        AccessibilityManager manager = activity.getSystemService(AccessibilityManager.class);
+        Map<?, ?> state = ReflectionHelpers.getField(accessibility(), "onAccessibilityStateChangeListeners");
+        Map<?, ?> touch = ReflectionHelpers.getField(manager, "mTouchExplorationStateChangeListeners");
+        Map<?, ?> services = ReflectionHelpers.getField(manager, "mServicesStateChangeListeners");
+        return state.size() + touch.size() + (services == null ? 0 : services.size());
     }
 
     private void windowFocus(boolean focused) {
@@ -334,23 +373,23 @@ public class KeepADBComponentsTest {
         screenReader();
         windowFocus(true);
         KeepADBWarningRow row = warning();
-        row.announceOnce(List.of("episode-1"));
+        announce(row, "episode-1");
         assertEquals(1, announcements());
 
-        row.announceOnce(List.of("episode-1"));
-        warning().announceOnce(List.of("episode-1")); // the screen was recreated
+        announce(row, "episode-1");
+        announce(warning(), "episode-1"); // the screen was recreated
         assertEquals("redrawing or returning stays silent", 1, announcements());
 
-        row.announceOnce(List.of("episode-1", "episode-2"));
+        announce(row, "episode-1", "episode-2");
         assertEquals("a further cause is news", 2, announcements());
-        row.announceOnce(List.of("episode-2"));
+        announce(row, "episode-2");
         assertEquals("one cause ended", 2, announcements());
 
         row.setVisibility(View.GONE);
-        row.announceOnce(List.of("episode-3"));
+        announce(row, "episode-3");
         assertEquals("nothing on screen, nothing spoken", 2, announcements());
         row.setVisibility(View.VISIBLE);
-        row.announceOnce(List.of("episode-3"));
+        announce(row, "episode-3");
         assertEquals("spoken once it shows", 3, announcements());
 
         View region = row.getChildAt(0);
@@ -366,25 +405,124 @@ public class KeepADBComponentsTest {
     public void aWarningCountsAsAnnouncedOnlyWhenAScreenReaderCanReadIt() {
         windowFocus(true);
         KeepADBWarningRow row = warning();
-        row.announceOnce(List.of("late-1"));
+        announce(row, "late-1");
         assertEquals("accessibility is off", 0, announcements());
 
         // Another service, such as a password manager, reads nothing aloud.
         shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
-        row.announceOnce(List.of("late-1"));
+        announce(row, "late-1");
         assertEquals("no screen reader", 0, announcements());
 
         windowFocus(false);
         screenReader();
-        row.announceOnce(List.of("late-1"));
+        announce(row, "late-1");
         assertEquals("redrawn behind another window", 0, announcements());
         windowFocus(true);
         assertEquals("spoken on return", 1, announcements());
 
-        row.announceOnce(List.of("late-1"));
+        announce(row, "late-1");
         windowFocus(false);
         windowFocus(true);
         assertEquals("redrawing and returning stay silent", 1, announcements());
+    }
+
+    /** The volume key shortcut turns TalkBack on over a Home that is neither redrawn nor left. */
+    @Test
+    public void aReaderTurnedOnOverTheFocusedScreenSpeaksTheWaitingWarning() {
+        windowFocus(true);
+        accessibility().setEnabled(true); // a password manager, so accessibility itself stays on
+        announce(warning(), "shortcut-34");
+        servicesChanged();
+        assertEquals("nobody reads aloud yet", 0, announcements());
+
+        bindScreenReader();
+        servicesChanged();
+        assertEquals(1, announcements());
+        servicesChanged();
+        accessibility().setTouchExplorationEnabled(true);
+        assertEquals("every further callback stays silent", 1, announcements());
+    }
+
+    /** Below API 33 Android reports no service changes, but it does report Explore by touch. */
+    @Test
+    @Config(sdk = 30)
+    public void aReaderTurnedOnOverTheFocusedScreenSpeaksOnAndroid11() {
+        windowFocus(true);
+        accessibility().setEnabled(true); // a password manager, so accessibility itself stays on
+        announce(warning(), "shortcut-30");
+        assertEquals("nobody reads aloud yet", 0, announcements());
+
+        bindScreenReader();
+        accessibility().setTouchExplorationEnabled(true);
+        assertEquals(1, announcements());
+        accessibility().setTouchExplorationEnabled(false);
+        accessibility().setTouchExplorationEnabled(true);
+        assertEquals("off and on again stays silent", 1, announcements());
+    }
+
+    @Test
+    public void aReaderThatTurnsAccessibilityItselfOnSpeaksTheWaitingWarning() {
+        windowFocus(true);
+        announce(warning(), "first-service");
+        assertEquals(0, announcements());
+
+        screenReader();
+        assertEquals(1, announcements());
+    }
+
+    @Test
+    public void aReaderTurnedOnBehindAnotherWindowWaitsForTheFocus() {
+        windowFocus(false);
+        accessibility().setEnabled(true);
+        announce(warning(), "behind");
+
+        bindScreenReader();
+        servicesChanged();
+        assertEquals(0, announcements());
+        windowFocus(true);
+        assertEquals(1, announcements());
+    }
+
+    @Test
+    public void aRowObservesReadersOnlyWhileAttached() {
+        int before = registeredListeners();
+        KeepADBWarningRow row = warning();
+        assertEquals("state, Explore by touch and services", before + 3, registeredListeners());
+        page.removeView(row);
+        assertEquals(before, registeredListeners());
+        page.addView(row);
+        assertEquals(before + 3, registeredListeners());
+        page.removeView(row);
+        assertEquals(before, registeredListeners());
+    }
+
+    @Test
+    @Config(sdk = 30)
+    public void aRowObservesReadersOnlyWhileAttachedOnAndroid11() {
+        int before = registeredListeners();
+        KeepADBWarningRow row = warning();
+        assertEquals("state and Explore by touch", before + 2, registeredListeners());
+        page.removeView(row);
+        assertEquals(before, registeredListeners());
+    }
+
+    @Test
+    public void aFurtherCauseIsNamedWithoutRepeatingTheKnownOnes() {
+        screenReader();
+        windowFocus(true);
+        KeepADBWarningRow row = warning();
+        Map<String, String> news = new LinkedHashMap<>();
+        news.put("named-1", "Battery optimization");
+        row.announceOnce(news);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("Force mode is on, Battery optimization",
+                String.valueOf(row.getChildAt(0).getContentDescription()));
+
+        news.put("named-2", "Notifications");
+        row.announceOnce(news);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("Force mode is on, Notifications",
+                String.valueOf(row.getChildAt(0).getContentDescription()));
     }
 
     @Test

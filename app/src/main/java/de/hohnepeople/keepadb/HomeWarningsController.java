@@ -20,6 +20,7 @@ import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -457,10 +458,14 @@ final class HomeWarningsController {
         });
         showExpansion(card, kind);
         // #1464: a reason that joins a card already showing is new, too.
-        List<String> episodes = new ArrayList<>();
+        // Only these two cards collect several reasons, so only there the title does not name them.
+        boolean named = kind == KeepADBWarningState.Card.LESS_SECURE
+                || kind == KeepADBWarningState.Card.LIMITED;
+        Map<String, String> episodes = new LinkedHashMap<>();
         for (KeepADBWarningState.Reason reason : warningSnapshot.reasons(kind)) {
-            episodes.add(kind == KeepADBWarningState.Card.FORCE ? warningSnapshot.forceEpisode
-                    : warningSnapshot.reasonEpisodes.get(reason));
+            episodes.put(kind == KeepADBWarningState.Card.FORCE ? warningSnapshot.forceEpisode
+                    : warningSnapshot.reasonEpisodes.get(reason),
+                    named ? activity.getString(reason.label) : "");
         }
         row.announceOnce(episodes);
     }
