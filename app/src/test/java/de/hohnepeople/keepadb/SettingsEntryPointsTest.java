@@ -150,15 +150,15 @@ public class SettingsEntryPointsTest {
         second.pause().stop().destroy();
     }
 
-    @Test public void languageDialogStaysOnHomeAndSelectionRequestsItsReload() {
-        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
-        MainActivity main = controller.get();
-        main.showLanguageSelectionDialog();
+    @Test public void languageDialogStaysOnSettingsAndSelectionRequestsItsReload() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity settings = controller.get();
+        settings.findViewById(R.id.btn_settings_language).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull("Home must show its own picker", dialog);
         assertTrue(dialog.isShowing());
-        assertSame(main, dialog.getOwnerActivity());
-        assertNull(shadowOf(main).getNextStartedActivity());
+        assertSame(settings, dialog.getOwnerActivity());
+        assertNull(shadowOf(settings).getNextStartedActivity());
         List<KeepADBLocaleHelper.LanguageItem> ordered = KeepADBLocaleHelper.getOrderedLanguages();
         int german = -1;
         for (int i = 0; i < ordered.size(); i++) {
@@ -171,37 +171,37 @@ public class SettingsEntryPointsTest {
         ListView listView = dialog.findViewById(R.id.language_list);
         assertNotNull("Picker must expose language_list", listView);
         listView.performItemClick(null, german, german);
-        assertEquals("de", KeepADBLocaleHelper.getSelectedLanguageTag(main));
+        assertEquals("de", KeepADBLocaleHelper.getSelectedLanguageTag(settings));
         ShadowLooper.idleMainLooper();
-        assertNotSame("Selecting a language must reload the current page", main, controller.get());
+        assertNotSame("Selecting a language must reload the current page", settings, controller.get());
         assertEquals("de", controller.get().getResources().getConfiguration().getLocales().get(0).getLanguage());
         assertFalse(dialog.isShowing());
         controller.pause().stop().destroy();
     }
 
-    @Test public void homeLanguageDialogRestoresOnceAfterRotation() {
-        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
-        controller.get().showLanguageSelectionDialog();
+    @Test public void languageDialogRestoresOnceAfterRotation() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().findViewById(R.id.btn_settings_language).performClick();
         AlertDialog old = ShadowAlertDialog.getLatestAlertDialog();
         controller.recreate();
         AlertDialog restored = ShadowAlertDialog.getLatestAlertDialog();
         assertFalse(old.isShowing());
         assertNotSame(old, restored);
         assertTrue(restored.isShowing());
-        controller.get().showLanguageSelectionDialog();
+        controller.get().findViewById(R.id.btn_settings_language).performClick();
         assertSame(restored, ShadowAlertDialog.getLatestAlertDialog());
         controller.pause().stop().destroy();
         assertFalse(restored.isShowing());
     }
 
-    @Test public void assistantLaunchesDirectlyFromHomeWithAllSteps() {
+    @Test public void theGearOpensTheOverviewDirectly() {
         ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity main = controller.get();
-        main.openSetupAssistant();
+        main.findViewById(R.id.btn_open_settings).performClick();
         Intent intent = shadowOf(main).getNextStartedActivity();
-        assertEquals(OnboardingActivity.class.getName(), intent.getComponent().getClassName());
-        assertFalse(intent.hasExtra(OnboardingActivity.EXTRA_STEP));
-        assertFalse(intent.hasExtra(OnboardingActivity.EXTRA_OPEN_HOME));
+        assertNotNull(intent);
+        assertEquals(SettingsActivity.class.getName(), intent.getComponent().getClassName());
+        assertNull("No section is preselected", intent.getExtras());
         controller.pause().stop().destroy();
     }
 }

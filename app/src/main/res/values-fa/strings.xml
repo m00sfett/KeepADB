@@ -589,8 +589,6 @@
     <string name="home_warning_action_fix">رفع مشکل</string>
     <string name="home_warning_limited_title">Keep-Alive محدود است</string>
     <string name="home_warning_limited_text">Keep-Alive برای اجرای پایدار به مجوزهای بیشتری نیاز دارد.</string>
-    <string name="menu_item_language">زبان</string>
-    <string name="menu_item_all_settings">تنظیمات</string>
     <string name="shortcut_toggle_short">تغییر وضعیت Wifi-ADB</string>
     <string name="shortcut_toggle_long">روشن یا خاموش کردن Wifi-ADB</string>
     <string name="warnings_title">هشدارهای امنیتی</string>

@@ -605,8 +605,6 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="home_warning_limited_title">Keep-Alive este limitat</string>
     <string name="home_warning_limited_text">Keep-Alive are nevoie de mai multe permisiuni pentru a funcționa fiabil.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Limbă</string>
-    <string name="menu_item_all_settings">Setări</string>
     <!-- #954: launcher shortcut labels; "Wifi-ADB" is the product term and stays as it is. -->
     <string name="shortcut_toggle_short">Comută Wifi-ADB</string>
     <string name="shortcut_toggle_long">Pornește sau oprește Wifi-ADB</string>

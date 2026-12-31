@@ -596,8 +596,6 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="home_warning_limited_title">Keep-Alive limité</string>
     <string name="home_warning_limited_text">Il manque des autorisations pour un Keep-Alive fiable.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Langue</string>
-    <string name="menu_item_all_settings">Paramètres</string>
     <string name="shortcut_toggle_short">Basculer Wifi-ADB</string>
     <string name="shortcut_toggle_long">Activer ou désactiver Wifi-ADB</string>
 

@@ -590,8 +590,6 @@
     <string name="home_warning_action_fix">Διόρθωση</string>
     <string name="home_warning_limited_title">Το Keep-Alive είναι περιορισμένο</string>
     <string name="home_warning_limited_text">Το Keep-Alive χρειάζεται περισσότερες άδειες για αξιόπιστη λειτουργία.</string>
-    <string name="menu_item_language">Γλώσσα</string>
-    <string name="menu_item_all_settings">Ρυθμίσεις</string>
     <string name="shortcut_toggle_short">Εναλλαγή Wifi-ADB</string>
     <string name="shortcut_toggle_long">Ενεργοποίηση ή απενεργοποίηση Wifi-ADB</string>
 

@@ -590,8 +590,6 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="home_warning_action_fix">Korjaa</string>
     <string name="home_warning_limited_title">Keep-Alive on rajoitettu</string>
     <string name="home_warning_limited_text">Keep-Alive tarvitsee lisää lupia toimiakseen luotettavasti.</string>
-    <string name="menu_item_language">Kieli</string>
-    <string name="menu_item_all_settings">Asetukset</string>
     <string name="shortcut_toggle_short">Vaihda Wifi-ADB</string>
     <string name="shortcut_toggle_long">Kytke Wifi-ADB päälle tai pois</string>
 

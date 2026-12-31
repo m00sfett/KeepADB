@@ -589,8 +589,6 @@
     <string name="home_warning_action_fix">ঠিক করুন</string>
     <string name="home_warning_limited_title">Keep-Alive সীমিত</string>
     <string name="home_warning_limited_text">নির্ভরযোগ্যভাবে চলার জন্য Keep-Alive এর আরো অনুমতি প্রয়োজন।</string>
-    <string name="menu_item_language">ভাষা</string>
-    <string name="menu_item_all_settings">সেটিংস</string>
     <string name="shortcut_toggle_short">Wifi-ADB টগল</string>
     <string name="shortcut_toggle_long">Wifi-ADB চালু বা বন্ধ করুন</string>
     <string name="warnings_title">নিরাপত্তা সতর্কতা</string>

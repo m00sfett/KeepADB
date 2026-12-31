@@ -596,8 +596,6 @@
     <string name="home_warning_limited_title">Keep-Alive 受限</string>
     <string name="home_warning_limited_text">缺少讓 Keep-Alive 穩定運作所需的權限。</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">語言</string>
-    <string name="menu_item_all_settings">設定</string>
     <string name="shortcut_toggle_short">切換 Wifi-ADB</string>
     <string name="shortcut_toggle_long">開啟或關閉 Wifi-ADB</string>
 

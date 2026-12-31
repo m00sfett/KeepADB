@@ -590,8 +590,6 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="home_warning_action_fix">Betulkan</string>
     <string name="home_warning_limited_title">Keep-Alive terhad</string>
     <string name="home_warning_limited_text">Keep-Alive memerlukan lebih banyak kebenaran untuk berjalan dengan pasti.</string>
-    <string name="menu_item_language">Bahasa</string>
-    <string name="menu_item_all_settings">Tetapan</string>
     <string name="shortcut_toggle_short">Togol Wifi-ADB</string>
     <string name="shortcut_toggle_long">Hidupkan atau matikan Wifi-ADB</string>
 

@@ -596,8 +596,6 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="home_warning_limited_title">Keep-Alive ist eingeschränkt</string>
     <string name="home_warning_limited_text">Für ein zuverlässiges Keep-Alive fehlen noch Berechtigungen.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Sprache</string>
-    <string name="menu_item_all_settings">Einstellungen</string>
     <string name="shortcut_toggle_short">Wifi-ADB umschalten</string>
     <string name="shortcut_toggle_long">Wifi-ADB ein- oder ausschalten</string>
 

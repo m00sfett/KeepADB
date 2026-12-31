@@ -14,30 +14,15 @@ import android.widget.ImageView;
 import android.widget.ListPopupWindow;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * #823: the dropdown menu of the KeepADB title bars. One look for two menus:
- * <ul>
- *   <li>the home menu behind the gear of the main view ({@link #forHome}, #940, #964): exactly
- *       four entries, Settings, Wi-Fi networks, Setup assistant and Language, each with its
- *       icon. The settings sections are not repeated here; they are one tap away on the Settings
- *       page;</li>
- *   <li>the privacy menu behind a long press on any eye button ({@link KeepADBPrivacyToggle},
- *       #941): the four stored privacy switches as check entries and a link to the Privacy
- *       section.</li>
- * </ul>
- * Check entries flip their switch and leave the menu open; every other entry closes it.
+ * #823, #941: the privacy menu behind a long press on any eye button ({@link
+ * KeepADBPrivacyToggle}): the four stored privacy switches as check entries and a link to the
+ * Privacy section. Check entries flip their switch and leave the menu open; the link closes it.
+ * The gear of the main view opens Settings directly since #1444.
  */
 final class KeepADBSettingsMenu {
-
-    static final int ID_ALL_SETTINGS = 3;
-    static final int ID_SETUP_ASSISTANT = 4;
-    /** #949: the Wi-Fi networks list itself, one tap from Home. */
-    static final int ID_NETWORKS = 14;
-    static final int ID_LANGUAGE = 1;
 
     static final class MenuItem {
         final int id;
@@ -88,52 +73,6 @@ final class KeepADBSettingsMenu {
         this.anchorView = anchorView;
         this.items = items;
         this.handler = handler;
-    }
-
-    /** #940: the menu behind the gear of the main view. */
-    static KeepADBSettingsMenu forHome(MainActivity activity, View anchorView) {
-        return new KeepADBSettingsMenu(activity, anchorView, buildMenuItems(), new Handler() {
-            @Override
-            public void onItem(KeepADBSettingsMenu menu, MenuItem item) {
-                menu.dismiss();
-                openHomeTarget(activity, item.id);
-            }
-
-            @Override
-            public boolean isChecked(MenuItem item) {
-                return false;
-            }
-        });
-    }
-
-    /** #964: the four entries of the home menu, in this order. */
-    static List<MenuItem> buildMenuItems() {
-        List<MenuItem> menu = new ArrayList<>();
-        menu.add(MenuItem.link(ID_ALL_SETTINGS, R.string.menu_item_all_settings,
-                R.drawable.ic_settings_gear));
-        menu.add(MenuItem.link(ID_NETWORKS, R.string.networks_title, R.drawable.ic_wifi));
-        menu.add(MenuItem.link(ID_SETUP_ASSISTANT, R.string.settings_onboarding_title,
-                R.drawable.ic_settings_assistant));
-        menu.add(MenuItem.link(ID_LANGUAGE, R.string.menu_item_language, R.drawable.ic_language));
-        return Collections.unmodifiableList(menu);
-    }
-
-    private static void openHomeTarget(MainActivity activity, int id) {
-        switch (id) {
-            case ID_ALL_SETTINGS:
-                activity.startActivity(new Intent(activity, SettingsActivity.class));
-                return;
-            case ID_NETWORKS:
-                activity.startActivity(NetworkListActivity.intent(activity));
-                return;
-            case ID_SETUP_ASSISTANT:
-                activity.openSetupAssistant();
-                return;
-            case ID_LANGUAGE:
-                activity.showLanguageSelectionDialog();
-                return;
-            default:
-        }
     }
 
     /** Opens Settings with {@code focusExtra} set, so the matching card opens and scrolls in. */

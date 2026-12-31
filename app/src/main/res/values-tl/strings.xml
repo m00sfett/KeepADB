@@ -590,8 +590,6 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="home_warning_action_fix">Ayusin</string>
     <string name="home_warning_limited_title">Limitado ang Keep-Alive</string>
     <string name="home_warning_limited_text">Kailangan ng Keep-Alive ng higit pang pahintulot para gumana nang maaasahan.</string>
-    <string name="menu_item_language">Wika</string>
-    <string name="menu_item_all_settings">Mga Setting</string>
     <string name="shortcut_toggle_short">I-toggle ang Wifi-ADB</string>
     <string name="shortcut_toggle_long">I-on o i-off ang Wifi-ADB</string>
 

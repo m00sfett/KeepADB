@@ -590,8 +590,6 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="home_warning_action_fix">Popravi</string>
     <string name="home_warning_limited_title">Keep-Alive je ograničen</string>
     <string name="home_warning_limited_text">Keep-Alive treba više dopuštenja da bi pouzdano radio.</string>
-    <string name="menu_item_language">Jezik</string>
-    <string name="menu_item_all_settings">Postavke</string>
     <string name="shortcut_toggle_short">Prebaci Wifi-ADB</string>
     <string name="shortcut_toggle_long">Uključi ili isključi Wifi-ADB</string>
 

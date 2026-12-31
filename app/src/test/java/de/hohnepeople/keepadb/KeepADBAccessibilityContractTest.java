@@ -211,11 +211,6 @@ public class KeepADBAccessibilityContractTest {
         assertEquals(main.getString(R.string.action_settings),
                 main.findViewById(R.id.btn_open_settings).getContentDescription());
         assertTrue(main.findViewById(R.id.btn_open_settings).performClick());
-        KeepADBSettingsMenu menu = main.getSettingsMenu();
-        assertNotNull(menu);
-        assertTrue(menu.isShowing());
-        menu.onMenuItemClicked(menu.getItems().get(0));
-        assertEquals(KeepADBSettingsMenu.ID_ALL_SETTINGS, menu.getItems().get(0).id);
         Intent openedSettings = shadowOf(main).getNextStartedActivity();
         assertNotNull(openedSettings);
         assertEquals(SettingsActivity.class.getName(), openedSettings.getComponent().getClassName());

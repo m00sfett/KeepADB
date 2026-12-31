@@ -596,8 +596,6 @@
     <string name="home_warning_limited_title">Keep-Alive सीमित है</string>
     <string name="home_warning_limited_text">भरोसेमंद Keep-Alive के लिए कुछ अनुमतियाँ अभी बाकी हैं।</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">भाषा</string>
-    <string name="menu_item_all_settings">सेटिंग्स</string>
     <string name="shortcut_toggle_short">Wifi-ADB टॉगल करें</string>
     <string name="shortcut_toggle_long">Wifi-ADB चालू या बंद करें</string>
 

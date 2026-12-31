@@ -596,8 +596,6 @@
     <string name="home_warning_limited_title">Keep-Alive обмежено</string>
     <string name="home_warning_limited_text">Бракує дозволів для надійної роботи Keep-Alive.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Мова</string>
-    <string name="menu_item_all_settings">Налаштування</string>
     <string name="shortcut_toggle_short">Перемкнути Wifi-ADB</string>
     <string name="shortcut_toggle_long">Увімкнути або вимкнути Wifi-ADB</string>
 

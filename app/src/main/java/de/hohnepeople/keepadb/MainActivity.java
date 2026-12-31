@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -27,11 +28,8 @@ public class MainActivity extends Activity {
     /** #889: the feedback bar after closing a card goes away by itself, like a snackbar. */
     static final int WARNING_FEEDBACK_TIMEOUT_MS = HomeWarningsController.FEEDBACK_TIMEOUT_MS;
 
-    private static final String STATE_LANGUAGE_PICKER = "main_language_picker_showing";
     private static final String STATE_CONNECT_HELP = "main_connect_help_showing";
-    private AlertDialog activeLanguageSelectionDialog;
     private AlertDialog activeConnectHelpDialog;
-    private KeepADBSettingsMenu settingsMenu;
 
     private Switch toggle;
     private Switch keepAliveToggle;
@@ -120,10 +118,10 @@ public class MainActivity extends Activity {
         endpointSection = new HomeEndpointSection(this, this::refresh);
         webhookCard = new HomeWebhookCard(this);
         warnings = new HomeWarningsController(this, this::refresh, endpointSection::isSurfaceActive);
-        settingsMenu = KeepADBSettingsMenu.forHome(this, findViewById(R.id.btn_open_settings));
         // #941: tap masks or shows this screen, long press opens the privacy switches.
         KeepADBPrivacyToggle.bind(this, this::refreshUiAndComponents);
-        findViewById(R.id.btn_open_settings).setOnClickListener(v -> settingsMenu.show());
+        findViewById(R.id.btn_open_settings).setOnClickListener(
+                v -> startActivity(new Intent(this, SettingsActivity.class)));
         warnings.restore(savedInstanceState);
 
         // #764: no setup cards here any more. What is missing is shown as a warning (see
@@ -170,9 +168,6 @@ public class MainActivity extends Activity {
             refresh();
         });
 
-        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_LANGUAGE_PICKER, false)) {
-            showLanguageSelectionDialog();
-        }
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             showConnectHelp();
         }
@@ -213,26 +208,10 @@ public class MainActivity extends Activity {
         refreshUiAndComponents();
     }
 
-    void showLanguageSelectionDialog() {
-        if (activeLanguageSelectionDialog != null && activeLanguageSelectionDialog.isShowing()) return;
-        AlertDialog picker = KeepADBLanguagePicker.create(this);
-        activeLanguageSelectionDialog = picker;
-        picker.setOnDismissListener(dialog -> {
-            if (activeLanguageSelectionDialog == dialog) activeLanguageSelectionDialog = null;
-        });
-        picker.show();
-    }
-
-    void openSetupAssistant() {
-        startActivity(OnboardingActivity.fullIntent(this));
-    }
-
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (warnings != null) warnings.save(outState);
         super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_LANGUAGE_PICKER,
-                activeLanguageSelectionDialog != null && activeLanguageSelectionDialog.isShowing());
         outState.putBoolean(STATE_CONNECT_HELP,
                 activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing());
     }
@@ -240,21 +219,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (warnings != null) warnings.destroy();
-        if (settingsMenu != null) {
-            settingsMenu.dismiss();
-            settingsMenu = null;
-        }
-        if (activeLanguageSelectionDialog != null) activeLanguageSelectionDialog.dismiss();
         if (timerSection != null) timerSection.dismissChoice(); // #1220
-        activeLanguageSelectionDialog = null;
         if (statusController != null) statusController.destroy();
         if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
         activeConnectHelpDialog = null;
         super.onDestroy();
-    }
-
-    KeepADBSettingsMenu getSettingsMenu() {
-        return settingsMenu;
     }
 
     /** Test hook (#1047): the mute choice while it is open, or null. */

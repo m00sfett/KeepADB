@@ -51,6 +51,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- The gear on Home opens Settings directly instead of a menu. Wi-Fi networks, the setup assistant and the language are reached from there (#1444).
 - The Quick Settings tile and the widgets say “Ready” instead of “Connected” and “No address” instead of “Disconnected”. KeepADB knows the phone's own ADB address there, not whether a computer is connected (#1445).
 
 ### Fixed

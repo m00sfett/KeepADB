@@ -596,8 +596,6 @@
     <string name="home_warning_limited_title">Keep-Alive ограничен</string>
     <string name="home_warning_limited_text">Не хватает разрешений для надёжной работы Keep-Alive.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Язык</string>
-    <string name="menu_item_all_settings">Настройки</string>
     <string name="shortcut_toggle_short">Переключить Wifi-ADB</string>
     <string name="shortcut_toggle_long">Включить или выключить Wifi-ADB</string>
 

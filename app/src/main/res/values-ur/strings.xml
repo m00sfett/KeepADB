@@ -589,8 +589,6 @@
     <string name="home_warning_action_fix">ٹھیک کریں</string>
     <string name="home_warning_limited_title">Keep-Alive محدود ہے</string>
     <string name="home_warning_limited_text">قابلِ اعتماد طریقے سے چلنے کے لیے Keep-Alive کو مزید اجازتوں کی ضرورت ہے۔</string>
-    <string name="menu_item_language">زبان</string>
-    <string name="menu_item_all_settings">ترتیبات</string>
     <string name="shortcut_toggle_short">Wifi-ADB بدلیں</string>
     <string name="shortcut_toggle_long">Wifi-ADB آن یا آف کریں</string>
     <string name="warnings_title">سیکیورٹی تنبیہات</string>

@@ -596,8 +596,6 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
     <string name="home_warning_limited_title">Keep-Alive sınırlı</string>
     <string name="home_warning_limited_text">Güvenilir Keep-Alive için bazı izinler eksik.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Dil</string>
-    <string name="menu_item_all_settings">Ayarlar</string>
     <string name="shortcut_toggle_short">Wifi-ADB aç/kapat</string>
     <string name="shortcut_toggle_long">Wifi-ADB’yi aç veya kapat</string>
 

@@ -596,8 +596,6 @@
     <string name="home_warning_limited_title">Keep-Alive 제한됨</string>
     <string name="home_warning_limited_text">Keep-Alive가 안정적으로 동작하는 데 필요한 권한이 부족합니다.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">언어</string>
-    <string name="menu_item_all_settings">설정</string>
     <string name="shortcut_toggle_short">Wifi-ADB 전환</string>
     <string name="shortcut_toggle_long">Wifi-ADB 켜기 또는 끄기</string>
 

@@ -596,8 +596,6 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
     <string name="home_warning_limited_title">Keep-Alive beperkt</string>
     <string name="home_warning_limited_text">Er ontbreken machtigingen voor een betrouwbare Keep-Alive.</string>
     <!-- #823: Quick-link menu items opened from the header settings button on the main view -->
-    <string name="menu_item_language">Taal</string>
-    <string name="menu_item_all_settings">Instellingen</string>
     <string name="shortcut_toggle_short">Wifi-ADB schakelen</string>
     <string name="shortcut_toggle_long">Wifi-ADB in- of uitschakelen</string>
 
