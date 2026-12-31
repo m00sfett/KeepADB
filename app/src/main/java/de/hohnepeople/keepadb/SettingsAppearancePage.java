@@ -3,21 +3,28 @@ package de.hohnepeople.keepadb;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Switch;
 
 import de.hohnepeople.keepadb.ui.KeepADBChoiceGroup;
 import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
+import de.hohnepeople.keepadb.ui.KeepADBValueRow;
 
 /** #1441: the Appearance topic: theme, language and the display while the app is open. */
 final class SettingsAppearancePage extends SettingsPage {
     private final View languageButton;
+    private final KeepADBValueRow languageRow;
     private final Switch keepDisplayOnToggle;
     /** #672: the language selection dialog, if showing. */
     private AlertDialog activeLanguageDialog;
 
-    SettingsAppearancePage(SettingsActivity activity) {
-        super(activity);
-        // #942: the language button replaces the overflow menu whose only entry was Language.
+    SettingsAppearancePage(SettingsActivity activity, ViewGroup container) {
+        super(activity, container, R.layout.page_settings_appearance);
+        languageRow = addRow(R.id.settings_appearance_rows,
+                activity.getString(R.string.settings_language_menu_label),
+                v -> showLanguageDialog());
+        languageRow.setId(R.id.settings_language_row);
+        // #942: the header offers the language on every page, for a user who cannot read this one.
         languageButton = activity.findViewById(R.id.btn_settings_language);
         languageButton.setOnClickListener(v -> showLanguageDialog());
         keepDisplayOnToggle = activity.findViewById(R.id.settings_keep_display_on_toggle);
@@ -28,9 +35,11 @@ final class SettingsAppearancePage extends SettingsPage {
 
     @Override
     void refresh() {
-        languageButton.setContentDescription(activity.getString(
-                R.string.settings_language_accessibility, KeepADBLocaleHelper.getLanguageDisplayName(
-                        activity, KeepADBLocaleHelper.getSelectedLanguageTag(activity))));
+        String language = KeepADBLocaleHelper.getLanguageDisplayName(
+                activity, KeepADBLocaleHelper.getSelectedLanguageTag(activity));
+        languageRow.setValue(language);
+        languageButton.setContentDescription(
+                activity.getString(R.string.settings_language_accessibility, language));
         keepDisplayOnToggle.setChecked(KeepADBPreferences.isKeepDisplayOnEnabled(activity));
     }
 

@@ -1,26 +1,55 @@
 package de.hohnepeople.keepadb;
 
 import android.app.AlertDialog;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
-/** #1441: the Timer topic: the preselected duration (#1000). */
+/** #1441: the Timer topic: start, the running session and the preselected duration (#1000). */
 final class SettingsTimerPage extends SettingsPage {
+    private final KeepADBTimerSection section;
+    private final Runnable stateListener;
     /** #1047: the default-duration choice, dismissed with the activity so it cannot leak. */
     private AlertDialog activeDefaultDialog;
 
-    SettingsTimerPage(SettingsActivity activity) {
-        super(activity);
+    SettingsTimerPage(SettingsActivity activity, ViewGroup container) {
+        super(activity, container, R.layout.page_settings_timer);
+        section = new KeepADBTimerSection(activity, activity::refresh);
+        stateListener = activity::refresh;
         activity.findViewById(R.id.settings_timer_default_row)
                 .setOnClickListener(v -> showDefaultChoice());
     }
 
     @Override
-    void onResume() {
+    void refresh() {
+        KeepADB.State state = KeepADB.getState(activity);
+        boolean configured = state != KeepADB.State.PERMISSION_MISSING;
+        section.render(configured,
+                configured && Boolean.TRUE.equals(KeepADB.isEnabledOrNull(activity, "app")),
+                state == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
         renderDefault();
+    }
+
+    /** As on Home: end an expired timer before drawing, then follow it and its time left. */
+    @Override
+    void onResume() {
+        KeepADBTimer.finishIfExpired(activity);
+        KeepADBTimer.setStateListener(stateListener);
+        section.resume();
+    }
+
+    @Override
+    void onPause() {
+        KeepADBTimer.clearStateListener(stateListener);
+        section.pause();
     }
 
     @Override
     void destroy() {
+        section.dismissChoice(); // #1220
+        dismissDefaultChoice();
+    }
+
+    private void dismissDefaultChoice() {
         if (activeDefaultDialog != null) activeDefaultDialog.dismiss();
         activeDefaultDialog = null;
     }
@@ -38,7 +67,7 @@ final class SettingsTimerPage extends SettingsPage {
      */
     private void showDefaultChoice() {
         KeepADBTimer.Duration current = KeepADBPreferences.getTimerDefaultDuration(activity);
-        destroy();
+        dismissDefaultChoice();
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.settings_timer_default_title)
                 .setSingleChoiceItems(KeepADBTimerText.durations(activity), current.ordinal(),

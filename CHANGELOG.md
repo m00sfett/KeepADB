@@ -52,6 +52,7 @@ are retrospective issue-version records and were never published as separate rel
 ### Changed
 
 - The Quick Settings tile and the widgets say “Ready” instead of “Connected” and “No address” instead of “Disconnected”. KeepADB knows the phone's own ADB address there, not whether a computer is connected (#1445).
+- Settings open with an overview in three groups: connection and protection, automation and integrations, app and help. Each topic shows its current value and has its own page. The timer shortcut's length is under Timer, muted warnings, backup and the reset under Diagnostics & Maintenance, the key kept for a reset under Connection, and the problem report and ideas under Help & feedback (#1441).
 
 ### Fixed
 

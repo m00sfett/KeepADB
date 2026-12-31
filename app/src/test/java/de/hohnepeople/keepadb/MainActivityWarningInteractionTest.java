@@ -379,12 +379,10 @@ public class MainActivityWarningInteractionTest {
             SettingsActivity activity = controller.get();
             shadowOf(android.os.Looper.getMainLooper()).idle();
             boolean details = extra.equals(SettingsActivity.EXTRA_FOCUS_DETAILS);
-            assertEquals(View.VISIBLE, activity.findViewById(details ? R.id.settings_privacy_body
-                    : R.id.settings_webhook_body).getVisibility());
-            // #966: the webhook review lands on the card header; the URL field is never the
-            // target, so the keyboard stays down.
-            assertTrue(activity.findViewById(details ? R.id.privacy_switch_notifications
-                    : R.id.settings_webhook_header).hasFocus());
+            assertEquals(details ? "privacy" : "webhook", activity.currentTopic());
+            // #966: the URL field is never the target, so the keyboard stays down.
+            if (details) assertTrue(activity.findViewById(R.id.privacy_switch_notifications).hasFocus());
+            else assertFalse(activity.getCurrentFocus() instanceof android.widget.EditText);
             controller.pause().stop().destroy();
         }
     }
@@ -397,7 +395,8 @@ public class MainActivityWarningInteractionTest {
         shadowOf(android.os.Looper.getMainLooper()).idle();
         View target = activity.findViewById(R.id.privacy_switch_notifications);
         // clearFocus() alone hands the focus straight back to this row.
-        View other = activity.findViewById(R.id.settings_webhook_header);
+        View other = activity.findViewById(R.id.btn_back);
+        other.setFocusableInTouchMode(true);
         assertTrue(other.requestFocusFromTouch());
         assertFalse(target.hasFocus());
         controller.windowFocusChanged(true);

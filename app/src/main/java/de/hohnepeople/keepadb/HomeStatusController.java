@@ -62,12 +62,18 @@ final class HomeStatusController {
         render(resolve(activity, appState, configured));
     }
 
+    /** The status Home shows right now. */
+    static KeepADBHomeStatus.Model current(Context context) {
+        KeepADB.State state = KeepADB.getState(context);
+        return resolve(context, state, state != KeepADB.State.PERMISSION_MISSING);
+    }
+
     /**
      * #957: reads what {@link KeepADBHomeStatus} needs from the platform and the network rules; the
      * mapping itself is pure. The reads happen only where they matter, as before.
      */
-    static KeepADBHomeStatus.Model resolve(Context context, KeepADB.State appState,
-                                           boolean configured) {
+    private static KeepADBHomeStatus.Model resolve(Context context, KeepADB.State appState,
+                                                   boolean configured) {
         boolean pending = configured && KeepADB.isTogglePending();
         KeepAliveWaitingDetail waiting = null;
         KeepADBSessionEnd.Reason ended = null;

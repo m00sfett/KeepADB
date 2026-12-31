@@ -102,6 +102,19 @@
     <string name="privacy_widgets_title">Hide in widgets and the tile</string>
     <string name="privacy_widgets_body">The home-screen widget and the Quick Settings tile show only the state, without the port or an address.</string>
     <string name="title_settings">Settings</string>
+    <!-- #1441: the three groups of the settings overview, its topics and their current values. -->
+    <string name="settings_group_connection">Connection &amp; protection</string>
+    <string name="settings_group_automation">Automation &amp; integrations</string>
+    <string name="settings_group_app">App &amp; help</string>
+    <string name="settings_topic_connection">Connection</string>
+    <string name="settings_topic_home">Home screen</string>
+    <string name="settings_topic_appearance">Appearance</string>
+    <string name="settings_topic_help">Help &amp; feedback</string>
+    <string name="settings_value_granted">Allowed</string>
+    <string name="settings_value_not_allowed">Not allowed</string>
+    <string name="settings_value_fixed_port">Fixed port %1$d</string>
+    <string name="settings_value_timer_default">Default: %1$s</string>
+    <string name="settings_value_privacy">%1$d of %2$d on</string>
     <string name="settings_section_general">General</string>
     <string name="settings_section_keep_alive">Keep-Alive</string>
     <string name="settings_webhook_title">Webhook &amp; Endpoint Sync</string>

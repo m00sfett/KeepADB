@@ -1,51 +1,29 @@
 package de.hohnepeople.keepadb;
 
-import android.app.AlertDialog;
-import android.widget.TextView;
+import android.view.ViewGroup;
 
-/** #1441: the Profile switches topic: the three tile profiles (#1068). */
+import de.hohnepeople.keepadb.ui.KeepADBValueRow;
+
+/** #1441: the Profile switches topic: one row per tile (#1068), each opens its own screen. */
 final class SettingsProfilesPage extends SettingsPage {
-    /** #1068: the choice of the profile switch to set up, dismissed with the activity. */
-    private AlertDialog activeDialog;
+    private final KeepADBValueRow[] rows = new KeepADBValueRow[KeepADBProfiles.SLOTS];
 
-    SettingsProfilesPage(SettingsActivity activity) {
-        super(activity);
-        activity.findViewById(R.id.settings_profiles_row).setOnClickListener(v -> showChoice());
+    SettingsProfilesPage(SettingsActivity activity, ViewGroup container) {
+        super(activity, container, R.layout.page_settings_profiles);
+        for (int i = 0; i < rows.length; i++) {
+            int slot = i + 1;
+            rows[i] = addRow(R.id.settings_profiles_rows,
+                    KeepADBProfileTileService.defaultName(activity, slot),
+                    v -> activity.startActivity(ProfileActivity.intent(activity, slot, false)));
+        }
     }
 
     @Override
     void refresh() {
-        ((TextView) activity.findViewById(R.id.settings_profiles_summary)).setText(
-                activity.getString(R.string.settings_profiles_summary,
-                        KeepADBProfiles.configuredCount(activity), KeepADBProfiles.SLOTS));
-    }
-
-    @Override
-    void destroy() {
-        if (activeDialog != null) activeDialog.dismiss();
-        activeDialog = null;
-    }
-
-    /** #1068: one entry per profile switch; each opens its own screen. */
-    private void showChoice() {
-        String[] entries = new String[KeepADBProfiles.SLOTS];
-        for (int slot = 1; slot <= KeepADBProfiles.SLOTS; slot++) {
-            KeepADBProfiles.Profile profile = KeepADBProfiles.load(activity, slot);
-            entries[slot - 1] = KeepADBProfileTileService.defaultName(activity, slot) + " – "
-                    + (profile != null ? profile.label
-                            : activity.getString(R.string.profile_not_set_up));
+        for (int i = 0; i < rows.length; i++) {
+            KeepADBProfiles.Profile profile = KeepADBProfiles.load(activity, i + 1);
+            rows[i].setValue(profile != null ? profile.label
+                    : activity.getString(R.string.profile_not_set_up));
         }
-        destroy();
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.settings_profiles_title)
-                .setItems(entries, (d, which) -> activity.startActivity(
-                        ProfileActivity.intent(activity, which + 1, false)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        activeDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (activeDialog == d) activeDialog = null;
-        });
-        dialog.show();
     }
 }

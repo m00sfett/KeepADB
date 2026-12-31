@@ -3,21 +3,27 @@ package de.hohnepeople.keepadb;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.ViewGroup;
 
-/** #1441: the Diagnostics and Maintenance topic: muted warnings, the backup and the reset. */
+/** #1441: the Diagnostics and Maintenance topic: state, muted warnings, backup and reset. */
 final class SettingsDiagnosticsPage extends SettingsPage {
     private final KeepADBSettingsBackupController backupController;
     private final KeepADBResetDialog resetDialog;
 
-    SettingsDiagnosticsPage(SettingsActivity activity, Runnable onImported) {
-        super(activity);
-        // #1047: registered once here, not on every onResume().
-        activity.findViewById(R.id.settings_muted_warnings).setOnClickListener(v ->
-                activity.startActivity(new Intent(activity, WarningsActivity.class)
-                        .putExtra(WarningsActivity.EXTRA_MUTES, true)));
+    SettingsDiagnosticsPage(SettingsActivity activity, ViewGroup container) {
+        super(activity, container, R.layout.page_settings_diagnostics);
+        addEntryRow(R.id.settings_diagnostics_rows, "diagnostics.muted_warnings");
         resetDialog = new KeepADBResetDialog(activity);
         activity.findViewById(R.id.settings_reset_app).setOnClickListener(v -> resetDialog.show());
-        backupController = new KeepADBSettingsBackupController(activity, activity::refresh, onImported);
+        backupController = new KeepADBSettingsBackupController(activity, activity::refresh,
+                activity::onSettingsImported);
+    }
+
+    @Override
+    void refresh() {
+        KeepADBHomeStatus.Model status = HomeStatusController.current(activity);
+        showStatus(status, activity.findViewById(R.id.settings_diagnostics_state),
+                activity.findViewById(R.id.settings_diagnostics_reason));
     }
 
     @Override

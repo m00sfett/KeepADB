@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1441: the Appearance page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/settings_theme_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_theme_title"
+            android:textColor="@color/ui_ink"
+            android:textSize="16sp" />
+
+        <de.hohnepeople.keepadb.ui.KeepADBChoiceGroup
+            android:id="@+id/settings_theme_choice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:contentDescription="@string/settings_theme_title" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/settings_appearance_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_panel"
+        android:padding="2dp"
+        android:orientation="vertical" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_panel"
+        android:orientation="vertical">
+
+        <Switch
+            android:id="@+id/settings_keep_display_on_toggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:fontFamily="sans-serif-condensed"
+            android:text="@string/settings_keep_display_on_toggle"
+            android:textColor="@color/text_yellow"
+            android:textDirection="locale"
+            android:textSize="17sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif"
+            android:text="@string/settings_keep_display_on_subtext"
+            android:textColor="@color/night_muted"
+            android:textDirection="locale"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

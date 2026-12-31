@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 /** #1441: the Help and feedback topic: the two feedback ways and what this app is. */
@@ -18,8 +19,8 @@ final class SettingsHelpPage extends SettingsPage {
      */
     private final KeepADBDiagnosticsController diagnosticsController;
 
-    SettingsHelpPage(SettingsActivity activity) {
-        super(activity);
+    SettingsHelpPage(SettingsActivity activity, ViewGroup container) {
+        super(activity, container, R.layout.page_settings_help);
         diagnosticsController = new KeepADBDiagnosticsController(activity, activity::openWebLink);
         bindVersionInfo();
         TextView website = activity.findViewById(R.id.settings_website_link);

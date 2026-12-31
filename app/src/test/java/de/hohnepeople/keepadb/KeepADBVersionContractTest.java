@@ -14,8 +14,9 @@ import org.junit.Test;
 /** Static contracts for the settings version metadata display. */
 public class KeepADBVersionContractTest {
     @Test
-    public void settingsDisplaysPackageMetadataAtTheEnd() throws IOException {
-        String layout = read("app/src/main/res/layout/activity_settings.xml");
+    public void helpPageDisplaysPackageMetadata() throws IOException {
+        String layout = read("app/src/main/res/layout/page_settings_help.xml");
+        String toolbar = read("app/src/main/res/layout/activity_settings.xml");
         String help = read("app/src/main/java/de/hohnepeople/keepadb/SettingsHelpPage.java");
         String appearance = read(
                 "app/src/main/java/de/hohnepeople/keepadb/SettingsAppearancePage.java");
@@ -29,14 +30,12 @@ public class KeepADBVersionContractTest {
         assertTrue(layout.contains("android:text=\"@string/settings_section_version\""));
         assertTrue(layout.contains("android:text=\"@string/settings_version_debug_badge\""));
         assertTrue(layout.contains("android:contentDescription=\"@string/settings_version_debug_badge\""));
-        int versionPanelIndex = layout.indexOf("android:id=\"@+id/settings_version_panel\"");
         // #840, #942: language lives in the toolbar (its own button), outside the content column.
-        int toolbarIndex = layout.indexOf("<Toolbar");
-        assertTrue(toolbarIndex >= 0 && toolbarIndex < versionPanelIndex);
-        assertTrue(layout.indexOf("@+id/btn_settings_language") > toolbarIndex);
-        assertTrue(layout.indexOf("@+id/btn_settings_language") < layout.indexOf("</Toolbar>"));
+        int toolbarIndex = toolbar.indexOf("<Toolbar");
+        assertTrue(toolbarIndex >= 0);
+        assertTrue(toolbar.indexOf("@+id/btn_settings_language") > toolbarIndex);
+        assertTrue(toolbar.indexOf("@+id/btn_settings_language") < toolbar.indexOf("</Toolbar>"));
         assertTrue(appearance.contains("R.id.btn_settings_language"));
-        assertTrue(layout.indexOf("</LinearLayout>\n\n    </de.hohnepeople.keepadb.KeepADBContentColumnLayout>", versionPanelIndex) > versionPanelIndex);
         assertTrue(help.contains(".getPackageInfo(activity.getPackageName(), 0)"));
         assertTrue(help.contains("bindVersionInfo();"));
         assertTrue(help.contains("info.versionName"));

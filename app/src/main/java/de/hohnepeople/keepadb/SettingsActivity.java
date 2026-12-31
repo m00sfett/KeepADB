@@ -8,11 +8,27 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** Central settings screen for KeepADB options (Keep-Alive, Language, Webhook, etc.). */
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import de.hohnepeople.keepadb.catalog.Catalog;
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+import de.hohnepeople.keepadb.ui.KeepADBValueRow;
+
+/**
+ * The settings (#1441): an overview with one row per topic of {@link KeepADBSettingsCatalog}, each
+ * with its current value, and one {@link SettingsPage} behind each row. All pages live in this one
+ * activity, so drafts, dialogs and the scroll container survive a change of page and a rotation.
+ */
 public class SettingsActivity extends Activity {
     /**
      * #763: formerly the request to expand the force-mode row of the Network card. The card is the
@@ -30,66 +46,58 @@ public class SettingsActivity extends Activity {
     public static final String EXTRA_FOCUS_WEBHOOK = "focus_webhook";
     /** #891/#893: the webhook alert's "Battery tips" action lands on the VPN battery hint. */
     public static final String EXTRA_FOCUS_WEBHOOK_VPN_HINT = "focus_webhook_vpn_hint";
+    /** Formerly the "Other" card; its content is spread over the topics, so it opens the overview. */
     public static final String EXTRA_FOCUS_MISC = "focus_misc";
-    /** #941: expands and scrolls to the Privacy card (eye long-press menu, home menu). */
+    /** #941: opens the Privacy page (eye long-press menu, home menu). */
     public static final String EXTRA_FOCUS_PRIVACY = "focus_privacy";
-    /** #940: expands and scrolls to the Diagnostics and Maintenance card (home menu). */
+    /** #940: opens the Diagnostics and Maintenance page (home menu). */
     public static final String EXTRA_FOCUS_DIAGNOSTICS = "focus_diagnostics";
-    /** #999: opens the Automation card, the plugin edit screen links here while it is off. */
+    /** #999: opens the Automation page, the plugin edit screen links here while it is off. */
     public static final String EXTRA_FOCUS_AUTOMATION = "focus_automation";
-    /** #1069: opens the Fixed TCP port card (pairing and teardown-warning notifications). */
+    /** #1069: opens the fixed TCP port (pairing and teardown-warning notifications). */
     public static final String EXTRA_FOCUS_FIXED_PORT = "focus_fixed_port";
-    /** #1120: opens the Computer pairings card (its warning card and the endpoint hint). */
+    /** #1120: opens the computer pairings (their warning card and the endpoint hint). */
     public static final String EXTRA_FOCUS_PAIRING_TIMEOUT = "focus_pairing_timeout";
     /** #1268: shows the "Reset App" dialog (the notification of a running reset). */
     static final String EXTRA_SHOW_RESET = "show_reset";
     /** Formerly the heading of the Network card; since #959 it opens the Protection page. */
     public static final String EXTRA_FOCUS_NETWORK_CARD = "focus_network_card";
+    /** #1441: the ID of a catalog entry; opens its page at its control. */
+    static final String EXTRA_ENTRY = "settings_entry";
     private static final String STATE_CONSUMED_FOCUS = "settings_consumed_focus";
-    private static final String STATE_EXPANDED_CARDS = "settings_expanded_cards";
+    private static final String STATE_TRAIL = "settings_trail";
+    private static final String STATE_OVERVIEW_SCROLL = "settings_overview_scroll";
     private static final String STATE_STARTED_ONLY_TO_FORWARD = "settings_started_only_to_forward";
+    /** The overview's place in {@link #trail}; no topic has an empty ID. */
+    private static final String OVERVIEW = "";
+
     /** True when this instance was started only to forward an old extra to the Protection page. */
     private boolean startedOnlyToForward;
-    private final java.util.ArrayList<String> consumedFocus = new java.util.ArrayList<>();
+    private final ArrayList<String> consumedFocus = new ArrayList<>();
     /**
      * #672: flag for the language dialog showing at the time of a {@code recreate()} (rotation).
-     * The reset-app dialog keeps its own state in {@link KeepADBResetDialog}. The Bundle keys of the feedback
-     * report dialog are owned by {@link KeepADBDiagnosticsController} (#698); those of the
-     * background-location dialog by {@link KeepADBNetworkCard}, on the Protection page (#959).
+     * Every other dialog keeps its state in the class that shows it.
      */
     static final String STATE_LANGUAGE_SELECTION_SHOWING = "settings_language_selection_showing";
 
+    /**
+     * The pages the user came through, the visible one last. An entry point from outside starts
+     * with its topic instead of the overview, so Back returns to where the user came from (S-4).
+     */
+    private final ArrayList<String> trail = new ArrayList<>(List.of(OVERVIEW));
+    private int overviewScroll;
     private ScrollView scrollView;
+    private TextView title;
+    private View overview;
+    private View permissionPanel;
+    /** Every topic that has its page here, in catalog order. */
+    private final Map<String, SettingsPage> pages = new LinkedHashMap<>();
+    private final Map<Catalog.Topic, KeepADBValueRow> rows = new LinkedHashMap<>();
 
-    private SettingsConnectionPage connectionPage;
-    private SettingsTimerPage timerPage;
-    private SettingsWebhookPage webhookPage;
-    private SettingsDiagnosticsPage diagnosticsPage;
-    private SettingsHelpPage helpPage;
-    /** #1441: every topic, in the order in which they are redrawn and restored. */
-    private SettingsPage[] pages;
-    private TextView protectionSummary;
-
-    private static final String CARD_COLLAPSED_SYMBOL = "+";
-    private static final String CARD_EXPANDED_SYMBOL = "−";
-
-    // Card expansion lives in the view tree and, across a rotation or unfold (#1336), in the
-    // instance state; it is never stored, so opening Settings starts cards collapsed.
-    // The permission notice remains visible when applicable, while the version entry is static.
-    private static final int[][] COLLAPSIBLE_CARDS = {
-            {R.id.settings_webhook_header, R.id.settings_webhook_body, R.id.settings_webhook_arrow},
-            {R.id.settings_automation_header, R.id.settings_automation_body,
-                    R.id.settings_automation_arrow},
-            {R.id.settings_pairing_header, R.id.settings_pairing_body,
-                    R.id.settings_pairing_arrow},
-            {R.id.settings_fixed_port_header, R.id.settings_fixed_port_body,
-                    R.id.settings_fixed_port_arrow},
-            {R.id.settings_privacy_header, R.id.settings_privacy_body,
-                    R.id.settings_privacy_arrow},
-            {R.id.settings_misc_header, R.id.settings_misc_body, R.id.settings_misc_arrow},
-            {R.id.settings_backup_header, R.id.settings_backup_body, R.id.settings_backup_arrow},
-            {R.id.settings_diagnostics_header, R.id.settings_diagnostics_body, R.id.settings_diagnostics_arrow},
-    };
+    /** The page and control of a catalog entry that lives in the settings. */
+    static Intent entryIntent(Context context, String entryId) {
+        return new Intent(context, SettingsActivity.class).putExtra(EXTRA_ENTRY, entryId);
+    }
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -112,39 +120,157 @@ public class SettingsActivity extends Activity {
                 findViewById(R.id.header_bar),
                 findViewById(R.id.settings_scroll_view));
 
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        // #725: same eye as on the main view; refresh() redraws the masked card and webhook.
+        findViewById(R.id.btn_back).setOnClickListener(v -> back());
+        // #725: same eye as on the main view; refresh() redraws what it masks.
         KeepADBPrivacyToggle.bind(this, this::refresh);
         scrollView = findViewById(R.id.settings_scroll_view);
+        title = findViewById(R.id.settings_title);
+        overview = findViewById(R.id.settings_overview);
+        permissionPanel = findViewById(R.id.settings_permission_panel);
+        buildOverviewAndPages();
 
-        // #471: wire every card's header to toggle its own body, independently of the others.
-        for (int[] card : COLLAPSIBLE_CARDS) {
-            bindCollapsibleCard(card[0], card[1], card[2]);
-        }
-        // #1336: here, before the framework restores the focus and the scroll position, which
-        // both need the expanded content.
-        if (savedInstanceState != null) restoreExpandedCards(savedInstanceState);
-
-        // #959: the Protection page holds the former Network card; the level is chosen there.
-        protectionSummary = findViewById(R.id.settings_protection_summary);
-        findViewById(R.id.settings_protection_row).setOnClickListener(v ->
-                startActivity(ProtectionActivity.intent(this)));
-
-        connectionPage = new SettingsConnectionPage(this);
-        timerPage = new SettingsTimerPage(this);
-        webhookPage = new SettingsWebhookPage(this);
-        diagnosticsPage = new SettingsDiagnosticsPage(this, webhookPage::reloadFromPreferences);
-        helpPage = new SettingsHelpPage(this);
-        pages = new SettingsPage[]{connectionPage, timerPage, new SettingsProfilesPage(this),
-                new SettingsAutomationPage(this), webhookPage, new SettingsHomePage(this),
-                new SettingsNotificationsPage(this), new SettingsPrivacyPage(this),
-                new SettingsAppearancePage(this), diagnosticsPage, helpPage};
-
+        // Before the framework restores the focus and the scroll position (#1336), which both need
+        // the right page to be visible.
         if (savedInstanceState != null) {
-            java.util.ArrayList<String> restoredFocus =
+            ArrayList<String> restoredFocus =
                     savedInstanceState.getStringArrayList(STATE_CONSUMED_FOCUS);
             if (restoredFocus != null) consumedFocus.addAll(restoredFocus);
-            for (SettingsPage page : pages) page.restore(savedInstanceState);
+            ArrayList<String> restoredTrail = savedInstanceState.getStringArrayList(STATE_TRAIL);
+            if (restoredTrail != null) {
+                // An update may have removed a topic in the meantime.
+                restoredTrail.removeIf(id -> !OVERVIEW.equals(id) && !pages.containsKey(id));
+                if (!restoredTrail.isEmpty()) {
+                    trail.clear();
+                    trail.addAll(restoredTrail);
+                }
+            }
+            overviewScroll = savedInstanceState.getInt(STATE_OVERVIEW_SCROLL);
+            for (SettingsPage page : pages.values()) page.restore(savedInstanceState);
+        }
+        showCurrent();
+    }
+
+    /** One heading and one panel of rows per group, and the hidden page of every topic. */
+    private void buildOverviewAndPages() {
+        LinearLayout groups = findViewById(R.id.settings_groups);
+        ViewGroup container = findViewById(R.id.settings_pages);
+        for (Catalog.Group group : KeepADBSettingsCatalog.CATALOG.groups) {
+            TextView heading = KeepADBUiKit.text(this, getString(group.titleRes), 14, R.color.ui_mut);
+            heading.setAccessibilityHeading(true);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.topMargin = KeepADBUiKit.dp(this, 16);
+            params.bottomMargin = KeepADBUiKit.dp(this, 8);
+            groups.addView(heading, params);
+            LinearLayout panel = KeepADBUiKit.panel(this, R.drawable.bg_panel);
+            // The rows bring their own side padding.
+            int inset = KeepADBUiKit.dp(this, 2);
+            panel.setPadding(inset, inset, inset, inset);
+            groups.addView(panel);
+            for (Catalog.Topic topic : group.topics) {
+                KeepADBValueRow row = new KeepADBValueRow(this, getString(topic.titleRes),
+                        v -> openTopic(topic.id));
+                panel.addView(row);
+                rows.put(topic, row);
+                SettingsPage page = KeepADBSettingsCatalog.createPage(this, container, topic);
+                if (page != null) pages.put(topic.id, page);
+            }
+        }
+    }
+
+    /** Opens the page of a topic; the current page stays on the way back. */
+    void openTopic(String topicId) {
+        if (!pages.containsKey(topicId)) {
+            // Its page is a screen of its own.
+            for (Catalog.Topic topic : rows.keySet()) {
+                if (topic.id.equals(topicId)) {
+                    startActivity(topic.entries.get(0).page.intent(this));
+                }
+            }
+            return;
+        }
+        if (currentTopic().equals(topicId)) return;
+        if (currentTopic().equals(OVERVIEW)) overviewScroll = scrollView.getScrollY();
+        trail.add(topicId);
+        showCurrent();
+        scrollView.scrollTo(0, 0);
+        focusForScreenReader(title);
+    }
+
+    /** Opens the page of a catalog entry at its control; an ID that no longer exists is ignored. */
+    void openEntry(String entryId) {
+        Catalog.Entry entry = KeepADBSettingsCatalog.CATALOG.entry(entryId);
+        if (entry == null) return;
+        Intent intent = entry.page.intent(this);
+        if (!intent.hasExtra(EXTRA_ENTRY)) {
+            startActivity(intent);
+            return;
+        }
+        openTopic(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id);
+        focusTarget(findViewById(entry.anchorId));
+    }
+
+    /** The same for an entry point from outside: Back then leaves the settings. */
+    private void startAtTopic(String topicId) {
+        trail.clear();
+        trail.add(topicId);
+        showCurrent();
+        focusForScreenReader(title);
+    }
+
+    /** One page back; false on the first one. */
+    private boolean goBack() {
+        if (trail.size() < 2) return false;
+        String left = trail.remove(trail.size() - 1);
+        showCurrent();
+        if (currentTopic().equals(OVERVIEW)) {
+            int target = overviewScroll;
+            scrollView.post(() -> scrollView.scrollTo(0, target));
+            View row = topicRow(left);
+            if (row != null) focusForScreenReader(row);
+        } else {
+            scrollView.scrollTo(0, 0);
+            focusForScreenReader(title);
+        }
+        return true;
+    }
+
+    private void back() {
+        if (!goBack()) finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!goBack()) super.onBackPressed();
+    }
+
+    /** The ID of the visible topic, empty on the overview. */
+    String currentTopic() {
+        return trail.get(trail.size() - 1);
+    }
+
+    /** The overview's row of a topic, or null. */
+    KeepADBValueRow topicRow(String topicId) {
+        for (Map.Entry<Catalog.Topic, KeepADBValueRow> row : rows.entrySet()) {
+            if (row.getKey().id.equals(topicId)) return row.getValue();
+        }
+        return null;
+    }
+
+    /** The page of a topic, or null for a topic with a screen of its own. */
+    SettingsPage page(String topicId) {
+        return pages.get(topicId);
+    }
+
+    private void showCurrent() {
+        String current = currentTopic();
+        overview.setVisibility(current.equals(OVERVIEW) ? View.VISIBLE : View.GONE);
+        title.setText(R.string.title_settings);
+        for (Map.Entry<String, SettingsPage> entry : pages.entrySet()) {
+            entry.getValue().setShown(entry.getKey().equals(current));
+        }
+        for (Catalog.Topic topic : rows.keySet()) {
+            if (topic.id.equals(current)) title.setText(topic.titleRes);
         }
     }
 
@@ -152,7 +278,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         KeepADBPrivacyToggle.update(this);
-        for (SettingsPage page : pages) page.onResume();
+        for (SettingsPage page : pages.values()) page.onResume();
         refresh();
 
         // #959: the three extras of the former Network card lead to the Protection page. Current
@@ -176,61 +302,54 @@ public class SettingsActivity extends Activity {
             finish();
             return;
         }
-        if (consumeFocus(EXTRA_FOCUS_WEBHOOK)) {
-            focusCard(R.id.settings_webhook_header, R.id.settings_webhook_body,
-                    R.id.settings_webhook_arrow);
-            // #966: the card header, not the URL field. Focusing the EditText raises the
-            // keyboard over the section the user came to read; typing starts with a tap on it.
-            focusWarningTarget(findViewById(R.id.settings_webhook_header));
-        }
+        // #966: the page title takes the focus, not the URL field. Focusing the EditText raises the
+        // keyboard over the page the user came to read; typing starts with a tap on it.
+        if (consumeFocus(EXTRA_FOCUS_WEBHOOK)) startAtTopic("webhook");
         if (consumeFocus(EXTRA_FOCUS_WEBHOOK_VPN_HINT)) {
-            focusCard(R.id.settings_webhook_header, R.id.settings_webhook_body,
-                    R.id.settings_webhook_arrow);
-            // Hidden while the webhook is off; the expanded section is the target then.
-            View hint = findViewById(R.id.settings_webhook_vpn_hint);
-            if (hint.getVisibility() == View.VISIBLE) {
-                focusWarningTarget(findViewById(R.id.settings_webhook_vpn_hint_text));
-            }
+            startAtTopic("webhook");
+            // Hidden while the webhook is off; the page itself is the target then.
+            focusTarget(findViewById(R.id.settings_webhook_vpn_hint_text));
         }
         if (consumeFocus(EXTRA_FOCUS_DETAILS)) {
-            focusPrivacyCard();
-            focusWarningTarget(findViewById(R.id.privacy_switch_notifications));
+            startAtTopic("privacy");
+            focusTarget(findViewById(R.id.privacy_switch_notifications));
         }
-        if (consumeFocus(EXTRA_FOCUS_PRIVACY)) {
-            focusPrivacyCard();
-        }
-        if (consumeFocus(EXTRA_FOCUS_AUTOMATION)) {
-            focusCard(R.id.settings_automation_header, R.id.settings_automation_body,
-                    R.id.settings_automation_arrow);
-        }
-        if (consumeFocus(EXTRA_FOCUS_DIAGNOSTICS)) {
-            focusCard(R.id.settings_diagnostics_header, R.id.settings_diagnostics_body,
-                    R.id.settings_diagnostics_arrow);
-        }
+        if (consumeFocus(EXTRA_FOCUS_PRIVACY)) startAtTopic("privacy");
+        if (consumeFocus(EXTRA_FOCUS_AUTOMATION)) startAtTopic("automation");
+        if (consumeFocus(EXTRA_FOCUS_DIAGNOSTICS)) startAtTopic("diagnostics");
         if (consumeFocus(EXTRA_FOCUS_PAIRING_TIMEOUT)) {
-            focusCard(R.id.settings_pairing_header, R.id.settings_pairing_body,
-                    R.id.settings_pairing_arrow);
+            startAtTopic("connection");
+            focusTarget(findViewById(R.id.settings_pairing_header));
         }
         if (consumeFocus(EXTRA_FOCUS_FIXED_PORT)) {
-            focusCard(R.id.settings_fixed_port_header, R.id.settings_fixed_port_body,
-                    R.id.settings_fixed_port_arrow);
+            startAtTopic("connection");
+            focusTarget(findViewById(R.id.settings_fixed_port_header));
         }
-        if (consumeFocus(EXTRA_SHOW_RESET)) diagnosticsPage.showReset();
-        if (consumeFocus(EXTRA_FOCUS_MISC)) {
-            focusCard(R.id.settings_misc_header, R.id.settings_misc_body,
-                    R.id.settings_misc_arrow);
+        if (consumeFocus(EXTRA_SHOW_RESET)) {
+            startAtTopic("diagnostics");
+            diagnosticsPage().showReset();
+        }
+        consumeFocus(EXTRA_FOCUS_MISC);
+        String entryId = getIntent().getStringExtra(EXTRA_ENTRY);
+        if (consumeFocus(EXTRA_ENTRY)) {
+            Catalog.Entry entry = KeepADBSettingsCatalog.CATALOG.entry(entryId);
+            if (entry != null && pages.containsKey(
+                    KeepADBSettingsCatalog.CATALOG.topicOf(entry).id)) {
+                startAtTopic(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id);
+                focusTarget(findViewById(entry.anchorId));
+            }
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        for (SettingsPage page : pages) page.onPause();
+        for (SettingsPage page : pages.values()) page.onPause();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (!diagnosticsPage.onActivityResult(requestCode, resultCode, data)) {
+        if (!diagnosticsPage().onActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }
@@ -238,19 +357,16 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putStringArrayList(STATE_CONSUMED_FOCUS, new java.util.ArrayList<>(consumedFocus));
+        outState.putStringArrayList(STATE_CONSUMED_FOCUS, new ArrayList<>(consumedFocus));
+        outState.putStringArrayList(STATE_TRAIL, new ArrayList<>(trail));
+        outState.putInt(STATE_OVERVIEW_SCROLL, overviewScroll);
         outState.putBoolean(STATE_STARTED_ONLY_TO_FORWARD, startedOnlyToForward);
-        java.util.ArrayList<Integer> expandedCards = new java.util.ArrayList<>();
-        for (int[] card : COLLAPSIBLE_CARDS) {
-            if (findViewById(card[1]).getVisibility() == View.VISIBLE) expandedCards.add(card[0]);
-        }
-        outState.putIntegerArrayList(STATE_EXPANDED_CARDS, expandedCards);
-        for (SettingsPage page : pages) page.save(outState);
+        for (SettingsPage page : pages.values()) page.save(outState);
     }
 
     @Override
     protected void onDestroy() {
-        for (SettingsPage page : pages) page.destroy();
+        for (SettingsPage page : pages.values()) page.destroy();
         super.onDestroy();
     }
 
@@ -269,27 +385,11 @@ public class SettingsActivity extends Activity {
         return true;
     }
 
-    /** #941: expands the Privacy card and scrolls to it (also the eye menu's link on this page). */
-    void focusPrivacyCard() {
-        focusCard(R.id.settings_privacy_header, R.id.settings_privacy_body,
-                R.id.settings_privacy_arrow);
-    }
-
-    private void focusCard(int headerId, int bodyId, int arrowId) {
-        View header = findViewById(headerId);
-        setCardExpanded(this, header, findViewById(bodyId), findViewById(arrowId), true);
-        scrollView.post(() -> {
-            android.graphics.Rect rect = new android.graphics.Rect();
-            header.getDrawingRect(rect);
-            scrollView.offsetDescendantRectToMyCoords(header, rect);
-            scrollView.smoothScrollTo(0, rect.top);
-            header.requestFocus();
-        });
-    }
-
-    private void focusWarningTarget(View target) {
+    /** Scrolls to a control and gives it the focus; one that is hidden right now is left alone. */
+    private void focusTarget(View target) {
         if (target == null) return;
         target.post(() -> {
+            if (!target.isShown()) return;
             android.graphics.Rect rect = new android.graphics.Rect();
             target.getDrawingRect(rect);
             scrollView.offsetDescendantRectToMyCoords(target, rect);
@@ -298,42 +398,10 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    /**
-     * #471: wires one settings card's header to independently toggle its body's visibility
-     * (and flip the +/− arrow to match) on click. See {@link #COLLAPSIBLE_CARDS} for how long
-     * this expand state lives.
-     */
-    private void bindCollapsibleCard(int headerId, int bodyId, int arrowId) {
-        View header = findViewById(headerId);
-        View body = findViewById(bodyId);
-        TextView arrow = findViewById(arrowId);
-        setCardExpanded(this, header, body, arrow, body.getVisibility() == View.VISIBLE);
-        header.setOnClickListener(v -> setCardExpanded(
-                this, header, body, arrow, body.getVisibility() != View.VISIBLE));
-    }
-
-    private void restoreExpandedCards(Bundle state) {
-        java.util.ArrayList<Integer> expandedCards = state.getIntegerArrayList(STATE_EXPANDED_CARDS);
-        if (expandedCards == null) return;
-        for (int[] card : COLLAPSIBLE_CARDS) {
-            if (expandedCards.contains(card[0])) {
-                setCardExpanded(this, findViewById(card[0]), findViewById(card[1]),
-                        findViewById(card[2]), true);
-            }
-        }
-    }
-
-    /**
-     * Renders one collapsible card header, body and arrow so every card announces and shows its
-     * state alike.
-     */
-    static void setCardExpanded(Activity activity, View header, View body, TextView arrow,
-                                boolean expanded) {
-        // TalkBack: announce the expanded/collapsed state like the Wi-Fi-name section header (#655).
-        header.setStateDescription(activity.getString(expanded
-                ? R.string.card_state_expanded : R.string.card_state_collapsed));
-        body.setVisibility(expanded ? View.VISIBLE : View.GONE);
-        arrow.setText(expanded ? CARD_EXPANDED_SYMBOL : CARD_COLLAPSED_SYMBOL);
+    /** Without a screen reader this does nothing, so a touch user sees no focus ring. */
+    private static void focusForScreenReader(View target) {
+        target.post(() -> target.performAccessibilityAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
     }
 
     /** Opens a web link; devices without a browser get a neutral toast instead of a crash. */
@@ -345,31 +413,42 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private SettingsDiagnosticsPage diagnosticsPage() {
+        return (SettingsDiagnosticsPage) page("diagnostics");
+    }
+
     AlertDialog getActiveResetAppDialog() {
-        return diagnosticsPage.getResetDialog();
+        return diagnosticsPage().getResetDialog();
     }
 
     AlertDialog getActiveBackupDialog() {
-        return diagnosticsPage.getBackupDialog();
+        return diagnosticsPage().getBackupDialog();
     }
 
     AlertDialog getFixedPortDialogForTesting() {
-        return connectionPage.getFixedPortDialog();
+        return ((SettingsConnectionPage) page("connection")).getFixedPortDialog();
     }
 
     AlertDialog getActiveIssueReportDialog() {
-        return helpPage.getIssueReportDialog();
+        return ((SettingsHelpPage) page("help")).getIssueReportDialog();
     }
 
     /** Test hook (#1047): the default-duration choice while it is open, or null. */
     AlertDialog getActiveTimerDefaultDialog() {
-        return timerPage.getActiveDefaultDialog();
+        return ((SettingsTimerPage) page("timer")).getActiveDefaultDialog();
+    }
+
+    /** After a settings import (#1001): input that is not saved yet follows the imported values. */
+    void onSettingsImported() {
+        for (SettingsPage page : pages.values()) page.onSettingsImported();
     }
 
     void refresh() {
         KeepADBWarningState.observe(this);
-        for (SettingsPage page : pages) page.refresh();
-        // #959: the one Protection row; the page itself is drawn by ProtectionActivity.
-        protectionSummary.setText(KeepADBProtectionSummary.text(this));
+        permissionPanel.setVisibility(KeepADB.hasPermission(this) ? View.GONE : View.VISIBLE);
+        for (SettingsPage page : pages.values()) page.refresh();
+        for (Map.Entry<Catalog.Topic, KeepADBValueRow> row : rows.entrySet()) {
+            row.getValue().setValue(KeepADBSettingsCatalog.value(this, row.getKey()));
+        }
     }
 }

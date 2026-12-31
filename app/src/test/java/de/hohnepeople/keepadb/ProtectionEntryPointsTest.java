@@ -177,7 +177,7 @@ public class ProtectionEntryPointsTest {
     @Test
     public void theSettingsRowLeadsToTheTopOfThePage() {
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        settings.findViewById(R.id.settings_protection_row).performClick();
+        settings.topicRow("protection").performClick();
 
         Intent opened = shadowOf(settings).getNextStartedActivity();
         assertOpensPage(opened, null);

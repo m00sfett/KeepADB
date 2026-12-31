@@ -10,12 +10,10 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:accessibilityHeading="true"
         android:id="@+id/settings_fixed_port_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
         android:gravity="center_vertical"
         android:minHeight="48dp"
         android:orientation="horizontal">
@@ -37,16 +35,6 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/settings_fixed_port_arrow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
-            android:fontFamily="sans-serif-condensed"
-            android:text="+"
-            android:textColor="@color/title_yellow"
-            android:textSize="18sp"
-            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -54,8 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:visibility="gone">
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="match_parent"
