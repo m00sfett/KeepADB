@@ -13,3 +13,5 @@ Per identificare i punti di accesso Android richiede il permesso di accedere all
 Configurazione
 
 Da Android 11, senza root. Concedi WRITE_SECURE_SETTINGS una volta tramite l’associazione guidata sul telefono, con WebUSB su https://keepadb.roteson.de/setup o con ADB via USB.
+
+Puoi inviare segnalazioni di bug, note sulla traduzione e suggerimenti senza un account GitHub all’indirizzo https://keepadb.roteson.de/feedback.

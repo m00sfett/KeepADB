@@ -13,3 +13,5 @@
 सेटअप
 
 Android 11 या इसके बाद के वर्शन पर रूट की ज़रूरत नहीं है। फ़ोन पर सेटअप सहायक से पेयर करके, https://keepadb.roteson.de/setup पर WebUSB से या USB के ज़रिए ADB से एक बार WRITE_SECURE_SETTINGS की अनुमति दें।
+
+आप GitHub खाते के बिना बग रिपोर्ट, अनुवाद से जुड़ी टिप्पणियाँ और सुझाव https://keepadb.roteson.de/feedback पर भेज सकते हैं।

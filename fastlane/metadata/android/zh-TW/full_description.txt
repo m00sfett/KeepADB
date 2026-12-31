@@ -13,3 +13,5 @@ Android 需要精確位置權限才能辨識存取點。KeepADB 不會讀取或�
 設定
 
 適用於 Android 11 以上版本，無須 root。只需授予一次 WRITE_SECURE_SETTINGS 權限。你可以依照手機上的設定精靈完成配對，也可以在電腦上前往 https://keepadb.roteson.de/setup 使用 WebUSB，或透過 USB 使用 ADB。
+
+你無需 GitHub 帳號，即可透過 https://keepadb.roteson.de/feedback 提交錯誤回報、翻譯說明和建議。

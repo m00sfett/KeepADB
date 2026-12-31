@@ -13,3 +13,5 @@ Android, erişim noktalarını tanımak için tam konum izni ister. KeepADB konu
 Kurulum
 
 Android 11 ve üzeri, root gerekmez. WRITE_SECURE_SETTINGS iznini bir kez verin. Bunun için telefondaki eşleştirme sihirbazını, https://keepadb.roteson.de/setup adresinde WebUSB’yi veya USB üzerinden ADB’yi kullanın.
+
+GitHub hesabı olmadan hata raporlarınızı, çeviri notlarınızı ve önerilerinizi https://keepadb.roteson.de/feedback adresinden gönderebilirsiniz.

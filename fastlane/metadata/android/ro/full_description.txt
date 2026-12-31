@@ -13,3 +13,5 @@ Android necesită permisiunea de locație precisă pentru a identifica punctele 
 Configurare
 
 Android 11 sau mai nou, fără root. Acordă WRITE_SECURE_SETTINGS o singură dată prin asociere pe telefon cu asistentul de configurare, prin WebUSB la https://keepadb.roteson.de/setup sau prin ADB pe USB.
+
+Poți trimite rapoarte de erori, note de traducere și sugestii fără cont GitHub la adresa https://keepadb.roteson.de/feedback.

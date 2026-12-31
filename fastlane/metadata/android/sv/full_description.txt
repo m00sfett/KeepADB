@@ -13,3 +13,5 @@ Android kräver exakt platsbehörighet för att identifiera åtkomstpunkter. Kee
 Installation
 
 Android 11 eller senare, ingen root. Ge WRITE_SECURE_SETTINGS en gång genom att parkoppla på telefonen med konfigurationsguiden, via WebUSB på https://keepadb.roteson.de/setup eller med ADB via USB.
+
+Du kan skicka felrapporter, översättningsanmärkningar och förslag utan GitHub-konto på https://keepadb.roteson.de/feedback.

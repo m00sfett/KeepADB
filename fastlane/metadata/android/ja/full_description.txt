@@ -13,3 +13,5 @@
 初期設定
 
 Android 11 以降に対応。root 権限は不要です。スマートフォンの設定ウィザードでペア設定するか、パソコンから https://keepadb.roteson.de/setup の WebUSB または USB 経由の ADB を使い、WRITE_SECURE_SETTINGS 権限を一度だけ付与してください。
+
+GitHub アカウントなしで、バグ報告、翻訳に関するメモ、ご提案を https://keepadb.roteson.de/feedback からお送りいただけます。
