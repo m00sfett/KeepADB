@@ -1,5 +1,6 @@
 package de.hohnepeople.keepadb;
 
+import android.content.Intent;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -51,6 +52,13 @@ final class SettingsDiagnosticsPage extends SettingsPage {
     void onLeft() {
         backupController.leave();
         resetDialog.leave();
+    }
+
+    @Override
+    void uncover(Intent link) {
+        backupController.leave();
+        // #1444: a repeated reset link keeps its own dialog.
+        if (!link.hasExtra(SettingsActivity.EXTRA_SHOW_RESET)) resetDialog.leave();
     }
 
     @Override

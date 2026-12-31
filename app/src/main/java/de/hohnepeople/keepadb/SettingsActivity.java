@@ -133,9 +133,14 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         super.onNewIntent(intent);
         setIntent(intent);
         String before = currentTopic;
+        boolean linked = SettingsNavigation.destination(intent) != null;
         navigation.onNewIntent(intent);
+        boolean samePage = before.equals(currentTopic);
         // The header offers the language on every page, so any page can be under its dialog.
-        if (!before.equals(currentTopic)) page("appearance").onLeft();
+        if (!samePage || linked) page("appearance").onLeft();
+        // A link to the open page: its destination must not stay under a dialog of that page.
+        SettingsPage open = pages.get(currentTopic);
+        if (samePage && linked && open != null) open.uncover(intent);
         useUp(intent);
     }
 

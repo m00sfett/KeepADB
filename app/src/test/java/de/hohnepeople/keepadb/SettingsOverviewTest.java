@@ -738,6 +738,41 @@ public class SettingsOverviewTest {
         assertEquals(List.of(), stillOpen);
     }
 
+    /** #1469: a link to the open page must not stay under a dialog of that page. */
+    @Test
+    public void aLinkToTheOpenPageClosesItsForeignDialogs() {
+        Object[][] dialogs = {
+                {"diagnostics", R.id.settings_backup_export, SettingsActivity.EXTRA_SHOW_RESET},
+                {"diagnostics", R.id.btn_settings_language, SettingsActivity.EXTRA_SHOW_RESET},
+                {"connection", R.id.btn_settings_language, SettingsActivity.EXTRA_FOCUS_FIXED_PORT},
+                {"connection", R.id.settings_connect_help, SettingsActivity.EXTRA_FOCUS_FIXED_PORT},
+                {"connection", R.id.settings_pairing_toggle,
+                        SettingsActivity.EXTRA_FOCUS_FIXED_PORT},
+        };
+        List<String> stillOpen = new ArrayList<>();
+        for (Object[] row : dialogs) {
+            SettingsActivity activity = open();
+            activity.openTopic((String) row[0]);
+            ShadowLooper.idleMainLooper();
+            String name = row[0] + "/" + app.getResources().getResourceEntryName((int) row[1]);
+            ShadowAlertDialog.reset();
+            activity.findViewById((int) row[1]).performClick();
+            ShadowLooper.idleMainLooper();
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(name, dialog.isShowing());
+
+            deliver(new Intent(app, SettingsActivity.class).putExtra((String) row[2], true));
+            assertEquals(name, row[0], activity.currentTopic());
+            if (dialog.isShowing()) stillOpen.add(name);
+            if (row[2].equals(SettingsActivity.EXTRA_SHOW_RESET)) {
+                assertTrue(name, activity.getActiveResetAppDialog().isShowing());
+            }
+            controller.pause().stop().destroy();
+            controller = null;
+        }
+        assertEquals(List.of(), stillOpen);
+    }
+
     /** #1268: the link of a running reset: from another page, again on its page, and later on. */
     @Test
     public void theResetLinkReplacesAForeignDialogAndKeepsItsOwn() {
