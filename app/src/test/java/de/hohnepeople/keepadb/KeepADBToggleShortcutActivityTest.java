@@ -2,12 +2,14 @@ package de.hohnepeople.keepadb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -68,6 +70,7 @@ public class KeepADBToggleShortcutActivityTest {
     public void tearDown() {
         closeEndpointServer();
         setDeviceLocked(false);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(false);
         resetState();
     }
 
@@ -205,6 +208,58 @@ public class KeepADBToggleShortcutActivityTest {
 
         assertTrue(gateway.writes.isEmpty());
         assertTrue(controller.get().isFinishing());
+    }
+
+    /** #1464: what a new look of the app does to every open activity from API 31 on. */
+    private static void switchNightMode(ActivityController<?> controller) {
+        Configuration changed = new Configuration(((android.app.Activity) controller.get())
+                .getResources().getConfiguration());
+        changed.uiMode ^= Configuration.UI_MODE_NIGHT_YES | Configuration.UI_MODE_NIGHT_NO;
+        controller.configurationChange(changed);
+    }
+
+    /** The real activity from the manifest, waiting for the unlock while the look changes. */
+    private ActivityController<KeepADBToggleShortcutActivity> waitingWhileTheLookChanges() {
+        setDeviceLocked(true);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
+        ActivityController<KeepADBToggleShortcutActivity> controller =
+                Robolectric.buildActivity(KeepADBToggleShortcutActivity.class).setup();
+        KeepADBToggleShortcutActivity waiting = controller.get();
+
+        switchNightMode(controller);
+        switchNightMode(controller);
+
+        assertSame("the tap must survive the new look", waiting, controller.get());
+        assertFalse("still waiting for the unlock", waiting.isFinishing());
+        return controller;
+    }
+
+    @Test
+    public void aNewLookDuringTheUnlockPromptStillEnablesExactlyOnce() {
+        KeepADBFakeSettingsGateway gateway = offState();
+        ActivityController<KeepADBToggleShortcutActivity> controller = waitingWhileTheLookChanges();
+        assertTrue("nothing before the unlock", gateway.writes.isEmpty());
+
+        setDeviceLocked(false);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(false);
+        assertEquals(Collections.singletonList(true), gateway.writes);
+        assertTrue(controller.get().isFinishing());
+
+        controller.pause().resume();
+        assertEquals("once", Collections.singletonList(true), gateway.writes);
+    }
+
+    @Test
+    public void aNewLookDuringACancelledUnlockPromptTogglesNothing() {
+        KeepADBFakeSettingsGateway gateway = offState();
+        ActivityController<KeepADBToggleShortcutActivity> controller = waitingWhileTheLookChanges();
+
+        // The shadow answers "cancelled" when the keyguard stays.
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
+
+        assertTrue(gateway.writes.isEmpty());
+        assertTrue(controller.get().isFinishing());
+        assertTrue(diagnostics().contains("outcome=skipped"));
     }
 
     @Test

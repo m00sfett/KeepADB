@@ -7,6 +7,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -16,6 +17,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.view.View;
 import android.widget.Button;
@@ -32,6 +34,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlarmManager;
 import org.robolectric.shadows.ShadowAlertDialog;
@@ -72,6 +75,7 @@ public class KeepADBTimerSurfacesTest {
     @After
     public void tearDown() {
         shadowOf(context.getSystemService(KeyguardManager.class)).setIsDeviceLocked(false);
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(false);
         resetState();
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(null);
     }
@@ -416,6 +420,61 @@ public class KeepADBTimerSurfacesTest {
 
         assertTrue(KeepADBTimer.isActive(context));
         assertTrue(gateway.isEnabled(context));
+    }
+
+    /** #1464: what a new look of the app does to every open activity from API 31 on. */
+    private static void switchNightMode(ActivityController<?> controller) {
+        Configuration changed = new Configuration(((android.app.Activity) controller.get())
+                .getResources().getConfiguration());
+        changed.uiMode ^= Configuration.UI_MODE_NIGHT_YES | Configuration.UI_MODE_NIGHT_NO;
+        controller.configurationChange(changed);
+    }
+
+    /** The real activity from the manifest, waiting for the unlock while the look changes. */
+    private ActivityController<KeepADBTimerShortcutActivity> waitingWhileTheLookChanges() {
+        KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+        shadowOf(keyguard).setIsKeyguardSecure(true);
+        shadowOf(keyguard).setIsDeviceLocked(true);
+        shadowOf(keyguard).setKeyguardLocked(true);
+        ActivityController<KeepADBTimerShortcutActivity> controller =
+                Robolectric.buildActivity(KeepADBTimerShortcutActivity.class).setup();
+        KeepADBTimerShortcutActivity waiting = controller.get();
+
+        switchNightMode(controller);
+        switchNightMode(controller);
+
+        assertSame("the tap must survive the new look", waiting, controller.get());
+        assertFalse("still waiting for the unlock", waiting.isFinishing());
+        assertFalse("nothing before the unlock", KeepADBTimer.isActive(context));
+        return controller;
+    }
+
+    @Test
+    public void aNewLookDuringTheUnlockPromptStillStartsTheTimerExactlyOnce() {
+        ActivityController<KeepADBTimerShortcutActivity> controller = waitingWhileTheLookChanges();
+        KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+
+        shadowOf(keyguard).setIsDeviceLocked(false);
+        shadowOf(keyguard).setKeyguardLocked(false);
+        assertTrue(KeepADBTimer.isActive(context));
+        assertEquals(java.util.Collections.singletonList(true), gateway.writes);
+        assertTrue(controller.get().isFinishing());
+
+        assertTrue(KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP).isSuccess());
+        controller.pause().resume();
+        assertFalse("once", KeepADBTimer.isActive(context));
+    }
+
+    @Test
+    public void aNewLookDuringACancelledUnlockPromptStartsNoTimer() {
+        ActivityController<KeepADBTimerShortcutActivity> controller = waitingWhileTheLookChanges();
+
+        // The shadow answers "cancelled" when the keyguard stays.
+        shadowOf(context.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
+
+        assertFalse(KeepADBTimer.isActive(context));
+        assertTrue(gateway.writes.isEmpty());
+        assertTrue(controller.get().isFinishing());
     }
 
     // ---- Home screen ------------------------------------------------------------------------------

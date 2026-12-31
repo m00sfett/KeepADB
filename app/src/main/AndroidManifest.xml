@@ -70,9 +70,12 @@
 
         <!-- #954: the "Toggle Wifi-ADB" launcher shortcut. No UI, not exported (the launcher
              starts a shortcut with the identity of this app), not in recents, no task of its own
-             to come back to. Translucent so the keyguard request has a visible activity. -->
+             to come back to. Translucent so the keyguard request has a visible activity. #1464: a
+             new look of the app must not recreate it while the keyguard prompt is up, since a
+             recreated instance drops the tap. -->
         <activity
             android:name=".KeepADBToggleShortcutActivity"
+            android:configChanges="uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
@@ -81,6 +84,7 @@
         <!-- #1000: the "Wifi-ADB with timer" launcher shortcut; same shape as the toggle one. -->
         <activity
             android:name=".KeepADBTimerShortcutActivity"
+            android:configChanges="uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
