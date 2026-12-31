@@ -204,6 +204,8 @@
     <string name="reset_revoke_title">Also take back</string>
     <string name="reset_item_battery">Exemption from battery optimization</string>
     <string name="reset_item_wifi_adb_off">Switch Wifi-ADB off afterwards</string>
+    <string name="reset_stays_title">Stays on this phone:</string>
+    <string name="reset_stays_pairings">Pairings with your computers (managed by Android)</string>
     <string name="reset_key_ready">KeepADB uses its stored pairing key for this. Afterwards you can remove the entry “KeepADB-reset” under paired devices.</string>
     <string name="reset_key_missing">Android does not let an app give these up on its own, and there is no usable pairing key, for example because access was granted from a computer or the key was not kept. KeepADB can pair once with this phone now; its entry “KeepADB” under paired devices can be removed afterwards. Or delete only the app data and run this on a computer over USB (with USB debugging enabled) or Wifi-ADB:</string>
     <string name="reset_computer_fallback">Or delete only the app data and run this on a computer over USB (with USB debugging enabled) or Wifi-ADB:</string>

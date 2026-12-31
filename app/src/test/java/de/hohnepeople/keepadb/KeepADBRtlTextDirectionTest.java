@@ -212,6 +212,8 @@ public class KeepADBRtlTextDirectionTest {
         AlertDialog resetDialog = settings.getActiveResetAppDialog();
         assertNotNull("reset dialog opened", resetDialog);
         View resetRoot = resetDialog.getWindow().getDecorView();
+        ((android.widget.CheckBox) resetRoot.findViewWithTag(
+                de.hohnepeople.keepadb.selfpair.RevokeItem.SYSTEM_PERMISSION)).performClick();
         measureAndLayout(resetRoot);
         TextView resetCommands = findTextContaining(resetRoot, "adb shell pm revoke");
         assertNotNull("reset dialog shows revoke command", resetCommands);
