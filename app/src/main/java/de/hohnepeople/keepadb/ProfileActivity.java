@@ -19,6 +19,8 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 /**
  * #1068: the screen of one profile switch, the minimal assistant: a name and one choice per
  * option, each with its explanation. Reached from Settings and from a profile tile that is not set

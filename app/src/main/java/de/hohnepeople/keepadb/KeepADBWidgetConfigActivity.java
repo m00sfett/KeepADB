@@ -15,6 +15,8 @@ import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

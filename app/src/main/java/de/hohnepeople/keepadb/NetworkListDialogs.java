@@ -9,6 +9,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 /**
  * #1051: the dialogs of the "Networks" list, split out of {@link NetworkListRenderer}: what a tap
  * on a saved access point or on the Wi-Fi name of a group offers, the confirmation before a name

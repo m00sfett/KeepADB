@@ -15,6 +15,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;

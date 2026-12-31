@@ -16,6 +16,7 @@ import android.widget.Toast;
 import de.hohnepeople.keepadb.KeepADBSelfPairService.Phase;
 import de.hohnepeople.keepadb.selfpair.RevokeItem;
 import de.hohnepeople.keepadb.selfpair.SelfPairSession;
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 
 import java.util.ArrayList;
 import java.util.EnumSet;

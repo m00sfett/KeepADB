@@ -10,6 +10,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 /**
  * #958: the privacy switches of the intro page, collapsed to one row. On the left a summary of
  * what is switched on, on the right a "Change" button; tapping either one (or the summary)

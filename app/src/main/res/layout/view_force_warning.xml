@@ -13,7 +13,7 @@
     android:paddingEnd="8dp"
     android:paddingBottom="8dp">
 
-    <de.hohnepeople.keepadb.KeepADBWarningRow
+    <de.hohnepeople.keepadb.ui.KeepADBWarningRow
         android:id="@+id/warning_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -106,5 +106,5 @@
                 android:textColor="@color/text_yellow"
                 android:textSize="15sp" />
         </LinearLayout>
-    </de.hohnepeople.keepadb.KeepADBWarningRow>
+    </de.hohnepeople.keepadb.ui.KeepADBWarningRow>
 </LinearLayout>

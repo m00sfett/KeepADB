@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 

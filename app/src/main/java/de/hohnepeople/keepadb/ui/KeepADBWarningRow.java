@@ -1,4 +1,4 @@
-package de.hohnepeople.keepadb;
+package de.hohnepeople.keepadb.ui;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -8,6 +8,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
+import de.hohnepeople.keepadb.R;
 
 /**
  * #963: the collapsed row of a home warning: icon, title with a small chevron, the action button
@@ -95,11 +97,11 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     /** Whether the last measure pass put the action below the title. */
-    boolean isActionStacked() {
+    public boolean isActionStacked() {
         return stacked;
     }
 
-    boolean isExpanded() {
+    public boolean isExpanded() {
         return expanded;
     }
 
@@ -107,13 +109,13 @@ public class KeepADBWarningRow extends ViewGroup {
      * Shows the title and uses {@code description} as the row's label, so a title with a styled
      * second line ("Active until 14:30") reads as plain text.
      */
-    void setTitle(CharSequence text, CharSequence description) {
+    public void setTitle(CharSequence text, CharSequence description) {
         TextView title = title();
         if (!TextUtils.equals(title.getText(), text)) title.setText(text);
         if (!TextUtils.equals(getContentDescription(), description)) setContentDescription(description);
     }
 
-    void setExpanded(boolean value) {
+    public void setExpanded(boolean value) {
         if (expanded == value) return;
         expanded = value;
         renderState();
@@ -123,7 +125,7 @@ public class KeepADBWarningRow extends ViewGroup {
      * A row that does not open anything (the list of security reasons reuses the card): no
      * chevron, no tap target, no state.
      */
-    void setExpandable(boolean value) {
+    public void setExpandable(boolean value) {
         expandable = value;
         setClickable(value);
         setFocusable(value);

@@ -11,6 +11,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+
 /**
  * #1120: the "Computer pairings" card of the Settings page. The state line always shows the real
  * system value; the switch "Keep pairings without a time limit" is on exactly while the system

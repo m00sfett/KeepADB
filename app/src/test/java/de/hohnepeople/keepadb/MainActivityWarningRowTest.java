@@ -15,6 +15,8 @@ import android.os.PowerManager;
 import android.view.View;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;

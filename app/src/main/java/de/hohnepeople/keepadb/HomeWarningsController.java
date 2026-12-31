@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
