@@ -52,7 +52,7 @@ import de.hohnepeople.keepadb.KeepADBTrustedNetwork.ProtectionLevel;
  * the decisions behind the values stay, and a start that is repeated or killed before any of its
  * writes ends in the same place. {@link KeepADBUpgradeTestSupport} says what this does not show.
  *
- * <p>When written, all of it also passed on the 1.18.0 sources: an update does to the data what a restart did.
+ * <p>The original characterization ran against 1.18.0 before adding the theme migration.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -60,10 +60,10 @@ public class KeepADBUpgradeFrom118Test {
 
     /**
      * What this version stores in addition when it first starts on an existing installation, as
-     * {@code added keepadb_prefs/<key>=<value>}. Nothing so far. The dark theme and the default Home
-     * shortcuts of 1.19.0 belong here if their slices store them; every test below then expects them.
+     * {@code added keepadb_prefs/<key>=<value>}. Even an untouched 1.18 installation stays dark.
      */
-    private static final Set<String> ADDED_BY_THIS_VERSION = Collections.emptySet();
+    private static final Set<String> ADDED_BY_THIS_VERSION =
+            Collections.singleton("added keepadb_prefs/app_theme=dark");
 
     private static final String WARNINGS = "keepadb_prefs/warnings_v1_state";
     private static final String HOME = "02:11:22:33:44:01";
@@ -409,7 +409,7 @@ public class KeepADBUpgradeFrom118Test {
      */
     @Test
     public void aStartKilledBeforeAnyOfItsWritesIsFinishedByTheNextOne() {
-        // FILLED is missing: its start writes nothing, so there is nothing to interrupt.
+        assertTrue(killBeforeEveryWrite(() -> device.install(FILLED, true)).isEmpty());
         killBeforeEveryWrite(() -> device.install(FRESH, false));
         killBeforeEveryWrite(() -> device.install(OLDER, false));
         assertEquals("the owed off", Collections.singletonList(false),
