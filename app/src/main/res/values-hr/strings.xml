@@ -58,7 +58,7 @@
     <string name="notification_permission_missing_title">%1$s: Nedostaje dopuštenje</string>
     <string name="notification_permission_missing_text">Dodijelite WRITE_SECURE_SETTINGS s računala putem adb shell pm grant</string>
     <string name="notification_permission_panel_title">Obavijesti</string>
-    <string name="notification_permission_panel_body">Uz omogućene obavijesti možete vidjeti rade li pozadinska usluga KeepADB i Keep-Alive. Ako se veza prekine, KeepADB vas odmah obavještava. Wifi-ADB radi i bez ovog dopuštenja.</string>
+    <string name="notification_permission_panel_body">Uz omogućene obavijesti možete vidjeti rade li pozadinska usluga KeepADB i Keep-Alive, zajedno s trenutnim stanjem Wifi-ADB-a i važnim upozorenjima. Wifi-ADB radi i bez ovog dopuštenja.</string>
     <string name="notification_permission_request_button">Dopusti obavijesti</string>
     <string name="notification_permission_settings_button">Otvori postavke obavijesti</string>
     <string name="battery_optimization_body">Android može ograničiti ili zaustaviti Keep-Alive u pozadini ako KeepADB nije izuzet iz optimizacije baterije.</string>

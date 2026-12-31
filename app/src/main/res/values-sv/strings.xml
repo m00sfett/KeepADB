@@ -59,7 +59,7 @@
     <string name="notification_permission_missing_title">%1$s: Behörighet saknas</string>
     <string name="notification_permission_missing_text">Ge WRITE_SECURE_SETTINGS från datorn via adb shell pm grant</string>
     <string name="notification_permission_panel_title">Aviseringar</string>
-    <string name="notification_permission_panel_body">Med aviseringar aktiverade ser du om KeepADB:s bakgrundstjänst och Keep-Alive körs. Om anslutningen bryts meddelar KeepADB dig direkt. Wifi-ADB fungerar även utan den här behörigheten.</string>
+    <string name="notification_permission_panel_body">Med aviseringar aktiverade ser du om KeepADB:s bakgrundstjänst och Keep-Alive körs, tillsammans med det aktuella läget för Wifi-ADB och viktiga varningar. Wifi-ADB fungerar även utan den här behörigheten.</string>
     <string name="notification_permission_request_button">Tillåt aviseringar</string>
     <string name="notification_permission_settings_button">Öppna aviseringsinställningar</string>
     <string name="battery_optimization_body">Android kan begränsa eller stoppa Keep-Alive i bakgrunden om inte KeepADB undantas från batterioptimering.</string>
