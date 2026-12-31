@@ -278,21 +278,35 @@ final class KeepADBWarningState {
         synchronized (LOCK) {
             SharedPreferences prefs = prefs(context);
             Set<Reason> news = shown.reasons(card);
+            if (!prefs.contains(KEY)) return Collections.emptySet();
             if (!writable(prefs)) {
+                news.retainAll(KeepADBHomeWarnings.reasons(context));
                 news.removeIf(reason -> !SPOKEN_UNSTORED.add(reason));
                 return news;
             }
             JSONObject state = read(prefs);
+            // The row may have waited for window focus. Episode tokens outlive the reason.
+            news.retainAll(decode(state.optString(card.name() + "_observed"), card, false));
+            news.removeAll(decode(state.optString("muted"), card, true));
+            if (dismissible(card) && (card != Card.FORCE
+                    || shown.forceEpisode.equals(state.optString("force_dismissed_episode")))) {
+                news.removeAll(decode(state.optString(card.name() + "_dismissed"), card, false));
+            }
             news.removeIf(reason -> {
                 boolean force = reason == Reason.FORCE_MODE;
                 String episode = force ? shown.forceEpisode : shown.reasonEpisodes.get(reason);
                 String current = force ? string(prefs, FORCE_EPISODE)
                         : state.optString("reason_episode_" + reason.id);
                 String key = "reason_announced_" + reason.id;
-                if (!current.equals(episode) || current.equals(state.optString(key))) return true;
-                put(state, key, episode);
-                return false;
+                return !current.equals(episode) || current.equals(state.optString(key));
             });
+            // A timer can expire even before the next observation. Only recheck pending speech.
+            if (news.isEmpty()) return news;
+            news.retainAll(KeepADBHomeWarnings.reasons(context));
+            for (Reason reason : news) {
+                put(state, "reason_announced_" + reason.id, reason == Reason.FORCE_MODE
+                        ? shown.forceEpisode : shown.reasonEpisodes.get(reason));
+            }
             // apply(): this runs while Home draws. A lost write only repeats the announcement.
             if (!news.isEmpty()) prefs.edit().putString(KEY, state.toString()).apply();
             return news;

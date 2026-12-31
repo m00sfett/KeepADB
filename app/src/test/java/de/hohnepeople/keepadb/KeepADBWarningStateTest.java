@@ -385,6 +385,59 @@ public class KeepADBWarningStateTest {
         assertTrue(claim(current).isEmpty());
         assertTrue("a reset stays empty", prefs().getAll().isEmpty());
     }
+    @Test public void aQueuedAnnouncementSkipsAnEndedReason() {
+        http(true);
+        KeepADBWarningState.Snapshot queued = snapshot();
+        http(false);
+        snapshot();
+        String before = stored().toString();
+        assertTrue(claim(queued).isEmpty());
+        assertEquals(before, stored().toString());
+    }
+    @Test public void aQueuedAnnouncementSkipsOnlyTheMutedReason() {
+        http(true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADBWarningState.Snapshot queued = snapshot();
+        KeepADBWarningState.Reason webhook = KeepADBWarningState.Reason.WEBHOOK_CLEARTEXT;
+        assertTrue(KeepADBWarningState.mute(context, webhook, true));
+        assertEquals(java.util.EnumSet.of(KeepADBWarningState.Reason.PROTECTION_ALL_WIFI), claim(queued));
+        assertTrue(KeepADBWarningState.mute(context, webhook, false));
+        assertEquals(java.util.EnumSet.of(webhook), claim(snapshot()));
+    }
+    @Test public void dismissalCancelsTheQueuedAnnouncementWithoutConsumingIt() {
+        http(true);
+        KeepADBWarningState.Snapshot queued = snapshot();
+        KeepADBWarningState.Card card = KeepADBWarningState.Card.LESS_SECURE;
+        dismiss(card);
+        assertTrue(claim(queued).isEmpty());
+        assertTrue(KeepADBWarningState.undo(context, card, queued));
+        assertEquals(1, claim(snapshot()).size());
+    }
+    @Test public void aQueuedForceAnnouncementRespectsDismissalAndReactivation() {
+        KeepADBWarningState.Card card = KeepADBWarningState.Card.FORCE;
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBWarningState.Snapshot queued = snapshot();
+        dismiss(card);
+        assertTrue(KeepADBWarningState.claimAnnouncement(context, card, queued).isEmpty());
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        assertEquals(1, KeepADBWarningState.claimAnnouncement(context, card, snapshot()).size());
+    }
+    @Test public void forceExpiryCancelsQueuedSpeechBeforeTheNextObservation() {
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBWarningState.Snapshot queued = snapshot();
+        clock.advance(KeepADBForceTestSupport.DAY);
+        assertTrue(KeepADBWarningState.claimAnnouncement(
+                context, KeepADBWarningState.Card.FORCE, queued).isEmpty());
+    }
+    @Test public void aSurvivingForceTokenCannotRecreateClearedWarningState() {
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBWarningState.Snapshot queued = snapshot();
+        prefs().edit().remove(KeepADBWarningState.KEY).commit();
+        assertEquals(queued.forceEpisode, prefs().getString(KeepADBWarningState.FORCE_EPISODE, ""));
+        assertTrue(KeepADBWarningState.claimAnnouncement(
+                context, KeepADBWarningState.Card.FORCE, queued).isEmpty());
+        assertFalse(prefs().contains(KeepADBWarningState.KEY));
+    }
     @Test public void unusableStateIsSpokenOncePerProcessAndLeftAlone() {
         shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         prefs().edit().putString(KeepADBWarningState.KEY, "{\"schema\":2}").commit();
