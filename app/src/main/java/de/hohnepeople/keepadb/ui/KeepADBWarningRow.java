@@ -1,5 +1,6 @@
 package de.hohnepeople.keepadb.ui;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.text.TextUtils;
@@ -7,10 +8,12 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.TextView;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import de.hohnepeople.keepadb.R;
@@ -122,17 +125,52 @@ public class KeepADBWarningRow extends ViewGroup {
     /** Episodes already spoken by this process; a recreated or redrawn row must stay silent. */
     private static final Set<String> ANNOUNCED = new HashSet<>();
 
+    private Collection<String> episodes = List.of();
+    private boolean preparingRegion;
+
     /**
      * #1464: speaks the warning once, without interrupting, when {@code episodes} holds one that
-     * was not spoken yet.
+     * was not spoken yet. What nobody could hear stays unspoken until the next redraw or return.
      */
     public void announceOnce(Collection<String> episodes) {
+        this.episodes = episodes;
         // Posted: on the first draw of a screen the row is not attached yet and could not speak.
-        post(() -> {
-            if (isShown() && ANNOUNCED.addAll(episodes)) {
-                announceForAccessibility(getContentDescription());
-            }
-        });
+        post(this::announcePending);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (hasWindowFocus) announcePending();
+    }
+
+    private void announcePending() {
+        if (ANNOUNCED.containsAll(episodes) || !isShown() || !hasWindowFocus()
+                || !isScreenReaderOn()) return;
+        ANNOUNCED.addAll(episodes);
+        // The live region is the icon: it has no content of its own that a redraw could change,
+        // and inside the tappable row it is no extra stop. Turning it on sends the one update.
+        View region = getChildAt(0);
+        preparingRegion = true;
+        region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
+        region.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        region.setContentDescription(getContentDescription());
+        preparingRegion = false;
+        region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+    }
+
+    /** Android reports each preparing step, too; TalkBack would read the warning twice. */
+    @Override
+    public void notifySubtreeAccessibilityStateChanged(View child, View source, int changeType) {
+        if (!preparingRegion) super.notifySubtreeAccessibilityStateChanged(child, source, changeType);
+    }
+
+    /** Password managers and automation apps also turn accessibility on, but read nothing out. */
+    private boolean isScreenReaderOn() {
+        AccessibilityManager manager = getContext().getSystemService(AccessibilityManager.class);
+        return manager.isEnabled() && !manager.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_SPOKEN
+                        | AccessibilityServiceInfo.FEEDBACK_BRAILLE).isEmpty();
     }
 
     public void setExpanded(boolean value) {

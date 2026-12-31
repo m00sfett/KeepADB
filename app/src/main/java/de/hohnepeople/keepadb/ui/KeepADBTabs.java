@@ -71,6 +71,7 @@ public final class KeepADBTabs extends HorizontalScrollView {
         tab.setGravity(Gravity.CENTER);
         tab.setSingleLine(true);
         tab.setMinHeight(KeepADBUiKit.dp(context, 48));
+        tab.setMinWidth(KeepADBUiKit.dp(context, 48));
         tab.setBackgroundResource(R.drawable.ui_tab);
         tab.setFocusable(true);
         tab.setAccessibilityDelegate(new View.AccessibilityDelegate() {

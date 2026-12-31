@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -31,8 +32,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowAccessibilityManager;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -48,12 +51,14 @@ import java.util.stream.Stream;
 @Config(sdk = 34, qualifiers = "w360dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths
 public class KeepADBComponentsTest {
+    private ActivityController<Activity> controller;
     private Activity activity;
     private LinearLayout page;
 
     @Before
     public void setUp() {
-        activity = Robolectric.buildActivity(Activity.class).setup().get();
+        controller = Robolectric.buildActivity(Activity.class).setup();
+        activity = controller.get();
         activity.setTheme(R.style.Theme_KeepADB);
         page = new LinearLayout(activity);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -281,13 +286,40 @@ public class KeepADBComponentsTest {
         assertTrue(((TextView) all.get(0)).getMinHeight() >= dp(48));
     }
 
+    @Test
+    public void aTabWithAShortLabelIsStillWideEnoughToTap() {
+        KeepADBTabs tabs = show(new KeepADBTabs(activity, new CharSequence[]{"I", "II"}, 0, i -> {}));
+        View tab = ((LinearLayout) tabs.getChildAt(0)).getChildAt(0);
+        tabs.measure(View.MeasureSpec.makeMeasureSpec(dp(360), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.UNSPECIFIED);
+        assertTrue("width " + tab.getMeasuredWidth(), tab.getMeasuredWidth() >= dp(48));
+        assertTrue("height " + tab.getMeasuredHeight(), tab.getMeasuredHeight() >= dp(48));
+    }
+
     // --- Warning, confirmation, tile, empty state -------------------------------------------------
 
+    /** Updates of a polite live region that carry the warning's text; TalkBack reads each one. */
     private long announcements() {
         shadowOf(Looper.getMainLooper()).idle();
-        AccessibilityManager manager = activity.getSystemService(AccessibilityManager.class);
-        return shadowOf(manager).getSentAccessibilityEvents().stream()
-                .filter(e -> e.getEventType() == AccessibilityEvent.TYPE_ANNOUNCEMENT).count();
+        return shadowOf(activity.getSystemService(AccessibilityManager.class))
+                .getSentAccessibilityEvents().stream()
+                .filter(e -> e.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+                .filter(e -> "Force mode is on".contentEquals(String.valueOf(e.getContentDescription())))
+                .count();
+    }
+
+    private void screenReader() {
+        ShadowAccessibilityManager manager =
+                shadowOf(activity.getSystemService(AccessibilityManager.class));
+        AccessibilityServiceInfo reader = new AccessibilityServiceInfo();
+        reader.feedbackType = AccessibilityServiceInfo.FEEDBACK_SPOKEN;
+        manager.setEnabledAccessibilityServiceList(List.of(reader));
+        manager.setEnabled(true);
+    }
+
+    private void windowFocus(boolean focused) {
+        controller.windowFocusChanged(focused);
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     private KeepADBWarningRow warning() {
@@ -299,7 +331,8 @@ public class KeepADBComponentsTest {
 
     @Test
     public void aNewWarningIsAnnouncedOncePerEpisode() {
-        shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
+        screenReader();
+        windowFocus(true);
         KeepADBWarningRow row = warning();
         row.announceOnce(List.of("episode-1"));
         assertEquals(1, announcements());
@@ -319,6 +352,39 @@ public class KeepADBComponentsTest {
         row.setVisibility(View.VISIBLE);
         row.announceOnce(List.of("episode-3"));
         assertEquals("spoken once it shows", 3, announcements());
+
+        View region = row.getChildAt(0);
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, region.getAccessibilityLiveRegion());
+        assertTrue("TalkBack can reach the region", region.isImportantForAccessibility());
+        assertEquals("the row itself would repeat every change inside it",
+                View.ACCESSIBILITY_LIVE_REGION_NONE, row.getAccessibilityLiveRegion());
+        row.setExpanded(true);
+        assertEquals("opening the details is no news", 3, announcements());
+    }
+
+    @Test
+    public void aWarningCountsAsAnnouncedOnlyWhenAScreenReaderCanReadIt() {
+        windowFocus(true);
+        KeepADBWarningRow row = warning();
+        row.announceOnce(List.of("late-1"));
+        assertEquals("accessibility is off", 0, announcements());
+
+        // Another service, such as a password manager, reads nothing aloud.
+        shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
+        row.announceOnce(List.of("late-1"));
+        assertEquals("no screen reader", 0, announcements());
+
+        windowFocus(false);
+        screenReader();
+        row.announceOnce(List.of("late-1"));
+        assertEquals("redrawn behind another window", 0, announcements());
+        windowFocus(true);
+        assertEquals("spoken on return", 1, announcements());
+
+        row.announceOnce(List.of("late-1"));
+        windowFocus(false);
+        windowFocus(true);
+        assertEquals("redrawing and returning stay silent", 1, announcements());
     }
 
     @Test

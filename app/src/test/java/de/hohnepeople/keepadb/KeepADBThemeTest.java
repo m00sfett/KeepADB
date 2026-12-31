@@ -286,6 +286,60 @@ public class KeepADBThemeTest {
         assertSame("an unchanged look redraws nothing", after, controller.get());
     }
 
+    /** Multi-window: a screen next to Settings is started all the time, so no start redraws it. */
+    @Test
+    @Config(sdk = 30, qualifiers = "notnight")
+    public void onAndroid11AChoiceRedrawsEveryVisibleScreen() {
+        KeepADBPreferences.setThemeMode(context, KeepADBThemeMode.DARK);
+        ActivityController<ProtectionActivity> beside =
+                Robolectric.buildActivity(ProtectionActivity.class).setup();
+        ProtectionActivity before = beside.get();
+        ActivityController<SettingsActivity> settings =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+
+        choose(settings.get(), R.id.theme_light);
+
+        assertEquals(LIGHT_BASE, base(settings.get()));
+        assertNotSame(before, beside.get());
+        assertEquals(LIGHT_BASE, base(beside.get()));
+    }
+
+    @Test
+    @Config(sdk = 30, qualifiers = "notnight")
+    public void onAndroid11AStaleScreenIsRedrawnOnResume() {
+        KeepADBPreferences.setThemeMode(context, KeepADBThemeMode.DARK);
+        ActivityController<ProtectionActivity> controller =
+                Robolectric.buildActivity(ProtectionActivity.class).setup();
+        ProtectionActivity before = controller.get();
+        controller.pause();
+        KeepADBPreferences.setThemeMode(context, KeepADBThemeMode.LIGHT);
+
+        controller.resume();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotSame(before, controller.get());
+        assertEquals(LIGHT_BASE, base(controller.get()));
+    }
+
+    /** Recreating one of these would drop a pending unlock, toggle or profile write. */
+    @Test
+    @Config(sdk = 30, qualifiers = "notnight")
+    public void onAndroid11AnInvisibleScreenIsNeverRedrawn() {
+        for (Class<? extends Activity> type : List.of(KeepADBServiceStartActivity.class,
+                KeepADBToggleShortcutActivity.class, KeepADBTimerShortcutActivity.class)) {
+            KeepADBPreferences.setThemeMode(context, KeepADBThemeMode.DARK);
+            ActivityController<? extends Activity> controller =
+                    Robolectric.buildActivity(type).create().start();
+            Activity before = controller.get();
+            choose(Robolectric.buildActivity(SettingsActivity.class).setup().get(), R.id.theme_light);
+            assertSame(type.getSimpleName(), before, controller.get());
+
+            controller.stop().restart().start();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertSame(type.getSimpleName(), before, controller.get());
+            assertFalse(type.getSimpleName(), before.isFinishing());
+        }
+    }
+
     @Test
     @Config(sdk = 30, qualifiers = "notnight")
     public void onAndroid11AChoiceThatChangesNothingDoesNotRedraw() {

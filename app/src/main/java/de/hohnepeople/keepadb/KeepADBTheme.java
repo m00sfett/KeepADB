@@ -9,6 +9,10 @@ import android.os.Bundle;
 
 import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * #1464: applies the stored {@link KeepADBThemeMode}. Every screen takes it in
  * {@code attachBaseContext} ({@link #wrapScreen}), so its first frame is already right. From
@@ -29,7 +33,7 @@ final class KeepADBTheme {
     static void select(Activity screen, KeepADBThemeMode mode) {
         if (mode == KeepADBPreferences.getThemeMode(screen)) return;
         KeepADBPreferences.setThemeMode(screen, mode);
-        if (!tellSystem(screen) && !mode.isAppliedTo(screen)) screen.recreate();
+        if (!tellSystem(screen)) screens.redrawStarted();
     }
 
     /**
@@ -37,7 +41,9 @@ final class KeepADBTheme {
      * update and an upgrade from Android 11 have not told it yet; an unchanged value does nothing.
      */
     static void syncAtStart(Application app) {
-        if (!tellSystem(app)) app.registerActivityLifecycleCallbacks(RECREATE_STALE);
+        if (tellSystem(app)) return;
+        screens = new Screens();
+        app.registerActivityLifecycleCallbacks(screens);
     }
 
     /** False when this Android version cannot keep a look per app. */
@@ -48,19 +54,46 @@ final class KeepADBTheme {
         return true;
     }
 
-    /** Android 11: a screen behind Settings was drawn before the change; redraw it on return. */
-    private static final Application.ActivityLifecycleCallbacks RECREATE_STALE =
-            new Application.ActivityLifecycleCallbacks() {
-        @Override
-        public void onActivityStarted(Activity activity) {
+    private static Screens screens;
+
+    /**
+     * Android 11: redraws the screens that still show the previous look. A choice reaches every
+     * started screen, also one beside Settings in multi-window; the others follow on return.
+     */
+    private static final class Screens implements Application.ActivityLifecycleCallbacks {
+        private final Set<Activity> started = new HashSet<>();
+
+        void redrawStarted() {
+            for (Activity activity : new ArrayList<>(started)) redrawIfStale(activity);
+        }
+
+        private static void redrawIfStale(Activity activity) {
+            // Invisible: a redraw would drop the unlock, toggle or profile write they wait for.
+            if (activity instanceof KeepADBServiceStartActivity
+                    || activity instanceof KeepADBToggleShortcutActivity
+                    || activity instanceof KeepADBTimerShortcutActivity) return;
             if (!KeepADBPreferences.getThemeMode(activity).isAppliedTo(activity)) activity.recreate();
         }
 
+        @Override
+        public void onActivityStarted(Activity activity) {
+            started.add(activity);
+            redrawIfStale(activity);
+        }
+
+        @Override
+        public void onActivityResumed(Activity activity) {
+            redrawIfStale(activity);
+        }
+
+        @Override
+        public void onActivityStopped(Activity activity) {
+            started.remove(activity);
+        }
+
         @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) {}
-        @Override public void onActivityResumed(Activity activity) {}
         @Override public void onActivityPaused(Activity activity) {}
-        @Override public void onActivityStopped(Activity activity) {}
         @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
         @Override public void onActivityDestroyed(Activity activity) {}
-    };
+    }
 }

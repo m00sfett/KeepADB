@@ -367,14 +367,27 @@ public class MainActivityWarningRowTest {
     public void homeAnnouncesAWarningOncePerEpisode() {
         android.view.accessibility.AccessibilityManager manager =
                 context.getSystemService(android.view.accessibility.AccessibilityManager.class);
-        shadowOf(manager).setEnabled(true);
         makeKeepAliveLimited();
         ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        assertEquals("no screen reader yet", 0, limitedAnnouncements(controller.get()));
+
+        // The user turns TalkBack on while the warning is active and comes back.
+        controller.windowFocusChanged(false).pause();
+        android.accessibilityservice.AccessibilityServiceInfo reader =
+                new android.accessibilityservice.AccessibilityServiceInfo();
+        reader.feedbackType = android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN;
+        shadowOf(manager).setEnabledAccessibilityServiceList(java.util.List.of(reader));
+        shadowOf(manager).setEnabled(true);
+        controller.resume();
+        assertEquals("not active yet", 0, limitedAnnouncements(controller.get()));
+        controller.windowFocusChanged(true);
         assertEquals(1, limitedAnnouncements(controller.get()));
 
         controller.pause().resume();
         assertEquals(1, limitedAnnouncements(controller.get()));
         controller.recreate();
+        controller.windowFocusChanged(true);
         assertEquals(1, limitedAnnouncements(controller.get()));
 
         setBatteryExempt(true);
@@ -390,7 +403,7 @@ public class MainActivityWarningRowTest {
         return shadowOf(activity.getSystemService(android.view.accessibility.AccessibilityManager.class))
                 .getSentAccessibilityEvents().stream()
                 .filter(e -> e.getEventType()
-                        == android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT)
-                .filter(e -> e.getText().toString().contains(title)).count();
+                        == android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+                .filter(e -> title.contentEquals(String.valueOf(e.getContentDescription()))).count();
     }
 }
