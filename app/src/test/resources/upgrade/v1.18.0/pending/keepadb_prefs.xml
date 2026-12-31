@@ -20,4 +20,5 @@
     <boolean name="trusted_network_mode_initialized" value="true" />
     <boolean name="trusted_network_security_check" value="false" />
     <boolean name="untrusted_shutdown_enabled" value="true" />
+    <string name="warnings_v1_state">{&quot;schema&quot;:1,&quot;muted&quot;:&quot;battery_exemption_missing|webhook_cleartext&quot;,&quot;LIMITED_observed&quot;:&quot;battery_exemption_missing&quot;,&quot;LIMITED_dismissed&quot;:&quot;battery_exemption_missing&quot;,&quot;reason_episode_battery_exemption_missing&quot;:&quot;00000000-0000-4000-8000-000000000001&quot;}</string>
 </map>

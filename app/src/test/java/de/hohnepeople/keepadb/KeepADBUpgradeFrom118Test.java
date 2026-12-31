@@ -5,10 +5,14 @@ import static de.hohnepeople.keepadb.KeepADBForceTestSupport.MINUTE;
 import static de.hohnepeople.keepadb.KeepADBForceTestSupport.connectTo;
 import static de.hohnepeople.keepadb.KeepADBForceTestSupport.posted;
 import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.FILLED;
+import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.FIXED_PORT_OPEN;
 import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.FRESH;
 import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.OLDER;
 import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.PENDING;
+import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.RESTART_OWED;
+import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.SELF_PAIR_OWED;
 import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.changes;
+import static de.hohnepeople.keepadb.KeepADBUpgradeTestSupport.settle;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -18,7 +22,6 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.app.Application;
 import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.provider.Settings;
 
@@ -30,7 +33,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -42,7 +44,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowLooper;
 
 import de.hohnepeople.keepadb.KeepADBTrustedNetwork.Decision;
 import de.hohnepeople.keepadb.KeepADBTrustedNetwork.ProtectionLevel;
@@ -66,8 +67,10 @@ public class KeepADBUpgradeFrom118Test {
             Collections.singleton("added keepadb_prefs/app_theme=dark");
 
     private static final String WARNINGS = "keepadb_prefs/warnings_v1_state";
+    private static final String MUTED = "battery_exemption_missing|webhook_cleartext";
     private static final String HOME = "02:11:22:33:44:01";
     private static final String ELSEWHERE = "02:11:22:33:44:ee";
+    private static final String TOKEN = KeepADBUpgradeTestSupport.TOKEN;
 
     @Rule
     public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
@@ -91,7 +94,8 @@ public class KeepADBUpgradeFrom118Test {
     public void theSnapshotsHoldEveryInventoriedKeyInItsTypeAndNoOther() {
         Set<String> unseen = new TreeSet<>();
         for (KeepADBUpgradeTestSupport.Row row : device.inventory()) unseen.add(row.toString());
-        for (String snapshot : new String[] {FILLED, FRESH, PENDING}) {
+        for (String snapshot : new String[] {FILLED, FRESH, PENDING,
+                FIXED_PORT_OPEN, RESTART_OWED, SELF_PAIR_OWED}) {
             device.install(snapshot, true);
             for (Map.Entry<String, Object> entry : device.stored().entrySet()) {
                 KeepADBUpgradeTestSupport.Row found = null;
@@ -186,8 +190,7 @@ public class KeepADBUpgradeFrom118Test {
                             ? Collections.singleton("lost keepadb_prefs/app_language") : Collections.emptySet(),
                     changes(before, device.stored("setting")));
         }
-        assertTrue("hidden warnings stay hidden", device.prefs().getString("warnings_v1_state", "")
-                .contains("\"muted\":\"battery_exemption_missing|webhook_cleartext\""));
+        assertEquals("hidden warnings stay hidden", MUTED, device.mutedWarnings());
         assertTrue(device.gateway.writes.isEmpty());
     }
 
@@ -200,7 +203,7 @@ public class KeepADBUpgradeFrom118Test {
 
         assertEquals(ProtectionLevel.LEGACY_NAME_LIST, KeepADBTrustedNetwork.getProtectionLevel(app));
         assertDecision(Decision.TRUSTED_ACCESS_POINT, "Test Home", HOME);
-        joinWifi("Test Home", HOME, WifiInfo.SECURITY_TYPE_OPEN);
+        device.joinWifi("Test Home", HOME, WifiInfo.SECURITY_TYPE_OPEN);
         assertEquals("the recorded security still counts",
                 Decision.SECURITY_MISMATCH, KeepADBTrustedNetwork.evaluateTrustLists(app));
         assertDecision(Decision.TRUSTED_NAME, "Test Home", ELSEWHERE);
@@ -238,7 +241,7 @@ public class KeepADBUpgradeFrom118Test {
         assertEquals(KeepADBWidgetConfig.Action.KEEP_ALIVE, widget.primary);
         assertTrue(widget.hideDetails);
 
-        assertTrue(KeepADBAutomation.isValidToken(app, "synthetic-token-not-a-secret"));
+        assertTrue(KeepADBAutomation.isValidToken(app, TOKEN));
         assertEquals(KeepADBAutomation.Result.REJECTED_TOKEN, KeepADBAutomation.process(app,
                 KeepADBAutomation.ACTION_WIFI_ADB_ON, "another-token").result);
         assertEquals("Test Mesh", KeepADBTrustedNetwork.getSsidEntries(app).get(0).ssid);
@@ -263,7 +266,7 @@ public class KeepADBUpgradeFrom118Test {
 
         assertEquals(ADDED_BY_THIS_VERSION, changes(before, device.stored()));
         assertNull("the automation interface answers nobody", KeepADBAutomation.process(app,
-                KeepADBAutomation.ACTION_WIFI_ADB_ON, "synthetic-token-not-a-secret"));
+                KeepADBAutomation.ACTION_WIFI_ADB_ON, TOKEN));
         assertTrue(device.gateway.writes.isEmpty());
         assertTrue(device.requestedServices().isEmpty());
         assertTrue(device.network.recordedRequests.isEmpty());
@@ -357,6 +360,8 @@ public class KeepADBUpgradeFrom118Test {
         }
         expected.add("changed keepadb_prefs/last_desired_on=false");
         // The notices look at the warnings, which records the ones that apply.
+        assertEquals("hidden warnings stay hidden", MUTED, device.mutedWarnings());
+        before.remove(WARNINGS);
         Map<String, Object> after = withoutEvents(device.stored());
         assertNotNull(after.remove(WARNINGS));
         assertEquals(expected, changes(before, after));
@@ -403,23 +408,29 @@ public class KeepADBUpgradeFrom118Test {
     }
 
     /**
-     * The process dies before its first, second, ... last write, then starts again. Every time the
-     * result is that of an undisturbed start, no setting is different in between, and Wifi-ADB is
-     * switched as often as without the interruption.
+     * The process dies before its first, second, ... last write, then starts again: once with the
+     * broadcast of the update repeated, once only because the user opens the app. Every time the
+     * result is that of an undisturbed start, no setting and no hidden warning is different in
+     * between, Wifi-ADB is switched as often as without the interruption, and the Keep-Alive service
+     * is asked for exactly where it would have been.
+     *
+     * <p>Only writes that were completed before the death are covered, not an {@code apply()} the
+     * death overtakes, see {@link KeepADBUpgradeTestSupport}.
      */
     @Test
     public void aStartKilledBeforeAnyOfItsWritesIsFinishedByTheNextOne() {
-        assertTrue(killBeforeEveryWrite(() -> device.install(FILLED, true)).isEmpty());
-        killBeforeEveryWrite(() -> device.install(FRESH, false));
-        killBeforeEveryWrite(() -> device.install(OLDER, false));
+        assertTrue(killBeforeEveryWrite(MUTED, () -> device.install(FILLED, true)).isEmpty());
+        killBeforeEveryWrite("", () -> device.install(FRESH, false));
+        killBeforeEveryWrite("", () -> device.install(OLDER, false));
+        assertTrue(killBeforeEveryWrite("", () -> device.install(FIXED_PORT_OPEN, true)).isEmpty());
         assertEquals("the owed off", Collections.singletonList(false),
-                killBeforeEveryWrite(() -> device.install(PENDING, true)));
+                killBeforeEveryWrite(MUTED, () -> device.install(PENDING, true)));
     }
 
     @Test
     public void aTimerEndKilledBeforeAnyOfItsWritesIsFinishedByTheNextStart() {
         device.clock.advance(3 * HOUR);
-        assertEquals(Collections.singletonList(false), killBeforeEveryWrite(() -> {
+        assertEquals(Collections.singletonList(false), killBeforeEveryWrite(MUTED, () -> {
             device.install(FILLED, true);
             // Its report about the off runs on its own thread and stores the real time.
             device.prefs().edit().putBoolean("register_webhook_enabled", false).commit();
@@ -427,43 +438,54 @@ public class KeepADBUpgradeFrom118Test {
     }
 
     /** Returns what the start wrote to the Wifi-ADB switch. */
-    private List<Boolean> killBeforeEveryWrite(Runnable install) {
+    private List<Boolean> killBeforeEveryWrite(String muted, Runnable install) {
+        List<Boolean> switched = killBeforeEveryWrite(muted, install, () -> device.startAfterUpdate());
+        assertEquals(switched, killBeforeEveryWrite(muted, install, () -> device.openHome()));
+        return switched;
+    }
+
+    private List<Boolean> killBeforeEveryWrite(String muted, Runnable install, Runnable recovery) {
         install.run();
         int writes = device.startAfterUpdate();
-        settle();
+        recovery.run();
         Map<String, Object> undisturbed = withoutEvents(device.stored());
         List<Boolean> switched = device.gateway.writes;
         List<Boolean> notices = notices();
+        boolean service = serviceRequested();
         assertTrue("the start must write something", writes > 0);
 
         for (int death = 0; death < writes; death++) {
             String at = "killed before write " + death + " of " + writes;
             install.run();
+            assertEquals("seeded", muted, device.mutedWarnings());
             Map<String, Object> settings = device.stored("setting");
 
             assertEquals(at, death, device.startAfterUpdate(death));
             Map<String, Object> between = device.stored("setting");
             between.keySet().retainAll(settings.keySet());
             assertEquals(at, settings, between);
+            assertEquals(at, muted, device.mutedWarnings());
 
-            device.startAfterUpdate();
-            settle();
+            recovery.run();
+            assertEquals(at, muted, device.mutedWarnings());
             Set<String> differences = changes(undisturbed, withoutEvents(device.stored()));
-            // Not owed work: the next look at the warnings records which apply, and Home names no
-            // reason if the process died between the off and storing it (#1446).
+            // Not owed work: the next look at the warnings records which apply (the hidden ones are
+            // compared above), and Home names no reason if the process died between the off and
+            // storing it (#1446).
             differences.removeIf(change -> change.contains(WARNINGS)
                     || change.equals("lost keepadb_prefs/session_end_reason"));
             assertEquals(at, Collections.emptySet(), differences);
             assertEquals(at, switched, device.gateway.writes);
             assertEquals(at, notices, notices());
+            assertEquals(at, service, serviceRequested());
         }
         return switched;
     }
 
     // ---- Helpers ---------------------------------------------------------------------------------------------
 
-    private static void settle() {
-        ShadowLooper.idleMainLooper(5L, TimeUnit.SECONDS);
+    private boolean serviceRequested() {
+        return device.requestedServices().contains(KeepADBService.class.getName());
     }
 
     /** Whether the user was told about the end of the timer and of the force mode. */
@@ -482,17 +504,7 @@ public class KeepADBUpgradeFrom118Test {
 
     /** The lists alone; a running force mode would override them. */
     private void assertDecision(Decision expected, String ssid, String bssid) {
-        joinWifi(ssid, bssid, WifiInfo.SECURITY_TYPE_PSK);
+        device.joinWifi(ssid, bssid, WifiInfo.SECURITY_TYPE_PSK);
         assertEquals(ssid + " " + bssid, expected, KeepADBTrustedNetwork.evaluateTrustLists(app));
-    }
-
-    private void joinWifi(String ssid, String bssid, int securityType) {
-        connectTo(app, ssid, bssid);
-        WifiInfo info = app.getSystemService(WifiManager.class).getConnectionInfo();
-        try {
-            WifiInfo.class.getMethod("setCurrentSecurityType", int.class).invoke(info, securityType);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(e);
-        }
     }
 }

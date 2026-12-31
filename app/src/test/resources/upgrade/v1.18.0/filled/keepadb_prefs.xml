@@ -4,7 +4,7 @@
     <boolean name="automation_enabled" value="true" />
     <long name="automation_last_rejected_at" value="1799999400000" />
     <int name="automation_rejected_count" value="3" />
-    <string name="automation_token">synthetic-token-not-a-secret</string>
+    <string name="automation_token">c3ludGhldGljLXRva2VuLW5vdC1hLXNlY3JldC0xMTg</string>
     <string name="blocked_bssid_name_02:11:22:33:44:99">Neighbor</string>
     <string name="blocked_bssid_ssid_02:11:22:33:44:99">Test Guest</string>
     <set name="blocked_bssids">
@@ -21,19 +21,14 @@
         <string> Test Cafe</string>
         <string>Test Hotel</string>
     </set>
-    <int name="fixed_port_active_port" value="5557" />
     <boolean name="fixed_port_all_wifi_confirmed" value="true" />
-    <int name="fixed_port_boot" value="41" />
-    <boolean name="fixed_port_cleanup_required" value="false" />
     <boolean name="fixed_port_enabled" value="true" />
     <string name="fixed_port_last_reason">NONE</string>
     <string name="fixed_port_last_status">TEARDOWN_OK</string>
-    <boolean name="fixed_port_may_be_open" value="false" />
     <boolean name="fixed_port_paired" value="true" />
     <int name="fixed_port_port" value="5557" />
     <int name="fixed_port_risk_confirmation_id" value="3" />
     <boolean name="fixed_port_risk_confirmed" value="true" />
-    <boolean name="fixed_port_teardown_failed" value="false" />
     <string name="force_state">2;24h;86400000;1800000000000;18000000;41</string>
     <boolean name="hide_notification_enabled" value="true" />
     <boolean name="keep_alive_enabled" value="true" />

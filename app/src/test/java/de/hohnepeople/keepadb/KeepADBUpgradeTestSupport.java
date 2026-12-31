@@ -1,12 +1,20 @@
 package de.hohnepeople.keepadb;
 
+import static de.hohnepeople.keepadb.KeepADBForceTestSupport.connectTo;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.app.Application;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.io.File;
@@ -17,6 +25,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,8 +33,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.robolectric.Robolectric;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowSystemClock;
+
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 
 /**
  * #1453: one device that updates an installed KeepADB. It takes the stored files of an older version
@@ -34,15 +56,27 @@ import java.util.regex.Pattern;
  *
  * <p>This runs in one JVM on synthetic data. It is no in-place update: nothing here shows that the
  * signature, the permissions, the Keystore, alarms or placed widgets survive one.
+ *
+ * <p>A death is placed between two preference writes, and every write before it counts as completed:
+ * an {@code apply()} is stored like a {@code commit()}. A real kill can also lose an {@code apply()}
+ * that has not reached the disk yet. No test here says anything about that case.
  */
 final class KeepADBUpgradeTestSupport {
     static final String FILLED = "v1.18.0/filled";
     static final String FRESH = "v1.18.0/fresh";
     static final String PENDING = "v1.18.0/pending";
+    /** Closing the fixed port and deleting its key both failed, in the boot of {@link #clock}. */
+    static final String FIXED_PORT_OPEN = "v1.18.0/fixed-port-open";
+    /** "Restart Wifi-ADB" 10 seconds ago in the same boot: the off is done, the on is owed. */
+    static final String RESTART_OWED = "v1.18.0/restart-owed";
+    /** Paired 30 seconds ago in the same boot: the off that ends the setup is owed. */
+    static final String SELF_PAIR_OWED = "v1.18.0/selfpair-owed";
     static final String OLDER = "before-1.18.0";
 
     static final String PREFS = "keepadb_prefs";
     static final String EVENTS = "keepadb_diagnostics/events";
+    /** As 1.18.0 makes them, 32 bytes in Base64; these say "synthetic-token-not-a-secret-118". */
+    static final String TOKEN = "c3ludGhldGljLXRva2VuLW5vdC1hLXNlY3JldC0xMTg";
     static final int NEVER = Integer.MAX_VALUE;
 
     /** One line of inventory.tsv. */
@@ -82,6 +116,8 @@ final class KeepADBUpgradeTestSupport {
     KeepADBFakeSettingsGateway gateway = new KeepADBFakeSettingsGateway(false);
     /** Every webhook request the app tried to send. */
     final KeepADBFakeHttpTransport network = new KeepADBFakeHttpTransport();
+    /** Every call to the fixed port's engine, which would talk to adbd; none of them succeeds. */
+    final List<String> fixedPortCalls = new ArrayList<>();
     private final Application application;
     private final List<Row> inventory = readInventory();
 
@@ -89,7 +125,8 @@ final class KeepADBUpgradeTestSupport {
         this.application = application;
         shadowOf(application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS,
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
-        Settings.Global.putInt(application.getContentResolver(), Settings.Global.BOOT_COUNT, clock.boot);
+        // Android's clock too has run since the boot; near 0 every first switch would be debounced.
+        ShadowSystemClock.advanceBy(Duration.ofMillis(clock.elapsed - SystemClock.elapsedRealtime()));
         // As in the published app; the debug build keeps a journal file instead of the events.
         KeepADBBuildFlags.setOverrideForTesting(false);
         KeepADBResetKey.setStoreForTesting(new KeepADBResetKey.Store() {
@@ -110,6 +147,7 @@ final class KeepADBUpgradeTestSupport {
         resetProcessState();
         KeepADBRegisterClient.resetForTesting();
         KeepADB.resetForTesting();
+        KeepADBFixedPort.setForTesting(null, null);
         KeepADBTimer.resetForTesting();
         KeepADBForceMode.resetForTesting();
         KeepADBRestart.setClockForTesting(null);
@@ -185,6 +223,30 @@ final class KeepADBUpgradeTestSupport {
         return changes;
     }
 
+    /** The warnings the user hid, or empty; the rest of that value changes with every look at it. */
+    String mutedWarnings() {
+        try {
+            return new JSONObject(prefs().getString(KeepADBWarningState.KEY, "{}")).optString("muted");
+        } catch (JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** The device is in this Wi-Fi. */
+    void joinWifi(String ssid, String bssid, int securityType) {
+        connectTo(application, ssid, bssid);
+        WifiInfo info = application.getSystemService(WifiManager.class).getConnectionInfo();
+        try {
+            WifiInfo.class.getMethod("setCurrentSecurityType", int.class).invoke(info, securityType);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        NetworkCapabilities wifi = ShadowNetworkCapabilities.newInstance();
+        shadowOf(wifi).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        ConnectivityManager manager = application.getSystemService(ConnectivityManager.class);
+        shadowOf(manager).setNetworkCapabilities(manager.getActiveNetwork(), wifi);
+    }
+
     // ---- Process ------------------------------------------------------------------------------------
 
     /** The complete first start of this version, see {@link #startAfterUpdate(int)}. */
@@ -193,28 +255,72 @@ final class KeepADBUpgradeTestSupport {
     }
 
     /**
-     * A new process reads the files from disk, runs the application's start and gets the broadcast
-     * of the update. It dies in place of its write number {@code writesBeforeDeath} (from 0).
+     * A new process gets the broadcast of the update. It dies in place of its write number
+     * {@code writesBeforeDeath} (from 0).
      *
      * @return how many writes it did
      */
     int startAfterUpdate(int writesBeforeDeath) {
+        return start(writesBeforeDeath, process ->
+                new BootReceiver().onReceive(process, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED)));
+    }
+
+    /**
+     * A new process because the user opens the app. Android sends the broadcast of the update once,
+     * so after a death this start has to do without it. Where the setup assistant was never closed,
+     * it comes first and the user leaves it with Back.
+     */
+    void openHome() {
+        start(NEVER, process -> {
+            boolean assistantFirst = KeepADBOnboarding.shouldAutoStart(application);
+            Activity shown = show(MainActivity.class, new Intent());
+            if (assistantFirst) {
+                if (!shown.isFinishing()) throw new AssertionError("no assistant");
+                show(OnboardingActivity.class, OnboardingActivity.autoStartIntent(application));
+                shown = show(MainActivity.class, new Intent());
+            }
+            if (shown.isFinishing()) throw new AssertionError("Home did not open");
+        });
+    }
+
+    /** The user sees {@code screen}, then goes away from it; the assistant they close with Back. */
+    private static Activity show(Class<? extends Activity> screen, Intent intent) {
+        ActivityController<? extends Activity> controller = Robolectric.buildActivity(screen, intent).setup();
+        settle();
+        if (screen == OnboardingActivity.class) controller.get().onBackPressed();
+        settle();
+        controller.pause().stop().destroy();
+        return controller.get();
+    }
+
+    /** Reads the files from disk, runs the application's start, {@code entry} and what they posted. */
+    private int start(int writesBeforeDeath, Consumer<Context> entry) {
         for (String store : stores()) {
             // Waits for the writes the last process still had under way.
             prefs(store).edit().commit();
             replaceFile(store, fileOf(store));
         }
+        // What the last process had posted died with it.
+        shadowOf(Looper.getMainLooper().getQueue()).reset();
         resetProcessState();
         UpdatedApplication process = new UpdatedApplication(application, writesBeforeDeath);
         try {
             process.onCreate();
-            new BootReceiver().onReceive(process, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED));
+            entry.accept(process);
+            settle();
         } catch (ProcessDeath expected) {
             // The next start finds what was stored up to here.
+        }
+        if (process.dead != (writesBeforeDeath != NEVER)) {
+            throw new AssertionError("no death before write " + writesBeforeDeath);
         }
         joinResetKeyThread();
         process.ended = true;
         return process.writes;
+    }
+
+    static void settle() {
+        ShadowLooper.idleMainLooper(5L, TimeUnit.SECONDS);
     }
 
     /** Which services the starts asked for since the last {@link #install}. */
@@ -227,12 +333,18 @@ final class KeepADBUpgradeTestSupport {
     }
 
     private void resetProcessState() {
+        Settings.Global.putInt(application.getContentResolver(), Settings.Global.BOOT_COUNT, clock.boot);
+        KeepADBOnboarding.setAutoStartEnabledForTesting(true); // the suite's rule switches it off
+        KeepADBAutomation.resetFloodStateForTesting();
+        KeepADBFixedPort.setForTesting(fixedPortEngine, Runnable::run);
         KeepADBTimer.resetForTesting();
         KeepADBForceMode.resetForTesting();
         KeepADBEndpointCoordinator.resetForTesting();
         KeepADBEndpoint.resetForTesting();
         KeepADBRegisterClient.resetForTesting();
         KeepADBRegisterClient.setHttpTransport(network);
+        // Its own clock, after the reset of the client, which also resets the alert.
+        KeepADBWebhookAlert.setNowForTesting(clock.wall);
         KeepADBNetwork.resetForTesting();
         KeepADBNetworkTrustPrompt.resetForTesting();
         KeepADBService.resetStartPendingForTests();
@@ -252,6 +364,31 @@ final class KeepADBUpgradeTestSupport {
             public void later(long delayMs, Runnable task) {}
         });
     }
+
+    private final KeepADBFixedPort.Engine fixedPortEngine = new KeepADBFixedPort.Engine() {
+        @Override
+        public FixedPortResult activate(Context app, int port, BooleanSupplier allowed) {
+            fixedPortCalls.add("activate " + port);
+            return FixedPortResult.activationFailed(port, FixedPortResult.Reason.NOT_ALLOWED);
+        }
+
+        @Override
+        public FixedPortResult teardown(Context app, int port) {
+            fixedPortCalls.add("teardown " + port);
+            return FixedPortResult.teardownFailed(port, FixedPortResult.Reason.STILL_OPEN);
+        }
+
+        /** As with a key, which is still there after a failed deletion: no traffic, no answer. */
+        @Override
+        public FixedPortResult recheckWithoutKey(Context app, int port) {
+            return null;
+        }
+
+        @Override
+        public void deleteKey() {
+            fixedPortCalls.add("deleteKey");
+        }
+    };
 
     private static void joinResetKeyThread() {
         for (Thread thread : Thread.getAllStackTraces().keySet()) {
