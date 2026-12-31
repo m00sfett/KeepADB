@@ -76,7 +76,8 @@ public class KeepADBSettingsSearchTest {
             super.onCreate(state);
             overview = new View(this);
             overview.setMinimumHeight(2000);
-            search = new KeepADBSettingsSearch(this, CATALOG, overview, e -> opened.add(e.id));
+            search = new KeepADBSettingsSearch(this, CATALOG, overview,
+                    (entry, row) -> opened.add(entry.id));
             LinearLayout column = new LinearLayout(this);
             column.setOrientation(LinearLayout.VERTICAL);
             column.addView(search);
@@ -197,6 +198,17 @@ public class KeepADBSettingsSearchTest {
         rows().get(0).performClick(); // nobody refreshed: the state at the tap counts
         assertEquals(List.of("a.parent", "a.lock", "b.child"), opened);
         assertEquals(List.of("Paste"), results());
+    }
+
+    /** S-4: Back finds the row that was used, not the prerequisite it led to. */
+    @Test
+    public void backNavigationCanIdentifyTheOriginalResultEvenWhenItOpensAPrerequisite() {
+        type("paste");
+        KeepADBValueRow row = rows().get(0);
+        row.performClick();
+        assertEquals(List.of("a.parent"), opened);
+        assertEquals("search:b.child", row.getTag());
+        assertSame(row, page.scroll.findViewWithTag("search:b.child"));
     }
 
     @Test
