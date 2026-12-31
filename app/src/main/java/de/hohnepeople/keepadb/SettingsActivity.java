@@ -30,7 +30,7 @@ import de.hohnepeople.keepadb.ui.KeepADBValueRow;
 public class SettingsActivity extends Activity implements SettingsNavigation.Host {
     /**
      * #763: opens the Keep-Alive page at the force mode. Only a notification of an older version
-     * still carries it; current senders go through {@link ProtectionActivity#forceIntent}.
+     * still carries it.
      */
     public static final String EXTRA_FOCUS_FORCE = "focus_force";
     /**

@@ -25,7 +25,7 @@ import android.widget.ScrollView;
 public class ProtectionActivity extends Activity {
     /** #1186: one instance, so onPause() clears exactly what onResume() set. */
     private final Runnable refreshListener = this::refresh;
-    /** #763: forwarded to the force mode on the Keep-Alive page (#1441). */
+    /** #763: forwarded to the force mode on the Keep-Alive page (#1441), before anything is drawn. */
     public static final String EXTRA_FOCUS_FORCE = "focus_protection_force";
     /**
      * The protection level section, scrolled into view with the stored level focused (#801: the
@@ -63,6 +63,14 @@ public class ProtectionActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (getIntent().hasExtra(EXTRA_FOCUS_FORCE)) {
+            // This page is gone right away, so the Settings below it count as the top and are reused.
+            startActivity(SettingsActivity.entryIntent(this, "keep_alive.force").addFlags(
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP));
+            // Back then returns to where the user came from, not to this page.
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_protection);
         KeepADBWindowInsets.apply(
                 getWindow(),
@@ -105,12 +113,6 @@ public class ProtectionActivity extends Activity {
         KeepADBForceMode.setStateListener(refreshListener);
         refresh();
 
-        if (consumeFocus(EXTRA_FOCUS_FORCE)) {
-            startActivity(SettingsActivity.entryIntent(this, "keep_alive.force"));
-            // Back then returns to where the user came from, not to this page.
-            finish();
-            return;
-        }
         if (consumeFocus(EXTRA_FOCUS_LEVEL)) {
             focusLevel();
         }
@@ -148,7 +150,7 @@ public class ProtectionActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        networkCard.destroy();
+        if (networkCard != null) networkCard.destroy(); // null after the forwarding in onCreate
         super.onDestroy();
     }
 

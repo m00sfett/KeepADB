@@ -422,7 +422,7 @@ public class KeepADBForceDialogTest {
     @Test
     public void theForceIntentOpensTheKeepAlivePageAtTheForceRow() {
         ProtectionActivity forwarding = Robolectric.buildActivity(
-                ProtectionActivity.class, ProtectionActivity.forceIntent(context)).setup().get();
+                ProtectionActivity.class, ProtectionActivity.forceIntent(context)).create().get();
         assertTrue(forwarding.isFinishing());
         Intent forwarded = org.robolectric.Shadows.shadowOf(forwarding).getNextStartedActivity();
         SettingsActivity activity =

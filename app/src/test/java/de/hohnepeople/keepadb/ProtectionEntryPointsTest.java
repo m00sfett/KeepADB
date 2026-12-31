@@ -112,12 +112,12 @@ public class ProtectionEntryPointsTest {
 
     @Test
     public void theForceExtraLeadsToTheButtonThatFitsTheState() {
-        assertForceFocused(start(ProtectionActivity.forceIntent(context)));
+        assertForwardsToForce(ProtectionActivity.forceIntent(context));
         assertForceFocused(new Intent(context, SettingsActivity.class)
                 .putExtra(SettingsActivity.EXTRA_FOCUS_FORCE, true));
 
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
-        assertForceFocused(start(ProtectionActivity.forceIntent(context)));
+        assertForwardsToForce(ProtectionActivity.forceIntent(context));
     }
 
     // --- the senders ------------------------------------------------------------------------------------
@@ -156,11 +156,30 @@ public class ProtectionEntryPointsTest {
 
     @Test
     public void theForceExpiryNoticeLeadsToTheForceRow() {
-        assertOpensPage(KeepADBForceNotice.focusForceIntent(context),
-                ProtectionActivity.EXTRA_FOCUS_FORCE);
-        assertTrue("A notification starts it in a task of its own",
-                (KeepADBForceNotice.focusForceIntent(context).getFlags()
-                        & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        Intent tap = KeepADBForceNotice.focusForceIntent(context);
+        assertEquals("No detour over the Protection page", SettingsActivity.class.getName(),
+                tap.getComponent().getClassName());
+        assertEquals("keep_alive.force", SettingsNavigation.destination(tap));
+        assertEquals("A notification needs a task, and reuses an open page",
+                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP, tap.getFlags());
+        assertForceFocused(tap);
+    }
+
+    /** A notification of an older version still leads to the Protection page. */
+    @Test
+    public void theFormerForceIntentIsForwardedBeforeThePageIsBuilt() {
+        ActivityController<ProtectionActivity> controller = Robolectric.buildActivity(
+                ProtectionActivity.class, ProtectionActivity.forceIntent(context)).create();
+        ProtectionActivity page = controller.get();
+        assertTrue(page.isFinishing());
+        assertNull("Nothing is drawn", page.findViewById(R.id.protection_scroll));
+        Intent forwarded = shadowOf(page).getNextStartedActivity();
+        assertEquals(SettingsActivity.class.getName(), forwarded.getComponent().getClassName());
+        assertEquals("keep_alive.force", SettingsNavigation.destination(forwarded));
+        assertEquals("Reuses the Settings below this page",
+                Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP,
+                forwarded.getFlags());
+        controller.destroy(); // Android goes straight there after finish() in onCreate
     }
 
     @Test
@@ -285,14 +304,16 @@ public class ProtectionEntryPointsTest {
             assertEquals("Section extra " + extra, extra.equals(expectedExtra),
                     intent.getBooleanExtra(extra, false));
         }
+        if (ProtectionActivity.EXTRA_FOCUS_FORCE.equals(expectedExtra)) {
+            assertForwardsToForce(intent);
+            return;
+        }
         ActivityController<ProtectionActivity> controller =
                 Robolectric.buildActivity(ProtectionActivity.class, intent).setup();
         ShadowLooper.idleMainLooper();
         ProtectionActivity page = controller.get();
         if (ProtectionActivity.EXTRA_FOCUS_LEVEL.equals(expectedExtra)) {
             assertTrue("The level is focused", storedLevelCard(page).hasFocus());
-        } else if (ProtectionActivity.EXTRA_FOCUS_FORCE.equals(expectedExtra)) {
-            assertForceFocused(page);
         } else if (focused != 0) {
             assertTrue("The section is focused", page.findViewById(focused).isFocused());
         } else {
@@ -301,10 +322,16 @@ public class ProtectionEntryPointsTest {
         controller.pause().stop().destroy();
     }
 
-    /** #1441: the page hands over to the force mode on the Keep-Alive page and is gone itself. */
-    private void assertForceFocused(ProtectionActivity page) {
-        assertTrue(page.isFinishing());
-        assertForceFocused(shadowOf(page).getNextStartedActivity());
+    /**
+     * #1441: the page hands over to the force mode on the Keep-Alive page and is gone itself:
+     * after finish() in onCreate Android goes straight to onDestroy.
+     */
+    private void assertForwardsToForce(Intent intent) {
+        ActivityController<ProtectionActivity> controller =
+                Robolectric.buildActivity(ProtectionActivity.class, intent).create();
+        assertTrue(controller.get().isFinishing());
+        assertForceFocused(shadowOf(controller.get()).getNextStartedActivity());
+        controller.destroy();
     }
 
     private void assertForceFocused(Intent intent) {

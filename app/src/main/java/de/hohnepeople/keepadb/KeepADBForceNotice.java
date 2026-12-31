@@ -153,10 +153,10 @@ final class KeepADBForceNotice {
         if (manager != null) manager.cancel(NOTIFICATION_ID);
     }
 
-    /** Tap target of the notice: the force row of the Protection page (#959), in view. */
+    /** Tap target of the notice: the force row of the Keep-Alive page (#1441); reuses an open one. */
     static Intent focusForceIntent(Context context) {
-        return ProtectionActivity.forceIntent(context)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return SettingsActivity.entryIntent(context, "keep_alive.force")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
     /**

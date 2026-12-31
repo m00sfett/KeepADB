@@ -673,6 +673,24 @@ public class SettingsOverviewTest {
         assertTrue("scrolled to it", scroller(activity).getScrollY() > 0);
     }
 
+    /** #763: the notice of an ended force mode reuses the open Settings. */
+    @Test
+    public void theForceNoticeLeadsAnOpenPageToTheButtonThatFitsTheState() {
+        SettingsActivity activity = open();
+        activity.openTopic("webhook");
+        ShadowLooper.idleMainLooper();
+        deliver(KeepADBForceNotice.focusForceIntent(app));
+        assertNull("no second screen", shadowOf(activity).getNextStartedActivity());
+        assertEquals("keep_alive", activity.currentTopic());
+        assertTrue(activity.findViewById(R.id.settings_force_activate).isFocused());
+        back(activity);
+        assertEquals("webhook", activity.currentTopic());
+
+        assertTrue(KeepADBForceMode.activate(app, KeepADBForceMode.Span.HOUR_1, false));
+        deliver(KeepADBForceNotice.focusForceIntent(app));
+        assertTrue(activity.findViewById(R.id.settings_force_end).isFocused());
+    }
+
     /** Back means the row that was tapped, not the control the page was opened for. */
     @Test
     public void aRowTappedBeforeTheTargetWasShownIsTheOneBackFocuses() {
