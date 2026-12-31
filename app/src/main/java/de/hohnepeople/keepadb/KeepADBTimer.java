@@ -79,6 +79,11 @@ final class KeepADBTimer {
      * up to {@link #SHUTDOWN_RETRY_MAX_MS}.
      */
     static final String KEY_SHUTDOWN_PENDING = "timer_shutdown_pending";
+    /**
+     * #1446: the source of the off that left {@link #KEY_SHUTDOWN_PENDING}; absent for one still
+     * outstanding from an older version. Only names who switched off, decides nothing.
+     */
+    static final String KEY_SHUTDOWN_OWNER = "timer_shutdown_owner";
     /** #1178: consecutive failed/unconfirmed shutdown retries, cleared when settled or reset. */
     static final String KEY_SHUTDOWN_RETRY_COUNT = "timer_shutdown_retry_count";
     /** Initial retry delay of a pending off when no other driver runs (1 min -> 2, 4, ..., 60 min). */
@@ -225,6 +230,11 @@ final class KeepADBTimer {
     /** Whether an end's switch-off is still outstanding ({@link #KEY_SHUTDOWN_PENDING}). Pure. */
     static boolean isShutdownPending(Context context) {
         return context != null && prefs(context).getBoolean(KEY_SHUTDOWN_PENDING, false);
+    }
+
+    /** #1446: whose off is outstanding: a manual source, or the timer's own expiry. Pure. */
+    static String shutdownOwner(Context context) {
+        return prefs(context).getString(KEY_SHUTDOWN_OWNER, null);
     }
 
     // ---- Transitions --------------------------------------------------------------------------------
@@ -454,8 +464,15 @@ final class KeepADBTimer {
     static void onManualToggle(Context context, boolean on, String source) {
         if (context == null) return;
         Context app = context.getApplicationContext();
-        if (KeepADB.SOURCE_TIMER.equals(source) || readState(app) == null) return;
-        if (finishIfExpired(app)) return;
+        if (KeepADB.SOURCE_TIMER.equals(source)) return;
+        if (readState(app) == null) {
+            if (!on) takeOverShutdown(app, source);
+            return;
+        }
+        if (finishIfExpired(app)) {
+            if (!on) takeOverShutdown(app, source);
+            return;
+        }
         boolean cleared;
         synchronized (LOCK) {
             if (readState(app) == null) return;
@@ -463,7 +480,8 @@ final class KeepADBTimer {
             // Codex review: a manual off that then fails must not leave Wifi-ADB on without the
             // timer that would have ended it; the off stays an obligation until it is seen.
             if (!on) {
-                editor.putBoolean(KEY_SHUTDOWN_PENDING, true).remove(KEY_SHUTDOWN_RETRY_COUNT);
+                editor.putBoolean(KEY_SHUTDOWN_PENDING, true).remove(KEY_SHUTDOWN_RETRY_COUNT)
+                        .putString(KEY_SHUTDOWN_OWNER, source);
             }
             cleared = editor.commit();
         }
@@ -472,6 +490,15 @@ final class KeepADBTimer {
         KeepADBDiagnostics.event(app, "timer", source, "ended",
                 on ? "manual_on_without_timer" : "manual_off");
         refreshSurfaces(app, false);
+    }
+
+    /** #1446: the newest explicit off owns an off that is still outstanding. */
+    private static void takeOverShutdown(Context app, String source) {
+        synchronized (LOCK) {
+            if (isShutdownPending(app)) {
+                prefs(app).edit().putString(KEY_SHUTDOWN_OWNER, source).commit();
+            }
+        }
     }
 
     /**
@@ -489,7 +516,7 @@ final class KeepADBTimer {
             SharedPreferences preferences = prefs(app);
             if (preferences.getString(KEY_STATE, null) == null) return;
             retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
-                    .remove(KEY_SHUTDOWN_RETRY_COUNT)
+                    .remove(KEY_SHUTDOWN_RETRY_COUNT).remove(KEY_SHUTDOWN_OWNER)
                     .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
         }
         if (!retired) return;
@@ -535,6 +562,7 @@ final class KeepADBTimer {
                             .putBoolean(KEY_NOTICE_PENDING, true)
                             .putBoolean(KEY_SHUTDOWN_PENDING, true)
                             .remove(KEY_SHUTDOWN_RETRY_COUNT)
+                            .putString(KEY_SHUTDOWN_OWNER, KeepADB.SOURCE_TIMER_EXPIRY)
                             .putBoolean(KeepADBPreferences.KEY_LAST_DESIRED_ON, false);
                     if (reason != null) {
                         ended.putString(KEY_NOTICE_REASON, reason);
@@ -660,7 +688,7 @@ final class KeepADBTimer {
                     || preferences.getBoolean(KEY_NOTICE_PENDING, false)
                     || preferences.contains(KEY_SHUTDOWN_RETRY_COUNT)) {
                 preferences.edit().remove(KEY_SHUTDOWN_PENDING)
-                        .remove(KEY_SHUTDOWN_RETRY_COUNT)
+                        .remove(KEY_SHUTDOWN_RETRY_COUNT).remove(KEY_SHUTDOWN_OWNER)
                         .remove(KEY_NOTICE_PENDING)
                         .remove(KEY_NOTICE_REASON).commit();
             }
@@ -673,7 +701,7 @@ final class KeepADBTimer {
             if (preferences.getBoolean(KEY_SHUTDOWN_PENDING, false)
                     || preferences.contains(KEY_SHUTDOWN_RETRY_COUNT)) {
                 preferences.edit().remove(KEY_SHUTDOWN_PENDING)
-                        .remove(KEY_SHUTDOWN_RETRY_COUNT).commit();
+                        .remove(KEY_SHUTDOWN_RETRY_COUNT).remove(KEY_SHUTDOWN_OWNER).commit();
             }
         }
     }

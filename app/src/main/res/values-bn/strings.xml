@@ -28,9 +28,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">সংযোগ বিচ্ছিন্ন হলে, নেটওয়ার্ক বদলালে বা রিবুট হলে স্বয়ংক্রিয়ভাবে পুনরায় যুক্ত হয়</string>
     <string name="tile_state_off">বন্ধ</string>
-    <string name="tile_state_disconnected">বিচ্ছিন্ন</string>
+    <string name="tile_state_disconnected">ঠিকানা নেই</string>
     <string name="tile_state_searching">খোঁজা হচ্ছে…</string>
-    <string name="tile_state_connected">যুক্ত</string>
+    <string name="tile_state_connected">প্রস্তুত</string>
     <string name="endpoint_port_only">পোর্ট %1$d</string>
     <string name="tile_state_permission_missing">অনুমতি নেই</string>
     <string name="tile_permission_error">%1$s: অনুমতি নেই (pm grant প্রয়োজন)</string>
@@ -323,6 +323,9 @@
     <string name="status_on_no_wifi_system">Android Wi-Fi ছাড়াও Wifi-ADB চালু রাখে, তবে কিছু যুক্ত হতে পারে না। যে Wi-Fi এ আপনি স্থায়ীভাবে Wifi-ADB অনুমোদন করেছেন সেখানে Android এটি নিজেই আবার চালু করে।</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive এখানে বন্ধ থাকে: Wi-Fi বিশ্বস্ত নয়</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive এখানে বন্ধ থাকে: Wi-Fi ব্লক করা আছে</string>
+    <string name="home_reason_ended_timer">টাইমার বন্ধ করেছে</string>
+    <string name="home_reason_ended_automation">অটোমেশন বন্ধ করেছে</string>
+    <string name="home_reason_ended_network_protection">নেটওয়ার্ক সুরক্ষা বন্ধ করেছে</string>
     <string name="home_action_networks">Wi-Fi নেটওয়ার্ক</string>
     <string name="home_action_retry">আবার চেষ্টা করুন</string>
     <string name="home_reason_details_action">বিবরণ দেখুন</string>

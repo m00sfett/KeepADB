@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">adb pair コマンドをコピー</string>
     <string name="status_permission_missing">システム権限がありません</string>
     <string name="tile_state_off">オフ</string>
-    <string name="tile_state_disconnected">未接続</string>
+    <string name="tile_state_disconnected">アドレスなし</string>
     <string name="tile_state_searching">検索中…</string>
-    <string name="tile_state_connected">接続済み</string>
+    <string name="tile_state_connected">準備完了</string>
     <string name="endpoint_port_only">ポート %1$d</string>
     <string name="tile_state_permission_missing">権限がありません</string>
     <string name="settings_section_version">バージョン</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Wi-Fi がなくても Android は Wifi-ADB をオンのままにしますが、接続はできません。Wifi-ADB を常に許可した Wi-Fi では、Android が自動的に再開します。</string>
     <string name="home_reason_stays_off_untrusted">ここでは Keep-Alive はオフのまま:Wi-Fi は信頼されていません</string>
     <string name="home_reason_stays_off_blocked">ここでは Keep-Alive はオフのまま:Wi-Fi はブロックされています</string>
+    <string name="home_reason_ended_timer">タイマーによりオフ</string>
+    <string name="home_reason_ended_automation">自動化によりオフ</string>
+    <string name="home_reason_ended_network_protection">ネットワーク保護によりオフ</string>
     <string name="home_action_networks">Wi-Fiネットワーク</string>
     <string name="home_action_retry">再試行</string>
     <string name="home_reason_details_action">詳細を表示</string>

@@ -102,6 +102,10 @@ public class KeepADBWidgetRefreshJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         // #1068: an off made anywhere ends the active profile switch (a preference write only).
         KeepADBProfiles.reconcile(this);
+        // #1446: likewise an "on" made anywhere ends the reason of the last off.
+        KeepADB.dropSessionEndWhileOn(this);
+        // #1445: without the service nobody else sees an off made in Android's settings.
+        KeepADBEndpointCoordinator.forgetEndpointWhileOff(this);
         // Read-only: widgets and tiles are drawn from the projection, nothing is sent or discovered.
         KeepADBWidget.refreshAllState(this);
         KeepADBTileService.requestRefresh(this);

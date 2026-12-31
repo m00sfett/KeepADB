@@ -28,9 +28,9 @@
     <string name="keep_alive_toggle">Keep-Alive</string>
     <string name="keep_alive_subtext">کنکشن منقطع ہونے، نیٹ ورک بدلنے یا ری اسٹارٹ ہونے پر خودکار طور پر دوبارہ جڑیں</string>
     <string name="tile_state_off">آف</string>
-    <string name="tile_state_disconnected">منقطع</string>
+    <string name="tile_state_disconnected">کوئی پتہ نہیں</string>
     <string name="tile_state_searching">تلاش جاری ہے…</string>
-    <string name="tile_state_connected">منسلک</string>
+    <string name="tile_state_connected">تیار</string>
     <string name="endpoint_port_only">پورٹ %1$d</string>
     <string name="tile_state_permission_missing">اجازت نہیں ہے</string>
     <string name="tile_permission_error">%1$s: اجازت نہیں ہے (pm grant درکار ہے)</string>
@@ -323,6 +323,9 @@
     <string name="status_on_no_wifi_system">Android Wi-Fi کے بغیر بھی Wifi-ADB کو آن رکھتا ہے، لیکن کوئی چیز منسلک نہیں ہو سکتی۔ جس Wi-Fi پر آپ نے Wifi-ADB کو مستقل اجازت دی ہے، وہاں Android اسے خود دوبارہ شروع کر دیتا ہے۔</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive یہاں آف ہی رہتا ہے: Wi-Fi قابلِ اعتماد نہیں</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive یہاں آف ہی رہتا ہے: Wi-Fi مسدود ہے</string>
+    <string name="home_reason_ended_timer">ٹائمر نے بند کیا</string>
+    <string name="home_reason_ended_automation">آٹومیشن نے بند کیا</string>
+    <string name="home_reason_ended_network_protection">نیٹ ورک تحفظ نے بند کیا</string>
     <string name="home_action_networks">Wi-Fi نیٹ ورکس</string>
     <string name="home_action_retry">دوبارہ کوشش کریں</string>
     <string name="home_reason_details_action">تفصیلات دکھائیں</string>

@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">adb pair कमांड कॉपी करें</string>
     <string name="status_permission_missing">सिस्टम अनुमति नहीं है</string>
     <string name="tile_state_off">बंद</string>
-    <string name="tile_state_disconnected">कनेक्ट नहीं है</string>
+    <string name="tile_state_disconnected">कोई ADB पता नहीं</string>
     <string name="tile_state_searching">खोज रहा है…</string>
-    <string name="tile_state_connected">कनेक्ट है</string>
+    <string name="tile_state_connected">तैयार</string>
     <string name="endpoint_port_only">पोर्ट %1$d</string>
     <string name="tile_state_permission_missing">अनुमति नहीं है</string>
     <string name="settings_section_version">संस्करण</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Wi-Fi के बिना भी Android, Wifi-ADB को चालू रखता है, लेकिन कुछ भी कनेक्ट नहीं हो सकता। जिस Wi-Fi पर आपने Wifi-ADB को स्थायी रूप से अनुमति दी है, वहाँ Android उसे अपने आप फिर से शुरू करता है।</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive यहाँ बंद रहेगा: Wi-Fi भरोसेमंद नहीं है</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive यहाँ बंद रहेगा: Wi-Fi ब्लॉक है</string>
+    <string name="home_reason_ended_timer">टाइमर ने बंद किया</string>
+    <string name="home_reason_ended_automation">ऑटोमेशन ने बंद किया</string>
+    <string name="home_reason_ended_network_protection">नेटवर्क सुरक्षा ने बंद किया</string>
     <string name="home_action_networks">Wi-Fi नेटवर्क</string>
     <string name="home_action_retry">फिर कोशिश करें</string>
     <string name="home_reason_details_action">विवरण दिखाएँ</string>

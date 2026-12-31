@@ -192,4 +192,36 @@ public class KeepADBHomeStatusTest {
         assertTrue(paused.hasReason() && paused.hasExplanation());
         assertFalse(of(KeepADB.State.OFF).hasReason());
     }
+
+    private static Model ended(KeepADB.State state, boolean pending, KeepAliveWaitingDetail waiting,
+            Network network, KeepADBSessionEnd.Reason reason) {
+        return KeepADBHomeStatus.of(state, pending, waiting, network, true, false, reason);
+    }
+
+    /** #1446: off names what switched it off when it was not the user. */
+    @Test
+    public void offNamesTheTimerTheAutomationOrTheNetworkProtection() {
+        for (KeepADBSessionEnd.Reason reason : KeepADBSessionEnd.Reason.values()) {
+            assertModel(ended(KeepADB.State.OFF, false, null, Network.NONE, reason),
+                    R.string.home_state_off, reason.textRes, 0, Action.NONE);
+        }
+        assertModel(ended(KeepADB.State.OFF, false, null, Network.NONE, null),
+                R.string.home_state_off, 0, 0, Action.NONE);
+    }
+
+    /** #1446: an old end never covers a current block, a pending toggle or a running session. */
+    @Test
+    public void anEndReasonNeverReplacesTheCurrentSituation() {
+        KeepADBSessionEnd.Reason old = KeepADBSessionEnd.Reason.TIMER;
+        assertModel(ended(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
+                        KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK, Network.BLOCKED, old),
+                R.string.home_state_off, R.string.home_reason_blocked,
+                R.string.status_off_keep_alive_blocked_by_user, Action.NETWORKS);
+        assertModel(ended(KeepADB.State.OFF, true, null, Network.NONE, old),
+                R.string.status_pending, 0, 0, Action.NONE);
+        assertModel(ended(KeepADB.State.PERMISSION_MISSING, false, null, Network.NONE, old),
+                R.string.home_state_setup, R.string.home_reason_permission, 0, Action.SETUP_ASSISTANT);
+        assertModel(ended(KeepADB.State.ENABLED_CONNECTED, false, null, Network.NONE, old),
+                R.string.home_state_on, 0, 0, Action.NONE);
+    }
 }

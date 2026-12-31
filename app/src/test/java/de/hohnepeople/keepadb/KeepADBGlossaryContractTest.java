@@ -157,7 +157,9 @@ public class KeepADBGlossaryContractTest {
         Map<String, String> english = strings("");
         assertFalse(english.containsKey("status_on"));
         assertFalse(english.containsKey("status_enabled_disconnected"));
-        for (String key : new String[] {"home_state_on", "home_state_off", "home_reason_no_wifi"}) {
+        for (String key : new String[] {"home_state_on", "home_state_off", "home_reason_no_wifi",
+                // #1445: the tile and the widgets know the phone's own address, not a computer.
+                "tile_state_connected", "tile_state_disconnected"}) {
             String value = english.get(key);
             assertFalse(key + ": " + value, value.contains("onnected"));
         }

@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">复制 adb pair 命令</string>
     <string name="status_permission_missing">缺少系统权限</string>
     <string name="tile_state_off">关闭</string>
-    <string name="tile_state_disconnected">未连接</string>
+    <string name="tile_state_disconnected">无地址</string>
     <string name="tile_state_searching">搜索中…</string>
-    <string name="tile_state_connected">已连接</string>
+    <string name="tile_state_connected">已就绪</string>
     <string name="endpoint_port_only">端口 %1$d</string>
     <string name="tile_state_permission_missing">缺少权限</string>
     <string name="settings_section_version">版本</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">没有 Wi-Fi 时 Android 仍保持 Wifi-ADB 开启，但无法连接。在你已永久允许 Wifi-ADB 的 Wi-Fi 上，Android 会自行重新启动它。</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive 在此保持关闭：Wi-Fi 未信任</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive 在此保持关闭：Wi-Fi 已被拦截</string>
+    <string name="home_reason_ended_timer">已由定时器关闭</string>
+    <string name="home_reason_ended_automation">已由自动化关闭</string>
+    <string name="home_reason_ended_network_protection">已由网络保护关闭</string>
     <string name="home_action_networks">Wi-Fi 网络</string>
     <string name="home_action_retry">重试</string>
     <string name="home_reason_details_action">显示详情</string>

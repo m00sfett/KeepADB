@@ -214,9 +214,9 @@
     <string name="connect_help_copy_pair">Скопіювати команду adb pair</string>
     <string name="status_permission_missing">Немає системного дозволу</string>
     <string name="tile_state_off">Вимкнено</string>
-    <string name="tile_state_disconnected">Не підключено</string>
+    <string name="tile_state_disconnected">Немає адреси</string>
     <string name="tile_state_searching">Пошук…</string>
-    <string name="tile_state_connected">Підключено</string>
+    <string name="tile_state_connected">Готово</string>
     <string name="endpoint_port_only">Порт %1$d</string>
     <string name="tile_state_permission_missing">Немає дозволу</string>
     <string name="settings_section_version">Версія</string>
@@ -315,6 +315,9 @@
     <string name="status_on_no_wifi_system">Android залишає Wifi-ADB увімкненим без Wi-Fi, але підключитися неможливо. У мережі Wi-Fi, де ви дозволили Wifi-ADB назавжди, Android сам знову запустить його.</string>
     <string name="home_reason_stays_off_untrusted">Keep-Alive тут не ввімкнеться: мережа Wi-Fi не довірена</string>
     <string name="home_reason_stays_off_blocked">Keep-Alive тут не ввімкнеться: мережа Wi-Fi заблокована</string>
+    <string name="home_reason_ended_timer">Вимкнено таймером</string>
+    <string name="home_reason_ended_automation">Вимкнено автоматизацією</string>
+    <string name="home_reason_ended_network_protection">Вимкнено захистом мережі</string>
     <string name="home_action_networks">Мережі Wi-Fi</string>
     <string name="home_action_retry">Повторити</string>
     <string name="home_reason_details_action">Показати докладніше</string>

@@ -124,7 +124,7 @@ public class KeepADBRecoveryBackoffSchedulingTest {
         scheduler.advanceBy(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
         assertTrue(KeepADB.isAutomaticEnableBackoffBlocked());
 
-        KeepADB.noteObservedEnabled();
+        KeepADB.noteObservedEnabled(ctx);
 
         assertFalse("an 'on' observed outside our own attempt is a real trigger",
                 KeepADB.isAutomaticEnableBackoffBlocked());
@@ -138,7 +138,7 @@ public class KeepADBRecoveryBackoffSchedulingTest {
 
         // This is precisely what the ContentObserver sees when our accepted write momentarily
         // flips the value on before the system reverts it.
-        KeepADB.noteObservedEnabled();
+        KeepADB.noteObservedEnabled(ctx);
 
         assertTrue("our own transient 'on' must not clear the block it just engaged",
                 KeepADB.isAutomaticEnableBackoffBlocked());
