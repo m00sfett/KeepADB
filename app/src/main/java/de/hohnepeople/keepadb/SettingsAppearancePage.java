@@ -1,0 +1,78 @@
+package de.hohnepeople.keepadb;
+
+import android.app.AlertDialog;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Switch;
+
+import de.hohnepeople.keepadb.ui.KeepADBChoiceGroup;
+import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
+
+/** #1441: the Appearance topic: theme, language and the display while the app is open. */
+final class SettingsAppearancePage extends SettingsPage {
+    private final View languageButton;
+    private final Switch keepDisplayOnToggle;
+    /** #672: the language selection dialog, if showing. */
+    private AlertDialog activeLanguageDialog;
+
+    SettingsAppearancePage(SettingsActivity activity) {
+        super(activity);
+        // #942: the language button replaces the overflow menu whose only entry was Language.
+        languageButton = activity.findViewById(R.id.btn_settings_language);
+        languageButton.setOnClickListener(v -> showLanguageDialog());
+        keepDisplayOnToggle = activity.findViewById(R.id.settings_keep_display_on_toggle);
+        keepDisplayOnToggle.setOnClickListener(v -> KeepADBPreferences.setKeepDisplayOnEnabled(
+                activity, keepDisplayOnToggle.isChecked()));
+        bindThemeChoice();
+    }
+
+    @Override
+    void refresh() {
+        languageButton.setContentDescription(activity.getString(
+                R.string.settings_language_accessibility, KeepADBLocaleHelper.getLanguageDisplayName(
+                        activity, KeepADBLocaleHelper.getSelectedLanguageTag(activity))));
+        keepDisplayOnToggle.setChecked(KeepADBPreferences.isKeepDisplayOnEnabled(activity));
+    }
+
+    @Override
+    void save(Bundle outState) {
+        outState.putBoolean(SettingsActivity.STATE_LANGUAGE_SELECTION_SHOWING,
+                activeLanguageDialog != null && activeLanguageDialog.isShowing());
+    }
+
+    @Override
+    void restore(Bundle savedState) {
+        if (savedState.getBoolean(SettingsActivity.STATE_LANGUAGE_SELECTION_SHOWING, false)) {
+            showLanguageDialog();
+        }
+    }
+
+    @Override
+    void destroy() {
+        if (activeLanguageDialog != null) activeLanguageDialog.dismiss();
+        activeLanguageDialog = null;
+    }
+
+    private void showLanguageDialog() {
+        if (activeLanguageDialog != null && activeLanguageDialog.isShowing()) return;
+        AlertDialog picker = KeepADBLanguagePicker.create(activity);
+        activeLanguageDialog = picker;
+        picker.setOnDismissListener(d -> {
+            if (activeLanguageDialog == d) activeLanguageDialog = null;
+        });
+        picker.show();
+    }
+
+    /** #1464: the look of the app; a choice applies at once. */
+    private void bindThemeChoice() {
+        KeepADBChoiceGroup choice = activity.findViewById(R.id.settings_theme_choice);
+        choice.addChoice(R.id.theme_system, activity.getText(R.string.settings_theme_system));
+        choice.addChoice(R.id.theme_light, activity.getText(R.string.settings_theme_light));
+        choice.addChoice(R.id.theme_dark, activity.getText(R.string.settings_theme_dark));
+        KeepADBThemeMode mode = KeepADBPreferences.getThemeMode(activity);
+        choice.bind(mode == KeepADBThemeMode.LIGHT ? R.id.theme_light
+                : mode == KeepADBThemeMode.DARK ? R.id.theme_dark : R.id.theme_system,
+                id -> KeepADBTheme.select(activity, id == R.id.theme_light ? KeepADBThemeMode.LIGHT
+                        : id == R.id.theme_dark ? KeepADBThemeMode.DARK : KeepADBThemeMode.SYSTEM));
+    }
+}

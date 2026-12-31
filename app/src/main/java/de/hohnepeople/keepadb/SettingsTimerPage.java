@@ -1,0 +1,64 @@
+package de.hohnepeople.keepadb;
+
+import android.app.AlertDialog;
+import android.widget.TextView;
+
+/** #1441: the Timer topic: the preselected duration (#1000). */
+final class SettingsTimerPage extends SettingsPage {
+    /** #1047: the default-duration choice, dismissed with the activity so it cannot leak. */
+    private AlertDialog activeDefaultDialog;
+
+    SettingsTimerPage(SettingsActivity activity) {
+        super(activity);
+        activity.findViewById(R.id.settings_timer_default_row)
+                .setOnClickListener(v -> showDefaultChoice());
+    }
+
+    @Override
+    void onResume() {
+        renderDefault();
+    }
+
+    @Override
+    void destroy() {
+        if (activeDefaultDialog != null) activeDefaultDialog.dismiss();
+        activeDefaultDialog = null;
+    }
+
+    /** #1000: the stored default duration as the row's value. */
+    private void renderDefault() {
+        ((TextView) activity.findViewById(R.id.settings_timer_default_value)).setText(
+                KeepADBTimerText.duration(activity,
+                        KeepADBPreferences.getTimerDefaultDuration(activity)));
+    }
+
+    /**
+     * #1000: the same durations as on the home screen; the choice is what the launcher shortcut
+     * starts (#1032: the home row always asks).
+     */
+    private void showDefaultChoice() {
+        KeepADBTimer.Duration current = KeepADBPreferences.getTimerDefaultDuration(activity);
+        destroy();
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.settings_timer_default_title)
+                .setSingleChoiceItems(KeepADBTimerText.durations(activity), current.ordinal(),
+                        (d, which) -> {
+                            d.dismiss();
+                            KeepADBPreferences.setTimerDefaultDuration(activity,
+                                    KeepADBTimer.Duration.values()[which]);
+                            renderDefault();
+                        })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOwnerActivity(activity);
+        activeDefaultDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeDefaultDialog == d) activeDefaultDialog = null;
+        });
+        dialog.show();
+    }
+
+    AlertDialog getActiveDefaultDialog() {
+        return activeDefaultDialog;
+    }
+}

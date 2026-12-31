@@ -100,8 +100,8 @@ public class KeepADBDiagnosticsTest {
         String core = read("app/src/main/java/de/hohnepeople/keepadb/KeepADB.java");
         String service = read("app/src/main/java/de/hohnepeople/keepadb/KeepADBService.java");
         // #698: the export button moved from SettingsActivity into KeepADBDiagnosticsController;
-        // the activity must still create it, or the export would silently become unreachable.
-        String settings = read("app/src/main/java/de/hohnepeople/keepadb/SettingsActivity.java");
+        // the Help page (#1441) must still create it, or the export would silently become unreachable.
+        String settings = read("app/src/main/java/de/hohnepeople/keepadb/SettingsHelpPage.java");
         String exportController =
                 read("app/src/main/java/de/hohnepeople/keepadb/KeepADBDiagnosticsController.java");
 
@@ -113,7 +113,7 @@ public class KeepADBDiagnosticsTest {
         assertTrue(service.contains("heartbeatGapMs="));
         assertTrue(exportController.contains("KeepADBDiagnostics.export(activity)"));
         assertTrue(exportController.contains("Intent.ACTION_SEND"));
-        assertTrue(settings.contains("new KeepADBDiagnosticsController(this, this::openWebLink)"));
+        assertTrue(settings.contains("new KeepADBDiagnosticsController(activity, activity::openWebLink)"));
     }
 
     private static String read(String relativePath) throws IOException {

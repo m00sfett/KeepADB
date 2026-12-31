@@ -50,7 +50,8 @@ public class KeepADBIssueReporterContractTest {
         assertFalse(controller.contains("Intent.ACTION_VIEW"));
         assertTrue(activity.contains("Intent.ACTION_VIEW"));
         assertTrue(activity.contains("catch (ActivityNotFoundException | SecurityException"));
-        assertTrue(activity.contains("new KeepADBDiagnosticsController(this, this::openWebLink)"));
+        assertTrue(read("app/src/main/java/de/hohnepeople/keepadb/SettingsHelpPage.java")
+                .contains("new KeepADBDiagnosticsController(activity, activity::openWebLink)"));
     }
 
     @Test

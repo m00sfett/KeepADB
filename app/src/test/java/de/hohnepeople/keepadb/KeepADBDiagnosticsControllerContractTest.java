@@ -34,6 +34,7 @@ public class KeepADBDiagnosticsControllerContractTest {
     @Test
     public void theControllerIsTheOnlyOwnerOfTheExportAndTheFeedbackReportDialog() throws IOException {
         String activity = read(SOURCE_DIRECTORY + "SettingsActivity.java");
+        String page = read(SOURCE_DIRECTORY + "SettingsHelpPage.java");
         String controller = read(SOURCE_DIRECTORY + "KeepADBDiagnosticsController.java");
 
         String[] ownedByTheController = {
@@ -46,6 +47,7 @@ public class KeepADBDiagnosticsControllerContractTest {
         for (String name : ownedByTheController) {
             assertFalse("SettingsActivity must not own '" + name + "' any more (#698)",
                     activity.contains(name));
+            assertFalse("SettingsHelpPage must not own '" + name + "' (#698)", page.contains(name));
         }
         for (String name : new String[] {"activeIssueReportDialog", "activeIssueReportPreview",
                 "activeIssueReportDiagnostics", "STATE_ISSUE_REPORT_SHOWING",
@@ -59,14 +61,14 @@ public class KeepADBDiagnosticsControllerContractTest {
                     + " a comment", countOutsideComments(controller, name) >= 1);
         }
 
-        // The activity reaches the controller only through its explicit lifecycle hooks.
+        // #1441: the Help page reaches the controller only through its explicit lifecycle hooks.
         for (String hook : new String[] {
-                "new KeepADBDiagnosticsController(this, this::openWebLink)",
-                "diagnosticsController.restore(savedInstanceState)",
+                "new KeepADBDiagnosticsController(activity, activity::openWebLink)",
+                "diagnosticsController.restore(savedState)",
                 "diagnosticsController.saveState(outState)", "diagnosticsController.destroy()",
                 "diagnosticsController.getActiveIssueReportDialog()"}) {
-            assertEquals("SettingsActivity must call '" + hook + "' exactly once", 1,
-                    count(activity, hook));
+            assertEquals("SettingsHelpPage must call '" + hook + "' exactly once", 1,
+                    count(page, hook));
         }
     }
 

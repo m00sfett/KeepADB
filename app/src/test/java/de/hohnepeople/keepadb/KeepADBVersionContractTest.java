@@ -16,7 +16,9 @@ public class KeepADBVersionContractTest {
     @Test
     public void settingsDisplaysPackageMetadataAtTheEnd() throws IOException {
         String layout = read("app/src/main/res/layout/activity_settings.xml");
-        String activity = read("app/src/main/java/de/hohnepeople/keepadb/SettingsActivity.java");
+        String help = read("app/src/main/java/de/hohnepeople/keepadb/SettingsHelpPage.java");
+        String appearance = read(
+                "app/src/main/java/de/hohnepeople/keepadb/SettingsAppearancePage.java");
         String strings = read("app/src/main/res/values/strings.xml");
         String germanStrings = read("app/src/main/res/values-de/strings.xml");
         String debugBadge = "<string name=\"settings_version_debug_badge\" translatable=\"false\">⚠ DEBUG BUILD</string>";
@@ -33,13 +35,13 @@ public class KeepADBVersionContractTest {
         assertTrue(toolbarIndex >= 0 && toolbarIndex < versionPanelIndex);
         assertTrue(layout.indexOf("@+id/btn_settings_language") > toolbarIndex);
         assertTrue(layout.indexOf("@+id/btn_settings_language") < layout.indexOf("</Toolbar>"));
-        assertTrue(activity.contains("R.id.btn_settings_language"));
+        assertTrue(appearance.contains("R.id.btn_settings_language"));
         assertTrue(layout.indexOf("</LinearLayout>\n\n    </de.hohnepeople.keepadb.KeepADBContentColumnLayout>", versionPanelIndex) > versionPanelIndex);
-        assertTrue(activity.contains("getPackageManager().getPackageInfo(getPackageName(), 0)"));
-        assertTrue(activity.contains("bindVersionInfo();"));
-        assertTrue(activity.contains("packageInfo.versionName"));
-        assertTrue(activity.contains("packageInfo.getLongVersionCode()"));
-        assertTrue(activity.contains("settings_version_unavailable"));
+        assertTrue(help.contains(".getPackageInfo(activity.getPackageName(), 0)"));
+        assertTrue(help.contains("bindVersionInfo();"));
+        assertTrue(help.contains("info.versionName"));
+        assertTrue(help.contains("info.getLongVersionCode()"));
+        assertTrue(help.contains("settings_version_unavailable"));
         assertTrue(strings.contains("name=\"settings_version_value\""));
         assertTrue(strings.contains("%1$s"));
         assertTrue(strings.contains("name=\"settings_version_code_value\""));
