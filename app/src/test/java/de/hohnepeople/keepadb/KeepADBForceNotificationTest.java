@@ -108,7 +108,7 @@ public class KeepADBForceNotificationTest {
         // #1000: the red card on its own high-importance channel.
         assertEquals(KeepADBNotification.FORCE_CHANNEL_ID, card.getChannelId());
         assertTrue(card.extras.getBoolean(Notification.EXTRA_COLORIZED));
-        assertEquals(context.getColor(R.color.banner_red), card.color);
+        assertEquals(context.getColor(R.color.notification_force), card.color);
         assertEquals("Force mode on – protection off",
                 card.extras.getCharSequence(Notification.EXTRA_TITLE).toString());
         String line = card.extras.getCharSequence(Notification.EXTRA_SUB_TEXT).toString();

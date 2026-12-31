@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb.ui;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -107,7 +108,8 @@ public final class KeepADBUiKit {
         button.setBackgroundResource(primary ? R.drawable.bg_btn_primary : R.drawable.bg_btn_secondary);
         button.setMinHeight(dp(context, 48));
         button.setPadding(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 8));
-        button.setTextColor(context.getColor(primary ? R.color.title_yellow : R.color.text_yellow));
+        button.setTextColor(context.getColorStateList(
+                primary ? R.color.btn_text_primary : R.color.btn_text_secondary));
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         button.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         button.setAllCaps(false);
@@ -137,6 +139,40 @@ public final class KeepADBUiKit {
         params.topMargin = dp(context, 8);
         button.setLayoutParams(params);
         return button;
+    }
+
+    /**
+     * #1464: a shortcut: icon above a short label that wraps. {@code spoken} is the full name of
+     * the action for TalkBack, including its duration.
+     */
+    public static Button shortcutTile(Context context, int iconRes, String label, String spoken,
+            View.OnClickListener listener) {
+        Button tile = new Button(context, null, 0, R.style.Widget_KeepADB_Button_Secondary);
+        int padding = dp(context, 8);
+        int iconSize = dp(context, 24);
+        Drawable icon = context.getDrawable(iconRes).mutate();
+        icon.setTint(context.getColor(R.color.ui_acc));
+        icon.setBounds(0, 0, iconSize, iconSize);
+        tile.setCompoundDrawables(null, icon, null, null);
+        tile.setCompoundDrawablePadding(dp(context, 4));
+        tile.setBackgroundResource(R.drawable.ui_tile);
+        tile.setPadding(padding, padding, padding, padding);
+        tile.setTextColor(context.getColor(R.color.ui_ink));
+        tile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tile.setAllCaps(false);
+        tile.setText(label);
+        tile.setContentDescription(spoken);
+        tile.setOnClickListener(listener);
+        return tile;
+    }
+
+    /** #1464: what a page shows instead of an empty list: one sentence and the next action. */
+    public static LinearLayout emptyState(Context context, String sentence, String action,
+            View.OnClickListener listener) {
+        LinearLayout box = panel(context, R.drawable.bg_panel);
+        box.addView(text(context, sentence, 16, R.color.ui_mut));
+        box.addView(actionButton(context, action, true, listener, 16));
+        return box;
     }
 
     /**

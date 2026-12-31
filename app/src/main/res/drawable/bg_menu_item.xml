@@ -9,7 +9,7 @@
     <item android:state_focused="true">
         <shape>
             <solid android:color="@color/panel_strong" />
-            <stroke android:width="2dp" android:color="@color/bright_yellow" />
+            <stroke android:width="2dp" android:color="@color/ui_ink" />
             <corners android:radius="@dimen/radius_control" />
         </shape>
     </item>

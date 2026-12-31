@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="56dp"
-        android:background="@color/banner_red"
+        android:background="@color/ui_base"
         android:contentInsetStart="0dp"
         android:contentInsetEnd="0dp"
         android:elevation="4dp"

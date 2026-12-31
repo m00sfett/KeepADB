@@ -12,4 +12,8 @@
     <!-- #1093: the optional settings import on the intro page of the assistant. -->
     <item name="onboarding_import_settings" type="id" />
     <item name="onboarding_import_hint" type="id" />
+    <!-- #1464: the theme choices in Settings. -->
+    <item name="theme_system" type="id" />
+    <item name="theme_light" type="id" />
+    <item name="theme_dark" type="id" />
 </resources>

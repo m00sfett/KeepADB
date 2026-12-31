@@ -29,7 +29,7 @@ public final class WarningsActivity extends Activity {
     private boolean reviewing;
 
     @Override protected void attachBaseContext(Context base) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(base));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(base));
     }
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);

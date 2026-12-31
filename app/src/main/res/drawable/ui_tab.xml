@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1464: the line under the selected tab, and the focus ring. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:gravity="bottom"
+        android:height="3dp">
+        <selector>
+            <item android:state_selected="true">
+                <shape>
+                    <solid android:color="@color/ui_acc" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:drawable="@drawable/ui_row" />
+</layer-list>

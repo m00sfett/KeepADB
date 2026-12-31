@@ -36,7 +36,7 @@
             android:drawablePadding="4dp"
             android:fontFamily="sans-serif-condensed"
             android:hyphenationFrequency="normal"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/ui_warn"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
             android:text="@string/force_action_end"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/btn_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 

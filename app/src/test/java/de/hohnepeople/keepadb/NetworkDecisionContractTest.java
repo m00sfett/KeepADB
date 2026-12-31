@@ -106,7 +106,12 @@ public class NetworkDecisionContractTest {
         int start = themes.indexOf("name=\"Theme.KeepADB.Dialog\"");
         assertTrue(start >= 0);
         String style = themes.substring(start, themes.indexOf("</style>", start));
-        assertTrue(style, style.contains("parent=\"android:style/Theme.Material.Dialog\""));
+        // #1464: the base style picks the dark or the light platform dialog.
+        assertTrue(style, style.contains("parent=\"Base.KeepADB.Dialog\""));
+        assertTrue(themes.contains(
+                "name=\"Base.KeepADB.Dialog\" parent=\"android:style/Theme.Material.Dialog\""));
+        assertTrue(read("app/src/main/res/values-notnight/themes.xml").contains(
+                "name=\"Base.KeepADB.Dialog\" parent=\"android:style/Theme.Material.Light.Dialog\""));
         assertTrue(style, style.contains("android:windowCloseOnTouchOutside\">true<"));
         String manifest = read("app/src/main/AndroidManifest.xml");
         assertTrue(manifest.contains("android:theme=\"@style/Theme.KeepADB.Dialog\""));

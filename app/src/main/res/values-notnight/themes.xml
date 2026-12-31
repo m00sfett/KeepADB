@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1464: the light platform parents; see values/themes.xml. -->
+<resources>
+    <style name="Base.KeepADB" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Base.KeepADB.Dialog" parent="android:style/Theme.Material.Light.Dialog" />
+    <style name="Base.KeepADB.Alert" parent="android:style/Theme.Material.Light.Dialog.Alert" />
+</resources>

@@ -384,7 +384,7 @@ final class KeepADBNotification {
             }
             String forceLine = KeepADBForceNotice.activeLine(context);
             builder.setColorized(true)
-                    .setColor(context.getColor(R.color.banner_red))
+                    .setColor(context.getColor(R.color.notification_force))
                     .setContentTitle(context.getString(R.string.force_notification_title))
                     .setSubText(forceLine)
                     .setStyle(new Notification.BigTextStyle().bigText(TextUtils.concat(

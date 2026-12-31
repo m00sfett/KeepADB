@@ -46,7 +46,7 @@ public class KeepADBWidgetConfigActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(KeepADBLocaleHelper.wrapContext(newBase));
+        super.attachBaseContext(KeepADBTheme.wrapScreen(newBase));
     }
 
     @Override

@@ -19,6 +19,16 @@
         <item name="android:textDirection">locale</item>
     </style>
 
+    <!-- #1464: on and off differ by thumb position and size, not only by color. -->
+    <style name="Widget.KeepADB.CompoundButton.Switch" parent="android:Widget.Material.CompoundButton.Switch">
+        <item name="android:textDirection">locale</item>
+        <item name="android:thumb">@drawable/ui_switch_thumb</item>
+        <item name="android:track">@drawable/ui_switch_track</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="android:trackTint">@null</item>
+        <item name="android:switchMinWidth">52dp</item>
+    </style>
+
     <!-- The app's two button looks, for buttons built in code (new Button(context, null, 0,
          style)) and for layouts that want them in one line. Same values as the buttons spelled
          out in the layouts. -->

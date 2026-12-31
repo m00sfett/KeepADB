@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
+
 /**
  * #1050: the one-time migrations of {@link KeepADBPreferences}, split out of it: the #904 privacy
  * split, the #997 open-network default, the #1139 trusted-AP security check default and the
@@ -76,6 +78,7 @@ final class KeepADBPreferencesMigrations {
         // #997/#1139: the first-start protection defaults are stored just before this and are no
         // sign of an existing installation.
         java.util.Map<String, ?> stored = new java.util.HashMap<>(prefs.getAll());
+        stored.remove(KeepADBPreferences.KEY_THEME); // #1464
         stored.remove(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN);
         stored.remove(KeepADBTrustedNetwork.KEY_SECURITY_CHECK);
         if (!stored.isEmpty()) {
@@ -85,6 +88,21 @@ final class KeepADBPreferencesMigrations {
                     prefs.getBoolean(KeepADBPreferences.KEY_PRIVACY_MODE_ENABLED, false));
         }
         editor.putBoolean(KeepADBPreferences.KEY_PRIVACY_SPLIT_INITIALIZED, true).apply();
+    }
+
+    /**
+     * #1464: stores the look once. Only a new installation (nothing stored yet) follows Android; an
+     * update keeps the dark look the app always had. Runs before every other migration: a 1.18
+     * installation that never changed a setting holds nothing but the markers of those, and
+     * {@link KeepADBOnboarding#isExistingInstall} stays "new" for it, so neither can tell it apart
+     * later. The migrations after this one therefore ignore this key. Idempotent: keyed on the
+     * setting itself.
+     */
+    static void migrateTheme(Context context) {
+        SharedPreferences prefs = KeepADBPreferences.prefs(context);
+        if (prefs.contains(KeepADBPreferences.KEY_THEME)) return;
+        KeepADBPreferences.setThemeMode(context,
+                prefs.getAll().isEmpty() ? KeepADBThemeMode.SYSTEM : KeepADBThemeMode.DARK);
     }
 
     /**
@@ -98,7 +116,9 @@ final class KeepADBPreferencesMigrations {
         if (context == null) return;
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
         if (prefs.contains(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN)) return;
-        prefs.edit().putBoolean(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN, prefs.getAll().isEmpty()).apply();
+        java.util.Map<String, ?> stored = new java.util.HashMap<>(prefs.getAll());
+        stored.remove(KeepADBPreferences.KEY_THEME); // #1464: stored just before this
+        prefs.edit().putBoolean(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN, stored.isEmpty()).apply();
     }
 
     /**
@@ -114,6 +134,7 @@ final class KeepADBPreferencesMigrations {
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
         if (prefs.contains(KeepADBTrustedNetwork.KEY_SECURITY_CHECK)) return;
         java.util.Map<String, ?> stored = new java.util.HashMap<>(prefs.getAll());
+        stored.remove(KeepADBPreferences.KEY_THEME); // #1464
         stored.remove(KeepADBPreferences.KEY_OPEN_NETWORK_SHUTDOWN);
         prefs.edit().putBoolean(KeepADBTrustedNetwork.KEY_SECURITY_CHECK, stored.isEmpty()).apply();
     }

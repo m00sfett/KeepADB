@@ -36,10 +36,11 @@ public class KeepADBApplicationTest {
     public void theManifestApplicationDerivesThePrivacySwitchesBeforeAnythingElseWrites() {
         assertTrue(RuntimeEnvironment.getApplication() instanceof KeepADBApplication);
 
-        assertEquals("a new installation stores the marker, the open-network default (#997),"
+        assertEquals("a new installation stores the theme (#1464), the marker, the open-network default (#997),"
                         + " the trusted-AP security check default (#1139), and the frozen"
                         + " onboarding classification (#1184) and nothing else after its first start",
                 new TreeSet<>(Arrays.asList(
+                        "app_theme",
                         "privacy_split_initialized",
                         "open_network_shutdown_enabled",
                         "trusted_network_security_check",
