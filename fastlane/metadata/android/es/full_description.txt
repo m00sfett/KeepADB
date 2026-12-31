@@ -13,3 +13,5 @@ Android exige permiso de ubicación precisa para identificar los puntos de acces
 Configuración
 
 Desde Android 11, sin root. Concede WRITE_SECURE_SETTINGS una sola vez mediante el asistente de vinculación en el móvil, con WebUSB en https://keepadb.roteson.de/setup o con ADB por USB.
+
+Puedes enviar informes de errores, notas de traducción y sugerencias sin cuenta de GitHub en https://keepadb.roteson.de/feedback.

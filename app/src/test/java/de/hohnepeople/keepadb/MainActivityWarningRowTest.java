@@ -13,6 +13,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
@@ -365,8 +366,6 @@ public class MainActivityWarningRowTest {
     /** #1464: Home speaks a new warning once; returning, redrawing and recreating stay silent. */
     @Test
     public void homeAnnouncesAWarningOncePerEpisode() {
-        android.view.accessibility.AccessibilityManager manager =
-                context.getSystemService(android.view.accessibility.AccessibilityManager.class);
         makeKeepAliveLimited();
         ActivityController<MainActivity> controller = start();
         controller.windowFocusChanged(true);
@@ -374,11 +373,7 @@ public class MainActivityWarningRowTest {
 
         // The user turns TalkBack on while the warning is active and comes back.
         controller.windowFocusChanged(false).pause();
-        android.accessibilityservice.AccessibilityServiceInfo reader =
-                new android.accessibilityservice.AccessibilityServiceInfo();
-        reader.feedbackType = android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN;
-        shadowOf(manager).setEnabledAccessibilityServiceList(java.util.List.of(reader));
-        shadowOf(manager).setEnabled(true);
+        turnScreenReaderOn();
         controller.resume();
         assertEquals("not active yet", 0, limitedAnnouncements(controller.get()));
         controller.windowFocusChanged(true);
@@ -397,13 +392,272 @@ public class MainActivityWarningRowTest {
         assertEquals("the cause ended and came back", 2, limitedAnnouncements(controller.get()));
     }
 
-    private static long limitedAnnouncements(MainActivity activity) {
-        shadowOf(android.os.Looper.getMainLooper()).idle();
-        String title = activity.getString(R.string.home_warning_limited_title);
-        return shadowOf(activity.getSystemService(android.view.accessibility.AccessibilityManager.class))
+    /** #1464: the volume keys turn TalkBack on; Home keeps the focus and draws nothing anew. */
+    @Test
+    public void homeSpeaksAWaitingWarningAsSoonAsAReaderIsTurnedOn() {
+        android.view.accessibility.AccessibilityManager manager =
+                context.getSystemService(android.view.accessibility.AccessibilityManager.class);
+        shadowOf(manager).setEnabled(true); // a password manager, no reader
+        makeKeepAliveLimited();
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        assertEquals(0, limitedAnnouncements(controller.get()));
+
+        bindScreenReader();
+        assertEquals("connected, but Android has not said so", 0, limitedAnnouncements(controller.get()));
+        shadowOf(manager).setTouchExplorationEnabled(true);
+        assertEquals(1, limitedAnnouncements(controller.get()));
+    }
+
+    /** #1464: opening tells the new state once; the text inside is read on its own focus stop. */
+    @Test
+    public void openingAnExplanationReportsTheStateOnlyOnce() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        MainActivity activity = controller.get();
+        assertEquals(1, limitedAnnouncements(activity));
+        KeepADBWarningRow row = row(activity, R.id.warning_limited);
+
+        for (int state : new int[] {R.string.card_state_expanded, R.string.card_state_collapsed}) {
+            int before = contentChanges().size();
+            row.performClick();
+
+            java.util.List<AccessibilityEvent> events = contentChanges();
+            assertEquals(1, events.subList(before, events.size()).stream()
+                    .filter(e -> source(e) == row && (e.getContentChangeTypes()
+                            & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0).count());
+            assertEquals(activity.getString(state), String.valueOf(row.getStateDescription()));
+            assertEquals("no news in it", 1, limitedAnnouncements(activity));
+        }
+        assertTrue("the text stays a stop of its own",
+                text(activity, R.id.warning_limited).isFocusable());
+    }
+
+    /** #1464: the open explanation changes with the new reason, but only one update is spoken. */
+    @Test
+    public void aReasonThatJoinsAnOpenWarningIsSpokenOnceAndByName() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        MainActivity activity = controller.get();
+        row(activity, R.id.warning_limited).performClick();
+        assertEquals(java.util.List.of("Keep-Alive is limited, Battery optimization"),
+                spoken(activity, R.id.warning_limited));
+
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        controller.pause().resume();
+
+        assertTrue(text(activity, R.id.warning_limited).getText().toString().contains("Notifications"));
+        assertTrue(row(activity, R.id.warning_limited).isExpanded());
+        assertEquals(java.util.List.of("Keep-Alive is limited, Battery optimization",
+                "Keep-Alive is limited, Notifications"), spoken(activity, R.id.warning_limited));
+
+        // One of the causes ends: the open text gets shorter, which is no new warning.
+        setBatteryExempt(true);
+        controller.pause().resume();
+        assertEquals(2, spoken(activity, R.id.warning_limited).size());
+    }
+
+    /** #1464: the same for the force card, whose own layout repeats the explanation. */
+    @Test
+    public void aForceModeStartedAgainWhileItsWarningIsOpenIsSpokenOnce() {
+        turnScreenReaderOn();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        MainActivity activity = controller.get();
+        row(activity, R.id.force_warning_panel).performClick();
+        assertEquals(1, spoken(activity, R.id.force_warning_panel).size());
+        CharSequence before = ((TextView) activity.findViewById(R.id.force_warning_text)).getText();
+
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
+        controller.pause().resume();
+
+        assertFalse(android.text.TextUtils.equals(before,
+                ((TextView) activity.findViewById(R.id.force_warning_text)).getText()));
+        java.util.List<String> spoken = spoken(activity, R.id.force_warning_panel);
+        assertEquals(2, spoken.size());
+        assertEquals("Force mode on, Active, no end time", spoken.get(1));
+    }
+
+    // ---- #1464: what was spoken survives the end of the process ---------------------------------
+
+    private static final String LIMITED_BATTERY = "Keep-Alive is limited, Battery optimization";
+
+    /** Android ended the process: static memory is gone and the preferences come from the disk. */
+    private void startNewProcess() {
+        for (ActivityController<MainActivity> controller : controllers) controller.pause().stop().destroy();
+        controllers.clear();
+        try {
+            org.robolectric.util.ReflectionHelpers.callStaticMethod(
+                    Class.forName("android.app.QueuedWork"), "waitToFinish"); // apply() reached the disk
+            org.robolectric.util.ReflectionHelpers.setStaticField(
+                    Class.forName("android.app.ContextImpl"), "sSharedPrefsCache", null);
+            for (Class<?> owner : new Class<?>[] {KeepADBWarningRow.class, KeepADBWarningState.class}) {
+                for (java.lang.reflect.Field field : owner.getDeclaredFields()) {
+                    if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                            || !java.util.Collection.class.isAssignableFrom(field.getType())) continue;
+                    field.setAccessible(true);
+                    ((java.util.Collection<?>) field.get(null)).clear();
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Opens Home with the focus and returns what the card then speaks. */
+    private java.util.List<String> openHome(int cardId) {
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        return spoken(controller.get(), cardId);
+    }
+
+    @Test
+    public void anUnchangedWarningStaysSilentInANewProcess() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void aNewProcessNamesOnlyTheReasonThatJoined() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        startNewProcess();
+        shadowOf((Application) context).denyPermissions(
+                android.Manifest.permission.POST_NOTIFICATIONS,
+                android.Manifest.permission.ACCESS_BACKGROUND_LOCATION);
+        assertEquals(java.util.List.of(
+                "Keep-Alive is limited, Notifications, Detection in the background"),
+                openHome(R.id.warning_limited));
+
+        startNewProcess();
+        assertEquals("all three are known", java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void aWarningThatEndedAndReturnedIsSpokenAgainInANewProcess() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        startNewProcess();
+        setBatteryExempt(true);
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        startNewProcess();
+        setBatteryExempt(false);
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+    }
+
+    @Test
+    public void whatNobodyCouldHearIsStillSpokenInALaterProcess() {
+        makeKeepAliveLimited();
+        assertEquals("no reader", java.util.List.of(), openHome(R.id.warning_limited));
+
+        startNewProcess();
+        turnScreenReaderOn();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+
+        // The reader goes off and on again around a process end.
+        shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
+                .setEnabled(false);
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_limited));
+        turnScreenReaderOn();
+        assertEquals(java.util.List.of(), spoken(controllers.get(0).get(), R.id.warning_limited));
+    }
+
+    @Test
+    public void theForceCardIsSpokenOncePerActivationAcrossProcesses() {
+        turnScreenReaderOn();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
+        assertEquals(1, openHome(R.id.force_warning_panel).size());
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.force_warning_panel));
+
+        startNewProcess();
+        assertTrue(KeepADBForceMode.endNow(context));
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
+        assertEquals(1, openHome(R.id.force_warning_panel).size());
+    }
+
+    /** "Reset App" clears the stored data and ends the process. */
+    @Test
+    public void aResetAppStartsWithoutSpokenWarnings() {
+        turnScreenReaderOn();
+        makeKeepAliveLimited();
+        assertEquals(1, openHome(R.id.warning_limited).size());
+
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+        startNewProcess();
+        KeepADBPreferences.setAppLanguage(context, "en");
+        makeKeepAliveLimited();
+        assertEquals(java.util.List.of(LIMITED_BATTERY), openHome(R.id.warning_limited));
+    }
+
+    private void turnScreenReaderOn() {
+        bindScreenReader();
+        shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
+                .setEnabled(true);
+    }
+
+    private void bindScreenReader() {
+        android.accessibilityservice.AccessibilityServiceInfo reader =
+                new android.accessibilityservice.AccessibilityServiceInfo();
+        reader.feedbackType = android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN;
+        shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
+                .setEnabledAccessibilityServiceList(java.util.List.of(reader));
+    }
+
+    private java.util.List<AccessibilityEvent> contentChanges() {
+        // Android holds state and content updates back for 100 ms to merge them.
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
+        return shadowOf(context.getSystemService(android.view.accessibility.AccessibilityManager.class))
                 .getSentAccessibilityEvents().stream()
-                .filter(e -> e.getEventType()
-                        == android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-                .filter(e -> title.contentEquals(String.valueOf(e.getContentDescription()))).count();
+                .filter(e -> e.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    private static View source(AccessibilityEvent event) {
+        return shadowOf((android.view.accessibility.AccessibilityRecord) event).getSourceRoot();
+    }
+
+    /** What TalkBack speaks unasked: every update sent by any live region inside the card. */
+    private java.util.List<String> spoken(MainActivity activity, int cardId) {
+        View card = activity.findViewById(cardId);
+        java.util.List<String> spoken = new java.util.ArrayList<>();
+        for (AccessibilityEvent event : contentChanges()) {
+            View source = source(event);
+            if (source == null || source.getAccessibilityLiveRegion() == View.ACCESSIBILITY_LIVE_REGION_NONE) {
+                continue;
+            }
+            for (Object at = source; at instanceof View; at = ((View) at).getParent()) {
+                if (at != card) continue;
+                assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, source.getAccessibilityLiveRegion());
+                spoken.add(event.getContentDescription() != null
+                        ? event.getContentDescription().toString() : event.getText().toString());
+            }
+        }
+        return spoken;
+    }
+
+    private long limitedAnnouncements(MainActivity activity) {
+        String title = activity.getString(R.string.home_warning_limited_title);
+        return contentChanges().stream().filter(e -> source(e) != null
+                && source(e).getAccessibilityLiveRegion() == View.ACCESSIBILITY_LIVE_REGION_POLITE
+                && String.valueOf(e.getContentDescription()).startsWith(title)).count();
     }
 }

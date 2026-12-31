@@ -13,3 +13,5 @@ Android vaatii tarkan sijaintiluvan tukiasemien tunnistamiseen. KeepADB ei lue t
 Käyttöönotto
 
 Android 11 tai uudempi, ei vaadi rootia. Myönnä WRITE_SECURE_SETTINGS kerran parittamalla puhelimella käyttöönottoavustajan avulla, WebUSB:llä osoitteessa https://keepadb.roteson.de/setup tai ADB:llä USB:n kautta.
+
+Voit lähettää virheraportteja, käännöshuomautuksia ja ehdotuksia ilman GitHub-tiliä osoitteeseen https://keepadb.roteson.de/feedback.

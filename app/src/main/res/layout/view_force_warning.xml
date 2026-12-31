@@ -84,7 +84,6 @@
                 android:focusable="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
                 android:fontFamily="sans-serif"
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/night_text"

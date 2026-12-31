@@ -13,3 +13,5 @@ Android vereist toestemming voor je exacte locatie om toegangspunten te herkenne
 Instellen
 
 Vanaf Android 11, zonder root. Geef eenmalig de toestemming WRITE_SECURE_SETTINGS door op je telefoon te koppelen met de wizard, via WebUSB op https://keepadb.roteson.de/setup of via ADB over USB.
+
+Je kunt bugrapporten, vertaalopmerkingen en suggesties zonder GitHub-account sturen naar https://keepadb.roteson.de/feedback.

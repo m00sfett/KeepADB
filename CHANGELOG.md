@@ -45,6 +45,8 @@ are retrospective issue-version records and were never published as separate rel
 - Choose Light, Dark or Same as Android under Settings → Display. New installations follow
   Android. Existing installations stay dark until you choose another theme. Widgets keep
   their own colors (#1464).
+- Home uses a polite screen reader announcement for new warnings. When another issue joins
+  an existing warning, the announcement names the new reason (#1464).
 - Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only, a manual off replaces it and the next “on” drops it; a current Keep-Alive block always takes the line instead (#1446).
 
 ### Changed

@@ -13,3 +13,5 @@
 ترتیب
 
 Android 11 یا بعد کا ورژن، روٹ کی ضرورت نہیں۔ سیٹ اپ معاون کے ساتھ فون پر پیئر کر کے، https://keepadb.roteson.de/setup پر WebUSB کے ذریعے، یا USB پر ADB سے ایک بار WRITE_SECURE_SETTINGS کی اجازت دیں۔
+
+آپ GitHub اکاؤنٹ کے بغیر بگ رپورٹس، ترجمے کے نوٹس اور تجاویز https://keepadb.roteson.de/feedback پر بھیج سکتے ہیں۔

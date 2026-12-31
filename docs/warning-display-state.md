@@ -22,6 +22,14 @@ through rotation. The feedback bar goes away by itself after 10 seconds, or afte
 Android recommends for the user's accessibility settings (#889); the card stays closed. An update adds missing tokens without deleting valid saved acknowledgements or
 mutes.
 
+A second additive token, `reason_announced_<id>` (#1464), holds the last episode a screen reader
+spoke: a copy of `reason_episode_<id>`, or of `warnings_force_episode` for Force mode. It is written
+in the background and only when the announcement goes out, so what nobody could hear is still spoken
+in a later process, and an unchanged warning stays silent after Android ended the app. There is one
+token per reason at most. It never affects what is shown, acknowledged or muted, and it never
+creates `warnings_v1_state`, so the first-start checks see no new key. While the stored state is
+unusable, each reason is spoken once per process instead.
+
 The system-warning cause reads only the permission and the existing guarded Settings value. It
 does not query an endpoint monitor while holding the display monitor; endpoint callbacks that run
 synchronously on the UI thread may render warnings in turn.

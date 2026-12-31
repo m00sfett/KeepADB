@@ -13,3 +13,5 @@ Android memerlukan izin lokasi akurat untuk mengenali titik akses. KeepADB tidak
 Penyiapan
 
 Android 11 atau lebih baru, tanpa root. Berikan izin WRITE_SECURE_SETTINGS satu kali melalui penyambungan dengan panduan di ponsel, WebUSB di https://keepadb.roteson.de/setup atau ADB melalui USB.
+
+Anda dapat mengirim laporan bug, catatan terjemahan, dan saran tanpa akun GitHub di https://keepadb.roteson.de/feedback.

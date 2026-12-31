@@ -266,6 +266,52 @@ final class KeepADBWarningState {
             return save(prefs(context), state);
         }
     }
+    /** Spoken while the stored state is unusable; its episodes are new at every read then. */
+    private static final Set<Reason> SPOKEN_UNSTORED = EnumSet.noneOf(Reason.class);
+
+    /**
+     * #1464: the reasons of a shown card whose episode no screen reader has spoken yet. They count
+     * as spoken from now on, also after the end of the process, so call it only when the
+     * announcement goes out. An outdated snapshot claims nothing and never creates the state.
+     */
+    static Set<Reason> claimAnnouncement(Context context, Card card, Snapshot shown) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = prefs(context);
+            Set<Reason> news = shown.reasons(card);
+            if (!prefs.contains(KEY)) return Collections.emptySet();
+            if (!writable(prefs)) {
+                news.retainAll(KeepADBHomeWarnings.reasons(context));
+                news.removeIf(reason -> !SPOKEN_UNSTORED.add(reason));
+                return news;
+            }
+            JSONObject state = read(prefs);
+            // The row may have waited for window focus. Episode tokens outlive the reason.
+            news.retainAll(decode(state.optString(card.name() + "_observed"), card, false));
+            news.removeAll(decode(state.optString("muted"), card, true));
+            if (dismissible(card) && (card != Card.FORCE
+                    || shown.forceEpisode.equals(state.optString("force_dismissed_episode")))) {
+                news.removeAll(decode(state.optString(card.name() + "_dismissed"), card, false));
+            }
+            news.removeIf(reason -> {
+                boolean force = reason == Reason.FORCE_MODE;
+                String episode = force ? shown.forceEpisode : shown.reasonEpisodes.get(reason);
+                String current = force ? string(prefs, FORCE_EPISODE)
+                        : state.optString("reason_episode_" + reason.id);
+                String key = "reason_announced_" + reason.id;
+                return !current.equals(episode) || current.equals(state.optString(key));
+            });
+            // A timer can expire even before the next observation. Only recheck pending speech.
+            if (news.isEmpty()) return news;
+            news.retainAll(KeepADBHomeWarnings.reasons(context));
+            for (Reason reason : news) {
+                put(state, "reason_announced_" + reason.id, reason == Reason.FORCE_MODE
+                        ? shown.forceEpisode : shown.reasonEpisodes.get(reason));
+            }
+            // apply(): this runs while Home draws. A lost write only repeats the announcement.
+            if (!news.isEmpty()) prefs.edit().putString(KEY, state.toString()).apply();
+            return news;
+        }
+    }
     static boolean mute(Context context, Reason reason, boolean muted) {
         if (!reason.mutable) return false;
         synchronized (LOCK) {

@@ -293,7 +293,10 @@ public class KeepADBAccessibilityContractTest {
                 R.id.warning_paused, R.id.warning_limited}) {
             assertTrue(main.findViewById(id).findViewById(R.id.home_warning_title)
                     .isAccessibilityHeading());
-            assertPoliteLiveRegion(main.findViewById(id).findViewById(R.id.home_warning_text));
+            // #1464: the row announces the episode (MainActivityWarningRowTest). An expanded
+            // explanation must not send a second announcement when another reason joins.
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE,
+                    main.findViewById(id).findViewById(R.id.home_warning_text).getAccessibilityLiveRegion());
         }
         assertHasText(settings.findViewById(R.id.settings_misc_panel),
                 context.getString(R.string.settings_section_notification));

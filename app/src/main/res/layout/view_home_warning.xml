@@ -81,7 +81,6 @@
             <TextView
                 android:id="@+id/home_warning_text"
                 android:focusable="true"
-                android:accessibilityLiveRegion="polite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif"
