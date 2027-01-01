@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">چھپائیں</string>
+    <string name="home_warning_fixed_port_active_title">غیر مرموز مقررہ TCP پورٹ کھلا ہے</string>
+    <string name="home_warning_network_unknown_title">موجودہ نیٹ ورک نامعلوم</string>
+    <string name="home_warning_network_blocked_title">موجودہ نیٹ ورک مسدود ہے</string>
+    <string name="home_warning_force_end">ختم</string>
+</resources>

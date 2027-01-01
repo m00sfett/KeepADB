@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Ẩn</string>
+    <string name="home_warning_fixed_port_active_title">Cổng TCP cố định không mã hóa đang mở</string>
+    <string name="home_warning_network_unknown_title">Mạng hiện tại không rõ</string>
+    <string name="home_warning_network_blocked_title">Mạng hiện tại đã chặn</string>
+    <string name="home_warning_force_end">Kết thúc</string>
+</resources>

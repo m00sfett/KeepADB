@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Απόκρυψη</string>
+    <string name="home_warning_fixed_port_active_title">Μη κρυπτογραφημένη σταθερή θύρα TCP ανοιχτή</string>
+    <string name="home_warning_network_unknown_title">Άγνωστο τρέχον δίκτυο</string>
+    <string name="home_warning_network_blocked_title">Αποκλεισμένο τρέχον δίκτυο</string>
+    <string name="home_warning_force_end">Τέλος</string>
+</resources>

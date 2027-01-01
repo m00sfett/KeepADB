@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Ukryj</string>
+    <string name="home_warning_fixed_port_active_title">Nieszyfrowany stały port TCP otwarty</string>
+    <string name="home_warning_network_unknown_title">Bieżąca sieć nieznana</string>
+    <string name="home_warning_network_blocked_title">Bieżąca sieć zablokowana</string>
+    <string name="home_warning_force_end">Zakończ</string>
+</resources>

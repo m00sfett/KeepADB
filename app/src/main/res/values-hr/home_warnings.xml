@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Sakrij</string>
+    <string name="home_warning_fixed_port_active_title">Nešifrirani fiksni TCP port otvoren</string>
+    <string name="home_warning_network_unknown_title">Trenutačna mreža nepoznata</string>
+    <string name="home_warning_network_blocked_title">Trenutačna mreža blokirana</string>
+    <string name="home_warning_force_end">Završi</string>
+</resources>
