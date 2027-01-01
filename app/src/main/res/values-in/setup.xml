@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Server</string>
     <string name="purpose_integration_server_body">KeepADB melaporkan alamat saat ini ke URL yang Anda masukkan.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB tidak dapat membaca tingkat keamanan Wi-Fi saat ini. Anda dapat memercayai titik akses ini nanti setelah tingkat keamanannya tersedia.</string>
     <string name="purpose_trust_unreadable">KeepADB tidak dapat membaca Wi-Fi saat ini, jadi belum ada yang bisa dipercaya sekarang. Anda dapat memercayainya nanti di Pengaturan → Jaringan Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive aktif</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB tidak dimulai sekarang: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive mengaktifkannya di Wi-Fi yang Anda percayai.</string>
     <string name="purpose_start_waits">Keep-Alive menunggu sampai Anda menyalakan Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Jika Wi-Fi masih tidak dapat dibaca setelah diperiksa lagi, KeepADB akan mematikan Wifi-ADB.</string>
     <string name="purpose_start_stops">Menerapkan perubahan akan mematikan Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">Wi-Fi ini diblokir</string>
     <string name="purpose_reason_permission">izin sistem belum diberikan</string>

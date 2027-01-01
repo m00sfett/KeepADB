@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">ایک سرور</string>
     <string name="purpose_integration_server_body">KeepADB موجودہ پتہ اس URL کو بھیجتا ہے جو آپ درج کریں۔</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB موجودہ Wi-Fi کی سیکیورٹی سطح نہیں پڑھ سکتا۔ سیکیورٹی سطح دستیاب ہونے پر آپ بعد میں اس رسائی پوائنٹ پر اعتماد کر سکتے ہیں۔</string>
     <string name="purpose_trust_unreadable">KeepADB موجودہ Wi-Fi نہیں پڑھ سکتا، اس لیے اس وقت اعتماد کرنے کے لیے کچھ نہیں ہے۔ آپ بعد میں ترتیبات → Wi-Fi نیٹ ورکس کے تحت اس پر اعتماد کر سکتے ہیں۔</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive آن ہے</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB ابھی شروع نہیں ہوتا: %1$s۔</string>
     <string name="purpose_start_later">Keep-Alive اسے اس Wi-Fi پر آن کرے گا جس پر آپ اعتماد کرتے ہیں۔</string>
     <string name="purpose_start_waits">Keep-Alive آپ کے Wifi-ADB آن کرنے تک انتظار کرتا ہے۔</string>
+    <string name="purpose_start_stops_after_check">اگر دوبارہ جانچنے کے بعد بھی Wi-Fi نہ پڑھا جا سکے تو KeepADB Wifi-ADB بند کر دے گا۔</string>
     <string name="purpose_start_stops">لاگو کرنے پر Wifi-ADB بند ہو جائے گا: %1$s۔</string>
     <string name="purpose_reason_blocked">یہ Wi-Fi بلاک ہے</string>
     <string name="purpose_reason_permission">سسٹم کی اجازت موجود نہیں</string>

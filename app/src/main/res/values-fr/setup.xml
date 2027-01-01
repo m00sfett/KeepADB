@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Un serveur</string>
     <string name="purpose_integration_server_body">KeepADB transmet l’adresse actuelle à une URL que vous saisissez.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB ne peut pas lire le niveau de sécurité du réseau Wi-Fi actuel. Vous pourrez approuver ce point d’accès plus tard, lorsque son niveau de sécurité sera disponible.</string>
     <string name="purpose_trust_unreadable">KeepADB ne peut pas lire le réseau Wi-Fi actuel, donc il n’y a rien à approuver maintenant. Vous pourrez le faire plus tard dans Paramètres → Réseaux Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive est activé</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB ne démarre pas maintenant : %1$s.</string>
     <string name="purpose_start_later">Keep-Alive l’active dans un réseau Wi-Fi de confiance.</string>
     <string name="purpose_start_waits">Keep-Alive attend que vous activiez Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Si le réseau Wi-Fi reste illisible après une nouvelle vérification, KeepADB désactivera Wifi-ADB.</string>
     <string name="purpose_start_stops">Lors de l’application des changements, Wifi-ADB est désactivé : %1$s.</string>
     <string name="purpose_reason_blocked">ce réseau Wi-Fi est bloqué</string>
     <string name="purpose_reason_permission">l’autorisation système manque</string>

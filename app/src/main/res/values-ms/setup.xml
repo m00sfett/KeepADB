@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Pelayan</string>
     <string name="purpose_integration_server_body">KeepADB melaporkan alamat semasa kepada URL yang anda masukkan.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB tidak dapat membaca tahap keselamatan Wi-Fi semasa. Anda boleh mempercayai titik akses ini kemudian apabila tahap keselamatannya tersedia.</string>
     <string name="purpose_trust_unreadable">KeepADB tidak dapat membaca Wi-Fi semasa, jadi tiada apa untuk dipercayai sekarang. Anda boleh mempercayainya kemudian di bawah Tetapan → Rangkaian Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive dihidupkan</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB tidak dimulakan sekarang: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive menghidupkannya dalam Wi-Fi yang anda percayai.</string>
     <string name="purpose_start_waits">Keep-Alive menunggu sehingga anda menghidupkan Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Jika Wi-Fi masih tidak dapat dibaca selepas diperiksa sekali lagi, KeepADB akan mematikan Wifi-ADB.</string>
     <string name="purpose_start_stops">Apabila tetapan digunakan, Wifi-ADB akan dimatikan: %1$s.</string>
     <string name="purpose_reason_blocked">Wi-Fi ini disekat</string>
     <string name="purpose_reason_permission">kebenaran sistem tiada</string>

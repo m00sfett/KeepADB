@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Isang server</string>
     <string name="purpose_integration_server_body">Ire-report ng KeepADB ang kasalukuyang address sa URL na ilalagay mo.</string>
 
+    <string name="purpose_trust_security_unreadable">Hindi mabasa ng KeepADB ang kasalukuyang antas ng seguridad ng Wi-Fi. Maaari mong pagkatiwalaan ang access point na ito sa ibang pagkakataon kapag available na ang antas ng seguridad nito.</string>
     <string name="purpose_trust_unreadable">Hindi mabasa ng KeepADB ang kasalukuyang Wi-Fi, kaya walang maaaring pagkatiwalaan ngayon. Maaari mo itong pagkatiwalaan sa ibang pagkakataon sa Mga Setting → Mga Wi-Fi network.</string>
 
     <string name="purpose_keep_alive_note_title">Naka-on ang Keep-Alive</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Hindi pa magsisimula ang Wifi-ADB ngayon: %1$s.</string>
     <string name="purpose_start_later">Io-on ito ng Keep-Alive sa Wi-Fi na pinagkakatiwalaan mo.</string>
     <string name="purpose_start_waits">Maghihintay ang Keep-Alive hanggang i-on mo ang Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Kung hindi pa rin mabasa ang Wi-Fi matapos itong suriin ulit, io-off ng KeepADB ang Wifi-ADB.</string>
     <string name="purpose_start_stops">Kapag inilapat ang mga setting, io-off ang Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">naka-block ang Wi-Fi na ito</string>
     <string name="purpose_reason_permission">kulang ang pahintulot ng system</string>

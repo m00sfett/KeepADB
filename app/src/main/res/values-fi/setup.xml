@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Palvelin</string>
     <string name="purpose_integration_server_body">KeepADB ilmoittaa nykyisen osoitteen URL-osoitteeseen, jonka syötät.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB ei pysty lukemaan nykyisen Wi-Fi-verkon suojaustasoa. Voit luottaa tähän tukiasemaan myöhemmin, kun sen suojaustaso on saatavilla.</string>
     <string name="purpose_trust_unreadable">KeepADB ei pysty lukemaan nykyistä Wi-Fi-verkkoa, joten nyt ei ole mitään luotettavaksi merkittävää. Voit tehdä sen myöhemmin kohdassa Asetukset → Wi-Fi-verkot.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive on päällä</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB ei käynnisty nyt: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive kytkee sen päälle luotetussa Wi-Fi-verkossa.</string>
     <string name="purpose_start_waits">Keep-Alive odottaa, kunnes otat Wifi-ADB:n käyttöön.</string>
+    <string name="purpose_start_stops_after_check">Jos Wi-Fi-verkkoa ei vieläkään pystytä lukemaan uudelleentarkistuksen jälkeen, KeepADB poistaa Wifi-ADB:n käytöstä.</string>
     <string name="purpose_start_stops">Muutosten käyttöönotto poistaa Wifi-ADB:n käytöstä: %1$s.</string>
     <string name="purpose_reason_blocked">tämä Wi-Fi-verkko on estetty</string>
     <string name="purpose_reason_permission">järjestelmän lupa puuttuu</string>

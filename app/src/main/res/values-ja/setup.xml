@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">サーバー</string>
     <string name="purpose_integration_server_body">KeepADB は、入力した URL に現在のアドレスを送信します。</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB は現在の Wi-Fi ネットワークのセキュリティレベルを読み取れません。セキュリティレベルを確認できるようになったら、後でこのアクセスポイントを信頼できます。</string>
     <string name="purpose_trust_unreadable">KeepADB は現在の Wi-Fi を読み取れないため、今は信頼する対象がありません。後で「設定」→「Wi-Fi ネットワーク」から信頼できます。</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive はオンです</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB は今は起動しません: %1$s。</string>
     <string name="purpose_start_later">信頼できる Wi-Fi に接続すると、Keep-Alive が Wifi-ADB をオンにします。</string>
     <string name="purpose_start_waits">Keep-Alive は Wifi-ADB がオンになるまで待機します。</string>
+    <string name="purpose_start_stops_after_check">再確認しても現在の Wi-Fi ネットワークを読み取れない場合、KeepADB は Wifi-ADB をオフにします。</string>
     <string name="purpose_start_stops">適用すると Wifi-ADB がオフになります: %1$s。</string>
     <string name="purpose_reason_blocked">この Wi-Fi はブロックされています</string>
     <string name="purpose_reason_permission">システムの許可がありません</string>

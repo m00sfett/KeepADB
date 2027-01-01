@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">یک سرور</string>
     <string name="purpose_integration_server_body">KeepADB نشانی فعلی را به URLی که وارد می‌کنید گزارش می‌دهد.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB نمی‌تواند سطح امنیت شبکهٔ Wi-Fi فعلی را بخواند. وقتی سطح امنیت در دسترس باشد، بعداً می‌توانید به این نقطه دسترسی اعتماد کنید.</string>
     <string name="purpose_trust_unreadable">KeepADB نمی‌تواند Wi-Fi فعلی را بخواند، بنابراین الان چیزی برای اعتماد وجود ندارد. بعداً می‌توانید آن را در تنظیمات ← شبکه‌های Wi-Fi مورد اعتماد کنید.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive روشن است</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB همین حالا شروع نمی‌شود: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive آن را در یک شبکهٔ Wi-Fi مورد اعتماد روشن می‌کند.</string>
     <string name="purpose_start_waits">Keep-Alive منتظر می‌ماند تا Wifi-ADB را روشن کنید.</string>
+    <string name="purpose_start_stops_after_check">اگر پس از بررسی دوباره هنوز نمی‌توان Wi-Fi را خواند، KeepADB Wifi-ADB را خاموش می‌کند.</string>
     <string name="purpose_start_stops">با اعمال تغییرات، Wifi-ADB خاموش می‌شود: %1$s.</string>
     <string name="purpose_reason_blocked">این شبکهٔ Wi-Fi مسدود است</string>
     <string name="purpose_reason_permission">مجوز سیستم وجود ندارد</string>

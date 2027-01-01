@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Ein Server</string>
     <string name="purpose_integration_server_body">KeepADB meldet die aktuelle Adresse an eine URL, die du eingibst.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB kann die aktuelle WLAN-Sicherheitsstufe nicht lesen. Du kannst diesem Access Point später vertrauen, sobald seine Sicherheitsstufe verfügbar ist.</string>
     <string name="purpose_trust_unreadable">KeepADB kann das aktuelle WLAN nicht lesen, deshalb gibt es jetzt nichts zu vertrauen. Du kannst es später unter Einstellungen → WLAN-Netzwerke festlegen.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive ist eingeschaltet</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB startet jetzt nicht: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive schaltet es in einem WLAN ein, dem du vertraust.</string>
     <string name="purpose_start_waits">Keep-Alive wartet, bis du Wifi-ADB einschaltest.</string>
+    <string name="purpose_start_stops_after_check">Wenn das WLAN auch nach erneutem Prüfen nicht lesbar ist, schaltet KeepADB Wifi-ADB aus.</string>
     <string name="purpose_start_stops">Beim Übernehmen wird Wifi-ADB ausgeschaltet: %1$s.</string>
     <string name="purpose_reason_blocked">dieses WLAN ist gesperrt</string>
     <string name="purpose_reason_permission">die Systemberechtigung fehlt</string>

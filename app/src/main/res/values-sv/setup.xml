@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">En server</string>
     <string name="purpose_integration_server_body">KeepADB skickar den aktuella adressen till en URL som du anger.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB kan inte läsa det aktuella Wi-Fi-nätverkets säkerhetsnivå. Du kan lita på den här åtkomstpunkten senare när säkerhetsnivån är tillgänglig.</string>
     <string name="purpose_trust_unreadable">KeepADB kan inte läsa det aktuella Wi-Fi-nätverket, så det finns inget att lita på just nu. Du kan lita på det senare under Inställningar → Wi-Fi-nätverk.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive är på</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB startar inte nu: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive slår på den i ett Wi-Fi som du litar på.</string>
     <string name="purpose_start_waits">Keep-Alive väntar tills du slår på Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Om KeepADB fortfarande inte kan läsa Wi-Fi-nätverket efter en ny kontroll stänger KeepADB av Wifi-ADB.</string>
     <string name="purpose_start_stops">När inställningarna tillämpas stängs Wifi-ADB av: %1$s.</string>
     <string name="purpose_reason_blocked">det här Wi-Fi-nätverket är blockerat</string>
     <string name="purpose_reason_permission">systembehörigheten saknas</string>

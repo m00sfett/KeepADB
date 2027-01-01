@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Un server</string>
     <string name="purpose_integration_server_body">KeepADB invia l’indirizzo attuale a un URL che inserisci.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB non riesce a leggere il livello di sicurezza della rete Wi-Fi attuale. Potrai considerare attendibile questo punto di accesso più tardi, quando il suo livello di sicurezza sarà disponibile.</string>
     <string name="purpose_trust_unreadable">KeepADB non riesce a leggere la rete Wi-Fi attuale, quindi ora non c’è nulla da considerare attendibile. Puoi farlo più tardi in Impostazioni → Reti Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive è attivo</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB non si avvia ora: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive lo attiva in una rete Wi-Fi attendibile.</string>
     <string name="purpose_start_waits">Keep-Alive attende finché non attivi Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Se dopo un nuovo controllo la rete Wi-Fi è ancora illeggibile, KeepADB disattiverà Wifi-ADB.</string>
     <string name="purpose_start_stops">L’applicazione delle modifiche disattiva Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">questa rete Wi-Fi è bloccata</string>
     <string name="purpose_reason_permission">manca l’autorizzazione di sistema</string>

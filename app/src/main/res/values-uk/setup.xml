@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Сервер</string>
     <string name="purpose_integration_server_body">KeepADB передає поточну адресу на URL, який ви вкажете.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB не може прочитати поточний рівень захисту мережі Wi-Fi. Пізніше ви зможете довіряти цій точці доступу, коли її рівень захисту стане доступним.</string>
     <string name="purpose_trust_unreadable">KeepADB не може визначити поточну мережу Wi-Fi, тож наразі довіряти нічому. Пізніше можна довірити її в розділі «Налаштування → Мережі Wi-Fi».</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive увімкнено</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB зараз не запускається: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive увімкне його в довіреній мережі Wi-Fi.</string>
     <string name="purpose_start_waits">Keep-Alive чекатиме, доки ви не ввімкнете Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Якщо після повторної перевірки мережу Wi-Fi все ще не вдається прочитати, KeepADB вимкне Wifi-ADB.</string>
     <string name="purpose_start_stops">Під час застосування Wifi-ADB вимкнеться: %1$s.</string>
     <string name="purpose_reason_blocked">цю мережу Wi-Fi заблоковано</string>
     <string name="purpose_reason_permission">бракує системного дозволу</string>

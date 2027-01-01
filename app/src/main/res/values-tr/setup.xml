@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Bir sunucu</string>
     <string name="purpose_integration_server_body">KeepADB, girdiğiniz bir URL’ye geçerli adresi bildirir.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB mevcut Wi-Fi ağının güvenlik düzeyini okuyamıyor. Güvenlik düzeyi kullanılabilir olduğunda bu erişim noktasına daha sonra güvenebilirsiniz.</string>
     <string name="purpose_trust_unreadable">KeepADB geçerli Wi-Fi’yi okuyamıyor, bu yüzden şu anda güvenilecek bir şey yok. Bunu daha sonra Ayarlar → Wi-Fi ağları bölümünden güvenilir yapabilirsiniz.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive açık</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB şimdi başlamıyor: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive, güvendiğiniz bir Wi-Fi’de onu açar.</string>
     <string name="purpose_start_waits">Keep-Alive, siz Wifi-ADB’yi açana kadar bekler.</string>
+    <string name="purpose_start_stops_after_check">Yeniden kontrol ettikten sonra Wi-Fi hâlâ okunamıyorsa KeepADB Wifi-ADB’yi kapatır.</string>
     <string name="purpose_start_stops">Ayarlar uygulandığında Wifi-ADB kapatılır: %1$s.</string>
     <string name="purpose_reason_blocked">bu Wi-Fi engellendi</string>
     <string name="purpose_reason_permission">sistem izni eksik</string>

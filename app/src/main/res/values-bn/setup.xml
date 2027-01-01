@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">একটি সার্ভার</string>
     <string name="purpose_integration_server_body">KeepADB বর্তমান ঠিকানা আপনার দেওয়া URL-এ জানায়।</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB বর্তমান Wi-Fi-এর নিরাপত্তা স্তর পড়তে পারে না। নিরাপত্তা স্তর পাওয়া গেলে পরে আপনি এই অ্যাক্সেস পয়েন্টটিকে বিশ্বস্ত ধরতে পারবেন।</string>
     <string name="purpose_trust_unreadable">KeepADB বর্তমান Wi-Fi পড়তে পারছে না, তাই এখন বিশ্বস্ত করার মতো কিছু নেই। পরে সেটিংস → Wi-Fi নেটওয়ার্কে গিয়ে এটি বিশ্বস্ত করতে পারবেন।</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive চালু আছে</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB এখন শুরু হবে না: %1$s।</string>
     <string name="purpose_start_later">একটি বিশ্বস্ত Wi-Fi-তে Keep-Alive এটি চালু করে।</string>
     <string name="purpose_start_waits">আপনি Wifi-ADB চালু না করা পর্যন্ত Keep-Alive অপেক্ষা করে।</string>
+    <string name="purpose_start_stops_after_check">আবার পরীক্ষা করার পরও Wi-Fi পড়া না গেলে KeepADB Wifi-ADB বন্ধ করে দেবে।</string>
     <string name="purpose_start_stops">পরিবর্তন প্রয়োগ করলে Wifi-ADB বন্ধ হয়ে যায়: %1$s।</string>
     <string name="purpose_reason_blocked">এই Wi-Fi ব্লক করা আছে</string>
     <string name="purpose_reason_permission">সিস্টেম অনুমতি নেই</string>

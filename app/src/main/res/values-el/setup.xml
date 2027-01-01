@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Ένας διακομιστής</string>
     <string name="purpose_integration_server_body">Το KeepADB στέλνει την τρέχουσα διεύθυνση σε μια διεύθυνση URL που εισάγετε.</string>
 
+    <string name="purpose_trust_security_unreadable">Το KeepADB δεν μπορεί να διαβάσει το τρέχον επίπεδο ασφάλειας του δικτύου Wi-Fi. Μπορείτε να εμπιστευτείτε αυτό το σημείο πρόσβασης αργότερα, όταν θα είναι διαθέσιμο το επίπεδο ασφάλειάς του.</string>
     <string name="purpose_trust_unreadable">Το KeepADB δεν μπορεί να διαβάσει το τρέχον δίκτυο Wi-Fi, οπότε δεν υπάρχει τίποτα προς έμπιστη χρήση αυτή τη στιγμή. Μπορείτε να το ορίσετε αργότερα στις Ρυθμίσεις → Δίκτυα Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Το Keep-Alive είναι ενεργό</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Το Wifi-ADB δεν ξεκινά τώρα: %1$s.</string>
     <string name="purpose_start_later">Το Keep-Alive το ενεργοποιεί σε ένα δίκτυο Wi-Fi που εμπιστεύεστε.</string>
     <string name="purpose_start_waits">Το Keep-Alive περιμένει μέχρι να ενεργοποιήσετε το Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Αν το KeepADB εξακολουθεί να μην μπορεί να διαβάσει το δίκτυο Wi-Fi μετά από νέο έλεγχο, θα απενεργοποιήσει το Wifi-ADB.</string>
     <string name="purpose_start_stops">Η εφαρμογή των αλλαγών απενεργοποιεί το Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">αυτό το δίκτυο Wi-Fi είναι αποκλεισμένο</string>
     <string name="purpose_reason_permission">λείπει η άδεια του συστήματος</string>

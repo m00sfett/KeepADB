@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Poslužitelj</string>
     <string name="purpose_integration_server_body">KeepADB šalje trenutačnu adresu na URL koji unesete.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB ne može pročitati trenutačnu razinu sigurnosti Wi-Fi mreže. Ovoj pristupnoj točki možete vjerovati kasnije, kada njezina razina sigurnosti bude dostupna.</string>
     <string name="purpose_trust_unreadable">KeepADB ne može pročitati trenutačnu Wi-Fi mrežu, pa sada nema što označiti kao pouzdano. Možete to kasnije učiniti u postavkama → Wi-Fi mreže.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive je uključen</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB se sada ne pokreće: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive ga uključuje u Wi-Fi mreži kojoj vjerujete.</string>
     <string name="purpose_start_waits">Keep-Alive čeka dok ne uključite Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Ako se Wi-Fi i nakon ponovne provjere ne može pročitati, KeepADB će isključiti Wifi-ADB.</string>
     <string name="purpose_start_stops">Primjena isključuje Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">ova Wi-Fi mreža je blokirana</string>
     <string name="purpose_reason_permission">nedostaje sistemsko dopuštenje</string>

@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">服务器</string>
     <string name="purpose_integration_server_body">KeepADB 会将当前地址报告到你输入的 URL。</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB 无法读取当前 Wi-Fi 网络的安全级别。安全级别可用后，你可以稍后再信任此接入点。</string>
     <string name="purpose_trust_unreadable">KeepADB 无法读取当前的 Wi-Fi，因此目前没有可信任的对象。你可以稍后在“设置 → Wi-Fi 网络”中信任它。</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive 已开启</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB 现在不会启动：%1$s。</string>
     <string name="purpose_start_later">Keep-Alive 会在你信任的 Wi-Fi 中将其开启。</string>
     <string name="purpose_start_waits">Keep-Alive 会等到你开启 Wifi-ADB。</string>
+    <string name="purpose_start_stops_after_check">再次检查后，如果仍无法读取当前 Wi-Fi 网络，KeepADB 会关闭 Wifi-ADB。</string>
     <string name="purpose_start_stops">应用设置时会关闭 Wifi-ADB：%1$s。</string>
     <string name="purpose_reason_blocked">此 Wi-Fi 已被屏蔽</string>
     <string name="purpose_reason_permission">缺少系统权限</string>

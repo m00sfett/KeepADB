@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">خادم</string>
     <string name="purpose_integration_server_body">يرسل KeepADB العنوان الحالي إلى عنوان URL تدخله.</string>
 
+    <string name="purpose_trust_security_unreadable">لا يستطيع KeepADB قراءة مستوى أمان شبكة Wi-Fi الحالية. يمكنك الوثوق بنقطة الاتصال هذه لاحقًا عندما يصبح مستوى أمانها متاحًا.</string>
     <string name="purpose_trust_unreadable">لا يستطيع KeepADB قراءة شبكة Wi-Fi الحالية، لذلك لا يوجد ما يمكن الوثوق به الآن. يمكنك ذلك لاحقًا من الإعدادات ← شبكات Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive مفعّل</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">لا يبدأ Wifi-ADB الآن: %1$s.</string>
     <string name="purpose_start_later">يشغّله Keep-Alive في شبكة Wi-Fi موثوقة.</string>
     <string name="purpose_start_waits">ينتظر Keep-Alive حتى تشغّل Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">إذا ظلت شبكة Wi-Fi غير قابلة للقراءة بعد التحقق منها مرة أخرى، فسيوقف KeepADB تشغيل Wifi-ADB.</string>
     <string name="purpose_start_stops">يؤدي تطبيق التغييرات إلى إيقاف Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">شبكة Wi-Fi هذه محظورة</string>
     <string name="purpose_reason_permission">إذن النظام مفقود</string>

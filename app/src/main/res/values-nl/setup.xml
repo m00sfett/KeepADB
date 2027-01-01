@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Een server</string>
     <string name="purpose_integration_server_body">KeepADB meldt het huidige adres aan een URL die je invoert.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB kan het beveiligingsniveau van het huidige wifi-netwerk niet uitlezen. Je kunt dit access point later vertrouwen zodra het beveiligingsniveau beschikbaar is.</string>
     <string name="purpose_trust_unreadable">KeepADB kan het huidige wifi-netwerk niet lezen, dus er valt nu niets te vertrouwen. Je kunt het later vertrouwen via Instellingen → Wifi-netwerken.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive staat aan</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB start nu niet: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive schakelt het in op een wifi-netwerk dat je vertrouwt.</string>
     <string name="purpose_start_waits">Keep-Alive wacht totdat je Wifi-ADB inschakelt.</string>
+    <string name="purpose_start_stops_after_check">Als KeepADB het huidige wifi-netwerk na opnieuw controleren nog steeds niet kan uitlezen, schakelt KeepADB Wifi-ADB uit.</string>
     <string name="purpose_start_stops">Toepassen schakelt Wifi-ADB uit: %1$s.</string>
     <string name="purpose_reason_blocked">dit wifi-netwerk is geblokkeerd</string>
     <string name="purpose_reason_permission">de systeemrechten ontbreken</string>

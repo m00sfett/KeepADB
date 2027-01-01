@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Một máy chủ</string>
     <string name="purpose_integration_server_body">KeepADB gửi địa chỉ hiện tại đến URL bạn nhập.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB không đọc được mức bảo mật của mạng Wi-Fi hiện tại. Bạn có thể tin cậy điểm truy cập này sau khi mức bảo mật của nó khả dụng.</string>
     <string name="purpose_trust_unreadable">KeepADB không đọc được mạng Wi-Fi hiện tại nên hiện chưa có gì để tin cậy. Bạn có thể tin cậy mạng này sau trong Cài đặt → Mạng Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive đang bật</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB không khởi động ngay: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive sẽ bật Wifi-ADB trong mạng Wi-Fi bạn tin cậy.</string>
     <string name="purpose_start_waits">Keep-Alive sẽ chờ cho đến khi bạn bật Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Nếu vẫn không đọc được mạng Wi-Fi sau khi kiểm tra lại, KeepADB sẽ tắt Wifi-ADB.</string>
     <string name="purpose_start_stops">Khi áp dụng, Wifi-ADB sẽ tắt: %1$s.</string>
     <string name="purpose_reason_blocked">mạng Wi-Fi này đang bị chặn</string>
     <string name="purpose_reason_permission">thiếu quyền hệ thống</string>

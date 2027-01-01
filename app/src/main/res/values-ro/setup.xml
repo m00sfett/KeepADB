@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">Un server</string>
     <string name="purpose_integration_server_body">KeepADB trimite adresa curentă către un URL pe care îl introduci.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB nu poate citi nivelul de securitate al rețelei Wi-Fi actuale. Poți acorda încredere acestui punct de acces mai târziu, când nivelul de securitate va fi disponibil.</string>
     <string name="purpose_trust_unreadable">KeepADB nu poate citi rețeaua Wi-Fi actuală, deci acum nu există nimic de aprobat. O poți marca drept de încredere mai târziu, la Setări → Rețele Wi-Fi.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive este pornit</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB nu pornește acum: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive îl pornește într-o rețea Wi-Fi în care ai încredere.</string>
     <string name="purpose_start_waits">Keep-Alive așteaptă până când pornești Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Dacă rețeaua Wi-Fi tot nu poate fi citită după o nouă verificare, KeepADB va dezactiva Wifi-ADB.</string>
     <string name="purpose_start_stops">Aplicarea dezactivează Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">această rețea Wi-Fi este blocată</string>
     <string name="purpose_reason_permission">lipsește permisiunea de sistem</string>
