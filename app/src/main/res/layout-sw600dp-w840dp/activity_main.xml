@@ -84,106 +84,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- #764: warnings first (system permission above everything), then the status. -->
-                <include
-                    android:id="@+id/warning_system"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <!-- #963: one collapsed row like the other warnings (view_force_warning.xml). -->
-                <include
-                    android:id="@+id/force_warning_panel"
-                    layout="@layout/view_force_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_less_secure"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_fixed_port"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_fixed_port_active"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_network"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_paused"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_limited"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone" />
-
-                <!-- Feedback after a warning card was closed: a calm panel, undo first. -->
-                <de.hohnepeople.keepadb.KeepADBSwipeDismissLayout
-                    android:id="@+id/warning_feedback"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:background="@drawable/bg_panel"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-                    <TextView
-                        android:id="@+id/warning_feedback_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:focusable="true"
-                        android:accessibilityLiveRegion="polite"
-                        android:fontFamily="sans-serif"
-                        android:lineSpacingExtra="3dp"
-                        android:textColor="@color/night_text"
-                        android:textSize="14sp" />
-                    <Button
-                        android:id="@+id/warning_undo"
-                        style="@style/Widget.KeepADB.Button.Primary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/warnings_undo" />
-                    <Button
-                        android:id="@+id/warning_mute"
-                        style="@style/Widget.KeepADB.Button.Secondary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/warnings_mute" />
-                </de.hohnepeople.keepadb.KeepADBSwipeDismissLayout>
+                <include layout="@layout/view_home_warnings" />
 
                 <!-- #838: two task areas side-by-side starting at 600 dp -->
                 <LinearLayout
@@ -202,56 +103,8 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <Switch
-                            android:id="@+id/toggle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp"
-                            android:minHeight="48dp"
-                            android:fontFamily="sans-serif-condensed"
-                            android:text="@string/toggle_label"
-                            android:textColor="@color/text_yellow"
-                            android:textDirection="locale"
-                            android:textSize="18sp" />
-
-                        <TextView
-                            android:id="@+id/toggle_subtext"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="8dp"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/toggle_subtext"
-                            android:textColor="@color/night_muted"
-                            android:textSize="13sp" />
-
-                        <!-- #957/#951/#952: state, reason, action, endpoint and the connect help link; one
-                             shared block for all variants (view_home_status.xml). -->
-                        <include
-                            layout="@layout/view_home_status"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
-
-                        <!-- #538: additional verified transports (VPN) beyond the
-                             WLAN/LAN endpoint above; populated dynamically, one row per transport,
-                             by MainActivity#renderTransportOverview(). Hidden while none apply, so
-                             the common WLAN-only case looks exactly as before. -->
-                        <LinearLayout
-                            android:id="@+id/transport_overview_panel"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp"
-                            android:orientation="vertical"
-                            android:visibility="gone"
-                            tools:visibility="visible">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="monospace"
-                                android:textColor="@color/night_muted"
-                                android:textSize="13sp"
-                                tools:text="VPN: 10.*.*.*:5555 · last checked …" />
-                        </LinearLayout>
+                        <!-- Main switch, state, endpoint; shared by all variants. -->
+                        <include layout="@layout/view_home_status" />
                     </LinearLayout>
 
                     <!-- Vertical divider between the two task areas -->
@@ -272,26 +125,7 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <Switch
-                            android:id="@+id/keep_alive_toggle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:fontFamily="sans-serif-condensed"
-                            android:text="@string/keep_alive_toggle"
-                            android:textColor="@color/text_yellow"
-                            android:textDirection="locale"
-                            android:textSize="17sp" />
-
-                        <TextView
-                            android:id="@+id/keep_alive_subtext"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/keep_alive_subtext"
-                            android:textColor="@color/night_muted"
-                            android:textSize="13sp" />
+                        <include layout="@layout/view_home_keep_alive" />
                     </LinearLayout>
                 </LinearLayout>
 

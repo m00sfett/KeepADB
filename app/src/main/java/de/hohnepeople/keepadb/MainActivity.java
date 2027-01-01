@@ -4,17 +4,16 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Switch;
-import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * The home screen. #1048: lifecycle, the main and Keep-Alive switches and the coordination of the
- * sections; the warning cards ({@link HomeWarningsController}), the state block ({@link
- * HomeStatusController}), the endpoint and transports ({@link HomeEndpointSection}), the webhook
- * panel ({@link HomeWebhookCard}) and the timer row ({@link KeepADBTimerSection}) draw themselves.
+ * The home screen. #1048: lifecycle, the main switch and the coordination of the sections. The
+ * Keep-Alive switch ({@link HomeKeepAliveSection}), the warning cards ({@link
+ * HomeWarningsController}), the state block ({@link HomeStatusController}), the endpoint and
+ * transports ({@link HomeEndpointSection}), the webhook panel ({@link HomeWebhookCard}) and the
+ * timer row ({@link KeepADBTimerSection}) draw themselves.
  */
 public class MainActivity extends Activity {
     /** #1186: one instance each, so onPause() clears exactly what onResume() set. */
@@ -32,16 +31,12 @@ public class MainActivity extends Activity {
     private AlertDialog activeConnectHelpDialog;
 
     private Switch toggle;
-    private Switch keepAliveToggle;
-    private TextView keepAliveSubtext;
-    /** #1048: the subtext's tap target, built once instead of on every refresh. */
-    private int keepAliveSubtextRipple;
-    private View.AccessibilityDelegate keepAliveSubtextButtonRole;
     /** #1000: the timer row below the state. */
     private KeepADBTimerSection timerSection;
     private HomeStatusController statusController;
     private HomeWarningsController warnings;
     private HomeEndpointSection endpointSection;
+    private HomeKeepAliveSection keepAlive;
     private HomeWebhookCard webhookCard;
     // #761: set when onCreate handed over to the setup assistant; nothing of the screen exists then.
     private boolean handedOverToAssistant;
@@ -91,9 +86,8 @@ public class MainActivity extends Activity {
         KeepADBWindowInsets.apply(
                 getWindow(), findViewById(R.id.header_bar), findViewById(R.id.content_scroll));
         toggle = findViewById(R.id.toggle);
-        keepAliveToggle = findViewById(R.id.keep_alive_toggle);
-        KeepADBTouchGuard.guard(toggle, keepAliveToggle);
-        keepAliveSubtext = findViewById(R.id.keep_alive_subtext);
+        KeepADBTouchGuard.guard(toggle);
+        keepAlive = new HomeKeepAliveSection(this, this::refresh);
         findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
         timerSection = new KeepADBTimerSection(this, () -> {
             // The existing timer tick also catches late changes without restarting the fast checks.
@@ -130,12 +124,6 @@ public class MainActivity extends Activity {
 
         // OnClick fires only for user interaction, unlike OnCheckedChanged during refresh().
         toggle.setOnClickListener(v -> requestMainSwitchChange());
-
-        keepAliveToggle.setOnClickListener(v -> {
-            KeepADB.ToggleResult result = KeepAliveSwitch.apply(this, keepAliveToggle.isChecked());
-            if (result != null && !result.isSuccess()) showToggleErrorToast(this, result);
-            refresh();
-        });
 
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             showConnectHelp();
@@ -343,60 +331,6 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
-    /**
-     * #791 (UX concept 5.3): the Keep-Alive line names the protection level that decides where it
-     * switches on. While the force mode is on the force card already says "every network", and the
-     * stored level would be misleading, so the line stays as it was.
-     */
-    private void renderKeepAliveSubtext() {
-        String base = getString(R.string.keep_alive_subtext);
-        boolean force = KeepADBForceMode.isActive(this);
-        String text = force ? base
-                : base + "\n" + getString(R.string.networks_level, KeepADBForceNotice.levelLabel(this));
-        if (!android.text.TextUtils.equals(keepAliveSubtext.getText(), text)) keepAliveSubtext.setText(text);
-        // #801: the line that names the level leads to where the level is shown (UX concept 5.3,
-        // point 1). While the force mode is on the line names no level and is no tap target.
-        if (force) {
-            keepAliveSubtext.setOnClickListener(null);
-            keepAliveSubtext.setClickable(false);
-            keepAliveSubtext.setFocusable(false);
-            keepAliveSubtext.setMinHeight(0);
-            keepAliveSubtext.setGravity(Gravity.TOP | Gravity.START);
-            keepAliveSubtext.setBackground(null);
-            keepAliveSubtext.setCompoundDrawablesRelative(null, null, null, null);
-            keepAliveSubtext.setAccessibilityDelegate(null);
-            keepAliveSubtextRipple = 0;
-        } else if (keepAliveSubtextRipple == 0) {
-            // A tap target of at least 48 dp with press feedback and the chevron of the other
-            // rows that lead on (UX concept 5.3, point 1; touch targets from 48 dp). #1048: set up
-            // once per change into this state, not on every refresh.
-            android.util.TypedValue ripple = new android.util.TypedValue();
-            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
-            keepAliveSubtextRipple = ripple.resourceId;
-            keepAliveSubtext.setBackgroundResource(keepAliveSubtextRipple);
-            keepAliveSubtext.setMinHeight((int) (48 * getResources().getDisplayMetrics().density));
-            keepAliveSubtext.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            keepAliveSubtext.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0,
-                    R.drawable.ic_chevron_right, 0);
-            keepAliveSubtext.setFocusable(true);
-            // #805: TalkBack announces a button, not a plain text; touch behaviour is unchanged.
-            if (keepAliveSubtextButtonRole == null) {
-                keepAliveSubtextButtonRole = new View.AccessibilityDelegate() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(View host,
-                            android.view.accessibility.AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        info.setClassName(android.widget.Button.class.getName());
-                    }
-                };
-            }
-            keepAliveSubtext.setAccessibilityDelegate(keepAliveSubtextButtonRole);
-            // #959: the line leads to the protection level, now chosen on the Protection page.
-            keepAliveSubtext.setOnClickListener(v -> startActivity(
-                    ProtectionActivity.levelIntent(this)));
-        }
-    }
-
     private void refresh() {
         warnings.renderForceWarning();
         KeepADB.State appState = KeepADB.getState(this);
@@ -420,9 +354,7 @@ public class MainActivity extends Activity {
         }
         statusController.render(appState, configured);
         timerSection.render(configured, on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
-        keepAliveToggle.setEnabled(configured);
-        keepAliveToggle.setChecked(KeepADBPreferences.isKeepAliveEnabled(this));
-        renderKeepAliveSubtext();
+        keepAlive.render(configured);
         refreshWebhookStatus();
         renderTransportOverview();
     }
