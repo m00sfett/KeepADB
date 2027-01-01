@@ -161,7 +161,18 @@ final class NetworkListRenderer {
         if (highlightView == null && snapshot.current != null
                 && isHighlight(snapshot.current.bssid)) {
             highlightView = currentCard;
-            if (highlightView != null) highlightView.setSelected(true);
+            if (highlightView != null) {
+                if (television && !highlightView.isFocusable()) {
+                    // Focus the card itself so the decision buttons don't inherit the first OK.
+                    highlightView.setFocusable(true);
+                    highlightView.setForeground(activity.getDrawable(R.drawable.ui_row));
+                    highlightView.setDefaultFocusHighlightEnabled(false);
+                    if (highlightView.findViewById(R.id.decision_trust) != null) {
+                        highlightView.setNextFocusDownId(R.id.decision_trust);
+                    }
+                }
+                highlightView.setSelected(true);
+            }
         }
         highlightBssid = null;
     }

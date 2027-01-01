@@ -323,6 +323,10 @@ public class ProtectionActivity extends Activity {
     }
 
     private void openListEntry(Catalog.Entry entry, View row) {
+        if (NETWORKS_ENTRY.equals(entry.id) && fromNetworkList() && TelevisionUi.isTelevision(this)) {
+            openNetworks(null);
+            return;
+        }
         Intent destination = entry.page.intent(this);
         if (destination.getComponent() != null
                 && getClass().getName().equals(destination.getComponent().getClassName())) {

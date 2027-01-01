@@ -115,6 +115,8 @@ public class NetworkListActivity extends Activity {
         View target = networks.highlightedView();
         if (target != null) {
             scroll.post(() -> {
+                if (isDestroyed() || target != networks.highlightedView()) return;
+                if (TelevisionUi.isTelevision(this)) target.requestFocusFromTouch();
                 scrollTo(target);
                 moveAccessibilityFocusTo(target);
             });

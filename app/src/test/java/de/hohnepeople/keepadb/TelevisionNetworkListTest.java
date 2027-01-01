@@ -145,7 +145,17 @@ public class TelevisionNetworkListTest {
         assertReturnFromProtectionLevelToSearch(ProtectionExit.HEADER_BACK);
     }
 
-    private enum ProtectionExit { SYSTEM_BACK, HEADER_BACK, NETWORKS_ROW, DECIDE_NOW }
+    private enum ProtectionExit {
+        SYSTEM_BACK, HEADER_BACK, NETWORKS_ROW, NETWORKS_SEARCH,
+        DECIDE_NOW, DECIDE_CURRENT, DECIDE_MISSING, DECIDE_HIDDEN;
+
+        boolean decides() {
+            return switch (this) {
+                case DECIDE_NOW, DECIDE_CURRENT, DECIDE_MISSING, DECIDE_HIDDEN -> true;
+                default -> false;
+            };
+        }
+    }
 
     @Test
     public void networksRowInProtectionLevelReusesTheListAndOriginalWifiSearch() {
@@ -155,6 +165,26 @@ public class TelevisionNetworkListTest {
     @Test
     public void decideNowInProtectionLevelReusesTheListAndHighlightsTheDisplayedAccessPoint() {
         assertReturnFromProtectionLevelToSearch(ProtectionExit.DECIDE_NOW);
+    }
+
+    @Test
+    public void networksResultInProtectionLevelReusesTheListAndOriginalWifiSearch() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.NETWORKS_SEARCH);
+    }
+
+    @Test
+    public void decideNowFocusesTheCurrentCardWithoutInvokingItsActions() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.DECIDE_CURRENT);
+    }
+
+    @Test
+    public void decideNowWithAMissingAccessPointKeepsTheListFocus() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.DECIDE_MISSING);
+    }
+
+    @Test
+    public void decideNowWithAHiddenAccessPointKeepsTheListFocus() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.DECIDE_HIDDEN);
     }
 
     private static void assertReturnFromProtectionLevelToSearch(ProtectionExit exit) {
@@ -199,7 +229,7 @@ public class TelevisionNetworkListTest {
 
     private static void assertReturnFromProtectionLevelToNetworks(Intent networksIntent, ProtectionExit exit) {
         Context context = RuntimeEnvironment.getApplication();
-        if (exit == ProtectionExit.DECIDE_NOW) {
+        if (exit.decides()) {
             KeepADBPreferences.setAppPrivacyEnabled(context, false);
             KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
             connect(FIRST_GROUP, FIRST_AP);
@@ -224,23 +254,34 @@ public class TelevisionNetworkListTest {
         switch (exit) {
             case SYSTEM_BACK, HEADER_BACK -> back(protection, header);
             case NETWORKS_ROW -> assertTrue(protection.findViewById(R.id.network_networks_row).performClick());
-            case DECIDE_NOW -> {
+            case NETWORKS_SEARCH -> {
+                searchField(protection).setText("wifi");
+                View result = networkResult(protection);
+                assertNotNull(result);
+                assertTrue(result.requestFocusFromTouch());
+                assertTrue(result.performClick());
+            }
+            case DECIDE_NOW, DECIDE_CURRENT, DECIDE_MISSING, DECIDE_HIDDEN -> {
                 View decide = protection.findViewById(R.id.network_status_decide);
                 assertTrue(decide.isShown());
-                connect(SECOND_GROUP, SECOND_AP);
+                if (exit != ProtectionExit.DECIDE_CURRENT) connect(SECOND_GROUP, SECOND_AP);
                 assertTrue(decide.performClick());
             }
         }
         assertTrue(protection.isFinishing());
         assertNull("Returning must reveal the list without launching another activity",
                 shadowOf(protection).getNextStartedActivity());
-        if (exit == ProtectionExit.DECIDE_NOW) {
+        if (exit.decides()) {
             assertEquals(Activity.RESULT_OK, shadowOf(protection).getResultCode());
             Intent result = shadowOf(protection).getResultIntent();
             assertEquals(FIRST_AP, result.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
-            // Keep both rows visible when the resumed list reads the post-roam state.
-            KeepADBNetworkBlocklist.blockBssid(context, FIRST_AP);
-            KeepADBNetworkBlocklist.blockBssid(context, SECOND_AP);
+            if (exit == ProtectionExit.DECIDE_NOW || exit == ProtectionExit.DECIDE_HIDDEN) {
+                KeepADBNetworkBlocklist.blockBssid(context, FIRST_AP);
+                KeepADBNetworkBlocklist.blockBssid(context, SECOND_AP);
+            }
+            if (exit == ProtectionExit.DECIDE_HIDDEN) {
+                KeepADBPreferences.setAppPrivacyEnabled(context, true);
+            }
             shadowOf(networks).receiveResult(levelIntent, Activity.RESULT_OK, result);
         }
         detail.pause().stop().destroy();
@@ -248,15 +289,52 @@ public class TelevisionNetworkListTest {
         list.start().resume();
         ShadowLooper.idleMainLooper();
         assertFalse(networks.isFinishing());
-        assertReplacementFocused(level, controls(root, label).get(0));
+        View target = selectedChild(root);
         if (exit == ProtectionExit.DECIDE_NOW) {
-            assertTrue(describedControl(networks, FIRST_AP.toUpperCase(Locale.ROOT)).isSelected());
-            assertFalse(describedControl(networks, SECOND_AP.toUpperCase(Locale.ROOT)).isSelected());
+            assertEquals(describedControl(networks, FIRST_AP), target);
+            assertFalse(describedControl(networks, SECOND_AP).isSelected());
+            assertEquals(target, root.findFocus());
+            select(root.findFocus());
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(dialog.isShowing());
+            View decor = dialog.getWindow().getDecorView();
+            ArrayList<View> first = new ArrayList<>();
+            ArrayList<View> second = new ArrayList<>();
+            decor.findViewsWithText(first, FIRST_AP, View.FIND_VIEWS_WITH_TEXT);
+            decor.findViewsWithText(second, SECOND_AP, View.FIND_VIEWS_WITH_TEXT);
+            assertFalse(first.isEmpty());
+            assertTrue(second.isEmpty());
+            select(dialogButton(networks.getString(android.R.string.cancel)));
+        } else if (exit == ProtectionExit.DECIDE_CURRENT) {
+            assertNotNull(target);
+            assertNotNull(target.findViewById(R.id.decision_trust));
+            assertEquals(target, root.findFocus());
+            select(root.findFocus());
+            assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+            assertTrue(KeepADBNetworkBlocklist.isEmpty(context));
+            assertEquals(target, root.findFocus());
+            assertEquals(target.findViewById(R.id.decision_trust), target.focusSearch(View.FOCUS_DOWN));
+            assertNull(shadowOf(networks).getNextStartedActivity());
+        } else {
+            assertNull(target);
+            assertReplacementFocused(level, controls(root, label).get(0));
         }
         back(networks, header);
         assertTrue(networks.isFinishing());
         assertNull(shadowOf(networks).getNextStartedActivity());
         list.pause().stop().destroy();
+    }
+
+    private static View selectedChild(ViewGroup root) {
+        View selected = null;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child.isSelected()) {
+                assertNull("Only one network should be marked", selected);
+                selected = child;
+            }
+        }
+        return selected;
     }
 
     @Test
