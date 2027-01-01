@@ -144,8 +144,10 @@ public class SubPageContentWidthTest {
         ScrollView protectionScroll = protection.findViewById(R.id.protection_scroll);
         View protectionColumn = protectionScroll.getChildAt(0);
         assertTrue(protectionColumn instanceof KeepADBContentColumnLayout);
-        assertEquals(maxPx, protectionColumn.getMeasuredWidth());
-        assertEquals(maxPx, protectionColumn.getWidth());
+        // The protection page occupies the detail half beside the settings topics.
+        assertEquals(width1024Px / 2, protectionScroll.getWidth());
+        assertEquals(protectionScroll.getWidth(), protectionColumn.getMeasuredWidth());
+        assertEquals(protectionScroll.getWidth(), protectionColumn.getWidth());
         assertCentered(protectionScroll.getWidth(), protectionColumn);
 
         // 2. SettingsActivity

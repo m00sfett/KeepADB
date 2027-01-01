@@ -154,25 +154,9 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private void buildOverviewAndPages() {
         LinearLayout groups = findViewById(R.id.settings_groups);
         ViewGroup container = findViewById(R.id.settings_pages);
+        SettingsTopicList.build(this, groups, rows, (topic, row) -> navigation.open(topic.id, row));
         for (Catalog.Group group : KeepADBSettingsCatalog.CATALOG.groups) {
-            TextView heading = KeepADBUiKit.text(this, getString(group.titleRes), 14, R.color.ui_mut);
-            heading.setAccessibilityHeading(true);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = KeepADBUiKit.dp(this, 16);
-            params.bottomMargin = KeepADBUiKit.dp(this, 8);
-            groups.addView(heading, params);
-            LinearLayout panel = KeepADBUiKit.panel(this, R.drawable.bg_panel);
-            // The rows bring their own side padding.
-            int inset = KeepADBUiKit.dp(this, 2);
-            panel.setPadding(inset, inset, inset, inset);
-            groups.addView(panel);
             for (Catalog.Topic topic : group.topics) {
-                KeepADBValueRow row = new KeepADBValueRow(this, getString(topic.titleRes),
-                        v -> navigation.open(topic.id, v));
-                row.setTag("topic:" + topic.id); // how Back and a rotation find it again
-                panel.addView(row);
-                rows.put(topic, row);
                 SettingsPage page = KeepADBSettingsCatalog.createPage(this, container, topic);
                 if (page != null) pages.put(topic.id, page);
             }
@@ -250,6 +234,15 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         }
         for (Catalog.Topic topic : rows.keySet()) {
             if (topic.id.equals(topicId)) title.setText(topic.titleRes);
+        }
+    }
+
+    @Override
+    public void prepareExternalIntent(Intent intent) {
+        if (intent.getComponent() != null
+                && ProtectionActivity.class.getName().equals(intent.getComponent().getClassName())) {
+            android.widget.EditText field = search.findViewById(R.id.settings_search_field);
+            intent.putExtra(ProtectionActivity.EXTRA_LIST_QUERY, field.getText().toString());
         }
     }
 
@@ -371,9 +364,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         KeepADBWarningState.observe(this);
         permissionPanel.setVisibility(KeepADB.hasPermission(this) ? View.GONE : View.VISIBLE);
         for (SettingsPage page : pages.values()) page.refresh();
-        for (Map.Entry<Catalog.Topic, KeepADBValueRow> row : rows.entrySet()) {
-            row.getValue().setValue(KeepADBSettingsCatalog.value(this, row.getKey()));
-        }
+        SettingsTopicList.refresh(this, rows);
         search.refresh();
     }
 }

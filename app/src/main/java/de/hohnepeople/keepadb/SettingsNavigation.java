@@ -50,6 +50,9 @@ final class SettingsNavigation {
             return entry.anchorId;
         }
 
+        /** Carries view state needed by another screen, without changing settings. */
+        default void prepareExternalIntent(Intent intent) {}
+
         /** Only shows the dialog; resetting stays the user's own tap. */
         void showResetDialog();
     }
@@ -177,6 +180,7 @@ final class SettingsNavigation {
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
                 if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
                 leftFrom = from;
+                host.prepareExternalIntent(page);
                 activity.startActivity(page);
                 // Back then returns to the origin, not to a Settings page nobody asked for (#959).
                 if (places.isEmpty()) activity.finish();
