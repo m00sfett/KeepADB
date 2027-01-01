@@ -547,7 +547,13 @@ Security fixes apply to the latest published version. There is no separate long-
 
 Please do not report a vulnerability through a public GitHub issue. Use the feedback form in
 Settings or [keepadb.roteson.de/feedback](https://keepadb.roteson.de/feedback), choose "Other", and
-start the message with "SECURITY". Do not post details publicly.
+start the message with "SECURITY". You can also write to
+[feedback@roteson.de](mailto:feedback@roteson.de) with "SECURITY" in the subject. Do not post details
+publicly.
+
+"Write an email" in the app's feedback dialogs only opens a draft in your email app. KeepADB sends
+nothing itself. The draft contains the text shown in the dialog, and diagnostics only if you included
+them. An email shows your sender address to the developer.
 
 Include the KeepADB version, Android version/API level, reproduction steps, and relevant network
 conditions. Do not include a webhook URL, pairing key, or other credentials.
