@@ -22,7 +22,7 @@ import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 
 /**
  * #1358: the lightweight way to send an idea: one text field, no template, no diagnostics. The
- * text leaves the app only through the two buttons, and only as the user wrote it. The problem
+ * text leaves the app only through the three buttons, and only as the user wrote it. The problem
  * report with its opt-in diagnostics stays in {@link KeepADBDiagnosticsController}.
  */
 final class KeepADBIdeaFeedbackDialog {
@@ -91,6 +91,10 @@ final class KeepADBIdeaFeedbackDialog {
         input.setSelection(draft.length());
         content.addView(input, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        View mail = KeepADBMailFeedback.addTo(content, activity, () -> KeepADBMailFeedback.open(
+                activity, activity.getString(R.string.app_name) + ": "
+                        + activity.getString(R.string.feedback_idea_title),
+                input.getText().toString()));
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
@@ -122,6 +126,7 @@ final class KeepADBIdeaFeedbackDialog {
             boolean written = !input.getText().toString().trim().isEmpty();
             open.setEnabled(written);
             share.setEnabled(written);
+            mail.setEnabled(written);
         };
         guard.run();
         input.addTextChangedListener(new TextWatcher() {

@@ -7,4 +7,9 @@
     <string name="feedback_idea_message">What would make KeepADB better for you? A sentence or two is enough.\n\n“Open feedback page” copies your text and opens the website. Paste it there and send it yourself. KeepADB adds no device details.</string>
     <string name="feedback_idea_label">Your idea or message</string>
     <string name="feedback_idea_share">Share text</string>
+    <!-- #1359: the email way, offered in the idea dialog and in the problem report. -->
+    <string name="feedback_mail_hint">“Write an email” opens your email app with this text. You send it there yourself. Your email address is then visible to the developer.</string>
+    <string name="feedback_mail_button">Write an email</string>
+    <!-- %1$s is the email address. -->
+    <string name="feedback_mail_no_app">No email app found. Your text is still here. You can also write to %1$s.</string>
 </resources>

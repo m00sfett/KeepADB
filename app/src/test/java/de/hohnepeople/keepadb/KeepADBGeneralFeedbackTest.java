@@ -101,10 +101,12 @@ public class KeepADBGeneralFeedbackTest {
             field(dialog).setText(blank);
             assertFalse(open.isEnabled());
             assertFalse(share.isEnabled());
+            assertFalse(mail(dialog).isEnabled());
         }
         field(dialog).setText(IDEA);
         assertTrue(open.isEnabled());
         assertTrue(share.isEnabled());
+        assertTrue(mail(dialog).isEnabled());
         field(dialog).setText("");
         assertFalse(open.isEnabled());
         assertFalse(share.isEnabled());
@@ -208,6 +210,39 @@ public class KeepADBGeneralFeedbackTest {
     }
 
     @Test
+    public void mailingOpensAnAddressedDraftWithOnlyTheUsersWordsAndCanBeRepeated() {
+        AlertDialog dialog = openIdea();
+        // The second round stands for a user who cancelled the email and edited the text.
+        for (String idea : new String[] {IDEA, "1 + 1 = 100 % #sure"}) {
+            field(dialog).setText(idea);
+            mail(dialog).performClick();
+
+            Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+            assertEquals("Only email apps, no chooser", Intent.ACTION_SENDTO, opened.getAction());
+            assertNull(opened.getExtras());
+            assertEquals("mailto:feedback@roteson.de?subject="
+                    + Uri.encode(text(R.string.app_name) + ": " + text(R.string.feedback_idea_title))
+                    + "&body=" + Uri.encode(idea), opened.getDataString());
+            assertNull("One tap opens one draft", shadowOf(controller.get()).getNextStartedActivity());
+            assertFalse(clipboard().hasPrimaryClip());
+            assertTrue(dialog.isShowing());
+            assertEquals(idea, field(dialog).getText().toString());
+        }
+    }
+
+    @Test
+    public void aMissingMailAppNamesTheAddressAndKeepsTheText() {
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(IDEA);
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        mail(dialog).performClick();
+        assertEquals(controller.get().getString(R.string.feedback_mail_no_app, "feedback@roteson.de"),
+                ShadowToast.getTextOfLatestToast());
+        assertTrue(dialog.isShowing());
+        assertEquals(IDEA, field(dialog).getText().toString());
+    }
+
+    @Test
     public void aMissingShareTargetKeepsTheDialogAndTheText() {
         AlertDialog dialog = openIdea();
         field(dialog).setText(IDEA);
@@ -265,6 +300,7 @@ public class KeepADBGeneralFeedbackTest {
                 text(R.string.feedback_idea_label).contentEquals(v.getText())
                         && field.getId() != View.NO_ID && v.getLabelFor() == field.getId()));
         assertTrue(field.getMinimumHeight() >= 48 * density);
+        assertTrue(mail(dialog).getMinHeight() >= 48 * density);
         for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL,
                 AlertDialog.BUTTON_NEGATIVE}) {
             assertTrue(dialog.getButton(which).getMinHeight() >= 48 * density);
@@ -318,6 +354,12 @@ public class KeepADBGeneralFeedbackTest {
 
     private static String title(AlertDialog dialog) {
         return shadowOf(dialog).getTitle().toString();
+    }
+
+    private Button mail(AlertDialog dialog) {
+        return all(dialog, Button.class).stream()
+                .filter(b -> text(R.string.feedback_mail_button).contentEquals(b.getText()))
+                .findFirst().orElseThrow(() -> new AssertionError("No email button"));
     }
 
     private static EditText field(AlertDialog dialog) {
