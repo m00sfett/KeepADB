@@ -283,7 +283,7 @@ public class MainActivityWarningRowTest {
                     .append(row(activity, id).isActionStacked() ? " stacked, " : ", ");
             compact &= card.isShown() && height <= 56;
             compact &= ((android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams()).bottomMargin
-                    == Math.round(8 * density);
+                    == Math.round(4 * density);
         }
         assertTrue(heights.toString(), compact);
     }

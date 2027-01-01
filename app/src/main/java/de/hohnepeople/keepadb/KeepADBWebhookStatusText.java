@@ -54,7 +54,11 @@ final class KeepADBWebhookStatusText {
         if (WebhookReportPrefs.WEBHOOK_STATUS_FAILED.equals(reportStatus)) {
             return context.getString(R.string.webhook_status_failed);
         }
-        long lastReportedAt = WebhookReportPrefs.getWebhookLastReportedAt(context);
+        return formatTime(context, WebhookReportPrefs.getWebhookLastReportedAt(context),
+                dateStyle, timeStyle);
+    }
+
+    private static String formatTime(Context context, long lastReportedAt, int dateStyle, int timeStyle) {
         if (lastReportedAt <= 0) {
             return context.getString(R.string.webhook_status_never);
         }
@@ -66,7 +70,10 @@ final class KeepADBWebhookStatusText {
     /** Home exposes the sync state and the last outcome without delivery details. */
     static String homeStatus(Context context, boolean enabled) {
         String reportStatus = WebhookReportPrefs.getWebhookLastReportStatus(context);
-        String last = lastReported(context, reportStatus, DateFormat.SHORT, DateFormat.SHORT);
+        String last = WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS.equals(reportStatus)
+                ? formatTime(context, WebhookReportPrefs.getWebhookLastSuccessAt(context),
+                        DateFormat.SHORT, DateFormat.SHORT)
+                : lastReported(context, reportStatus, DateFormat.SHORT, DateFormat.SHORT);
         if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(reportStatus)) {
             return context.getString(R.string.home_webhook_withdrawn, context.getString(
                     enabled ? R.string.onboarding_value_on : R.string.onboarding_value_off), last);

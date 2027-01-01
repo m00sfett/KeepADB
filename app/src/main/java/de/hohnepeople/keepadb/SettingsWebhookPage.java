@@ -21,8 +21,11 @@ final class SettingsWebhookPage extends SettingsPage {
                 activity.findViewById(R.id.settings_webhook_header_toggle), null);
         facts = new HomeWebhookCard(activity);
         showHomeSetup = activity.findViewById(R.id.settings_webhook_show_home_setup);
-        showHomeSetup.setOnClickListener(v -> KeepADBPreferences.setHomeWebhookSetupDismissed(
-                activity, !showHomeSetup.isChecked()));
+        showHomeSetup.setOnCheckedChangeListener((button, show) -> {
+            if (show == KeepADBPreferences.isHomeWebhookSetupDismissed(activity)) {
+                KeepADBPreferences.setHomeWebhookSetupDismissed(activity, !show);
+            }
+        });
         activity.findViewById(R.id.settings_webhook_history).setOnClickListener(
                 v -> activity.startActivity(ReportHistoryActivity.intent(activity)));
     }

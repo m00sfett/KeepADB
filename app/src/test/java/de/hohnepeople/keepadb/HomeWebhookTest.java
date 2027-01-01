@@ -213,6 +213,62 @@ public class HomeWebhookTest {
         assertEquals(URL, KeepADBPreferences.getRegisterWebhookUrl(app));
     }
 
+    @Test
+    public void changingTargetDoesNotAttributePreviousSuccessToNewAddress() {
+        WebhookReportPrefs.setWebhookReportSnapshot(app, URL, "192.0.2.2:1234",
+                WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS, true);
+        KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/new");
+        open();
+        assertStatus("Off · last reported: never");
+    }
+
+    @Test
+    public void draggingSwitchOffStopsSyncAndDraggingOnRequiresHttpConsent() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, "http://example.com/hook");
+        KeepADBPreferences.setRegisterWebhookEnabled(app, true);
+        open();
+        Switch toggle = (Switch) view(R.id.home_webhook_toggle);
+        assertTrue(toggle.isChecked());
+        drag(toggle);
+        assertFalse(toggle.isChecked());
+        assertFalse(KeepADBPreferences.isRegisterWebhookEnabled(app));
+        drag(toggle);
+        assertFalse(toggle.isChecked());
+        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        assertFalse(KeepADBPreferences.isRegisterWebhookEnabled(app));
+    }
+
+    @Test
+    public void draggingSetupVisibilityPersistsTheChoice() {
+        ActivityController<SettingsActivity> settings = Robolectric.buildActivity(
+                SettingsActivity.class, SettingsActivity.entryIntent(app, "webhook")).setup();
+        shadowOf(Looper.getMainLooper()).idle();
+        Switch hint = settings.get().findViewById(R.id.settings_webhook_show_home_setup);
+        assertTrue(hint.isChecked());
+        drag(hint);
+        assertFalse(hint.isChecked());
+        assertTrue(KeepADBPreferences.isHomeWebhookSetupDismissed(app));
+        settings.pause().stop().destroy();
+    }
+
+    private static void drag(Switch toggle) {
+        toggle.jumpDrawablesToCurrentState();
+        toggle.draw(new android.graphics.Canvas());
+        android.graphics.Rect thumb = toggle.getThumbDrawable().getBounds();
+        assertFalse(thumb.isEmpty());
+        long start = SystemClock.uptimeMillis();
+        int direction = toggle.isChecked() ? -1 : 1;
+        int[] actions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE,
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP};
+        for (int i = 0; i < actions.length; i++) {
+            MotionEvent event = MotionEvent.obtain(start, start + i * 30L, actions[i],
+                    thumb.centerX() + direction * i * 20, thumb.centerY(), 0);
+            toggle.dispatchTouchEvent(event);
+            event.recycle();
+        }
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
     private void open() {
         home = Robolectric.buildActivity(MainActivity.class).setup();
     }

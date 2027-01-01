@@ -38,7 +38,6 @@ final class HomeWebhookSection {
             }
         });
         KeepADBTouchGuard.guard(toggle);
-        toggle.setOnClickListener(v -> requestSyncChange(toggle.isChecked()));
         dismissSetup.setOnClickListener(v -> {
             KeepADBPreferences.setHomeWebhookSetupDismissed(activity, true);
             render();
@@ -77,17 +76,24 @@ final class HomeWebhookSection {
         dismissSetup.setVisibility(configured ? View.GONE : View.VISIBLE);
         if (configured) {
             boolean enabled = KeepADBPreferences.isRegisterWebhookEnabled(activity);
-            toggle.setChecked(enabled);
+            displaySyncState(enabled);
             String summary = KeepADBWebhookStatusText.homeStatus(activity, enabled);
             if (!summary.contentEquals(status.getText())) status.setText(summary);
         }
+    }
+
+    private void displaySyncState(boolean enabled) {
+        // A thumb drag changes the checked state without a click. Ignore our own refreshes.
+        toggle.setOnCheckedChangeListener(null);
+        toggle.setChecked(enabled);
+        toggle.setOnCheckedChangeListener((button, checked) -> requestSyncChange(checked));
     }
 
     private void requestSyncChange(boolean wanted) {
         // The native switch has already flipped. It reflects the saved state even while a
         // confirmation is open, including after Cancel or Back.
         boolean enabled = KeepADBPreferences.isRegisterWebhookEnabled(activity);
-        toggle.setChecked(enabled);
+        displaySyncState(enabled);
         String url = KeepADBPreferences.getRegisterWebhookUrl(activity);
         if (!resumed || cleartextConfirmation != null || wanted == enabled
                 || !WebhookUrlCodec.isValid(url)) {
