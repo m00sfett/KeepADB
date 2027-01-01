@@ -141,7 +141,7 @@ public class ProtectionActivity extends Activity {
     public void onBackPressed() {
         if (!TelevisionUi.isTelevision(this) || fromSettings()) {
             super.onBackPressed();
-        } else if (getIntent().getBooleanExtra(EXTRA_FROM_NETWORK_LIST, false)) {
+        } else if (fromNetworkList()) {
             // The existing network list already has the route back to its own origin.
             finish();
         } else {
@@ -157,7 +157,12 @@ public class ProtectionActivity extends Activity {
             return;
         }
         if (isFinishing()) return;
-        if (fromSettings()) {
+        if (fromNetworkList()) {
+            if (bssid != null) {
+                setResult(RESULT_OK, new Intent().putExtra(NetworkListActivity.EXTRA_FOCUS_BSSID, bssid));
+            }
+            finish();
+        } else if (fromSettings()) {
             // Settings already holds the TV topic list and its focus underneath this page.
             startActivity(NetworkListActivity.intent(this, bssid));
             finish();
@@ -357,6 +362,10 @@ public class ProtectionActivity extends Activity {
 
     private boolean fromSettings() {
         return getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
+    }
+
+    private boolean fromNetworkList() {
+        return getIntent().getBooleanExtra(EXTRA_FROM_NETWORK_LIST, false);
     }
 
     private void replaceWithSettings(Intent destination) {

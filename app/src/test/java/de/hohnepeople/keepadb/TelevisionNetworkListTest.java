@@ -137,15 +137,27 @@ public class TelevisionNetworkListTest {
 
     @Test
     public void systemBackFromProtectionLevelReturnsThroughNetworksToTheOriginalWifiSearch() {
-        assertReturnFromProtectionLevelToSearch(false);
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.SYSTEM_BACK);
     }
 
     @Test
     public void headerBackFromProtectionLevelReturnsThroughNetworksToTheOriginalWifiSearch() {
-        assertReturnFromProtectionLevelToSearch(true);
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.HEADER_BACK);
     }
 
-    private static void assertReturnFromProtectionLevelToSearch(boolean header) {
+    private enum ProtectionExit { SYSTEM_BACK, HEADER_BACK, NETWORKS_ROW, DECIDE_NOW }
+
+    @Test
+    public void networksRowInProtectionLevelReusesTheListAndOriginalWifiSearch() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.NETWORKS_ROW);
+    }
+
+    @Test
+    public void decideNowInProtectionLevelReusesTheListAndHighlightsTheDisplayedAccessPoint() {
+        assertReturnFromProtectionLevelToSearch(ProtectionExit.DECIDE_NOW);
+    }
+
+    private static void assertReturnFromProtectionLevelToSearch(ProtectionExit exit) {
         ActivityController<SettingsActivity> origin = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity settings = origin.get();
         searchField(settings).setText("wifi");
@@ -167,7 +179,7 @@ public class TelevisionNetworkListTest {
         ShadowLooper.idleMainLooper();
         origin.pause().stop();
 
-        assertReturnFromProtectionLevelToNetworks(networksIntent, header);
+        assertReturnFromProtectionLevelToNetworks(networksIntent, exit);
 
         origin.start().resume();
         ShadowLooper.idleMainLooper();
@@ -181,11 +193,17 @@ public class TelevisionNetworkListTest {
     @Test
     public void protectionLevelAlsoReturnsToADirectlyOpenedNetworkList() {
         Context context = RuntimeEnvironment.getApplication();
-        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context, FIRST_AP), false);
-        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context), true);
+        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context, FIRST_AP), ProtectionExit.SYSTEM_BACK);
+        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context), ProtectionExit.HEADER_BACK);
     }
 
-    private static void assertReturnFromProtectionLevelToNetworks(Intent networksIntent, boolean header) {
+    private static void assertReturnFromProtectionLevelToNetworks(Intent networksIntent, ProtectionExit exit) {
+        Context context = RuntimeEnvironment.getApplication();
+        if (exit == ProtectionExit.DECIDE_NOW) {
+            KeepADBPreferences.setAppPrivacyEnabled(context, false);
+            KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+            connect(FIRST_GROUP, FIRST_AP);
+        }
         ActivityController<NetworkListActivity> list =
                 Robolectric.buildActivity(NetworkListActivity.class, networksIntent).setup();
         NetworkListActivity networks = list.get();
@@ -202,16 +220,39 @@ public class TelevisionNetworkListTest {
         ProtectionActivity protection = detail.get();
         ShadowLooper.idleMainLooper();
         assertTrue(protection.findViewById(R.id.protection_level_options).hasFocus());
-        back(protection, header);
+        boolean header = exit == ProtectionExit.HEADER_BACK;
+        switch (exit) {
+            case SYSTEM_BACK, HEADER_BACK -> back(protection, header);
+            case NETWORKS_ROW -> assertTrue(protection.findViewById(R.id.network_networks_row).performClick());
+            case DECIDE_NOW -> {
+                View decide = protection.findViewById(R.id.network_status_decide);
+                assertTrue(decide.isShown());
+                connect(SECOND_GROUP, SECOND_AP);
+                assertTrue(decide.performClick());
+            }
+        }
         assertTrue(protection.isFinishing());
-        assertNull("Back must reveal the list without launching Settings",
+        assertNull("Returning must reveal the list without launching another activity",
                 shadowOf(protection).getNextStartedActivity());
+        if (exit == ProtectionExit.DECIDE_NOW) {
+            assertEquals(Activity.RESULT_OK, shadowOf(protection).getResultCode());
+            Intent result = shadowOf(protection).getResultIntent();
+            assertEquals(FIRST_AP, result.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+            // Keep both rows visible when the resumed list reads the post-roam state.
+            KeepADBNetworkBlocklist.blockBssid(context, FIRST_AP);
+            KeepADBNetworkBlocklist.blockBssid(context, SECOND_AP);
+            shadowOf(networks).receiveResult(levelIntent, Activity.RESULT_OK, result);
+        }
         detail.pause().stop().destroy();
 
         list.start().resume();
         ShadowLooper.idleMainLooper();
         assertFalse(networks.isFinishing());
         assertReplacementFocused(level, controls(root, label).get(0));
+        if (exit == ProtectionExit.DECIDE_NOW) {
+            assertTrue(describedControl(networks, FIRST_AP.toUpperCase(Locale.ROOT)).isSelected());
+            assertFalse(describedControl(networks, SECOND_AP.toUpperCase(Locale.ROOT)).isSelected());
+        }
         back(networks, header);
         assertTrue(networks.isFinishing());
         assertNull(shadowOf(networks).getNextStartedActivity());
@@ -288,6 +329,19 @@ public class TelevisionNetworkListTest {
     private static void assertContrast(String element, int foreground, int background, double minimum) {
         double ratio = ButtonContrastTest.contrastRatio(foreground, background);
         assertTrue(element + " contrast " + ratio, ratio >= minimum);
+    }
+
+    @Test @Config(qualifiers = "en-w960dp-h540dp-normal")
+    public void networksRowFromProtectionLevelKeepsTheMobileNavigation() {
+        NetworkListActivity networks = Robolectric.buildActivity(NetworkListActivity.class).setup().get();
+        ViewGroup root = networks.findViewById(R.id.networks_root);
+        String label = networks.getString(R.string.networks_level, KeepADBForceNotice.levelLabel(networks));
+        assertTrue(controls(root, label).get(0).performClick());
+        ProtectionActivity level = Robolectric.buildActivity(ProtectionActivity.class,
+                nextActivity(networks, ProtectionActivity.class)).setup().get();
+        assertTrue(level.findViewById(R.id.network_networks_row).performClick());
+        nextActivity(level, NetworkListActivity.class);
+        assertFalse(level.isFinishing());
     }
 
     @Test public void groupOptionsKeepFocusAfterChangesAndCancellation() {

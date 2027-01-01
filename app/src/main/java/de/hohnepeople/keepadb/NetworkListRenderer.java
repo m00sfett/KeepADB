@@ -234,8 +234,14 @@ final class NetworkListRenderer {
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_right, 0);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setOnClickListener(v ->
-                activity.startActivity(ProtectionActivity.levelIntentFromNetworkList(activity)));
+        row.setOnClickListener(v -> {
+            if (television) {
+                activity.startActivityForResult(ProtectionActivity.levelIntentFromNetworkList(activity),
+                        NetworkListActivity.REQUEST_PROTECTION_LEVEL);
+            } else {
+                activity.startActivity(ProtectionActivity.levelIntent(activity));
+            }
+        });
         views.setTopMargin(row, 8);
         root.addView(row);
         rememberFocusTarget(row, Control.PROTECTION_LEVEL, null, null);
