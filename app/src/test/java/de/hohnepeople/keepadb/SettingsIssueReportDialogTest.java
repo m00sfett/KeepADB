@@ -927,6 +927,58 @@ public class SettingsIssueReportDialogTest {
         return context.getSystemService(ClipboardManager.class);
     }
 
+    @Test
+    public void contextualReportStartsCleanAndCancelDoesNotReplayIt() {
+        Intent intent = new Intent(context, SettingsActivity.class)
+                .putExtra("settings_destination", "help.report_problem")
+                .putExtra("contextual_report", "self_pair");
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, intent).setup();
+        SettingsActivity activity = controller.get();
+        AlertDialog dialog = activity.getActiveIssueReportDialog();
+        assertNotNull("Context action opens the report", dialog);
+        assertTrue(preview(dialog).getText().toString().contains("Self-pairing failed"));
+        assertFalse(first(dialog.getWindow().getDecorView(), CheckBox.class).isChecked());
+        assertFalse(preview(dialog).getText().toString().contains(CANARY));
+        assertEquals(0, first(dialog.getWindow().getDecorView(), Spinner.class)
+                .getSelectedItemPosition());
+        assertNull("Opening a report does not send anything", shadowOf(activity).getNextStartedActivity());
+        first(dialog.getWindow().getDecorView(), CheckBox.class).performClick();
+        assertTrue(preview(dialog).getText().toString().contains(CANARY));
+        dialog.cancel();
+        ShadowLooper.idleMainLooper();
+        assertNull(activity.getActiveIssueReportDialog());
+        AlertDialog reopened = openIssueDialog(activity);
+        assertFalse(preview(reopened).getText().toString().contains("Self-pairing failed"));
+        assertFalse(preview(reopened).getText().toString().contains(CANARY));
+        assertFalse(first(reopened.getWindow().getDecorView(), CheckBox.class).isChecked());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void contextualReportsRestoreDraftAndIgnoreUnknownContexts() {
+        for (String reason : new String[] {"self_pair", "reset", "port"}) {
+            Intent intent = KeepADBContextReport.intent(context, reason);
+            ActivityController<SettingsActivity> controller =
+                    Robolectric.buildActivity(SettingsActivity.class, intent).setup();
+            AlertDialog dialog = controller.get().getActiveIssueReportDialog();
+            assertNotNull(dialog);
+            String draft = preview(dialog).getText().toString();
+            assertTrue(draft.contains(context.getString(KeepADBContextReport.hint(reason))));
+            controller = rotate(controller);
+            dialog = controller.get().getActiveIssueReportDialog();
+            assertNotNull(dialog);
+            assertEquals(draft, preview(dialog).getText().toString());
+            assertFalse(first(dialog.getWindow().getDecorView(), CheckBox.class).isChecked());
+            controller.pause().stop().destroy();
+        }
+        Intent invalid = KeepADBContextReport.intent(context, "sensitive arbitrary input");
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, invalid).setup();
+        assertNull(controller.get().getActiveIssueReportDialog());
+        controller.pause().stop().destroy();
+    }
+
     // --- helpers ----------------------------------------------------------------------------
 
     private static ActivityController<SettingsActivity> start() {

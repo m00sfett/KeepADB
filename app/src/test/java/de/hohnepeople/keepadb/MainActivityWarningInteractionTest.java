@@ -63,6 +63,21 @@ public class MainActivityWarningInteractionTest {
         assertEquals("Hide", ((Button) hide).getText().toString());
         hide.performClick();
     }
+    @Test public void failedPortWarningOffersContextualReport() {
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        MainActivity activity = open().get();
+        View card = activity.findViewById(R.id.warning_fixed_port);
+        assertEquals(View.VISIBLE, card.getVisibility());
+        card.findViewById(R.id.warning_row).performClick();
+        View report = card.findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        Intent intent = shadowOf(activity).getNextStartedActivity();
+        assertEquals(KeepADBContextReport.PORT, intent.getStringExtra(KeepADBContextReport.EXTRA));
+    }
+
     private boolean visible(MainActivity activity, int id) {
         return activity.findViewById(id).getVisibility() == View.VISIBLE;
     }

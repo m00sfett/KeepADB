@@ -209,6 +209,13 @@ final class KeepADBDiagnosticsController {
         showIssueReportDialog(null, false, "bug");
     }
 
+    void showContextReport(int hint) {
+        diagnosticsSection = null;
+        String body = KeepADBIssueReporter.buildBody(activity, false)
+                + "\n\n" + activity.getString(hint);
+        showIssueReportDialog(body, false, "bug");
+    }
+
     private void showIssueReportDialog(String draftBody, boolean includeDiagnostics,
             String issueType) {
         LinearLayout content = new LinearLayout(activity);

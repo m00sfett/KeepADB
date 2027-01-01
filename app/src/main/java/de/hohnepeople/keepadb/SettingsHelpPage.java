@@ -53,6 +53,10 @@ final class SettingsHelpPage extends SettingsPage {
         onLeft();
     }
 
+    void showContextReport(int hint) {
+        diagnosticsController.showContextReport(hint);
+    }
+
     AlertDialog getIssueReportDialog() {
         return diagnosticsController.getActiveIssueReportDialog();
     }

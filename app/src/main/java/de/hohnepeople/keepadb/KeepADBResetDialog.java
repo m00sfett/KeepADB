@@ -199,6 +199,7 @@ final class KeepADBResetDialog {
         body(R.string.selfpair_step_3);
         statusLine(KeepADBResetService.text(status));
         if (status.phase == Phase.FAILED) {
+            content.addView(KeepADBContextReport.action(activity, KeepADBContextReport.RESET));
             stillActive(status);
             Set<RevokeItem> fallbackItems = !status.left.isEmpty()
                     ? status.left : currentChosen();
@@ -215,6 +216,7 @@ final class KeepADBResetDialog {
             content.addView(OnboardingActionSteps.body(activity, activity.getString(
                     R.string.fixed_port_teardown_failed_text, KeepADBFixedPort.activePort(activity))));
             body(R.string.reset_port_open);
+            content.addView(KeepADBContextReport.action(activity, KeepADBContextReport.PORT));
             stays(content, offered);
             buttons(R.string.reset_action_app_only, this::resetAppData, false);
             return;
@@ -226,6 +228,10 @@ final class KeepADBResetDialog {
             stillActive(status);
         } else {
             body(R.string.settings_reset_app_dialog_message);
+        }
+        if (failed || showComputerFallback) {
+            content.addView(KeepADBContextReport.action(activity, status.port
+                    ? KeepADBContextReport.PORT : KeepADBContextReport.RESET));
         }
         if (offered.isEmpty() && !on) {
             stays(content, offered);

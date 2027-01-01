@@ -1066,7 +1066,8 @@ public class KeepADBResetTest {
     @Test
     public void aFixedPortThatCannotBeClosedLeavesTheDecisionToTheUser() {
         openFixedPort(false);
-        AlertDialog dialog = openDialog(open(null));
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
         click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
@@ -1074,6 +1075,13 @@ public class KeepADBResetTest {
         assertTrue(text(dialog).contains(
                 context.getString(R.string.fixed_port_teardown_failed_text, 5678)));
         assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        Intent reportIntent = shadowOf(activity)
+                .getNextStartedActivity();
+        assertEquals(KeepADBContextReport.PORT,
+                reportIntent.getStringExtra(KeepADBContextReport.EXTRA));
         assertEquals(context.getString(R.string.reset_action_app_only), positive(dialog));
 
         click(dialog, AlertDialog.BUTTON_POSITIVE);
@@ -1621,6 +1629,7 @@ public class KeepADBResetTest {
                 SelfPairSession.Failure.PAIRING_FAILED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
         idle();
         String shown = text(dialog);
+        assertTrue(shown.contains(context.getString(R.string.settings_issue_report_button)));
         assertTrue(shown.contains(context.getString(R.string.reset_nothing_deleted)));
         assertTrue(shown.contains(context.getString(R.string.reset_computer_fallback)));
         assertTrue(shown.contains("adb shell pm revoke --user 0 " + context.getPackageName()
@@ -1646,6 +1655,7 @@ public class KeepADBResetTest {
 
         assertTrue(dialog.isShowing());
         String afterCancel = text(dialog);
+        assertTrue(afterCancel.contains(context.getString(R.string.settings_issue_report_button)));
         assertTrue(afterCancel.contains(context.getString(R.string.reset_computer_fallback)));
         assertTrue(afterCancel.contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));

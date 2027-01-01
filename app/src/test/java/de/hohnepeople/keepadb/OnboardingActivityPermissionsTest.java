@@ -627,6 +627,11 @@ public class OnboardingActivityPermissionsTest {
                 KeepADBSelfPairService.Cleanup.LEFT_ON));
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
+        button(assistant, context.getString(R.string.settings_issue_report_button)).performClick();
+        Intent report = shadowOf(assistant).getNextStartedActivity();
+        assertEquals(KeepADBContextReport.SELF_PAIR,
+                report.getStringExtra(KeepADBContextReport.EXTRA));
+
         assertTrue("FAILED phase opens browser fallback",
                 allText(assistant).contains(context.getString(R.string.onboarding_perm_browser_url)));
 

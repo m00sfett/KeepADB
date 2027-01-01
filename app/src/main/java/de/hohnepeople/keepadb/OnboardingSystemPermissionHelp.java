@@ -158,6 +158,9 @@ final class OnboardingSystemPermissionHelp {
         } else {
             browserAutoOpenedForFailure = false;
         }
+        if (selfPair.phase == KeepADBSelfPairService.Phase.FAILED) {
+            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
+        }
         if (selfPair.isActive()) {
             addSelfPairProgress(row, selfPair);
         } else {
@@ -196,6 +199,9 @@ final class OnboardingSystemPermissionHelp {
             return;
         }
         addResult(row);
+        if (status.phase == KeepADBSelfPairService.Phase.FAILED) {
+            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
+        }
         addKeptKeyNotes(row);
         if (!offersLocation() && !offersBackground() && !offersBattery()) return;
         row.addView(foldToggle(host.getString(R.string.selfpair_restore_toggle), restoreOpen,
