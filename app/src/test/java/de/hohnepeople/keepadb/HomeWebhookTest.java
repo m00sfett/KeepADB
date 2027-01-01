@@ -9,7 +9,9 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Application;
+import android.content.ContextWrapper;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
@@ -238,6 +240,42 @@ public class HomeWebhookTest {
         KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/new");
         open();
         assertStatus("Off · last reported: never");
+    }
+
+    @Test
+    public void withdrawalArrivingDuringReadCannotMakeAnOldFailureBelongToANewTarget() {
+        String next = "https://example.com/new";
+        KeepADBPreferences.setRegisterWebhookUrl(app, next);
+        WebhookReportPrefs.setWebhookLastReportStatus(app, WebhookReportPrefs.WEBHOOK_STATUS_FAILED, URL);
+        java.util.concurrent.atomic.AtomicBoolean delivered = new java.util.concurrent.atomic.AtomicBoolean();
+        ContextWrapper racing = new ContextWrapper(app) {
+            @Override
+            public SharedPreferences getSharedPreferences(String name, int mode) {
+                SharedPreferences prefs = super.getSharedPreferences(name, mode);
+                return (SharedPreferences) java.lang.reflect.Proxy.newProxyInstance(
+                        SharedPreferences.class.getClassLoader(), new Class<?>[]{SharedPreferences.class},
+                        (proxy, method, args) -> {
+                            Object result = method.invoke(prefs, args);
+                            // Commit exactly between the first read and any subsequent read.
+                            if (delivered.compareAndSet(false, true)) {
+                                WebhookReportPrefs.recordWithdrawal(app, next);
+                            }
+                            return result;
+                        });
+            }
+        };
+        assertEquals("Off · last reported: never", KeepADBWebhookStatusText.homeStatus(racing, false));
+        assertTrue(delivered.get());
+        assertTrue(KeepADBWebhookStatusText.homeStatus(app, false)
+                .startsWith("Off · registration withdrawn: "));
+    }
+
+    @Test
+    public void legacyFailureWithoutTargetIsNotAttributedToTheSavedAddress() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, URL);
+        KeepADBPreferences.prefs(app).edit().putString("register_webhook_last_status", "failed")
+                .remove("register_webhook_last_status_target").apply();
+        assertEquals("Off · last reported: never", KeepADBWebhookStatusText.homeStatus(app, false));
     }
 
     @Test

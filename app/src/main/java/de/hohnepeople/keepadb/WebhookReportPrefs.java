@@ -3,6 +3,8 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Map;
+
 /**
  * #1050: what the webhook client recorded about its reports, split out of {@link
  * KeepADBPreferences}: the #317 report snapshot (URL, endpoint, status, times), the #893 last
@@ -163,9 +165,31 @@ final class WebhookReportPrefs {
         }
     }
 
-    static boolean outcomeMatchesCurrentTarget(Context context) {
-        String owner = KeepADBPreferences.prefs(context).getString(KEY_STATUS_TARGET, null);
-        return owner != null && owner.equals(targetFingerprint(KeepADBPreferences.getRegisterWebhookUrl(context)));
+    record HomeReport(String status, long time) {}
+
+    /** A delivery may commit while Home renders. Read its outcome and owner from one revision. */
+    static HomeReport homeReport(Context context) {
+        Map<String, ?> snapshot = KeepADBPreferences.prefs(context).getAll();
+        String saved = WebhookUrlCodec.sanitize((String) snapshot.get(KeepADBPreferences.KEY_REGISTER_URL));
+        HomeReport never = new HomeReport(WEBHOOK_STATUS_NEVER, 0L);
+        if (saved == null || saved.isEmpty()) return never;
+        String status = (String) snapshot.get(KEY_WEBHOOK_LAST_STATUS);
+        Long time = (Long) snapshot.get(KEY_WEBHOOK_LAST_REPORTED);
+        if (WEBHOOK_STATUS_FAILED.equals(status) || WEBHOOK_STATUS_DEREGISTERED.equals(status)) {
+            if (!targetFingerprint(saved).equals(snapshot.get(KEY_STATUS_TARGET))) return never;
+            return new HomeReport(status, time == null ? 0L : time);
+        }
+        // Older successes predate the dedicated success timestamp and status keys.
+        String endpoint = (String) snapshot.get(KEY_WEBHOOK_LAST_ENDPOINT);
+        boolean hasEndpoint = endpoint != null && !endpoint.trim().isEmpty();
+        if (!WEBHOOK_STATUS_SUCCESS.equals(status)
+                && (isWebhookReportStatus(status) || !hasEndpoint)) return never;
+        String owner = (String) snapshot.get(KEY_WEBHOOK_LAST_SUCCESS_URL);
+        if (owner == null) owner = (String) snapshot.get(KEY_WEBHOOK_LAST_URL);
+        if (owner == null || !saved.equals(owner.trim())) return never;
+        Long success = (Long) snapshot.get(KEY_WEBHOOK_LAST_SUCCESS_AT);
+        if (success == null && hasEndpoint) success = time;
+        return success == null ? never : new HomeReport(WEBHOOK_STATUS_SUCCESS, success);
     }
 
     private static boolean isWebhookReportStatus(String status) {

@@ -11,7 +11,7 @@ import de.hohnepeople.keepadb.selfpair.FixedPortEngine;
 final class KeepADBPreferences {
     private static final String PREFS_NAME = "keepadb_prefs";
     private static final String KEY_KEEP_ALIVE = "keep_alive_enabled";
-    private static final String KEY_REGISTER_URL = "register_webhook_url";
+    static final String KEY_REGISTER_URL = "register_webhook_url";
     private static final String KEY_WEBHOOK_ENABLED = "register_webhook_enabled";
     /** #976: opt-in periodic webhook refresh while Keep-Alive and Webhook Sync are active. */
     private static final String KEY_WEBHOOK_PERIODIC_ENABLED = "register_webhook_periodic_enabled";
