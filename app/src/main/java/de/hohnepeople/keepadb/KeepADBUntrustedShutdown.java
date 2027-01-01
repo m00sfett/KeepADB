@@ -11,6 +11,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * #864: optional policy that turns Wireless Debugging off while it is on in a Wi-Fi that is not
@@ -167,6 +169,49 @@ final class KeepADBUntrustedShutdown {
         }
     }
 
+    private static final Consumer<BooleanSupplier> NO_NOTICE = offStillStands -> {};
+
+    /**
+     * #1458: the enable stage of an interrupted recovery pulse asks this once. On a Wi-Fi that allows
+     * no automatic "on" the pulse must stay off, and its off stage is booked here like the off of
+     * {@link KeepADB#applyPolicyOff}. That does not depend on the shutdown switches, which are about a
+     * session that is on; they only decide whether the protection is named as the reason. During a
+     * handover the tracker knows no Wi-Fi although the phone is already on the next one, so an
+     * association counts too. Without either, the restored "on" is judged on the next Wi-Fi (#1197).
+     *
+     * <p>Called under {@link KeepADB}'s lock: preferences and queued work only.
+     *
+     * <p>An off that did not take effect ended nothing, so it is not booked: the shutdown rules judge
+     * the "on" that is left right after the pulse.
+     *
+     * @return null if the pulse may switch on again, else the notice to post outside that lock, which
+     *         asks whether the off still stands: none if no active rule is the cause or the off is not
+     *         confirmed. An unreadable identity may be a roam, so it names no rule either
+     */
+    static Consumer<BooleanSupplier> keepPulseOff(Context app) {
+        if (!KeepADBService.isWifiConnected(app) && !KeepADBNetworkIdentity.isAssociated(app)) {
+            return null;
+        }
+        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
+        if (decision.allowsAutomaticEnable) return null;
+        if (!Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return NO_NOTICE;
+        KeepADBFixedPort.requestTeardown(app, SOURCE);
+        KeepADBProfiles.onWifiAdbOff(app);
+        if (!KeepADBPreferences.isKeepAliveEffective(app)
+                || !covers(app, decision) || isManuallyExempt(app, decision)
+                || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE) return NO_NOTICE;
+        KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
+        return offStillStands -> {
+            if (!offStillStands.getAsBoolean()) return;
+            notifyOff(app, decision);
+            // Posted outside the lock: an "on" that came in between makes it wrong.
+            if (!offStillStands.getAsBoolean()) {
+                NotificationManager manager = app.getSystemService(NotificationManager.class);
+                if (manager != null) manager.cancel(NOTIFICATION_ID);
+            }
+        };
+    }
+
     /** The conditions every decision and the final write depend on, apart from the network. */
     private static boolean preconditionsHold(Context app) {
         return (KeepADBPreferences.isUntrustedShutdownEnabled(app)
@@ -311,8 +356,7 @@ final class KeepADBUntrustedShutdown {
                 "decision=" + decision.name().toLowerCase(Locale.ROOT));
         switch (result) {
             case APPLIED:
-                notify(app, R.string.untrusted_shutdown_off_title, decision.isOpenNetwork()
-                        ? R.string.open_network_off_text : R.string.untrusted_shutdown_off_text);
+                notifyOff(app, decision);
                 break;
             case PERMISSION_MISSING:
             case SECURITY_EXCEPTION:
@@ -336,6 +380,11 @@ final class KeepADBUntrustedShutdown {
                 // Superseded: the situation changed, the next trigger decides again.
                 break;
         }
+    }
+
+    private static void notifyOff(Context app, KeepADBTrustedNetwork.Decision decision) {
+        notify(app, R.string.untrusted_shutdown_off_title, decision.isOpenNetwork()
+                ? R.string.open_network_off_text : R.string.untrusted_shutdown_off_text);
     }
 
     private static void notify(Context app, int titleRes, int textRes) {

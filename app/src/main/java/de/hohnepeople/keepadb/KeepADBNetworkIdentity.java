@@ -1,8 +1,12 @@
 package de.hohnepeople.keepadb;
 
 import android.content.Context;
+import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * Reads the currently connected Wi-Fi identity used by trusted-network checks.
@@ -22,6 +26,12 @@ final class KeepADBNetworkIdentity {
      * to a listed entry, i.e. fail open.
      */
     static final String UNSET_BSSID = "00:00:00:00:00:00";
+
+    /** #1458: an access point is chosen; scanning, idle and disconnected states are not in here. */
+    private static final Set<SupplicantState> JOINING_OR_JOINED = EnumSet.of(
+            SupplicantState.AUTHENTICATING, SupplicantState.ASSOCIATING, SupplicantState.ASSOCIATED,
+            SupplicantState.FOUR_WAY_HANDSHAKE, SupplicantState.GROUP_HANDSHAKE,
+            SupplicantState.COMPLETED);
 
     final String ssid;
     final String bssid;
@@ -59,6 +69,26 @@ final class KeepADBNetworkIdentity {
         } catch (Exception ignored) {
         }
         return new KeepADBNetworkIdentity(null, null);
+    }
+
+    /**
+     * #1458: whether the phone is on, or joining, a Wi-Fi access point, as {@link WifiManager} knows
+     * it ahead of the network callbacks. Without location access the names and the network id are
+     * masked, the supplicant state is not. The masked BSSID itself is no evidence: Android reports it
+     * without a Wi-Fi as well.
+     */
+    static boolean isAssociated(Context context) {
+        try {
+            WifiManager wm = context.getApplicationContext().getSystemService(WifiManager.class);
+            WifiInfo info = wm == null ? null : wm.getConnectionInfo();
+            if (info == null) return false;
+            KeepADBNetworkIdentity identity = from(info);
+            String ssid = identity.displaySsid();
+            return JOINING_OR_JOINED.contains(info.getSupplicantState()) || info.getNetworkId() != -1
+                    || identity.isKnown() || (ssid != null && !ssid.isEmpty());
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     boolean isKnown() {

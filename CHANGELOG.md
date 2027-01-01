@@ -67,6 +67,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- On Android 17, Wifi-ADB stays off when the phone moves to an untrusted, blocked, unidentified or open (with its rule on) Wi-Fi while a recovery pulse is running, also in the moment of a handover in which Android has not reported the new Wi-Fi yet. Before, the pulse switched it back on there; the network protection turned it off again only afterwards, or not at all with “Turn off on untrusted Wi-Fi” off. Keep-Alive switches it on again on a trusted network (#1458).
 - An “on” without a timer that Android accepts but that leaves Wifi-ADB off no longer ends a running timer. An “on” that takes effect late still does (#1457).
 - The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wifi-ADB is still pending (#1461).
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
@@ -487,7 +488,8 @@ are retrospective issue-version records and were never published as separate rel
   Wifi-ADB again on a network where wireless debugging is allowed. A newer explicit "off" (app,
   tile, automation) still wins, and after every pulse the untrusted/open-network shutdown judges
   the restored state, since an evaluation during the pause saw "off" and skipped. Below Android
-  17 the cancel stays as before.
+  17 the cancel stays as before. Changed in 1.19.0: on a Wi-Fi that allows no automatic "on" the
+  pulse stays off (#1458).
 
 ### Documentation
 - **Android 17 (API 37, "ADB Wi-Fi 2.0")** (#1193). README, `SECURITY.md`,
