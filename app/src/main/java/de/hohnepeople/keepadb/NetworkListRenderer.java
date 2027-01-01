@@ -12,9 +12,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -44,6 +46,8 @@ final class NetworkListRenderer {
     private final Activity activity;
     private final LinearLayout root;
     private final Runnable onChanged;
+    private final boolean television;
+    private final Map<View, FocusTarget> focusTargets = new LinkedHashMap<>();
     private final Set<String> expandedGroups = new HashSet<>();
     private boolean glossaryOpen;
     private final NetworkListDialogs dialogs;
@@ -55,10 +59,21 @@ final class NetworkListRenderer {
     private View highlightView;
     private View currentCard;
 
+    private enum Control { CURRENT, GROUP, ACCESS_POINT, GROUP_TOGGLE, GLOSSARY }
+
+    /** In-memory matching for rebuilt controls, kept out of View tags and saved instance state. */
+    private record FocusTarget(Control control, String ssid, String bssid) {
+        boolean matches(FocusTarget previous) {
+            return control == previous.control && (control == Control.ACCESS_POINT
+                    ? Objects.equals(bssid, previous.bssid) : equals(previous));
+        }
+    }
+
     NetworkListRenderer(Activity activity, LinearLayout root, Runnable onChanged) {
         this.activity = activity;
         this.root = root;
         this.onChanged = onChanged;
+        this.television = TelevisionUi.isTelevision(activity);
         this.views = new NetworkListViews(activity);
         this.dialogs = new NetworkListDialogs(activity, views, onChanged);
         this.currentNetwork = new NetworkCurrentCard(activity, views, dialogs, onChanged);
@@ -85,11 +100,8 @@ final class NetworkListRenderer {
     }
 
     void render() {
-        render(false, null);
-    }
-
-    /** A remote toggle can ask for focus on its replacement during this redraw. */
-    private void render(boolean focusGlossary, String focusedGroup) {
+        FocusTarget previous = focusTargets.get(root.findFocus());
+        focusTargets.clear();
         dismissDialog();
         highlightView = null;
         root.removeAllViews();
@@ -108,13 +120,35 @@ final class NetworkListRenderer {
                     KeepADBNetworkList.build(activity, identity, wifiConnected);
             addCurrent(snapshot.current, identity);
             addRecent(identity.isKnown() ? identity.bssid : null);
-            addSaved(snapshot, focusedGroup);
+            addSaved(snapshot);
             markHighlight(snapshot);
         }
         root.addView(views.sectionHeading(R.string.protection_title, 24));
         addProtection();
         addForceNote();
-        addGlossary(focusGlossary);
+        addGlossary();
+        if (previous != null) restoreFocus(previous);
+    }
+
+    private void rememberFocusTarget(View view, Control control, String ssid, String bssid) {
+        if (television && view.isFocusable()) {
+            focusTargets.put(view, new FocusTarget(control, ssid, bssid));
+        }
+    }
+
+    private void restoreFocus(FocusTarget previous) {
+        View groupHeader = null;
+        for (Map.Entry<View, FocusTarget> entry : focusTargets.entrySet()) {
+            FocusTarget target = entry.getValue();
+            if (target.matches(previous) && entry.getKey().requestFocus()) return;
+            if (target.control == Control.GROUP && Objects.equals(target.ssid, previous.ssid)) {
+                groupHeader = entry.getKey();
+            }
+        }
+        // A removed access point may leave other rows in its group.
+        if (groupHeader == null || !groupHeader.requestFocus()) {
+            TelevisionUi.focusFirstControl(root);
+        }
     }
 
     private boolean isHighlight(String bssid) {
@@ -157,7 +191,7 @@ final class NetworkListRenderer {
 
     // --- Glossary, protection, force ---------------------------------------------------------
 
-    private void addGlossary(boolean restoreFocus) {
+    private void addGlossary() {
         TextView toggle = views.text(activity.getString(R.string.networks_glossary_toggle)
                 + (glossaryOpen ? "  ▴" : "  ▾"), 13, R.color.text_yellow);
         toggle.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
@@ -170,9 +204,10 @@ final class NetworkListRenderer {
                 ? R.string.card_state_expanded : R.string.card_state_collapsed));
         toggle.setOnClickListener(v -> {
             glossaryOpen = !glossaryOpen;
-            render(v.isFocused() && TelevisionUi.isTelevision(activity), null);
+            render();
         });
         root.addView(toggle);
+        rememberFocusTarget(toggle, Control.GLOSSARY, null, null);
         if (glossaryOpen) {
             root.addView(views.text(activity.getString(R.string.networks_glossary_ssid), 13,
                     R.color.night_text));
@@ -181,7 +216,6 @@ final class NetworkListRenderer {
             bssid.setPadding(0, views.dp(8), 0, 0);
             root.addView(bssid);
         }
-        if (restoreFocus) toggle.requestFocus();
     }
 
     /**
@@ -247,6 +281,9 @@ final class NetworkListRenderer {
         if (!views.assistantMode()) root.addView(views.sectionHeading(R.string.networks_section_current, 16));
         currentCard = currentNetwork.build(current, identity);
         root.addView(currentCard);
+        if (!views.assistantMode()) {
+            rememberFocusTarget(currentCard, Control.CURRENT, current.ssid, current.bssid);
+        }
     }
 
     // --- Recently asked (#949) ---------------------------------------------------------------
@@ -336,7 +373,7 @@ final class NetworkListRenderer {
 
     // --- Saved networks ----------------------------------------------------------------------
 
-    private void addSaved(KeepADBNetworkList.Snapshot snapshot, String focusedGroup) {
+    private void addSaved(KeepADBNetworkList.Snapshot snapshot) {
         root.addView(views.sectionHeading(R.string.networks_section_saved, 24));
         if (snapshot.isEmpty()) {
             LinearLayout empty = views.panel(R.drawable.bg_panel);
@@ -356,12 +393,14 @@ final class NetworkListRenderer {
             return;
         }
         for (KeepADBNetworkList.Group group : snapshot.groups) {
-            addGroup(group, focusedGroup);
+            addGroup(group);
         }
     }
 
-    private void addGroup(KeepADBNetworkList.Group group, String focusedGroup) {
-        root.addView(groupHeader(group));
+    private void addGroup(KeepADBNetworkList.Group group) {
+        View header = groupHeader(group);
+        root.addView(header);
+        rememberFocusTarget(header, Control.GROUP, group.ssid, null);
         if (group.rows.isEmpty() && group.nameBlocked) {
             TextView note = views.text(activity.getString(R.string.networks_group_all_blocked), 12,
                     R.color.night_muted);
@@ -376,12 +415,14 @@ final class NetworkListRenderer {
         boolean showAll = !collapsible || expandedGroups.contains(key);
         int visible = showAll ? group.rows.size() : COLLAPSED_ROWS;
         for (int i = 0; i < visible; i++) {
-            View rowView = rowView(group.rows.get(i));
-            if (highlightView == null && isHighlight(group.rows.get(i).bssid)) {
+            KeepADBNetworkList.Row row = group.rows.get(i);
+            View rowView = rowView(row);
+            if (highlightView == null && isHighlight(row.bssid)) {
                 highlightView = rowView;
                 rowView.setSelected(true);
             }
             root.addView(rowView);
+            rememberFocusTarget(rowView, Control.ACCESS_POINT, group.ssid, row.bssid);
         }
         if (collapsible) {
             TextView toggle = views.text(showAll
@@ -396,10 +437,10 @@ final class NetworkListRenderer {
             toggle.setBackgroundResource(android.R.drawable.list_selector_background);
             toggle.setOnClickListener(v -> {
                 if (!expandedGroups.remove(key)) expandedGroups.add(key);
-                render(false, v.isFocused() && TelevisionUi.isTelevision(activity) ? key : null);
+                render();
             });
             root.addView(toggle);
-            if (key.equals(focusedGroup)) toggle.requestFocus();
+            rememberFocusTarget(toggle, Control.GROUP_TOGGLE, group.ssid, null);
         }
     }
 

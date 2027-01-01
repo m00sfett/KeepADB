@@ -316,11 +316,19 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
 
     @Override
     public void prepareExternalIntent(Intent intent) {
-        if (intent.getComponent() != null
-                && ProtectionActivity.class.getName().equals(intent.getComponent().getClassName())) {
+        if (intent.getComponent() == null) return;
+        String target = intent.getComponent().getClassName();
+        if (ProtectionActivity.class.getName().equals(target)) {
             EditText field = search.findViewById(R.id.settings_search_field);
             intent.putExtra(ProtectionActivity.EXTRA_FROM_SETTINGS, true);
             intent.putExtra(ProtectionActivity.EXTRA_LIST_QUERY, field.getText().toString());
+        } else if (NetworkListActivity.class.getName().equals(target)) {
+            // The one-shot selector carried through Settings for a direct TV entry from Home.
+            String bssid = getIntent().getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID);
+            if (bssid != null) {
+                getIntent().removeExtra(NetworkListActivity.EXTRA_FOCUS_BSSID);
+                intent.putExtra(NetworkListActivity.EXTRA_FOCUS_BSSID, bssid);
+            }
         }
     }
 

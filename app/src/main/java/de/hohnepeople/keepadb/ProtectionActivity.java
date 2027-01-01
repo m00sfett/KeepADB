@@ -46,6 +46,8 @@ public class ProtectionActivity extends Activity {
 
     static final String EXTRA_FROM_SETTINGS = "protection_from_settings";
     static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
+    private static final String NETWORKS_ENTRY = "protection.networks";
+    private static final String PROTECTION_ROW = "topic:protection";
     private static final String STATE_LEVEL_FOCUS = "protection_level_focus";
     private static final String STATE_LIST_QUERY = "protection_list_query";
     private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
@@ -134,10 +136,29 @@ public class ProtectionActivity extends Activity {
     public void onBackPressed() {
         if (TelevisionUi.isTelevision(this) && !fromSettings()) {
             replaceWithSettings(new Intent(this, SettingsActivity.class)
-                    .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, "topic:protection")
+                    .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, PROTECTION_ROW)
                     .putExtra(EXTRA_LIST_QUERY, ""));
         } else {
             super.onBackPressed();
+        }
+    }
+
+    void openNetworks(String bssid) {
+        if (!TelevisionUi.isTelevision(this)) {
+            startActivity(NetworkListActivity.intent(this, bssid));
+            return;
+        }
+        if (isFinishing()) return;
+        if (fromSettings()) {
+            // Settings already holds the TV topic list and its focus underneath this page.
+            startActivity(NetworkListActivity.intent(this, bssid));
+            finish();
+        } else {
+            Intent destination = SettingsActivity.entryIntent(this, NETWORKS_ENTRY)
+                    .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, PROTECTION_ROW)
+                    .putExtra(EXTRA_LIST_QUERY, "");
+            if (bssid != null) destination.putExtra(NetworkListActivity.EXTRA_FOCUS_BSSID, bssid);
+            replaceWithSettings(destination);
         }
     }
 
@@ -300,7 +321,7 @@ public class ProtectionActivity extends Activity {
             return;
         }
         if (TelevisionUi.isTelevision(this)
-                && ("protection.networks".equals(entry.id)
+                && (NETWORKS_ENTRY.equals(entry.id)
                     || !"protection".equals(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id))) {
             // Settings keeps the result visible on Back from Wi-Fi networks or another topic.
             destination = SettingsActivity.entryIntent(this, entry.id);

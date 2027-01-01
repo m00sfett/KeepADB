@@ -99,6 +99,7 @@ are retrospective issue-version records and were never published as separate rel
   (#1456).
 - The notification permission text in all 29 languages no longer promises an alert when the connection drops. KeepADB sees the Wifi-ADB state, not whether a computer is connected (#1459).
 - On TV, Back from Wi-Fi networks opened through Protection search returns to the focused search result. The glossary and each network group's Show more or Show less control keep remote focus when toggled (#1451).
+- On TV, Back from either direct Wi-Fi networks entry in Protection returns to the focused Settings list. After editing a saved network, remote focus returns to its updated control or a remaining control (#1451).
 
 ## [1.18.0] - 2026-12-30
 

@@ -9,11 +9,15 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -25,7 +29,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowWifiInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +41,168 @@ import java.util.Locale;
 @Config(sdk = 34, qualifiers = "en-w960dp-h540dp-television")
 public class TelevisionNetworkListTest {
     private static final String NETWORKS_RESULT = "search:protection.networks";
+    private static final String FIRST_AP = "02:00:00:00:01:01";
+    private static final String SECOND_AP = "02:00:00:00:02:01";
+    private static final String FIRST_GROUP = "Test group A";
+    private static final String SECOND_GROUP = "Test group B";
 
     @Rule public final KeepADBNetworkResetRule reset = new KeepADBNetworkResetRule();
+
+    @Test @Config(qualifiers = "en-w480dp-h320dp-television")
+    public void compactDirectEntriesReturnToTheFocusedTopicList() {
+        assertDirectEntriesReturnToTopics();
+    }
+
+    @Test public void wideDirectEntriesReturnToTheFocusedTopicList() {
+        assertDirectEntriesReturnToTopics();
+    }
+
+    private static void assertDirectEntriesReturnToTopics() {
+        Context context = RuntimeEnvironment.getApplication();
+        KeepADBPreferences.setAppPrivacyEnabled(context, false);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        MainActivity home = Robolectric.buildActivity(MainActivity.class).setup().get();
+        for (boolean header : new boolean[]{false, true}) {
+            for (int entry : new int[]{R.id.network_networks_row, R.id.network_status_decide}) {
+                assertTrue(home.findViewById(R.id.home_network_row).performClick());
+                Intent fromHome = nextActivity(home, ProtectionActivity.class);
+                ActivityController<SettingsActivity> settings = openDirectEntry(null, fromHome,
+                        entry, header);
+                assertTrue(settings.get().topicRow("protection").performClick());
+                Intent fromSettings = nextActivity(settings.get(), ProtectionActivity.class);
+                settings.pause().stop();
+                openDirectEntry(settings, fromSettings, entry, header);
+                settings.get().onBackPressed();
+                assertTrue(settings.get().isFinishing());
+                settings.pause().stop().destroy();
+            }
+        }
+    }
+
+    private static ActivityController<SettingsActivity> openDirectEntry(
+            ActivityController<SettingsActivity> settings, Intent protectionIntent,
+            int entry, boolean header) {
+        connect(FIRST_GROUP, FIRST_AP);
+        ActivityController<ProtectionActivity> protectionController =
+                Robolectric.buildActivity(ProtectionActivity.class, protectionIntent).setup();
+        ProtectionActivity protection = protectionController.get();
+        View control = protection.findViewById(entry);
+        assertTrue(control.isShown());
+        // A roam without a refresh must leave the click bound to the displayed access point.
+        connect(SECOND_GROUP, SECOND_AP);
+        assertTrue(control.performClick());
+        assertTrue("Protection must leave the stack", protection.isFinishing());
+
+        Intent list;
+        if (settings == null) {
+            Intent handoff = nextActivity(protection, SettingsActivity.class);
+            assertEquals(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP,
+                    handoff.getFlags());
+            settings = Robolectric.buildActivity(SettingsActivity.class, handoff).setup();
+            list = nextActivity(settings.get(), NetworkListActivity.class);
+            settings.pause().stop();
+        } else {
+            list = nextActivity(protection, NetworkListActivity.class);
+        }
+        assertNull(shadowOf(protection).getNextStartedActivity());
+        protectionController.pause().stop().destroy();
+        assertEquals(entry == R.id.network_status_decide ? FIRST_AP : null,
+                list.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+
+        ActivityController<NetworkListActivity> networks =
+                Robolectric.buildActivity(NetworkListActivity.class, list).setup();
+        if (header) {
+            assertTrue(networks.get().findViewById(R.id.btn_back).performClick());
+        } else {
+            networks.get().onBackPressed();
+        }
+        assertTrue(networks.get().isFinishing());
+        assertNull(shadowOf(networks.get()).getNextStartedActivity());
+        networks.pause().stop().destroy();
+        settings.start().resume();
+        ShadowLooper.idleMainLooper();
+        assertEquals("", settings.get().currentTopic());
+        assertTrue(settings.get().topicRow("protection").isFocused());
+        assertNull(shadowOf(settings.get()).getNextStartedActivity());
+        assertTrue(KeepADBTrustedNetwork.getEntries(settings.get()).isEmpty());
+        assertTrue(KeepADBNetworkBlocklist.isEmpty(settings.get()));
+        return settings;
+    }
+
+    @Test public void groupOptionsKeepFocusAfterChangesAndCancellation() {
+        NetworkListActivity activity = openTwoGroups();
+        for (String group : new String[]{SECOND_GROUP, FIRST_GROUP}) {
+            View header = groupOptions(activity, group);
+            assertTrue(header.requestFocusFromTouch());
+            select(header);
+            select(dialogButton(activity.getString(android.R.string.cancel)));
+            assertTrue(header.isFocused());
+            assertFalse(KeepADBNetworkBlocklist.isSsidBlocked(activity, group));
+            assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+
+            select(header);
+            select(dialogButton(activity.getString(R.string.network_decision_block_name, group)));
+            View blocked = groupOptions(activity, group);
+            assertReplacementFocused(header, blocked);
+            assertTrue(KeepADBNetworkBlocklist.isSsidBlocked(activity, group));
+            assertEquals(group.equals(FIRST_GROUP),
+                    KeepADBNetworkBlocklist.isSsidBlocked(activity, FIRST_GROUP));
+            assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        }
+    }
+
+    @Test public void aRemovedAccessPointReturnsFocusToItsSurvivingGroup() {
+        Context context = RuntimeEnvironment.getApplication();
+        KeepADBTrustedNetwork.addBssid(context, "02:00:00:00:02:02", null, SECOND_GROUP);
+        NetworkListActivity activity = openTwoGroups();
+        View row = describedControl(activity, SECOND_AP.toUpperCase(Locale.ROOT));
+        assertTrue(row.requestFocusFromTouch());
+        select(row);
+        select(dialogButton(activity.getString(R.string.networks_action_untrust)));
+        assertReplacementFocused(row, groupOptions(activity, SECOND_GROUP));
+        assertFalse(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+    }
+
+    private static NetworkListActivity openTwoGroups() {
+        Context context = RuntimeEnvironment.getApplication();
+        KeepADBPreferences.setAppPrivacyEnabled(context, false);
+        KeepADBTrustedNetwork.addBssid(context, FIRST_AP, null, FIRST_GROUP);
+        KeepADBTrustedNetwork.addBssid(context, SECOND_AP, null, SECOND_GROUP);
+        return Robolectric.buildActivity(NetworkListActivity.class).setup().get();
+    }
+
+    private static View groupOptions(NetworkListActivity activity, String group) {
+        return describedControl(activity, activity.getString(R.string.networks_a11y_group_options, group));
+    }
+
+    private static View describedControl(NetworkListActivity activity, String description) {
+        ViewGroup root = activity.findViewById(R.id.networks_root);
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (child.isClickable() && child.getContentDescription() != null
+                    && child.getContentDescription().toString().contains(description)) return child;
+        }
+        throw new AssertionError("Control missing: " + description);
+    }
+
+    private static View dialogButton(String label) {
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(dialog.isShowing());
+        ArrayList<View> matches = new ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(matches, label, View.FIND_VIEWS_WITH_TEXT);
+        for (View match : matches) {
+            if (match instanceof Button button && label.contentEquals(button.getText())) return button;
+        }
+        throw new AssertionError("Dialog button missing: " + label);
+    }
+
+    private static void connect(String ssid, String bssid) {
+        WifiManager wifi = RuntimeEnvironment.getApplication().getSystemService(WifiManager.class);
+        WifiInfo info = ShadowWifiInfo.newInstance();
+        shadowOf(info).setSSID(ssid);
+        shadowOf(info).setBSSID(bssid);
+        shadowOf(wifi).setConnectionInfo(info);
+    }
 
     @Test public void backFromHomeSearchReturnsToTheFocusedSettingsResult() {
         assertReturnFromNetworks(null, false);
