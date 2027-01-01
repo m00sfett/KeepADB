@@ -113,7 +113,7 @@ final class KeepADB {
     // KeepADB.class so ContentObserver ignores the transient off-stage drop.
     private static long activePulseToken;
     // #1457: the newest manual "on" that would end a running timer but read back as off; null once
-    // decided. Written under the class lock.
+    // decided, or once a newer decision took effect (cancelUnconfirmedOn()). Under the class lock.
     private static UnconfirmedOn unconfirmedOn;
 
     /**
@@ -124,16 +124,13 @@ final class KeepADB {
     private static final class UnconfirmedOn implements Runnable {
         final Context appContext;
         final String source;
-        /** {@link #explicitIntentGeneration} of this "on": a newer user decision voids it. */
-        final long generation;
-        /** The timer it would end; one started or extended meanwhile is a newer decision. */
-        final String timerState;
+        /** {@link KeepADBTimer#storedGeneration} of the timer it would end, never a newer one. */
+        final long timerGeneration;
 
-        UnconfirmedOn(Context appContext, String source, String timerState) {
+        UnconfirmedOn(Context appContext, String source, long timerGeneration) {
             this.appContext = appContext;
             this.source = source;
-            this.generation = explicitIntentGeneration;
-            this.timerState = timerState;
+            this.timerGeneration = timerGeneration;
         }
 
         @Override
@@ -141,20 +138,21 @@ final class KeepADB {
             boolean tookEffect;
             synchronized (KeepADB.class) {
                 if (unconfirmedOn != this) return;
-                boolean current = isManualOnUnconfirmed();
                 unconfirmedOn = null;
-                // An unreadable value is no confirmed off. A pulse only starts on a value seen on.
-                tookEffect = current && (isRecoveryPulseActive()
-                        || !Boolean.FALSE.equals(isEnabledOrNull(appContext, source)));
+                // A pulse only starts on a value seen on.
+                Boolean actual = isRecoveryPulseActive() ? Boolean.TRUE
+                        : isEnabledOrNull(appContext, source);
+                tookEffect = !Boolean.FALSE.equals(actual); // Unreadable is no confirmed off.
+                // #1446: only an "on" that is seen starts a new session.
+                if (Boolean.TRUE.equals(actual)) KeepADBSessionEnd.clear(appContext);
                 KeepADBDiagnostics.event(appContext, diagnosticEventName(source), source,
-                        tookEffect ? "success" : current ? "state_mismatch" : "superseded",
+                        tookEffect ? "success" : "state_mismatch",
                         "stage=manual_confirmation afterMs="
                                 + KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
             }
             // Outside the lock: both refresh surfaces.
-            if (tookEffect) {
-                KeepADBTimer.retireAfterLateOn(appContext, source, timerState);
-            } else {
+            if (!tookEffect
+                    || !KeepADBTimer.retireAfterLateOn(appContext, source, timerGeneration)) {
                 KeepADBTimer.finishIfExpired(appContext); // A deadline that waited for this verdict.
             }
         }
@@ -585,10 +583,12 @@ final class KeepADB {
 
     /**
      * #1211 (review): an explicit "off" answered without a toggle (a repeated automation request)
-     * is still a newer decision, so it voids every unlock continuation exactly as the toggle would.
+     * is still a newer decision, so it voids every unlock continuation (and, #1457, an "on" that is
+     * still unconfirmed) exactly as the toggle would.
      */
     static synchronized void voidUnlockContinuations() {
         ++explicitIntentGeneration;
+        cancelUnconfirmedOn();
     }
 
     /** #1019: a direct user "on" is waiting in its re-enable gap and is still the newest intent. */
@@ -596,29 +596,35 @@ final class KeepADB {
         return isManualIntentPending() && pendingToggle.on;
     }
 
-    /** #1457: a manual "on" read back as off, is not decided yet and is the user's newest decision. */
+    /** #1457: a manual "on" read back as off, and no newer decision took effect since. */
     static synchronized boolean isManualOnUnconfirmed() {
-        return unconfirmedOn != null && unconfirmedOn.generation == explicitIntentGeneration;
-    }
-
-    /**
-     * #1457: a manual "on" left the running timer to its delayed check. Also true once a newer
-     * decision voided that "on": the timer is then the newer decision's business.
-     */
-    static synchronized boolean isTimerLeftToConfirmation() {
         return unconfirmedOn != null;
     }
 
-    /** #1457: called under the class lock after an applied manual "on" that ends a timer. */
-    private static void awaitConfirmationIfOff(Context appContext, String source,
+    /**
+     * #1457: a newer decision about Wifi-ADB or its timer took effect; a rejected or aborted one
+     * must not call this. Takes the class lock, so never call it under {@link KeepADBTimer}'s lock.
+     */
+    static synchronized void cancelUnconfirmedOn() {
+        if (unconfirmedOn == null) return;
+        scheduler.removeCallbacks(unconfirmedOn);
+        unconfirmedOn = null;
+    }
+
+    /**
+     * #1457: called under the class lock after an applied manual "on" that ends a timer.
+     *
+     * @return whether the running timer is left to the delayed check of exactly this "on"
+     */
+    private static boolean awaitConfirmationIfOff(Context appContext, String source,
             boolean confirmedOff) {
-        if (unconfirmedOn != null) scheduler.removeCallbacks(unconfirmedOn);
-        String timerState = confirmedOff ? KeepADBTimer.storedState(appContext) : null;
-        unconfirmedOn = timerState == null ? null
-                : new UnconfirmedOn(appContext, source, timerState);
-        if (unconfirmedOn != null) {
-            scheduler.postDelayed(unconfirmedOn, KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
-        }
+        cancelUnconfirmedOn();
+        long timerGeneration = confirmedOff ? KeepADBTimer.storedGeneration(appContext)
+                : KeepADBTimer.NO_TIMER;
+        if (timerGeneration == KeepADBTimer.NO_TIMER) return false;
+        unconfirmedOn = new UnconfirmedOn(appContext, source, timerGeneration);
+        scheduler.postDelayed(unconfirmedOn, KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
+        return true;
     }
 
     /** #1461: any "on", manual or automatic, is still waiting for its write. */
@@ -745,9 +751,7 @@ final class KeepADB {
     static ToggleResult setEnabled(Context ctx, boolean on, String source, EnableGuard guard,
             Consumer<ToggleResult> settled) {
         ToggleResult result = setEnabledInternal(ctx, on, source, guard, settled);
-        if (result == ToggleResult.APPLIED) {
-            runManualOnAppliedSideEffects(ctx, on, source);
-        } else if (result == ToggleResult.SCHEDULED && on && isManualSource(source)
+        if (result == ToggleResult.SCHEDULED && on && isManualSource(source)
                 && !SOURCE_SELF_PAIRING.equals(source)) {
             // #1176: invalidate stale settlement UI epochs at once without clearing a held claim
             // until the debounced write actually succeeds.
@@ -757,15 +761,25 @@ final class KeepADB {
         return result;
     }
 
-    private static void runManualOnAppliedSideEffects(Context ctx, boolean on, String source) {
-        if (!on || !isManualSource(source) || SOURCE_SELF_PAIRING.equals(source) || ctx == null) {
-            return;
+    /** {@link #applyNow} and, outside the class lock, the side effects of a manual "on". */
+    private static ToggleResult applyWithSideEffects(Context appContext, boolean on, String source,
+            long token, long networkGeneration, EnableGuard guard, boolean previousLastDesiredOn) {
+        boolean[] timerDeferred = {false};
+        ToggleResult result = applyNow(appContext, on, source, token, networkGeneration, guard,
+                previousLastDesiredOn, timerDeferred);
+        if (result == ToggleResult.APPLIED) {
+            runManualOnAppliedSideEffects(appContext, on, source, timerDeferred[0]);
         }
-        Context appContext = ctx.getApplicationContext();
+        return result;
+    }
+
+    private static void runManualOnAppliedSideEffects(Context appContext, boolean on, String source,
+            boolean timerDeferred) {
+        if (!on || !isManualSource(source) || SOURCE_SELF_PAIRING.equals(source)) return;
         // #1176: retire running timers and supersede self-pairing cleanup only after the manual
         // "on" write succeeds, outside KeepADB.class's lock (cleanup holds its own lock).
         KeepADBSelfPairCleanup.supersede(appContext);
-        KeepADBManualToggle.onManualOnApplied(appContext, source);
+        KeepADBManualToggle.onManualOnApplied(appContext, source, timerDeferred);
     }
 
     private static ToggleResult setEnabledInternal(Context ctx, boolean on, String source,
@@ -775,6 +789,9 @@ final class KeepADB {
             // #962: the user decided about Wifi-ADB; a pending self-pairing cleanup is void.
             // Before any lock of this class is taken: the cleanup holds its own while it calls in.
             KeepADBSelfPairCleanup.supersede(appContext);
+            // #1457: first, so an end the unconfirmed "on" held back is performed as one below. Also
+            // right if this off then fails: the timer ends here in any case and owes the off.
+            if (KeepADBManualToggle.endsTimer(source)) cancelUnconfirmedOn();
             // #1000: a manual off ends a running timer and the force mode.
             // Same place and reason as above: both refresh surfaces, never under our lock.
             KeepADBManualToggle.onManualToggle(appContext, false, source);
@@ -858,11 +875,8 @@ final class KeepADB {
             }
             if (!decision.isImmediate()) {
                 Runnable apply = () -> {
-                    ToggleResult delayed = applyNow(appContext, on, source, token,
+                    ToggleResult delayed = applyWithSideEffects(appContext, on, source, token,
                             networkGeneration, guard, previousLastDesiredOn);
-                    if (delayed == ToggleResult.APPLIED) {
-                        runManualOnAppliedSideEffects(appContext, on, source);
-                    }
                     if (settled != null) settled.accept(delayed); // applyNow released the lock
                 };
                 pendingToggle = new PendingToggle(apply, previousLastDesiredOn, token,
@@ -882,12 +896,14 @@ final class KeepADB {
             surfaces.refreshAll(appContext);
             return ToggleResult.SCHEDULED;
         }
-        return applyNow(appContext, on, source, token, networkGeneration, guard,
+        return applyWithSideEffects(appContext, on, source, token, networkGeneration, guard,
                 previousLastDesiredOn);
     }
 
+    /** @param timerDeferred out: #1457, this "on" left the running timer to its delayed check */
     private static synchronized ToggleResult applyNow(Context appContext, boolean on, String source,
-            long token, long networkGeneration, EnableGuard guard, boolean previousLastDesiredOn) {
+            long token, long networkGeneration, EnableGuard guard, boolean previousLastDesiredOn,
+            boolean[] timerDeferred) {
         String eventName = diagnosticEventName(source);
         if (!state.isCurrentIntent(token)) {
             KeepADBDiagnostics.event(appContext, eventName, source, "cancelled",
@@ -1004,7 +1020,9 @@ final class KeepADB {
                     KeepADBUntrustedShutdown.onManualToggleApplied(appContext, on && !confirmedOff);
                 }
                 if (on && KeepADBManualToggle.endsTimer(source)) {
-                    awaitConfirmationIfOff(appContext, source, confirmedOff);
+                    timerDeferred[0] = awaitConfirmationIfOff(appContext, source, confirmedOff);
+                } else if (SOURCE_TIMER.equals(source) || KeepADBManualToggle.endsTimer(source)) {
+                    cancelUnconfirmedOn(); // A new timer, or an off.
                 }
             }
             // Before the timer settles its outstanding off below, which forgets whose off it was.

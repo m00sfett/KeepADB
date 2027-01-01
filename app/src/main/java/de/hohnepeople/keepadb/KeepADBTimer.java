@@ -60,6 +60,7 @@ import android.os.Looper;
  * {@link #LOCK} serializes the state writes only. {@link #isActive}, {@link #status} and {@link
  * #isExpiryPending} take no lock and have no side effect, so they are safe under the {@code KeepADB}
  * monitor; every transition refreshes surfaces or writes Wifi-ADB and must not be called from there.
+ * The {@code KeepADB} monitor may be held when {@link #LOCK} is taken, never the other way round.
  */
 final class KeepADBTimer {
     private static final String PREFS_NAME = "keepadb_prefs";
@@ -183,8 +184,16 @@ final class KeepADBTimer {
     // for an immediate one. Guarded by LOCK; process memory only (the window is 100 ms).
     private static String pendingStartState;
     private static State pendingStartPrevious;
+    private static long pendingStartPreviousGeneration;
     // #1157: monotonic counter under LOCK so a superseded start never wipes a newer same-ms start.
+    // #1457: an extension counts too; both are the user's decision about the limit.
     private static long startGeneration;
+    // #1457: the startGeneration that made the stored timer, under LOCK. A rebind keeps it, and a
+    // start that is undone puts the old one back with the old state. 0 for a timer stored before
+    // this process started.
+    private static long timerGeneration;
+    /** {@link #storedGeneration} without a stored timer. */
+    static final long NO_TIMER = -1L;
     // #1016: set while start() is inside its own setEnabled(); an immediate failure there is
     // undone by start() itself, so the delayed-failure hook stands aside on this thread.
     private static final ThreadLocal<Boolean> IN_START_WRITE = new ThreadLocal<>();
@@ -271,20 +280,29 @@ final class KeepADBTimer {
         }
         State state = new State(new KeepADBDeadline.Base(duration.millis, now.wallMs(),
                 now.elapsedMs(), boot));
-        State previous = readState(app);
-        if (!store(app, state, true)) {
+        final State previous;
+        final long previousGeneration;
+        final long startId;
+        final boolean stored;
+        synchronized (LOCK) {
+            previous = readState(app);
+            previousGeneration = timerGeneration;
+            stored = store(app, state, true);
+            startId = stored ? ++startGeneration : NO_TIMER;
+            if (stored) {
+                // Before the write: a debounced switch-on may fail before this method returns.
+                timerGeneration = startId;
+                pendingStartState = encode(state);
+                pendingStartPrevious = previous;
+                pendingStartPreviousGeneration = previousGeneration;
+            }
+        }
+        if (!stored) {
             KeepADBDiagnostics.event(app, "timer", origin, "failed", "state_not_stored");
             return null;
         }
         KeepADBTimerNotice.cancelExpired(app);
         KeepADBDiagnostics.event(app, "timer", origin, "started", "duration=" + duration.token);
-        long startId;
-        synchronized (LOCK) {
-            // Before the write: a debounced switch-on may fail before this method returns.
-            startId = ++startGeneration;
-            pendingStartState = encode(state);
-            pendingStartPrevious = previous;
-        }
         boolean[] syncSettledFired = {false};
         KeepADB.ToggleResult[] syncSettledResult = {null};
         java.util.function.Consumer<KeepADB.ToggleResult> onToggleSettled = finalResult -> {
@@ -296,7 +314,7 @@ final class KeepADBTimer {
             if (finalResult == KeepADB.ToggleResult.SUPERSEDED) {
                 // #1157: a debounced timer start overtaken by a non-timer profile or trust prompt
                 // must undo its persisted state if no newer start or state change replaced it.
-                if (restoreAfterFailedStart(app, startId, state, previous)) {
+                if (restoreAfterFailedStart(app, startId, state, previous, previousGeneration)) {
                     KeepADBDiagnostics.event(app, "timer", origin, "cancelled",
                             "result=" + finalResult + " delayed"
                                     + (previous != null ? " previous_kept" : ""));
@@ -323,7 +341,7 @@ final class KeepADBTimer {
             }
         }
         if (!result.isSuccess() && result != KeepADB.ToggleResult.SUPERSEDED) {
-            restoreAfterFailedStart(app, startId, state, previous);
+            restoreAfterFailedStart(app, startId, state, previous, previousGeneration);
             KeepADBDiagnostics.event(app, "timer", origin, "cancelled",
                     "result=" + result + (previous != null ? " previous_kept" : ""));
             scheduleExpiryAlarm(app);
@@ -362,6 +380,7 @@ final class KeepADBTimer {
                 editor.remove(KEY_STATE);
             }
             if (!editor.commit()) return;
+            timerGeneration = pendingStartPreviousGeneration;
         }
         boolean previousKept = previous != null;
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -375,7 +394,7 @@ final class KeepADBTimer {
 
     /** Undoes a start whose switch-on failed or was superseded, unless replaced meanwhile. */
     private static boolean restoreAfterFailedStart(Context app, long startId, State started,
-            State previous) {
+            State previous, long previousGeneration) {
         synchronized (LOCK) {
             if (startId != startGeneration) return false;
             String encoded = encode(started);
@@ -391,7 +410,9 @@ final class KeepADBTimer {
             } else {
                 editor.remove(KEY_STATE);
             }
-            return editor.commit();
+            if (!editor.commit()) return false;
+            timerGeneration = previousGeneration;
+            return true;
         }
     }
 
@@ -420,6 +441,7 @@ final class KeepADBTimer {
                     newBudget = Math.min(remaining + EXTENSION_MS, MAX_REMAINING_MS);
                     extended = store(app, new State(new KeepADBDeadline.Base(newBudget, wall,
                             elapsed, boot)), false);
+                    if (extended) timerGeneration = ++startGeneration;
                 }
             }
         }
@@ -428,6 +450,8 @@ final class KeepADBTimer {
             finishIfExpired(app);
             return false;
         }
+        // #1457: the newer decision. Outside LOCK: the order is KeepADB's monitor, then LOCK.
+        KeepADB.cancelUnconfirmedOn();
         KeepADBDiagnostics.event(app, "timer", origin, "extended",
                 "remainingMin=" + (newBudget / 60_000L));
         scheduleExpiryAlarm(app);
@@ -447,6 +471,7 @@ final class KeepADBTimer {
         Context app = context.getApplicationContext();
         if (finishIfExpired(app)) return false;
         if (!clear(app)) return false;
+        KeepADB.cancelUnconfirmedOn(); // #1457: as in extend()
         cancelExpiryAlarm(app);
         KeepADBDiagnostics.event(app, "timer", origin, "ended", "no_limit");
         // Codex review: without the overlay a Keep-Alive that is off in Settings no longer needs
@@ -502,48 +527,59 @@ final class KeepADBTimer {
     }
 
     /**
-     * #1068: a profile without timer went on (its write was applied): the timer it replaces is
+     * #1068, #1176: a manual "on" without a timer was applied: the timer it replaces is
      * retired without its end. Unlike {@link #onManualToggle} this never performs an expiry that
      * is due but not yet processed, which would record an "off" intent and switch the fresh "on"
      * off again; it also leaves no outstanding off and no notice. Must not be called under the
      * {@link KeepADB} monitor (it refreshes surfaces).
      *
-     * <p>#1457: an "on" the readback shows as off leaves the timer to {@link #retireAfterLateOn}.
+     * <p>#1457: not called for an "on" the readback shows as off, see {@link #retireAfterLateOn}.
      */
     static void retireAfterManualOn(Context context, String source) {
-        if (context == null || KeepADB.isTimerLeftToConfirmation()) return;
+        if (context == null) return;
         retire(context.getApplicationContext(), source, null);
     }
 
-    /** #1457: the "on" showed only after a while; ends the timer it found, never a newer one. */
-    static void retireAfterLateOn(Context context, String source, String expectedState) {
+    /**
+     * #1457: the "on" showed only after a while; ends the timer it found, never a newer one.
+     *
+     * @return whether that timer was ended; if not, a due end is still to be performed.
+     */
+    static boolean retireAfterLateOn(Context context, String source, long expectedGeneration) {
         Context app = context.getApplicationContext();
-        retire(app, source, expectedState);
+        boolean retired = retire(app, source, expectedGeneration);
         // As in removeLimit(): no write follows that would stop a service only the timer needed.
         KeepADBService.sync(app);
+        return retired;
     }
 
-    /** #1457: the stored timer as an opaque value to compare, or null. Pure. */
-    static String storedState(Context context) {
-        return prefs(context).getString(KEY_STATE, null);
+    /**
+     * #1457: names the stored timer across a rebind of its base, or {@link #NO_TIMER}. Takes only
+     * {@link #LOCK}, so it is safe under the {@link KeepADB} monitor.
+     */
+    static long storedGeneration(Context context) {
+        synchronized (LOCK) {
+            return prefs(context).contains(KEY_STATE) ? timerGeneration : NO_TIMER;
+        }
     }
 
-    /** @param expectedState retire only this stored timer; null for any */
-    private static void retire(Context app, String source, String expectedState) {
+    /** @param expectedGeneration retire only this {@link #storedGeneration}; null for any */
+    private static boolean retire(Context app, String source, Long expectedGeneration) {
         boolean retired;
         synchronized (LOCK) {
-            SharedPreferences preferences = prefs(app);
-            String stored = preferences.getString(KEY_STATE, null);
-            if (stored == null || (expectedState != null && !expectedState.equals(stored))) return;
-            retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
+            long stored = storedGeneration(app);
+            if (stored == NO_TIMER
+                    || (expectedGeneration != null && expectedGeneration != stored)) return false;
+            retired = prefs(app).edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
                     .remove(KEY_SHUTDOWN_RETRY_COUNT).remove(KEY_SHUTDOWN_OWNER)
                     .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
         }
-        if (!retired) return;
+        if (!retired) return false;
         KeepADBTimerNotice.cancelExpired(app);
         scheduleExpiryAlarm(app);
         KeepADBDiagnostics.event(app, "timer", source, "ended", "manual_on_without_timer");
         refreshSurfaces(app, false);
+        return true;
     }
 
     /**
@@ -906,8 +942,10 @@ final class KeepADBTimer {
         noticeSink = null;
         synchronized (LOCK) {
             startGeneration = 0L;
+            timerGeneration = 0L;
             pendingStartState = null;
             pendingStartPrevious = null;
+            pendingStartPreviousGeneration = 0L;
         }
     }
 }

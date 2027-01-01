@@ -405,4 +405,34 @@ public class KeepADBSessionEndTest {
         assertEquals(KeepADBWidgetState.KeepAlive.BLOCKED, state.keepAlive);
         assertEquals(KeepADBWidgetState.Reason.NONE, state.keepAliveReason);
     }
+
+    /** #1457: an "on" over a running timer whose readback still shows off. */
+    private void switchOnThatDoesNotShowYet() {
+        startTimer();
+        KeepADBSessionEnd.record(context, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
+        gateway.enabled = false;
+        gateway.ignoreWrites = true;
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        assertEquals(KeepADBSessionEnd.Reason.NETWORK_PROTECTION, KeepADBSessionEnd.get(context));
+    }
+
+    @Test
+    public void anOnConfirmedLateDropsTheReason() {
+        switchOnThatDoesNotShowYet();
+
+        gateway.enabled = true;
+        drain();
+
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    @Test
+    public void anOnThatTurnsUnreadableKeepsTheReason() {
+        switchOnThatDoesNotShowYet();
+
+        gateway.unreadable = true;
+        drain();
+
+        assertEquals(KeepADBSessionEnd.Reason.NETWORK_PROTECTION, KeepADBSessionEnd.get(context));
+    }
 }
