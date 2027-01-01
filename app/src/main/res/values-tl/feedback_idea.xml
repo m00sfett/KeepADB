@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Gabay na ulat. Maaari kang magdagdag ng diagnostic data kung gusto mo.</string>
+    <string name="feedback_idea_summary">Mga ideya, hiling, o papuri gamit ang sarili mong mga salita.</string>
+    <string name="feedback_idea_title">Magbahagi ng ideya</string>
+    <string name="feedback_idea_message">Ano ang magpapaganda sa KeepADB para sa iyo? Sapat na ang isa o dalawang pangungusap.\n\nKinokopya ng “Buksan ang page ng feedback” ang iyong teksto at binubuksan ang website. I-paste ito roon at ikaw mismo ang magpadala. Hindi nagdaragdag ng detalye ng device ang KeepADB.</string>
+    <string name="feedback_idea_label">Ang iyong ideya o mensahe</string>
+    <string name="feedback_idea_share">Magbahagi ng teksto</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">एक निर्देशित रिपोर्ट। चाहें तो डायग्नोस्टिक डेटा भी जोड़ सकते हैं।</string>
+    <string name="feedback_idea_summary">अपने शब्दों में विचार, सुझाव या प्रशंसा।</string>
+    <string name="feedback_idea_title">एक विचार साझा करें</string>
+    <string name="feedback_idea_message">KeepADB आपके लिए कैसे और बेहतर बन सकता है? एक-दो वाक्य काफ़ी हैं।\n\n“फ़ीडबैक पेज खोलें” आपका टेक्स्ट कॉपी करता है और वेबसाइट खोलता है। उसे वहाँ पेस्ट करें और फ़ॉर्म खुद भेजें। KeepADB डिवाइस की कोई जानकारी नहीं जोड़ता।</string>
+    <string name="feedback_idea_label">आपका विचार या संदेश</string>
+    <string name="feedback_idea_share">टेक्स्ट साझा करें</string>
+</resources>

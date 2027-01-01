@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Raport z przewodnikiem. Jeśli chcesz, możesz dodać dane diagnostyczne.</string>
+    <string name="feedback_idea_summary">Pomysły, życzenia lub pochwały własnymi słowami.</string>
+    <string name="feedback_idea_title">Podziel się pomysłem</string>
+    <string name="feedback_idea_message">Co sprawiłoby, że KeepADB byłby dla ciebie lepszy? Wystarczy jedno lub dwa zdania.\n\n„Otwórz stronę opinii” kopiuje twój tekst i otwiera stronę internetową. Wklej go tam i wyślij samodzielnie. KeepADB nie dodaje szczegółów o urządzeniu.</string>
+    <string name="feedback_idea_label">Twój pomysł lub wiadomość</string>
+    <string name="feedback_idea_share">Udostępnij tekst</string>
+</resources>

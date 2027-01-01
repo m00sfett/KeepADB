@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1358: the two feedback ways of the Help page and the one-field idea dialog. -->
+<resources>
+    <string name="feedback_problem_summary">A guided report. You can add diagnostic data if you want.</string>
+    <string name="feedback_idea_summary">Ideas, wishes or praise in your own words.</string>
+    <string name="feedback_idea_title">Share an idea</string>
+    <string name="feedback_idea_message">What would make KeepADB better for you? A sentence or two is enough.\n\n“Open feedback page” copies your text and opens the website. Paste it there and send it yourself. KeepADB adds no device details.</string>
+    <string name="feedback_idea_label">Your idea or message</string>
+    <string name="feedback_idea_share">Share text</string>
+</resources>

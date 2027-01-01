@@ -673,34 +673,6 @@ public class SettingsIssueReportDialogTest {
     }
 
     @Test
-    public void generalFeedbackStartsWithSuggestionAndItsOwnEditableDraftAndSurvivesRotation() {
-        ActivityController<SettingsActivity> controller = start();
-        controller.get().findViewById(R.id.settings_general_feedback).performClick();
-        AlertDialog dialog = controller.get().getActiveIssueReportDialog();
-        assertNotNull(dialog);
-        assertEquals(2, first(dialog.getWindow().getDecorView(), Spinner.class)
-                .getSelectedItemPosition());
-        assertTrue(preview(dialog).getText().toString().contains("Describe your suggestion or feedback."));
-        assertFalse(preview(dialog).getText().toString().contains("Describe what happened."));
-        first(dialog.getWindow().getDecorView(), Spinner.class).setSelection(3);
-        preview(dialog).append(HAND_TEXT);
-        String edited = preview(dialog).getText().toString();
-        controller = rotate(controller);
-        dialog = controller.get().getActiveIssueReportDialog();
-        assertEquals(3, first(dialog.getWindow().getDecorView(), Spinner.class)
-                .getSelectedItemPosition());
-        assertEquals(edited, preview(dialog).getText().toString());
-        checkBox(dialog).performClick();
-        assertTrue(preview(dialog).getText().toString().contains(CANARY));
-        checkBox(dialog).performClick();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        assertEquals("other", shadowOf(controller.get()).getNextStartedActivity().getData()
-                .getQueryParameter("issueType"));
-        assertEquals(edited, clipboard(controller.get()).getPrimaryClip().getItemAt(0).getText().toString());
-        controller.pause().stop().destroy();
-    }
-
-    @Test
     public void openingWithoutOptInCopiesEditsButNeverDiagnostics() {
         ActivityController<SettingsActivity> controller = start();
         AlertDialog dialog = openIssueDialog(controller.get());

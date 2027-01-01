@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Un report guidato. Puoi aggiungere dati diagnostici, se vuoi.</string>
+    <string name="feedback_idea_summary">Idee, desideri o complimenti con parole tue.</string>
+    <string name="feedback_idea_title">Condividi un’idea</string>
+    <string name="feedback_idea_message">Che cosa renderebbe KeepADB migliore per te? Bastano una o due frasi.\n\n«Apri la pagina di feedback» copia il tuo testo e apre il sito. Incollalo lì e invialo tu stesso. KeepADB non aggiunge dettagli sul dispositivo.</string>
+    <string name="feedback_idea_label">La tua idea o messaggio</string>
+    <string name="feedback_idea_share">Condividi testo</string>
+</resources>
