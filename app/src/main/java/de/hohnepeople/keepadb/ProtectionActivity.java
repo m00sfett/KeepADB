@@ -300,8 +300,9 @@ public class ProtectionActivity extends Activity {
             return;
         }
         if (TelevisionUi.isTelevision(this)
-                && !"protection".equals(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id)) {
-            // Settings keeps the result visible on Back even if its prerequisite has its own screen.
+                && ("protection.networks".equals(entry.id)
+                    || !"protection".equals(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id))) {
+            // Settings keeps the result visible on Back from Wi-Fi networks or another topic.
             destination = SettingsActivity.entryIntent(this, entry.id);
         }
         destination.putExtra(SettingsNavigation.EXTRA_DESTINATION, entry.id);

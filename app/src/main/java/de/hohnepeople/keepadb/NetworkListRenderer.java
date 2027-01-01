@@ -85,6 +85,11 @@ final class NetworkListRenderer {
     }
 
     void render() {
+        render(false, null);
+    }
+
+    /** A remote toggle can ask for focus on its replacement during this redraw. */
+    private void render(boolean focusGlossary, String focusedGroup) {
         dismissDialog();
         highlightView = null;
         root.removeAllViews();
@@ -103,13 +108,13 @@ final class NetworkListRenderer {
                     KeepADBNetworkList.build(activity, identity, wifiConnected);
             addCurrent(snapshot.current, identity);
             addRecent(identity.isKnown() ? identity.bssid : null);
-            addSaved(snapshot);
+            addSaved(snapshot, focusedGroup);
             markHighlight(snapshot);
         }
         root.addView(views.sectionHeading(R.string.protection_title, 24));
         addProtection();
         addForceNote();
-        addGlossary();
+        addGlossary(focusGlossary);
     }
 
     private boolean isHighlight(String bssid) {
@@ -152,7 +157,7 @@ final class NetworkListRenderer {
 
     // --- Glossary, protection, force ---------------------------------------------------------
 
-    private void addGlossary() {
+    private void addGlossary(boolean restoreFocus) {
         TextView toggle = views.text(activity.getString(R.string.networks_glossary_toggle)
                 + (glossaryOpen ? "  ▴" : "  ▾"), 13, R.color.text_yellow);
         toggle.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
@@ -165,7 +170,7 @@ final class NetworkListRenderer {
                 ? R.string.card_state_expanded : R.string.card_state_collapsed));
         toggle.setOnClickListener(v -> {
             glossaryOpen = !glossaryOpen;
-            render();
+            render(v.isFocused() && TelevisionUi.isTelevision(activity), null);
         });
         root.addView(toggle);
         if (glossaryOpen) {
@@ -176,6 +181,7 @@ final class NetworkListRenderer {
             bssid.setPadding(0, views.dp(8), 0, 0);
             root.addView(bssid);
         }
+        if (restoreFocus) toggle.requestFocus();
     }
 
     /**
@@ -330,7 +336,7 @@ final class NetworkListRenderer {
 
     // --- Saved networks ----------------------------------------------------------------------
 
-    private void addSaved(KeepADBNetworkList.Snapshot snapshot) {
+    private void addSaved(KeepADBNetworkList.Snapshot snapshot, String focusedGroup) {
         root.addView(views.sectionHeading(R.string.networks_section_saved, 24));
         if (snapshot.isEmpty()) {
             LinearLayout empty = views.panel(R.drawable.bg_panel);
@@ -350,11 +356,11 @@ final class NetworkListRenderer {
             return;
         }
         for (KeepADBNetworkList.Group group : snapshot.groups) {
-            addGroup(group);
+            addGroup(group, focusedGroup);
         }
     }
 
-    private void addGroup(KeepADBNetworkList.Group group) {
+    private void addGroup(KeepADBNetworkList.Group group, String focusedGroup) {
         root.addView(groupHeader(group));
         if (group.rows.isEmpty() && group.nameBlocked) {
             TextView note = views.text(activity.getString(R.string.networks_group_all_blocked), 12,
@@ -390,9 +396,10 @@ final class NetworkListRenderer {
             toggle.setBackgroundResource(android.R.drawable.list_selector_background);
             toggle.setOnClickListener(v -> {
                 if (!expandedGroups.remove(key)) expandedGroups.add(key);
-                render();
+                render(false, v.isFocused() && TelevisionUi.isTelevision(activity) ? key : null);
             });
             root.addView(toggle);
+            if (key.equals(focusedGroup)) toggle.requestFocus();
         }
     }
 
