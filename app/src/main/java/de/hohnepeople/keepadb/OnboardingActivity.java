@@ -15,6 +15,7 @@ import android.widget.TextView;
 import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 
 /**
@@ -65,6 +66,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private OnboardingStep single;
     private boolean openHome;
     private SetupPage page = SetupPage.START;
+    private final EnumMap<SetupPage, String> televisionPageFocus = new EnumMap<>(SetupPage.class);
     /** The purpose and its answers; null before one was chosen. */
     private SetupDraft draft;
     private SetupPages pages;
@@ -287,13 +289,8 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         backupController.saveState(outState);
-        View focused = pageContent.findFocus();
-        while (focused != null && focused != pageContent && focused.getTag() == null) {
-            focused = focused.getParent() instanceof View ? (View) focused.getParent() : null;
-        }
-        if (focused != null && focused != pageContent && focused.getTag() != null) {
-            outState.putString(STATE_FOCUS_TAG, focusTag(focused.getTag()));
-        }
+        String focusedTag = focusedPageTag();
+        if (focusedTag != null) outState.putString(STATE_FOCUS_TAG, focusedTag);
         outState.putString(STATE_PAGE, page.name());
         if (draft != null) outState.putString(STATE_DRAFT, draft.encode());
         outState.putStringArrayList(STATE_RESULT, failed);
@@ -303,6 +300,15 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
         OnboardingStep current = currentStep();
         if (current != null) current.saveState(outState);
+    }
+
+    private String focusedPageTag() {
+        View focused = pageContent.findFocus();
+        while (focused != null && focused != pageContent) {
+            if (focused.getTag() != null) return focusTag(focused.getTag());
+            focused = focused.getParent() instanceof View ? (View) focused.getParent() : null;
+        }
+        return null;
     }
 
     private static String focusTag(Object tag) {
@@ -465,6 +471,11 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     // ---- Pages ------------------------------------------------------------------------------------
 
     private void showPage(SetupPage target) {
+        boolean television = TelevisionUi.isTelevision(this) && single == null;
+        if (television && page != target) {
+            String focus = focusedPageTag();
+            if (focus != null) televisionPageFocus.put(page, focus);
+        }
         page = target;
         if (draft != null && target.ordinal() > SetupPage.HELP_COMPUTER.ordinal()
                 && target != SetupPage.DONE) {
@@ -475,6 +486,14 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         KeepADBPrivacy.concealAll(this);
         scroll.scrollTo(0, 0);
         drawPage();
+        if (television) {
+            View previousFocus = findTaggedFocus(pageContent, televisionPageFocus.get(target));
+            if (previousFocus != null) {
+                previousFocus.requestFocusFromTouch();
+            } else {
+                TelevisionUi.focusFirstControl(pageContent);
+            }
+        }
         announcePage();
     }
 

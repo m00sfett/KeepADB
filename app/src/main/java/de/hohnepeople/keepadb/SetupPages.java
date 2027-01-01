@@ -103,9 +103,12 @@ final class SetupPages {
                 () -> host.open(SetupPage.HELP));
         row(actions, "restore", R.string.purpose_restore_title, R.string.onboarding_import_hint, startImport)
                 .setId(R.id.onboarding_import_settings);
-        for (SetupGoal goal : SetupGoal.values()) {
-            if (goal != SetupGoal.ONLY) goal(goals, goal);
-        }
+        List<SetupGoal> purposes = TelevisionUi.isTelevision(activity)
+                ? List.of(SetupGoal.REACHABLE, SetupGoal.AUTOMATE, SetupGoal.LOCAL_APP,
+                        SetupGoal.PC, SetupGoal.DEVELOP)
+                : List.of(SetupGoal.PC, SetupGoal.DEVELOP, SetupGoal.REACHABLE,
+                        SetupGoal.LOCAL_APP, SetupGoal.AUTOMATE);
+        for (SetupGoal purpose : purposes) goal(goals, purpose);
     }
 
     void addHelp(ViewGroup content) {

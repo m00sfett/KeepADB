@@ -1670,6 +1670,7 @@ public class KeepADBResetTest {
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertTrue(initial.contains(context.getString(R.string.reset_webusb_hint)));
         assertTrue(initial.contains("keepadb.roteson.de/setup"));
+        assertTrue(revokeCommand(dialog).isTextSelectable());
 
         // Still shown when only the battery exemption remains ticked.
         box(dialog, RevokeItem.SYSTEM_PERMISSION).performClick();
@@ -1702,6 +1703,30 @@ public class KeepADBResetTest {
         assertTrue(shown.contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertTrue(shown.contains(context.getString(R.string.reset_webusb_hint)));
+        assertTrue(revokeCommand(dialog).isTextSelectable());
+    }
+
+    @Test
+    @Config(qualifiers = "en-w960dp-h540dp-television")
+    public void tvResetCommandsAreReadOnlyBeforePairingAndAfterFailure() {
+        AlertDialog dialog = openDialog(open(null));
+        tickAccess(dialog);
+        boolean planSelectable = revokeCommand(dialog).isTextSelectable();
+
+        KeepADBResetService.publishForTesting(new KeepADBResetService.Status(Phase.FAILED, true,
+                SelfPairSession.Failure.PAIRING_FAILED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
+        idle();
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_computer_fallback)));
+        assertFalse("manual fallback", revokeCommand(dialog).isTextSelectable());
+        assertFalse("manual plan", planSelectable);
+    }
+
+    private static TextView revokeCommand(AlertDialog dialog) {
+        ArrayList<View> commands = new ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(commands, "adb shell pm revoke",
+                View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, commands.size());
+        return (TextView) commands.get(0);
     }
 
     @Test

@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Eindpunt niet beschikbaar</string>
     <string name="connect_help_link">Computer verbinden…</string>
     <string name="connect_help_title">Computer verbinden</string>
+    <string name="tv_connect_help_step_device">Open op de tv de Wifi-ADB-instellingen in Ontwikkelaarsopties en selecteer ‘Apparaat koppelen met koppelingscode’.</string>
+    <string name="tv_connect_help_step_pair">Op de computer, eenmalig per computer: voer de onderstaande opdracht uit en voer de code in die op de tv staat.</string>
+    <string name="tv_connect_help_step_connect">Voer met Wifi-ADB aan deze opdracht op de computer in met het adres dat KeepADB toont.</string>
     <string name="connect_help_step_phone">Open op de telefoon de Wifi-ADB-instellingen in Ontwikkelaarsopties en tik op ‘Apparaat koppelen met koppelingscode’.</string>
     <string name="connect_help_step_pair">Op de computer, eenmalig per computer: voer de onderstaande opdracht uit en voer de code in die op de telefoon staat.</string>
     <string name="connect_help_step_connect">Voer met Wifi-ADB aan deze opdracht uit met het adres dat KeepADB toont (tik op het adres om de opdracht te kopiëren).</string>

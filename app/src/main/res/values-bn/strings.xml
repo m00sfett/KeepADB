@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">এন্ডপয়েন্ট পাওয়া যায়নি</string>
     <string name="connect_help_link">কম্পিউটার যুক্ত করুন…</string>
     <string name="connect_help_title">কম্পিউটার যুক্ত করুন</string>
+    <string name="tv_connect_help_step_device">টিভিতে ডেভেলপার অপশনে Wifi-ADB সেটিংস খুলুন এবং “পেয়ারিং কোড দিয়ে ডিভাইস পেয়ার করুন” নির্বাচন করুন।</string>
+    <string name="tv_connect_help_step_pair">কম্পিউটারে, প্রতিটি কম্পিউটারের জন্য একবার: নিচের কমান্ডটি চালান এবং টিভিতে দেখানো কোডটি লিখুন।</string>
+    <string name="tv_connect_help_step_connect">Wifi-ADB চালু থাকা অবস্থায় KeepADB-তে দেখানো ঠিকানা ব্যবহার করে কম্পিউটারে এই কমান্ডটি লিখুন।</string>
     <string name="connect_help_step_phone">ফোনে ডেভেলপার অপশনে গিয়ে Wifi-ADB সেটিংস খুলুন এবং “পেয়ারিং কোড দিয়ে ডিভাইস পেয়ার করুন” এ ট্যাপ করুন।</string>
     <string name="connect_help_step_pair">কম্পিউটারে, প্রতিটি কম্পিউটারের জন্য একবার: নিচের কমান্ডটি চালান এবং ফোনে দেখানো কোডটি লিখুন।</string>
     <string name="connect_help_step_connect">Wifi-ADB চালু থাকা অবস্থায় KeepADB যে ঠিকানাটি দেখায় তা দিয়ে এই কমান্ডটি চালান (কমান্ড কপি করতে ঠিকানাটিতে ট্যাপ করুন)।</string>

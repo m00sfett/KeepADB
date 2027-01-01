@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">اینڈ پوائنٹ دستیاب نہیں ہے</string>
     <string name="connect_help_link">کمپیوٹر سے منسلک کریں…</string>
     <string name="connect_help_title">کمپیوٹر سے منسلک کریں</string>
+    <string name="tv_connect_help_step_device">ٹی وی پر ڈیویلپر کے اختیارات میں Wifi-ADB کی ترتیبات کھولیں اور “پیئرنگ کوڈ سے آلہ پیئر کریں” منتخب کریں۔</string>
+    <string name="tv_connect_help_step_pair">کمپیوٹر پر، ہر کمپیوٹر کے لیے ایک بار: نیچے دیا گیا کمانڈ چلائیں اور ٹی وی پر دکھایا گیا کوڈ درج کریں۔</string>
+    <string name="tv_connect_help_step_connect">Wifi-ADB آن ہونے پر، KeepADB میں دکھائے گئے پتے کا استعمال کرتے ہوئے یہ کمانڈ کمپیوٹر پر درج کریں۔</string>
     <string name="connect_help_step_phone">فون پر ڈیویلپر کے اختیارات میں Wifi-ADB کی ترتیبات کھولیں اور “پیئرنگ کوڈ سے آلہ پیئر کریں” پر ٹیپ کریں۔</string>
     <string name="connect_help_step_pair">کمپیوٹر پر، ہر کمپیوٹر کے لیے ایک بار: نیچے دیا گیا کمانڈ چلائیں اور فون پر دکھایا گیا کوڈ درج کریں۔</string>
     <string name="connect_help_step_connect">Wifi-ADB آن ہونے پر، یہ کمانڈ KeepADB میں دکھائے گئے پتے کے ساتھ چلائیں (کمانڈ کاپی کرنے کے لیے پتے پر ٹیپ کریں)۔</string>

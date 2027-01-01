@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">نقطة النهاية غير متوفرة</string>
     <string name="connect_help_link">ربط حاسوب…</string>
     <string name="connect_help_title">ربط حاسوب</string>
+    <string name="tv_connect_help_step_device">على التلفاز، افتح إعدادات Wifi-ADB في «خيارات المطور» ثم اختر «إقران الجهاز باستخدام رمز الإقران».</string>
+    <string name="tv_connect_help_step_pair">على الحاسوب، مرة واحدة لكل حاسوب: شغّل الأمر أدناه ثم أدخل الرمز الظاهر على التلفاز.</string>
+    <string name="tv_connect_help_step_connect">عندما يكون Wifi-ADB قيد التشغيل، أدخل هذا الأمر على الحاسوب باستخدام العنوان الذي يعرضه KeepADB.</string>
     <string name="connect_help_step_phone">على الهاتف، افتح إعدادات Wifi-ADB في «خيارات المطور» ثم اضغط على «إقران الجهاز باستخدام رمز الإقران».</string>
     <string name="connect_help_step_pair">على الحاسوب، مرة واحدة لكل حاسوب: شغّل الأمر أدناه ثم أدخل الرمز الظاهر على الهاتف.</string>
     <string name="connect_help_step_connect">عندما يكون Wifi-ADB قيد التشغيل، شغّل هذا الأمر بالعنوان الذي يعرضه KeepADB (اضغط على العنوان لنسخ الأمر).</string>

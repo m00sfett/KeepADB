@@ -83,14 +83,16 @@ final class KeepADBPrivacyToggle {
     }
 
     /** The entries of the long-press menu, in the order of the Privacy section in Settings. */
-    static List<KeepADBSettingsMenu.MenuItem> buildMenuItems() {
+    private static List<KeepADBSettingsMenu.MenuItem> buildMenuItems(boolean tv) {
         List<KeepADBSettingsMenu.MenuItem> menu = new ArrayList<>();
         menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_APP, R.string.privacy_app_title));
         menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_NOTIFICATIONS,
                 R.string.privacy_notifications_title));
-        menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_LOCKSCREEN,
-                R.string.privacy_lockscreen_title));
-        menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_WIDGETS, R.string.privacy_widgets_title));
+        if (!tv) {
+            menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_LOCKSCREEN,
+                    R.string.privacy_lockscreen_title));
+            menu.add(KeepADBSettingsMenu.MenuItem.check(ITEM_WIDGETS, R.string.privacy_widgets_title));
+        }
         menu.add(KeepADBSettingsMenu.MenuItem.divider(ITEM_DIVIDER));
         menu.add(KeepADBSettingsMenu.MenuItem.link(ITEM_PRIVACY_SETTINGS,
                 R.string.privacy_menu_settings, R.drawable.ic_settings_privacy));
@@ -111,7 +113,8 @@ final class KeepADBPrivacyToggle {
     private static void showMenu(Activity activity, ImageButton anchor, Runnable redraw) {
         KeepADBSettingsMenu menu = menuOf(anchor);
         if (menu == null) {
-            menu = new KeepADBSettingsMenu(activity, anchor, buildMenuItems(),
+            menu = new KeepADBSettingsMenu(activity, anchor,
+                    buildMenuItems(TelevisionUi.isTelevision(activity)),
                     new KeepADBSettingsMenu.Handler() {
                         @Override
                         public void onItem(KeepADBSettingsMenu shown,

@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Endpoint tidak tersedia</string>
     <string name="connect_help_link">Hubungkan komputer…</string>
     <string name="connect_help_title">Hubungkan komputer</string>
+    <string name="tv_connect_help_step_device">Di TV, buka pengaturan Wifi-ADB di Opsi developer lalu pilih “Sambungkan perangkat dengan kode penyambungan”.</string>
+    <string name="tv_connect_help_step_pair">Di komputer, sekali untuk setiap komputer: jalankan perintah di bawah, lalu masukkan kode yang tampil di TV.</string>
+    <string name="tv_connect_help_step_connect">Saat Wifi-ADB aktif, ketik perintah ini di komputer menggunakan alamat yang ditampilkan KeepADB.</string>
     <string name="connect_help_step_phone">Di ponsel, buka pengaturan Wifi-ADB di Opsi developer lalu ketuk “Sambungkan perangkat dengan kode penyambungan”.</string>
     <string name="connect_help_step_pair">Di komputer, sekali untuk setiap komputer: jalankan perintah di bawah, lalu masukkan kode yang tampil di ponsel.</string>
     <string name="connect_help_step_connect">Saat Wifi-ADB aktif, jalankan perintah ini dengan alamat yang ditampilkan KeepADB (ketuk alamat untuk menyalin perintah).</string>

@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Punkt końcowy niedostępny</string>
     <string name="connect_help_link">Połącz komputer…</string>
     <string name="connect_help_title">Połącz komputer</string>
+    <string name="tv_connect_help_step_device">Na telewizorze otwórz ustawienia Wifi-ADB w Opcjach programisty i wybierz „Sparuj urządzenie za pomocą kodu parowania”.</string>
+    <string name="tv_connect_help_step_pair">Na komputerze, raz dla każdego komputera: uruchom poniższe polecenie i wpisz kod widoczny na telewizorze.</string>
+    <string name="tv_connect_help_step_connect">Gdy Wifi-ADB jest włączone, wpisz na komputerze to polecenie z adresem wyświetlanym przez KeepADB.</string>
     <string name="connect_help_step_phone">Na telefonie otwórz ustawienia Wifi-ADB w Opcjach programisty i dotknij „Sparuj urządzenie za pomocą kodu parowania”.</string>
     <string name="connect_help_step_pair">Na komputerze, raz dla każdego komputera: uruchom poniższe polecenie i wpisz kod widoczny na telefonie.</string>
     <string name="connect_help_step_connect">Przy włączonym Wifi-ADB uruchom to polecenie z adresem pokazanym przez KeepADB (dotknij adresu, aby skopiować polecenie).</string>

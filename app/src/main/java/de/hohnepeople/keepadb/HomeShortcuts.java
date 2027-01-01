@@ -1,7 +1,6 @@
 package de.hohnepeople.keepadb;
 
 import android.content.Context;
-import android.content.res.Configuration;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,9 +25,7 @@ final class HomeShortcuts {
     /** What can be chosen on this device. D-3: a TV has no use for copying a command. */
     static List<HomeShortcut> offered(Context context) {
         List<HomeShortcut> offered = new ArrayList<>(Arrays.asList(HomeShortcut.values()));
-        int type = context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_TYPE_MASK;
-        if (type == Configuration.UI_MODE_TYPE_TELEVISION) offered.remove(HomeShortcut.COPY_COMMAND);
+        if (TelevisionUi.isTelevision(context)) offered.remove(HomeShortcut.COPY_COMMAND);
         return offered;
     }
 

@@ -143,7 +143,8 @@ final class HomeEndpointSection {
         endpoint.setTextDirection(View.TEXT_DIRECTION_LTR);
         endpoint.setTextColor(activity.getColor(R.color.ui_ink));
         endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        bindTap();
+        if (TelevisionUi.isTelevision(activity) && !KeepADBPrivacy.isAppMasked(activity)) clearTap();
+        else bindTap();
         describeEndpoint();
     }
 
@@ -189,7 +190,7 @@ final class HomeEndpointSection {
         if (KeepADBPrivacy.isAppMasked(activity)) {
             KeepADBPrivacyToggle.apply(activity, KeepADBPrivacyToggle.ITEM_SCREEN);
             refresh.run();
-        } else {
+        } else if (!TelevisionUi.isTelevision(activity)) {
             KeepADBEndpointText.copyAdbConnect(activity, host, port, "app");
         }
     }
@@ -276,6 +277,7 @@ final class HomeEndpointSection {
         if (transport.primary) {
             row.setContentDescription(activity.getString(R.string.transport_primary_accessibility_format, text));
         }
+        if (TelevisionUi.isTelevision(activity) && !KeepADBPrivacy.isAppMasked(activity)) return row;
         // #951: a verified transport row copies its adb connect command like the WLAN/LAN row.
         TypedValue ripple = new TypedValue();
         activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);

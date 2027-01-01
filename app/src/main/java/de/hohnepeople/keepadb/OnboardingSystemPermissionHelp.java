@@ -169,13 +169,13 @@ final class OnboardingSystemPermissionHelp {
             row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), false,
                     v -> startSelfPair()));
         }
-        row.addView(foldToggle(host.getString(R.string.onboarding_perm_browser_toggle),
+        row.addView(foldToggle(R.string.onboarding_perm_browser_toggle,
                 browserOpen, v -> {
                     browserOpen = !browserOpen;
                     render.run();
                 }));
         if (browserOpen) addBrowserHelp(row);
-        row.addView(foldToggle(host.getString(R.string.selfpair_computer_toggle),
+        row.addView(foldToggle(R.string.selfpair_computer_toggle,
                 computerOpen, v -> {
                     computerOpen = !computerOpen;
                     render.run();
@@ -198,7 +198,7 @@ final class OnboardingSystemPermissionHelp {
         addResult(row);
         addKeptKeyNotes(row);
         if (!offersLocation() && !offersBackground() && !offersBattery()) return;
-        row.addView(foldToggle(host.getString(R.string.selfpair_restore_toggle), restoreOpen,
+        row.addView(foldToggle(R.string.selfpair_restore_toggle, restoreOpen,
                 v -> {
                     restoreOpen = !restoreOpen;
                     render.run();
@@ -523,8 +523,21 @@ final class OnboardingSystemPermissionHelp {
         }
     }
 
-    private TextView foldToggle(String label, boolean open, View.OnClickListener listener) {
-        return KeepADBUiKit.foldToggle(OnboardingActionSteps.body(host, label), host, label, open, listener);
+    private TextView foldToggle(int labelRes, boolean open, View.OnClickListener listener) {
+        String label = host.getString(labelRes);
+        TextView toggle = OnboardingActionSteps.body(host, label);
+        if (!TelevisionUi.isTelevision(host)) {
+            return KeepADBUiKit.foldToggle(toggle, host, label, open, listener);
+        }
+        String tag = "permission-fold:" + labelRes;
+        toggle.setTag(tag);
+        toggle.setBackgroundResource(R.drawable.ui_row);
+        return KeepADBUiKit.foldToggle(toggle, host, label, open, v -> {
+            listener.onClick(v);
+            // Opening or closing a section redraws the permissions page and replaces the button.
+            View replacement = host.findViewById(android.R.id.content).findViewWithTag(tag);
+            if (replacement != null) replacement.requestFocusFromTouch();
+        });
     }
 
     /** #961: browser-based WebUSB setup page on a computer. No network call from the app. */
@@ -545,11 +558,13 @@ final class OnboardingSystemPermissionHelp {
         String grant = host.getString(R.string.setup_command, KeepADB.grantTarget(host));
         row.addView(command(grant));
         // #961: share sheet lets the user pass the command from phone to computer.
-        row.addView(OnboardingActionSteps.button(host, host.getString(R.string.onboarding_share_command), false,
-                v -> shareCommand(grant)));
+        if (!TelevisionUi.isTelevision(host)) {
+            row.addView(OnboardingActionSteps.button(host,
+                    host.getString(R.string.onboarding_share_command), false, v -> shareCommand(grant)));
+        }
         row.addView(OnboardingActionSteps.button(host, host.getString(R.string.setup_refresh), false,
                 v -> refreshSystemPermission()));
-        row.addView(foldToggle(host.getString(R.string.onboarding_perm_system_more),
+        row.addView(foldToggle(R.string.onboarding_perm_system_more,
                 moreOpen, v -> {
                     moreOpen = !moreOpen;
                     render.run();
@@ -590,7 +605,7 @@ final class OnboardingSystemPermissionHelp {
         TextView view = OnboardingActionSteps.text(host, text, 13, R.color.text_yellow, 4);
         view.setTypeface(Typeface.MONOSPACE);
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
-        view.setTextIsSelectable(true);
+        view.setTextIsSelectable(!TelevisionUi.isTelevision(host));
         return view;
     }
 }

@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Endpoint indisponível</string>
     <string name="connect_help_link">Conectar um computador…</string>
     <string name="connect_help_title">Conectar um computador</string>
+    <string name="tv_connect_help_step_device">Na TV, abra as configurações de Wifi-ADB em Opções do desenvolvedor e selecione “Parear dispositivo com código de pareamento”.</string>
+    <string name="tv_connect_help_step_pair">No computador, uma vez por computador: execute o comando abaixo e digite o código exibido na TV.</string>
+    <string name="tv_connect_help_step_connect">Com o Wifi-ADB ativado, digite este comando no computador usando o endereço mostrado pelo KeepADB.</string>
     <string name="connect_help_step_phone">No telefone, abra as configurações de Wifi-ADB em Opções do desenvolvedor e toque em “Parear dispositivo com código de pareamento”.</string>
     <string name="connect_help_step_pair">No computador, uma vez por computador: execute o comando abaixo e digite o código exibido no telefone.</string>
     <string name="connect_help_step_connect">Com o Wifi-ADB ativado, execute este comando com o endereço mostrado pelo KeepADB (toque no endereço para copiar o comando).</string>

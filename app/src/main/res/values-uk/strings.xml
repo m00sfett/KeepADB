@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Кінцева точка недоступна</string>
     <string name="connect_help_link">Підключити комп’ютер…</string>
     <string name="connect_help_title">Підключити комп’ютер</string>
+    <string name="tv_connect_help_step_device">На телевізорі відкрийте налаштування Wifi-ADB у розділі «Для розробників» і виберіть «Підключити пристрій за кодом підключення».</string>
+    <string name="tv_connect_help_step_pair">На комп’ютері, один раз для кожного комп’ютера: виконайте команду нижче та введіть код, показаний на телевізорі.</string>
+    <string name="tv_connect_help_step_connect">Коли Wifi-ADB увімкнено, введіть цю команду на комп’ютері, використовуючи адресу, яку показує KeepADB.</string>
     <string name="connect_help_step_phone">На телефоні відкрийте налаштування Wifi-ADB у розділі «Для розробників» і торкніться «Підключити пристрій за допомогою коду підключення».</string>
     <string name="connect_help_step_pair">На комп’ютері, один раз для кожного комп’ютера: виконайте команду нижче та введіть код, показаний на телефоні.</string>
     <string name="connect_help_step_connect">Коли Wifi-ADB увімкнено, виконайте цю команду з адресою, яку показує KeepADB (торкніться адреси, щоб скопіювати команду).</string>

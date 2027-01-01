@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Uç nokta kullanılamıyor</string>
     <string name="connect_help_link">Bilgisayar bağla…</string>
     <string name="connect_help_title">Bilgisayar bağla</string>
+    <string name="tv_connect_help_step_device">Televizyonda Geliştirici seçenekleri içindeki Wifi-ADB ayarlarını açın ve “Cihazı eşleme koduyla eşle” seçeneğini belirleyin.</string>
+    <string name="tv_connect_help_step_pair">Bilgisayarda, her bilgisayar için bir kez: aşağıdaki komutu çalıştırın ve televizyonda gösterilen kodu girin.</string>
+    <string name="tv_connect_help_step_connect">Wifi-ADB açıkken, KeepADB\'nin gösterdiği adresi kullanarak bu komutu bilgisayarda girin.</string>
     <string name="connect_help_step_phone">Telefonda Geliştirici seçenekleri içinde Wifi-ADB ayarlarını açın ve “Cihazı eşleme koduyla eşle” seçeneğine dokunun.</string>
     <string name="connect_help_step_pair">Bilgisayarda, her bilgisayar için bir kez: aşağıdaki komutu çalıştırın ve telefonda görünen kodu girin.</string>
     <string name="connect_help_step_connect">Wifi-ADB açıkken bu komutu KeepADB\'nin gösterdiği adresle çalıştırın (komutu kopyalamak için adrese dokunun).</string>

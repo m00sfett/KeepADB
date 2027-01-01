@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Hindi available ang endpoint</string>
     <string name="connect_help_link">Magkonekta ng computer…</string>
     <string name="connect_help_title">Magkonekta ng computer</string>
+    <string name="tv_connect_help_step_device">Sa TV, buksan ang mga setting ng Wifi-ADB sa Mga opsiyon ng developer at piliin ang “I-pair ang device gamit ang pairing code”.</string>
+    <string name="tv_connect_help_step_pair">Sa computer, isang beses para sa bawat computer: patakbuhin ang command sa ibaba at ilagay ang code na ipinapakita sa TV.</string>
+    <string name="tv_connect_help_step_connect">Kapag naka-on ang Wifi-ADB, ilagay sa computer ang command na ito gamit ang address na ipinapakita ng KeepADB.</string>
     <string name="connect_help_step_phone">Sa telepono, buksan ang mga setting ng Wifi-ADB sa Mga opsiyon ng developer at i-tap ang “I-pair ang device gamit ang pairing code”.</string>
     <string name="connect_help_step_pair">Sa computer, isang beses para sa bawat computer: patakbuhin ang command sa ibaba at ilagay ang code na ipinapakita sa telepono.</string>
     <string name="connect_help_step_connect">Kapag naka-on ang Wifi-ADB, patakbuhin ito gamit ang address na ipinapakita ng KeepADB (i-tap ang address para kopyahin ang command).</string>

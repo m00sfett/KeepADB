@@ -81,10 +81,7 @@ final class KeepADBSettingsValues {
     }
 
     static String privacyValue(Context context) {
-        boolean[] switches = {KeepADBPreferences.isAppPrivacyEnabled(context),
-                KeepADBPreferences.isNotificationPrivacyEnabled(context),
-                KeepADBPreferences.isLockScreenPrivacyEnabled(context),
-                KeepADBPreferences.isWidgetPrivacyEnabled(context)};
+        boolean[] switches = KeepADBPrivacySwitches.shownStates(context);
         int on = 0;
         for (boolean enabled : switches) if (enabled) on++;
         return context.getString(R.string.settings_value_privacy, on, switches.length);

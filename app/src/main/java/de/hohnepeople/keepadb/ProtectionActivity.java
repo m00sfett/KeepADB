@@ -46,6 +46,8 @@ public class ProtectionActivity extends Activity {
 
     static final String EXTRA_FROM_SETTINGS = "protection_from_settings";
     static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
+    private static final String NETWORKS_ENTRY = "protection.networks";
+    private static final String PROTECTION_ROW = "topic:protection";
     private static final String STATE_LEVEL_FOCUS = "protection_level_focus";
     private static final String STATE_LIST_QUERY = "protection_list_query";
     private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
@@ -110,7 +112,7 @@ public class ProtectionActivity extends Activity {
         View content = AdaptiveWidth.twoColumns(this) ? addTopicList() : scrollView;
         KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar), content);
 
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_back).setOnClickListener(v -> onBackPressed());
         // #725: same eye as on the main view; refresh() redraws the masked page.
         KeepADBPrivacyToggle.bind(this, this::refresh);
 
@@ -127,6 +129,36 @@ public class ProtectionActivity extends Activity {
         // The level extra has its own target, the card of the stored level.
         if (!getIntent().hasExtra(EXTRA_FOCUS_LEVEL)) {
             SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (TelevisionUi.isTelevision(this) && !fromSettings()) {
+            replaceWithSettings(new Intent(this, SettingsActivity.class)
+                    .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, PROTECTION_ROW)
+                    .putExtra(EXTRA_LIST_QUERY, ""));
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    void openNetworks(String bssid) {
+        if (!TelevisionUi.isTelevision(this)) {
+            startActivity(NetworkListActivity.intent(this, bssid));
+            return;
+        }
+        if (isFinishing()) return;
+        if (fromSettings()) {
+            // Settings already holds the TV topic list and its focus underneath this page.
+            startActivity(NetworkListActivity.intent(this, bssid));
+            finish();
+        } else {
+            Intent destination = SettingsActivity.entryIntent(this, NETWORKS_ENTRY)
+                    .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, PROTECTION_ROW)
+                    .putExtra(EXTRA_LIST_QUERY, "");
+            if (bssid != null) destination.putExtra(NetworkListActivity.EXTRA_FOCUS_BSSID, bssid);
+            replaceWithSettings(destination);
         }
     }
 
@@ -251,11 +283,11 @@ public class ProtectionActivity extends Activity {
         groups.setOrientation(LinearLayout.VERTICAL);
         SettingsTopicList.build(this, groups, topicRows, (topic, row) -> {
             if (!topic.id.equals("protection")) {
-                openTopicDestination(SettingsActivity.entryIntent(this, topic.id));
+                openTopicDestination(SettingsActivity.entryIntent(this, topic.id), null);
             }
         });
-        topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG, groups,
-                (entry, row) -> openListEntry(entry));
+        topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.forScreen(this), groups,
+                this::openListEntry);
         list.addView(topicSearch);
         list.addView(groups);
         topicScroll.addView(list);
@@ -277,7 +309,7 @@ public class ProtectionActivity extends Activity {
         return columns;
     }
 
-    private void openListEntry(Catalog.Entry entry) {
+    private void openListEntry(Catalog.Entry entry, View row) {
         Intent destination = entry.page.intent(this);
         if (destination.getComponent() != null
                 && getClass().getName().equals(destination.getComponent().getClassName())) {
@@ -288,23 +320,42 @@ public class ProtectionActivity extends Activity {
             }
             return;
         }
+        if (TelevisionUi.isTelevision(this)
+                && (NETWORKS_ENTRY.equals(entry.id)
+                    || !"protection".equals(KeepADBSettingsCatalog.CATALOG.topicOf(entry).id))) {
+            // Settings keeps the result visible on Back from Wi-Fi networks or another topic.
+            destination = SettingsActivity.entryIntent(this, entry.id);
+        }
         destination.putExtra(SettingsNavigation.EXTRA_DESTINATION, entry.id);
-        openTopicDestination(destination);
+        openTopicDestination(destination, (String) row.getTag());
     }
 
-    private void openTopicDestination(Intent destination) {
+    private void openTopicDestination(Intent destination, String sourceRow) {
         boolean settings = destination.getComponent() != null
                 && SettingsActivity.class.getName().equals(destination.getComponent().getClassName());
         if (settings) {
             EditText field = topicSearch.findViewById(R.id.settings_search_field);
             destination.putExtra(EXTRA_LIST_QUERY, field.getText().toString());
+            if (TelevisionUi.isTelevision(this)) {
+                destination.putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, sourceRow);
+            }
         }
-        // Only replace this intermediary when Settings actually stayed underneath it.
-        boolean returning = settings && getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
-        if (returning) destination.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
-        startActivity(destination);
-        if (returning) finish();
+        if (settings && (fromSettings() || TelevisionUi.isTelevision(this))) {
+            replaceWithSettings(destination);
+        } else {
+            startActivity(destination);
+        }
+    }
+
+    private boolean fromSettings() {
+        return getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
+    }
+
+    private void replaceWithSettings(Intent destination) {
+        // Reuse Settings if it stayed underneath this screen.
+        startActivity(destination.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP));
+        finish();
     }
 
     private boolean consumeFocus(String extra) {

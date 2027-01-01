@@ -1,7 +1,6 @@
 package de.hohnepeople.keepadb;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -78,7 +77,7 @@ final class KeepADBNetworkCard {
                 ? className.substring(packageName.length() + 1) : className;
     }
 
-    private final Activity activity;
+    private final ProtectionActivity activity;
     private final Runnable onChange;
     /** #959: where the protection level is chosen; the page scrolls to it. */
     private final Runnable chooseLevel;
@@ -128,7 +127,7 @@ final class KeepADBNetworkCard {
      * @param chooseLevel what the background-location dialog's "Choose protection level" button
      *         does: the level is chosen on this very page, so it brings the level section into view.
      */
-    KeepADBNetworkCard(Activity activity, Runnable onChange, Runnable chooseLevel) {
+    KeepADBNetworkCard(ProtectionActivity activity, Runnable onChange, Runnable chooseLevel) {
         this.activity = activity;
         this.onChange = onChange;
         this.chooseLevel = chooseLevel;
@@ -161,8 +160,7 @@ final class KeepADBNetworkCard {
         // #949: the bound access point, not whatever is connected at click time; the list asks
         // the question itself (trust, block the access point, block the name) and follows the
         // privacy mode on its own.
-        networkStatusDecide.setOnClickListener(v -> activity.startActivity(
-                NetworkListActivity.intent(activity, networkActionBssid)));
+        networkStatusDecide.setOnClickListener(v -> activity.openNetworks(networkActionBssid));
         // #616/#644: never grants anything; the user picks "Allow all the time" on the system
         // page. Without the grant, the rationale dialog comes first (step 2); with it, the button
         // goes straight to the page so the grant can still be checked or revoked.
@@ -176,8 +174,7 @@ final class KeepADBNetworkCard {
 
         // #762: the single list of trusted and blocked networks.
         activity.findViewById(R.id.network_networks_row).setOnClickListener(v ->
-                activity.startActivity(
-                        NetworkListActivity.intent(activity)));
+                activity.openNetworks(null));
 
         // #864: opt-in shutdown on an untrusted Wi-Fi. Applied at once, so switching it on while
         // already on an untrusted network does not wait for the next network callback.

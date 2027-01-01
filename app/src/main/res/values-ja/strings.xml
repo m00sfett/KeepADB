@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">エンドポイントは利用できません</string>
     <string name="connect_help_link">パソコンを接続…</string>
     <string name="connect_help_title">パソコンを接続</string>
+    <string name="tv_connect_help_step_device">テレビの「開発者向けオプション」でWifi-ADBの設定を開き、「ペア設定コードによるデバイスのペア設定」を選択します。</string>
+    <string name="tv_connect_help_step_pair">パソコンで、パソコンごとに1回:下のコマンドを実行し、テレビに表示されたコードを入力します。</string>
+    <string name="tv_connect_help_step_connect">Wifi-ADB がオンのとき、KeepADB が表示するアドレスを使って、このコマンドをパソコンで入力します。</string>
     <string name="connect_help_step_phone">スマートフォンの「開発者向けオプション」でWifi-ADBの設定を開き、「ペア設定コードでデバイスをペア設定」をタップします。</string>
     <string name="connect_help_step_pair">パソコンで、パソコンごとに1回:下のコマンドを実行し、スマートフォンに表示されたコードを入力します。</string>
     <string name="connect_help_step_connect">Wifi-ADB がオンのとき、KeepADB が表示するアドレスでこのコマンドを実行します（アドレスをタップするとコマンドをコピーできます）。</string>

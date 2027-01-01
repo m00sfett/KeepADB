@@ -6,6 +6,7 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ScrollView;
 
@@ -15,8 +16,8 @@ import java.util.ArrayList;
 
 /**
  * #1444: which page of Settings is open, how the user got there and what Back restores. The first
- * place is where Settings was entered, so a link from a warning, a shortcut or a notification
- * returns to its origin and not to an overview the user never saw.
+ * place is where Settings was entered on a phone. On TV, the topic list is the first place
+ * so that Back can return to it after opening a topic directly.
  *
  * <p>Destinations are the stable IDs of the {@link Catalog}, a topic or an entry. Opening one only
  * shows, scrolls and focuses; it never clicks a control or writes a setting.
@@ -24,6 +25,9 @@ import java.util.ArrayList;
 final class SettingsNavigation {
     /** ID of a catalog topic or entry. Wins over the older focus extras of the same intent. */
     static final String EXTRA_DESTINATION = "settings_destination";
+
+    /** TV list row to focus when returning from the destination, or when opening the list itself. */
+    static final String EXTRA_SOURCE_ROW = "settings_source_row";
 
     /** The screen that draws the pages. */
     interface Host {
@@ -96,6 +100,7 @@ final class SettingsNavigation {
     private final Activity activity;
     private final Catalog catalog;
     private final Host host;
+    private final boolean television;
     /** The way back; the last one is open. */
     private final ArrayList<Bundle> places = new ArrayList<>();
     /** False until the open page was laid out and its position applied. */
@@ -107,6 +112,7 @@ final class SettingsNavigation {
         this.activity = activity;
         this.catalog = catalog;
         this.host = host;
+        television = TelevisionUi.isTelevision(activity);
     }
 
     /** The destination an intent asks for, or null for the overview. */
@@ -148,6 +154,10 @@ final class SettingsNavigation {
             show();
             return;
         }
+        if (television) {
+            push(null);
+            show();
+        }
         follow(activity.getIntent());
         if (places.isEmpty()) {
             push(null);
@@ -162,7 +172,13 @@ final class SettingsNavigation {
 
     private void follow(Intent intent) {
         String id = destination(intent);
-        if (id != null) open(id, null);
+        String row = television ? intent.getStringExtra(EXTRA_SOURCE_ROW) : null;
+        if (id != null) {
+            open(id, null, row);
+        } else if (row != null) {
+            returnToTopicList(null, row);
+            show();
+        }
         if (intent.hasExtra(SettingsActivity.EXTRA_SHOW_RESET)) host.showResetDialog();
     }
 
@@ -172,16 +188,27 @@ final class SettingsNavigation {
      * @param from the row that was used, focused again on Back; null if none was
      */
     void open(String id, View from) {
+        Object tag = from == null ? null : from.getTag();
+        String row = tag instanceof String && ((String) tag).startsWith("search:") ? (String) tag : null;
+        open(id, from, row);
+    }
+
+    private void open(String id, View from, String sourceRow) {
         Catalog.Entry entry = catalog.entry(id);
         String topicId = entry != null ? catalog.topicOf(entry).id : id;
         Catalog.Topic topic = topic(topicId);
         if (topic == null) return;
+        String returnRow = sourceRow == null ? "topic:" + topicId : sourceRow;
         // The entries of a topic with a screen of its own know that screen.
         Catalog.Entry onPage = entry == null && !host.hasPage(topicId) ? topic.entries.get(0) : entry;
         if (onPage != null) {
             Intent page = onPage.page.intent(activity);
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
                 if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
+                if (television) {
+                    returnToTopicList(from, returnRow);
+                    show();
+                }
                 leftFrom = from;
                 if (!places.isEmpty()) host.prepareExternalIntent(page);
                 activity.startActivity(page);
@@ -190,7 +217,15 @@ final class SettingsNavigation {
                 return;
             }
         }
-        if (!places.isEmpty()) {
+        if (television) {
+            if (topicId.equals(current().getString(TOPIC))) {
+                if (sourceRow != null) places.get(0).putString(SOURCE_ROW, sourceRow);
+                current().putString(TARGET, entry == null ? null : id);
+                show();
+                return;
+            }
+            returnToTopicList(from, returnRow);
+        } else if (!places.isEmpty()) {
             capture(from);
             if (from != null && from.getTag() instanceof String) {
                 String tag = (String) from.getTag();
@@ -209,6 +244,13 @@ final class SettingsNavigation {
         push(topicId);
         if (entry != null) current().putString(TARGET, id);
         show();
+    }
+
+    /** Keep one level of detail on TV, regardless of how it was opened. */
+    private void returnToTopicList(View from, String row) {
+        if (places.size() == 1) capture(from);
+        places.subList(1, places.size()).clear();
+        current().putString(SOURCE_ROW, row);
     }
 
     /** One place back. False when there is none: the activity then finishes. */
@@ -271,6 +313,22 @@ final class SettingsNavigation {
             } else {
                 reveal(scroller, place, target);
             }
+            if (television && topic != null
+                    && (scroller.findFocus() == null || scroller.isFocused())) {
+                View content = scroller.findViewById(R.id.settings_pages);
+                if (content != null && !TelevisionUi.focusFirstControl(content)) {
+                    content.getViewTreeObserver().addOnGlobalLayoutListener(
+                            new ViewTreeObserver.OnGlobalLayoutListener() {
+                                @Override public void onGlobalLayout() {
+                                    content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                                    if (!activity.isDestroyed() && current() == place
+                                            && content.findFocus() == null) {
+                                        TelevisionUi.focusFirstControl(content);
+                                    }
+                                }
+                            });
+                }
+            }
         });
     }
 
@@ -321,6 +379,7 @@ final class SettingsNavigation {
         }
         Bundle place = new Bundle();
         place.putString(TOPIC, current().getString(TOPIC));
+        if (television) place.putString(SOURCE_ROW, current().getString(SOURCE_ROW));
         int scroll = scroller.getScrollY();
         place.putInt(SCROLL, scroll);
 
