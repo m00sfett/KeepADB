@@ -48,6 +48,8 @@ public class ProtectionActivity extends Activity {
     static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
     private static final String STATE_LEVEL_FOCUS = "protection_level_focus";
     private static final String STATE_LIST_QUERY = "protection_list_query";
+    private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
+    private String listAccessibility;
     private static final String STATE_LIST_SCROLL = "protection_list_scroll";
     private static final String STATE_LIST_FOCUS = "protection_list_focus";
     private final Map<Catalog.Topic, KeepADBValueRow> topicRows = new LinkedHashMap<>();
@@ -94,8 +96,10 @@ public class ProtectionActivity extends Activity {
             return;
         }
         setContentView(R.layout.activity_protection);
+        AdaptiveWidth.watchWindow(this);
         scrollView = findViewById(R.id.protection_scroll);
         if (savedInstanceState != null) {
+            listAccessibility = savedInstanceState.getString(STATE_LIST_ACCESSIBILITY);
             listSelection = savedInstanceState.getIntArray(STATE_LIST_SELECTION);
             listQuery = savedInstanceState.getString(STATE_LIST_QUERY, "");
             listScroll = savedInstanceState.getInt(STATE_LIST_SCROLL);
@@ -185,6 +189,8 @@ public class ProtectionActivity extends Activity {
         if (focused != null && focused.getParent() == findViewById(R.id.protection_level_options)) {
             outState.putInt(STATE_LEVEL_FOCUS, focused.getId());
         }
+        outState.putString(STATE_LIST_ACCESSIBILITY, topicScroll == null
+                ? listAccessibility : SettingsTopicList.accessibilityTarget(topicScroll));
         outState.putIntArray(STATE_LIST_SELECTION, listSelection);
         outState.putString(STATE_LIST_QUERY, listQuery);
         outState.putInt(STATE_LIST_SCROLL, listScroll);
@@ -262,6 +268,7 @@ public class ProtectionActivity extends Activity {
             View focus = "field".equals(listFocus) ? field
                     : listFocus == null ? null : topicScroll.findViewWithTag(listFocus);
             if (focus != null) focus.requestFocus();
+            SettingsTopicList.restoreAccessibility(topicScroll, listAccessibility);
             if (listSelection != null && listSelection[0] >= 0 && listSelection[1] >= 0) {
                 field.setSelection(Math.min(field.length(), listSelection[0]),
                         Math.min(field.length(), listSelection[1]));

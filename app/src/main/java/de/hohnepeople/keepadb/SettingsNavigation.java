@@ -336,7 +336,7 @@ final class SettingsNavigation {
         places.set(places.size() - 1, place);
     }
 
-    private static View screenReaderFocus(View view) {
+    static View screenReaderFocus(View view) {
         if (view.isAccessibilityFocused()) return view;
         if (!(view instanceof ViewGroup)) return null;
         ViewGroup group = (ViewGroup) view;

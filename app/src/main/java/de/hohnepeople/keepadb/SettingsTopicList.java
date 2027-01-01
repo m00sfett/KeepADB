@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -41,5 +42,37 @@ final class SettingsTopicList {
 
     static void refresh(Activity activity, Map<Catalog.Topic, KeepADBValueRow> rows) {
         rows.forEach((topic, row) -> row.setValue(KeepADBSettingsCatalog.value(activity, topic)));
+    }
+
+    static String accessibilityTarget(View list) {
+        View target = SettingsNavigation.screenReaderFocus(list);
+        if (target == null) return null;
+        if (target.getId() == R.id.settings_search_field) return "field";
+        return target.getTag() instanceof String ? (String) target.getTag() : null;
+    }
+
+    static void restoreAccessibility(View list, String tag) {
+        if (tag == null) return;
+        View target = "field".equals(tag) ? list.findViewById(R.id.settings_search_field)
+                : list.findViewWithTag(tag);
+        if (target == null) return;
+        // A newly attached window clears earlier accessibility focus when it becomes active.
+        if (target.hasWindowFocus()) {
+            focusForScreenReader(target);
+            return;
+        }
+        target.getViewTreeObserver().addOnWindowFocusChangeListener(
+                new ViewTreeObserver.OnWindowFocusChangeListener() {
+                    @Override public void onWindowFocusChanged(boolean active) {
+                        if (!active) return;
+                        target.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                        target.post(() -> focusForScreenReader(target));
+                    }
+                });
+    }
+
+    private static void focusForScreenReader(View target) {
+        if (target.isShown()) target.performAccessibilityAction(
+                android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
     }
 }

@@ -652,8 +652,10 @@ public class OnboardingActivityTest {
         String step = assistant.getIntent().getStringExtra(OnboardingActivity.EXTRA_STEP);
         boolean comparison = KeepADBOnboarding.Step.KEEP_ALIVE.id.equals(step)
                 || KeepADBOnboarding.Step.PROTECTION.id.equals(step);
-        int maximum = Math.round(840 * Math.max(1f,
-                assistant.getResources().getConfiguration().fontScale) * density);
+        float scale = assistant.getResources().getConfiguration().fontScale;
+        boolean wideStart = step == null && assistant.findViewById(R.id.onboarding_page_icon)
+                .getVisibility() == View.VISIBLE && width / scale >= 600;
+        int maximum = Math.round((comparison || wideStart ? 840 * Math.max(1f, scale) : 640) * density);
         assertTrue(where + ": bounded task", task.getWidth() <= maximum);
         View viewport = assistant.findViewById(R.id.onboarding_scroll);
         assertEquals(where + ": centered task", (viewport.getWidth() - task.getWidth()) / 2,

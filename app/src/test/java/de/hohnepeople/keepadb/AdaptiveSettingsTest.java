@@ -126,4 +126,33 @@ public class AdaptiveSettingsTest {
         if (tag != null) assertTrue(overview.findViewWithTag(tag).isFocused());
         else assertEquals(100, ((View) overview.getParent()).getScrollY());
     }
+
+    @Test public void liveResizeAcrossScaledBreakpointRecreatesWindow() {
+        RuntimeEnvironment.setQualifiers("w890dp-h800dp");
+        RuntimeEnvironment.setFontScale(1.5f);
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        View root = activity.getWindow().getDecorView();
+        RuntimeEnvironment.setQualifiers("w910dp-h800dp");
+        root.layout(0, 0, root.getWidth() + 20, root.getHeight());
+        ShadowLooper.idleMainLooper();
+        assertTrue(activity.isDestroyed());
+    }
+
+    @Test public void accessibilityFocusReturnsToListBesideDetail() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.openTopic("appearance");
+        ShadowLooper.idleMainLooper();
+        org.robolectric.shadows.ShadowAccessibilityManager manager = org.robolectric.Shadows.shadowOf(
+                activity.getSystemService(android.view.accessibility.AccessibilityManager.class));
+        manager.setEnabled(true);
+        manager.setTouchExplorationEnabled(true);
+        View row = activity.topicRow("timer");
+        row.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        assertTrue("initial accessibility focus", row.isAccessibilityFocused());
+        controller.recreate();
+        ShadowLooper.idleMainLooper();
+        assertTrue("restored accessibility focus", controller.get().topicRow("timer").isAccessibilityFocused());
+    }
 }

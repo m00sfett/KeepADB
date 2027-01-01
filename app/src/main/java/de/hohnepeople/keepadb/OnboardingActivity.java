@@ -155,6 +155,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_onboarding);
+        AdaptiveWidth.watchWindow(this);
         KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
                 findViewById(R.id.onboarding_body));
 

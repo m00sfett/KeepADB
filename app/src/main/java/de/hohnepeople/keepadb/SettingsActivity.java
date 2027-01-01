@@ -78,6 +78,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private ScrollView detailScroll;
     private static final String STATE_SEARCH_SELECTION = "settings_search_selection";
     private static final String STATE_LIST_ROW = "settings_list_row";
+    private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
+    private String listAccessibility;
     private static final String STATE_LIST_SCROLL = "settings_list_scroll";
     private int[] pendingSearchSelection;
     private String pendingListRow;
@@ -103,6 +105,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        AdaptiveWidth.watchWindow(this);
         findViewById(R.id.btn_back).setOnClickListener(v -> {
             if (!goBack()) finish();
         });
@@ -130,6 +133,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         if (savedInstanceState == null) applyListQuery(getIntent());
         navigation.start(savedInstanceState);
         if (savedInstanceState != null) {
+            listAccessibility = savedInstanceState.getString(STATE_LIST_ACCESSIBILITY);
             pendingListRow = savedInstanceState.getString(STATE_LIST_ROW);
             pendingListScroll = savedInstanceState.getInt(STATE_LIST_SCROLL, -1);
             pendingSearchSelection = savedInstanceState.getIntArray(STATE_SEARCH_SELECTION);
@@ -221,6 +225,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
             View target = overview.findViewWithTag(row);
             if (target != null && target.isShown()) target.requestFocusFromTouch();
         }
+        SettingsTopicList.restoreAccessibility(overview, listAccessibility);
+        listAccessibility = null;
         if (pendingSearchSelection == null) return;
         EditText field = search.findViewById(R.id.settings_search_field);
         int[] range = pendingSearchSelection;
@@ -375,6 +381,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         navigation.save(outState);
+        outState.putString(STATE_LIST_ACCESSIBILITY, overview.isShown()
+                ? SettingsTopicList.accessibilityTarget(overview) : listAccessibility);
         if (overview.isShown()) {
             outState.putInt(STATE_LIST_SCROLL, scrollView.getScrollY());
             View row = overview.findFocus();
