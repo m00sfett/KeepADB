@@ -401,7 +401,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
 
     private void reopenTrust() {
         draft.clearTrustAnswer();
-        showPage(SetupPage.TRUST);
+        showPage(SetupPage.TRUST.applies(this, draft) ? SetupPage.TRUST : SetupPage.PREVIEW);
     }
 
     /** Later, the close button, Back on the first page and Done: the assistant does not return by itself. */

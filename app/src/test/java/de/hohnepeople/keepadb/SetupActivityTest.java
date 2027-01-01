@@ -480,8 +480,14 @@ public class SetupActivityTest {
             answer(true);
             connectTo("Changed", changedBssid, WifiInfo.SECURITY_TYPE_EAP);
             next().performClick();
-            assertTitle(R.string.network_decision_title);
-            assertFalse(next().isEnabled());
+            if (GARDEN.equals(changedBssid)) {
+                assertTitle(R.string.purpose_preview_title);
+                assertNull(change(SetupPlan.TRUST));
+            } else {
+                assertTitle(R.string.network_decision_title);
+                assertFalse(next().isEnabled());
+            }
+            assertNull(SetupDraft.load(context).trust);
             assertEquals(List.of(GARDEN), KeepADBTrustedNetwork.getEntries(context).stream()
                     .map(entry -> entry.bssid).collect(Collectors.toList()));
             assertTrue(wifiAdb.writes.isEmpty());
@@ -494,6 +500,26 @@ public class SetupActivityTest {
         assertEquals(KITCHEN, trusted.bssid);
         assertEquals(Integer.valueOf(KeepADBNetworkSecurity.TIER_ENTERPRISE),
                 KeepADBTrustedNetwork.getSecurityBaseline(context, trusted.id));
+    }
+
+    @Test
+    public void staleTrustIsRemovedFromThePreviewWhenTheNewAccessPointIsBlocked() {
+        KeepADBNetworkBlocklist.blockBssid(context, GARDEN);
+        openTrust();
+        answer(true);
+        connectTo("Garden", GARDEN);
+
+        next().performClick();
+        assertTitle(R.string.purpose_preview_title);
+        assertNull(change(SetupPlan.TRUST));
+        assertNull(SetupDraft.load(context).trust);
+        assertTrue(wifiAdb.writes.isEmpty());
+
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertTrue(KeepADBNetworkBlocklist.isBssidBlocked(context, GARDEN));
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+        assertTrue(wifiAdb.writes.isEmpty());
     }
 
     @Test
