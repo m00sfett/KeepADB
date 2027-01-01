@@ -12,6 +12,9 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.view.KeyEvent;
@@ -19,6 +22,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.junit.Rule;
@@ -29,6 +34,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowWifiInfo;
@@ -127,6 +133,161 @@ public class TelevisionNetworkListTest {
         assertTrue(KeepADBTrustedNetwork.getEntries(settings.get()).isEmpty());
         assertTrue(KeepADBNetworkBlocklist.isEmpty(settings.get()));
         return settings;
+    }
+
+    @Test
+    public void systemBackFromProtectionLevelReturnsThroughNetworksToTheOriginalWifiSearch() {
+        assertReturnFromProtectionLevelToSearch(false);
+    }
+
+    @Test
+    public void headerBackFromProtectionLevelReturnsThroughNetworksToTheOriginalWifiSearch() {
+        assertReturnFromProtectionLevelToSearch(true);
+    }
+
+    private static void assertReturnFromProtectionLevelToSearch(boolean header) {
+        ActivityController<SettingsActivity> origin = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity settings = origin.get();
+        searchField(settings).setText("wifi");
+        ShadowLooper.idleMainLooper();
+        View result = networkResult(settings);
+        assertNotNull(result);
+        assertTrue(result.requestFocusFromTouch());
+        ScrollView scroll = settings.findViewById(R.id.settings_scroll_view);
+        // Keep a scrollable viewport even when the query matches only a few results.
+        scroll.measure(View.MeasureSpec.makeMeasureSpec(scroll.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(result.getHeight(), View.MeasureSpec.EXACTLY));
+        scroll.layout(scroll.getLeft(), scroll.getTop(), scroll.getRight(), scroll.getTop() + result.getHeight());
+        result.requestRectangleOnScreen(new android.graphics.Rect(0, 0,
+                result.getWidth(), result.getHeight()), true);
+        int searchScroll = scroll.getScrollY();
+        assertTrue("The search list has scrolled", searchScroll > 0);
+        assertTrue(result.performClick());
+        Intent networksIntent = nextActivity(settings, NetworkListActivity.class);
+        ShadowLooper.idleMainLooper();
+        origin.pause().stop();
+
+        assertReturnFromProtectionLevelToNetworks(networksIntent, header);
+
+        origin.start().resume();
+        ShadowLooper.idleMainLooper();
+        assertFalse(settings.isFinishing());
+        assertEquals("wifi", searchField(settings).getText().toString());
+        assertEquals(searchScroll, scroll.getScrollY());
+        assertTrue(networkResult(settings).isFocused());
+        assertNull(shadowOf(settings).getNextStartedActivity());
+    }
+
+    @Test
+    public void protectionLevelAlsoReturnsToADirectlyOpenedNetworkList() {
+        Context context = RuntimeEnvironment.getApplication();
+        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context, FIRST_AP), false);
+        assertReturnFromProtectionLevelToNetworks(NetworkListActivity.intent(context), true);
+    }
+
+    private static void assertReturnFromProtectionLevelToNetworks(Intent networksIntent, boolean header) {
+        ActivityController<NetworkListActivity> list =
+                Robolectric.buildActivity(NetworkListActivity.class, networksIntent).setup();
+        NetworkListActivity networks = list.get();
+        ViewGroup root = networks.findViewById(R.id.networks_root);
+        String label = networks.getString(R.string.networks_level, KeepADBForceNotice.levelLabel(networks));
+        View level = controls(root, label).get(0);
+        assertTrue(level.requestFocusFromTouch());
+        assertTrue(level.performClick());
+        Intent levelIntent = nextActivity(networks, ProtectionActivity.class);
+        list.pause().stop();
+
+        ActivityController<ProtectionActivity> detail =
+                Robolectric.buildActivity(ProtectionActivity.class, levelIntent).setup();
+        ProtectionActivity protection = detail.get();
+        ShadowLooper.idleMainLooper();
+        assertTrue(protection.findViewById(R.id.protection_level_options).hasFocus());
+        back(protection, header);
+        assertTrue(protection.isFinishing());
+        assertNull("Back must reveal the list without launching Settings",
+                shadowOf(protection).getNextStartedActivity());
+        detail.pause().stop().destroy();
+
+        list.start().resume();
+        ShadowLooper.idleMainLooper();
+        assertFalse(networks.isFinishing());
+        assertReplacementFocused(level, controls(root, label).get(0));
+        back(networks, header);
+        assertTrue(networks.isFinishing());
+        assertNull(shadowOf(networks).getNextStartedActivity());
+        list.pause().stop().destroy();
+    }
+
+    @Test
+    public void protectionLevelOpenedDirectlyKeepsItsTopicListFallback() {
+        for (boolean header : new boolean[]{false, true}) {
+            Context context = RuntimeEnvironment.getApplication();
+            ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class,
+                    ProtectionActivity.levelIntent(context)).setup().get();
+            back(protection, header);
+            assertTrue(protection.isFinishing());
+            Intent intent = nextActivity(protection, SettingsActivity.class);
+            SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class, intent).setup().get();
+            ShadowLooper.idleMainLooper();
+            assertTrue(settings.topicRow("protection").isFocused());
+        }
+    }
+
+    private static void back(Activity activity, boolean header) {
+        if (header) {
+            assertTrue(activity.findViewById(R.id.btn_back).performClick());
+        } else {
+            activity.onBackPressed();
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void focusedGroupKeepsContrastAfterDialogCancellationInDarkTheme() {
+        assertFocusedGroupContrastAfterCancellation();
+    }
+
+    @Test
+    @Config(qualifiers = "+notnight")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void focusedGroupKeepsContrastAfterDialogCancellationInLightTheme() {
+        assertFocusedGroupContrastAfterCancellation();
+    }
+
+    private static void assertFocusedGroupContrastAfterCancellation() {
+        NetworkListActivity activity = openTwoGroups();
+        ViewGroup header = (ViewGroup) groupOptions(activity, FIRST_GROUP);
+        assertTrue(header.requestFocusFromTouch());
+        select(header);
+        select(dialogButton(activity.getString(android.R.string.cancel)));
+        assertTrue(header.isFocused());
+
+        int ground = activity.getColor(R.color.ground);
+        Bitmap background = draw(header.getBackground(), 160, 48, ground);
+        int fill = background.getPixel(80, 24);
+        TextView name = (TextView) header.getChildAt(0);
+        assertContrast("Group name", name.getCurrentTextColor(), fill, 4.5);
+        ImageView overflow = (ImageView) header.getChildAt(header.getChildCount() - 1);
+        int icon = draw(overflow.getDrawable(), 24, 24, fill).getPixel(12, 12);
+        assertContrast("Overflow icon", icon, fill, 3.0);
+        assertContrast("Focus ring", background.getPixel(80, 1), ground, 3.0);
+    }
+
+    private static Bitmap draw(Drawable drawable, int width, int height, int background) {
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(background);
+        android.graphics.Rect saved = drawable.copyBounds();
+        drawable.setBounds(0, 0, width, height);
+        drawable.jumpToCurrentState();
+        drawable.draw(new Canvas(bitmap));
+        drawable.setBounds(saved);
+        return bitmap;
+    }
+
+    private static void assertContrast(String element, int foreground, int background, double minimum) {
+        double ratio = ButtonContrastTest.contrastRatio(foreground, background);
+        assertTrue(element + " contrast " + ratio, ratio >= minimum);
     }
 
     @Test public void groupOptionsKeepFocusAfterChangesAndCancellation() {

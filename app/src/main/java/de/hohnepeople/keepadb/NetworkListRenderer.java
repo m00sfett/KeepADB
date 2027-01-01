@@ -59,7 +59,7 @@ final class NetworkListRenderer {
     private View highlightView;
     private View currentCard;
 
-    private enum Control { CURRENT, GROUP, ACCESS_POINT, GROUP_TOGGLE, GLOSSARY }
+    private enum Control { CURRENT, GROUP, ACCESS_POINT, GROUP_TOGGLE, GLOSSARY, PROTECTION_LEVEL }
 
     /** In-memory matching for rebuilt controls, kept out of View tags and saved instance state. */
     private record FocusTarget(Control control, String ssid, String bssid) {
@@ -234,9 +234,11 @@ final class NetworkListRenderer {
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_right, 0);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setOnClickListener(v -> activity.startActivity(ProtectionActivity.levelIntent(activity)));
+        row.setOnClickListener(v ->
+                activity.startActivity(ProtectionActivity.levelIntentFromNetworkList(activity)));
         views.setTopMargin(row, 8);
         root.addView(row);
+        rememberFocusTarget(row, Control.PROTECTION_LEVEL, null, null);
     }
 
     private void addForceNote() {
@@ -478,7 +480,13 @@ final class NetworkListRenderer {
             header.addView(more, new LinearLayout.LayoutParams(views.dp(48), views.dp(48)));
             header.setClickable(true);
             header.setFocusable(true);
-            header.setBackgroundResource(android.R.drawable.list_selector_background);
+            if (television) {
+                header.setBackgroundResource(R.drawable.bg_menu_item);
+                header.setDefaultFocusHighlightEnabled(false);
+                header.setPaddingRelative(views.dp(8), 0, 0, 0);
+            } else {
+                header.setBackgroundResource(android.R.drawable.list_selector_background);
+            }
             header.setContentDescription(views.describe(activity.getString(
                     R.string.networks_a11y_group_options, group.ssid), null, null,
                     group.nameBlocked ? activity.getString(R.string.networks_badge_name_blocked)
