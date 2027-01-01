@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Laporan berpandu. Data diagnostik boleh ditambah jika mahu.</string>
+    <string name="feedback_idea_summary">Idea, harapan atau pujian dengan perkataan sendiri.</string>
+    <string name="feedback_idea_title">Kongsi idea</string>
+    <string name="feedback_idea_message">Apakah yang boleh menjadikan KeepADB lebih baik? Satu atau dua ayat sudah memadai.\n\n“Buka halaman maklum balas” menyalin teks itu dan membuka laman web. Tampalkannya di sana, kemudian hantar sendiri. KeepADB tidak menambah butiran peranti.</string>
+    <string name="feedback_idea_label">Idea atau mesej</string>
+    <string name="feedback_idea_share">Kongsi teks</string>
+</resources>

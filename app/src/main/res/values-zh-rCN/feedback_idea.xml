@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">引导式报告。如果需要，可以添加诊断数据。</string>
+    <string name="feedback_idea_summary">用你自己的话写下想法、心愿或称赞。</string>
+    <string name="feedback_idea_title">分享一个想法</string>
+    <string name="feedback_idea_message">什么能让 KeepADB 对你更有用？一两句话就够了。\n\n“打开反馈页面”会复制你的文字并打开网站。请在那里粘贴，并由你自己提交。KeepADB 不会添加设备信息。</string>
+    <string name="feedback_idea_label">你的想法或留言</string>
+    <string name="feedback_idea_share">分享文本</string>
+</resources>

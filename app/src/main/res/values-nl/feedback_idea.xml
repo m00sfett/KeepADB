@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Een begeleid rapport. Je kunt diagnostische gegevens toevoegen als je wilt.</string>
+    <string name="feedback_idea_summary">Ideeën, wensen of complimenten in je eigen woorden.</string>
+    <string name="feedback_idea_title">Deel een idee</string>
+    <string name="feedback_idea_message">Wat zou KeepADB voor jou beter maken? Eén of twee zinnen zijn genoeg.\n\n“Feedbackpagina openen” kopieert je tekst en opent de website. Plak hem daar en verstuur hem zelf. KeepADB voegt geen apparaatgegevens toe.</string>
+    <string name="feedback_idea_label">Je idee of bericht</string>
+    <string name="feedback_idea_share">Tekst delen</string>
+</resources>

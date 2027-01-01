@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Báo cáo có hướng dẫn. Có thể thêm dữ liệu chẩn đoán nếu muốn.</string>
+    <string name="feedback_idea_summary">Ý tưởng, mong muốn hoặc lời khen bằng lời của riêng mình.</string>
+    <string name="feedback_idea_title">Chia sẻ một ý tưởng</string>
+    <string name="feedback_idea_message">Điều gì sẽ giúp KeepADB tốt hơn với bạn? Chỉ cần một hoặc hai câu.\n\n“Mở trang phản hồi” sẽ sao chép nội dung và mở trang web. Dán nội dung vào đó rồi tự gửi. KeepADB không thêm thông tin thiết bị.</string>
+    <string name="feedback_idea_label">Ý tưởng hoặc tin nhắn</string>
+    <string name="feedback_idea_share">Chia sẻ văn bản</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Un raport ghidat. Poți adăuga date de diagnostic, dacă vrei.</string>
+    <string name="feedback_idea_summary">Idei, dorințe sau complimente, cu propriile cuvinte.</string>
+    <string name="feedback_idea_title">Împărtășește o idee</string>
+    <string name="feedback_idea_message">Ce ar face KeepADB mai bun pentru tine? O propoziție sau două sunt suficiente.\n\n„Deschide pagina de feedback” îți copiază textul și deschide site-ul. Lipește-l acolo și trimite-l singur. KeepADB nu adaugă detalii despre dispozitiv.</string>
+    <string name="feedback_idea_label">Ideea sau mesajul tău</string>
+    <string name="feedback_idea_share">Partajează textul</string>
+</resources>

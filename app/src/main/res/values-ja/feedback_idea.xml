@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">案内に沿って報告できます。必要に応じて診断データを追加できます。</string>
+    <string name="feedback_idea_summary">自分の言葉で書いたアイデア、要望、称賛。</string>
+    <string name="feedback_idea_title">アイデアを共有</string>
+    <string name="feedback_idea_message">KeepADBをあなたにとってもっと良くするには何が必要ですか？一、二文で十分です。\n\n「フィードバックページを開く」を押すと、テキストがコピーされ、ウェブサイトが開きます。そこに貼り付けて、自分で送信してください。KeepADBは端末の情報を追加しません。</string>
+    <string name="feedback_idea_label">アイデアまたはメッセージ</string>
+    <string name="feedback_idea_share">テキストを共有</string>
+</resources>
