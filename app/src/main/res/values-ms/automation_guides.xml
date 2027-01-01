@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Sambungan aplikasi</string>
+    <string name="automation_guide_access_on">Akses aplikasi dihidupkan: suis «%1$s» pada halaman ini.</string>
+    <string name="automation_guide_access_off">Perlu akses aplikasi: suis «%1$s» pada halaman ini. Suis dimatikan, jadi KeepADB tidak melakukan apa-apa untuk aplikasi lain.</string>
+    <string name="automation_guide_access_link">Pergi ke akses aplikasi</string>
+    <string name="automation_guide_tasker">1. Dalam Task, ketik Add action → Plugin → %1$s.\n2. Buka konfigurasinya, pilih contohnya «%2$s» dan ketik %3$s. KeepADB menambah token akses sendiri.\n3. Tetapkan tamat masa tindakan melebihi None, jika tidak Tasker tidak mendapat pembolehubah hasil.\n4. Untuk profil yang mengikuti KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Dalam makro, tambah satu tindakan dan pilih %1$s daripada plugin Locale/Tasker.\n2. Buka konfigurasinya, pilih contohnya «%2$s» dan ketik %3$s. KeepADB menambah token akses sendiri.\n3. MacroDroid tidak mempunyai syarat plugin, jadi KeepADB hanya boleh digunakan sebagai tindakan.</string>
+    <string name="automation_guide_automate">1. Dalam aliran, tambah blok tindakan plugin Locale/Tasker dan pilih %1$s.\n2. Buka konfigurasinya, pilih contohnya «%2$s» dan ketik %3$s. KeepADB menambah token akses sendiri.\n3. Untuk bercabang mengikut keadaan, gunakan blok Plug-in decision? dengan %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Tanpa plugin: Task → System → Send Intent dengan tindakan %2$s, extra token:TOKEN, pakej %1$s, sasaran Broadcast Receiver. Gantikan TOKEN dengan token akses anda.</string>
+    <string name="automation_guide_macrodroid_broadcast">Tanpa plugin: Connectivity → Send Intent dengan sasaran Broadcast, tindakan %2$s, pakej %1$s, extra token = TOKEN. Gantikan TOKEN dengan token akses anda.</string>
+    <string name="automation_guide_automate_broadcast">Tanpa plugin: blok Broadcast send dengan pakej %1$s, tindakan %2$s, extras {\"token\": \"TOKEN\"}. Gantikan TOKEN dengan token akses anda.</string>
+    <string name="automation_guide_token">Aplikasi automasi menyimpan token akses, juga dalam sandaran dan profil yang dikongsi. Selepas token baharu, simpan semula setiap tindakan KeepADB. Jika KeepADB baru dipasang atau dipaksa berhenti, buka dahulu sekali.</string>
+    <string name="automation_guide_network">Perlindungan rangkaian masih berkuat kuasa: automasi tidak dapat memintas tetapan Perlindungan. Jika tetapan itu tidak membenarkan Wifi-ADB pada rangkaian Wi-Fi semasa, contohnya rangkaian tidak dipercayai atau Wi-Fi terbuka dengan pemadaman automatik, permintaan gagal dengan rejected_network.</string>
+</resources>

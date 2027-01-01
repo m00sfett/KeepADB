@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Collegamento con l\'app</string>
+    <string name="automation_guide_access_on">L\'accesso alle app è attivo: l\'interruttore «%1$s» in questa pagina.</string>
+    <string name="automation_guide_access_off">Richiede l\'accesso alle app: l\'interruttore «%1$s» in questa pagina. È disattivato, quindi KeepADB non fa nulla per le altre app.</string>
+    <string name="automation_guide_access_link">Vai all\'accesso alle app</string>
+    <string name="automation_guide_tasker">1. In un Task tocca Add action → Plugin → %1$s.\n2. Apri la sua configurazione, scegli per esempio «%2$s» e tocca %3$s. KeepADB aggiunge da solo il token di accesso.\n3. Imposta il timeout dell\'azione sopra None, altrimenti Tasker non riceve variabili di risultato.\n4. Per un profilo che segue KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. In una macro aggiungi un\'azione e scegli %1$s tra i plugin Locale/Tasker.\n2. Apri la sua configurazione, scegli per esempio «%2$s» e tocca %3$s. KeepADB aggiunge da solo il token di accesso.\n3. MacroDroid non ha condizioni per i plugin, quindi KeepADB si può usare solo come azione.</string>
+    <string name="automation_guide_automate">1. In un flusso aggiungi un blocco azione del plugin Locale/Tasker e scegli %1$s.\n2. Apri la sua configurazione, scegli per esempio «%2$s» e tocca %3$s. KeepADB aggiunge da solo il token di accesso.\n3. Per diramare in base allo stato, usa il blocco Plug-in decision? con %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Senza il plugin: Task → System → Send Intent con l\'azione %2$s, extra token:TOKEN, pacchetto %1$s, destinazione Broadcast Receiver. Sostituisci TOKEN con il tuo token di accesso.</string>
+    <string name="automation_guide_macrodroid_broadcast">Senza il plugin: Connectivity → Send Intent con destinazione Broadcast, azione %2$s, pacchetto %1$s, extra token = TOKEN. Sostituisci TOKEN con il tuo token di accesso.</string>
+    <string name="automation_guide_automate_broadcast">Senza il plugin: blocco Broadcast send con pacchetto %1$s, azione %2$s, extras {\"token\": \"TOKEN\"}. Sostituisci TOKEN con il tuo token di accesso.</string>
+    <string name="automation_guide_token">L\'app di automazione salva il token di accesso, anche nei suoi backup e nei profili condivisi. Dopo un nuovo token, salva di nuovo ogni azione di KeepADB. Se KeepADB è appena stato installato o forzato a chiudersi, aprilo prima una volta.</string>
+    <string name="automation_guide_network">La protezione di rete resta attiva: l\'automazione non può aggirare le impostazioni di Protezione. Se non consentono Wifi-ADB sulla rete Wi-Fi attuale, per esempio una rete non affidabile o un Wi-Fi aperto con spegnimento automatico, la richiesta fallisce con rejected_network.</string>
+</resources>

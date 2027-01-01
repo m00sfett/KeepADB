@@ -852,6 +852,17 @@ public class KeepADBResourceContractTest {
         result.put("settings_automation_rejected", new Object[] {integerWitness, stringWitness});
         result.put("plugin_caller", new Object[] {stringWitness});
         result.put("plugin_unknown_message", new Object[] {stringWitness});
+        // #1470: the setup guides of the Automation page.
+        for (String name : new String[] {"on", "off"}) {
+            result.put("automation_guide_access_" + name, new Object[] {stringWitness});
+        }
+        result.put("automation_guide_tasker", new Object[] {"a", "b", "c", "d"});
+        result.put("automation_guide_macrodroid", new Object[] {"a", "b", "c"});
+        result.put("automation_guide_automate", new Object[] {"a", "b", "c", "d"});
+        for (String app : new String[] {"tasker", "macrodroid", "automate"}) {
+            result.put("automation_guide_" + app + "_broadcast",
+                    new Object[] {stringWitness, "ACTION"});
+        }
         result.put("network_bssid_with_band", new Object[] {stringWitness, stringWitness});
         result.put("wifi_aps_show_more_button", new Object[] {integerWitness});
         result.put("webhook_status_url", new Object[] {stringWitness});

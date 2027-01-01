@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Conectarea aplicațiilor</string>
+    <string name="automation_guide_access_on">Accesul pentru aplicații este activat: comutatorul „%1$s” din această pagină.</string>
+    <string name="automation_guide_access_off">Necesită accesul pentru aplicații: comutatorul „%1$s” din această pagină. Este dezactivat, deci KeepADB nu face nimic pentru alte aplicații.</string>
+    <string name="automation_guide_access_link">Mergi la accesul pentru aplicații</string>
+    <string name="automation_guide_tasker">1. Într-un Task, atinge Add action → Plugin → %1$s.\n2. Deschide configurarea, alege de exemplu „%2$s” și atinge %3$s. KeepADB adaugă singur tokenul de acces.\n3. Setează timpul de expirare al acțiunii peste None, altfel Tasker nu primește variabilele de rezultat.\n4. Pentru un profil care urmărește KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Într-o macro, adaugă o acțiune și alege %1$s din pluginurile Locale/Tasker.\n2. Deschide configurarea, alege de exemplu „%2$s” și atinge %3$s. KeepADB adaugă singur tokenul de acces.\n3. MacroDroid nu are condiții de plugin, deci KeepADB poate fi folosit doar ca acțiune.</string>
+    <string name="automation_guide_automate">1. Într-un flux, adaugă un bloc de acțiune al pluginului Locale/Tasker și alege %1$s.\n2. Deschide configurarea, alege de exemplu „%2$s” și atinge %3$s. KeepADB adaugă singur tokenul de acces.\n3. Pentru a ramifica în funcție de stare, folosește blocul Plug-in decision? cu %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Fără plugin: Task → System → Send Intent cu acțiunea %2$s, extra token:TOKEN, pachetul %1$s, țintă Broadcast Receiver. Înlocuiește TOKEN cu tokenul tău de acces.</string>
+    <string name="automation_guide_macrodroid_broadcast">Fără plugin: Connectivity → Send Intent cu țintă Broadcast, acțiunea %2$s, pachetul %1$s, extra token = TOKEN. Înlocuiește TOKEN cu tokenul tău de acces.</string>
+    <string name="automation_guide_automate_broadcast">Fără plugin: blocul Broadcast send cu pachetul %1$s, acțiunea %2$s, extras {\"token\": \"TOKEN\"}. Înlocuiește TOKEN cu tokenul tău de acces.</string>
+    <string name="automation_guide_token">Aplicația de automatizare stochează tokenul de acces, inclusiv în copiile de rezervă și în profilurile partajate. După un token nou, salvează din nou fiecare acțiune KeepADB. Dacă KeepADB tocmai a fost instalat sau oprit forțat, deschide-l o dată mai întâi.</string>
+    <string name="automation_guide_network">Protecția rețelei rămâne activă: automatizarea nu poate ocoli setările de Protecție. Dacă acestea nu permit Wifi-ADB pe rețeaua Wi-Fi actuală, de exemplu o rețea nesigură sau un Wi-Fi deschis cu oprire automată, cererea eșuează cu rejected_network.</string>
+</resources>

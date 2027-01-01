@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">اتصال برنامه</string>
+    <string name="automation_guide_access_on">دسترسی برنامه‌ها روشن است: کلید «%1$s» در این صفحه.</string>
+    <string name="automation_guide_access_off">دسترسی برنامه‌ها لازم است: کلید «%1$s» در این صفحه. خاموش است، بنابراین KeepADB برای برنامه‌های دیگر کاری انجام نمی‌دهد.</string>
+    <string name="automation_guide_access_link">رفتن به دسترسی برنامه‌ها</string>
+    <string name="automation_guide_tasker">1. در یک Task روی Add action → Plugin → %1$s ضربه بزنید.\n2. پیکربندی آن را باز کنید، برای نمونه «%2$s» را انتخاب کنید و روی %3$s ضربه بزنید. KeepADB توکن دسترسی را خودش اضافه می‌کند.\n3. مهلت زمانی عمل را بالاتر از None تنظیم کنید، وگرنه Tasker متغیرهای نتیجه را دریافت نمی‌کند.\n4. برای پروفایلی که از KeepADB پیروی می‌کند: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. در یک ماکرو، یک عمل اضافه کنید و %1$s را از افزونه‌های Locale/Tasker انتخاب کنید.\n2. پیکربندی آن را باز کنید، برای نمونه «%2$s» را انتخاب کنید و روی %3$s ضربه بزنید. KeepADB توکن دسترسی را خودش اضافه می‌کند.\n3. MacroDroid شرط افزونه ندارد، بنابراین KeepADB فقط به‌عنوان عمل قابل استفاده است.</string>
+    <string name="automation_guide_automate">1. در یک جریان، یک بلوک عمل از افزونه Locale/Tasker اضافه کنید و %1$s را انتخاب کنید.\n2. پیکربندی آن را باز کنید، برای نمونه «%2$s» را انتخاب کنید و روی %3$s ضربه بزنید. KeepADB توکن دسترسی را خودش اضافه می‌کند.\n3. برای انشعاب بر اساس وضعیت، از بلوک Plug-in decision? با %4$s استفاده کنید.</string>
+    <string name="automation_guide_tasker_broadcast">بدون افزونه: Task → System → Send Intent با عمل %2$s، extra token:TOKEN، بسته %1$s، هدف Broadcast Receiver. TOKEN را با توکن دسترسی خود جایگزین کنید.</string>
+    <string name="automation_guide_macrodroid_broadcast">بدون افزونه: Connectivity → Send Intent با هدف Broadcast، عمل %2$s، بسته %1$s، extra token = TOKEN. TOKEN را با توکن دسترسی خود جایگزین کنید.</string>
+    <string name="automation_guide_automate_broadcast">بدون افزونه: بلوک Broadcast send با بسته %1$s، عمل %2$s، extras {\"token\": \"TOKEN\"}. TOKEN را با توکن دسترسی خود جایگزین کنید.</string>
+    <string name="automation_guide_token">برنامه خودکارسازی توکن دسترسی را ذخیره می‌کند، از جمله در نسخه‌های پشتیبان و پروفایل‌های اشتراکی. پس از توکن جدید، هر عمل KeepADB را دوباره ذخیره کنید. اگر KeepADB تازه نصب شده یا به‌اجبار متوقف شده است، ابتدا یک بار آن را باز کنید.</string>
+    <string name="automation_guide_network">حفاظت شبکه همچنان اعمال می‌شود: خودکارسازی نمی‌تواند تنظیمات «حفاظت» را دور بزند. اگر این تنظیمات Wifi-ADB را روی شبکه Wi-Fi فعلی مجاز نکنند، مثلاً در شبکه غیرقابل‌اعتماد یا Wi-Fi باز با خاموش شدن خودکار، درخواست با rejected_network ناموفق می‌ماند.</string>
+</resources>

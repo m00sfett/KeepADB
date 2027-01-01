@@ -295,7 +295,8 @@ final class KeepADBSettingsCatalog {
                         .requires(AUTOMATION),
                 settings("automation.guide", R.string.settings_automation_docs,
                         R.id.settings_automation_docs)
-                        .describedBy(R.string.settings_automation_subtext));
+                        .describedBy(R.string.settings_automation_subtext,
+                                R.string.automation_guide_title));
     }
 
     private static Topic webhook() {

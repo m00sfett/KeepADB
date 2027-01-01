@@ -23,11 +23,108 @@
             android:textColor="@color/night_muted"
             android:textSize="13sp" />
 
+        <!-- #1470: setup steps for the chosen automation app; the texts are set in code. -->
+        <LinearLayout
+            android:id="@+id/settings_automation_guide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/settings_automation_guide_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:fontFamily="sans-serif"
+                android:text="@string/automation_guide_title"
+                android:textColor="@color/ui_ink"
+                android:textDirection="locale"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:id="@+id/settings_automation_guide_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/settings_automation_guide_access"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/settings_automation_guide_access_link"
+                style="@style/Widget.KeepADB.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/automation_guide_access_link"
+                android:textDirection="locale" />
+
+            <TextView
+                android:id="@+id/settings_automation_guide_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/ui_ink"
+                android:textDirection="locale"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/settings_automation_guide_broadcast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/settings_automation_guide_token"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:text="@string/automation_guide_token"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/settings_automation_guide_network"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif"
+                android:text="@string/automation_guide_network"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/settings_automation_docs"
+                style="@style/Widget.KeepADB.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/settings_automation_docs" />
+        </LinearLayout>
+
         <Switch
             android:id="@+id/settings_automation_toggle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="16dp"
             android:minHeight="48dp"
             android:fontFamily="sans-serif-condensed"
             android:text="@string/settings_automation_toggle"
@@ -102,12 +199,5 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/settings_automation_docs"
-            style="@style/Widget.KeepADB.Button.Secondary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/settings_automation_docs" />
     </LinearLayout>
 </LinearLayout>

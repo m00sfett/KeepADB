@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Kết nối với ứng dụng</string>
+    <string name="automation_guide_access_on">Quyền truy cập ứng dụng đang bật: công tắc «%1$s» trên trang này.</string>
+    <string name="automation_guide_access_off">Cần quyền truy cập ứng dụng: công tắc «%1$s» trên trang này. Công tắc đang tắt nên KeepADB không làm gì với các ứng dụng khác.</string>
+    <string name="automation_guide_access_link">Đến phần quyền truy cập ứng dụng</string>
+    <string name="automation_guide_tasker">1. Trong Task, nhấn Add action → Plugin → %1$s.\n2. Mở phần cấu hình, chọn ví dụ «%2$s» rồi nhấn %3$s. KeepADB tự thêm mã truy cập.\n3. Đặt thời gian chờ của hành động cao hơn None, nếu không Tasker sẽ không nhận được biến kết quả.\n4. Với hồ sơ theo dõi KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Trong macro, thêm một hành động rồi chọn %1$s trong các plugin Locale/Tasker.\n2. Mở phần cấu hình, chọn ví dụ «%2$s» rồi nhấn %3$s. KeepADB tự thêm mã truy cập.\n3. MacroDroid không có điều kiện plugin, nên KeepADB chỉ có thể dùng làm hành động.</string>
+    <string name="automation_guide_automate">1. Trong một flow, thêm khối hành động của plugin Locale/Tasker rồi chọn %1$s.\n2. Mở phần cấu hình, chọn ví dụ «%2$s» rồi nhấn %3$s. KeepADB tự thêm mã truy cập.\n3. Để rẽ nhánh theo trạng thái, dùng khối Plug-in decision? với %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Không dùng plugin: Task → System → Send Intent với hành động %2$s, extra token:TOKEN, package %1$s, đích Broadcast Receiver. Thay TOKEN bằng mã truy cập của bạn.</string>
+    <string name="automation_guide_macrodroid_broadcast">Không dùng plugin: Connectivity → Send Intent với đích Broadcast, hành động %2$s, package %1$s, extra token = TOKEN. Thay TOKEN bằng mã truy cập của bạn.</string>
+    <string name="automation_guide_automate_broadcast">Không dùng plugin: khối Broadcast send với package %1$s, hành động %2$s, extras {\"token\": \"TOKEN\"}. Thay TOKEN bằng mã truy cập của bạn.</string>
+    <string name="automation_guide_token">Ứng dụng tự động hóa lưu mã truy cập, kể cả trong bản sao lưu và hồ sơ được chia sẻ. Sau khi có mã mới, hãy lưu lại từng hành động KeepADB. Nếu KeepADB vừa được cài đặt hoặc bị buộc dừng, hãy mở ứng dụng một lần trước.</string>
+    <string name="automation_guide_network">Bảo vệ mạng vẫn được áp dụng: tự động hóa không thể vượt qua cài đặt Bảo vệ. Nếu cài đặt đó không cho phép Wifi-ADB trên mạng Wi-Fi hiện tại, ví dụ mạng không đáng tin cậy hoặc Wi-Fi mở có tự tắt, yêu cầu sẽ thất bại với rejected_network.</string>
+</resources>
