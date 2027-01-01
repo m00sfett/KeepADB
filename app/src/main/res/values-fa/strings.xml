@@ -57,7 +57,7 @@
     <string name="notification_permission_missing_title">%1$s: مجوز موجود نیست</string>
     <string name="notification_permission_missing_text">مجوز WRITE_SECURE_SETTINGS را از رایانه با adb shell pm grant بدهید</string>
     <string name="notification_permission_panel_title">اعلان‌ها</string>
-    <string name="notification_permission_panel_body">با فعال کردن اعلان‌ها می‌توانید ببینید که آیا سرویس پس‌زمینه KeepADB و Keep-Alive در حال اجرا هستند. اگر اتصال قطع شود، KeepADB بلافاصله به شما اطلاع می‌دهد. Wifi-ADB بدون این مجوز هم به درستی کار می‌کند.</string>
+    <string name="notification_permission_panel_body">با فعال کردن اعلان‌ها می‌توانید ببینید که آیا سرویس پس‌زمینه KeepADB و Keep-Alive در حال اجرا هستند، همراه با وضعیت فعلی Wifi-ADB و هشدارهای مهم. Wifi-ADB بدون این مجوز هم به درستی کار می‌کند.</string>
     <string name="notification_permission_request_button">اجازه دادن به اعلان‌ها</string>
     <string name="notification_permission_settings_button">باز کردن تنظیمات اعلان‌ها</string>
     <string name="battery_optimization_body">اگر KeepADB از بهینه‌سازی باتری مستثنا نشود، ممکن است Android اجرای Keep-Alive در پس‌زمینه را محدود یا متوقف کند.</string>

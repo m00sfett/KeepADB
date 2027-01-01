@@ -74,6 +74,7 @@ are retrospective issue-version records and were never published as separate rel
 - Prevent a freeze when a background restart of Wifi-ADB met a redraw of the open home screen: each
   waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it
   (#1456).
+- The notification permission text in all 29 languages no longer promises an alert when the connection drops. KeepADB sees the Wifi-ADB state, not whether a computer is connected (#1459).
 
 ## [1.18.0] - 2026-12-30
 

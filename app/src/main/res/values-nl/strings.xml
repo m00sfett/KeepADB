@@ -50,7 +50,7 @@
     <string name="notification_service_text">wifi-verbinding en status van Wifi-ADB controleren</string>
     <string name="notification_permission_missing_title">%1$s: Toestemming ontbreekt</string>
     <string name="notification_permission_panel_title">Meldingen</string>
-    <string name="notification_permission_panel_body">Met meldingen ingeschakeld zie je of de achtergrondservice van KeepADB en Keep-Alive actief zijn. Als de verbinding wegvalt, waarschuwt KeepADB je direct. Wifi-ADB werkt ook zonder deze toestemming gewoon.</string>
+    <string name="notification_permission_panel_body">Met meldingen ingeschakeld zie je of de achtergrondservice van KeepADB en Keep-Alive actief zijn, samen met de huidige status van Wifi-ADB en belangrijke waarschuwingen. Wifi-ADB werkt ook zonder deze toestemming gewoon.</string>
     <string name="notification_permission_request_button">Meldingen toestaan</string>
     <string name="notification_permission_settings_button">Meldingsinstellingen openen</string>
     <string name="notification_permission_missing_text">Verleen WRITE_SECURE_SETTINGS vanaf de pc via adb shell pm grant</string>

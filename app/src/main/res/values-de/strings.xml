@@ -57,7 +57,7 @@
     <string name="notification_service_text">Überwacht WLAN-Verbindung und Status von Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Berechtigung fehlt</string>
     <string name="notification_permission_panel_title">Benachrichtigungen</string>
-    <string name="notification_permission_panel_body">Mit Benachrichtigungen kannst du sehen, ob der KeepADB-Hintergrunddienst und Keep-Alive laufen. Bei einem Verbindungsabbruch informiert dich KeepADB sofort. Wifi-ADB funktioniert auch ohne diese Berechtigung.</string>
+    <string name="notification_permission_panel_body">Mit Benachrichtigungen kannst du sehen, ob der KeepADB-Hintergrunddienst und Keep-Alive laufen, sowie den aktuellen Wifi-ADB-Status und wichtige Warnungen. Wifi-ADB funktioniert auch ohne diese Berechtigung.</string>
     <string name="notification_permission_request_button">Benachrichtigungen erlauben</string>
     <string name="notification_permission_settings_button">Benachrichtigungseinstellungen öffnen</string>
     <string name="battery_optimization_body">Android kann Keep-Alive im Hintergrund einschränken oder beenden, wenn KeepADB nicht von der Akkuoptimierung ausgenommen ist.</string>

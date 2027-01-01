@@ -50,7 +50,7 @@
     <string name="notification_service_text">Мониторинг Wi-Fi-соединения и статуса Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Нет разрешения</string>
     <string name="notification_permission_panel_title">Уведомления</string>
-    <string name="notification_permission_panel_body">Включив уведомления, вы сможете видеть, работают ли фоновая служба KeepADB и Keep-Alive. Если соединение прервётся, KeepADB сразу сообщит об этом. Wifi-ADB нормально работает и без этого разрешения.</string>
+    <string name="notification_permission_panel_body">Включив уведомления, вы сможете видеть, работают ли фоновая служба KeepADB и Keep-Alive, а также текущее состояние Wifi-ADB и важные предупреждения. Wifi-ADB нормально работает и без этого разрешения.</string>
     <string name="notification_permission_request_button">Разрешить уведомления</string>
     <string name="notification_permission_settings_button">Открыть настройки уведомлений</string>
     <string name="notification_permission_missing_text">Предоставьте WRITE_SECURE_SETTINGS с ПК через adb shell pm grant</string>

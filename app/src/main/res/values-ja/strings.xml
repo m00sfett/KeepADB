@@ -50,7 +50,7 @@
     <string name="notification_service_text">Wi-Fi接続と Wifi-ADB の状態を監視中</string>
     <string name="notification_permission_missing_title">%1$s: 権限がありません</string>
     <string name="notification_permission_panel_title">通知</string>
-    <string name="notification_permission_panel_body">通知を有効にすると、KeepADBのバックグラウンドサービスとKeep-Aliveが動作しているかを確認できます。接続が切れた場合、KeepADBがすぐに知らせます。この権限がなくても Wifi-ADB は問題なく動作します。</string>
+    <string name="notification_permission_panel_body">通知を有効にすると、KeepADBのバックグラウンドサービスとKeep-Aliveが動作しているかに加え、Wifi-ADBの現在の状態と重要な警告を確認できます。この権限がなくても Wifi-ADB は問題なく動作します。</string>
     <string name="notification_permission_request_button">通知を許可</string>
     <string name="notification_permission_settings_button">通知設定を開く</string>
     <string name="notification_permission_missing_text">PCから adb shell pm grant で WRITE_SECURE_SETTINGS を付与してください</string>
