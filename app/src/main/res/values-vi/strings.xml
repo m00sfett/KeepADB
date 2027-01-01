@@ -1026,4 +1026,11 @@ Bạn có thể kết thúc bất cứ lúc nào từ màn hình chính hoặc t
     <plurals name="pairing_timeout_hours">
         <item quantity="other">%1$d giờ</item>
     </plurals>
+    <string name="troubleshooting_title">Khắc phục sự cố</string>
+    <string name="troubleshooting_pairing">Không tìm thấy cửa sổ ghép nối khi ghép nối trên điện thoại này</string>
+    <string name="troubleshooting_reset">Không thể thu hồi quyền truy cập khi đặt lại ứng dụng</string>
+    <string name="troubleshooting_port">Không thể đóng cổng cố định</string>
+    <string name="report_context_self_pair">Ghép nối trên điện thoại này thất bại.</string>
+    <string name="report_context_reset">Không thể thu hồi quyền truy cập khi đặt lại ứng dụng hoặc thao tác đã bị hủy.</string>
+    <string name="report_context_port">Không thể đóng cổng cố định.</string>
 </resources>

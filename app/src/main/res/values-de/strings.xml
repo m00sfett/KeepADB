@@ -1030,4 +1030,11 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
         <item quantity="one">%1$d Stunde</item>
         <item quantity="other">%1$d Stunden</item>
     </plurals>
+    <string name="troubleshooting_title">Fehlerbehebung</string>
+    <string name="troubleshooting_pairing">Beim Koppeln auf diesem Telefon wird das Kopplungsfenster nicht gefunden</string>
+    <string name="troubleshooting_reset">Beim Zurücksetzen der App konnte der Zugriff nicht zurückgenommen werden</string>
+    <string name="troubleshooting_port">Der feste Port konnte nicht geschlossen werden</string>
+    <string name="report_context_self_pair">Das Koppeln auf diesem Telefon ist fehlgeschlagen.</string>
+    <string name="report_context_reset">Beim Zurücksetzen der App konnte der Zugriff nicht zurückgenommen werden oder der Vorgang wurde abgebrochen.</string>
+    <string name="report_context_port">Der feste Port konnte nicht geschlossen werden.</string>
 </resources>

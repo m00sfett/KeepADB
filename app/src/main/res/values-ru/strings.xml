@@ -1038,4 +1038,11 @@
         <item quantity="many">%1$d часов</item>
         <item quantity="other">%1$d часа</item>
     </plurals>
+    <string name="troubleshooting_title">Устранение неполадок</string>
+    <string name="troubleshooting_pairing">Не удаётся найти окно сопряжения при сопряжении на этом телефоне</string>
+    <string name="troubleshooting_reset">Не удалось отозвать доступ при сбросе приложения</string>
+    <string name="troubleshooting_port">Не удалось закрыть фиксированный порт</string>
+    <string name="report_context_self_pair">Не удалось выполнить сопряжение на этом телефоне.</string>
+    <string name="report_context_reset">Не удалось отозвать разрешение на доступ при сбросе приложения или операция была отменена.</string>
+    <string name="report_context_port">Не удалось закрыть фиксированный порт.</string>
 </resources>

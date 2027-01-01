@@ -1030,4 +1030,11 @@ Bu sürede engellemeleriniz ve güvenilir ağlarınız geçerli olmaz.
         <item quantity="one">%1$d saat</item>
         <item quantity="other">%1$d saat</item>
     </plurals>
+    <string name="troubleshooting_title">Sorun giderme</string>
+    <string name="troubleshooting_pairing">Bu telefonda eşleştirme yapılırken eşleştirme penceresi bulunamıyor</string>
+    <string name="troubleshooting_reset">Uygulama sıfırlanırken erişim izni geri alınamadı</string>
+    <string name="troubleshooting_port">Sabit bağlantı noktası kapatılamadı</string>
+    <string name="report_context_self_pair">Bu telefonda eşleştirme başarısız oldu.</string>
+    <string name="report_context_reset">Uygulama sıfırlanırken erişim izni geri alınamadı veya işlem iptal edildi.</string>
+    <string name="report_context_port">Sabit bağlantı noktası kapatılamadı.</string>
 </resources>

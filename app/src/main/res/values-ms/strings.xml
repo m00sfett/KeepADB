@@ -1010,4 +1010,11 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <plurals name="pairing_timeout_hours">
         <item quantity="other">%1$d jam</item>
     </plurals>
+    <string name="troubleshooting_title">Penyelesaian masalah</string>
+    <string name="troubleshooting_pairing">Tetingkap penggandingan tidak dapat ditemui semasa membuat gandingan pada telefon ini</string>
+    <string name="troubleshooting_reset">Akses tidak dapat ditarik balik semasa menetapkan semula aplikasi</string>
+    <string name="troubleshooting_port">Port tetap tidak dapat ditutup</string>
+    <string name="report_context_self_pair">Gandingan pada telefon ini gagal.</string>
+    <string name="report_context_reset">Akses tidak dapat ditarik balik semasa menetapkan semula aplikasi atau proses dibatalkan.</string>
+    <string name="report_context_port">Port tetap tidak dapat ditutup.</string>
 </resources>
