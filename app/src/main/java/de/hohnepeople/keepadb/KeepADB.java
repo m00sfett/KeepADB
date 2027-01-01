@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -1229,10 +1230,10 @@ final class KeepADB {
         /** The value read back right after the write. */
         final boolean actual;
         /** #1458: what the network protection that kept the pulse off has to say, or null. */
-        final Runnable notice;
+        final Consumer<BooleanSupplier> notice;
 
         private PulseStage(boolean cancelled, boolean securityException, boolean rejected,
-                boolean actual, Runnable notice) {
+                boolean actual, Consumer<BooleanSupplier> notice) {
             this.cancelled = cancelled;
             this.securityException = securityException;
             this.rejected = rejected;
@@ -1281,7 +1282,8 @@ final class KeepADB {
                 }
                 // #1458: never in a network that allows no automatic "on", not even until the
                 // shutdown gets to it. Keep-Alive switches on again in the next trusted network.
-                Runnable notice = KeepADBUntrustedShutdown.keepPulseOff(appContext);
+                Consumer<BooleanSupplier> notice =
+                        KeepADBUntrustedShutdown.keepPulseOff(appContext);
                 if (notice != null) {
                     logPulseCancelled(appContext, pulseToken, stage, "network_not_allowed");
                     surfaces.refreshAll(appContext);
@@ -1388,9 +1390,8 @@ final class KeepADB {
 
                     PulseStage enable = runPulseStage(appContext, pulseToken, guard, true);
                     if (enable.cancelled) {
-                        // Outside the lock, and only while nothing newer took over.
-                        if (enable.notice != null && isPulseOffCurrent(appContext, pulseToken)) {
-                            enable.notice.run();
+                        if (enable.notice != null) { // Outside the lock.
+                            enable.notice.accept(() -> isPulseOffCurrent(appContext, pulseToken));
                         }
                         // #1458: an off stage without effect left "on" standing.
                         endPulseAndJudgeNetwork(appContext, pulseToken);

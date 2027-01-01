@@ -16,6 +16,7 @@ import android.net.wifi.WifiManager;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -378,9 +379,33 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
     /** Without location access Android masks the names and the network id, not the association. */
     @Test
     public void onAndroid17AHandoverToAMaskedWifiStaysOffBeforeItsCallback() {
-        assertEquals(Collections.singletonList(false), handoverPulseWrites(wifiInfo(
-                null, KeepADBNetworkIdentity.REDACTED_BSSID, -1,
-                SupplicantState.COMPLETED)));
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.COMPLETED)));
+    }
+
+    @Test
+    public void onAndroid17AHandoverToAMaskedAssociatedWifiStaysOff() {
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.ASSOCIATED)));
+    }
+
+    @Test
+    public void onAndroid17AHandoverDuringTheMaskedHandshakeStaysOff() {
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.FOUR_WAY_HANDSHAKE)));
+    }
+
+    /** Every state of a masked connection, so that a state added to neither side shows. */
+    @Test
+    public void aMaskedWifiCountsAsAssociatedFromTheAuthenticationOn() {
+        EnumSet<SupplicantState> associated = EnumSet.noneOf(SupplicantState.class);
+        for (SupplicantState state : SupplicantState.values()) {
+            shadowOf(context.getSystemService(WifiManager.class)).setConnectionInfo(maskedWifi(state));
+            if (KeepADBNetworkIdentity.isAssociated(context)) associated.add(state);
+        }
+        assertEquals(EnumSet.of(SupplicantState.AUTHENTICATING, SupplicantState.ASSOCIATING,
+                SupplicantState.ASSOCIATED, SupplicantState.FOUR_WAY_HANDSHAKE,
+                SupplicantState.GROUP_HANDSHAKE, SupplicantState.COMPLETED), associated);
     }
 
     @Test
@@ -393,9 +418,15 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
     /** #1197: with no association either, the Wi-Fi is really gone and "on" is put back. */
     @Test
     public void onAndroid17AWifiLossWithoutAnAssociationStillRestoresWithTheAllowlist() {
-        assertEquals(Arrays.asList(false, true), handoverPulseWrites(wifiInfo(
-                null, KeepADBNetworkIdentity.REDACTED_BSSID, -1,
-                SupplicantState.DISCONNECTED)));
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(maskedWifi(SupplicantState.DISCONNECTED)));
+    }
+
+    /** Looking for a Wi-Fi is not joining one. */
+    @Test
+    public void onAndroid17AWifiLossFollowedByAScanStillRestoresWithTheAllowlist() {
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(maskedWifi(SupplicantState.SCANNING)));
     }
 
     /** A pulse on the trusted Home Wi-Fi, whose real loss callback arrives during the pause. */
@@ -425,6 +456,11 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         NetworkCapabilities capabilities = ShadowNetworkCapabilities.newInstance();
         shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
         KeepADBNetwork.get(context).wifiCallbackForTesting().onCapabilitiesChanged(network, capabilities);
+    }
+
+    /** What Android reports without location access. */
+    private static WifiInfo maskedWifi(SupplicantState state) {
+        return wifiInfo(null, KeepADBNetworkIdentity.REDACTED_BSSID, -1, state);
     }
 
     /** A null SSID reads as {@link WifiManager#UNKNOWN_SSID}, as on a device. */

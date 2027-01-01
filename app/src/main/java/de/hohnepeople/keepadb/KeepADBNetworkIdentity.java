@@ -5,6 +5,9 @@ import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * Reads the currently connected Wi-Fi identity used by trusted-network checks.
  *
@@ -23,6 +26,12 @@ final class KeepADBNetworkIdentity {
      * to a listed entry, i.e. fail open.
      */
     static final String UNSET_BSSID = "00:00:00:00:00:00";
+
+    /** #1458: an access point is chosen; scanning, idle and disconnected states are not in here. */
+    private static final Set<SupplicantState> JOINING_OR_JOINED = EnumSet.of(
+            SupplicantState.AUTHENTICATING, SupplicantState.ASSOCIATING, SupplicantState.ASSOCIATED,
+            SupplicantState.FOUR_WAY_HANDSHAKE, SupplicantState.GROUP_HANDSHAKE,
+            SupplicantState.COMPLETED);
 
     final String ssid;
     final String bssid;
@@ -75,7 +84,7 @@ final class KeepADBNetworkIdentity {
             if (info == null) return false;
             KeepADBNetworkIdentity identity = from(info);
             String ssid = identity.displaySsid();
-            return info.getSupplicantState() == SupplicantState.COMPLETED || info.getNetworkId() != -1
+            return JOINING_OR_JOINED.contains(info.getSupplicantState()) || info.getNetworkId() != -1
                     || identity.isKnown() || (ssid != null && !ssid.isEmpty());
         } catch (RuntimeException ignored) {
             return false;

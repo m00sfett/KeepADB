@@ -596,10 +596,13 @@ public class KeepADBUntrustedShutdownTest {
     public void aProtectedPulseWhoseOffDidNotTakeEffectClaimsNothingWithoutAShutdownRule() {
         KeepADBPreferences.setUntrustedShutdownEnabled(context, false);
         gateway.setWriteTakesEffect(false);
+        markProfileActive();
 
         pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
 
         assertEquals(Collections.singletonList(false), gateway.writes);
+        assertEquals("Wifi-ADB is still on, and so is its profile", 1,
+                KeepADBProfiles.activeSlot(context));
         assertNull(posted());
         assertNull(KeepADBSessionEnd.get(context));
     }
@@ -687,6 +690,44 @@ public class KeepADBUntrustedShutdownTest {
 
         pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
 
+        assertTrue(gateway.isEnabled(context));
+        assertNull(posted());
+    }
+
+    /** An off stage that took effect ends the profile, as every off does (#1068). */
+    @Test
+    public void aProtectedPulseEndsTheActiveProfile() {
+        markProfileActive();
+
+        pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+
+        assertEquals(0, KeepADBProfiles.activeSlot(context));
+    }
+
+    private void markProfileActive() {
+        KeepADBPreferences.prefs(context).edit().putInt(KeepADBProfiles.KEY_ACTIVE, 1).commit();
+    }
+
+    /** #1458 review: an "on" between the last check and the post takes the notice back. */
+    @Test
+    public void aManualOnWhileTheNoticeIsPostedWithdrawsIt() {
+        // No other surface may post, so the hook runs for the notice of the protection alone.
+        KeepADB.setSurfaceRefresherForTesting(new KeepADBFakeSurfaceRefresher());
+        boolean[] posting = {false};
+        KeepADBFakeScheduler pulseScheduler;
+        KeepADBLockScreen.beforePostForTesting = () -> {
+            if (posting[0]) return;
+            posting[0] = true;
+            KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        };
+        try {
+            pulseScheduler = pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+        } finally {
+            KeepADBLockScreen.beforePostForTesting = null;
+        }
+        pulseScheduler.advanceBy(KeepADB.MANUAL_REENABLE_GAP_MS);
+
+        assertTrue("the notice was on its way", posting[0]);
         assertTrue(gateway.isEnabled(context));
         assertNull(posted());
     }

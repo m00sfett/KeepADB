@@ -11,6 +11,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * #864: optional policy that turns Wireless Debugging off while it is on in a Wi-Fi that is not
@@ -167,7 +169,7 @@ final class KeepADBUntrustedShutdown {
         }
     }
 
-    private static final Runnable NO_NOTICE = () -> {};
+    private static final Consumer<BooleanSupplier> NO_NOTICE = offStillStands -> {};
 
     /**
      * #1458: the enable stage of an interrupted recovery pulse asks this once. On a Wi-Fi that allows
@@ -179,24 +181,35 @@ final class KeepADBUntrustedShutdown {
      *
      * <p>Called under {@link KeepADB}'s lock: preferences and queued work only.
      *
-     * @return null if the pulse may switch on again, else what to post outside that lock while the
-     *         off still stands: nothing if no active rule is the cause or the off is not confirmed.
-     *         An unreadable identity may be a roam, so it names no rule either
+     * <p>An off that did not take effect ended nothing, so it is not booked: the shutdown rules judge
+     * the "on" that is left right after the pulse.
+     *
+     * @return null if the pulse may switch on again, else the notice to post outside that lock, which
+     *         asks whether the off still stands: none if no active rule is the cause or the off is not
+     *         confirmed. An unreadable identity may be a roam, so it names no rule either
      */
-    static Runnable keepPulseOff(Context app) {
+    static Consumer<BooleanSupplier> keepPulseOff(Context app) {
         if (!KeepADBService.isWifiConnected(app) && !KeepADBNetworkIdentity.isAssociated(app)) {
             return null;
         }
         KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
         if (decision.allowsAutomaticEnable) return null;
+        if (!Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return NO_NOTICE;
         KeepADBFixedPort.requestTeardown(app, SOURCE);
         KeepADBProfiles.onWifiAdbOff(app);
         if (!KeepADBPreferences.isKeepAliveEffective(app)
                 || !covers(app, decision) || isManuallyExempt(app, decision)
-                || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE
-                || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return NO_NOTICE;
+                || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE) return NO_NOTICE;
         KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
-        return () -> notifyOff(app, decision);
+        return offStillStands -> {
+            if (!offStillStands.getAsBoolean()) return;
+            notifyOff(app, decision);
+            // Posted outside the lock: an "on" that came in between makes it wrong.
+            if (!offStillStands.getAsBoolean()) {
+                NotificationManager manager = app.getSystemService(NotificationManager.class);
+                if (manager != null) manager.cancel(NOTIFICATION_ID);
+            }
+        };
     }
 
     /** The conditions every decision and the final write depend on, apart from the network. */
