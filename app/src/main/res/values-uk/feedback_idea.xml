@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Покроковий звіт. За бажанням можна додати діагностичні дані.</string>
+    <string name="feedback_idea_summary">Ідеї, побажання чи похвала — твоїми словами.</string>
+    <string name="feedback_idea_title">Поділитися ідеєю</string>
+    <string name="feedback_idea_message">Що зробило б KeepADB кращим для тебе? Достатньо одного-двох речень.\n\n«Відкрити сторінку відгуків» копіює твій текст і відкриває сайт. Встав його туди та надішли самостійно. KeepADB не додає даних про пристрій.</string>
+    <string name="feedback_idea_label">Твоя ідея або повідомлення</string>
+    <string name="feedback_idea_share">Поділитися текстом</string>
+</resources>

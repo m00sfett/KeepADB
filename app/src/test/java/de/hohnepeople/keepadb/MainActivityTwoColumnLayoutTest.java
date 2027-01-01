@@ -71,22 +71,20 @@ public class MainActivityTwoColumnLayoutTest {
 
         // View bindings must all exist
         Switch toggle = activity.findViewById(R.id.toggle);
-        TextView subtext = activity.findViewById(R.id.toggle_subtext);
         TextView status = activity.findViewById(R.id.status);
         TextView endpoint = activity.findViewById(R.id.endpoint);
         View transportOverview = activity.findViewById(R.id.transport_overview_panel);
         Switch keepAliveToggle = activity.findViewById(R.id.keep_alive_toggle);
         TextView keepAliveSubtext = activity.findViewById(R.id.keep_alive_subtext);
-        View webhookPanel = activity.findViewById(R.id.webhook_status_panel);
+        View shortcuts = activity.findViewById(R.id.home_shortcuts);
 
         assertNotNull(toggle);
-        assertNotNull(subtext);
         assertNotNull(status);
         assertNotNull(endpoint);
         assertNotNull(transportOverview);
         assertNotNull(keepAliveToggle);
         assertNotNull(keepAliveSubtext);
-        assertNotNull(webhookPanel);
+        assertNotNull(shortcuts);
 
         // In standard single column layout, main_task_areas_panel does not exist
         assertNull("Standard single-column layout must not have main_task_areas_panel",
@@ -104,7 +102,6 @@ public class MainActivityTwoColumnLayoutTest {
 
         // 1. All view bindings must exist
         Switch toggle = activity.findViewById(R.id.toggle);
-        TextView subtext = activity.findViewById(R.id.toggle_subtext);
         TextView status = activity.findViewById(R.id.status);
         TextView endpoint = activity.findViewById(R.id.endpoint);
         View transportOverview = activity.findViewById(R.id.transport_overview_panel);
@@ -112,10 +109,9 @@ public class MainActivityTwoColumnLayoutTest {
         TextView keepAliveSubtext = activity.findViewById(R.id.keep_alive_subtext);
         View forcePanel = activity.findViewById(R.id.force_warning_panel);
         View warningLimited = activity.findViewById(R.id.warning_limited);
-        View webhookPanel = activity.findViewById(R.id.webhook_status_panel);
+        View shortcuts = activity.findViewById(R.id.home_shortcuts);
 
         assertNotNull(toggle);
-        assertNotNull(subtext);
         assertNotNull(status);
         assertNotNull(endpoint);
         assertNotNull(transportOverview);
@@ -123,7 +119,7 @@ public class MainActivityTwoColumnLayoutTest {
         assertNotNull(keepAliveSubtext);
         assertNotNull(forcePanel);
         assertNotNull(warningLimited);
-        assertNotNull(webhookPanel);
+        assertNotNull(shortcuts);
 
         // 2. Two-column panel container must exist and be horizontal
         LinearLayout mainPanel = activity.findViewById(R.id.main_task_areas_panel);
@@ -136,13 +132,12 @@ public class MainActivityTwoColumnLayoutTest {
         assertNotNull("ADB column must exist", adbColumn);
         assertEquals(mainPanel, adbColumn.getParent());
         assertEquals(adbColumn, toggle.getParent());
-        assertEquals(adbColumn, subtext.getParent());
         // #957: state and endpoint come from the shared block (view_home_status.xml), which is
-        // one child of the column, between the description and the transport panel.
+        // one child of the column, between the switch and the transport panel.
         View statusBlock = childOf(adbColumn, status);
         assertNotNull("the status sits inside the ADB column", statusBlock);
         assertSame("state and endpoint are in the same block", statusBlock, childOf(adbColumn, endpoint));
-        assertTrue(adbColumn.indexOfChild(subtext) < adbColumn.indexOfChild(statusBlock));
+        assertTrue(adbColumn.indexOfChild(toggle) < adbColumn.indexOfChild(statusBlock));
         assertEquals(adbColumn, transportOverview.getParent());
         assertTrue(adbColumn.indexOfChild(statusBlock) < adbColumn.indexOfChild(transportOverview));
 
@@ -173,10 +168,10 @@ public class MainActivityTwoColumnLayoutTest {
 
         int warningIndex = contentContainer.indexOfChild(warningLimited);
         int mainPanelIndex = contentContainer.indexOfChild(mainPanel);
-        int webhookIndex = contentContainer.indexOfChild(webhookPanel);
+        int shortcutsIndex = contentContainer.indexOfChild(shortcuts);
 
         assertTrue("Warning cards must be above task areas panel", warningIndex < mainPanelIndex);
-        assertTrue("Webhook status panel must be below task areas panel", mainPanelIndex < webhookIndex);
+        assertTrue("The shortcuts must be below task areas panel", mainPanelIndex < shortcutsIndex);
     }
 
     @Test
@@ -312,17 +307,17 @@ public class MainActivityTwoColumnLayoutTest {
         View adbColumn = activity.findViewById(R.id.panel_adb_column);
         View keepAliveColumn = activity.findViewById(R.id.panel_keep_alive_column);
         View mainPanel = activity.findViewById(R.id.main_task_areas_panel);
-        View webhookPanel = activity.findViewById(R.id.webhook_status_panel);
+        View shortcuts = activity.findViewById(R.id.home_shortcuts);
 
         ViewGroup contentContainer = (ViewGroup) mainPanel.getParent();
         int mainPanelIndex = contentContainer.indexOfChild(mainPanel);
-        int webhookIndex = contentContainer.indexOfChild(webhookPanel);
+        int shortcutsIndex = contentContainer.indexOfChild(shortcuts);
 
-        // Warnings -> Main task areas -> Webhook status
+        // Warnings -> Main task areas -> shortcuts
         View warningLimited = activity.findViewById(R.id.warning_limited);
         assertTrue("Warning cards precede task areas panel",
                 contentContainer.indexOfChild(warningLimited) < mainPanelIndex);
-        assertTrue("Task areas panel precedes webhook panel", mainPanelIndex < webhookIndex);
+        assertTrue("Task areas panel precedes the shortcuts", mainPanelIndex < shortcutsIndex);
 
         // Left column precedes right column within task areas
         ViewGroup taskAreasGroup = (ViewGroup) mainPanel;

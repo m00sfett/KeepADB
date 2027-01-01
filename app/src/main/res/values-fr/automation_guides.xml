@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Connexion à l\'appli</string>
+    <string name="automation_guide_access_on">L\'accès aux applis est activé : l\'interrupteur « %1$s » sur cette page.</string>
+    <string name="automation_guide_access_off">Nécessite l\'accès aux applis : l\'interrupteur « %1$s » sur cette page. Il est désactivé, donc KeepADB n\'agit sur aucune autre appli.</string>
+    <string name="automation_guide_access_link">Aller à l\'accès aux applis</string>
+    <string name="automation_guide_tasker">1. Dans une Task, touchez Add action → Plugin → %1$s.\n2. Ouvrez sa configuration, choisissez par exemple « %2$s » et touchez %3$s. KeepADB ajoute lui-même le jeton d\'accès.\n3. Réglez le délai d\'expiration de l\'action au-dessus de None, sinon Tasker ne reçoit aucune variable de résultat.\n4. Pour un profil qui suit KeepADB : Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Dans une macro, ajoutez une action et choisissez %1$s parmi les plugins Locale/Tasker.\n2. Ouvrez sa configuration, choisissez par exemple « %2$s » et touchez %3$s. KeepADB ajoute lui-même le jeton d\'accès.\n3. MacroDroid n\'a pas de conditions de plugin : KeepADB ne peut donc être utilisé que comme action.</string>
+    <string name="automation_guide_automate">1. Dans un flux, ajoutez un bloc d\'action du plugin Locale/Tasker et choisissez %1$s.\n2. Ouvrez sa configuration, choisissez par exemple « %2$s » et touchez %3$s. KeepADB ajoute lui-même le jeton d\'accès.\n3. Pour un embranchement selon l\'état, utilisez le bloc Plug-in decision? avec %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Sans le plugin : Task → System → Send Intent avec l\'action %2$s, extra token:TOKEN, package %1$s, cible Broadcast Receiver. Remplacez TOKEN par votre jeton d\'accès.</string>
+    <string name="automation_guide_macrodroid_broadcast">Sans le plugin : Connectivity → Send Intent avec la cible Broadcast, l\'action %2$s, le package %1$s, extra token = TOKEN. Remplacez TOKEN par votre jeton d\'accès.</string>
+    <string name="automation_guide_automate_broadcast">Sans le plugin : bloc Broadcast send avec le package %1$s, l\'action %2$s, les extras {\"token\": \"TOKEN\"}. Remplacez TOKEN par votre jeton d\'accès.</string>
+    <string name="automation_guide_token">L\'appli d\'automatisation conserve le jeton d\'accès, y compris dans ses sauvegardes et ses profils partagés. Après un nouveau jeton, enregistrez de nouveau chaque action KeepADB. Si KeepADB vient d\'être installé ou arrêté de force, ouvrez-le une fois avant.</string>
+    <string name="automation_guide_network">La protection réseau reste active : l\'automatisation ne peut pas contourner vos réglages de Protection. Si ceux-ci n\'autorisent pas Wifi-ADB sur le Wi-Fi actuel, par exemple un réseau non fiable ou un Wi-Fi ouvert avec arrêt automatique, la requête échoue avec rejected_network.</string>
+</resources>

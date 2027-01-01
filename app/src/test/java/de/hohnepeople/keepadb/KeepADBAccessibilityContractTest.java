@@ -310,7 +310,7 @@ public class KeepADBAccessibilityContractTest {
                 main.findViewById(R.id.status).getAccessibilityLiveRegion());
         assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE,
                 main.findViewById(R.id.status_reason).getAccessibilityLiveRegion());
-        assertPoliteLiveRegion(main.findViewById(R.id.webhook_status));
+        assertPoliteLiveRegion(runtimeView(R.layout.view_webhook_status).findViewById(R.id.webhook_status));
         assertPoliteLiveRegion(settings.findViewById(R.id.settings_webhook_error));
         assertPoliteLiveRegion(settings.findViewById(R.id.settings_webhook_cleartext_warning));
     }

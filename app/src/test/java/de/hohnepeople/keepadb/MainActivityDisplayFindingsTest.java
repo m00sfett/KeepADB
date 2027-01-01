@@ -94,7 +94,7 @@ public class MainActivityDisplayFindingsTest {
         KeepADBTrustedNetwork.setTrustByNameEnabled(context, false);
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         String line = subtext(activity);
-        assertTrue(line, line.contains(context.getString(R.string.keep_alive_subtext)));
+        assertTrue(line, line.startsWith(KeepADBSettingsValues.keepAliveValue(context) + "\n"));
         assertTrue(line, line.contains(context.getString(R.string.networks_level,
                 context.getString(R.string.force_level_maximum))));
 
@@ -111,7 +111,7 @@ public class MainActivityDisplayFindingsTest {
         KeepADBTrustedNetwork.setTrustByNameEnabled(context, false);
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        assertEquals(context.getString(R.string.keep_alive_subtext), subtext(activity));
+        assertEquals(context.getString(R.string.force_section_title), subtext(activity));
     }
 
     // ---- F9 ---------------------------------------------------------------------------------------

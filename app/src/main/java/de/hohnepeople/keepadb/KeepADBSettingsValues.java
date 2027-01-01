@@ -3,7 +3,9 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 import android.content.pm.PackageManager;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
 
@@ -60,9 +62,10 @@ final class KeepADBSettingsValues {
     }
 
     static String homeValue(Context context) {
-        return context.getString(R.string.onboarding_settings_summary,
-                KeepADBForceNotice.levelLabel(context),
-                onOrOff(context, KeepADBPreferences.isKeepAliveEnabled(context)));
+        List<HomeShortcut> selected = HomeShortcuts.selected(context);
+        return selected.isEmpty() ? context.getString(R.string.home_shortcuts_none)
+                : selected.stream().map(shortcut -> context.getString(shortcut.titleRes))
+                        .collect(Collectors.joining(" · "));
     }
 
     static String notificationsValue(Context context) {

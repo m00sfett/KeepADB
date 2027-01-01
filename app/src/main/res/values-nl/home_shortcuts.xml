@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Snelkoppelingen</string>
+    <string name="home_shortcuts_hint">Kies maximaal drie acties voor het startscherm.</string>
+    <string name="home_shortcuts_full">Drie snelkoppelingen zijn gekozen. Zet er een uit om een andere te kiezen.</string>
+    <string name="home_shortcuts_restore">Standaardsnelkoppelingen herstellen</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s omhoog verplaatsen</string>
+    <string name="home_shortcuts_move_down">%1$s omlaag verplaatsen</string>
+    <string name="home_shortcuts_none">Geen snelkoppelingen</string>
+    <string name="home_shortcuts_empty">Er zijn geen snelkoppelingen op het startscherm.</string>
+    <string name="home_shortcuts_add">Actie toevoegen</string>
+    <string name="home_shortcut_pair_pc">PC koppelen</string>
+    <string name="home_shortcut_diagnostics">Diagnose</string>
+    <string name="home_shortcut_copy_command">Opdracht kopiëren</string>
+    <string name="home_shortcut_time_left">Nog %1$s</string>
+    <string name="home_shortcut_unavailable">Niet beschikbaar</string>
+    <string name="home_shortcut_open_spoken">%1$s openen</string>
+    <string name="home_shortcut_timer_start_spoken">Timer: Wifi-ADB aanzetten voor %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Timer: nog %1$s. Open de timerpagina</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, niet beschikbaar. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB heeft eerst de systeemtoestemming nodig. Geef die in Instellingen onder Verbinding.</string>
+    <string name="home_shortcut_unreadable">Android staat KeepADB op dit moment niet toe de status van Wifi-ADB te lezen.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB staat uit. Zet het aan om de opdracht te kopiëren.</string>
+    <string name="home_shortcut_copy_hidden">Adressen zijn verborgen. Toon ze met het oogpictogram om de opdracht te kopiëren.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB heeft nog geen adres. Probeer het zo nog eens.</string>
+    <string name="settings_search_terms_shortcuts">snelkoppelingen, snelle acties, favorieten, knoppen, volgorde, sorteren</string>
+</resources>

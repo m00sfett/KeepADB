@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Ярлыки</string>
+    <string name="home_shortcuts_hint">Выберите до трёх действий для главного экрана.</string>
+    <string name="home_shortcuts_full">Выбрано три ярлыка. Отключите один, чтобы выбрать другой.</string>
+    <string name="home_shortcuts_restore">Восстановить стандартные ярлыки</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Переместить %1$s вверх</string>
+    <string name="home_shortcuts_move_down">Переместить %1$s вниз</string>
+    <string name="home_shortcuts_none">Нет ярлыков</string>
+    <string name="home_shortcuts_empty">На главном экране нет ярлыков.</string>
+    <string name="home_shortcuts_add">Добавить действие</string>
+    <string name="home_shortcut_pair_pc">Сопрячь ПК</string>
+    <string name="home_shortcut_diagnostics">Диагностика</string>
+    <string name="home_shortcut_copy_command">Копировать команду</string>
+    <string name="home_shortcut_time_left">Осталось %1$s</string>
+    <string name="home_shortcut_unavailable">Недоступно</string>
+    <string name="home_shortcut_open_spoken">Открыть %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Таймер: включить Wifi-ADB на %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Таймер: осталось %1$s. Открыть страницу таймера</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, недоступно. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB сначала нужно разрешение системы. Выдайте его в Настройках в разделе Подключение.</string>
+    <string name="home_shortcut_unreadable">Android сейчас не позволяет KeepADB читать состояние Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB выключен. Включите его, чтобы скопировать команду.</string>
+    <string name="home_shortcut_copy_hidden">Адреса скрыты. Покажите их значком глаза, чтобы скопировать команду.</string>
+    <string name="home_shortcut_copy_searching">У Wifi-ADB пока нет адреса. Повторите попытку через минуту.</string>
+    <string name="settings_search_terms_shortcuts">ярлыки, быстрые действия, избранное, кнопки, порядок, сортировка</string>
+</resources>

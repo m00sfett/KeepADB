@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">শর্টকাট</string>
+    <string name="home_shortcuts_hint">হোম স্ক্রিনের জন্য সর্বোচ্চ তিনটি কাজ বেছে নিন।</string>
+    <string name="home_shortcuts_full">তিনটি শর্টকাট বেছে নেওয়া হয়েছে। অন্যটি বেছে নিতে একটি বন্ধ করুন।</string>
+    <string name="home_shortcuts_restore">ডিফল্ট শর্টকাট ফিরিয়ে আনুন</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s উপরে সরান</string>
+    <string name="home_shortcuts_move_down">%1$s নিচে সরান</string>
+    <string name="home_shortcuts_none">কোনো শর্টকাট নেই</string>
+    <string name="home_shortcuts_empty">হোম স্ক্রিনে কোনো শর্টকাট নেই।</string>
+    <string name="home_shortcuts_add">কাজ যোগ করুন</string>
+    <string name="home_shortcut_pair_pc">PC সংযুক্ত করুন</string>
+    <string name="home_shortcut_diagnostics">ডায়াগনোসিস</string>
+    <string name="home_shortcut_copy_command">কমান্ড কপি করুন</string>
+    <string name="home_shortcut_time_left">%1$s বাকি</string>
+    <string name="home_shortcut_unavailable">অনুপলব্ধ</string>
+    <string name="home_shortcut_open_spoken">%1$s খুলুন</string>
+    <string name="home_shortcut_timer_start_spoken">টাইমার: %1$s-এর জন্য Wifi-ADB চালু করুন</string>
+    <string name="home_shortcut_timer_running_spoken">টাইমার: %1$s বাকি। টাইমার পৃষ্ঠা খুলুন</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, অনুপলব্ধ। %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB-কে আগে সিস্টেম অনুমতি দিতে হবে। সেটিংস-এ সংযোগের অধীনে অনুমতি দিন।</string>
+    <string name="home_shortcut_unreadable">Android এখন KeepADB-কে Wifi-ADB-এর অবস্থা পড়তে দিচ্ছে না।</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB বন্ধ আছে। কমান্ড কপি করতে এটি চালু করুন।</string>
+    <string name="home_shortcut_copy_hidden">ঠিকানা লুকানো আছে। কমান্ড কপি করতে চোখের আইকন দিয়ে দেখান।</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB-এর এখনো কোনো ঠিকানা নেই। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="settings_search_terms_shortcuts">শর্টকাট, দ্রুত কাজ, পছন্দ, বোতাম, ক্রম, সাজানো</string>
+</resources>

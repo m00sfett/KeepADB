@@ -19,15 +19,15 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
-/** Tests that MainActivity masks the webhook URL and never displays plaintext credentials (Issue #319). */
+/** Tests that SettingsActivity masks the webhook URL and never displays plaintext credentials (Issue #319). */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public class MainActivityWebhookStatusTest {
+public class SettingsWebhookStatusTest {
 
     @Rule
     public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
 
-    /** #785: MainActivity.onResume may dispatch a register DELETE; start from clean static state. */
+    /** #785: SettingsActivity.onResume may dispatch a register DELETE; start from clean static state. */
     @Rule
     public final KeepADBRegisterClientResetRule registerClientResetRule =
             new KeepADBRegisterClientResetRule();
@@ -64,9 +64,10 @@ public class MainActivityWebhookStatusTest {
         KeepADBPreferences.setRegisterWebhookUrl(context, "http://100.111.111.21:50829/register/s20");
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
-        MainActivity activity = controller.get();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
+        SettingsActivity activity = controller.get();
 
         String text = statusText(activity);
 
@@ -82,9 +83,10 @@ public class MainActivityWebhookStatusTest {
         KeepADBPreferences.setRegisterWebhookUrl(context, "http://100.111.111.21:50829/register/s20");
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
-        MainActivity activity = controller.get();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
+        SettingsActivity activity = controller.get();
 
         String text = statusText(activity);
 
@@ -109,9 +111,10 @@ public class MainActivityWebhookStatusTest {
                 .putBoolean("register_webhook_enabled", true)
                 .commit();
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
-        MainActivity activity = controller.get();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
+        SettingsActivity activity = controller.get();
 
         String text = statusText(activity);
 
@@ -127,7 +130,7 @@ public class MainActivityWebhookStatusTest {
      * activityRendersEveryPersistedWebhookReportState}, which only grepped {@code
      * refreshWebhookStatus()}'s source for the {@code WEBHOOK_STATUS_FAILED}/{@code
      * R.string.webhook_status_failed} constant names. This drives the three distinct last-report
-     * outcomes through a real {@link MainActivity} and asserts on the actually rendered text.
+     * outcomes through a real {@link SettingsActivity} and asserts on the actually rendered text.
      */
     @Test
     public void webhookStatusRendersTheFailedReportText() {
@@ -136,8 +139,9 @@ public class MainActivityWebhookStatusTest {
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         WebhookReportPrefs.setWebhookLastReportStatus(context, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
         String text = statusText(controller.get());
 
         assertTrue("Expected the failed-report text: " + text,
@@ -155,8 +159,9 @@ public class MainActivityWebhookStatusTest {
         WebhookReportPrefs.setWebhookLastReportedAtNow(context);
         WebhookReportPrefs.setWebhookLastReportedEndpoint(context, "");
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
         String text = statusText(controller.get());
 
         assertTrue("Expected the deregistered-endpoint text (distinct from 'never reported'): " + text,
@@ -172,8 +177,9 @@ public class MainActivityWebhookStatusTest {
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         // Default state: no report status, no reported-at timestamp, no reported endpoint yet.
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
         String text = statusText(controller.get());
 
         assertTrue("Expected the no-endpoint-yet text: " + text,
@@ -204,8 +210,9 @@ public class MainActivityWebhookStatusTest {
         // Install a succeeding fake again so a surviving DELETE would visibly flip the status.
         KeepADBRegisterClient.setHttpTransport(new KeepADBFakeHttpTransport(true));
 
-        ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
+        ActivityController<SettingsActivity> controller =
+                Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
         KeepADBRegisterClient.awaitIdleForTesting(2000);
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
         String text = statusText(controller.get());
@@ -224,7 +231,7 @@ public class MainActivityWebhookStatusTest {
     @Test
     public void theRegisterClientResetRuleIsAppliedToThisClass() {
         boolean applied = false;
-        for (java.lang.reflect.Field field : MainActivityWebhookStatusTest.class.getFields()) {
+        for (java.lang.reflect.Field field : SettingsWebhookStatusTest.class.getFields()) {
             if (field.getType() == KeepADBRegisterClientResetRule.class
                     && field.isAnnotationPresent(Rule.class)) {
                 applied = true;
@@ -234,7 +241,7 @@ public class MainActivityWebhookStatusTest {
     }
 
     /** #1036: the status rows (URL, last reported endpoint, last reported), one line each. */
-    private static String statusText(MainActivity activity) {
+    private static String statusText(SettingsActivity activity) {
         assertEquals(android.view.View.VISIBLE,
                 activity.findViewById(R.id.webhook_status_details).getVisibility());
         return ((TextView) activity.findViewById(R.id.webhook_url_value)).getText() + "\n"

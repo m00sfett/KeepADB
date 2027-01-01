@@ -759,6 +759,14 @@ public class KeepADBResourceContractTest {
         long longWitness = integerWitness;
         result.put("warnings_close", new Object[] {stringWitness});
         result.put("ui_info_details", new Object[] {stringWitness});
+        // #1465: the Home shortcuts.
+        result.put("home_shortcuts_numbered", new Object[] {1, stringWitness});
+        for (String name : new String[] {"home_shortcuts_move_up", "home_shortcuts_move_down",
+                "home_shortcut_time_left", "home_shortcut_open_spoken",
+                "home_shortcut_timer_start_spoken", "home_shortcut_timer_running_spoken"}) {
+            result.put(name, new Object[] {stringWitness});
+        }
+        result.put("home_shortcut_unavailable_spoken", new Object[] {stringWitness, stringWitness});
         result.put("settings_search_required_first", new Object[] {stringWitness});
         result.put("settings_search_turn_off_first", new Object[] {stringWitness});
         result.put("selfpair_done_removable", new Object[] {"AA:BB:CC", "KeepADB"});
@@ -852,6 +860,17 @@ public class KeepADBResourceContractTest {
         result.put("settings_automation_rejected", new Object[] {integerWitness, stringWitness});
         result.put("plugin_caller", new Object[] {stringWitness});
         result.put("plugin_unknown_message", new Object[] {stringWitness});
+        // #1470: the setup guides of the Automation page.
+        for (String name : new String[] {"on", "off"}) {
+            result.put("automation_guide_access_" + name, new Object[] {stringWitness});
+        }
+        result.put("automation_guide_tasker", new Object[] {"a", "b", "c", "d"});
+        result.put("automation_guide_macrodroid", new Object[] {"a", "b", "c"});
+        result.put("automation_guide_automate", new Object[] {"a", "b", "c", "d"});
+        for (String app : new String[] {"tasker", "macrodroid", "automate"}) {
+            result.put("automation_guide_" + app + "_broadcast",
+                    new Object[] {stringWitness, "ACTION"});
+        }
         result.put("network_bssid_with_band", new Object[] {stringWitness, stringWitness});
         result.put("wifi_aps_show_more_button", new Object[] {integerWitness});
         result.put("webhook_status_url", new Object[] {stringWitness});

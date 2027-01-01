@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Συντομεύσεις</string>
+    <string name="home_shortcuts_hint">Επιλέξτε έως τρεις ενέργειες για την αρχική οθόνη.</string>
+    <string name="home_shortcuts_full">Έχουν επιλεγεί τρεις συντομεύσεις. Απενεργοποιήστε μία για να επιλέξετε άλλη.</string>
+    <string name="home_shortcuts_restore">Επαναφορά προεπιλεγμένων συντομεύσεων</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Μετακίνηση του %1$s προς τα πάνω</string>
+    <string name="home_shortcuts_move_down">Μετακίνηση του %1$s προς τα κάτω</string>
+    <string name="home_shortcuts_none">Καμία συντόμευση</string>
+    <string name="home_shortcuts_empty">Δεν υπάρχουν συντομεύσεις στην αρχική οθόνη.</string>
+    <string name="home_shortcuts_add">Προσθήκη ενέργειας</string>
+    <string name="home_shortcut_pair_pc">Σύζευξη PC</string>
+    <string name="home_shortcut_diagnostics">Διάγνωση</string>
+    <string name="home_shortcut_copy_command">Αντιγραφή εντολής</string>
+    <string name="home_shortcut_time_left">Απομένουν %1$s</string>
+    <string name="home_shortcut_unavailable">Μη διαθέσιμο</string>
+    <string name="home_shortcut_open_spoken">Άνοιγμα %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Χρονοδιακόπτης: ενεργοποίηση του Wifi-ADB για %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Χρονοδιακόπτης: απομένουν %1$s. Ανοίξτε τη σελίδα χρονοδιακόπτη</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, μη διαθέσιμο. %2$s</string>
+    <string name="home_shortcut_needs_permission">Το KeepADB χρειάζεται πρώτα την άδεια του συστήματος. Δώστε την στις Ρυθμίσεις, στη Σύνδεση.</string>
+    <string name="home_shortcut_unreadable">Το Android δεν επιτρέπει αυτή τη στιγμή στο KeepADB να διαβάσει την κατάσταση του Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Το Wifi-ADB είναι απενεργοποιημένο. Ενεργοποιήστε το για να αντιγράψετε την εντολή.</string>
+    <string name="home_shortcut_copy_hidden">Οι διευθύνσεις είναι κρυφές. Εμφανίστε τις με το εικονίδιο του ματιού για να αντιγράψετε την εντολή.</string>
+    <string name="home_shortcut_copy_searching">Το Wifi-ADB δεν έχει ακόμη διεύθυνση. Δοκιμάστε ξανά σε λίγο.</string>
+    <string name="settings_search_terms_shortcuts">Συντομεύσεις, γρήγορες ενέργειες, αγαπημένα, κουμπιά, σειρά, ταξινόμηση</string>
+</resources>

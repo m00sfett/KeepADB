@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Appanslutning</string>
+    <string name="automation_guide_access_on">Appåtkomst är på: reglaget ”%1$s” på den här sidan.</string>
+    <string name="automation_guide_access_off">Kräver appåtkomst: reglaget ”%1$s” på den här sidan. Det är av, så KeepADB gör inget för andra appar.</string>
+    <string name="automation_guide_access_link">Gå till appåtkomst</string>
+    <string name="automation_guide_tasker">1. I en Task trycker du på Add action → Plugin → %1$s.\n2. Öppna dess konfiguration, välj till exempel ”%2$s” och tryck på %3$s. KeepADB lägger till åtkomsttokenet själv.\n3. Håll åtgärdens timeout över None, annars får Tasker inga resultatvariabler.\n4. För en profil som följer KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. I ett makro lägger du till en åtgärd och väljer %1$s bland Locale/Tasker-pluginerna.\n2. Öppna dess konfiguration, välj till exempel ”%2$s” och tryck på %3$s. KeepADB lägger till åtkomsttokenet själv.\n3. MacroDroid har inga plugin-villkor, så KeepADB kan bara användas som åtgärd.</string>
+    <string name="automation_guide_automate">1. I ett flöde lägger du till ett åtgärdsblock för Locale/Tasker-pluginet och väljer %1$s.\n2. Öppna dess konfiguration, välj till exempel ”%2$s” och tryck på %3$s. KeepADB lägger till åtkomsttokenet själv.\n3. För att förgrena efter status använder du blocket Plug-in decision? med %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Utan pluginet: Task → System → Send Intent med åtgärden %2$s, extra token:TOKEN, paketet %1$s och målet Broadcast Receiver. Ersätt TOKEN med din åtkomsttoken.</string>
+    <string name="automation_guide_macrodroid_broadcast">Utan pluginet: Connectivity → Send Intent med målet Broadcast, åtgärden %2$s, paketet %1$s, extra token = TOKEN. Ersätt TOKEN med din åtkomsttoken.</string>
+    <string name="automation_guide_automate_broadcast">Utan pluginet: blocket Broadcast send med paketet %1$s, åtgärden %2$s, extras {\"token\": \"TOKEN\"}. Ersätt TOKEN med din åtkomsttoken.</string>
+    <string name="automation_guide_token">Automationsappen sparar åtkomsttokenet, även i sina säkerhetskopior och delade profiler. Efter en ny token sparar du varje KeepADB-åtgärd igen. Om KeepADB precis har installerats eller tvingats stängas, öppna det en gång först.</string>
+    <string name="automation_guide_network">Nätverksskyddet gäller fortfarande: automatiseringen kan inte kringgå dina skyddsinställningar. Om de inte tillåter Wifi-ADB på det aktuella Wi-Fi-nätverket, till exempel ett otillförlitligt nätverk eller ett öppet Wi-Fi med automatisk avstängning, misslyckas begäran med rejected_network.</string>
+</resources>

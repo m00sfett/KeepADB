@@ -19,8 +19,8 @@ import android.content.Intent;
  *       card and is not counted here).</li>
  *   <li><b>W4</b> Keep-Alive is on, but the network cannot be read, so nothing switches on by
  *       itself.</li>
- *   <li><b>W5</b> Keep-Alive is on and a permission it needs for reliable work is missing. W4 and
- *       W5 share one slot (W4 wins), so there are never more than three cards at once.</li>
+ *   <li><b>W5</b> Keep-Alive is on and a permission it needs for reliable work is missing. W4
+ *       silences W5.</li>
  * </ul>
  *
  * <p>Pure reads. Display acknowledgments and mutes live in KeepADBWarningState.
@@ -102,6 +102,53 @@ final class KeepADBHomeWarnings {
             }
         }
         return result;
+    }
+
+    /** #1466 (W-5): the live warnings beside the raw causes {@code active}. Never writes. */
+    static java.util.Set<KeepADBWarningState.Live> live(Context context,
+            java.util.Set<KeepADBWarningState.Reason> active) {
+        java.util.Set<KeepADBWarningState.Live> result = java.util.EnumSet.noneOf(
+                KeepADBWarningState.Live.class);
+        Context app = context.getApplicationContext();
+        if (KeepADBFixedPort.isActive(app)
+                && !active.contains(KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED)) {
+            result.add(KeepADBWarningState.Live.FIXED_PORT_ACTIVE);
+        }
+        // Trust matters while KeepADB may switch on here or Wifi-ADB already is on.
+        boolean inUse = KeepADBPreferences.isKeepAliveEnabled(context)
+                || Boolean.TRUE.equals(KeepADB.isEnabledOrNull(app, "get_state"));
+        if (active.contains(KeepADBWarningState.Reason.SYSTEM_PERMISSION) || !inUse
+                || !KeepADBService.isWifiConnected(context)) return result;
+        // Without the open-network rule: an open network can be unknown or blocked as well.
+        switch (KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(context)) {
+            case BLOCKED_ACCESS_POINT:
+            case BLOCKED_NAME:
+                result.add(KeepADBWarningState.Live.NETWORK_BLOCKED);
+                break;
+            case UNKNOWN_NETWORK:
+            case SECURITY_MISMATCH:
+                result.add(KeepADBWarningState.Live.NETWORK_UNKNOWN);
+                break;
+            default:
+                // Trusted, overridden by Force mode, or unreadable, which has its own warning.
+                break;
+        }
+        return result;
+    }
+
+    /**
+     * #1466: what tells one episode of a live warning from the next without an observation in
+     * between. It may name the network, so store it only as a salted hash.
+     */
+    static String liveEpisode(Context context, KeepADBWarningState.Live warning) {
+        if (warning == KeepADBWarningState.Live.FIXED_PORT_ACTIVE) {
+            return KeepADBFixedPort.activePort(context) + "/" + KeepADBPreferences.prefs(context)
+                    .getInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, -1);
+        }
+        // Trust is decided per access point; a network blocked by its name may have no address.
+        KeepADBNetworkIdentity network = KeepADBNetworkIdentity.current(context);
+        return network.isKnown() ? network.bssid.toLowerCase(java.util.Locale.ROOT)
+                : String.valueOf(network.displaySsid());
     }
 
     /** The warnings that hold right now. */

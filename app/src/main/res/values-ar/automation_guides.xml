@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">ربط التطبيق</string>
+    <string name="automation_guide_access_on">الوصول إلى التطبيقات مفعّل: المفتاح «%1$s» في هذه الصفحة.</string>
+    <string name="automation_guide_access_off">يلزم الوصول إلى التطبيقات: المفتاح «%1$s» في هذه الصفحة. إنه متوقف، لذلك لا يعمل KeepADB مع التطبيقات الأخرى.</string>
+    <string name="automation_guide_access_link">الانتقال إلى الوصول إلى التطبيقات</string>
+    <string name="automation_guide_tasker">1. في Task اضغط Add action → Plugin → %1$s.\n2. افتح إعداده، واختر مثلًا «%2$s» ثم اضغط %3$s. يضيف KeepADB رمز الوصول بنفسه.\n3. اجعل مهلة الإجراء أعلى من None، وإلا فلن يستلم Tasker متغيرات النتيجة.\n4. لملف تعريف يتابع KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. في ماكرو، أضف إجراءً واختر %1$s من إضافات Locale/Tasker.\n2. افتح إعداده، واختر مثلًا «%2$s» ثم اضغط %3$s. يضيف KeepADB رمز الوصول بنفسه.\n3. لا تحتوي MacroDroid على شروط للإضافات، لذلك يمكن استخدام KeepADB كإجراء فقط.</string>
+    <string name="automation_guide_automate">1. في تدفق، أضف كتلة إجراء من إضافة Locale/Tasker واختر %1$s.\n2. افتح إعداده، واختر مثلًا «%2$s» ثم اضغط %3$s. يضيف KeepADB رمز الوصول بنفسه.\n3. للتفرّع حسب الحالة، استخدم كتلة Plug-in decision? مع %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">بدون الإضافة: Task → System → Send Intent مع الإجراء %2$s وextra token:TOKEN والحزمة %1$s والهدف Broadcast Receiver. استبدل TOKEN برمز الوصول الخاص بك.</string>
+    <string name="automation_guide_macrodroid_broadcast">بدون الإضافة: Connectivity → Send Intent مع الهدف Broadcast والإجراء %2$s والحزمة %1$s وextra token = TOKEN. استبدل TOKEN برمز الوصول الخاص بك.</string>
+    <string name="automation_guide_automate_broadcast">بدون الإضافة: كتلة Broadcast send مع الحزمة %1$s والإجراء %2$s وextras {\"token\": \"TOKEN\"}. استبدل TOKEN برمز الوصول الخاص بك.</string>
+    <string name="automation_guide_token">يخزّن تطبيق الأتمتة رمز الوصول، بما في ذلك النسخ الاحتياطية والملفات الشخصية المشتركة. بعد إنشاء رمز جديد، احفظ كل إجراء في KeepADB من جديد. إذا كان KeepADB قد ثُبّت للتو أو أُجبر على الإيقاف، فافتحه مرة واحدة أولًا.</string>
+    <string name="automation_guide_network">تظل حماية الشبكة سارية: لا يمكن للأتمتة تجاوز إعدادات «الحماية». إذا لم تسمح هذه الإعدادات بتشغيل Wifi-ADB على شبكة Wi-Fi الحالية، مثل شبكة غير موثوقة أو شبكة Wi-Fi مفتوحة مع إيقاف تلقائي، يفشل الطلب برمز rejected_network.</string>
+</resources>

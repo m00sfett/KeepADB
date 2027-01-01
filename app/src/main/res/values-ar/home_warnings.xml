@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">إخفاء</string>
+    <string name="home_warning_fixed_port_active_title">منفذ TCP ثابت غير مشفّر مفتوح</string>
+    <string name="home_warning_network_unknown_title">الشبكة الحالية غير معروفة</string>
+    <string name="home_warning_network_blocked_title">الشبكة الحالية محظورة</string>
+    <string name="home_warning_force_end">إنهاء</string>
+</resources>

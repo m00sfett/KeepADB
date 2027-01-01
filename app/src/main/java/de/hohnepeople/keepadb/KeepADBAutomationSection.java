@@ -24,6 +24,7 @@ final class KeepADBAutomationSection {
     }
 
     private final Activity activity;
+    private final Runnable onChanged;
     private final Switch toggle;
     private final View details;
     private final TextView tokenText;
@@ -33,8 +34,9 @@ final class KeepADBAutomationSection {
     private final Runnable rejectionListener = this::refresh;
     private AlertDialog activeDialog;
 
-    KeepADBAutomationSection(Activity activity, LinkOpener links) {
+    KeepADBAutomationSection(Activity activity, LinkOpener links, Runnable onChanged) {
         this.activity = activity;
+        this.onChanged = onChanged;
         toggle = activity.findViewById(R.id.settings_automation_toggle);
         KeepADBTouchGuard.guard(toggle);
         details = activity.findViewById(R.id.settings_automation_details);
@@ -51,6 +53,7 @@ final class KeepADBAutomationSection {
                 KeepADBAutomation.disable(activity);
                 revealed = false;
                 refresh();
+                onChanged.run();
             }
         });
         revealButton.setOnClickListener(v -> {
@@ -127,6 +130,7 @@ final class KeepADBAutomationSection {
                 .setPositiveButton(R.string.settings_automation_dialog_confirm, (d, which) -> {
                     KeepADBAutomation.enable(activity);
                     refresh();
+                    onChanged.run();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create());

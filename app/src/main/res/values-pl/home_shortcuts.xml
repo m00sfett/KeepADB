@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Skróty</string>
+    <string name="home_shortcuts_hint">Wybierz do trzech działań dla ekranu głównego.</string>
+    <string name="home_shortcuts_full">Wybrano trzy skróty. Wyłącz jeden, aby wybrać inny.</string>
+    <string name="home_shortcuts_restore">Przywróć domyślne skróty</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Przesuń %1$s w górę</string>
+    <string name="home_shortcuts_move_down">Przesuń %1$s w dół</string>
+    <string name="home_shortcuts_none">Brak skrótów</string>
+    <string name="home_shortcuts_empty">Na ekranie głównym nie ma skrótów.</string>
+    <string name="home_shortcuts_add">Dodaj działanie</string>
+    <string name="home_shortcut_pair_pc">Sparuj PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostyka</string>
+    <string name="home_shortcut_copy_command">Kopiuj polecenie</string>
+    <string name="home_shortcut_time_left">Zostało %1$s</string>
+    <string name="home_shortcut_unavailable">Niedostępne</string>
+    <string name="home_shortcut_open_spoken">Otwórz %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Minutnik: włącz Wifi-ADB na %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Minutnik: zostało %1$s. Otwórz stronę minutnika</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, niedostępne. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB potrzebuje najpierw uprawnienia systemowego. Nadaj je w Ustawieniach w sekcji Połączenie.</string>
+    <string name="home_shortcut_unreadable">Android na razie nie pozwala KeepADB odczytać stanu Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB jest wyłączone. Włącz je, aby skopiować polecenie.</string>
+    <string name="home_shortcut_copy_hidden">Adresy są ukryte. Pokaż je ikoną oka, aby skopiować polecenie.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB nie ma jeszcze adresu. Spróbuj ponownie za chwilę.</string>
+    <string name="settings_search_terms_shortcuts">skróty, szybkie działania, ulubione, przyciski, kolejność, sortuj</string>
+</resources>

@@ -23,10 +23,10 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
-/** #1036: copy buttons for the webhook URL and the last reported endpoint on the home screen. */
+/** #1036: copy buttons for the webhook URL and the last reported endpoint on the webhook page. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public class MainActivityWebhookCopyTest {
+public class SettingsWebhookCopyTest {
     private static final String URL = "http://100.111.111.21:50829/register/s20";
 
     @Rule
@@ -37,7 +37,7 @@ public class MainActivityWebhookCopyTest {
             new KeepADBRegisterClientResetRule();
 
     private Context context;
-    private ActivityController<MainActivity> controller;
+    private ActivityController<SettingsActivity> controller;
 
     @Before
     public void setUp() {
@@ -58,7 +58,7 @@ public class MainActivityWebhookCopyTest {
         KeepADBPreferences.setAppPrivacyEnabled(context, true);
         KeepADBPreferences.setRegisterWebhookUrl(context, URL);
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         String shown = ((TextView) activity.findViewById(R.id.webhook_url_value)).getText().toString();
         assertFalse("the screen stays masked: " + shown, shown.contains("100.111.111.21"));
@@ -83,7 +83,7 @@ public class MainActivityWebhookCopyTest {
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         WebhookReportPrefs.setWebhookReportSnapshot(context, URL, "192.168.178.24:45149",
                 WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS, true);
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         View copy = activity.findViewById(R.id.webhook_endpoint_copy);
         assertEquals("stored: " + WebhookReportPrefs.getWebhookLastReportedEndpoint(context),
@@ -102,7 +102,7 @@ public class MainActivityWebhookCopyTest {
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         WebhookReportPrefs.setWebhookReportSnapshot(context, URL, "192.168.178.24:45149",
                 WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS, true);
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         // A background report replaces the endpoint before the screen is redrawn.
         WebhookReportPrefs.setWebhookLastReportedEndpoint(context, "192.168.178.99:40000");
@@ -120,7 +120,7 @@ public class MainActivityWebhookCopyTest {
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         WebhookReportPrefs.setWebhookReportSnapshot(context, URL, "192.168.178.24:45149",
                 WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED, true);
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         assertEquals(View.GONE, activity.findViewById(R.id.webhook_endpoint_copy).getVisibility());
         String row = ((TextView) activity.findViewById(R.id.webhook_endpoint_value)).getText().toString();
@@ -140,7 +140,7 @@ public class MainActivityWebhookCopyTest {
     public void withoutAReportedEndpointOnlyTheUrlCanBeCopied() {
         KeepADBPreferences.setRegisterWebhookUrl(context, URL);
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         assertEquals(View.VISIBLE, activity.findViewById(R.id.webhook_url_copy).getVisibility());
         assertEquals("no icon next to none yet",
@@ -151,7 +151,7 @@ public class MainActivityWebhookCopyTest {
 
     @Test
     public void notSetUpShowsTheHintAndNoCopyButtons() {
-        MainActivity activity = start();
+        SettingsActivity activity = start();
 
         assertEquals(View.VISIBLE, activity.findViewById(R.id.webhook_status).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.webhook_status_details).getVisibility());
@@ -159,8 +159,9 @@ public class MainActivityWebhookCopyTest {
         assertFalse(activity.findViewById(R.id.webhook_endpoint_copy).isShown());
     }
 
-    private MainActivity start() {
-        controller = Robolectric.buildActivity(MainActivity.class).setup();
+    private SettingsActivity start() {
+        controller = Robolectric.buildActivity(SettingsActivity.class, SettingsActivity.entryIntent(
+                        RuntimeEnvironment.getApplication(), "webhook")).setup();
         return controller.get();
     }
 

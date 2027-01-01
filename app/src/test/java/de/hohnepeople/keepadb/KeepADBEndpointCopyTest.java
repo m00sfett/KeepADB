@@ -34,7 +34,7 @@ import org.robolectric.shadows.ShadowToast;
 
 /**
  * #951: tapping the endpoint copies exactly {@code adb connect <host>:<port>}; with "Hide in the
- * app" on the row shows the masked address, the clip holds the real one and is flagged sensitive;
+ * app" on the row shows the masked address and the first tap only shows the details (#1443);
  * the status notification had a "Copy" action until #1000 removed it; the tests below keep it gone.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -115,7 +115,7 @@ public class KeepADBEndpointCopyTest {
     }
 
     @Test
-    public void withHideInTheAppTheRowShowsTheMaskButTheClipHasTheRealValueAndIsSensitive()
+    public void withHideInTheAppTheRowShowsTheMaskAndCopiesOnlyOnceTheDetailsAreShown()
             throws Exception {
         KeepADBPreferences.setAppPrivacyEnabled(context, true);
         MainActivity activity = open();
@@ -124,6 +124,10 @@ public class KeepADBEndpointCopyTest {
 
         String shown = ((TextView) activity.findViewById(R.id.endpoint)).getText().toString();
         assertEquals("Port 40123 @ 192.*.*.*", shown);
+        activity.findViewById(R.id.endpoint_row).performClick();
+        assertNull("#1443: a hidden address is not copied", clipTextOrNull());
+        assertEquals("Port 40123 @ 192.0.2.10",
+                ((TextView) activity.findViewById(R.id.endpoint)).getText().toString());
         activity.findViewById(R.id.endpoint_row).performClick();
 
         ClipData clip = clip();

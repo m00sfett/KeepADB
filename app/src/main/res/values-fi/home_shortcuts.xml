@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Pikavalinnat</string>
+    <string name="home_shortcuts_hint">Valitse kotinäytölle enintään kolme toimintoa.</string>
+    <string name="home_shortcuts_full">Kolme pikavalintaa on valittuna. Poista yksi käytöstä, jos haluat valita toisen.</string>
+    <string name="home_shortcuts_restore">Palauta oletuspikavalinnat</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Siirrä %1$s ylös</string>
+    <string name="home_shortcuts_move_down">Siirrä %1$s alas</string>
+    <string name="home_shortcuts_none">Ei pikavalintoja</string>
+    <string name="home_shortcuts_empty">Kotinäytöllä ei ole pikavalintoja.</string>
+    <string name="home_shortcuts_add">Lisää toiminto</string>
+    <string name="home_shortcut_pair_pc">Yhdistä PC</string>
+    <string name="home_shortcut_diagnostics">Diagnoosi</string>
+    <string name="home_shortcut_copy_command">Kopioi komento</string>
+    <string name="home_shortcut_time_left">%1$s jäljellä</string>
+    <string name="home_shortcut_unavailable">Ei käytettävissä</string>
+    <string name="home_shortcut_open_spoken">Avaa %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Ajastin: ota Wifi-ADB käyttöön %1$s ajaksi</string>
+    <string name="home_shortcut_timer_running_spoken">Ajastin: %1$s jäljellä. Avaa ajastinsivu</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, ei käytettävissä. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB tarvitsee ensin järjestelmäluvan. Anna se Asetuksista kohdasta Yhteys.</string>
+    <string name="home_shortcut_unreadable">Android ei salli KeepADB:n lukea Wifi-ADB:n tilaa juuri nyt.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB on pois päältä. Ota se käyttöön, jos haluat kopioida komennon.</string>
+    <string name="home_shortcut_copy_hidden">Osoitteet on piilotettu. Näytä ne silmäkuvakkeella, jos haluat kopioida komennon.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB:llä ei ole vielä osoitetta. Yritä hetken kuluttua uudelleen.</string>
+    <string name="settings_search_terms_shortcuts">pikavalinnat, pikatoiminnot, suosikit, painikkeet, järjestys, järjestä</string>
+</resources>

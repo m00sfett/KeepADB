@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">引導式報告。如果需要，可以加入診斷資料。</string>
+    <string name="feedback_idea_summary">用你自己的話寫下想法、願望或稱讚。</string>
+    <string name="feedback_idea_title">分享一個想法</string>
+    <string name="feedback_idea_message">什麼能讓 KeepADB 對你更有用？一兩句話就夠了。\n\n「開啟意見回饋頁面」會複製你的文字並開啟網站。請在那裡貼上，並由你自己送出。KeepADB 不會加入裝置資訊。</string>
+    <string name="feedback_idea_label">你的想法或留言</string>
+    <string name="feedback_idea_share">分享文字</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">應用程式連線</string>
+    <string name="automation_guide_access_on">應用程式存取已開啟：本頁的「%1$s」開關。</string>
+    <string name="automation_guide_access_off">需要應用程式存取：本頁的「%1$s」開關。開關已關閉，因此 KeepADB 不會對其他應用程式做任何事。</string>
+    <string name="automation_guide_access_link">前往應用程式存取</string>
+    <string name="automation_guide_tasker">1. 在 Task 中點選 Add action → Plugin → %1$s。\n2. 開啟其設定，例如選擇「%2$s」，然後點選 %3$s。KeepADB 會自行加入存取權杖。\n3. 將動作逾時時間設為高於 None，否則 Tasker 無法取得結果變數。\n4. 若要讓設定檔跟隨 KeepADB：Add state → Plugin → %4$s。</string>
+    <string name="automation_guide_macrodroid">1. 在巨集中新增一個動作，然後從 Locale/Tasker 外掛程式中選擇 %1$s。\n2. 開啟其設定，例如選擇「%2$s」，然後點選 %3$s。KeepADB 會自行加入存取權杖。\n3. MacroDroid 沒有外掛程式條件，因此 KeepADB 只能作為動作使用。</string>
+    <string name="automation_guide_automate">1. 在流程中新增一個 Locale/Tasker 外掛程式動作區塊，然後選擇 %1$s。\n2. 開啟其設定，例如選擇「%2$s」，然後點選 %3$s。KeepADB 會自行加入存取權杖。\n3. 若要依狀態分支，請使用 Plug-in decision? 區塊並搭配 %4$s。</string>
+    <string name="automation_guide_tasker_broadcast">不使用外掛程式：Task → System → Send Intent，動作為 %2$s，額外資料 token:TOKEN，套件為 %1$s，目標為 Broadcast Receiver。請將 TOKEN 替換為你的存取權杖。</string>
+    <string name="automation_guide_macrodroid_broadcast">不使用外掛程式：Connectivity → Send Intent，目標為 Broadcast，動作為 %2$s，套件為 %1$s，額外資料 token = TOKEN。請將 TOKEN 替換為你的存取權杖。</string>
+    <string name="automation_guide_automate_broadcast">不使用外掛程式：Broadcast send 區塊，套件為 %1$s，動作為 %2$s，額外資料 {\"token\": \"TOKEN\"}。請將 TOKEN 替換為你的存取權杖。</string>
+    <string name="automation_guide_token">自動化應用程式會儲存存取權杖，包括在其備份與共用設定檔中。換成新權杖後，請重新儲存每個 KeepADB 動作。如果 KeepADB 剛安裝或被強制停止，請先開啟一次。</string>
+    <string name="automation_guide_network">網路保護仍然有效：自動化無法繞過你的「保護」設定。如果這些設定不允許在目前的 Wi-Fi 上使用 Wifi-ADB（例如不受信任的網路，或會自動關閉的開放 Wi-Fi），請求會以 rejected_network 失敗。</string>
+</resources>

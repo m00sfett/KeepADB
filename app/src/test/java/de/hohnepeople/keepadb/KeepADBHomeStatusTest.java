@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import de.hohnepeople.keepadb.KeepADBHomeStatus.Action;
 import de.hohnepeople.keepadb.KeepADBHomeStatus.Model;
 import de.hohnepeople.keepadb.KeepADBHomeStatus.Network;
+import de.hohnepeople.keepadb.KeepADBHomeStatus.Tone;
 import org.junit.Test;
 
 /**
@@ -70,26 +71,26 @@ public class KeepADBHomeStatusTest {
     }
 
     @Test
-    public void pausedOnAnUndecidedWifiLeadsToTheDecision() {
+    public void anUndecidedWifiBlocksTheStart() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
                         KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK, Network.UNDECIDED),
-                R.string.home_state_off, R.string.home_reason_untrusted,
-                R.string.status_off_keep_alive_blocked_untrusted, Action.DECIDE);
+                R.string.home_state_blocked, R.string.home_reason_untrusted,
+                R.string.status_off_keep_alive_blocked_untrusted, Action.NONE);
     }
 
     @Test
-    public void pausedOnABlockedWifiLeadsToTheNetworksList() {
+    public void aBlockedWifiBlocksTheStart() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
                         KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK, Network.BLOCKED),
-                R.string.home_state_off, R.string.home_reason_blocked,
-                R.string.status_off_keep_alive_blocked_by_user, Action.NETWORKS);
+                R.string.home_state_blocked, R.string.home_reason_blocked,
+                R.string.status_off_keep_alive_blocked_by_user, Action.NONE);
     }
 
     @Test
     public void pausedBecauseTheNetworkIsUnreadableOffersFix() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
                         KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE, Network.NONE),
-                R.string.home_state_off, R.string.home_reason_identity,
+                R.string.home_state_blocked, R.string.home_reason_identity,
                 R.string.status_off_keep_alive_blocked_identity_unavailable, Action.FIX);
     }
 
@@ -98,7 +99,7 @@ public class KeepADBHomeStatusTest {
     public void pausedBecauseTheWifiIsOpenOffersNoAction() {
         assertModel(KeepADBHomeStatus.of(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
                         KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK, Network.NONE),
-                R.string.home_state_off, R.string.home_reason_open_network,
+                R.string.home_state_blocked, R.string.home_reason_open_network,
                 R.string.status_off_keep_alive_blocked_open_network, Action.NONE);
     }
 
@@ -156,22 +157,22 @@ public class KeepADBHomeStatusTest {
     }
 
     @Test
-    public void onAtAnUndecidedWifiSaysKeepAliveStaysOffAndLeadsToTheDecision() {
+    public void onAtAnUndecidedWifiSaysKeepAliveStaysOff() {
         for (KeepADB.State state : new KeepADB.State[] {KeepADB.State.ENABLED_CONNECTED,
                 KeepADB.State.ENABLED_DISCONNECTED}) {
             assertModel(KeepADBHomeStatus.of(state, false, null, Network.UNDECIDED),
                     R.string.home_state_on, R.string.home_reason_stays_off_untrusted,
-                    R.string.status_on_network_untrusted, Action.DECIDE);
+                    R.string.status_on_network_untrusted, Action.NONE);
         }
     }
 
     @Test
-    public void onAtABlockedWifiSaysKeepAliveStaysOffAndLeadsToTheList() {
+    public void onAtABlockedWifiSaysKeepAliveStaysOff() {
         for (KeepADB.State state : new KeepADB.State[] {KeepADB.State.ENABLED_CONNECTED,
                 KeepADB.State.ENABLED_DISCONNECTED}) {
             assertModel(KeepADBHomeStatus.of(state, false, null, Network.BLOCKED),
                     R.string.home_state_on, R.string.home_reason_stays_off_blocked,
-                    R.string.status_on_network_blocked, Action.NETWORKS);
+                    R.string.status_on_network_blocked, Action.NONE);
         }
     }
 
@@ -215,13 +216,54 @@ public class KeepADBHomeStatusTest {
         KeepADBSessionEnd.Reason old = KeepADBSessionEnd.Reason.TIMER;
         assertModel(ended(KeepADB.State.OFF_KEEP_ALIVE_WAITING, false,
                         KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK, Network.BLOCKED, old),
-                R.string.home_state_off, R.string.home_reason_blocked,
-                R.string.status_off_keep_alive_blocked_by_user, Action.NETWORKS);
+                R.string.home_state_blocked, R.string.home_reason_blocked,
+                R.string.status_off_keep_alive_blocked_by_user, Action.NONE);
         assertModel(ended(KeepADB.State.OFF, true, null, Network.NONE, old),
                 R.string.status_pending, 0, 0, Action.NONE);
         assertModel(ended(KeepADB.State.PERMISSION_MISSING, false, null, Network.NONE, old),
                 R.string.home_state_setup, R.string.home_reason_permission, 0, Action.SETUP_ASSISTANT);
         assertModel(ended(KeepADB.State.ENABLED_CONNECTED, false, null, Network.NONE, old),
                 R.string.home_state_on, 0, 0, Action.NONE);
+    }
+
+    // ---- #1443: the tone, the Force mode and the warning about the current Wi-Fi ----
+
+    private static Model home(KeepADB.State state, Network network, boolean wifi, boolean force,
+            boolean networkWarning) {
+        return KeepADBHomeStatus.of(state, false, null, network, wifi, false, null, force, networkWarning);
+    }
+
+    @Test
+    public void onlyAVerifiedAddressWithoutAnyReservationIsGood() {
+        assertEquals(Tone.GOOD, of(KeepADB.State.ENABLED_CONNECTED).tone);
+        assertEquals(Tone.NEUTRAL, of(KeepADB.State.ENABLED_DISCONNECTED).tone);
+        assertEquals(Tone.NEUTRAL, of(KeepADB.State.OFF).tone);
+        assertEquals(Tone.NEUTRAL, of(KeepADB.State.PERMISSION_MISSING).tone);
+        for (KeepADB.State state : new KeepADB.State[] {KeepADB.State.ENABLED_CONNECTED,
+                KeepADB.State.ENABLED_DISCONNECTED}) {
+            assertEquals(Tone.WARN, home(state, Network.NONE, true, true, false).tone);
+            assertEquals(Tone.WARN, home(state, Network.NONE, true, false, true).tone);
+            assertEquals(Tone.WARN, home(state, Network.UNDECIDED, true, false, false).tone);
+        }
+    }
+
+    @Test
+    public void forceNamesThePausedProtectionOnlyWhileOn() {
+        assertEquals(R.string.home_state_on_force,
+                home(KeepADB.State.ENABLED_CONNECTED, Network.NONE, true, true, false).stateRes);
+        assertModel(home(KeepADB.State.ENABLED_DISCONNECTED, Network.NONE, false, true, false),
+                R.string.home_state_on_force, R.string.home_reason_no_wifi, 0, Action.NONE);
+        assertEquals(R.string.home_state_off,
+                home(KeepADB.State.OFF, Network.NONE, true, true, false).stateRes);
+    }
+
+    /** The warning says it already; what is left is the reason only this line has. */
+    @Test
+    public void theNetworkWarningReplacesTheReasonWhileOn() {
+        assertModel(home(KeepADB.State.ENABLED_CONNECTED, Network.BLOCKED, true, false, true),
+                R.string.home_state_on, 0, 0, Action.NONE);
+        assertModel(home(KeepADB.State.ENABLED_DISCONNECTED, Network.UNDECIDED, true, false, true),
+                R.string.home_state_on, R.string.home_reason_no_endpoint,
+                R.string.status_on_no_endpoint, Action.RESTART);
     }
 }

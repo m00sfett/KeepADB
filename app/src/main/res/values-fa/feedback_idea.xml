@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">یک گزارش راهنمایی‌شده. اگر بخواهید می‌توانید داده‌های تشخیصی اضافه کنید.</string>
+    <string name="feedback_idea_summary">ایده، آرزو یا تحسین، با کلمات خودتان.</string>
+    <string name="feedback_idea_title">یک ایده را به اشتراک بگذارید</string>
+    <string name="feedback_idea_message">چه چیزی KeepADB را برای شما بهتر می‌کند؟ یک یا دو جمله کافی است.\n\n«باز کردن صفحه بازخورد» متن شما را کپی می‌کند و وب‌سایت را باز می‌کند. آن را آنجا جای‌گذاری کنید و خودتان ارسال کنید. KeepADB هیچ جزئیات دستگاهی اضافه نمی‌کند.</string>
+    <string name="feedback_idea_label">ایده یا پیام شما</string>
+    <string name="feedback_idea_share">اشتراک‌گذاری متن</string>
+</resources>

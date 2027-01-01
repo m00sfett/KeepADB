@@ -9,14 +9,20 @@ paused card. Suppression therefore does not end an episode.
 
 `warnings_v1_state` stores schema 1, canonical observed and acknowledged signatures per card,
 and explicitly muted reasons. All display-state changes go through the same storage monitor.
-Confirming the X covers only the displayed snapshot, intersected with the causes that remain
+Tapping "Hide" in the open details (the X up to 1.18.0) covers only the displayed snapshot, intersected with the causes that remain
 active. When a cause goes away, its acknowledgement is removed without showing the other causes
 again. A later return is unacknowledged. Mutes are independent and persist while inactive. Reset
 removes only mutes and acknowledgements for those reasons. System and Force reasons are rejected at
 both mute boundaries.
 
+A missing grant, Force mode and a fixed port that failed to close can be neither muted nor
+dismissed (#1466). Versions up to 1.18.0 could store a dismissal for the first two; `observe()`
+clears it, and `force_dismissed_episode` is no longer read. Home shows every visible card;
+`HomeWarningSelection` orders them, and "all Wi-Fi networks" lifts the "less secure" card to the
+place behind Force mode.
+
 For each reason, an additive `reason_episode_<id>` token records its observed display episode.
-When it goes away and returns, the token changes. X, Undo, and mute feedback compare the displayed
+When it goes away and returns, the token changes. Hide, Undo, and mute feedback compare the displayed
 token with the current one; matching reason IDs alone is not enough. Feedback retains its tokens
 through rotation. The feedback bar goes away by itself after 10 seconds, or after the longer time
 Android recommends for the user's accessibility settings (#889); the card stays closed. An update adds missing tokens without deleting valid saved acknowledgements or
@@ -29,6 +35,17 @@ in a later process, and an unchanged warning stays silent after Android ended th
 token per reason at most. It never affects what is shown, acknowledged or muted, and it never
 creates `warnings_v1_state`, so the first-start checks see no new key. While the stored state is
 unusable, each reason is spoken once per process instead.
+
+Two rows of Home are no reasons (#1466): the open fixed TCP port and the current network being
+unknown or blocked (`KeepADBWarningState.Live`). `KeepADBHomeWarnings.live()` reads them at each
+observation. They can be neither muted nor dismissed and do not count in the header triangle. The
+network row needs a connected Wi-Fi and either Keep-Alive or Wifi-ADB switched on; a missing grant,
+an unreadable network and Force mode have their own warnings and silence it. The only thing stored
+is `live_announced_<id>`, set when a screen reader spoke the running episode and removed by the
+first observation without the cause. Older versions ignore it. Its value is a fresh random salt and
+the SHA-256 of that salt with the access point (or the Wi-Fi name, if only that is readable), or
+with the open port and its boot. Another unknown network is therefore spoken even when nothing
+observed the change, and the state never holds a network name or address in plain text.
 
 The system-warning cause reads only the permission and the existing guarded Settings value. It
 does not query an endpoint monitor while holding the display monitor; endpoint callbacks that run
@@ -60,7 +77,9 @@ triangle, Check, mute reversal, recreation, and Settings focus.
 
 ## Collapsed rows (#963)
 
-Each home warning and the Force panel is one compact row; a tap on the row opens its explanation.
+Each home warning and the Force panel is one compact row; its info control opens the explanation.
+A tap on the row does the same for touch, but only the info control is a button for TalkBack, a
+keyboard or a remote (#1466).
 Whether a warning is open is held in memory by `MainActivity` only: it is neither stored nor part
 of the display state above, survives the periodic refresh and a rotation (saved instance state),
 and is dropped when the warning is no longer shown, so one that closes, is muted or resolves and

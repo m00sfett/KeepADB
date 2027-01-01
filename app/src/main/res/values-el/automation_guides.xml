@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Σύνδεση εφαρμογής</string>
+    <string name="automation_guide_access_on">Η πρόσβαση εφαρμογών είναι ενεργή: ο διακόπτης «%1$s» σε αυτή τη σελίδα.</string>
+    <string name="automation_guide_access_off">Απαιτείται πρόσβαση εφαρμογών: ο διακόπτης «%1$s» σε αυτή τη σελίδα. Είναι ανενεργός, οπότε το KeepADB δεν κάνει τίποτα για άλλες εφαρμογές.</string>
+    <string name="automation_guide_access_link">Μετάβαση στην πρόσβαση εφαρμογών</string>
+    <string name="automation_guide_tasker">1. Σε μια Task, πατήστε Add action → Plugin → %1$s.\n2. Ανοίξτε τη διαμόρφωσή του, επιλέξτε για παράδειγμα «%2$s» και πατήστε %3$s. Το KeepADB προσθέτει μόνο του το διακριτικό πρόσβασης.\n3. Ορίστε το χρονικό όριο της ενέργειας πάνω από το None, αλλιώς το Tasker δεν λαμβάνει μεταβλητές αποτελέσματος.\n4. Για ένα προφίλ που ακολουθεί το KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Σε μια μακροεντολή, προσθέστε μια ενέργεια και επιλέξτε %1$s από τα plugin Locale/Tasker.\n2. Ανοίξτε τη διαμόρφωσή του, επιλέξτε για παράδειγμα «%2$s» και πατήστε %3$s. Το KeepADB προσθέτει μόνο του το διακριτικό πρόσβασης.\n3. Το MacroDroid δεν έχει συνθήκες plugin, οπότε το KeepADB μπορεί να χρησιμοποιηθεί μόνο ως ενέργεια.</string>
+    <string name="automation_guide_automate">1. Σε μια ροή, προσθέστε ένα μπλοκ ενέργειας του plugin Locale/Tasker και επιλέξτε %1$s.\n2. Ανοίξτε τη διαμόρφωσή του, επιλέξτε για παράδειγμα «%2$s» και πατήστε %3$s. Το KeepADB προσθέτει μόνο του το διακριτικό πρόσβασης.\n3. Για διακλάδωση ανάλογα με την κατάσταση, χρησιμοποιήστε το μπλοκ Plug-in decision? με %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Χωρίς το plugin: Task → System → Send Intent με ενέργεια %2$s, extra token:TOKEN, πακέτο %1$s, στόχο Broadcast Receiver. Αντικαταστήστε το TOKEN με το διακριτικό πρόσβασής σας.</string>
+    <string name="automation_guide_macrodroid_broadcast">Χωρίς το plugin: Connectivity → Send Intent με στόχο Broadcast, ενέργεια %2$s, πακέτο %1$s, extra token = TOKEN. Αντικαταστήστε το TOKEN με το διακριτικό πρόσβασής σας.</string>
+    <string name="automation_guide_automate_broadcast">Χωρίς το plugin: μπλοκ Broadcast send με πακέτο %1$s, ενέργεια %2$s, extras {\"token\": \"TOKEN\"}. Αντικαταστήστε το TOKEN με το διακριτικό πρόσβασής σας.</string>
+    <string name="automation_guide_token">Η εφαρμογή αυτοματισμού αποθηκεύει το διακριτικό πρόσβασης, τόσο στα αντίγραφα ασφαλείας της όσο και στα κοινόχρηστα προφίλ της. Μετά από νέο διακριτικό, αποθηκεύστε ξανά κάθε ενέργεια του KeepADB. Αν το KeepADB μόλις εγκαταστάθηκε ή διακόπηκε αναγκαστικά, ανοίξτε το πρώτα μία φορά.</string>
+    <string name="automation_guide_network">Η προστασία δικτύου εξακολουθεί να ισχύει: ο αυτοματισμός δεν μπορεί να παρακάμψει τις ρυθμίσεις Προστασίας. Αν αυτές δεν επιτρέπουν το Wifi-ADB στο τρέχον δίκτυο Wi-Fi, για παράδειγμα σε αναξιόπιστο δίκτυο ή ανοιχτό Wi-Fi με αυτόματη απενεργοποίηση, το αίτημα αποτυγχάνει με rejected_network.</string>
+</resources>

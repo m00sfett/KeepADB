@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Itago</string>
+    <string name="home_warning_fixed_port_active_title">Nakapirming port bukas, hindi naka-encrypt</string>
+    <string name="home_warning_network_unknown_title">Hindi kilalang kasalukuyang network</string>
+    <string name="home_warning_network_blocked_title">Naka-block ang kasalukuyang network</string>
+    <string name="home_warning_force_end">Tapusin</string>
+</resources>

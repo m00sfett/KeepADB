@@ -1,11 +1,13 @@
 package de.hohnepeople.keepadb;
 
 import android.app.Activity;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBUiKit;
@@ -23,32 +25,31 @@ final class HomeEndpointSection {
     private final Activity activity;
     private final Runnable refresh;
     private final View endpointRow;
-    private final View endpointCopyIcon;
+    private final ImageView endpointCopyIcon;
     private final TextView endpoint;
     /** #538: rows for verified transports beyond WLAN/LAN, filled by {@link #renderTransportOverview}. */
     private final ViewGroup transportOverviewPanel;
-    /** #1119: the one-time hint that pairings expire, below a shown endpoint. */
-    private final View pairingHintRow;
-    private final TextView pairingHint;
     private long listenerGeneration;
     private long transportOverviewGeneration;
     private boolean surfaceActive;
+    /** #538: whether the WLAN/LAN endpoint is the primary transport. */
+    private boolean wlanPrimary;
+    /** One instance, attached while there is an address and detached otherwise (#1048 review). */
+    private final View.OnClickListener onTap = v -> tapEndpoint();
     // #483: last discovered endpoint, unmasked. Display text is derived from it on every render.
     private String lastHost;
     private int lastPort;
     /**
-     * #951: a tap copies the newest endpoint (read when tapped), whatever the row showed. One
-     * instance, attached while there is something to copy and detached otherwise (#1048 review).
+     * #1443: names what a tap on an address does right now. One delegate for every row instead of
+     * one per render (#1048).
      */
-    private final View.OnClickListener copyEndpoint;
-    /** #1048: one click label delegate for every copy row instead of one per render. */
-    private final View.AccessibilityDelegate copyClickLabel = new View.AccessibilityDelegate() {
+    private final View.AccessibilityDelegate clickLabel = new View.AccessibilityDelegate() {
         @Override
         public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(host, info);
             info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
-                    AccessibilityNodeInfo.ACTION_CLICK,
-                    activity.getString(R.string.endpoint_copy_action)));
+                    AccessibilityNodeInfo.ACTION_CLICK, activity.getString(KeepADBPrivacy.isAppMasked(activity)
+                            ? R.string.home_reason_details_action : R.string.endpoint_copy_action)));
         }
     };
 
@@ -59,21 +60,6 @@ final class HomeEndpointSection {
         endpointCopyIcon = activity.findViewById(R.id.endpoint_copy_icon);
         endpoint = activity.findViewById(R.id.endpoint);
         transportOverviewPanel = activity.findViewById(R.id.transport_overview_panel);
-        pairingHintRow = activity.findViewById(R.id.pairing_hint_row);
-        pairingHint = activity.findViewById(R.id.pairing_hint);
-        // The same path as the "Connect a computer" button right below, so both open one dialog.
-        pairingHint.setOnClickListener(v -> activity.findViewById(R.id.connect_help).performClick());
-        activity.findViewById(R.id.pairing_hint_dismiss).setOnClickListener(v -> {
-            KeepADBPairingTimeout.dismissHint(activity);
-            renderPairingHint(true);
-            activity.findViewById(R.id.connect_help).requestFocus();
-        });
-        copyEndpoint = v -> {
-            if (lastHost != null) {
-                KeepADBEndpointText.copyAdbConnect(activity, lastHost,
-                        KeepADBFixedPortSurfaces.snapshot(activity).port(lastPort), "app");
-            }
-        };
     }
 
     /** The screen is in front: starts a new listener generation and returns it. */
@@ -138,58 +124,77 @@ final class HomeEndpointSection {
             // #791: without the system permission nothing is being searched.
             boolean searching = adbEnabledOrNull != null && adbEnabledOrNull
                     && KeepADB.getState(activity) != KeepADB.State.PERMISSION_MISSING;
-            endpoint.setText(searching
-                    ? activity.getString(R.string.endpoint_searching)
-                    : activity.getString(R.string.endpoint_unavailable));
+            setText(activity.getString(searching
+                    ? R.string.endpoint_searching : R.string.endpoint_unavailable));
             // #957: no address yet is a status, not a value: secondary color, normal size, and
             // nothing to copy (#951).
             endpoint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-            endpoint.setTextColor(activity.getColor(R.color.night_muted));
-            endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            clearCopy();
-            renderPairingHint(false);
+            endpoint.setTextColor(activity.getColor(R.color.ui_mut));
+            endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            clearTap();
+            describeEndpoint();
             return;
         }
         // #1069: while the fixed port is active it is the endpoint shown, with its status label.
         KeepADBFixedPortSurfaces.Snapshot fixedPort = KeepADBFixedPortSurfaces.snapshot(activity);
-        endpoint.setText(fixedPort.label(activity, KeepADBEndpointText.display(activity,
+        setText(fixedPort.label(activity, KeepADBEndpointText.display(activity,
                 KeepADBPrivacy.maskHostForDisplay(activity, lastHost), fixedPort.port(lastPort))));
         // #957: the address is what people came for: primary color and larger.
-        endpoint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        endpoint.setTextColor(activity.getColor(R.color.night_text));
+        endpoint.setTextDirection(View.TEXT_DIRECTION_LTR);
+        endpoint.setTextColor(activity.getColor(R.color.ui_ink));
         endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        bindCopy();
-        renderPairingHint(true);
+        bindTap();
+        describeEndpoint();
     }
 
-    /** #1119: shown with an endpoint, while the timeout is on and the hint was never closed. */
-    private void renderPairingHint(boolean endpointShown) {
-        Long timeout = KeepADBPairingTimeout.read(activity);
-        boolean show = endpointShown && KeepADBPairingTimeout.expires(timeout)
-                && !KeepADBPairingTimeout.isHintDismissed(activity);
-        pairingHintRow.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) {
-            pairingHint.setText(activity.getString(R.string.pairing_hint,
-                    KeepADBPairingTimeout.duration(activity.getResources(), timeout)));
-        }
+    /** The periodic refresh draws the same text again; that must not disturb a screen reader. */
+    private void setText(String text) {
+        if (!TextUtils.equals(endpoint.getText(), text)) endpoint.setText(text);
+    }
+
+    /** Whether an address is known and on the screen. */
+    boolean hasEndpoint() {
+        return lastHost != null;
     }
 
     /**
-     * #951: a tap on the row copies {@code adb connect <host>:<port>}. The real host is used
-     * whatever the row shows (a tap is an explicit action); {@code lastHost} is read when tapped,
-     * so a newer endpoint wins over the one the row was bound with.
+     * #951: a tap on the row copies {@code adb connect <host>:<port>}; {@code lastHost} is read when
+     * tapped, so a newer endpoint wins over the one the row was bound with.
      */
-    private void bindCopy() {
+    private void bindTap() {
+        endpointCopyIcon.setImageResource(tapIcon());
         endpointCopyIcon.setVisibility(View.VISIBLE);
         endpointRow.setMinimumHeight(dp(48));
         endpointRow.setClickable(true);
         endpointRow.setFocusable(true);
-        endpointRow.setOnClickListener(copyEndpoint);
+        endpointRow.setOnClickListener(onTap);
         // TalkBack announces the row as what a tap does through the click action's label.
-        endpointRow.setAccessibilityDelegate(copyClickLabel);
+        endpointRow.setAccessibilityDelegate(clickLabel);
     }
 
-    private void clearCopy() {
+    private void tapEndpoint() {
+        if (lastHost == null) return;
+        tap(lastHost, KeepADBFixedPortSurfaces.snapshot(activity).port(lastPort));
+    }
+
+    private int tapIcon() {
+        return KeepADBPrivacy.isAppMasked(activity) ? R.drawable.ic_privacy_eye : R.drawable.ic_copy;
+    }
+
+    /**
+     * #1443: an address hidden on this screen is never copied; the tap shows the details instead,
+     * like the eye in the title bar. Decided when tapped, not by what the row was bound with.
+     */
+    private void tap(String host, int port) {
+        if (KeepADBPrivacy.isAppMasked(activity)) {
+            KeepADBPrivacyToggle.apply(activity, KeepADBPrivacyToggle.ITEM_SCREEN);
+            refresh.run();
+        } else {
+            KeepADBEndpointText.copyAdbConnect(activity, host, port, "app");
+        }
+    }
+
+    private void clearTap() {
         endpointCopyIcon.setVisibility(View.GONE);
         endpointRow.setMinimumHeight(0);
         endpointRow.setOnClickListener(null);
@@ -237,7 +242,7 @@ final class HomeEndpointSection {
      */
     private void applyTransportOverview(KeepADBTransportOverview.Snapshot snapshot) {
         transportOverviewPanel.removeAllViews();
-        boolean wlanPrimary = false;
+        wlanPrimary = false;
         boolean debugBuild = KeepADBBuildFlags.isDebugBuild(activity);
         for (KeepADBTransportEndpoint transport : snapshot.transports) {
             if (transport.type == KeepADBTransportEndpoint.Type.WLAN_LAN) {
@@ -251,7 +256,7 @@ final class HomeEndpointSection {
         }
         transportOverviewPanel.setVisibility(
                 transportOverviewPanel.getChildCount() > 0 ? View.VISIBLE : View.GONE);
-        updateEndpointPrimaryAccessibility(wlanPrimary);
+        describeEndpoint();
     }
 
     /**
@@ -278,12 +283,11 @@ final class HomeEndpointSection {
         row.setMinHeight(dp(48));
         row.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         row.setCompoundDrawablePadding(dp(8));
-        row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_copy, 0);
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, tapIcon(), 0);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setOnClickListener(v -> KeepADBEndpointText.copyAdbConnect(activity, transport.host,
-                transport.port, "app"));
-        row.setAccessibilityDelegate(copyClickLabel);
+        row.setOnClickListener(v -> tap(transport.host, transport.port));
+        row.setAccessibilityDelegate(clickLabel);
         return row;
     }
 
@@ -293,17 +297,18 @@ final class HomeEndpointSection {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         row.setTypeface(android.graphics.Typeface.MONOSPACE);
         row.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        row.setTextColor(activity.getColor(R.color.night_muted));
-        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        row.setTextColor(activity.getColor(R.color.ui_mut));
+        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         row.setText(text);
         return row;
     }
 
     /**
      * #538: marks the WLAN/LAN endpoint text as the primary transport for screen readers without
-     * changing its visible text -- additive on top of whatever {@link #render()} already set.
+     * changing its visible text. Runs with every {@link #render()}, so it never names an address
+     * that the text hides by now.
      */
-    private void updateEndpointPrimaryAccessibility(boolean wlanPrimary) {
+    private void describeEndpoint() {
         if (wlanPrimary) {
             endpoint.setContentDescription(
                     activity.getString(R.string.transport_primary_accessibility_format, endpoint.getText()));

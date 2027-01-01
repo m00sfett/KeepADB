@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Keep-Alive switch and its line on Home; HomeKeepAliveSection draws it. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <Switch
+        android:id="@+id/keep_alive_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:fontFamily="sans-serif-condensed"
+        android:text="@string/keep_alive_toggle"
+        android:textColor="@color/text_yellow"
+        android:textDirection="locale"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/keep_alive_subtext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:textColor="@color/ui_mut"
+        android:textSize="14sp" />
+</merge>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">تقرير إرشادي. يمكنك إضافة بيانات التشخيص إن أردت.</string>
+    <string name="feedback_idea_summary">أفكار أو أمنيات أو إشادات بكلماتك الخاصة.</string>
+    <string name="feedback_idea_title">شارك فكرة</string>
+    <string name="feedback_idea_message">ما الذي يجعل KeepADB أفضل بالنسبة إليك؟ تكفي جملة أو جملتان.\n\n«فتح صفحة الملاحظات» ينسخ نصك ويفتح موقع الويب. الصقه هناك وأرسله بنفسك. لا يضيف KeepADB أي تفاصيل عن الجهاز.</string>
+    <string name="feedback_idea_label">فكرتك أو رسالتك</string>
+    <string name="feedback_idea_share">مشاركة النص</string>
+</resources>

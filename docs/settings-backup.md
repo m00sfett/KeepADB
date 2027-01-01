@@ -51,6 +51,7 @@ up in the file.
   on again on the new device to get a new token.
 - **The app language**: Android keeps it per app.
 - **The theme** (`app_theme`, #1464): it belongs to the device, like the language.
+- **The Home shortcuts** (`home_shortcuts`, #1465): they belong to the device, too.
 - **Widget settings**: they are keyed by widget ID, and a reinstall gives every widget a new ID,
   so they cannot be matched to the new widgets.
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Schnellzugriffe</string>
+    <string name="home_shortcuts_hint">Wähle bis zu drei Aktionen für die Startseite.</string>
+    <string name="home_shortcuts_full">Drei Schnellzugriffe sind gewählt. Schalte einen aus, um einen anderen zu wählen.</string>
+    <string name="home_shortcuts_restore">Standard-Schnellzugriffe wiederherstellen</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s nach oben verschieben</string>
+    <string name="home_shortcuts_move_down">%1$s nach unten verschieben</string>
+    <string name="home_shortcuts_none">Keine Schnellzugriffe</string>
+    <string name="home_shortcuts_empty">Auf der Startseite gibt es keine Schnellzugriffe.</string>
+    <string name="home_shortcuts_add">Aktion hinzufügen</string>
+    <string name="home_shortcut_pair_pc">PC koppeln</string>
+    <string name="home_shortcut_diagnostics">Diagnose</string>
+    <string name="home_shortcut_copy_command">Befehl kopieren</string>
+    <string name="home_shortcut_time_left">noch %1$s</string>
+    <string name="home_shortcut_unavailable">Nicht verfügbar</string>
+    <string name="home_shortcut_open_spoken">%1$s öffnen</string>
+    <string name="home_shortcut_timer_start_spoken">Timer: Wifi-ADB für %1$s einschalten</string>
+    <string name="home_shortcut_timer_running_spoken">Timer: noch %1$s. Timer-Seite öffnen</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, nicht verfügbar. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB braucht zuerst die Freigabe. Erteile sie in den Einstellungen unter Verbindung.</string>
+    <string name="home_shortcut_unreadable">Android erlaubt KeepADB im Moment nicht, den Wifi-ADB-Status zu lesen.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB ist aus. Schalte es ein, um den Befehl zu kopieren.</string>
+    <string name="home_shortcut_copy_hidden">Adressen sind ausgeblendet. Blende sie mit dem Augensymbol ein, um den Befehl zu kopieren.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB hat noch keine Adresse. Versuche es gleich noch einmal.</string>
+    <string name="settings_search_terms_shortcuts">Schnellzugriffe, Schnellaktionen, Favoriten, Schaltflächen, sortieren, Reihenfolge</string>
+</resources>

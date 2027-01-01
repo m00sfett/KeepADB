@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">快捷方式</string>
+    <string name="home_shortcuts_hint">为主屏幕选择最多三个操作。</string>
+    <string name="home_shortcuts_full">已选择三个快捷方式。关闭其中一个即可选择其他快捷方式。</string>
+    <string name="home_shortcuts_restore">恢复默认快捷方式</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">将 %1$s 上移</string>
+    <string name="home_shortcuts_move_down">将 %1$s 下移</string>
+    <string name="home_shortcuts_none">没有快捷方式</string>
+    <string name="home_shortcuts_empty">主屏幕上没有快捷方式。</string>
+    <string name="home_shortcuts_add">添加操作</string>
+    <string name="home_shortcut_pair_pc">配对电脑</string>
+    <string name="home_shortcut_diagnostics">诊断</string>
+    <string name="home_shortcut_copy_command">复制命令</string>
+    <string name="home_shortcut_time_left">剩余 %1$s</string>
+    <string name="home_shortcut_unavailable">不可用</string>
+    <string name="home_shortcut_open_spoken">打开 %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">定时器：为 %1$s 开启 Wifi-ADB</string>
+    <string name="home_shortcut_timer_running_spoken">定时器：剩余 %1$s。打开定时器页面</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s，不可用。%2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB 需要先获得系统权限。请在“设置”的“连接”中授予该权限。</string>
+    <string name="home_shortcut_unreadable">当前 Android 不允许 KeepADB 读取 Wifi-ADB 状态。</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB 已关闭。请开启后再复制命令。</string>
+    <string name="home_shortcut_copy_hidden">地址已隐藏。请点击眼睛图标显示地址后再复制命令。</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB 还没有地址。请稍后重试。</string>
+    <string name="settings_search_terms_shortcuts">快捷方式，快速操作，收藏，按钮，排序，顺序</string>
+</resources>
