@@ -638,4 +638,27 @@ public class MainActivityWarningInteractionTest {
         assertTrue("screen reader focus", triangle.isAccessibilityFocused());
         assertTrue(triangle.isInTouchMode());
     }
+
+    @Test public void detachedWarningDoesNotTakeFocusOnALaterWindowReturn() {
+        ActivityController<MainActivity> controller = open();
+        MainActivity activity = controller.get();
+        org.robolectric.shadows.ShadowAccessibilityManager manager = shadowOf(
+                activity.getSystemService(android.view.accessibility.AccessibilityManager.class));
+        manager.setEnabled(true);
+        manager.setTouchExplorationEnabled(true);
+        ViewGroup parent = activity.findViewById(android.R.id.content);
+        Button row = new Button(activity);
+        row.setText("Review");
+        parent.addView(row);
+        controller.windowFocusChanged(false);
+        ReviewTargetFocus.restoreAccessibility(row);
+        parent.removeView(row);
+        controller.windowFocusChanged(true);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        parent.addView(row);
+        controller.windowFocusChanged(false).windowFocusChanged(true);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue(row.isShown());
+        assertFalse(row.isAccessibilityFocused());
+    }
 }
