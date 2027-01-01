@@ -3,7 +3,6 @@ package de.hohnepeople.keepadb;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -11,7 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -74,10 +72,9 @@ public class OnboardingActivity extends Activity {
     private boolean upgradeNoticeShown;
     /** #1093: the Settings backup's import path, offered on the intro of the full assistant. */
     private KeepADBSettingsBackupController backupController;
-    private android.app.AlertDialog activeConnectHelpDialog;
-    private boolean followingEndpoint;
-    /** #1186: kept so stopFollowingEndpoint() clears only its own listener. */
-    private KeepADBEndpointCoordinator.EndpointListener endpointListener;
+
+    private OnboardingConnectHelp connectHelp;
+    private OnboardingBottomBar bottomBar;
 
     private TextView headerTitle;
     private TextView headerCounter;
@@ -185,7 +182,8 @@ public class OnboardingActivity extends Activity {
         secondaryButton.setOnClickListener(v -> onSecondary());
         nextButton.setOnClickListener(v -> goForward());
         KeepADBTouchGuard.guard(nextButton); // every step commits its choice here
-        arrangeBottomBar();
+        bottomBar = new OnboardingBottomBar(this, pageRoot);
+        connectHelp = new OnboardingConnectHelp(this);
 
         // An import rewrites the settings behind the assistant: every page is built again from the
         // stored values, so the imported ones are the baseline and a step commits only a change.
@@ -198,56 +196,14 @@ public class OnboardingActivity extends Activity {
         }
         showPage(single != null ? PAGE_INTRO : clampPage(page));
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
-            showConnectHelp();
+            connectHelp.show();
         }
-    }
-
-    /** #952: how to connect a new computer, from the last page; the dialog survives a rotation. */
-    private void showConnectHelp() {
-        if (activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing()) return;
-        android.app.AlertDialog help = KeepADBConnectHelp.show(this);
-        activeConnectHelpDialog = help;
-        help.setOnDismissListener(d -> {
-            if (activeConnectHelpDialog == d) activeConnectHelpDialog = null;
-            stopFollowingEndpoint();
-        });
-        followEndpoint();
-    }
-
-    /**
-     * #1081: while the help is open in front, a replaced or lost endpoint updates its connect
-     * command, as on the home screen. The coordinator has one listener slot; the home screen takes
-     * it on its own resume and gives it back on pause.
-     */
-    private void followEndpoint() {
-        if (activeConnectHelpDialog == null || followingEndpoint) return;
-        followingEndpoint = true;
-        endpointListener = new KeepADBEndpointCoordinator.EndpointListener() {
-                    @Override
-                    public void onEndpoint(String host, int port) {
-                        KeepADBEndpointCoordinator.postToMain(
-                                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
-                    }
-
-                    @Override
-                    public void onUnavailable() {
-                        KeepADBEndpointCoordinator.postToMain(
-                                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
-                    }
-                };
-        KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
-    }
-
-    private void stopFollowingEndpoint() {
-        if (!followingEndpoint) return;
-        followingEndpoint = false;
-        KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);
     }
 
     @Override
     protected void onPause() {
         KeepADBSelfPairService.stopObserving(summaryRefresh);
-        stopFollowingEndpoint();
+        connectHelp.stopFollowing();
         super.onPause();
     }
 
@@ -255,9 +211,7 @@ public class OnboardingActivity extends Activity {
     protected void onResume() {
         super.onResume();
         KeepADBWarningState.observe(this);
-        // #1066: the screen may hide addresses again; the open help must follow.
-        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
-        followEndpoint();
+        connectHelp.onResume();
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             KeepADBLocaleHelper.recreate(this);
             return;
@@ -278,8 +232,7 @@ public class OnboardingActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
-        activeConnectHelpDialog = null;
+        connectHelp.onDestroy();
         backupController.destroy();
         for (OnboardingStep step : steps) step.onDestroy();
         super.onDestroy();
@@ -308,8 +261,7 @@ public class OnboardingActivity extends Activity {
         backupController.saveState(outState);
         outState.putInt(STATE_PAGE, page);
         outState.putBoolean(STATE_PRIVACY_EXPANDED, privacyExpanded);
-        outState.putBoolean(STATE_CONNECT_HELP,
-                activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing());
+        outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
         // Only the page that is showing has a pending choice; a left page's is discarded (Back).
         OnboardingStep current = currentStep();
         if (current != null) current.saveState(outState);
@@ -464,54 +416,22 @@ public class OnboardingActivity extends Activity {
         }
         // #958: the general security advice, a static row. It used to be a card on the home
         // screen; everyone passes this page on a first start, including with "Later".
-        pageContent.addView(securityAdviceRow());
+        pageContent.addView(OnboardingRows.securityAdviceRow(this));
         // #904: the privacy switches sit here, before any step shows a network name or an
         // address, so the rest of the assistant respects them. #958: collapsed to one row that
         // opens in place. They write at once, like the buttons of the action steps; "Later" and
         // "Next" write nothing on top.
         addPrivacyRow();
         if (existing && !marked.isEmpty()) {
-            pageContent.addView(adviceRow(getString(R.string.onboarding_intro_less_secure)));
+            pageContent.addView(OnboardingRows.adviceRow(this,
+                    getString(R.string.onboarding_intro_less_secure)));
         }
-        pageContent.addView(importRow());
+        pageContent.addView(OnboardingRows.importRow(this, () -> backupController.startImport()));
         backButton.setVisibility(View.GONE);
         secondaryButton.setVisibility(View.VISIBLE);
         secondaryButton.setText(R.string.onboarding_later);
         nextButton.setText(R.string.onboarding_start);
-        applyBarOrder();
-    }
-
-    /** #1093: the optional "Import settings" action and what it restores; the intro only. */
-    private View importRow() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.VERTICAL);
-        Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        button.setId(R.id.onboarding_import_settings);
-        button.setText(R.string.settings_backup_import);
-        button.setAllCaps(false);
-        button.setMinHeight(dp(48));
-        button.setPadding(0, 0, dp(16), 0);
-        button.setTextColor(getColor(R.color.text_yellow));
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        button.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
-                android.graphics.Typeface.BOLD));
-        button.setOnClickListener(v -> backupController.startImport());
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonParams.gravity = Gravity.START;
-        row.addView(button, buttonParams);
-        TextView hint = new TextView(this);
-        hint.setId(R.id.onboarding_import_hint);
-        hint.setText(R.string.onboarding_import_hint);
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        hint.setTextColor(getColor(R.color.night_muted));
-        hint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        row.addView(hint);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        row.setLayoutParams(params);
-        return row;
+        bottomBar.applyOrder();
     }
 
     private void addPrivacyRow() {
@@ -539,7 +459,7 @@ public class OnboardingActivity extends Activity {
         secondaryButton.setVisibility(step.hasSkip() ? View.VISIBLE : View.GONE);
         secondaryButton.setText(R.string.onboarding_skip);
         nextButton.setText(R.string.onboarding_next);
-        applyBarOrder();
+        bottomBar.applyOrder();
     }
 
     private void showSingleStep() {
@@ -554,7 +474,7 @@ public class OnboardingActivity extends Activity {
         backButton.setVisibility(View.GONE);
         secondaryButton.setVisibility(View.GONE);
         nextButton.setText(R.string.onboarding_done);
-        applyBarOrder();
+        bottomBar.applyOrder();
     }
 
     private List<String> summaryValues() {
@@ -586,7 +506,10 @@ public class OnboardingActivity extends Activity {
                     getString(R.string.onboarding_permissions_title)));
         }
         for (int i = 0; i < steps.size(); i++) {
-            pageContent.addView(summaryRow(steps.get(i), i + 1));
+            OnboardingStep step = steps.get(i);
+            int stepPage = i + 1;
+            pageContent.addView(OnboardingRows.tapRow(this, getString(step.titleRes),
+                    step.summary(this), () -> showPage(stepPage)));
         }
         TextView hint = new TextView(this);
         hint.setText(R.string.onboarding_summary_hint);
@@ -620,7 +543,7 @@ public class OnboardingActivity extends Activity {
         help.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         help.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
                 android.graphics.Typeface.BOLD));
-        help.setOnClickListener(v -> showConnectHelp());
+        help.setOnClickListener(v -> connectHelp.show());
         LinearLayout.LayoutParams helpParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         helpParams.topMargin = dp(8);
@@ -629,125 +552,9 @@ public class OnboardingActivity extends Activity {
         backButton.setVisibility(View.VISIBLE);
         secondaryButton.setVisibility(View.GONE);
         nextButton.setText(R.string.onboarding_done);
-        applyBarOrder();
+        bottomBar.applyOrder();
     }
 
-    private View summaryRow(OnboardingStep step, int stepPage) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(R.drawable.bg_card_clickable);
-        row.setMinimumHeight(dp(72));
-        row.setPadding(dp(16), dp(8), dp(12), dp(8));
-        row.setClickable(true);
-        row.setFocusable(true);
-
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        TextView label = new TextView(this);
-        label.setText(step.titleRes);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        label.setTextColor(getColor(R.color.night_text));
-        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        label.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
-                android.graphics.Typeface.BOLD));
-        TextView value = new TextView(this);
-        String valueText = step.summary(this);
-        value.setText(valueText);
-        value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        value.setTextColor(getColor(R.color.night_muted));
-        value.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        texts.addView(label);
-        texts.addView(value);
-        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageView chevron = new ImageView(this);
-        chevron.setImageResource(R.drawable.ic_chevron_right);
-        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(chevron, new LinearLayout.LayoutParams(dp(24), dp(24)));
-
-        row.setContentDescription(getString(step.titleRes) + ", " + valueText);
-        row.setOnClickListener(v -> showPage(stepPage));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        row.setLayoutParams(params);
-        return row;
-    }
-
-    /**
-     * #958: the general security and network advice (the text of the former home card, unchanged)
-     * in the style of {@link #adviceRow}: a title above the text, no dismiss button. Paddings are
-     * a little tighter than the card's so the intro text, this row and the collapsed privacy row
-     * fit one phone screen.
-     */
-    private View securityAdviceRow() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.TOP);
-        row.setBackgroundResource(R.drawable.bg_panel_advice);
-        row.setPadding(dp(12), dp(12), dp(12), dp(12));
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_warning);
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(24), dp(24));
-        iconParams.setMarginEnd(dp(12));
-        row.addView(icon, iconParams);
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        TextView title = new TextView(this);
-        title.setId(R.id.onboarding_advice_title);
-        title.setText(R.string.advice_banner_title);
-        title.setAccessibilityHeading(true);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        title.setTextColor(getColor(R.color.title_yellow));
-        title.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        title.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
-                android.graphics.Typeface.BOLD));
-        texts.addView(title);
-        TextView body = new TextView(this);
-        body.setId(R.id.onboarding_advice_text);
-        body.setText(R.string.advice_banner_text);
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        body.setTextColor(getColor(R.color.night_text));
-        body.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        body.setLineSpacing(dp(3), 1f);
-        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bodyParams.topMargin = dp(4);
-        texts.addView(body, bodyParams);
-        row.addView(texts, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        row.setLayoutParams(params);
-        return row;
-    }
-
-    private View adviceRow(String text) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(R.drawable.bg_panel_advice);
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_warning);
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(24), dp(24));
-        iconParams.setMarginEnd(dp(12));
-        row.addView(icon, iconParams);
-        TextView label = new TextView(this);
-        label.setText(text);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        label.setTextColor(getColor(R.color.night_text));
-        label.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(16);
-        row.setLayoutParams(params);
-        return row;
-    }
 
     private void buildProgress(int count, int current) {
         progress.setVisibility(View.VISIBLE);
@@ -771,92 +578,6 @@ public class OnboardingActivity extends Activity {
         pageRoot.setAccessibilityPaneTitle(title);
         View target = pageTitle.getVisibility() == View.VISIBLE ? pageTitle : headerTitle;
         target.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
-    }
-
-    // ---- Bottom bar -------------------------------------------------------------------------------
-
-    /**
-     * Side by side on a normal display; stacked, full width, "Next" on top, when the display is
-     * narrower than 360dp or the font is scaled to 1.3 or more (UX concept 7.3): three buttons in
-     * a row would cut their labels.
-     */
-    private boolean stackedBar;
-    /** #1335: the bar scrolls as the end of the page instead of being pinned below it. */
-    private boolean barInPage;
-
-    private void arrangeBottomBar() {
-        Configuration config = getResources().getConfiguration();
-        stackedBar = config.screenWidthDp < 360 || config.fontScale >= 1.3f;
-        // Below 480dp (compact height) the header and a pinned stacked bar leave no room to read.
-        barInPage = stackedBar && config.screenHeightDp < 480;
-        if (barInPage) {
-            View bar = findViewById(R.id.onboarding_bottom_bar);
-            ((ViewGroup) bar.getParent()).removeView(bar);
-            pageRoot.addView(bar);
-            findViewById(R.id.onboarding_bar_divider).setVisibility(View.GONE);
-        }
-    }
-
-    private void applyBarOrder() {
-        LinearLayout bar = findViewById(R.id.onboarding_bottom_bar);
-        View spacer = findViewById(R.id.onboarding_bar_spacer);
-        // The buttons may sit in the pair row of an earlier arrangement; free them first.
-        for (Button button : new Button[] {backButton, secondaryButton, nextButton}) {
-            if (button.getParent() instanceof ViewGroup) {
-                ((ViewGroup) button.getParent()).removeView(button);
-            }
-        }
-        bar.removeAllViews();
-        int barPadding = stackedBar ? dp(12) : dp(16);
-        // In the page, its own padding already keeps the buttons off the other three edges.
-        if (barInPage) bar.setPadding(0, barPadding, 0, 0);
-        else bar.setPadding(barPadding, barPadding, barPadding, barPadding);
-        if (stackedBar) {
-            bar.setOrientation(LinearLayout.VERTICAL);
-            addStacked(bar, nextButton, false);
-            if (secondaryButton.getVisibility() == View.VISIBLE
-                    && backButton.getVisibility() == View.VISIBLE) {
-                // #791: "Skip" and "Back" share one row, so the bar takes two rows, not three
-                // (at 200 % on 320 dp three full-width buttons filled 40 % of the screen).
-                LinearLayout pair = new LinearLayout(this);
-                pair.setOrientation(LinearLayout.HORIZONTAL);
-                pair.addView(backButton, new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-                LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                second.setMarginStart(dp(8));
-                pair.addView(secondaryButton, second);
-                LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                row.topMargin = dp(8);
-                bar.addView(pair, row);
-            } else {
-                addStacked(bar, secondaryButton, true);
-                addStacked(bar, backButton, true);
-            }
-        } else {
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            for (Button button : new Button[] {backButton, secondaryButton, nextButton}) {
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (button == nextButton && secondaryButton.getVisibility() == View.VISIBLE) {
-                    params.setMarginStart(dp(8));
-                }
-                if (button == backButton) {
-                    bar.addView(button, params);
-                    bar.addView(spacer, new LinearLayout.LayoutParams(0, 0, 1f));
-                } else {
-                    bar.addView(button, params);
-                }
-            }
-        }
-    }
-
-    private void addStacked(LinearLayout bar, Button button, boolean gapAbove) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (gapAbove) params.topMargin = dp(8);
-        bar.addView(button, params);
     }
 
     private int dp(int value) {
