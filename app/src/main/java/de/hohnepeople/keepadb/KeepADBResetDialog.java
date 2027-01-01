@@ -45,7 +45,7 @@ final class KeepADBResetDialog {
     private boolean cancelling;
     /** #1308: keep showing the computer/USB fallback after a failure or a cancelled run. */
     private boolean showComputerFallback;
-    /** In-memory flag: an active run was seen while this dialog was open. */
+    /** In-memory flag: an active revocation run was seen while this dialog was open. */
     private boolean observedActiveRun;
 
     KeepADBResetDialog(Activity activity) {
@@ -170,12 +170,12 @@ final class KeepADBResetDialog {
             return;
         }
         if (status.isActive()) {
-            observedActiveRun = true;
+            observedActiveRun = !status.port;
         } else if (observedActiveRun && status.phase == Phase.IDLE) {
             observedActiveRun = false;
             showComputerFallback = true;
         }
-        if (status.phase == Phase.FAILED) {
+        if (status.phase == Phase.FAILED && !status.left.isEmpty()) {
             showComputerFallback = true;
         }
         content.removeAllViews();

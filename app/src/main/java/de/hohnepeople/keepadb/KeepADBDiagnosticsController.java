@@ -11,6 +11,11 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.Spanned;
 import android.widget.CheckBox;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import java.util.ArrayList;
+import java.util.Collections;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -53,6 +58,9 @@ final class KeepADBDiagnosticsController {
     static final String STATE_ISSUE_REPORT_SHOWING = "settings_issue_report_showing";
     static final String STATE_ISSUE_REPORT_DRAFT = "settings_issue_report_draft";
     static final String STATE_ISSUE_REPORT_TYPE = "settings_issue_report_type";
+    private static final String STATE_SELECTION_START = "issue_report_selection_start";
+    private static final String STATE_SELECTION_END = "issue_report_selection_end";
+    private static final String STATE_FOCUS_PATH = "issue_report_focus_path";
     private static final String[] ISSUE_TYPES = {"bug", "translation", "suggestion", "other"};
     static final String STATE_ISSUE_REPORT_DIAGNOSTICS = "settings_issue_report_diagnostics";
     private static final String STATE_ISSUE_REPORT_SECTION_START =
@@ -104,6 +112,19 @@ final class KeepADBDiagnosticsController {
         markDiagnostics(activeIssueReportPreview,
                 savedInstanceState.getInt(STATE_ISSUE_REPORT_SECTION_START, -1),
                 savedInstanceState.getInt(STATE_ISSUE_REPORT_SECTION_END, -1));
+        int start = savedInstanceState.getInt(STATE_SELECTION_START, -1);
+        int end = savedInstanceState.getInt(STATE_SELECTION_END, -1);
+        if (start >= 0 && end >= 0 && start <= activeIssueReportPreview.length()
+                && end <= activeIssueReportPreview.length()) {
+            activeIssueReportPreview.setSelection(start, end);
+        }
+        ArrayList<Integer> focusPath = savedInstanceState.getIntegerArrayList(STATE_FOCUS_PATH);
+        AlertDialog restoredDialog = activeIssueReportDialog;
+        restoredDialog.getWindow().getDecorView().post(() -> {
+            if (activeIssueReportDialog == restoredDialog && restoredDialog.isShowing()) {
+                restoreFocus(focusPath);
+            }
+        });
     }
 
     /** Call from {@code SettingsActivity#onSaveInstanceState}. */
@@ -115,11 +136,15 @@ final class KeepADBDiagnosticsController {
                             ? activeIssueReportPreview.getText().toString() : "");
             outState.putString(STATE_ISSUE_REPORT_SECTION, diagnosticsSection);
             if (activeIssueReportPreview != null) {
+                outState.putInt(STATE_SELECTION_START, activeIssueReportPreview.getSelectionStart());
+                outState.putInt(STATE_SELECTION_END, activeIssueReportPreview.getSelectionEnd());
                 Editable text = activeIssueReportPreview.getText();
                 outState.putInt(STATE_ISSUE_REPORT_SECTION_START,
                         text.getSpanStart(DIAGNOSTICS_MARK));
                 outState.putInt(STATE_ISSUE_REPORT_SECTION_END, text.getSpanEnd(DIAGNOSTICS_MARK));
             }
+            ArrayList<Integer> focusPath = focusPath();
+            if (focusPath != null) outState.putIntegerArrayList(STATE_FOCUS_PATH, focusPath);
             outState.putString(STATE_ISSUE_REPORT_TYPE, selectedIssueType());
             outState.putBoolean(STATE_ISSUE_REPORT_DIAGNOSTICS,
                     activeIssueReportDiagnostics != null && activeIssueReportDiagnostics.isChecked());
@@ -141,6 +166,38 @@ final class KeepADBDiagnosticsController {
 
     AlertDialog getActiveIssueReportDialog() {
         return activeIssueReportDialog;
+    }
+
+    private ArrayList<Integer> focusPath() {
+        View root = activeIssueReportDialog.getWindow().getDecorView();
+        View view = root.findFocus();
+        if (view == null) return null;
+        ArrayList<Integer> path = new ArrayList<>();
+        while (view != root) {
+            ViewParent parent = view.getParent();
+            if (!(parent instanceof ViewGroup)) return null;
+            path.add(((ViewGroup) parent).indexOfChild(view));
+            view = (View) parent;
+        }
+        Collections.reverse(path);
+        return path;
+    }
+
+    private void restoreFocus(ArrayList<Integer> path) {
+        if (path == null) return;
+        View view = activeIssueReportDialog.getWindow().getDecorView();
+        for (int index : path) {
+            if (!(view instanceof ViewGroup) || index < 0
+                    || index >= ((ViewGroup) view).getChildCount()) return;
+            view = ((ViewGroup) view).getChildAt(index);
+        }
+        view.requestFocusFromTouch();
+    }
+
+    View contextReportButton(int hint) {
+        return OnboardingActionSteps.button(activity,
+                activity.getString(R.string.settings_issue_report_button), false,
+                v -> showContextReport(hint));
     }
 
     private void shareDiagnostics() {

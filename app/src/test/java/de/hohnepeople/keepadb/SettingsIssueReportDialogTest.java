@@ -602,6 +602,39 @@ public class SettingsIssueReportDialogTest {
         controller.pause().stop().destroy();
     }
 
+    @Test
+    public void rotationRestoresDraftSelectionAndFocus() {
+        ActivityController<SettingsActivity> controller = start();
+        AlertDialog dialog = openIssueDialog(controller.get());
+        EditText draft = preview(dialog);
+        draft.requestFocus();
+        draft.setSelection(2, 8);
+        controller = rotate(controller);
+        dialog = controller.get().getActiveIssueReportDialog();
+        assertEquals(2, preview(dialog).getSelectionStart());
+        assertEquals(8, preview(dialog).getSelectionEnd());
+        assertTrue(preview(dialog).hasFocus());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void rotationRestoresCheckboxFocusAndDiagnosticsOptIn() {
+        ActivityController<SettingsActivity> controller = start();
+        AlertDialog dialog = openIssueDialog(controller.get());
+        checkBox(dialog).performClick();
+        checkBox(dialog).requestFocusFromTouch();
+        assertTrue(checkBox(dialog).hasFocus());
+        String draft = preview(dialog).getText().toString();
+        controller = rotate(controller);
+        dialog = controller.get().getActiveIssueReportDialog();
+        assertTrue(checkBox(dialog).isChecked());
+        assertTrue(checkBox(dialog).hasFocus());
+        assertEquals(draft, preview(dialog).getText().toString());
+        checkBox(dialog).performClick();
+        assertEquals(0, count(preview(dialog).getText().toString(), sectionTitle()));
+        controller.pause().stop().destroy();
+    }
+
     // --- restore: the saved draft, the box before the listener --------------------------------
 
     @Test

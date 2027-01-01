@@ -1039,6 +1039,45 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void successfulPortOnlyResetWithRefusedDataDeletionDoesNotReportRevocation() {
+        openFixedPort(true);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        AlertDialog dialog = openDialog(open(null));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+        assertNull(asked);
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        Bundle saved = new Bundle();
+        activities.get(0).saveInstanceState(saved);
+        dialog = open(saved).getActiveResetAppDialog();
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+    }
+
+    @Test
+    public void rotatingDuringPortOnlyResetDoesNotReportRevocation() {
+        openFixedPort(true);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        AlertDialog dialog = openDialog(open(null));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        Bundle saved = new Bundle();
+        activities.get(0).saveInstanceState(saved);
+        activities.remove(0).pause().stop().destroy();
+        dialog = open(saved).getActiveResetAppDialog();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+        assertNull(asked);
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+    }
+
+    @Test
     public void theDefaultResetClosesTheFixedPortFirstWithoutAnyCommand() {
         openFixedPort(true);
         AlertDialog dialog = openDialog(open(null));

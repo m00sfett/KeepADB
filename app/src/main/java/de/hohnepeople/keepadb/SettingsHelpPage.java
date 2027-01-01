@@ -101,9 +101,8 @@ final class SettingsHelpPage extends SettingsPage {
             LinearLayout body = new LinearLayout(activity);
             body.setOrientation(LinearLayout.VERTICAL);
             body.addView(OnboardingActionSteps.body(activity, activity.getString(TIPS[i])));
-            View report = OnboardingActionSteps.button(activity,
-                    activity.getString(R.string.settings_issue_report_button), false,
-                    v -> showContextReport(KeepADBContextReport.hint(REASONS[index])));
+            View report = diagnosticsController.contextReportButton(
+                    KeepADBContextReport.hint(REASONS[index]));
             report.setTag("troubleshoot-report:" + REASONS[i]);
             body.addView(report);
             panel.addView(body);
