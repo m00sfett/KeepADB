@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_state_on_force">قيد التشغيل · الحماية متوقفة مؤقتًا</string>
+    <string name="home_state_blocked">البدء محظور</string>
+</resources>

@@ -142,6 +142,7 @@ public class SettingsOverviewTest {
         assertEquals("Profile switches, 0 of 3 set up", spoken(activity, "profiles"));
         assertEquals("Automation, Off", spoken(activity, "automation"));
         assertEquals("Webhook, Not set up", spoken(activity, "webhook"));
+        assertEquals("Home screen, Timer · Protection · Pair a PC", spoken(activity, "home"));
         assertEquals("Notifications, On", spoken(activity, "notifications"));
         assertEquals("Privacy, 0 of 4 on", spoken(activity, "privacy"));
         assertEquals("Diagnostics & Maintenance, Wifi-ADB is off", spoken(activity, "diagnostics"));

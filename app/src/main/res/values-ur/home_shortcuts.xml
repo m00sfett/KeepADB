@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">شارٹ کٹس</string>
+    <string name="home_shortcuts_hint">ہوم اسکرین کے لیے زیادہ سے زیادہ تین کارروائیاں منتخب کریں۔</string>
+    <string name="home_shortcuts_full">تین شارٹ کٹ منتخب ہو چکے ہیں۔ کوئی اور منتخب کرنے کے لیے ایک بند کریں۔</string>
+    <string name="home_shortcuts_restore">ڈیفالٹ شارٹ کٹس بحال کریں</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s کو اوپر منتقل کریں</string>
+    <string name="home_shortcuts_move_down">%1$s کو نیچے منتقل کریں</string>
+    <string name="home_shortcuts_none">کوئی شارٹ کٹ نہیں</string>
+    <string name="home_shortcuts_empty">ہوم اسکرین پر کوئی شارٹ کٹ نہیں ہے۔</string>
+    <string name="home_shortcuts_add">کارروائی شامل کریں</string>
+    <string name="home_shortcut_pair_pc">PC کو جوڑیں</string>
+    <string name="home_shortcut_diagnostics">تشخیص</string>
+    <string name="home_shortcut_copy_command">کمانڈ کاپی کریں</string>
+    <string name="home_shortcut_time_left">%1$s باقی</string>
+    <string name="home_shortcut_unavailable">دستیاب نہیں</string>
+    <string name="home_shortcut_open_spoken">%1$s کھولیں</string>
+    <string name="home_shortcut_timer_start_spoken">ٹائمر: %1$s کے لیے Wifi-ADB آن کریں</string>
+    <string name="home_shortcut_timer_running_spoken">ٹائمر: %1$s باقی ہے۔ ٹائمر کا صفحہ کھولیں</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s، دستیاب نہیں۔ %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB کو پہلے سسٹم کی اجازت درکار ہے۔ اسے ترتیبات میں کنکشن کے تحت دیں۔</string>
+    <string name="home_shortcut_unreadable">Android اس وقت KeepADB کو Wifi-ADB کی حالت پڑھنے کی اجازت نہیں دیتا۔</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB بند ہے۔ کمانڈ کاپی کرنے کے لیے اسے آن کریں۔</string>
+    <string name="home_shortcut_copy_hidden">پتے چھپے ہوئے ہیں۔ کمانڈ کاپی کرنے کے لیے آنکھ کے آئیکن سے انہیں دکھائیں۔</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB کا ابھی کوئی پتا نہیں ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
+    <string name="settings_search_terms_shortcuts">شارٹ کٹس، فوری کارروائیاں، پسندیدہ، بٹن، ترتیب، ترتیب دیں</string>
+</resources>

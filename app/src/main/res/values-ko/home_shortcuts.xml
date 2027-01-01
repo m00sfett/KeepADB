@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">바로 가기</string>
+    <string name="home_shortcuts_hint">홈 화면에 표시할 작업을 최대 세 개까지 선택하세요.</string>
+    <string name="home_shortcuts_full">바로 가기 세 개가 선택되었습니다. 다른 항목을 선택하려면 하나를 끄세요.</string>
+    <string name="home_shortcuts_restore">기본 바로 가기 복원</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s 위로 이동</string>
+    <string name="home_shortcuts_move_down">%1$s 아래로 이동</string>
+    <string name="home_shortcuts_none">바로 가기 없음</string>
+    <string name="home_shortcuts_empty">홈 화면에 바로 가기가 없습니다.</string>
+    <string name="home_shortcuts_add">작업 추가</string>
+    <string name="home_shortcut_pair_pc">PC 페어링</string>
+    <string name="home_shortcut_diagnostics">진단</string>
+    <string name="home_shortcut_copy_command">명령 복사</string>
+    <string name="home_shortcut_time_left">%1$s 남음</string>
+    <string name="home_shortcut_unavailable">사용할 수 없음</string>
+    <string name="home_shortcut_open_spoken">%1$s 열기</string>
+    <string name="home_shortcut_timer_start_spoken">타이머: %1$s 동안 Wifi-ADB 켜기</string>
+    <string name="home_shortcut_timer_running_spoken">타이머: %1$s 남음. 타이머 페이지 열기</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, 사용할 수 없습니다. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB에는 먼저 시스템 권한이 필요합니다. 설정의 연결에서 권한을 허용하세요.</string>
+    <string name="home_shortcut_unreadable">지금은 Android가 KeepADB의 Wifi-ADB 상태 읽기를 허용하지 않습니다.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB가 꺼져 있습니다. 명령을 복사하려면 켜세요.</string>
+    <string name="home_shortcut_copy_hidden">주소가 숨겨져 있습니다. 명령을 복사하려면 눈 아이콘으로 주소를 표시하세요.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB에 아직 주소가 없습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="settings_search_terms_shortcuts">바로 가기, 빠른 작업, 즐겨찾기, 버튼, 순서, 정렬</string>
+</resources>

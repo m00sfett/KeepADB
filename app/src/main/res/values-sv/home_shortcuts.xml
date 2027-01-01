@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Genvägar</string>
+    <string name="home_shortcuts_hint">Välj upp till tre åtgärder för startskärmen.</string>
+    <string name="home_shortcuts_full">Tre genvägar är valda. Stäng av en för att välja en annan.</string>
+    <string name="home_shortcuts_restore">Återställ standardgenvägar</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Flytta %1$s uppåt</string>
+    <string name="home_shortcuts_move_down">Flytta %1$s nedåt</string>
+    <string name="home_shortcuts_none">Inga genvägar</string>
+    <string name="home_shortcuts_empty">Det finns inga genvägar på startskärmen.</string>
+    <string name="home_shortcuts_add">Lägg till åtgärd</string>
+    <string name="home_shortcut_pair_pc">Para ihop PC</string>
+    <string name="home_shortcut_diagnostics">Diagnos</string>
+    <string name="home_shortcut_copy_command">Kopiera kommando</string>
+    <string name="home_shortcut_time_left">%1$s kvar</string>
+    <string name="home_shortcut_unavailable">Inte tillgänglig</string>
+    <string name="home_shortcut_open_spoken">Öppna %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Timer: aktivera Wifi-ADB i %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Timer: %1$s kvar. Öppna timersidan</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, inte tillgänglig. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB behöver systembehörigheten först. Ge den i Inställningar under Anslutning.</string>
+    <string name="home_shortcut_unreadable">Android tillåter just nu inte KeepADB att läsa Wifi-ADB-statusen.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB är av. Slå på det för att kopiera kommandot.</string>
+    <string name="home_shortcut_copy_hidden">Adresserna är dolda. Visa dem med ögonikonen för att kopiera kommandot.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB har ingen adress än. Försök igen om en stund.</string>
+    <string name="settings_search_terms_shortcuts">genvägar, snabbåtgärder, favoriter, knappar, ordning, sortera</string>
+</resources>

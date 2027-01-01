@@ -72,7 +72,8 @@ public class MainActivityHomeStatusLayoutTest {
                 "status_reason_info", "status_action", "endpoint_row", "endpoint"}) {
             assertTrue(id, xml.contains("android:id=\"@+id/" + id + "\""));
         }
-        assertTrue("a real Button", xml.contains("<Button\n        android:id=\"@+id/status_action\""));
+        assertTrue("a real Button", xml.replaceAll("\\s+", " ")
+                .contains("<Button android:id=\"@+id/status_action\""));
         assertTrue("the primary button look of the warning rows",
                 xml.contains("style=\"@style/Widget.KeepADB.Button.Primary\""));
         assertFalse("no card background on a text", xml.contains("bg_card_clickable"));

@@ -3,7 +3,6 @@ package de.hohnepeople.keepadb;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.Intent;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -57,15 +56,19 @@ final class HomeStatusController {
         activeDetailsDialog = null;
     }
 
-    /** Reads the model for {@code appState} and draws it. */
-    void render(KeepADB.State appState, boolean configured) {
-        render(resolve(activity, appState, configured));
+    /**
+     * Reads the model for {@code appState} and draws it.
+     *
+     * @param networkWarning whether the warning about the current Wi-Fi is shown above (#1443)
+     */
+    void render(KeepADB.State appState, boolean configured, boolean networkWarning) {
+        render(resolve(activity, appState, configured, networkWarning));
     }
 
-    /** The status Home shows right now. */
+    /** The status right now, for screens without the warnings of Home. */
     static KeepADBHomeStatus.Model current(Context context) {
         KeepADB.State state = KeepADB.getState(context);
-        return resolve(context, state, state != KeepADB.State.PERMISSION_MISSING);
+        return resolve(context, state, state != KeepADB.State.PERMISSION_MISSING, false);
     }
 
     /**
@@ -73,7 +76,8 @@ final class HomeStatusController {
      * mapping itself is pure. The reads happen only where they matter, as before.
      */
     private static KeepADBHomeStatus.Model resolve(Context context, KeepADB.State appState,
-                                                   boolean configured) {
+                                                   boolean configured,
+                                                   boolean networkWarning) {
         boolean pending = configured && KeepADB.isTogglePending();
         KeepAliveWaitingDetail waiting = null;
         KeepADBSessionEnd.Reason ended = null;
@@ -107,7 +111,8 @@ final class HomeStatusController {
             ended = KeepADBSessionEnd.get(context);
         }
         return KeepADBHomeStatus.of(appState, pending, waiting, network,
-                KeepADBService.isWifiConnected(context), KeepADB.systemRestartsWifiAdb(), ended);
+                KeepADBService.isWifiConnected(context), KeepADB.systemRestartsWifiAdb(), ended,
+                KeepADBForceMode.isActive(context), networkWarning);
     }
 
     /** #790: a network the user blocked is not "not trusted yet". */
@@ -124,6 +129,7 @@ final class HomeStatusController {
      */
     private void render(KeepADBHomeStatus.Model model) {
         setTextIfChanged(status, activity.getString(model.stateRes));
+        status.setTextColor(activity.getColor(model.tone.colorRes));
         if (!model.hasReason()) {
             reasonRow.setVisibility(View.GONE);
             clearReasonDetails();
@@ -201,17 +207,12 @@ final class HomeStatusController {
     }
 
     /**
-     * The targets of the action button: the decision or the Networks list as the status line led
-     * before (#764, #790), "Fix" where the "Keep-Alive paused" warning leads, "Retry" the enable path of
+     * The targets of the action button: "Fix" where the "Keep-Alive paused" warning leads, "Retry" the enable path of
      * the main switch and "Setup assistant" the full assistant (#1345); the permission warning keeps
      * the direct way to the permission step.
      */
     private void run(KeepADBHomeStatus.Action selected) {
         switch (selected) {
-            case DECIDE:
-            case NETWORKS:
-                activity.startActivity(entryIntent());
-                break;
             case FIX:
                 activity.startActivity(KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(activity));
                 break;
@@ -233,28 +234,5 @@ final class HomeStatusController {
             default:
                 break;
         }
-    }
-
-    /**
-     * #764 (UX concept 5.3): "this Wi-Fi isn't trusted" is the shortest way from "why does it not
-     * switch on?" to the answer, so its action opens the trust decision for the access point the
-     * device is on. It only carries the BSSID as a selector, like the notification does; the
-     * dialog resolves everything else itself. #790: where the network is already decided
-     * (blocked, or trusted in the meantime) there is no question left, so the tap opens the
-     * Networks list instead, whose top card is the current network. Read when tapped, so a
-     * decision in between counts.
-     */
-    private Intent entryIntent() {
-        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(activity);
-        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluate(activity, identity);
-        boolean decided = decision.isBlocked()
-                || decision == KeepADBTrustedNetwork.Decision.TRUSTED_ACCESS_POINT
-                || decision == KeepADBTrustedNetwork.Decision.TRUSTED_NAME;
-        // #949: an undecided network the app has no record of (no prompt was raised for it yet)
-        // would only end in "expired"; the list's current card asks the same question.
-        boolean askable = !decided && KeepADBNetworkDecision.resolve(activity, identity.bssid).status
-                == KeepADBNetworkDecision.Status.PENDING;
-        return askable ? KeepADBNetworkTrustPrompt.decisionIntent(activity, identity.bssid)
-                : NetworkListActivity.intent(activity, identity.bssid);
     }
 }

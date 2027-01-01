@@ -4,17 +4,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Switch;
-import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * The home screen. #1048: lifecycle, the main and Keep-Alive switches and the coordination of the
- * sections; the warning cards ({@link HomeWarningsController}), the state block ({@link
- * HomeStatusController}), the endpoint and transports ({@link HomeEndpointSection}), the webhook
- * panel ({@link HomeWebhookCard}) and the timer row ({@link KeepADBTimerSection}) draw themselves.
+ * The home screen. #1048: lifecycle, the main switch and the coordination of the sections. The
+ * Keep-Alive switch ({@link HomeKeepAliveSection}), the warning cards ({@link
+ * HomeWarningsController}), the state block ({@link HomeStatusController}), the endpoint and
+ * transports ({@link HomeEndpointSection}), the network ({@link HomeNetworkRow}), the running timer
+ * ({@link KeepADBTimerSection}), the shortcuts ({@link HomeShortcutsSection}) and the rows below
+ * them ({@link HomeMoreSection}) draw themselves.
  */
 public class MainActivity extends Activity {
     /** #1186: one instance each, so onPause() clears exactly what onResume() set. */
@@ -28,21 +28,16 @@ public class MainActivity extends Activity {
     /** #889: the feedback bar after closing a card goes away by itself, like a snackbar. */
     static final int WARNING_FEEDBACK_TIMEOUT_MS = HomeWarningsController.FEEDBACK_TIMEOUT_MS;
 
-    private static final String STATE_CONNECT_HELP = "main_connect_help_showing";
-    private AlertDialog activeConnectHelpDialog;
-
     private Switch toggle;
-    private Switch keepAliveToggle;
-    private TextView keepAliveSubtext;
-    /** #1048: the subtext's tap target, built once instead of on every refresh. */
-    private int keepAliveSubtextRipple;
-    private View.AccessibilityDelegate keepAliveSubtextButtonRole;
     /** #1000: the timer row below the state. */
     private KeepADBTimerSection timerSection;
     private HomeStatusController statusController;
     private HomeWarningsController warnings;
     private HomeEndpointSection endpointSection;
-    private HomeWebhookCard webhookCard;
+    private HomeKeepAliveSection keepAlive;
+    private HomeNetworkRow networkRow;
+    private HomeShortcutsSection shortcuts;
+    private HomeMoreSection more;
     // #761: set when onCreate handed over to the setup assistant; nothing of the screen exists then.
     private boolean handedOverToAssistant;
     /**
@@ -59,8 +54,6 @@ public class MainActivity extends Activity {
     private boolean permissionWatchActive;
     private boolean lastSeenPermission;
     private long permissionCheckUntil;
-    private final RegisterStateNotifier.Listener webhookStateListener =
-            this::refreshWebhookStatus;
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
@@ -91,10 +84,8 @@ public class MainActivity extends Activity {
         KeepADBWindowInsets.apply(
                 getWindow(), findViewById(R.id.header_bar), findViewById(R.id.content_scroll));
         toggle = findViewById(R.id.toggle);
-        keepAliveToggle = findViewById(R.id.keep_alive_toggle);
-        KeepADBTouchGuard.guard(toggle, keepAliveToggle);
-        keepAliveSubtext = findViewById(R.id.keep_alive_subtext);
-        findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
+        KeepADBTouchGuard.guard(toggle);
+        keepAlive = new HomeKeepAliveSection(this, this::refresh);
         timerSection = new KeepADBTimerSection(this, () -> {
             // The existing timer tick also catches late changes without restarting the fast checks.
             if (!refreshIfPermissionChanged()) refresh();
@@ -116,7 +107,9 @@ public class MainActivity extends Activity {
             }
         });
         endpointSection = new HomeEndpointSection(this, this::refresh);
-        webhookCard = new HomeWebhookCard(this);
+        networkRow = new HomeNetworkRow(this);
+        shortcuts = new HomeShortcutsSection(this, findViewById(R.id.home_shortcuts), this::refresh);
+        more = new HomeMoreSection(this, shortcuts::showConnectHelp);
         warnings = new HomeWarningsController(this, this::refresh, endpointSection::isSurfaceActive);
         // #941: tap masks or shows this screen, long press opens the privacy switches.
         KeepADBPrivacyToggle.bind(this, this::refreshUiAndComponents);
@@ -131,26 +124,8 @@ public class MainActivity extends Activity {
         // OnClick fires only for user interaction, unlike OnCheckedChanged during refresh().
         toggle.setOnClickListener(v -> requestMainSwitchChange());
 
-        keepAliveToggle.setOnClickListener(v -> {
-            KeepADB.ToggleResult result = KeepAliveSwitch.apply(this, keepAliveToggle.isChecked());
-            if (result != null && !result.isSuccess()) showToggleErrorToast(this, result);
-            refresh();
-        });
-
-        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
-            showConnectHelp();
-        }
+        shortcuts.restore(savedInstanceState);
         SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
-    }
-
-    /** #952: how to connect a new computer; the dialog survives a rotation. */
-    private void showConnectHelp() {
-        if (activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing()) return;
-        AlertDialog help = KeepADBConnectHelp.show(this);
-        activeConnectHelpDialog = help;
-        help.setOnDismissListener(d -> {
-            if (activeConnectHelpDialog == d) activeConnectHelpDialog = null;
-        });
     }
 
     /**
@@ -180,9 +155,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (warnings != null) warnings.save(outState);
+        if (shortcuts != null) shortcuts.save(outState);
         super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_CONNECT_HELP,
-                activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing());
     }
 
     @Override
@@ -190,8 +164,7 @@ public class MainActivity extends Activity {
         if (warnings != null) warnings.destroy();
         if (timerSection != null) timerSection.dismissChoice(); // #1220
         if (statusController != null) statusController.destroy();
-        if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
-        activeConnectHelpDialog = null;
+        if (shortcuts != null) shortcuts.destroy();
         super.onDestroy();
     }
 
@@ -202,18 +175,12 @@ public class MainActivity extends Activity {
 
     private android.database.ContentObserver adbContentObserver;
     /** #1069: one instance, so {@link KeepADBFixedPort#clearListener} removes only this one. */
-    private final Runnable fixedPortListener = () -> {
-        endpointSection.render();
-        refresh();
-        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
-    };
+    private final Runnable fixedPortListener = this::refresh;
 
     @Override
     protected void onResume() {
         super.onResume();
         if (handedOverToAssistant) return;
-        // #1066: the screen may hide addresses again; the open help must follow.
-        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             KeepADBLocaleHelper.recreate(this);
             return;
@@ -250,9 +217,6 @@ public class MainActivity extends Activity {
             }
         };
         KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
-        // Register before refreshing the notification: a cached endpoint can trigger a webhook
-        // report during refresh(), and the completed background report must reach this screen.
-        RegisterStateNotifier.setListener(webhookStateListener);
         // #870: a webhook alert that could not be posted (no notification permission yet) is shown
         // once the app is back in front, e.g. after the permission was granted.
         KeepADBWebhookAlert.onAppResumed(this);
@@ -332,7 +296,6 @@ public class MainActivity extends Activity {
         // #538: the endpoint callbacks and an in-flight transport snapshot no longer draw.
         endpointSection.pause();
         KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);
-        RegisterStateNotifier.clearListener(webhookStateListener);
         if (adbContentObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(adbContentObserver);
@@ -341,60 +304,6 @@ public class MainActivity extends Activity {
             adbContentObserver = null;
         }
         super.onPause();
-    }
-
-    /**
-     * #791 (UX concept 5.3): the Keep-Alive line names the protection level that decides where it
-     * switches on. While the force mode is on the force card already says "every network", and the
-     * stored level would be misleading, so the line stays as it was.
-     */
-    private void renderKeepAliveSubtext() {
-        String base = getString(R.string.keep_alive_subtext);
-        boolean force = KeepADBForceMode.isActive(this);
-        String text = force ? base
-                : base + "\n" + getString(R.string.networks_level, KeepADBForceNotice.levelLabel(this));
-        if (!android.text.TextUtils.equals(keepAliveSubtext.getText(), text)) keepAliveSubtext.setText(text);
-        // #801: the line that names the level leads to where the level is shown (UX concept 5.3,
-        // point 1). While the force mode is on the line names no level and is no tap target.
-        if (force) {
-            keepAliveSubtext.setOnClickListener(null);
-            keepAliveSubtext.setClickable(false);
-            keepAliveSubtext.setFocusable(false);
-            keepAliveSubtext.setMinHeight(0);
-            keepAliveSubtext.setGravity(Gravity.TOP | Gravity.START);
-            keepAliveSubtext.setBackground(null);
-            keepAliveSubtext.setCompoundDrawablesRelative(null, null, null, null);
-            keepAliveSubtext.setAccessibilityDelegate(null);
-            keepAliveSubtextRipple = 0;
-        } else if (keepAliveSubtextRipple == 0) {
-            // A tap target of at least 48 dp with press feedback and the chevron of the other
-            // rows that lead on (UX concept 5.3, point 1; touch targets from 48 dp). #1048: set up
-            // once per change into this state, not on every refresh.
-            android.util.TypedValue ripple = new android.util.TypedValue();
-            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
-            keepAliveSubtextRipple = ripple.resourceId;
-            keepAliveSubtext.setBackgroundResource(keepAliveSubtextRipple);
-            keepAliveSubtext.setMinHeight((int) (48 * getResources().getDisplayMetrics().density));
-            keepAliveSubtext.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            keepAliveSubtext.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0,
-                    R.drawable.ic_chevron_right, 0);
-            keepAliveSubtext.setFocusable(true);
-            // #805: TalkBack announces a button, not a plain text; touch behaviour is unchanged.
-            if (keepAliveSubtextButtonRole == null) {
-                keepAliveSubtextButtonRole = new View.AccessibilityDelegate() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(View host,
-                            android.view.accessibility.AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        info.setClassName(android.widget.Button.class.getName());
-                    }
-                };
-            }
-            keepAliveSubtext.setAccessibilityDelegate(keepAliveSubtextButtonRole);
-            // #959: the line leads to the protection level, now chosen on the Protection page.
-            keepAliveSubtext.setOnClickListener(v -> startActivity(
-                    ProtectionActivity.levelIntent(this)));
-        }
     }
 
     private void refresh() {
@@ -418,29 +327,25 @@ public class MainActivity extends Activity {
             // earlier must not stay on the screen.
             endpointSection.forget();
         }
-        statusController.render(appState, configured);
-        timerSection.render(configured, on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
-        keepAliveToggle.setEnabled(configured);
-        keepAliveToggle.setChecked(KeepADBPreferences.isKeepAliveEnabled(this));
-        renderKeepAliveSubtext();
-        refreshWebhookStatus();
+        endpointSection.render();
+        statusController.render(appState, configured, warnings.showsNetwork());
+        networkRow.render();
+        // #1443 (H-3): a running timer is shown in one place, here or as a shortcut.
+        timerSection.render(configured && KeepADBTimer.isActive(this)
+                        && !HomeShortcuts.contains(this, HomeShortcut.TIMER.id),
+                on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
+        keepAlive.render(configured);
+        shortcuts.refresh();
+        more.render(endpointSection.hasEndpoint());
         renderTransportOverview();
-    }
-
-    private void refreshWebhookStatus() {
-        webhookCard.render();
     }
 
     private void postEndpointAvailable(long listenerGeneration, String host, int port) {
         endpointSection.postAvailable(listenerGeneration, host, port);
-        KeepADBEndpointCoordinator.postToMain(
-                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     private void postEndpointUnavailable(long listenerGeneration) {
         endpointSection.postUnavailable(listenerGeneration);
-        KeepADBEndpointCoordinator.postToMain(
-                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     /** #538: the verified transports below the endpoint, computed off the main thread. */

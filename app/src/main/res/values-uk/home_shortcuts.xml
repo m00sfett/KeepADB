@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Ярлики</string>
+    <string name="home_shortcuts_hint">Виберіть до трьох дій для головного екрана.</string>
+    <string name="home_shortcuts_full">Обрано три ярлики. Вимкніть один, щоб вибрати інший.</string>
+    <string name="home_shortcuts_restore">Відновити стандартні ярлики</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Перемістити %1$s вгору</string>
+    <string name="home_shortcuts_move_down">Перемістити %1$s вниз</string>
+    <string name="home_shortcuts_none">Немає ярликів</string>
+    <string name="home_shortcuts_empty">На головному екрані немає ярликів.</string>
+    <string name="home_shortcuts_add">Додати дію</string>
+    <string name="home_shortcut_pair_pc">Сполучити ПК</string>
+    <string name="home_shortcut_diagnostics">Діагностика</string>
+    <string name="home_shortcut_copy_command">Копіювати команду</string>
+    <string name="home_shortcut_time_left">Залишилось %1$s</string>
+    <string name="home_shortcut_unavailable">Недоступно</string>
+    <string name="home_shortcut_open_spoken">Відкрити %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Таймер: увімкнути Wifi-ADB на %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Таймер: залишилось %1$s. Відкрити сторінку таймера</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, недоступно. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB потрібен системний дозвіл. Надайте його в Налаштуваннях у розділі Підключення.</string>
+    <string name="home_shortcut_unreadable">Android зараз не дозволяє KeepADB читати стан Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB вимкнено. Увімкніть його, щоб скопіювати команду.</string>
+    <string name="home_shortcut_copy_hidden">Адреси приховано. Покажіть їх значком ока, щоб скопіювати команду.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB ще не має адреси. Спробуйте ще раз за мить.</string>
+    <string name="settings_search_terms_shortcuts">ярлики, швидкі дії, обране, кнопки, порядок, сортування</string>
+</resources>

@@ -14,9 +14,12 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
+
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 
 import org.junit.After;
 import org.junit.Before;
@@ -99,6 +102,10 @@ public class MainActivityWarningRowTest {
         return activity.findViewById(cardId).findViewById(R.id.warning_row);
     }
 
+    private static View info(MainActivity activity, int cardId) {
+        return activity.findViewById(cardId).findViewById(R.id.warning_info);
+    }
+
     private static View details(MainActivity activity, int cardId) {
         return activity.findViewById(cardId).findViewById(R.id.warning_details);
     }
@@ -118,7 +125,7 @@ public class MainActivityWarningRowTest {
         assertFalse(row(activity, R.id.warning_limited).isExpanded());
         assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
         assertEquals(context.getString(R.string.card_state_collapsed),
-                row(activity, R.id.warning_limited).getStateDescription());
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
     @Test
@@ -131,7 +138,8 @@ public class MainActivityWarningRowTest {
 
         assertTrue(row.isExpanded());
         assertEquals(View.VISIBLE, details(activity, R.id.warning_limited).getVisibility());
-        assertEquals(context.getString(R.string.card_state_expanded), row.getStateDescription());
+        assertEquals(context.getString(R.string.card_state_expanded),
+                info(activity, R.id.warning_limited).getStateDescription());
         assertEquals(context.getString(R.string.home_warning_limited_text) + "\n"
                         + context.getString(R.string.onboarding_perm_battery_title),
                 text(activity, R.id.warning_limited).getText().toString());
@@ -140,28 +148,43 @@ public class MainActivityWarningRowTest {
 
         assertFalse(row.isExpanded());
         assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
-        assertEquals(context.getString(R.string.card_state_collapsed), row.getStateDescription());
+        assertEquals(context.getString(R.string.card_state_collapsed),
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
+    /** #1466: the title is read as text; only the info control opens and closes the explanation. */
     @Test
-    public void theRowIsOneFocusTargetLabelledWithTheTitleAndAnnouncedAsAButton() {
+    public void theInfoControlIsTheOnlyExpandButtonOfARow() {
         makeKeepAliveLimited();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         MainActivity activity = start().get();
-        KeepADBWarningRow row = row(activity, R.id.warning_limited);
+        for (int card : new int[] {R.id.warning_limited, R.id.force_warning_panel}) {
+            KeepADBWarningRow row = row(activity, card);
+            assertFalse("no keyboard stop", row.isFocusable());
+            assertNull(row.getStateDescription());
+            AccessibilityNodeInfo node = row.createAccessibilityNodeInfo();
+            assertFalse(node.isFocusable());
+            assertFalse("no button for TalkBack", node.isClickable());
+            assertFalse(node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK));
+            assertFalse(android.widget.Button.class.getName().contentEquals(node.getClassName()));
+            assertTrue("the title and the icon are one text stop", node.isScreenReaderFocusable());
+            assertTrue(row.getContentDescription().toString().startsWith(context.getString(
+                    card == R.id.warning_limited ? R.string.home_warning_limited_title
+                            : R.string.force_card_title)));
 
-        assertTrue(row.isFocusable());
-        assertTrue(row.isClickable());
-        assertEquals(context.getString(R.string.home_warning_limited_title),
-                row.getContentDescription().toString());
-        assertEquals(android.widget.Button.class.getName(), row.getAccessibilityClassName().toString());
+            AccessibilityNodeInfo info = info(activity, card).createAccessibilityNodeInfo();
+            assertTrue(info.isFocusable() && info.isClickable());
+            assertTrue(info.getContentDescription().toString().startsWith("Details about "));
+            assertEquals(context.getString(R.string.card_state_collapsed), info.getStateDescription());
+        }
         // The two buttons stay separate focus targets of at least 48dp.
         float density = activity.getResources().getDisplayMetrics().density;
         View action = activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_action);
-        View close = activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_dismiss);
-        assertTrue(action.isFocusable() && close.isFocusable());
+        View info = activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info);
+        assertTrue(action.isFocusable() && info.isFocusable());
         assertTrue(((android.widget.Button) action).getMinHeight() >= Math.round(48 * density));
-        assertEquals(Math.round(48 * density), close.getLayoutParams().width);
-        assertEquals(Math.round(48 * density), close.getLayoutParams().height);
+        assertEquals(Math.round(48 * density), info.getLayoutParams().width);
+        assertEquals(Math.round(48 * density), info.getLayoutParams().height);
     }
 
     // ---- The buttons work while collapsed ---------------------------------------------------------------
@@ -181,14 +204,88 @@ public class MainActivityWarningRowTest {
     }
 
     @Test
-    public void theCloseButtonFiresWhileCollapsed() {
+    public void theInfoControlOpensAndClosesTheExplanation() {
         makeKeepAliveLimited();
         MainActivity activity = start().get();
+        View info = activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info);
+        assertEquals("Details about Keep-Alive is limited", info.getContentDescription().toString());
+        assertEquals(context.getString(R.string.card_state_collapsed), info.getStateDescription());
 
-        activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_dismiss).performClick();
+        info.performClick();
 
-        assertEquals(View.GONE, activity.findViewById(R.id.warning_limited).getVisibility());
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.warning_feedback).getVisibility());
+        assertTrue(row(activity, R.id.warning_limited).isExpanded());
+        assertEquals(View.VISIBLE, details(activity, R.id.warning_limited).getVisibility());
+        assertEquals(context.getString(R.string.card_state_expanded), info.getStateDescription());
+
+        info.performClick();
+
+        assertFalse(row(activity, R.id.warning_limited).isExpanded());
+        assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
+    }
+
+    /** #1466: one open explanation at a time, so several warnings never push the switch away. */
+    @Test
+    public void openingAnExplanationClosesTheOneBefore() {
+        makeKeepAliveLimited();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        MainActivity activity = start().get();
+
+        row(activity, R.id.force_warning_panel).performClick();
+        activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info).performClick();
+
+        assertFalse(row(activity, R.id.force_warning_panel).isExpanded());
+        assertEquals(View.GONE, details(activity, R.id.force_warning_panel).getVisibility());
+        assertTrue(row(activity, R.id.warning_limited).isExpanded());
+    }
+
+    /** #1466 (H-1): four collapsed warnings leave the room the prototype gives the controls. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h800dp-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void fourCollapsedWarningsStayCompact() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        for (String language : new String[] {"en", "de"}) {
+            assertCompact(language, R.id.warning_system, R.id.force_warning_panel,
+                    R.id.warning_less_secure, R.id.warning_fixed_port);
+        }
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.endNow(context));
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        makeKeepAliveLimited();
+        connectToUnknownNetwork();
+        assertCompact("en", R.id.warning_fixed_port_active, R.id.warning_network, R.id.warning_limited);
+    }
+
+    private void connectToUnknownNetwork() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setBssid("02:11:22:33:44:55").build());
+    }
+
+    private void assertCompact(String language, int... cards) {
+        org.robolectric.RuntimeEnvironment.setQualifiers("+" + language);
+        MainActivity activity = start().get();
+        assertEquals(language, activity.getResources().getConfiguration().getLocales().get(0).getLanguage());
+        float density = activity.getResources().getDisplayMetrics().density;
+        StringBuilder heights = new StringBuilder(language).append(' ');
+        boolean compact = true;
+        for (int id : cards) {
+            View card = activity.findViewById(id);
+            float height = card.getHeight() / density;
+            heights.append(activity.getResources().getResourceEntryName(id)).append(' ').append(height)
+                    .append(row(activity, id).isActionStacked() ? " stacked, " : ", ");
+            compact &= card.isShown() && height <= 56;
+            compact &= ((android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams()).bottomMargin
+                    == Math.round(8 * density);
+        }
+        assertTrue(heights.toString(), compact);
     }
 
     // ---- State: refresh, rotation, a warning that returns ------------------------------------------------
@@ -209,7 +306,7 @@ public class MainActivityWarningRowTest {
         assertTrue(text(activity, R.id.warning_limited).getText().toString()
                 .contains(context.getString(R.string.notification_permission_panel_title)));
         assertEquals(context.getString(R.string.card_state_expanded),
-                row(activity, R.id.warning_limited).getStateDescription());
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
     @Test
@@ -418,17 +515,19 @@ public class MainActivityWarningRowTest {
         controller.windowFocusChanged(true);
         MainActivity activity = controller.get();
         assertEquals(1, limitedAnnouncements(activity));
-        KeepADBWarningRow row = row(activity, R.id.warning_limited);
+        View info = info(activity, R.id.warning_limited);
 
         for (int state : new int[] {R.string.card_state_expanded, R.string.card_state_collapsed}) {
             int before = contentChanges().size();
-            row.performClick();
+            info.performClick();
 
             java.util.List<AccessibilityEvent> events = contentChanges();
-            assertEquals(1, events.subList(before, events.size()).stream()
-                    .filter(e -> source(e) == row && (e.getContentChangeTypes()
-                            & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0).count());
-            assertEquals(activity.getString(state), String.valueOf(row.getStateDescription()));
+            assertEquals("on the whole screen", java.util.List.of(info),
+                    events.subList(before, events.size()).stream()
+                    .filter(e -> (e.getContentChangeTypes()
+                            & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0)
+                    .map(MainActivityWarningRowTest::source).collect(java.util.stream.Collectors.toList()));
+            assertEquals(activity.getString(state), String.valueOf(info.getStateDescription()));
             assertEquals("no news in it", 1, limitedAnnouncements(activity));
         }
         assertTrue("the text stays a stop of its own",
@@ -592,6 +691,34 @@ public class MainActivityWarningRowTest {
         assertTrue(KeepADBForceMode.endNow(context));
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
         assertEquals(1, openHome(R.id.force_warning_panel).size());
+    }
+
+    /** #1466 (W-5): the open fixed port and the current network follow the same rule. */
+    @Test
+    public void theLiveWarningsAreSpokenOncePerEpisodeAcrossProcesses() {
+        turnScreenReaderOn();
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectToUnknownNetwork();
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        assertEquals(java.util.List.of("Unencrypted fixed port is open"),
+                spoken(controller.get(), R.id.warning_fixed_port_active));
+        assertEquals(java.util.List.of("Current network is unknown"),
+                spoken(controller.get(), R.id.warning_network));
+        controller.pause().resume();
+        assertEquals(1, spoken(controller.get(), R.id.warning_fixed_port_active).size());
+        assertEquals(1, spoken(controller.get(), R.id.warning_network).size());
+
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_fixed_port_active));
+        assertEquals(java.util.List.of(), spoken(controllers.get(0).get(), R.id.warning_network));
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        KeepADBWarningState.observe(context); // as after every change of the port
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        startNewProcess();
+        assertEquals(1, openHome(R.id.warning_fixed_port_active).size());
     }
 
     /** "Reset App" clears the stored data and ends the process. */

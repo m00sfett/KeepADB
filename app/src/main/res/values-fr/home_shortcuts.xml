@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Raccourcis</string>
+    <string name="home_shortcuts_hint">Choisissez jusqu\'à trois actions pour l\'écran d\'accueil.</string>
+    <string name="home_shortcuts_full">Trois raccourcis sont choisis. Désactivez-en un pour en choisir un autre.</string>
+    <string name="home_shortcuts_restore">Rétablir les raccourcis par défaut</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Déplacer %1$s vers le haut</string>
+    <string name="home_shortcuts_move_down">Déplacer %1$s vers le bas</string>
+    <string name="home_shortcuts_none">Aucun raccourci</string>
+    <string name="home_shortcuts_empty">Aucun raccourci sur l\'écran d\'accueil.</string>
+    <string name="home_shortcuts_add">Ajouter une action</string>
+    <string name="home_shortcut_pair_pc">Associer un PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostic</string>
+    <string name="home_shortcut_copy_command">Copier la commande</string>
+    <string name="home_shortcut_time_left">Reste %1$s</string>
+    <string name="home_shortcut_unavailable">Indisponible</string>
+    <string name="home_shortcut_open_spoken">Ouvrir %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Minuteur : activer Wifi-ADB pendant %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Minuteur : reste %1$s. Ouvrir la page du minuteur</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, indisponible. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB a d\'abord besoin de l\'autorisation système. Accordez-la dans Paramètres, sous Connexion.</string>
+    <string name="home_shortcut_unreadable">Android ne permet pas à KeepADB de lire l\'état de Wifi-ADB pour le moment.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB est désactivé. Activez-le pour copier la commande.</string>
+    <string name="home_shortcut_copy_hidden">Les adresses sont masquées. Affichez-les avec l\'icône en forme d\'œil pour copier la commande.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB n\'a pas encore d\'adresse. Réessayez dans un instant.</string>
+    <string name="settings_search_terms_shortcuts">raccourcis, actions rapides, favoris, boutons, réorganiser, ordre</string>
+</resources>

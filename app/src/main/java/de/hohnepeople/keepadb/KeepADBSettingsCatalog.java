@@ -353,6 +353,12 @@ final class KeepADBSettingsCatalog {
     private static Topic home() {
         return topic("home", R.string.settings_topic_home,
                 KeepADBSettingsValues::homeValue, SettingsHomePage::new,
+                settings("home.shortcuts", R.string.home_shortcuts_title,
+                        R.id.settings_home_shortcuts)
+                        .describedBy(R.string.home_shortcuts_hint, R.string.home_shortcuts_add,
+                                R.string.home_shortcut_pair_pc, R.string.home_shortcut_diagnostics,
+                                R.string.home_shortcut_copy_command,
+                                R.string.settings_search_terms_shortcuts),
                 settings("home.setup_assistant", R.string.settings_onboarding_title,
                         R.id.settings_onboarding_row)
                         .describedBy(R.string.onboarding_title,

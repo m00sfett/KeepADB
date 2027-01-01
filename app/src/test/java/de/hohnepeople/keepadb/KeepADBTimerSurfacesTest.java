@@ -137,6 +137,7 @@ public class KeepADBTimerSurfacesTest {
         assertEquals(1, card.actions.length);
         assertEquals("Off now", card.actions[0].title.toString());
 
+        timerIsNoShortcut();
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         assertEquals(View.VISIBLE, activity.findViewById(R.id.timer_no_limit).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.timer_extend).getVisibility());
@@ -477,13 +478,22 @@ public class KeepADBTimerSurfacesTest {
         assertTrue(controller.get().isFinishing());
     }
 
-    // ---- Home screen ------------------------------------------------------------------------------
+    /** #1443: on Home the timer is a shortcut; these tests are about its row, so it is none here. */
+    private void timerIsNoShortcut() {
+        KeepADBPreferences.prefs(context).edit().putString("home_shortcuts", "").commit();
+    }
+
+    private org.robolectric.android.controller.ActivityController<SettingsActivity> timerPage() {
+        return Robolectric.buildActivity(SettingsActivity.class,
+                SettingsActivity.entryIntent(context, "timer")).setup();
+    }
+
+    // ---- Home screen and the timer page ------------------------------------------------------------------------------
 
     @Test
-    public void theDurationChooserClosesWithTheHomeScreen() {
-        // #1220: the chooser was a local dialog that outlived MainActivity.
-        org.robolectric.android.controller.ActivityController<MainActivity> controller =
-                Robolectric.buildActivity(MainActivity.class).setup();
+    public void theDurationChooserClosesWithTheTimerPage() {
+        // #1220: the chooser was a local dialog that outlived its activity.
+        org.robolectric.android.controller.ActivityController<SettingsActivity> controller = timerPage();
         controller.get().findViewById(R.id.timer_start).performClick();
         ShadowLooper.idleMainLooper();
         android.app.AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
@@ -494,8 +504,8 @@ public class KeepADBTimerSurfacesTest {
     }
 
     @Test
-    public void theHomeRowStartsAShowsTheTimeLeftAndCanDropTheLimit() {
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+    public void theTimerPageStartsShowsTheTimeLeftAndCanDropTheLimit() {
+        SettingsActivity activity = timerPage().get();
         Button start = activity.findViewById(R.id.timer_start);
         assertEquals(View.VISIBLE, activity.findViewById(R.id.timer_panel).getVisibility());
         // #1032: one "Timer" button; it opens the list instead of starting a default.
@@ -531,6 +541,8 @@ public class KeepADBTimerSurfacesTest {
         assertEquals("Timer off",
                 ((TextView) activity.findViewById(R.id.timer_no_limit)).getText().toString());
         shadowOf((Application) context).clearStartedServices();
+        // The service never comes up here; a start that is still on its way defers the stop (#1172).
+        KeepADBService.resetStartPendingForTests();
         activity.findViewById(R.id.timer_no_limit).performClick();
         ShadowLooper.idleMainLooper();
         Intent stopped = shadowOf((Application) context).getNextStoppedService();
@@ -600,6 +612,7 @@ public class KeepADBTimerSurfacesTest {
         gateway.setEnabledByUser(false);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
 
+        timerIsNoShortcut();
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
 
         String text = ((TextView) activity.findViewById(R.id.timer_status)).getText().toString();

@@ -152,6 +152,28 @@ public class KeepADBWarningRowLayoutTest {
         assertFalse(rows.row.isActionStacked());
     }
 
+    /** #1466: the list of security reasons has no info control, so the title gets its room. */
+    @Test
+    public void aHiddenInfoControlReservesNoRoom() {
+        for (int natural : new int[] {dp(184), dp(900)}) {
+            Rows rows = new Rows(natural);
+            rows.close.setVisibility(View.GONE);
+
+            rows.row.measure(View.MeasureSpec.makeMeasureSpec(dp(328), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            rows.row.layout(0, 0, rows.row.getMeasuredWidth(), rows.row.getMeasuredHeight());
+
+            if (natural == dp(184)) {
+                assertFalse(rows.row.isActionStacked());
+                assertEquals("328 - 36 - 108: one line", 1, rows.title.getLineCount());
+                assertEquals("the action is at the end edge", dp(328), rows.action.getRight());
+            } else {
+                assertTrue(rows.row.isActionStacked());
+                assertEquals("the title uses the whole line", dp(328), rows.title.getRight());
+            }
+        }
+    }
+
     /** #963: an explanation sits below the title line; stacked it sits between title and action. */
     @Test
     public void anOpenExplanationSitsBetweenTheTitleAndAStackedAction() {

@@ -143,18 +143,17 @@ public final class WarningsActivity extends Activity {
             LayoutInflater inflater = LayoutInflater.from(this);
             boolean first = true;
             for (KeepADBWarningState.Reason reason : snapshot.security()) {
-                // The home warning card, without its text line and close button: here the
-                // reason is the whole message, and closing belongs to the home screen.
+                // The home warning card, without its text line and info control: here the
+                // reason is the whole message, and hiding belongs to the home screen.
                 View card = inflater.inflate(R.layout.view_home_warning, content, false);
                 TextView text = card.findViewById(R.id.home_warning_title);
                 text.setText(reason.label);
                 text.setFocusable(true);
-                // #963: no explanation to open here, so the row is no tap target and has no chevron.
+                // #963: no explanation to open here, so the row is no tap target.
                 ((KeepADBWarningRow) card.findViewById(R.id.warning_row)).setExpandable(false);
-                card.findViewById(R.id.home_warning_text).setVisibility(View.GONE);
-                card.findViewById(R.id.home_warning_dismiss).setVisibility(View.GONE);
+                card.findViewById(R.id.warning_info).setVisibility(View.GONE);
                 Button review = card.findViewById(R.id.home_warning_action);
-                // The card's forward focus leads to the close button hidden above (Codex review).
+                // The card's forward focus leads to the info control hidden above (Codex review).
                 review.setNextFocusForwardId(View.NO_ID);
                 review.setText(R.string.home_warning_action_review);
                 review.setContentDescription(getString(R.string.home_warning_action_review)

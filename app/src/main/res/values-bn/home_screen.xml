@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_state_on_force">চালু আছে · সুরক্ষা বিরতিতে</string>
+    <string name="home_state_blocked">শুরু ব্লক করা আছে</string>
+</resources>

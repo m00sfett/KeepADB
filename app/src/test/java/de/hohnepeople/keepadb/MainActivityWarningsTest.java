@@ -389,7 +389,7 @@ public class MainActivityWarningsTest {
     // ---- At most three -----------------------------------------------------------------------------
 
     @Test
-    public void withEveryConditionTrueThereAreNeverMoreThanThreeCards() {
+    public void aMissingGrantSilencesOnlyWhatDependsOnIt() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS,
                 android.Manifest.permission.POST_NOTIFICATIONS,
@@ -421,12 +421,12 @@ public class MainActivityWarningsTest {
     }
 
     @Test
-    public void warningHasAnIndependentDismissTarget() {
+    public void theWarningRowHasOneActionAndAnInfoControl() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
         MainActivity activity = open();
 
-        // #963: the row is icon, title, the one review action and the independent close target.
+        // #963: the row is icon, title, the one review action and the info control (#1466).
         android.view.ViewGroup card = (android.view.ViewGroup) activity.findViewById(R.id.warning_system);
         android.view.ViewGroup row = card.findViewById(R.id.warning_row);
         int buttons = 0;
@@ -434,12 +434,13 @@ public class MainActivityWarningsTest {
             if (row.getChildAt(i) instanceof android.widget.Button) buttons++;
         }
         assertEquals("one review action in the card row", 1, buttons);
-        assertEquals("icon, title, action, independent close target and the explanation", 5, row.getChildCount());
+        assertEquals("icon, title, action, info control and the explanation", 5, row.getChildCount());
         assertEquals(R.id.warning_details, row.getChildAt(4).getId());
         assertTrue("TalkBack still reaches the explanation inside the focusable row",
                 card.findViewById(R.id.home_warning_text).isFocusable());
-        assertTrue(card.findViewById(R.id.home_warning_dismiss).isClickable());
-        assertEquals(48, card.findViewById(R.id.home_warning_dismiss).getLayoutParams().width);
+        assertEquals(R.id.warning_info, row.getChildAt(3).getId());
+        assertTrue(card.findViewById(R.id.warning_info).isClickable());
+        assertEquals(48, card.findViewById(R.id.warning_info).getLayoutParams().width);
     }
 
     // ---- The status: state, reason, action (#957) ---------------------------------------------------
@@ -475,7 +476,7 @@ public class MainActivityWarningsTest {
     }
 
     @Test
-    public void theUntrustedStatusIsOffWithAReasonAndAnActionThatOpensTheDecision() {
+    public void theUntrustedStatusIsBlockedWithAReasonAndTheWarningOpensTheDecision() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
@@ -485,14 +486,14 @@ public class MainActivityWarningsTest {
                 System.currentTimeMillis());
         MainActivity activity = open();
 
-        assertEquals(context.getString(R.string.home_state_off), stateOf(activity));
+        assertEquals(context.getString(R.string.home_state_blocked), stateOf(activity));
         assertEquals(context.getString(R.string.home_reason_untrusted), reason(activity).getText().toString());
-        assertEquals(context.getString(R.string.networks_recent_decide), action(activity).getText().toString());
-        assertEquals(View.VISIBLE, action(activity).getVisibility());
+        assertEquals(context.getString(R.string.networks_recent_decide), action(activity, R.id.warning_network).getText().toString());
+        assertEquals("the warning has the decision", View.GONE, action(activity).getVisibility());
         // No longer a text with a card background that only looks like a field.
         assertFalse(activity.findViewById(R.id.status).isClickable());
         assertNull(activity.findViewById(R.id.status).getBackground());
-        action(activity).performClick();
+        action(activity, R.id.warning_network).performClick();
         Intent intent = shadowOf(activity).getNextStartedActivity();
         assertNotNull(intent);
         assertEquals(NetworkDecisionActivity.class.getName(), intent.getComponent().getClassName());
@@ -552,7 +553,7 @@ public class MainActivityWarningsTest {
      * reason says that Keep-Alive will not switch it back on here and the action opens the decision.
      */
     @Test
-    public void anOnStatusOnAnUntrustedWifiSaysSoAndOpensTheDecision() {
+    public void anOnStatusOnAnUntrustedWifiLeavesTheDecisionToTheWarning() {
         KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
@@ -562,11 +563,9 @@ public class MainActivityWarningsTest {
         MainActivity activity = open();
 
         assertEquals(context.getString(R.string.home_state_on), stateOf(activity));
-        assertEquals(context.getString(R.string.home_reason_stays_off_untrusted),
-                reason(activity).getText().toString());
-        assertEquals(context.getString(R.string.status_on_network_untrusted),
-                detailsMessage(openDetails(activity)));
-        action(activity).performClick();
+        assertEquals("the warning names the network, the reason is the missing address",
+                context.getString(R.string.home_reason_no_endpoint), reason(activity).getText().toString());
+        action(activity, R.id.warning_network).performClick();
         Intent intent = shadowOf(activity).getNextStartedActivity();
         assertNotNull(intent);
         assertEquals(NetworkDecisionActivity.class.getName(), intent.getComponent().getClassName());
@@ -574,7 +573,7 @@ public class MainActivityWarningsTest {
     }
 
     @Test
-    public void anOnStatusOnABlockedWifiSaysBlockedAndOpensTheList() {
+    public void anOnStatusOnABlockedWifiLeavesTheWayOutToTheWarning() {
         KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
@@ -583,14 +582,9 @@ public class MainActivityWarningsTest {
         MainActivity activity = open();
 
         assertEquals(context.getString(R.string.home_state_on), stateOf(activity));
-        assertEquals(context.getString(R.string.home_reason_stays_off_blocked),
-                reason(activity).getText().toString());
-        assertEquals(context.getString(R.string.home_action_networks),
-                action(activity).getText().toString());
-        assertEquals(context.getString(R.string.status_on_network_blocked),
-                detailsMessage(openDetails(activity)));
-        action(activity).performClick();
-        assertEquals(NetworkListActivity.class.getName(),
+        assertEquals(context.getString(R.string.home_reason_no_endpoint), reason(activity).getText().toString());
+        action(activity, R.id.warning_network).performClick();
+        assertEquals(ProtectionActivity.class.getName(),
                 shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 
@@ -866,30 +860,29 @@ public class MainActivityWarningsTest {
 
     /**
      * #949: an undecided access point the app has no record of (no prompt was raised for it) would
-     * only end in "expired" in the dialog; the action leads to the list, whose current card asks.
+     * only end in "expired" in the dialog; the warning leads to the Protection page instead.
      */
     @Test
-    public void theUntrustedActionWithoutARecordOpensTheNetworksListOnTheAccessPoint() {
+    public void theUntrustedActionWithoutARecordOpensProtection() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
         connectTo(BSSID);
         MainActivity activity = open();
 
-        action(activity).performClick();
+        action(activity, R.id.warning_network).performClick();
         Intent intent = shadowOf(activity).getNextStartedActivity();
         assertNotNull(intent);
-        assertEquals(NetworkListActivity.class.getName(), intent.getComponent().getClassName());
-        assertEquals(BSSID, intent.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+        assertEquals(ProtectionActivity.class.getName(), intent.getComponent().getClassName());
     }
 
     /**
      * #790: a blocked access point is no open question. The reason says "blocked" instead of "not
-     * trusted" and the action leads to the Networks list, not to a dialog that can only answer
+     * trusted" and the warning leads to the Protection page, not to a dialog that can only answer
      * "already decided". Control: the test above, where nothing is decided, still opens the dialog.
      */
     @Test
-    public void theStatusOfABlockedAccessPointSaysBlockedAndOpensTheNetworksList() {
+    public void theStatusOfABlockedAccessPointSaysBlockedAndTheWarningOpensProtection() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
@@ -900,18 +893,15 @@ public class MainActivityWarningsTest {
         assertEquals(context.getString(R.string.home_reason_blocked), reason(activity).getText().toString());
         assertEquals(context.getString(R.string.status_off_keep_alive_blocked_by_user),
                 detailsMessage(openDetails(activity)));
-        assertEquals(context.getString(R.string.home_action_networks),
-                action(activity).getText().toString());
-        action(activity).performClick();
+        assertEquals(View.GONE, action(activity).getVisibility());
+        action(activity, R.id.warning_network).performClick();
         Intent intent = shadowOf(activity).getNextStartedActivity();
         assertNotNull(intent);
-        assertEquals(NetworkListActivity.class.getName(), intent.getComponent().getClassName());
-        // #799: the list jumps to the row of the access point the status talks about.
-        assertEquals(BSSID, intent.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+        assertEquals(ProtectionActivity.class.getName(), intent.getComponent().getClassName());
     }
 
     @Test
-    public void theStatusOfABlockedNameAlsoOpensTheNetworksList() {
+    public void theWarningOfABlockedNameAlsoOpensProtection() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
@@ -920,40 +910,39 @@ public class MainActivityWarningsTest {
         MainActivity activity = open();
 
         assertEquals(context.getString(R.string.home_reason_blocked), reason(activity).getText().toString());
-        action(activity).performClick();
-        assertEquals(NetworkListActivity.class.getName(),
+        action(activity, R.id.warning_network).performClick();
+        assertEquals(ProtectionActivity.class.getName(),
                 shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 
     /** The tap reads the decision when it happens: trusted since the status was drawn, no dialog. */
     @Test
-    public void aNetworkDecidedWhileTheStatusWasShownOpensTheListAndNotTheDialog() {
+    public void aNetworkDecidedWhileTheWarningWasShownOpensProtectionAndNotTheDialog() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
         connectTo(BSSID);
         MainActivity activity = open();
         assertEquals(context.getString(R.string.networks_recent_decide),
-                action(activity).getText().toString());
+                action(activity, R.id.warning_network).getText().toString());
 
         KeepADBTrustedNetwork.addBssid(context, BSSID, "Home");
-        action(activity).performClick();
+        action(activity, R.id.warning_network).performClick();
 
         Intent opened = shadowOf(activity).getNextStartedActivity();
-        assertEquals(NetworkListActivity.class.getName(), opened.getComponent().getClassName());
-        assertEquals(BSSID, opened.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+        assertEquals(ProtectionActivity.class.getName(), opened.getComponent().getClassName());
     }
 
     /** #797 (point 3): the name-trusted branch of the same tap, on its own and not only by mutation. */
     @Test
-    public void aNameTrustedWhileTheStatusWasShownOpensTheListOnThatAccessPoint() {
+    public void aNameTrustedWhileTheWarningWasShownOpensProtection() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
         connectTo("Cafe", BSSID);
         MainActivity activity = open();
         assertEquals(context.getString(R.string.networks_recent_decide),
-                action(activity).getText().toString());
+                action(activity, R.id.warning_network).getText().toString());
 
         KeepADBTrustedNetwork.setTrustByNameEnabled(context, true);
         // Another access point of the same name is trusted; this one is covered by its name only.
@@ -961,11 +950,10 @@ public class MainActivityWarningsTest {
         assertEquals("control: trusted by name now, not by address",
                 KeepADBTrustedNetwork.Decision.TRUSTED_NAME,
                 KeepADBTrustedNetwork.evaluate(context, KeepADBNetworkIdentity.current(context)));
-        action(activity).performClick();
+        action(activity, R.id.warning_network).performClick();
 
         Intent opened = shadowOf(activity).getNextStartedActivity();
-        assertEquals(NetworkListActivity.class.getName(), opened.getComponent().getClassName());
-        assertEquals(BSSID, opened.getStringExtra(NetworkListActivity.EXTRA_FOCUS_BSSID));
+        assertEquals(ProtectionActivity.class.getName(), opened.getComponent().getClassName());
     }
 
     @Test
@@ -976,17 +964,16 @@ public class MainActivityWarningsTest {
         assertEquals(View.GONE, action(off).getVisibility());
         assertFalse(off.findViewById(R.id.status).isClickable());
 
-        // Untrusted and then trusted again on the same screen: the action must not linger.
+        // Unreadable and then without Wi-Fi on the same screen: the action must not linger.
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
         KeepADB.recordExplicitIntent(context, true);
-        connectTo(BSSID);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
         org.robolectric.android.controller.ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity activity = controller.get();
         assertEquals(View.VISIBLE, action(activity).getVisibility());
         controller.pause();
-        KeepADBTrustedNetwork.addBssid(context, BSSID, "Home");
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
         controller.resume();
         assertEquals(View.GONE, action(activity).getVisibility());

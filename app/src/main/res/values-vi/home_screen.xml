@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_state_on_force">Đang bật · bảo vệ tạm dừng</string>
+    <string name="home_state_blocked">Khởi động bị chặn</string>
+</resources>

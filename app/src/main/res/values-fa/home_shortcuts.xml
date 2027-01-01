@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">میان‌برها</string>
+    <string name="home_shortcuts_hint">حداکثر سه کار را برای صفحهٔ اصلی انتخاب کنید.</string>
+    <string name="home_shortcuts_full">سه میان‌بر انتخاب شده‌اند. برای انتخاب میان‌بر دیگر، یکی را خاموش کنید.</string>
+    <string name="home_shortcuts_restore">بازگردانی میان‌برهای پیش‌فرض</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">جابه‌جایی %1$s به بالا</string>
+    <string name="home_shortcuts_move_down">جابه‌جایی %1$s به پایین</string>
+    <string name="home_shortcuts_none">بدون میان‌بر</string>
+    <string name="home_shortcuts_empty">هیچ میان‌بری در صفحهٔ اصلی نیست.</string>
+    <string name="home_shortcuts_add">افزودن کار</string>
+    <string name="home_shortcut_pair_pc">جفت‌سازی رایانه</string>
+    <string name="home_shortcut_diagnostics">تشخیص</string>
+    <string name="home_shortcut_copy_command">کپی فرمان</string>
+    <string name="home_shortcut_time_left">%1$s مانده</string>
+    <string name="home_shortcut_unavailable">در دسترس نیست</string>
+    <string name="home_shortcut_open_spoken">باز کردن %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">زمان‌سنج: روشن کردن Wifi-ADB برای %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">زمان‌سنج: %1$s مانده. باز کردن صفحهٔ زمان‌سنج</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s، در دسترس نیست. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB ابتدا به مجوز سیستم نیاز دارد. آن را در تنظیمات، زیر اتصال، بدهید.</string>
+    <string name="home_shortcut_unreadable">Android در حال حاضر به KeepADB اجازهٔ خواندن وضعیت Wifi-ADB را نمی‌دهد.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB خاموش است. برای کپی فرمان آن را روشن کنید.</string>
+    <string name="home_shortcut_copy_hidden">نشانی‌ها پنهان هستند. برای کپی فرمان، آن‌ها را با نماد چشم نشان دهید.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB هنوز نشانی ندارد. کمی بعد دوباره امتحان کنید.</string>
+    <string name="settings_search_terms_shortcuts">میان‌بر، کار سریع، علاقه‌مندی، دکمه، ترتیب، مرتب‌سازی</string>
+</resources>
