@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Mikä tekisi KeepADB:stä sinulle paremman? Yksi tai kaksi lausetta riittää.\n\n”Avaa palautesivu” kopioi tekstisi ja avaa verkkosivun. Liitä se sinne ja lähetä itse. KeepADB ei lisää laitetietoja.</string>
     <string name="feedback_idea_label">Ideasi tai viestisi</string>
     <string name="feedback_idea_share">Jaa teksti</string>
+    <string name="feedback_mail_hint">”Kirjoita sähköposti” avaa sähköpostisovelluksesi tällä tekstillä. Lähetät sen itse siellä. Sähköpostiosoitteesi näkyy sen jälkeen kehittäjälle.</string>
+    <string name="feedback_mail_button">Kirjoita sähköposti</string>
+    <string name="feedback_mail_no_app">Sähköpostisovellusta ei löytynyt. Tekstisi on yhä tässä. Voit myös kirjoittaa osoitteeseen %1$s.</string>
 </resources>

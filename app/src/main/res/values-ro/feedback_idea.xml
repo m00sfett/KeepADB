@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Ce ar face KeepADB mai bun pentru tine? O propoziție sau două sunt suficiente.\n\n„Deschide pagina de feedback” îți copiază textul și deschide site-ul. Lipește-l acolo și trimite-l singur. KeepADB nu adaugă detalii despre dispozitiv.</string>
     <string name="feedback_idea_label">Ideea sau mesajul tău</string>
     <string name="feedback_idea_share">Partajează textul</string>
+    <string name="feedback_mail_hint">„Scrie un e-mail” deschide aplicația ta de e-mail cu acest text. Îl trimiți tu însuți de acolo. Adresa ta de e-mail devine apoi vizibilă pentru dezvoltator.</string>
+    <string name="feedback_mail_button">Scrie un e-mail</string>
+    <string name="feedback_mail_no_app">Nu a fost găsită nicio aplicație de e-mail. Textul tău este încă aici. Poți scrie și la %1$s.</string>
 </resources>

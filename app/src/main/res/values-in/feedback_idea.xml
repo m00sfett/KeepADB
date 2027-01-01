@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Apa yang akan membuat KeepADB lebih baik bagi Anda? Satu atau dua kalimat sudah cukup.\n\n“Buka halaman umpan balik” menyalin teks dan membuka situs web. Tempelkan di sana, lalu kirim sendiri. KeepADB tidak menambahkan detail perangkat.</string>
     <string name="feedback_idea_label">Ide atau pesan</string>
     <string name="feedback_idea_share">Bagikan teks</string>
+    <string name="feedback_mail_hint">“Tulis email” membuka aplikasi email Anda dengan teks ini. Anda yang mengirimkannya sendiri dari sana. Alamat email Anda kemudian terlihat oleh pengembang.</string>
+    <string name="feedback_mail_button">Tulis email</string>
+    <string name="feedback_mail_no_app">Aplikasi email tidak ditemukan. Teks Anda masih ada di sini. Anda juga dapat menulis ke %1$s.</string>
 </resources>

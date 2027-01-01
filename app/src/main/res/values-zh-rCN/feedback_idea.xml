@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">什么能让 KeepADB 对你更有用？一两句话就够了。\n\n“打开反馈页面”会复制你的文字并打开网站。请在那里粘贴，并由你自己提交。KeepADB 不会添加设备信息。</string>
     <string name="feedback_idea_label">你的想法或留言</string>
     <string name="feedback_idea_share">分享文本</string>
+    <string name="feedback_mail_hint">“写邮件”会打开你的邮件应用，并带上这段文字。需要由你自己在那里发送。之后，你的邮箱地址会对开发者可见。</string>
+    <string name="feedback_mail_button">写邮件</string>
+    <string name="feedback_mail_no_app">未找到邮件应用。你的文字仍保留在这里。你也可以直接发邮件到 %1$s。</string>
 </resources>

@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">KeepADBをあなたにとってもっと良くするには何が必要ですか？一、二文で十分です。\n\n「フィードバックページを開く」を押すと、テキストがコピーされ、ウェブサイトが開きます。そこに貼り付けて、自分で送信してください。KeepADBは端末の情報を追加しません。</string>
     <string name="feedback_idea_label">アイデアまたはメッセージ</string>
     <string name="feedback_idea_share">テキストを共有</string>
+    <string name="feedback_mail_hint">「メールを書く」を押すと、このテキストを入れた状態でメールアプリが開きます。送信はご自身で行ってください。その後、あなたのメールアドレスが開発者に見えるようになります。</string>
+    <string name="feedback_mail_button">メールを書く</string>
+    <string name="feedback_mail_no_app">メールアプリが見つかりません。入力した内容はそのまま残っています。%1$s 宛てにメールを書くこともできます。</string>
 </resources>
