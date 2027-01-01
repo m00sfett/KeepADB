@@ -524,6 +524,76 @@ public class SetupPlanTest {
         assertEquals(List.of(false), wifiAdb.writes);
     }
 
+    @Test
+    public void aSelectedTimerMakesShutdownCheckAnUnreadableWifi() {
+        connectTo("", KeepADBNetworkIdentity.REDACTED_BSSID);
+        wifiAdb.setEnabledByUser(true);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        SetupDraft draft = pairedComputer(SetupGoal.Session.TIMER);
+        assertFalse(KeepADBPreferences.isKeepAliveEffective(context));
+
+        draft.excluded.add(SetupPlan.START);
+        assertEquals(text(R.string.purpose_start_running), notice(draft));
+        apply(draft);
+        advanceIdentityRechecks();
+        assertFalse(KeepADBTimer.isActive(context));
+        assertTrue(wifiAdb.writes.isEmpty());
+
+        draft.excluded.clear();
+        assertEquals(text(R.string.purpose_start_stops_after_check), notice(draft));
+        advanceIdentityRechecks();
+        assertTrue(wifiAdb.writes.isEmpty());
+
+        apply(draft);
+        assertTrue(KeepADBTimer.isActive(context));
+        assertEquals(List.of(true), wifiAdb.writes);
+        advanceIdentityRechecks();
+        assertEquals(List.of(true, false), wifiAdb.writes);
+    }
+
+    @Test
+    public void aSelectedTimerKeepsTheManualExemptionOnAReadableWifi() {
+        wifiAdb.setEnabledByUser(true);
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
+        SetupDraft draft = pairedComputer(SetupGoal.Session.TIMER);
+        assertEquals(text(R.string.purpose_start_running), notice(draft));
+        apply(draft);
+        advanceIdentityRechecks();
+        assertTrue(KeepADBTimer.isActive(context));
+        assertEquals(List.of(true), wifiAdb.writes);
+    }
+
+    @Test
+    public void shutdownPreviewUsesTheSelectedProtectionLevelOnUnreadableWifi() {
+        connectTo("", KeepADBNetworkIdentity.REDACTED_BSSID);
+        wifiAdb.setEnabledByUser(true);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        SetupDraft draft = SetupDraft.start(context, SetupGoal.REACHABLE);
+        draft.level = KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY;
+        assertEquals(KeepADBTrustedNetwork.Decision.LEGACY_ALL_WIFI,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+
+        draft.excluded.add(SetupPlan.LEVEL);
+        assertEquals(text(R.string.purpose_start_running), notice(draft));
+        draft.excluded.clear();
+        draft.excluded.add(SetupPlan.SHUTDOWN);
+        assertEquals(text(R.string.purpose_start_running), notice(draft));
+        draft.excluded.clear();
+
+        assertEquals(text(R.string.purpose_start_stops_after_check), notice(draft));
+        advanceIdentityRechecks();
+        assertTrue(wifiAdb.writes.isEmpty());
+        assertFalse(KeepADBPreferences.isUntrustedShutdownEnabled(context));
+        assertEquals(KeepADBTrustedNetwork.ProtectionLevel.LEGACY_ALL_WIFI,
+                KeepADBTrustedNetwork.getProtectionLevel(context));
+
+        apply(draft);
+        assertTrue(wifiAdb.writes.isEmpty());
+        advanceIdentityRechecks();
+        assertEquals(List.of(false), wifiAdb.writes);
+    }
+
     private void advanceIdentityRechecks() {
         for (long delay : KeepADBNetworkTrustPrompt.IDENTITY_RECHECK_DELAYS_MS) {
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(delay));

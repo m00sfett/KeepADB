@@ -263,12 +263,24 @@ final class SetupPlan {
      * session switched on by hand is exempt while Keep-Alive already watches it; switching
      * Keep-Alive on ends an older exemption ({@link KeepADBUntrustedShutdown#onObservationResumed}).
      */
-    private KeepADBTrustedNetwork.Decision shutdownAfter(Set<String> excluded, boolean writes) {
-        if (!Boolean.TRUE.equals(on) || !writes || !keepAliveAfter(excluded)
+    private KeepADBTrustedNetwork.Decision shutdownAfter(Set<String> excluded, boolean writes,
+            boolean starts) {
+        boolean startsTimer = starts && draft.session == SetupGoal.Session.TIMER;
+        boolean willObserve = keepAliveAfter(excluded) || startsTimer;
+        if (!Boolean.TRUE.equals(on) || !writes || !willObserve
                 || !KeepADBService.isWifiConnected(context)) return null;
+        // A timer start renews the manual exemption. With a masked BSSID it covers open Wi-Fi only.
+        if (startsTimer && KeepADBNetworkIdentity.current(context).isKnown()) return null;
         boolean alreadyObserving = KeepADBPreferences.isKeepAliveEffective(context);
         KeepADBTrustedNetwork.Decision actionable = alreadyObserving
                 ? KeepADBUntrustedShutdown.actionableDecision(context, decision) : decision;
+        if (startsTimer && actionable.isOpenNetwork()) {
+            actionable = KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(context);
+        }
+        if (actionable == KeepADBTrustedNetwork.Decision.LEGACY_ALL_WIFI
+                && has(LEVEL) && !excluded.contains(LEVEL)) {
+            actionable = KeepADBTrustedNetwork.evaluateCurrentListsOnly(context);
+        }
         boolean covered = actionable.isOpenNetwork()
                 || KeepADBPreferences.isUntrustedShutdownEnabled(context)
                 || has(SHUTDOWN) && !excluded.contains(SHUTDOWN);
@@ -404,7 +416,7 @@ final class SetupPlan {
         boolean canStart = canStart(excluded);
         boolean starts = canStart && !excluded.contains(START);
         boolean writes = writes(excluded, canStart);
-        KeepADBTrustedNetwork.Decision shutdown = shutdownAfter(excluded, writes);
+        KeepADBTrustedNetwork.Decision shutdown = shutdownAfter(excluded, writes, starts);
         return new Preview(rows, canStart, starts, shutdown != null, writes,
                 startNotice(excluded, canStart, starts, shutdown, writes), shortcuts, missing, force);
     }

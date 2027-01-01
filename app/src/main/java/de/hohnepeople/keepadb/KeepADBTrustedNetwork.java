@@ -751,6 +751,11 @@ final class KeepADBTrustedNetwork {
         return isAllowlistMode(context) ? decision : Decision.LEGACY_ALL_WIFI;
     }
 
+    /** List decision for the current association, without the legacy all-Wi-Fi default. */
+    static Decision evaluateCurrentListsOnly(Context context) {
+        return evaluateLists(context, KeepADBNetworkIdentity.current(context));
+    }
+
     /**
      * Everything except the policy default: blocks, then trusted access point, then trusted name,
      * else unknown or unreadable. Unknown or masked BSSID values never match a trust entry and a
