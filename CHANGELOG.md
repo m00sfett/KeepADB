@@ -42,6 +42,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 
+- Settings → Automation now shows step-by-step setup guides for Tasker, MacroDroid and Automate, linking to App access without enabling it and explaining that network protection still applies (#1470).
 - Choose Light, Dark or Same as Android under Settings → Display. New installations follow
   Android. Existing installations stay dark until you choose another theme. Widgets keep
   their own colors (#1464).
