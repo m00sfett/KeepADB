@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">نقطه پایانی در دسترس نیست</string>
     <string name="connect_help_link">اتصال رایانه…</string>
     <string name="connect_help_title">اتصال رایانه</string>
+    <string name="tv_connect_help_step_device">در تلویزیون، تنظیمات Wifi-ADB را در گزینه‌های برنامه‌نویس باز کنید و «جفت کردن دستگاه با کد جفت‌سازی» را انتخاب کنید.</string>
+    <string name="tv_connect_help_step_pair">در رایانه، برای هر رایانه یک بار: دستور زیر را اجرا کنید و کدی را که روی تلویزیون نمایش داده می‌شود وارد کنید.</string>
+    <string name="tv_connect_help_step_connect">با روشن بودن Wifi-ADB، این دستور را در رایانه با نشانی نمایش‌داده‌شده در KeepADB وارد کنید.</string>
     <string name="connect_help_step_phone">در گوشی، تنظیمات Wifi-ADB را در گزینه‌های برنامه‌نویس باز کنید و روی «جفت کردن دستگاه با کد جفت‌سازی» بزنید.</string>
     <string name="connect_help_step_pair">در رایانه، برای هر رایانه یک بار: دستور زیر را اجرا کنید و کدی را که روی گوشی نمایش داده می‌شود وارد کنید.</string>
     <string name="connect_help_step_connect">وقتی Wifi-ADB روشن است، این دستور را با نشانی نمایش‌داده‌شده در KeepADB اجرا کنید (برای کپی کردن دستور، روی نشانی بزنید).</string>

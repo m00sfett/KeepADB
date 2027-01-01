@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Titik hujung tidak tersedia</string>
     <string name="connect_help_link">Sambungkan komputer…</string>
     <string name="connect_help_title">Sambungkan komputer</string>
+    <string name="tv_connect_help_step_device">Pada TV, buka tetapan Wifi-ADB dalam Pilihan pembangun dan pilih “Gandingkan peranti dengan kod gandingan”.</string>
+    <string name="tv_connect_help_step_pair">Pada komputer, sekali bagi setiap komputer: jalankan perintah di bawah dan masukkan kod yang dipaparkan pada TV.</string>
+    <string name="tv_connect_help_step_connect">Dengan Wifi-ADB dihidupkan, masukkan perintah ini pada komputer menggunakan alamat yang dipaparkan oleh KeepADB.</string>
     <string name="connect_help_step_phone">Pada telefon, buka tetapan Wifi-ADB dalam Pilihan pembangun dan ketik “Gandingkan peranti dengan kod gandingan”.</string>
     <string name="connect_help_step_pair">Pada komputer, sekali bagi setiap komputer: jalankan perintah di bawah dan masukkan kod yang dipaparkan pada telefon.</string>
     <string name="connect_help_step_connect">Dengan Wifi-ADB dihidupkan, jalankan perintah ini menggunakan alamat yang dipaparkan oleh KeepADB (ketik alamat untuk menyalin perintah).</string>

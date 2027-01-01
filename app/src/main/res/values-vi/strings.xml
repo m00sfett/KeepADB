@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Điểm cuối không khả dụng</string>
     <string name="connect_help_link">Kết nối máy tính…</string>
     <string name="connect_help_title">Kết nối máy tính</string>
+    <string name="tv_connect_help_step_device">Trên TV, mở cài đặt Wifi-ADB trong Tùy chọn nhà phát triển rồi chọn “Ghép nối thiết bị bằng mã ghép nối”.</string>
+    <string name="tv_connect_help_step_pair">Trên máy tính, một lần cho mỗi máy tính: chạy lệnh bên dưới rồi nhập mã hiển thị trên TV.</string>
+    <string name="tv_connect_help_step_connect">Khi Wifi-ADB đang bật, hãy nhập lệnh này trên máy tính bằng địa chỉ KeepADB hiển thị.</string>
     <string name="connect_help_step_phone">Trên điện thoại, mở cài đặt Wifi-ADB trong Tùy chọn nhà phát triển rồi nhấn “Ghép nối thiết bị bằng mã ghép nối”.</string>
     <string name="connect_help_step_pair">Trên máy tính, một lần cho mỗi máy tính: chạy lệnh bên dưới rồi nhập mã hiển thị trên điện thoại.</string>
     <string name="connect_help_step_connect">Khi Wifi-ADB đang bật, hãy chạy lệnh này với địa chỉ mà KeepADB hiển thị (nhấn vào địa chỉ để sao chép lệnh).</string>

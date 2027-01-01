@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Endpunkt nicht verfügbar</string>
     <string name="connect_help_link">Computer verbinden…</string>
     <string name="connect_help_title">Computer verbinden</string>
+    <string name="tv_connect_help_step_device">Am Fernseher: Öffne in den Entwickleroptionen die Wifi-ADB-Einstellungen und wähle „Gerät über einen Kopplungscode koppeln“ aus.</string>
+    <string name="tv_connect_help_step_pair">Am Computer, einmal pro Computer: Führe den Befehl unten aus und gib den Code ein, der am Fernseher angezeigt wird.</string>
+    <string name="tv_connect_help_step_connect">Bei eingeschaltetem Wifi-ADB gibst du diesen Befehl am Computer mit der Adresse ein, die KeepADB anzeigt.</string>
     <string name="connect_help_step_phone">Am Telefon: In den Entwickleroptionen die Wifi-ADB-Einstellungen öffnen und „Gerät mit Kopplungscode koppeln“ antippen.</string>
     <string name="connect_help_step_pair">Am Computer, einmal pro Computer: den Befehl unten ausführen und den Code eingeben, der am Telefon angezeigt wird.</string>
     <string name="connect_help_step_connect">Bei eingeschaltetem Wifi-ADB den Befehl mit der Adresse ausführen, die KeepADB anzeigt (Adresse antippen kopiert den Befehl).</string>

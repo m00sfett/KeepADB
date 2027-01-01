@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Το τελικό σημείο δεν είναι διαθέσιμο</string>
     <string name="connect_help_link">Σύνδεση υπολογιστή…</string>
     <string name="connect_help_title">Σύνδεση υπολογιστή</string>
+    <string name="tv_connect_help_step_device">Στην τηλεόραση, ανοίξτε τις ρυθμίσεις Wifi-ADB στις Επιλογές για προγραμματιστές και επιλέξτε «Σύζευξη συσκευής με κωδικό σύζευξης».</string>
+    <string name="tv_connect_help_step_pair">Στον υπολογιστή, μία φορά για κάθε υπολογιστή: εκτελέστε την παρακάτω εντολή και εισαγάγετε τον κωδικό που εμφανίζεται στην τηλεόραση.</string>
+    <string name="tv_connect_help_step_connect">Με ενεργό το Wifi-ADB, πληκτρολογήστε αυτή την εντολή στον υπολογιστή χρησιμοποιώντας τη διεύθυνση που εμφανίζει το KeepADB.</string>
     <string name="connect_help_step_phone">Στο τηλέφωνο, ανοίξτε τις ρυθμίσεις Wifi-ADB στις Επιλογές για προγραμματιστές και πατήστε «Σύζευξη συσκευής με κωδικό σύζευξης».</string>
     <string name="connect_help_step_pair">Στον υπολογιστή, μία φορά για κάθε υπολογιστή: εκτελέστε την παρακάτω εντολή και εισαγάγετε τον κωδικό που εμφανίζεται στο τηλέφωνο.</string>
     <string name="connect_help_step_connect">Με το Wifi-ADB ενεργό, εκτελέστε αυτή την εντολή με τη διεύθυνση που εμφανίζει το KeepADB (πατήστε τη διεύθυνση για αντιγραφή της εντολής).</string>

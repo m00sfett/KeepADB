@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Endpoint non disponibile</string>
     <string name="connect_help_link">Collega un computer…</string>
     <string name="connect_help_title">Collega un computer</string>
+    <string name="tv_connect_help_step_device">Sulla TV, apri le impostazioni Wifi-ADB in Opzioni sviluppatore e seleziona “Accoppia dispositivo con codice di accoppiamento”.</string>
+    <string name="tv_connect_help_step_pair">Sul computer, una volta per computer: esegui il comando qui sotto e inserisci il codice mostrato sulla TV.</string>
+    <string name="tv_connect_help_step_connect">Con Wifi-ADB attivo, digita questo comando sul computer usando l\'indirizzo mostrato da KeepADB.</string>
     <string name="connect_help_step_phone">Sul telefono, apri le impostazioni Wifi-ADB in Opzioni sviluppatore e tocca «Associa dispositivo con codice di accoppiamento».</string>
     <string name="connect_help_step_pair">Sul computer, una volta per computer: esegui il comando qui sotto e inserisci il codice mostrato sul telefono.</string>
     <string name="connect_help_step_connect">Con Wifi-ADB attivo, esegui questo comando con l\'indirizzo mostrato da KeepADB (tocca l\'indirizzo per copiare il comando).</string>

@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">एंडपॉइंट अनुपलब्ध है</string>
     <string name="connect_help_link">कंप्यूटर कनेक्ट करें…</string>
     <string name="connect_help_title">कंप्यूटर कनेक्ट करें</string>
+    <string name="tv_connect_help_step_device">टीवी पर डेवलपर विकल्प में Wifi-ADB सेटिंग खोलें और “पेयरिंग कोड से डिवाइस को जोड़ें” चुनें।</string>
+    <string name="tv_connect_help_step_pair">कंप्यूटर पर, हर कंप्यूटर के लिए एक बार: नीचे दिया कमांड चलाएँ और टीवी पर दिखा कोड दर्ज करें।</string>
+    <string name="tv_connect_help_step_connect">Wifi-ADB चालू होने पर, KeepADB द्वारा दिखाए गए पते का उपयोग करके यह कमांड कंप्यूटर पर टाइप करें।</string>
     <string name="connect_help_step_phone">फ़ोन पर डेवलपर विकल्प में Wifi-ADB सेटिंग खोलें और “पेयरिंग कोड से डिवाइस पेयर करें” पर टैप करें।</string>
     <string name="connect_help_step_pair">कंप्यूटर पर, हर कंप्यूटर के लिए एक बार: नीचे दिया कमांड चलाएँ और फ़ोन पर दिखा कोड दर्ज करें।</string>
     <string name="connect_help_step_connect">Wifi-ADB चालू होने पर, KeepADB द्वारा दिखाए गए पते के साथ यह कमांड चलाएँ (कमांड कॉपी करने के लिए पते पर टैप करें)।</string>

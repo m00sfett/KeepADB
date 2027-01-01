@@ -17,6 +17,9 @@
     <!-- #952: help for connecting a computer. The adb commands are not translated; Android's own screens keep Android's names in quotation marks. -->
     <string name="connect_help_link">Conectează un computer…</string>
     <string name="connect_help_title">Conectează un computer</string>
+    <string name="tv_connect_help_step_device">Pe televizor, deschide setările Wifi-ADB în Opțiuni pentru dezvoltatori și selectează „Asociază dispozitivul cu un cod de asociere”.</string>
+    <string name="tv_connect_help_step_pair">Pe computer, o singură dată pentru fiecare computer: rulează comanda de mai jos și introdu codul afișat pe televizor.</string>
+    <string name="tv_connect_help_step_connect">Cu Wifi-ADB pornit, introdu această comandă pe computer folosind adresa afișată de KeepADB.</string>
     <string name="connect_help_step_phone">Pe telefon, deschide setările Wifi-ADB în Opțiuni pentru dezvoltatori și atinge „Asociază dispozitivul cu un cod de asociere”.</string>
     <string name="connect_help_step_pair">Pe computer, o singură dată pentru fiecare computer: rulează comanda de mai jos și introdu codul afișat pe telefon.</string>
     <string name="connect_help_step_connect">Cu Wifi-ADB pornit, rulează această comandă cu adresa afișată de KeepADB (atinge adresa pentru a copia comanda).</string>

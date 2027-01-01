@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Krajnja točka nije dostupna</string>
     <string name="connect_help_link">Poveži računalo…</string>
     <string name="connect_help_title">Poveži računalo</string>
+    <string name="tv_connect_help_step_device">Na televizoru otvorite postavke za Wifi-ADB u opcijama za razvojne programere i odaberite „Upari uređaj s kodom za uparivanje”.</string>
+    <string name="tv_connect_help_step_pair">Na računalu, jednom za svako računalo: pokrenite donju naredbu i unesite kod prikazan na televizoru.</string>
+    <string name="tv_connect_help_step_connect">Dok je Wifi-ADB uključen, unesite ovu naredbu na računalu koristeći adresu koju prikazuje KeepADB.</string>
     <string name="connect_help_step_phone">Na telefonu otvorite postavke za Wifi-ADB u opcijama za razvojne programere i dodirnite „Upari uređaj s kodom za uparivanje”.</string>
     <string name="connect_help_step_pair">Na računalu, jednom za svako računalo: pokrenite donju naredbu i unesite kod prikazan na telefonu.</string>
     <string name="connect_help_step_connect">Dok je Wifi-ADB uključen, pokrenite ovu naredbu s adresom koju prikazuje KeepADB (dodirnite adresu za kopiranje naredbe).</string>

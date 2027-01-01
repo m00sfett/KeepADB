@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">端点不可用</string>
     <string name="connect_help_link">连接电脑…</string>
     <string name="connect_help_title">连接电脑</string>
+    <string name="tv_connect_help_step_device">在电视的“开发者选项”中打开 Wifi-ADB 设置，然后选择“使用配对码配对设备”。</string>
+    <string name="tv_connect_help_step_pair">在电脑上，每台电脑只需一次：运行下面的命令，然后输入电视上显示的配对码。</string>
+    <string name="tv_connect_help_step_connect">开启 Wifi-ADB 后，在电脑上输入此命令，并使用 KeepADB 显示的地址。</string>
     <string name="connect_help_step_phone">在手机的“开发者选项”中打开 Wifi-ADB 设置，然后点按“使用配对码配对设备”。</string>
     <string name="connect_help_step_pair">在电脑上，每台电脑只需一次：运行下面的命令，然后输入手机上显示的配对码。</string>
     <string name="connect_help_step_connect">开启 Wifi-ADB 后，用 KeepADB 显示的地址运行此命令（点按地址即可复制命令）。</string>

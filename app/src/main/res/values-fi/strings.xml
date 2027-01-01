@@ -16,6 +16,9 @@
     <string name="endpoint_unavailable">Osoite ei ole saatavilla</string>
     <string name="connect_help_link">Yhdistä tietokone…</string>
     <string name="connect_help_title">Yhdistä tietokone</string>
+    <string name="tv_connect_help_step_device">Avaa television kehittäjäasetuksista Wifi-ADB:n asetukset ja valitse ”Yhdistä laite pariliitoskoodilla”.</string>
+    <string name="tv_connect_help_step_pair">Suorita tietokoneella kerran jokaiselle tietokoneelle alla oleva komento ja syötä televisiossa näkyvä koodi.</string>
+    <string name="tv_connect_help_step_connect">Kun Wifi-ADB on päällä, kirjoita tämä komento tietokoneella käyttäen KeepADB:n näyttämää osoitetta.</string>
     <string name="connect_help_step_phone">Avaa puhelimen kehittäjäasetuksista Wifi-ADB:n asetukset ja napauta ”Yhdistä laite pariliitoskoodilla”.</string>
     <string name="connect_help_step_pair">Suorita tietokoneella kerran jokaiselle tietokoneelle alla oleva komento ja syötä puhelimessa näkyvä koodi.</string>
     <string name="connect_help_step_connect">Kun Wifi-ADB on päällä, suorita tämä komento KeepADB:n näyttämällä osoitteella (kopioi komento napauttamalla osoitetta).</string>

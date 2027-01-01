@@ -15,6 +15,9 @@
     <string name="endpoint_unavailable">Punto final no disponible</string>
     <string name="connect_help_link">Conectar un ordenador…</string>
     <string name="connect_help_title">Conectar un ordenador</string>
+    <string name="tv_connect_help_step_device">En el televisor, abre los ajustes de Wifi-ADB en Opciones para desarrolladores y selecciona “Vincular dispositivo con código de vinculación”.</string>
+    <string name="tv_connect_help_step_pair">En el ordenador, una vez por cada ordenador: ejecuta el comando de abajo e introduce el código que aparece en el televisor.</string>
+    <string name="tv_connect_help_step_connect">Con Wifi-ADB activado, introduce este comando en el ordenador con la dirección que muestra KeepADB.</string>
     <string name="connect_help_step_phone">En el teléfono, abre los ajustes de Wifi-ADB en Opciones para desarrolladores y toca «Vincular dispositivo con código de sincronización».</string>
     <string name="connect_help_step_pair">En el ordenador, una vez por cada ordenador: ejecuta el comando de abajo e introduce el código que muestra el teléfono.</string>
     <string name="connect_help_step_connect">Con Wifi-ADB activado, ejecuta este comando con la dirección que muestra KeepADB (toca la dirección para copiar el comando).</string>
