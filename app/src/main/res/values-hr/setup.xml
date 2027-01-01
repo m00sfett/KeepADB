@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Za što želite koristiti KeepADB?</string>
+    <string name="purpose_intro">KeepADB pita samo ono što vaša svrha zahtijeva. Prije primjene vidite svaku promjenu.</string>
+    <string name="purpose_only_title">Samo uključi Wifi-ADB</string>
+    <string name="purpose_only_body">Uključuje ga odmah i ne mijenja nijednu drugu postavku.</string>
+    <string name="purpose_help_title">Pomozi mi odabrati</string>
+    <string name="purpose_help_body">Jedno ili dva kratka pitanja.</string>
+    <string name="purpose_restore_title">Vrati sigurnosnu kopiju</string>
+    <string name="purpose_goal_pc_title">Upravljaj ovim uređajem s računala</string>
+    <string name="purpose_goal_pc_body">Pokrećite adb naredbe ili zrcalite zaslon.</string>
+    <string name="purpose_goal_develop_title">Razvijaj i testiraj aplikacije</string>
+    <string name="purpose_goal_develop_body">Instalirajte i otklanjajte pogreške u programu Android Studio ili u naredbenom retku.</string>
+    <string name="purpose_goal_reachable_title">Održi ovaj uređaj dostupnim</string>
+    <string name="purpose_goal_reachable_body">KeepADB ponovno uključuje Wifi-ADB u pouzdanim Wi-Fi mrežama.</string>
+    <string name="purpose_goal_local_title">Koristi aplikaciju na ovom uređaju</string>
+    <string name="purpose_goal_local_body">Za aplikaciju kojoj je Wifi-ADB potreban na uređaju na kojem radi.</string>
+    <string name="purpose_goal_automate_title">Automatiziraj</string>
+    <string name="purpose_goal_automate_body">Neka druga aplikacija upravlja KeepADB-om ili prijavi adresu vašem poslužitelju.</string>
+
+    <string name="purpose_help_question">Tko treba koristiti Wifi-ADB?</string>
+    <string name="purpose_help_computer_title">Računalo</string>
+    <string name="purpose_help_computer_body">U istoj mreži ili preko VPN-a.</string>
+    <string name="purpose_help_computer_question">Za što je računalo?</string>
+
+    <string name="purpose_paired_title">Je li računalo već upareno?</string>
+    <string name="purpose_paired_body">Android KeepADB-u ne kaže koja su računala uparena.</string>
+    <string name="purpose_paired_yes">Da</string>
+    <string name="purpose_paired_no">Ne</string>
+    <string name="purpose_paired_unsure">Nisam siguran</string>
+
+    <string name="purpose_session_title">Kada se Wifi-ADB treba isključiti?</string>
+    <string name="purpose_session_manual_title">Kada ga sam isključim</string>
+    <string name="purpose_session_manual_body">KeepADB ga sam ne uključuje ponovno.</string>
+    <string name="purpose_session_timer_title">Nakon zadanog vremena</string>
+    <string name="purpose_session_timer_body">Tajmer ga isključuje. Vrijeme birate u sljedećem koraku.</string>
+    <string name="purpose_session_recovery_title">Ostani uključen u pouzdanim Wi-Fi mrežama</string>
+    <string name="purpose_session_recovery_body">Keep-Alive ga ponovno uključuje nakon ponovnog pokretanja ili prekinute veze.</string>
+
+    <string name="purpose_integration_title">Što treba raditi s KeepADB-om?</string>
+    <string name="purpose_integration_app_title">Aplikacija na ovom uređaju</string>
+    <string name="purpose_integration_app_body">Uključuje Wifi-ADB pomoću pristupnog tokena.</string>
+    <string name="purpose_integration_server_title">Poslužitelj</string>
+    <string name="purpose_integration_server_body">KeepADB šalje trenutačnu adresu na URL koji unesete.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB ne može pročitati trenutačnu razinu sigurnosti Wi-Fi mreže. Ovoj pristupnoj točki možete vjerovati kasnije, kada njezina razina sigurnosti bude dostupna.</string>
+    <string name="purpose_trust_unreadable">KeepADB ne može pročitati trenutačnu Wi-Fi mrežu, pa sada nema što označiti kao pouzdano. Možete to kasnije učiniti u postavkama → Wi-Fi mreže.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive je uključen</string>
+    <string name="purpose_keep_alive_note_body">Nakon ponovnog pokretanja ili prekinute veze sam ponovno uključuje Wifi-ADB, ako to dopušta vaša razina zaštite. Ovaj korak to ne mijenja. Keep-Alive možete isključiti na početnom zaslonu.</string>
+
+    <string name="purpose_preview_title">Provjerite promjene</string>
+    <string name="purpose_preview_body">Još ništa nije promijenjeno. Isključite ono što ne želite.</string>
+    <string name="purpose_preview_none">Vaše postavke već odgovaraju ovoj svrsi. Ništa se neće promijeniti.</string>
+    <string name="purpose_preview_shortcuts">Prečaci koji će se nakon toga prikazivati na početnom zaslonu: %1$s.</string>
+    <string name="purpose_apply">Primijeni</string>
+    <string name="purpose_change_protection_strict">Keep-Alive smije uključiti Wifi-ADB samo na pristupnim točkama kojima vjerujete.</string>
+    <string name="purpose_change_protection_balanced">Manje strogo: Keep-Alive smije uključiti Wifi-ADB i na bilo kojoj pristupnoj točki s nazivom pouzdane Wi-Fi mreže. Naziv je lako oponašati.</string>
+    <string name="purpose_change_trust">Vjeruj „%1$s”</string>
+    <string name="purpose_change_shutdown">Ovo također prekida trenutačnu vezu kada uređaj prijeđe na takvu Wi-Fi mrežu.</string>
+    <string name="purpose_change_timer">Trajanje tajmera: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Uključi Keep-Alive</string>
+    <string name="purpose_change_keep_alive_off">Isključi Keep-Alive</string>
+    <string name="purpose_change_shortcut">Prečac na početnom zaslonu: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Zamjenjuje „%1$s”.</string>
+    <string name="purpose_change_start">Uključi Wifi-ADB</string>
+    <string name="purpose_change_start_timer">Uključi Wifi-ADB na %1$s</string>
+    <string name="purpose_change_limit_timer">Isključi Wifi-ADB za %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB se pokreće odmah.</string>
+    <string name="purpose_start_running">Wifi-ADB je već uključen.</string>
+    <string name="purpose_start_no">Wifi-ADB se sada ne pokreće.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB se sada ne pokreće: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive ga uključuje u Wi-Fi mreži kojoj vjerujete.</string>
+    <string name="purpose_start_waits">Keep-Alive čeka dok ne uključite Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Ako se Wi-Fi i nakon ponovne provjere ne može pročitati, KeepADB će isključiti Wifi-ADB.</string>
+    <string name="purpose_start_stops">Primjena isključuje Wifi-ADB: %1$s.</string>
+    <string name="purpose_reason_blocked">ova Wi-Fi mreža je blokirana</string>
+    <string name="purpose_reason_permission">nedostaje sistemsko dopuštenje</string>
+
+    <string name="purpose_missing_title">Još nije dopušteno</string>
+    <string name="purpose_missing_system">Bez sistemskog dopuštenja KeepADB ne može uključiti ili isključiti Wifi-ADB.</string>
+    <string name="purpose_missing_notifications">Bez obavijesti nećete vidjeti kada Keep-Alive pauzira ili pita za Wi-Fi mrežu.</string>
+    <string name="purpose_missing_location">Bez pristupa lokaciji KeepADB ne može prepoznati vašu Wi-Fi mrežu, pa Keep-Alive ostaje pauziran.</string>
+    <string name="purpose_missing_background">Bez „Uvijek dopusti” Keep-Alive može pauzirati dok KeepADB nije otvoren, primjerice nakon ponovnog pokretanja.</string>
+    <string name="purpose_missing_battery">Bez izuzeća od optimizacije baterije Android može zaustaviti KeepADB u pozadini.</string>
+    <string name="purpose_missing_unused">Android može ukloniti dopuštenja ako KeepADB nekoliko mjeseci ne otvarate.</string>
+
+    <string name="purpose_done_failed">Nije primijenjeno: %1$s</string>
+    <string name="purpose_done_no_start">Nije pokrenut: %1$s.</string>
+    <string name="purpose_done_start_failed">Android nije uključio Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB ne može pročitati je li Wifi-ADB uključen.</string>
+    <string name="purpose_next_paired">Na računalu pokrenite naredbu za povezivanje. Početni zaslon je prikazuje dok je Wifi-ADB uključen.</string>
+    <string name="purpose_next_pair">Jednom uparite računalo, zatim ga povežite.</string>
+    <string name="purpose_next_unsure">1. Najprije provjerite vezu: Wifi-ADB je uključen, a oba su uređaja na istoj Wi-Fi mreži ili VPN-u.</string>
+    <string name="purpose_check_address">2. Na računalu pokrenite naredbu za povezivanje s adresom i priključkom koje početni zaslon trenutačno prikazuje. Mogu se promijeniti pri ponovnom pokretanju Wifi-ADB-a.</string>
+    <string name="purpose_check_paired">3. Sam neuspjeh povezivanja ne znači da uparivanje nedostaje. Android prikazuje uparena računala u postavkama Wifi-ADB-a u opcijama za razvojne programere. Uparite računalo samo ako nije navedeno ondje.</string>
+    <string name="purpose_next_command_line">Naredbeni redak</string>
+    <string name="purpose_next_studio">U programu Android Studio otvorite Device Manager i odaberite „Pair Devices Using Wi-Fi”. Na ovom uređaju otvorite postavke Wifi-ADB u opcijama za razvojne programere i upari ga pomoću QR koda ili koda za uparivanje.</string>
+    <string name="purpose_next_studio_paired">U Android Studiju otvorite Device Manager kako biste pronašli ovaj uređaj. Odaberite ga kao cilj pri pokretanju ili otklanjanju pogrešaka u aplikaciji.</string>
+    <string name="purpose_check_studio">2. U Android Studiju otvorite Device Manager i provjerite je li ovaj uređaj povezan.</string>
+    <string name="purpose_next_reachable">Keep-Alive ne može doseći uređaj koji je isključen ili se nalazi u Wi-Fi mreži kojoj ne vjerujete.</string>
+    <string name="purpose_next_automate">Sami dovršite postavljanje na drugoj strani. KeepADB ne mijenja druge aplikacije ni poslužitelje.</string>
+
+    <string name="purpose_guide_question">Kako povezati aplikaciju na ovom uređaju</string>
+    <string name="purpose_guide_start">1. Uključite Wifi-ADB u KeepADB-u.</string>
+    <string name="purpose_guide_open">2. Otvorite drugu aplikaciju i potražite postavke za Wifi-ADB ili bežično otklanjanje pogrešaka.</string>
+    <string name="purpose_guide_pair">3. Ako aplikacija traži kod za uparivanje, otvorite postavke Wifi-ADB u opcijama za razvojne programere i dodirnite „Upari uređaj s kodom za uparivanje”. Uparivanje KeepADB-a ili računala ne upari ovu aplikaciju.</string>
+    <string name="home_shortcut_app_guide">Upute za aplikaciju</string>
+
+    <string name="purpose_resume_title">Postavljanje nije dovršeno</string>
+    <string name="purpose_resume_body">Vaši odgovori za „%1$s” su spremljeni. Ništa nije primijenjeno.</string>
+    <string name="purpose_resume_action">Nastavi</string>
+    <string name="purpose_resume_discard">Odbaci</string>
+    <string name="purpose_offer_title">Prečaci za vašu svrhu</string>
+    <string name="purpose_offer_body">Računalo je upareno. Početni zaslon sada može prikazivati: %1$s.</string>
+    <string name="purpose_offer_accept">Koristi ove</string>
+    <string name="purpose_offer_decline">Zadrži moje</string>
+    <string name="purpose_offer_confirm">Računalo je upareno</string>
+    <string name="purpose_offer_confirmed">Početni zaslon sada nudi prečace za ovu svrhu.</string>
+</resources>

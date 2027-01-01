@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">KeepADB で何をしたいですか？</string>
+    <string name="purpose_intro">KeepADB は、目的に必要なことだけを尋ねます。適用前にすべての変更を確認できます。</string>
+    <string name="purpose_only_title">Wifi-ADB だけをオンにする</string>
+    <string name="purpose_only_body">今すぐオンにし、他の設定は変更しません。</string>
+    <string name="purpose_help_title">選ぶのを手伝ってほしい</string>
+    <string name="purpose_help_body">短い質問を 1〜2 個お伺いします。</string>
+    <string name="purpose_restore_title">バックアップを復元する</string>
+    <string name="purpose_goal_pc_title">パソコンからこの端末を操作する</string>
+    <string name="purpose_goal_pc_body">adb コマンドを実行するか、画面をミラーリングします。</string>
+    <string name="purpose_goal_develop_title">アプリを開発・テストする</string>
+    <string name="purpose_goal_develop_body">Android Studio またはコマンドラインからインストールしてデバッグします。</string>
+    <string name="purpose_goal_reachable_title">この端末に接続できる状態を保つ</string>
+    <string name="purpose_goal_reachable_body">信頼できる Wi-Fi ネットワークでは、KeepADB が Wifi-ADB を再びオンにします。</string>
+    <string name="purpose_goal_local_title">この端末上のアプリを使う</string>
+    <string name="purpose_goal_local_body">この端末で動作するアプリが Wifi-ADB を必要とする場合に使います。</string>
+    <string name="purpose_goal_automate_title">自動化する</string>
+    <string name="purpose_goal_automate_body">別のアプリに KeepADB を操作させるか、アドレスをサーバーに送信します。</string>
+
+    <string name="purpose_help_question">Wifi-ADB を使うのは何ですか？</string>
+    <string name="purpose_help_computer_title">パソコン</string>
+    <string name="purpose_help_computer_body">同じネットワーク内、または VPN 経由で接続します。</string>
+    <string name="purpose_help_computer_question">パソコンは何に使いますか？</string>
+
+    <string name="purpose_paired_title">パソコンはすでにペア設定されていますか？</string>
+    <string name="purpose_paired_body">Android は、どのパソコンがペア設定されているかを KeepADB に教えません。</string>
+    <string name="purpose_paired_yes">はい</string>
+    <string name="purpose_paired_no">いいえ</string>
+    <string name="purpose_paired_unsure">わからない</string>
+
+    <string name="purpose_session_title">Wifi-ADB をいつオフにしますか？</string>
+    <string name="purpose_session_manual_title">自分でオフにしたとき</string>
+    <string name="purpose_session_manual_body">KeepADB が自動で再びオンにすることはありません。</string>
+    <string name="purpose_session_timer_title">設定した時間の後</string>
+    <string name="purpose_session_timer_body">タイマーでオフになります。時間は次の手順で選びます。</string>
+    <string name="purpose_session_recovery_title">信頼できる Wi-Fi ではオンのままにする</string>
+    <string name="purpose_session_recovery_body">再起動や接続が切れた後、Keep-Alive が Wifi-ADB を再びオンにします。</string>
+
+    <string name="purpose_integration_title">KeepADB と連携させるのは何ですか？</string>
+    <string name="purpose_integration_app_title">この端末上のアプリ</string>
+    <string name="purpose_integration_app_body">アクセストークンを使って Wifi-ADB をオンにします。</string>
+    <string name="purpose_integration_server_title">サーバー</string>
+    <string name="purpose_integration_server_body">KeepADB は、入力した URL に現在のアドレスを送信します。</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB は現在の Wi-Fi ネットワークのセキュリティレベルを読み取れません。セキュリティレベルを確認できるようになったら、後でこのアクセスポイントを信頼できます。</string>
+    <string name="purpose_trust_unreadable">KeepADB は現在の Wi-Fi を読み取れないため、今は信頼する対象がありません。後で「設定」→「Wi-Fi ネットワーク」から信頼できます。</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive はオンです</string>
+    <string name="purpose_keep_alive_note_body">保護レベルが許す範囲で、再起動や接続切断の後に Wifi-ADB を自動で再びオンにします。この手順ではその設定は変わりません。Keep-Alive はホーム画面でオフにできます。</string>
+
+    <string name="purpose_preview_title">変更を確認する</string>
+    <string name="purpose_preview_body">まだ何も変更されていません。不要な項目はオフにしてください。</string>
+    <string name="purpose_preview_none">現在の設定はすでにこの目的に合っています。何も変わりません。</string>
+    <string name="purpose_preview_shortcuts">この後、ホーム画面に表示されるショートカット: %1$s。</string>
+    <string name="purpose_apply">適用</string>
+    <string name="purpose_change_protection_strict">Keep-Alive は、信頼するアクセスポイントでのみ Wifi-ADB をオンにできます。</string>
+    <string name="purpose_change_protection_balanced">緩和: Keep-Alive は、信頼できる Wi-Fi と同じ名前のアクセスポイントでも Wifi-ADB をオンにできます。名前は簡単に真似されるため注意してください。</string>
+    <string name="purpose_change_trust">「%1$s」を信頼する</string>
+    <string name="purpose_change_shutdown">端末がそのような Wi-Fi に切り替わると、実行中の接続も中断されます。</string>
+    <string name="purpose_change_timer">タイマーの時間: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Keep-Alive をオンにする</string>
+    <string name="purpose_change_keep_alive_off">Keep-Alive をオフにする</string>
+    <string name="purpose_change_shortcut">ホーム画面のショートカット: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">「%1$s」を置き換えます。</string>
+    <string name="purpose_change_start">Wifi-ADB をオンにする</string>
+    <string name="purpose_change_start_timer">%1$s の間 Wifi-ADB をオンにする</string>
+    <string name="purpose_change_limit_timer">%1$s 後に Wifi-ADB をオフにする</string>
+
+    <string name="purpose_start_now">Wifi-ADB は今すぐ起動します。</string>
+    <string name="purpose_start_running">Wifi-ADB はすでにオンです。</string>
+    <string name="purpose_start_no">Wifi-ADB は今は起動しません。</string>
+    <string name="purpose_start_no_reason">Wifi-ADB は今は起動しません: %1$s。</string>
+    <string name="purpose_start_later">信頼できる Wi-Fi に接続すると、Keep-Alive が Wifi-ADB をオンにします。</string>
+    <string name="purpose_start_waits">Keep-Alive は Wifi-ADB がオンになるまで待機します。</string>
+    <string name="purpose_start_stops_after_check">再確認しても現在の Wi-Fi ネットワークを読み取れない場合、KeepADB は Wifi-ADB をオフにします。</string>
+    <string name="purpose_start_stops">適用すると Wifi-ADB がオフになります: %1$s。</string>
+    <string name="purpose_reason_blocked">この Wi-Fi はブロックされています</string>
+    <string name="purpose_reason_permission">システムの許可がありません</string>
+
+    <string name="purpose_missing_title">まだ許可されていません</string>
+    <string name="purpose_missing_system">システムの許可がないと、KeepADB は Wifi-ADB を切り替えられません。</string>
+    <string name="purpose_missing_notifications">通知がないと、Keep-Alive が一時停止したときや Wi-Fi について確認が必要なときに気づけません。</string>
+    <string name="purpose_missing_location">位置情報へのアクセスがないと、KeepADB は Wi-Fi を認識できないため、Keep-Alive は一時停止したままになります。</string>
+    <string name="purpose_missing_background">「常に許可」がないと、たとえば再起動後など KeepADB を開いていない間に Keep-Alive が一時停止することがあります。</string>
+    <string name="purpose_missing_battery">バッテリーの最適化から除外されていないと、Android がバックグラウンドで KeepADB を停止することがあります。</string>
+    <string name="purpose_missing_unused">KeepADB を数か月開かないと、Android が許可を取り消すことがあります。</string>
+
+    <string name="purpose_done_failed">適用されませんでした: %1$s</string>
+    <string name="purpose_done_no_start">起動しませんでした: %1$s。</string>
+    <string name="purpose_done_start_failed">Android は Wifi-ADB をオンにしませんでした。</string>
+    <string name="purpose_done_unreadable">KeepADB は Wifi-ADB がオンかどうかを読み取れません。</string>
+    <string name="purpose_next_paired">パソコンで接続コマンドを実行してください。Wifi-ADB がオンの間、ホーム画面にこのコマンドが表示されます。</string>
+    <string name="purpose_next_pair">パソコンを一度ペア設定してから、接続してください。</string>
+    <string name="purpose_next_unsure">1. まず接続を確認してください。Wifi-ADB がオンで、2 台のデバイスが同じ Wi-Fi または VPN に接続されていることを確認します。</string>
+    <string name="purpose_check_address">2. パソコンで、ホーム画面に現在表示されているアドレスとポートを使って接続コマンドを実行してください。Wifi-ADB の再起動後に変わることがあります。</string>
+    <string name="purpose_check_paired">3. 接続に失敗しただけで、ペア設定がないとは限りません。Android の開発者向けオプションにある Wifi-ADB 設定には、ペア設定済みのパソコンが表示されます。そこに表示されていない場合にのみ、パソコンをペア設定してください。</string>
+    <string name="purpose_next_command_line">コマンドライン</string>
+    <string name="purpose_next_studio">Android Studio で Device Manager を開き、「Pair Devices Using Wi-Fi」を選びます。この端末では、開発者向けオプションの Wifi-ADB 設定を開き、QR コードまたはペア設定コードでペア設定してください。</string>
+    <string name="purpose_next_studio_paired">Android Studio で Device Manager を開き、この端末を探します。アプリを実行またはデバッグするときに、対象デバイスとして選択してください。</string>
+    <string name="purpose_check_studio">2. Android Studio で Device Manager を開き、この端末が接続されているか確認してください。</string>
+    <string name="purpose_next_reachable">Keep-Alive は、オフになっている端末や信頼していない Wi-Fi にある端末には接続できません。</string>
+    <string name="purpose_next_automate">反対側の設定は、ご自身で完了してください。KeepADB は他のアプリやサーバーを変更しません。</string>
+
+    <string name="purpose_guide_question">この端末上のアプリを接続する方法</string>
+    <string name="purpose_guide_start">1. KeepADB で Wifi-ADB をオンにします。</string>
+    <string name="purpose_guide_open">2. 別のアプリを開き、Wifi-ADB またはワイヤレスデバッグの設定を探します。</string>
+    <string name="purpose_guide_pair">3. アプリがペア設定コードを求めたら、開発者向けオプションの Wifi-ADB 設定を開き、「ペア設定コードでデバイスをペア設定」をタップします。KeepADB やパソコンをペア設定しても、このアプリはペア設定されません。</string>
+    <string name="home_shortcut_app_guide">アプリの案内</string>
+
+    <string name="purpose_resume_title">設定が完了していません</string>
+    <string name="purpose_resume_body">「%1$s」の回答は保存されています。まだ何も適用されていません。</string>
+    <string name="purpose_resume_action">続ける</string>
+    <string name="purpose_resume_discard">破棄</string>
+    <string name="purpose_offer_title">目的に合ったショートカット</string>
+    <string name="purpose_offer_body">パソコンはペア設定済みです。ホーム画面に次の項目を表示できます: %1$s。</string>
+    <string name="purpose_offer_accept">これを使う</string>
+    <string name="purpose_offer_decline">自分の設定を残す</string>
+    <string name="purpose_offer_confirm">パソコンはペア設定済みです</string>
+    <string name="purpose_offer_confirmed">ホーム画面にこの目的に合ったショートカットを表示できるようになりました。</string>
+</resources>

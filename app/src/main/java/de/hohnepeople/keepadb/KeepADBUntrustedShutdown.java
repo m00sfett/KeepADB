@@ -240,7 +240,11 @@ final class KeepADBUntrustedShutdown {
      * manual enable on an unreadable identity is confirmed and switched off by #864.
      */
     static KeepADBTrustedNetwork.Decision actionableDecision(Context app) {
-        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
+        return actionableDecision(app, KeepADBTrustedNetwork.evaluateCurrent(app));
+    }
+
+    static KeepADBTrustedNetwork.Decision actionableDecision(Context app,
+            KeepADBTrustedNetwork.Decision decision) {
         if (decision.isOpenNetwork() && isManuallyExempt(app, decision)) {
             return KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(app);
         }

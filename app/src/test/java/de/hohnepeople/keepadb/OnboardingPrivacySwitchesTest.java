@@ -87,8 +87,7 @@ public class OnboardingPrivacySwitchesTest {
     public void theNewInstallIntroShowsThreeSwitchesAllOffBelowTheIntroText() {
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
 
-        assertEquals(context.getString(R.string.onboarding_intro_title_new,
-                OnboardingActivity.buildSteps().size()), text(assistant, R.id.onboarding_page_title));
+        assertEquals(context.getString(R.string.purpose_title), text(assistant, R.id.onboarding_page_title));
         // #958: collapsed to one row; the switches are in the page and open on a tap.
         assertEquals(View.GONE, assistant.findViewById(R.id.privacy_switches).getVisibility());
         assistant.findViewById(R.id.onboarding_privacy_toggle).performClick();
@@ -116,8 +115,7 @@ public class OnboardingPrivacySwitchesTest {
 
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
 
-        assertEquals(context.getString(R.string.onboarding_intro_title_existing),
-                text(assistant, R.id.onboarding_page_title));
+        assertEquals(context.getString(R.string.purpose_title), text(assistant, R.id.onboarding_page_title));
         assertTrue("old privacy mode is the app switch", app(assistant).isChecked());
         assertTrue("details stay hidden", notifications(assistant).isChecked());
         assertTrue("widgets keep following the old mode", widgets(assistant).isChecked());
@@ -127,7 +125,7 @@ public class OnboardingPrivacySwitchesTest {
     public void theSwitchesAreOnTheIntroPageOnly() {
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
         assertNotNull(assistant.findViewById(R.id.privacy_switches));
-        assistant.findViewById(R.id.onboarding_next).performClick(); // Keep-Alive
+        SetupWalk.take(assistant, SetupGoal.PC);
         assertNull("no step repeats them", assistant.findViewById(R.id.privacy_switches));
 
         OnboardingActivity single = open(OnboardingActivity.stepIntent(context,
@@ -138,9 +136,9 @@ public class OnboardingPrivacySwitchesTest {
     @Test
     public void thereIsNoLockScreenStepAnyMoreAndNoExtraPrivacyStep() {
         List<String> ids = new ArrayList<>();
-        for (OnboardingStep step : OnboardingActivity.buildSteps()) ids.add(step.id.id);
+        for (KeepADBOnboarding.Step step : KeepADBOnboarding.Step.values()) ids.add(step.id);
         assertEquals(java.util.Arrays.asList("keep_alive", "protection", "permissions", "network",
-                "webhook"), ids);
+                "webhook", "app_guide"), ids);
         assertNull("an old deep link to the retired step", KeepADBOnboarding.Step.fromId("details"));
     }
 
@@ -268,7 +266,7 @@ public class OnboardingPrivacySwitchesTest {
     @Test
     public void theAdviceIsOnTheIntroPageOnly() {
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-        assistant.findViewById(R.id.onboarding_next).performClick();
+        SetupWalk.take(assistant, SetupGoal.PC);
 
         assertNull(assistant.findViewById(R.id.onboarding_advice_title));
         assertNull(assistant.findViewById(R.id.onboarding_privacy_toggle));
@@ -314,9 +312,7 @@ public class OnboardingPrivacySwitchesTest {
     @Test
     public void walkingThroughWithoutTouchingTheSwitchesLeavesThemOff() {
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-        for (int i = 0; i < OnboardingActivity.buildSteps().size() + 2; i++) {
-            assistant.findViewById(R.id.onboarding_next).performClick();
-        }
+        SetupWalk.toResult(assistant, () -> { }, SetupWalk.ROUTES[0]);
         assertFalse(KeepADBPreferences.isAppPrivacyEnabled(context));
         assertFalse(KeepADBPreferences.isNotificationPrivacyEnabled(context));
         assertFalse(KeepADBPreferences.isWidgetPrivacyEnabled(context));
@@ -332,11 +328,7 @@ public class OnboardingPrivacySwitchesTest {
         OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
         app(assistant).performClick();
 
-        // Intro -> Keep-Alive -> protection -> permissions -> network.
-        for (int i = 0; i < 4; i++) assistant.findViewById(R.id.onboarding_next).performClick();
-        assertEquals(context.getString(R.string.onboarding_network_title),
-                text(assistant, R.id.onboarding_page_title));
-
+        assistant = open(OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.NETWORK));
         String masked = allText(assistant);
         assertFalse("name masked: " + masked, masked.contains(HOME));
         assertFalse("address masked: " + masked,
@@ -347,35 +339,13 @@ public class OnboardingPrivacySwitchesTest {
     @Test
     public void theNetworkStepShowsTheNetworkWhenTheAppSwitchStayedOff() {
         connectTo(HOME, KITCHEN);
-        OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-
-        for (int i = 0; i < 4; i++) assistant.findViewById(R.id.onboarding_next).performClick();
+        OnboardingActivity assistant = open(
+                OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.NETWORK));
 
         String shown = allText(assistant);
         assertTrue(shown, shown.contains(HOME));
         assertFalse(shown.contains(context.getString(R.string.onboarding_network_privacy_note)));
     }
-
-    @Test
-    public void aRevealOnTheNetworkPageDoesNotCarryToTheWebhookPageOrBack() {
-        connectTo(HOME, KITCHEN);
-        KeepADBPreferences.setRegisterWebhookUrl(context, "http://100.111.111.21:50829/register/s20");
-        OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-        app(assistant).performClick();
-        for (int i = 0; i < 4; i++) assistant.findViewById(R.id.onboarding_next).performClick();
-        assistant.findViewById(R.id.decision_show).performClick();
-        assertTrue("Control: the network page is revealed", allText(assistant).contains(HOME));
-
-        assistant.findViewById(R.id.onboarding_next).performClick(); // webhook page
-        assertEquals(View.GONE, assistant.findViewById(R.id.settings_webhook_url).getVisibility());
-        assertFalse(allText(assistant), allText(assistant).contains("111.111.21"));
-
-        assistant.findViewById(R.id.onboarding_back).performClick(); // back to the network page
-        String again = allText(assistant);
-        assertFalse("the page is masked again after leaving it: " + again, again.contains(HOME));
-        assertTrue(again.contains(context.getString(R.string.onboarding_network_privacy_note)));
-    }
-
     @Test
     public void aRevealedWebhookFieldOfTheAssistantIsMaskedAgainOnReturn() {
         KeepADBPreferences.setRegisterWebhookUrl(context, "http://100.111.111.21:50829/register/s20");

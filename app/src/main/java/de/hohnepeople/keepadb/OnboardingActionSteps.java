@@ -77,11 +77,11 @@ final class OnboardingActionSteps {
     }
 
     static TextView muted(Activity host, String text) {
-        return text(host, text, 13, R.color.night_muted, 8);
+        return text(host, text, 14, R.color.night_muted, 8);
     }
 
     static TextView label(Activity host, String text) {
-        TextView view = text(host, text, 13, R.color.night_text, 12);
+        TextView view = text(host, text, 14, R.color.night_text, 12);
         view.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         return view;
     }

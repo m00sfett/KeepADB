@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">KeepADB’yi ne için kullanmak istiyorsunuz?</string>
+    <string name="purpose_intro">KeepADB yalnızca amacınızın gerektirdiklerini sorar. Uygulanmadan önce her değişikliği görürsünüz.</string>
+    <string name="purpose_only_title">Yalnızca Wifi-ADB’yi açın</string>
+    <string name="purpose_only_body">Şimdi açar ve başka hiçbir ayarı değiştirmez.</string>
+    <string name="purpose_help_title">Seçmem için yardım edin</string>
+    <string name="purpose_help_body">Bir veya iki kısa soru.</string>
+    <string name="purpose_restore_title">Bir yedeği geri yükleyin</string>
+    <string name="purpose_goal_pc_title">Bu cihazı bir bilgisayardan kontrol edin</string>
+    <string name="purpose_goal_pc_body">adb komutları çalıştırın veya ekranı yansıtın.</string>
+    <string name="purpose_goal_develop_title">Uygulama geliştirin ve test edin</string>
+    <string name="purpose_goal_develop_body">Android Studio veya komut satırından yükleyin ve hata ayıklayın.</string>
+    <string name="purpose_goal_reachable_title">Bu cihazın erişilebilir kalmasını sağlayın</string>
+    <string name="purpose_goal_reachable_body">KeepADB, güvendiğiniz Wi-Fi ağlarında Wifi-ADB’yi yeniden açar.</string>
+    <string name="purpose_goal_local_title">Bu cihazdaki bir uygulamayı kullanın</string>
+    <string name="purpose_goal_local_body">Çalıştığı cihazda Wifi-ADB gerektiren bir uygulama için.</string>
+    <string name="purpose_goal_automate_title">Otomatikleştirin</string>
+    <string name="purpose_goal_automate_body">Başka bir uygulamanın KeepADB’yi denetlemesine izin verin veya adresi sunucunuza bildirin.</string>
+
+    <string name="purpose_help_question">Wifi-ADB’yi kim kullanmalı?</string>
+    <string name="purpose_help_computer_title">Bir bilgisayar</string>
+    <string name="purpose_help_computer_body">Aynı ağda veya bir VPN üzerinden.</string>
+    <string name="purpose_help_computer_question">Bilgisayar ne için kullanılacak?</string>
+
+    <string name="purpose_paired_title">Bilgisayar zaten eşlendi mi?</string>
+    <string name="purpose_paired_body">Android, KeepADB’ye hangi bilgisayarların eşlendiğini bildirmez.</string>
+    <string name="purpose_paired_yes">Evet</string>
+    <string name="purpose_paired_no">Hayır</string>
+    <string name="purpose_paired_unsure">Emin değilim</string>
+
+    <string name="purpose_session_title">Wifi-ADB ne zaman kapansın?</string>
+    <string name="purpose_session_manual_title">Ben kapattığımda</string>
+    <string name="purpose_session_manual_body">KeepADB onu kendiliğinden yeniden açmaz.</string>
+    <string name="purpose_session_timer_title">Belirlenen süreden sonra</string>
+    <string name="purpose_session_timer_body">Bir zamanlayıcı onu kapatır. Süreyi bir sonraki adımda seçersiniz.</string>
+    <string name="purpose_session_recovery_title">Güvenilir Wi-Fi’de açık kalsın</string>
+    <string name="purpose_session_recovery_body">Keep-Alive, yeniden başlatmadan veya bağlantı kesildikten sonra onu yeniden açar.</string>
+
+    <string name="purpose_integration_title">KeepADB ile ne çalışmalı?</string>
+    <string name="purpose_integration_app_title">Bu cihazdaki bir uygulama</string>
+    <string name="purpose_integration_app_body">Wifi-ADB’yi bir erişim belirteci ile açar ve kapatır.</string>
+    <string name="purpose_integration_server_title">Bir sunucu</string>
+    <string name="purpose_integration_server_body">KeepADB, girdiğiniz bir URL’ye geçerli adresi bildirir.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB mevcut Wi-Fi ağının güvenlik düzeyini okuyamıyor. Güvenlik düzeyi kullanılabilir olduğunda bu erişim noktasına daha sonra güvenebilirsiniz.</string>
+    <string name="purpose_trust_unreadable">KeepADB geçerli Wi-Fi’yi okuyamıyor, bu yüzden şu anda güvenilecek bir şey yok. Bunu daha sonra Ayarlar → Wi-Fi ağları bölümünden güvenilir yapabilirsiniz.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive açık</string>
+    <string name="purpose_keep_alive_note_body">Koruma düzeyiniz izin veriyorsa, yeniden başlatmadan veya bağlantı kesildikten sonra Wifi-ADB’yi kendiliğinden yeniden açar. Bu adım bunu değiştirmez. Keep-Alive’ı Ana ekrandan kapatabilirsiniz.</string>
+
+    <string name="purpose_preview_title">Değişiklikleri kontrol edin</string>
+    <string name="purpose_preview_body">Henüz hiçbir şey değişmedi. İstemediklerinizi kapatın.</string>
+    <string name="purpose_preview_none">Ayarlarınız zaten bu amaca uygun. Hiçbir şey değişmeyecek.</string>
+    <string name="purpose_preview_shortcuts">Sonrasında Ana ekrandaki kısayollar: %1$s.</string>
+    <string name="purpose_apply">Uygula</string>
+    <string name="purpose_change_protection_strict">Keep-Alive, Wifi-ADB’yi yalnızca güvendiğiniz erişim noktalarında açabilir.</string>
+    <string name="purpose_change_protection_balanced">Daha az katı: Keep-Alive, güvenilir bir Wi-Fi’nin adına sahip herhangi bir erişim noktasında da Wifi-ADB’yi açabilir. Bir ad kolayca taklit edilebilir.</string>
+    <string name="purpose_change_trust">“%1$s” ağına güven</string>
+    <string name="purpose_change_shutdown">Cihaz böyle bir Wi-Fi’ye geçtiğinde çalışmakta olan bağlantıyı da keser.</string>
+    <string name="purpose_change_timer">Zamanlayıcı süresi: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Keep-Alive’ı aç</string>
+    <string name="purpose_change_keep_alive_off">Keep-Alive’ı kapat</string>
+    <string name="purpose_change_shortcut">Ana ekranda kısayol: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">“%1$s” yerine geçer.</string>
+    <string name="purpose_change_start">Wifi-ADB’yi aç</string>
+    <string name="purpose_change_start_timer">Wifi-ADB’yi %1$s süreyle aç</string>
+    <string name="purpose_change_limit_timer">Wifi-ADB’yi %1$s içinde kapat</string>
+
+    <string name="purpose_start_now">Wifi-ADB şimdi başlıyor.</string>
+    <string name="purpose_start_running">Wifi-ADB zaten açık.</string>
+    <string name="purpose_start_no">Wifi-ADB şimdi başlamıyor.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB şimdi başlamıyor: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive, güvendiğiniz bir Wi-Fi’de onu açar.</string>
+    <string name="purpose_start_waits">Keep-Alive, siz Wifi-ADB’yi açana kadar bekler.</string>
+    <string name="purpose_start_stops_after_check">Yeniden kontrol ettikten sonra Wi-Fi hâlâ okunamıyorsa KeepADB Wifi-ADB’yi kapatır.</string>
+    <string name="purpose_start_stops">Ayarlar uygulandığında Wifi-ADB kapatılır: %1$s.</string>
+    <string name="purpose_reason_blocked">bu Wi-Fi engellendi</string>
+    <string name="purpose_reason_permission">sistem izni eksik</string>
+
+    <string name="purpose_missing_title">Henüz izin verilmedi</string>
+    <string name="purpose_missing_system">Sistem izni olmadan KeepADB, Wifi-ADB’yi açıp kapatamaz.</string>
+    <string name="purpose_missing_notifications">Bildirimler olmadan Keep-Alive’ın ne zaman duraklatıldığını veya bir Wi-Fi hakkında ne zaman soru sorduğunu görmezsiniz.</string>
+    <string name="purpose_missing_location">Konum erişimi olmadan KeepADB Wi-Fi’nizi tanıyamaz, bu yüzden Keep-Alive duraklatılmış kalır.</string>
+    <string name="purpose_missing_background">“Her zaman izin ver” olmadan KeepADB açık değilken, örneğin yeniden başlatmadan sonra Keep-Alive duraklayabilir.</string>
+    <string name="purpose_missing_battery">Pil istisnası olmadan Android, KeepADB’yi arka planda durdurabilir.</string>
+    <string name="purpose_missing_unused">KeepADB’yi birkaç ay açmazsanız Android izinleri kaldırabilir.</string>
+
+    <string name="purpose_done_failed">Uygulanmadı: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB başlatılamadı: %1$s.</string>
+    <string name="purpose_done_start_failed">Android Wifi-ADB’yi açamadı.</string>
+    <string name="purpose_done_unreadable">KeepADB, Wifi-ADB’nin açık olup olmadığını belirleyemiyor.</string>
+    <string name="purpose_next_paired">Bilgisayarda bağlantı komutunu çalıştırın. Wifi-ADB açık olduğunda bu komutu Ana ekran gösterir.</string>
+    <string name="purpose_next_pair">Bilgisayarı bir kez eşleyin, sonra bağlayın.</string>
+    <string name="purpose_next_unsure">1. Önce bağlantıyı kontrol edin: Wifi-ADB açık ve iki cihaz da aynı Wi-Fi ağında veya VPN’de.</string>
+    <string name="purpose_check_address">2. Bilgisayarda, Ana ekranda şu anda gösterilen adresi ve bağlantı noktasını kullanarak bağlantı komutunu çalıştırın. Wifi-ADB yeniden başlatıldığında bunlar değişebilir.</string>
+    <string name="purpose_check_paired">3. Tek başına başarısız bir bağlantı, eşlemenin eksik olduğu anlamına gelmez. Android, Geliştirici seçeneklerindeki Wifi-ADB ayarlarında eşlenmiş bilgisayarları listeler. Bilgisayarı yalnızca listede yoksa eşleyin.</string>
+    <string name="purpose_next_command_line">Komut satırı</string>
+    <string name="purpose_next_studio">Android Studio’da Device Manager’ı açın ve “Pair Devices Using Wi-Fi” seçeneğini seçin. Bu cihazda Geliştirici seçenekleri içinde Wifi-ADB ayarlarını açın ve QR kodu veya eşleme kodu ile eşleyin.</string>
+    <string name="purpose_next_studio_paired">Android Studio’da bu cihazı bulmak için Device Manager’ı açın. Uygulamanızı çalıştırırken veya hata ayıklarken bu cihazı hedef olarak seçin.</string>
+    <string name="purpose_check_studio">2. Android Studio’da Device Manager’ı açın ve bu cihazın bağlı olup olmadığını kontrol edin.</string>
+    <string name="purpose_next_reachable">Keep-Alive, kapalı olan veya güvenmediğiniz bir Wi-Fi’deki bir cihaza ulaşamaz.</string>
+    <string name="purpose_next_automate">Kurulumu diğer tarafta kendiniz tamamlayın. KeepADB diğer uygulamaları veya sunucuları değiştirmez.</string>
+
+    <string name="purpose_guide_question">Bu cihazdaki bir uygulama nasıl bağlanır</string>
+    <string name="purpose_guide_start">1. KeepADB’de Wifi-ADB’yi açın.</string>
+    <string name="purpose_guide_open">2. Diğer uygulamayı açın ve onun Wifi-ADB veya kablosuz hata ayıklama ayarını arayın.</string>
+    <string name="purpose_guide_pair">3. Uygulama bir eşleme kodu isterse Geliştirici seçenekleri içinde Wifi-ADB ayarlarını açın ve “Cihazı eşleme koduyla eşle” seçeneğine dokunun. KeepADB’yi veya bir bilgisayarı eşlemek bu uygulamayı eşlemez.</string>
+    <string name="home_shortcut_app_guide">Uygulama talimatları</string>
+
+    <string name="purpose_resume_title">Kurulum tamamlanmadı</string>
+    <string name="purpose_resume_body">“%1$s” için yanıtlarınız kaydedildi. Hiçbir şey uygulanmadı.</string>
+    <string name="purpose_resume_action">Devam et</string>
+    <string name="purpose_resume_discard">Vazgeç</string>
+    <string name="purpose_offer_title">Amacınıza uygun kısayollar</string>
+    <string name="purpose_offer_body">Bilgisayar eşlendi. Ana ekranda artık şunlar gösterilebilir: %1$s.</string>
+    <string name="purpose_offer_accept">Bunları kullan</string>
+    <string name="purpose_offer_decline">Benimkileri koru</string>
+    <string name="purpose_offer_confirm">Bilgisayar eşlendi</string>
+    <string name="purpose_offer_confirmed">Ana ekran artık bu amaç için kısayollar sunuyor.</string>
+</resources>

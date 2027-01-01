@@ -40,6 +40,21 @@ only within the short windows described in the guide). A one-time notice reports
 mode is never a default and cannot be enabled by an assistant, update, or import without the
 dialog. Details and limits are in the [trusted-networks guide](docs/trusted-networks.md#force-mode).
 
+The setup assistant (#1467) asks for a purpose and changes settings in one place only: on “Apply”
+(the privacy switches on its first page act at once), after a preview that lists every difference, says whether Wifi-ADB starts now and lets the user
+leave out each one. If the device changed in the meantime, the new preview is shown first. Trusting
+the current access point is always a question without a preselected answer; an answer given for one
+access point never counts for another. A less strict protection level is named as such with its
+effect. A start the setup makes is checked against the live network protection once more at the moment
+of the write, after the other changes: if trusting the access point failed or the Wi-Fi changed,
+Wifi-ADB stays off. A start together with Keep-Alive is not an exemption from “Turn off on untrusted
+Wi-Fi”. Wifi-ADB the user switched off stays off unless a start is part of the applied changes, also
+when the setup switches Keep-Alive on. The preview says when applying would switch a running Wifi-ADB
+off. “Only switch on Wifi-ADB” has no preview: it is one tap, needs the system permission, respects
+a block by the network protection and never switches Keep-Alive on. Answers that were not applied are
+stored on the device until they are applied or discarded; they can include the name and access
+point of the Wi-Fi asked about. Continuing or discarding them never starts Wifi-ADB.
+
 Network identity is used only to recognize the Wi-Fi network; KeepADB does not determine or store
 device location. Android requires precise location access for this. KeepADB does not request the
 optional “Allow all the time” permission through a runtime prompt: the app opens Android's app
@@ -436,7 +451,7 @@ masks names, BSSIDs, IPv6 addresses and every host name (DNS and Tailnet names a
 inside the app an IPv4 address keeps its first number and the port stays visible**
 (“Port 41234 @ 192.*.*.*”), so that “did it report to this port?” stays answerable. Only the app switch
 has a “Show”. It lifts the mask for one part of one screen (the Wi-Fi networks list, the assistant's
-network page, the trust dialog, the webhook field) until that part is
+Wi-Fi pages, the trust dialog, the webhook field) until that part is
 left, the screen stops or the switch is turned on again. A tap on the eye in the title bars (home
 screen included, #941) toggles “Show on this screen” / “Hide on this screen”, which applies to
 every part of that screen until it is left and never changes a stored switch; a long press opens a

@@ -1037,6 +1037,24 @@ public class KeepADBTimerTest {
         return result;
     }
 
+    /** #1467: the setup's start asks the network protection again when it finally writes. */
+    @Test
+    public void aGuardThatRefusesLeavesNoTimerAtOnceAndAfterTheGap() {
+        KeepADB.ToggleResult refused = KeepADBTimer.start(context, KeepADBTimer.Duration.HOUR_1,
+                "test", app -> false, null);
+        assertEquals(KeepADB.ToggleResult.GUARD_ABORTED, refused);
+        assertFalse(KeepADBTimer.isActive(context));
+
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_TILE);
+        boolean[] allowed = {true};
+        assertEquals(KeepADB.ToggleResult.SCHEDULED, KeepADBTimer.start(context,
+                KeepADBTimer.Duration.HOUR_1, "test", app -> allowed[0], null));
+        allowed[0] = false;
+        drainToggles();
+        assertFalse(gateway.isEnabled(context));
+        assertFalse(KeepADBTimer.isActive(context));
+    }
+
     @Test
     public void theWidgetJobKeepsTheWaitingCardOfADebouncedStart() {
         // #1461: the switch-on still waits and the service is not in the foreground yet.

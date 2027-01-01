@@ -8,8 +8,8 @@ design in [issue 539](archive/issue-539-multi-transport-register-contract.md).
 ## Setup and enabling or disabling
 
 Webhook synchronization is off by default. Users enter the target URL and enable synchronization
-themselves in app Settings or in the setup assistant. Saving a valid URL also enables
-synchronization; in the assistant, "Next" applies a newly typed URL the same way (#888). Both values are stored in private app preferences and are not restored
+themselves in app Settings; the setup purpose “Automate” leads there (#1467). Saving a valid URL also enables
+synchronization; on the webhook step opened on its own, "Done" applies a newly typed URL the same way (#888). Both values are stored in private app preferences and are not restored
 through Android cloud backup or device transfer. They must be entered again after reinstalling,
 unless the URL was part of a settings export (#1001, [settings backup](settings-backup.md)); an
 import restores the URL but never switches synchronization on.

@@ -90,6 +90,20 @@ enum HomeShortcut {
             return () -> openSettings(activity, "webhook");
         }
     },
+    /** #1467: how the other app on this device is connected, as the setup said it. */
+    APP_GUIDE("app_guide", R.string.home_shortcut_app_guide, R.drawable.ic_info) {
+        @Override
+        Runnable command(Activity activity, Runnable showConnectHelp) {
+            return () -> activity.startActivity(
+                    OnboardingActivity.stepIntent(activity, KeepADBOnboarding.Step.APP_GUIDE));
+        }
+    },
+    AUTOMATION("automation", R.string.settings_automation_title, R.drawable.ic_settings_gear) {
+        @Override
+        Runnable command(Activity activity, Runnable showConnectHelp) {
+            return () -> openSettings(activity, "automation");
+        }
+    },
     COPY_COMMAND("copy_command", R.string.home_shortcut_copy_command, R.drawable.ic_copy) {
         @Override
         String action(Context context) {

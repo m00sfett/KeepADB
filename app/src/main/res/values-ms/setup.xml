@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Untuk apa anda mahu menggunakan KeepADB?</string>
+    <string name="purpose_intro">KeepADB hanya bertanya apa yang diperlukan oleh tujuan anda. Anda melihat setiap perubahan sebelum ia digunakan.</string>
+    <string name="purpose_only_title">Hidupkan Wifi-ADB sahaja</string>
+    <string name="purpose_only_body">Menghidupkannya sekarang dan tidak mengubah tetapan lain.</string>
+    <string name="purpose_help_title">Bantu saya memilih</string>
+    <string name="purpose_help_body">Satu atau dua soalan ringkas.</string>
+    <string name="purpose_restore_title">Pulihkan sandaran</string>
+    <string name="purpose_goal_pc_title">Kawal peranti ini dari komputer</string>
+    <string name="purpose_goal_pc_body">Jalankan arahan adb atau cerminkan skrin.</string>
+    <string name="purpose_goal_develop_title">Bangunkan dan uji aplikasi</string>
+    <string name="purpose_goal_develop_body">Pasang dan nyahpepijat dari Android Studio atau baris arahan.</string>
+    <string name="purpose_goal_reachable_title">Pastikan peranti ini boleh dihubungi</string>
+    <string name="purpose_goal_reachable_body">KeepADB menghidupkan semula Wifi-ADB dalam rangkaian Wi-Fi yang anda percayai.</string>
+    <string name="purpose_goal_local_title">Gunakan aplikasi pada peranti ini</string>
+    <string name="purpose_goal_local_body">Untuk aplikasi yang memerlukan Wifi-ADB pada peranti tempat ia berjalan.</string>
+    <string name="purpose_goal_automate_title">Automasi</string>
+    <string name="purpose_goal_automate_body">Benarkan aplikasi lain mengawal KeepADB, atau laporkan alamat kepada pelayan anda.</string>
+
+    <string name="purpose_help_question">Apa yang perlu menggunakan Wifi-ADB?</string>
+    <string name="purpose_help_computer_title">Komputer</string>
+    <string name="purpose_help_computer_body">Dalam rangkaian yang sama atau melalui VPN.</string>
+    <string name="purpose_help_computer_question">Untuk apakah komputer itu?</string>
+
+    <string name="purpose_paired_title">Adakah komputer sudah digandingkan?</string>
+    <string name="purpose_paired_body">Android tidak memberitahu KeepADB komputer mana yang telah digandingkan.</string>
+    <string name="purpose_paired_yes">Ya</string>
+    <string name="purpose_paired_no">Tidak</string>
+    <string name="purpose_paired_unsure">Tidak pasti</string>
+
+    <string name="purpose_session_title">Bilakah Wifi-ADB patut dimatikan?</string>
+    <string name="purpose_session_manual_title">Apabila saya mematikannya</string>
+    <string name="purpose_session_manual_body">KeepADB tidak menghidupkannya semula dengan sendiri.</string>
+    <string name="purpose_session_timer_title">Selepas masa yang ditetapkan</string>
+    <string name="purpose_session_timer_body">Pemasa akan mematikannya. Anda memilih masa selepas ini.</string>
+    <string name="purpose_session_recovery_title">Kekal hidup dalam Wi-Fi yang dipercayai</string>
+    <string name="purpose_session_recovery_body">Keep-Alive menghidupkannya semula selepas dimulakan semula atau sambungan terputus.</string>
+
+    <string name="purpose_integration_title">Apa yang patut berfungsi dengan KeepADB?</string>
+    <string name="purpose_integration_app_title">Aplikasi pada peranti ini</string>
+    <string name="purpose_integration_app_body">Ia menghidupkan atau mematikan Wifi-ADB dengan token akses.</string>
+    <string name="purpose_integration_server_title">Pelayan</string>
+    <string name="purpose_integration_server_body">KeepADB melaporkan alamat semasa kepada URL yang anda masukkan.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB tidak dapat membaca tahap keselamatan Wi-Fi semasa. Anda boleh mempercayai titik akses ini kemudian apabila tahap keselamatannya tersedia.</string>
+    <string name="purpose_trust_unreadable">KeepADB tidak dapat membaca Wi-Fi semasa, jadi tiada apa untuk dipercayai sekarang. Anda boleh mempercayainya kemudian di bawah Tetapan → Rangkaian Wi-Fi.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive dihidupkan</string>
+    <string name="purpose_keep_alive_note_body">Ia menghidupkan semula Wifi-ADB dengan sendiri selepas dimulakan semula atau sambungan terputus, jika tahap perlindungan anda membenarkannya. Langkah ini tidak mengubah perkara itu. Anda boleh mematikan Keep-Alive pada Skrin utama.</string>
+
+    <string name="purpose_preview_title">Semak perubahan</string>
+    <string name="purpose_preview_body">Belum ada yang berubah. Matikan apa yang tidak anda mahukan.</string>
+    <string name="purpose_preview_none">Tetapan anda sudah sesuai dengan tujuan ini. Tiada apa akan berubah.</string>
+    <string name="purpose_preview_shortcuts">Pintasan pada Skrin utama selepas ini: %1$s.</string>
+    <string name="purpose_apply">Guna</string>
+    <string name="purpose_change_protection_strict">Keep-Alive hanya boleh menghidupkan Wifi-ADB pada titik akses yang anda percayai.</string>
+    <string name="purpose_change_protection_balanced">Kurang ketat: Keep-Alive juga boleh menghidupkan Wifi-ADB pada mana-mana titik akses yang mempunyai nama Wi-Fi yang dipercayai. Nama mudah ditiru.</string>
+    <string name="purpose_change_trust">Percayai “%1$s”</string>
+    <string name="purpose_change_shutdown">Ini juga memutuskan sambungan yang sedang berjalan apabila peranti bertukar ke Wi-Fi sedemikian.</string>
+    <string name="purpose_change_timer">Tempoh pemasa: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Hidupkan Keep-Alive</string>
+    <string name="purpose_change_keep_alive_off">Matikan Keep-Alive</string>
+    <string name="purpose_change_shortcut">Pintasan pada Skrin utama: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Menggantikan “%1$s”.</string>
+    <string name="purpose_change_start">Hidupkan Wifi-ADB</string>
+    <string name="purpose_change_start_timer">Hidupkan Wifi-ADB selama %1$s</string>
+    <string name="purpose_change_limit_timer">Matikan Wifi-ADB dalam %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB dimulakan sekarang.</string>
+    <string name="purpose_start_running">Wifi-ADB sudah dihidupkan.</string>
+    <string name="purpose_start_no">Wifi-ADB tidak dimulakan sekarang.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB tidak dimulakan sekarang: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive menghidupkannya dalam Wi-Fi yang anda percayai.</string>
+    <string name="purpose_start_waits">Keep-Alive menunggu sehingga anda menghidupkan Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Jika Wi-Fi masih tidak dapat dibaca selepas diperiksa sekali lagi, KeepADB akan mematikan Wifi-ADB.</string>
+    <string name="purpose_start_stops">Apabila tetapan digunakan, Wifi-ADB akan dimatikan: %1$s.</string>
+    <string name="purpose_reason_blocked">Wi-Fi ini disekat</string>
+    <string name="purpose_reason_permission">kebenaran sistem tiada</string>
+
+    <string name="purpose_missing_title">Belum dibenarkan</string>
+    <string name="purpose_missing_system">Tanpa kebenaran sistem, KeepADB tidak dapat menghidupkan atau mematikan Wifi-ADB.</string>
+    <string name="purpose_missing_notifications">Tanpa pemberitahuan, anda tidak nampak bila Keep-Alive berhenti sementara atau bertanya tentang Wi-Fi.</string>
+    <string name="purpose_missing_location">Tanpa akses lokasi, KeepADB tidak dapat mengecam Wi-Fi anda, jadi Keep-Alive kekal dijeda.</string>
+    <string name="purpose_missing_background">Tanpa “Benarkan sepanjang masa”, Keep-Alive boleh dijeda semasa KeepADB tidak dibuka, contohnya selepas dimulakan semula.</string>
+    <string name="purpose_missing_battery">Tanpa pengecualian bateri, Android mungkin menghentikan KeepADB di latar belakang.</string>
+    <string name="purpose_missing_unused">Android mungkin mengeluarkan kebenaran jika anda tidak membuka KeepADB selama beberapa bulan.</string>
+
+    <string name="purpose_done_failed">Tidak digunakan: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB tidak dimulakan: %1$s.</string>
+    <string name="purpose_done_start_failed">Android tidak berjaya menghidupkan Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB tidak dapat membaca sama ada Wifi-ADB dihidupkan.</string>
+    <string name="purpose_next_paired">Pada komputer, jalankan arahan sambung. Skrin utama memaparkannya semasa Wifi-ADB dihidupkan.</string>
+    <string name="purpose_next_pair">Gandingkan komputer sekali, kemudian sambungkannya.</string>
+    <string name="purpose_next_unsure">1. Semak sambungan dahulu: Wifi-ADB dihidupkan dan kedua-dua peranti berada pada rangkaian Wi-Fi atau VPN yang sama.</string>
+    <string name="purpose_check_address">2. Pada komputer, jalankan arahan sambung dengan alamat dan port yang dipaparkan pada Skrin utama sekarang. Kedua-duanya boleh berubah apabila Wifi-ADB dimulakan semula.</string>
+    <string name="purpose_check_paired">3. Sambungan yang gagal sahaja tidak bermaksud komputer belum digandingkan. Android menyenaraikan komputer yang telah digandingkan dalam tetapan Wifi-ADB di Pilihan pembangun. Gandingkan komputer hanya jika tiada dalam senarai itu.</string>
+    <string name="purpose_next_command_line">Baris arahan</string>
+    <string name="purpose_next_studio">Dalam Android Studio, buka Device Manager dan pilih “Pair Devices Using Wi-Fi”. Pada peranti ini, buka tetapan Wifi-ADB dalam Pilihan pembangun dan gandingkan dengan kod QR atau kod gandingan.</string>
+    <string name="purpose_next_studio_paired">Dalam Android Studio, buka Device Manager untuk mencari peranti ini. Pilih peranti ini sebagai sasaran semasa anda menjalankan atau menyahpepijat aplikasi.</string>
+    <string name="purpose_check_studio">2. Dalam Android Studio, buka Device Manager dan semak sama ada peranti ini disambungkan.</string>
+    <string name="purpose_next_reachable">Keep-Alive tidak dapat mencapai peranti yang dimatikan atau berada dalam Wi-Fi yang tidak anda percayai.</string>
+    <string name="purpose_next_automate">Selesaikan persediaan di sebelah sana sendiri. KeepADB tidak mengubah aplikasi atau pelayan lain.</string>
+
+    <string name="purpose_guide_question">Cara menyambungkan aplikasi pada peranti ini</string>
+    <string name="purpose_guide_start">1. Hidupkan Wifi-ADB dalam KeepADB.</string>
+    <string name="purpose_guide_open">2. Buka aplikasi lain dan cari tetapan Wifi-ADB atau nyahpepijat tanpa wayar.</string>
+    <string name="purpose_guide_pair">3. Jika aplikasi meminta kod gandingan, buka tetapan Wifi-ADB dalam Pilihan pembangun dan ketik “Gandingkan peranti dengan kod gandingan”. Menggandingkan KeepADB atau komputer tidak menggandingkan aplikasi ini.</string>
+    <string name="home_shortcut_app_guide">Arahan aplikasi</string>
+
+    <string name="purpose_resume_title">Persediaan belum selesai</string>
+    <string name="purpose_resume_body">Jawapan anda untuk “%1$s” telah disimpan. Tiada apa-apa telah digunakan.</string>
+    <string name="purpose_resume_action">Teruskan</string>
+    <string name="purpose_resume_discard">Buang</string>
+    <string name="purpose_offer_title">Pintasan untuk tujuan anda</string>
+    <string name="purpose_offer_body">Komputer telah digandingkan. Skrin utama kini boleh memaparkan: %1$s.</string>
+    <string name="purpose_offer_accept">Guna ini</string>
+    <string name="purpose_offer_decline">Simpan milik saya</string>
+    <string name="purpose_offer_confirm">Komputer telah digandingkan</string>
+    <string name="purpose_offer_confirmed">Skrin utama kini menawarkan pintasan untuk tujuan ini.</string>
+</resources>

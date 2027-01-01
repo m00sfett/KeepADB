@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Waarvoor wil je KeepADB gebruiken?</string>
+    <string name="purpose_intro">KeepADB vraagt alleen wat jouw doel nodig heeft. Je ziet elke wijziging voordat die wordt toegepast.</string>
+    <string name="purpose_only_title">Alleen Wifi-ADB inschakelen</string>
+    <string name="purpose_only_body">Schakelt het nu in en verandert geen andere instelling.</string>
+    <string name="purpose_help_title">Help me kiezen</string>
+    <string name="purpose_help_body">Een of twee korte vragen.</string>
+    <string name="purpose_restore_title">Een back-up herstellen</string>
+    <string name="purpose_goal_pc_title">Dit apparaat bedienen vanaf een computer</string>
+    <string name="purpose_goal_pc_body">adb-opdrachten uitvoeren of het scherm spiegelen.</string>
+    <string name="purpose_goal_develop_title">Apps ontwikkelen en testen</string>
+    <string name="purpose_goal_develop_body">Installeren en debuggen vanuit Android Studio of de opdrachtregel.</string>
+    <string name="purpose_goal_reachable_title">Dit apparaat bereikbaar houden</string>
+    <string name="purpose_goal_reachable_body">KeepADB schakelt Wifi-ADB weer in in wifi-netwerken die je vertrouwt.</string>
+    <string name="purpose_goal_local_title">Een app op dit apparaat gebruiken</string>
+    <string name="purpose_goal_local_body">Voor een app die Wifi-ADB nodig heeft op het apparaat waarop hij draait.</string>
+    <string name="purpose_goal_automate_title">Automatiseren</string>
+    <string name="purpose_goal_automate_body">Laat een andere app KeepADB bedienen, of meld het adres aan je server.</string>
+
+    <string name="purpose_help_question">Wat moet Wifi-ADB gebruiken?</string>
+    <string name="purpose_help_computer_title">Een computer</string>
+    <string name="purpose_help_computer_body">In hetzelfde netwerk of via een VPN.</string>
+    <string name="purpose_help_computer_question">Waarvoor is de computer?</string>
+
+    <string name="purpose_paired_title">Is de computer al gekoppeld?</string>
+    <string name="purpose_paired_body">Android laat KeepADB niet weten welke computers gekoppeld zijn.</string>
+    <string name="purpose_paired_yes">Ja</string>
+    <string name="purpose_paired_no">Nee</string>
+    <string name="purpose_paired_unsure">Weet ik niet zeker</string>
+
+    <string name="purpose_session_title">Wanneer moet Wifi-ADB uitgaan?</string>
+    <string name="purpose_session_manual_title">Wanneer ik het uitschakel</string>
+    <string name="purpose_session_manual_body">KeepADB schakelt het niet uit zichzelf weer in.</string>
+    <string name="purpose_session_timer_title">Na een ingestelde tijd</string>
+    <string name="purpose_session_timer_body">Een timer schakelt het uit. De tijd kies je daarna.</string>
+    <string name="purpose_session_recovery_title">Aan blijven in vertrouwd wifi</string>
+    <string name="purpose_session_recovery_body">Keep-Alive schakelt het weer in na een herstart of een verbroken verbinding.</string>
+
+    <string name="purpose_integration_title">Wat moet met KeepADB werken?</string>
+    <string name="purpose_integration_app_title">Een app op dit apparaat</string>
+    <string name="purpose_integration_app_body">Die schakelt Wifi-ADB in met een toegangstoken.</string>
+    <string name="purpose_integration_server_title">Een server</string>
+    <string name="purpose_integration_server_body">KeepADB meldt het huidige adres aan een URL die je invoert.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB kan het beveiligingsniveau van het huidige wifi-netwerk niet uitlezen. Je kunt dit access point later vertrouwen zodra het beveiligingsniveau beschikbaar is.</string>
+    <string name="purpose_trust_unreadable">KeepADB kan het huidige wifi-netwerk niet lezen, dus er valt nu niets te vertrouwen. Je kunt het later vertrouwen via Instellingen → Wifi-netwerken.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive staat aan</string>
+    <string name="purpose_keep_alive_note_body">Het schakelt Wifi-ADB na een herstart of een verbroken verbinding zelf weer in, voor zover jouw beschermingsniveau dat toestaat. Deze stap verandert dat niet. Je kunt Keep-Alive uitschakelen op het startscherm.</string>
+
+    <string name="purpose_preview_title">Controleer de wijzigingen</string>
+    <string name="purpose_preview_body">Er is nog niets veranderd. Schakel uit wat je niet wilt.</string>
+    <string name="purpose_preview_none">Je instellingen passen al bij dit doel. Er verandert niets.</string>
+    <string name="purpose_preview_shortcuts">Snelkoppelingen op het startscherm daarna: %1$s.</string>
+    <string name="purpose_apply">Toepassen</string>
+    <string name="purpose_change_protection_strict">Keep-Alive mag Wifi-ADB alleen inschakelen bij toegangspunten die je vertrouwt.</string>
+    <string name="purpose_change_protection_balanced">Minder streng: Keep-Alive mag Wifi-ADB ook inschakelen bij elk toegangspunt met de naam van een vertrouwd wifi-netwerk. Een naam is makkelijk na te maken.</string>
+    <string name="purpose_change_trust">“%1$s” vertrouwen</string>
+    <string name="purpose_change_shutdown">Dit onderbreekt ook een lopende verbinding wanneer het apparaat naar zo’n wifi-netwerk overschakelt.</string>
+    <string name="purpose_change_timer">Duur van de timer: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Keep-Alive inschakelen</string>
+    <string name="purpose_change_keep_alive_off">Keep-Alive uitschakelen</string>
+    <string name="purpose_change_shortcut">Snelkoppeling op het startscherm: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Vervangt “%1$s”.</string>
+    <string name="purpose_change_start">Wifi-ADB inschakelen</string>
+    <string name="purpose_change_start_timer">Wifi-ADB inschakelen voor %1$s</string>
+    <string name="purpose_change_limit_timer">Wifi-ADB uitschakelen over %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB start nu.</string>
+    <string name="purpose_start_running">Wifi-ADB staat al aan.</string>
+    <string name="purpose_start_no">Wifi-ADB start nu niet.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB start nu niet: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive schakelt het in op een wifi-netwerk dat je vertrouwt.</string>
+    <string name="purpose_start_waits">Keep-Alive wacht totdat je Wifi-ADB inschakelt.</string>
+    <string name="purpose_start_stops_after_check">Als KeepADB het huidige wifi-netwerk na opnieuw controleren nog steeds niet kan uitlezen, schakelt KeepADB Wifi-ADB uit.</string>
+    <string name="purpose_start_stops">Toepassen schakelt Wifi-ADB uit: %1$s.</string>
+    <string name="purpose_reason_blocked">dit wifi-netwerk is geblokkeerd</string>
+    <string name="purpose_reason_permission">de systeemrechten ontbreken</string>
+
+    <string name="purpose_missing_title">Nog niet toegestaan</string>
+    <string name="purpose_missing_system">Zonder de systeemrechten kan KeepADB Wifi-ADB niet schakelen.</string>
+    <string name="purpose_missing_notifications">Zonder meldingen zie je niet wanneer Keep-Alive pauzeert of vraagt naar een wifi-netwerk.</string>
+    <string name="purpose_missing_location">Zonder locatietoegang kan KeepADB je wifi-netwerk niet herkennen, dus Keep-Alive blijft gepauzeerd.</string>
+    <string name="purpose_missing_background">Zonder “Altijd toestaan” kan Keep-Alive pauzeren terwijl KeepADB niet open is, bijvoorbeeld na een herstart.</string>
+    <string name="purpose_missing_battery">Zonder de uitzondering voor de batterij kan Android KeepADB op de achtergrond stoppen.</string>
+    <string name="purpose_missing_unused">Android kan de rechten intrekken als je KeepADB een paar maanden niet opent.</string>
+
+    <string name="purpose_done_failed">Niet toegepast: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB is niet gestart: %1$s.</string>
+    <string name="purpose_done_start_failed">Android heeft Wifi-ADB niet ingeschakeld.</string>
+    <string name="purpose_done_unreadable">KeepADB kan niet uitlezen of Wifi-ADB aan staat.</string>
+    <string name="purpose_next_paired">Voer op de computer de verbindingsopdracht uit. Het startscherm toont die terwijl Wifi-ADB aan staat.</string>
+    <string name="purpose_next_pair">Koppel de computer één keer en verbind hem daarna.</string>
+    <string name="purpose_next_unsure">1. Controleer eerst de verbinding: Wifi-ADB staat aan en beide apparaten gebruiken hetzelfde wifi-netwerk of dezelfde VPN.</string>
+    <string name="purpose_check_address">2. Voer op de computer de verbindingsopdracht uit met het adres en de poort die nu op het startscherm staan. Die kunnen veranderen als Wifi-ADB opnieuw wordt gestart.</string>
+    <string name="purpose_check_paired">3. Een mislukte verbinding betekent op zichzelf niet dat de koppeling ontbreekt. Android toont gekoppelde computers in de Wifi-ADB-instellingen bij Ontwikkelaarsopties. Koppel de computer alleen als die daar niet staat.</string>
+    <string name="purpose_next_command_line">Opdrachtregel</string>
+    <string name="purpose_next_studio">Open in Android Studio de Device Manager en kies “Pair Devices Using Wi-Fi”. Open op dit apparaat de Wifi-ADB-instellingen in Ontwikkelaarsopties en koppel met de QR-code of de koppelingscode.</string>
+    <string name="purpose_next_studio_paired">Open in Android Studio de Device Manager om dit apparaat te vinden. Selecteer het als doelapparaat wanneer je je app uitvoert of debugt.</string>
+    <string name="purpose_check_studio">2. Open in Android Studio de Device Manager en controleer of dit apparaat is verbonden.</string>
+    <string name="purpose_next_reachable">Keep-Alive kan geen apparaat bereiken dat is uitgeschakeld of in een wifi-netwerk staat dat je niet vertrouwt.</string>
+    <string name="purpose_next_automate">Rond de instelling aan de andere kant zelf af. KeepADB wijzigt geen andere apps of servers.</string>
+
+    <string name="purpose_guide_question">Zo verbind je een app op dit apparaat</string>
+    <string name="purpose_guide_start">1. Schakel Wifi-ADB in KeepADB in.</string>
+    <string name="purpose_guide_open">2. Open de andere app en zoek naar de instelling voor Wifi-ADB of draadloos debuggen.</string>
+    <string name="purpose_guide_pair">3. Vraagt de app om een koppelingscode, open dan de Wifi-ADB-instellingen in Ontwikkelaarsopties en tik op “Apparaat koppelen met koppelingscode”. Koppelen van KeepADB of een computer koppelt deze app niet.</string>
+    <string name="home_shortcut_app_guide">Instructies van de app</string>
+
+    <string name="purpose_resume_title">Instellen is niet klaar</string>
+    <string name="purpose_resume_body">Je antwoorden voor “%1$s” zijn opgeslagen. Er is niets toegepast.</string>
+    <string name="purpose_resume_action">Doorgaan</string>
+    <string name="purpose_resume_discard">Verwerpen</string>
+    <string name="purpose_offer_title">Snelkoppelingen voor je doel</string>
+    <string name="purpose_offer_body">De computer is gekoppeld. Het startscherm kan nu dit tonen: %1$s.</string>
+    <string name="purpose_offer_accept">Deze gebruiken</string>
+    <string name="purpose_offer_decline">Mijn keuze behouden</string>
+    <string name="purpose_offer_confirm">Computer is gekoppeld</string>
+    <string name="purpose_offer_confirmed">Het startscherm biedt nu snelkoppelingen voor dit doel.</string>
+</resources>

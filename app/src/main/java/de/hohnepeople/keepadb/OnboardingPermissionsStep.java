@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One row per permission, each with its status word and, while open, its one action: the
@@ -33,6 +34,10 @@ final class OnboardingPermissionsStep extends OnboardingStep {
     private ViewGroup content;
     private String focusItem;
     private boolean built;
+    /** #1467: the rows a purpose needs; null shows all of them. */
+    private Set<String> only;
+    /** #1467: the purpose will switch Keep-Alive on, so its rows apply already. */
+    private boolean keepAlivePlanned;
     /** #1051: the three ways to the system permission, with their own state. */
     private final OnboardingSystemPermissionHelp systemHelp =
             new OnboardingSystemPermissionHelp(this::render);
@@ -50,9 +55,10 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                 R.string.onboarding_permissions_question);
     }
 
-    @Override
-    boolean hasSkip() {
-        return true;
+    void limitTo(Set<String> items, boolean keepAlive) {
+        only = items;
+        keepAlivePlanned = keepAlive;
+        systemHelp.limitTo(items);
     }
 
     @Override
@@ -92,29 +98,6 @@ final class OnboardingPermissionsStep extends OnboardingStep {
     }
 
     @Override
-    String summary(Context context) {
-        // #1331: the required permission by name, apart from the number of optional ones.
-        int missing = OnboardingPermissions.missingCount(context);
-        if (missing == 0) return context.getString(R.string.onboarding_permissions_summary_done);
-        boolean system = OnboardingPermissions.isSystemPermissionGranted(context);
-        int optional = system ? missing : missing - 1;
-        List<String> lines = new ArrayList<>();
-        if (!system) {
-            lines.add(systemMissingLine(context));
-        }
-        if (optional > 0) {
-            lines.add(context.getString(R.string.onboarding_permissions_summary_optional, optional));
-        }
-        return String.join("\n", lines);
-    }
-
-    /** "System permission: Missing", the blocker as a line of a summary value (#1331). */
-    static String systemMissingLine(Context context) {
-        return rowTitle(context, KeepADBOnboarding.ITEM_SYSTEM) + ": "
-                + context.getString(R.string.onboarding_badge_missing);
-    }
-
-    @Override
     void onResume(Context context) {
         // Back from the notification settings with the permission: go on where it stopped.
         systemHelp.continuePendingStart();
@@ -138,7 +121,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
         built = true;
         content.removeAllViews();
         Map<String, String> status = new HashMap<>();
-        boolean keepAlive = KeepADBPreferences.isKeepAliveEnabled(host);
+        boolean keepAlive = keepAlivePlanned || KeepADBPreferences.isKeepAliveEnabled(host);
         boolean force = KeepADBForceMode.isActive(host);
         Map<String, View> rows = new HashMap<>();
 
@@ -166,7 +149,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                                 == OnboardingPermissions.Action.OPEN_SETTINGS
                                 ? R.string.notification_permission_settings_button
                                 : R.string.notification_permission_request_button),
-                        true, v -> OnboardingPermissions.requestNotifications(host)));
+                        false, v -> OnboardingPermissions.requestNotifications(host)));
             }
         }
 
@@ -181,7 +164,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                             == OnboardingPermissions.Action.OPEN_SETTINGS
                             ? R.string.location_permission_settings_button
                             : R.string.location_permission_panel_grant_button),
-                    true, v -> OnboardingPermissions.requestLocation(host)));
+                    false, v -> OnboardingPermissions.requestLocation(host)));
         }
         // #1134: a location that was there before may have been removed by Android as unused.
         boolean unusedExempt = KeepADBUnusedAppExemption.isExempt(host);
@@ -301,6 +284,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
         String statusWord = host.getString(tone.labelRes);
         LinearLayout panel = OnboardingActionSteps.panel(host);
         panel.addView(OnboardingActionSteps.titleLine(host, host.getString(titleRes), statusWord, tone));
+        if (only != null && !only.contains(item)) return panel; // built, but not part of the page
         content.addView(panel);
         rows.put(item, panel);
         status.put(item, statusWord);

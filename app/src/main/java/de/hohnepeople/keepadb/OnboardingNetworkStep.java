@@ -30,11 +30,6 @@ final class OnboardingNetworkStep extends OnboardingStep {
     }
 
     @Override
-    boolean hasSkip() {
-        return true;
-    }
-
-    @Override
     void build(Activity activity, ViewGroup container) {
         host = activity;
         content = container;
@@ -71,17 +66,6 @@ final class OnboardingNetworkStep extends OnboardingStep {
     @Override
     void commit(Context context) {
         // Nothing to write: trusting or blocking took effect when it was answered.
-    }
-
-    @Override
-    String summary(Context context) {
-        if (KeepADBNetworkDisplay.hidden(context)) {
-            return context.getString(R.string.networks_count_hidden);
-        }
-        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(context);
-        KeepADBNetworkList.Snapshot snapshot = KeepADBNetworkList.build(context, identity,
-                identity.isKnown() || KeepADBService.isWifiConnected(context));
-        return context.getString(R.string.networks_count, snapshot.trusted, snapshot.blocked);
     }
 
     @Override

@@ -271,8 +271,8 @@ full text), Force mode, the entry to the “Wi-Fi networks” list with its coun
 the background (one line, “More” shows the full status and the current reading). Choosing a level
 writes through the same rule as the setup assistant (`KeepADBOnboarding.commitProtection`): the
 policy goes back to the allowlist, a previous name list is switched off and not emptied, and
-`trust_by_name` is set to whether “Balanced” was chosen. The assistant keeps its protection step for
-the first setup. Every way into the former card lands on the page at the matching section:
+`trust_by_name` is set to whether “Balanced” was chosen. The assistant asks for the level only for the purpose “Keep
+this device reachable” and shows the change in its preview (#1467). Every way into the former card lands on the page at the matching section:
 the home Keep-Alive line, the “all Wi-Fi networks” warning and the widget at the level; the Force
 mode card, its warning and the end notice at the Force mode row; a notification of an older
 version that still opens Settings with a former focus extra is forwarded to the page.
@@ -343,7 +343,7 @@ Wi-Fi networks” setting is shown as such until one of the two levels is chosen
 descriptions with Wi-Fi names or BSSIDs are built, including the embedded decision view (#766).
 The counts (“3 trusted · 1 blocked”, on the Protection page and in the Settings row) become “Hidden.” “Show” in the placeholder lifts
 this for the list until the screen stops; it does not change the switch. In the setup assistant
-the same “Show” belongs to the network page only and ends when the page changes.
+the same “Show” belongs to the page that asks about the current Wi-Fi and ends when the page changes.
 
 **Limit.** A block can affect only a network whose name or address is readable. If the network
 cannot be read and the previous “In all Wi-Fi networks” setting is active, KeepADB continues enabling
@@ -397,8 +397,7 @@ can no longer be edited without its former interface. The assistant's “Protect
 (#761) provides the way to change it: the previous setting (“In all Wi-Fi networks” or name allowlist)
 is preselected and marked “Less secure” or “Note,” and a selected preset replaces it without
 deleting saved lists (the name allowlist is disabled, not cleared). Open this step by selecting the
-“Protection level” row in Settings, or open the full assistant using the top “Setup assistant”
-entry. `SettingsCleanupMigrationTest` records this: saved data is unchanged, the decision is the
+“Protection level” row in Settings. `SettingsCleanupMigrationTest` records this: saved data is unchanged, the decision is the
 same, and the name list still applies.
 
 **Rollback.** Only three new keys were introduced in `keepadb_prefs` (`blocked_bssids`,

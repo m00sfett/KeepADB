@@ -51,7 +51,9 @@ final class KeepADBOnboarding {
         PROTECTION("protection"),
         PERMISSIONS("permissions"),
         NETWORK("network"),
-        WEBHOOK("webhook");
+        WEBHOOK("webhook"),
+        /** #1467: how an app on this device is connected; the Home shortcut opens it again. */
+        APP_GUIDE("app_guide");
 
         final String id;
 
@@ -90,10 +92,14 @@ final class KeepADBOnboarding {
 
     // ---- When the assistant shows -----------------------------------------------------------------
 
-    /** Whether the home screen must hand over to the assistant: it was never closed (this version). */
+    /**
+     * Whether the home screen must hand over to the assistant: it was never closed (this version),
+     * and it holds no unfinished answers (#1467).
+     */
     static boolean shouldAutoStart(Context context) {
         return autoStartEnabled
-                && KeepADBPreferences.getOnboardingCompletedVersion(context) < CURRENT_VERSION;
+                && KeepADBPreferences.getOnboardingCompletedVersion(context) < CURRENT_VERSION
+                && SetupDraft.load(context) == null; // E-6: Home offers to continue that one
     }
 
     /** "Later" and "Done" both end here: the assistant does not come back by itself. */
@@ -183,8 +189,15 @@ final class KeepADBOnboarding {
      * does, so a service the setting needs starts (or stops) at once.
      */
     static void commitKeepAlive(Context context, boolean wanted) {
+        commitKeepAlive(context, wanted, true);
+    }
+
+    /** @param mayStart #1467: false keeps an "off" that switching Keep-Alive on would lift */
+    static void commitKeepAlive(Context context, boolean wanted, boolean mayStart) {
         if (KeepADBPreferences.isKeepAliveEnabled(context) == wanted) return;
         KeepADBPreferences.setKeepAliveEnabled(context, wanted);
+        // Before the sync below, which would start the service on the "on" just recorded.
+        if (wanted && !mayStart) KeepADB.recordExplicitIntent(context, false);
         KeepADBService.sync(context);
         KeepADBWidget.refreshAll(context);
         KeepADBEndpointCoordinator.refresh(context);

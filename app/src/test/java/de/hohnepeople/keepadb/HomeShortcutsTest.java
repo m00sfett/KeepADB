@@ -186,7 +186,7 @@ public class HomeShortcutsTest {
     @Test
     public void everyShortcutHasItsOwnIdNameAndIcon() {
         assertEquals(List.of("timer", "protection", "pair_pc", "diagnostics", "webhook",
-                "copy_command"), HomeShortcuts.offered(app).stream().map(s -> s.id)
+                "app_guide", "automation", "copy_command"), HomeShortcuts.offered(app).stream().map(s -> s.id)
                 .collect(Collectors.toList()));
         HomeShortcut[] all = HomeShortcut.values();
         assertEquals(all.length, java.util.Arrays.stream(all).map(s -> s.iconRes).distinct().count());
@@ -604,7 +604,7 @@ public class HomeShortcutsTest {
     public void theEditorListsTheChosenOnesFirstAndBlocksAFourth() {
         SettingsActivity screen = openEditor();
         assertEquals(List.of("+1. Timer", "+2. Protection", "+3. Pair a PC", "-Diagnostics",
-                "-Webhook", "-Copy command"), names(screen));
+                "-Webhook", "-App instructions", "-Automation", "-Copy command"), names(screen));
         assertFalse(control(screen, "shortcut:webhook").isEnabled());
         TextView hint = screen.findViewById(R.id.settings_home_shortcuts_hint);
         assertEquals(app.getString(R.string.home_shortcuts_full), hint.getText().toString());
@@ -653,7 +653,7 @@ public class HomeShortcutsTest {
         List<View> controls = new ArrayList<>(all(list, View.class));
         controls.removeIf(view -> !view.hasOnClickListeners());
         controls.add(screen.findViewById(R.id.settings_home_shortcuts_restore));
-        assertEquals("six switches, three pairs of arrows and restore", 13, controls.size());
+        assertEquals("eight switches, three pairs of arrows and restore", 15, controls.size());
         for (View view : controls) {
             assertTrue(view.getTag() + " " + view.getHeight(), view.getHeight() >= 48);
             assertTrue(view.getTag() + " " + view.getWidth(), view.getWidth() >= 48);

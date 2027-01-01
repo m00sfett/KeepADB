@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Pentru ce vrei să folosești KeepADB?</string>
+    <string name="purpose_intro">KeepADB întreabă doar ce are nevoie scopul tău. Vezi fiecare modificare înainte să se aplice.</string>
+    <string name="purpose_only_title">Doar pornește Wifi-ADB</string>
+    <string name="purpose_only_body">Îl pornește acum și nu schimbă nicio altă setare.</string>
+    <string name="purpose_help_title">Ajută-mă să aleg</string>
+    <string name="purpose_help_body">O întrebare sau două, scurte.</string>
+    <string name="purpose_restore_title">Restabilește o copie de rezervă</string>
+    <string name="purpose_goal_pc_title">Controlează acest dispozitiv de pe un computer</string>
+    <string name="purpose_goal_pc_body">Rulează comenzi adb sau oglindește ecranul.</string>
+    <string name="purpose_goal_develop_title">Dezvoltă și testează aplicații</string>
+    <string name="purpose_goal_develop_body">Instalează și depanează din Android Studio sau din linia de comandă.</string>
+    <string name="purpose_goal_reachable_title">Păstrează acest dispozitiv accesibil</string>
+    <string name="purpose_goal_reachable_body">KeepADB pornește din nou Wifi-ADB în rețelele Wi-Fi în care ai încredere.</string>
+    <string name="purpose_goal_local_title">Folosește o aplicație de pe acest dispozitiv</string>
+    <string name="purpose_goal_local_body">Pentru o aplicație care are nevoie de Wifi-ADB pe dispozitivul pe care rulează.</string>
+    <string name="purpose_goal_automate_title">Automatizează</string>
+    <string name="purpose_goal_automate_body">Lasă o altă aplicație să controleze KeepADB sau trimite adresa către serverul tău.</string>
+
+    <string name="purpose_help_question">Cine ar trebui să folosească Wifi-ADB?</string>
+    <string name="purpose_help_computer_title">Un computer</string>
+    <string name="purpose_help_computer_body">În aceeași rețea sau printr-un VPN.</string>
+    <string name="purpose_help_computer_question">Pentru ce este computerul?</string>
+
+    <string name="purpose_paired_title">Computerul este deja asociat?</string>
+    <string name="purpose_paired_body">Android nu îi spune lui KeepADB ce computere sunt asociate.</string>
+    <string name="purpose_paired_yes">Da</string>
+    <string name="purpose_paired_no">Nu</string>
+    <string name="purpose_paired_unsure">Nu sunt sigur</string>
+
+    <string name="purpose_session_title">Când ar trebui să se oprească Wifi-ADB?</string>
+    <string name="purpose_session_manual_title">Când îl opresc eu</string>
+    <string name="purpose_session_manual_body">KeepADB nu îl pornește din nou de la sine.</string>
+    <string name="purpose_session_timer_title">După un interval stabilit</string>
+    <string name="purpose_session_timer_body">Un temporizator îl oprește. Alegi intervalul în pasul următor.</string>
+    <string name="purpose_session_recovery_title">Rămâi pornit în Wi-Fi de încredere</string>
+    <string name="purpose_session_recovery_body">Keep-Alive îl pornește din nou după o repornire sau după o conexiune pierdută.</string>
+
+    <string name="purpose_integration_title">Ce ar trebui să funcționeze cu KeepADB?</string>
+    <string name="purpose_integration_app_title">O aplicație de pe acest dispozitiv</string>
+    <string name="purpose_integration_app_body">Pornește și oprește Wifi-ADB cu un token de acces.</string>
+    <string name="purpose_integration_server_title">Un server</string>
+    <string name="purpose_integration_server_body">KeepADB trimite adresa curentă către un URL pe care îl introduci.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB nu poate citi nivelul de securitate al rețelei Wi-Fi actuale. Poți acorda încredere acestui punct de acces mai târziu, când nivelul de securitate va fi disponibil.</string>
+    <string name="purpose_trust_unreadable">KeepADB nu poate citi rețeaua Wi-Fi actuală, deci acum nu există nimic de aprobat. O poți marca drept de încredere mai târziu, la Setări → Rețele Wi-Fi.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive este pornit</string>
+    <string name="purpose_keep_alive_note_body">Pornește din nou Wifi-ADB de la sine după o repornire sau după o conexiune pierdută, dacă nivelul tău de protecție o permite. Acest pas nu schimbă asta. Poți opri Keep-Alive pe ecranul de pornire.</string>
+
+    <string name="purpose_preview_title">Verifică modificările</string>
+    <string name="purpose_preview_body">Nu s-a schimbat încă nimic. Dezactivează ce nu vrei.</string>
+    <string name="purpose_preview_none">Setările tale corespund deja acestui scop. Nu se va schimba nimic.</string>
+    <string name="purpose_preview_shortcuts">Comenzi rapide pe ecranul de pornire după aceea: %1$s.</string>
+    <string name="purpose_apply">Aplică</string>
+    <string name="purpose_change_protection_strict">Keep-Alive poate porni Wifi-ADB doar la punctele de acces în care ai încredere.</string>
+    <string name="purpose_change_protection_balanced">Mai puțin strict: Keep-Alive poate porni Wifi-ADB și la orice punct de acces cu numele unei rețele Wi-Fi de încredere. Un nume este ușor de imitat.</string>
+    <string name="purpose_change_trust">Acordă încredere „%1$s”</string>
+    <string name="purpose_change_shutdown">Aceasta întrerupe și o conexiune activă atunci când dispozitivul trece la o astfel de rețea Wi-Fi.</string>
+    <string name="purpose_change_timer">Durata temporizatorului: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Pornește Keep-Alive</string>
+    <string name="purpose_change_keep_alive_off">Oprește Keep-Alive</string>
+    <string name="purpose_change_shortcut">Comandă rapidă pe ecranul de pornire: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Înlocuiește „%1$s”.</string>
+    <string name="purpose_change_start">Pornește Wifi-ADB</string>
+    <string name="purpose_change_start_timer">Pornește Wifi-ADB pentru %1$s</string>
+    <string name="purpose_change_limit_timer">Oprește Wifi-ADB peste %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB pornește acum.</string>
+    <string name="purpose_start_running">Wifi-ADB este deja pornit.</string>
+    <string name="purpose_start_no">Wifi-ADB nu pornește acum.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB nu pornește acum: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive îl pornește într-o rețea Wi-Fi în care ai încredere.</string>
+    <string name="purpose_start_waits">Keep-Alive așteaptă până când pornești Wifi-ADB.</string>
+    <string name="purpose_start_stops_after_check">Dacă rețeaua Wi-Fi tot nu poate fi citită după o nouă verificare, KeepADB va dezactiva Wifi-ADB.</string>
+    <string name="purpose_start_stops">Aplicarea dezactivează Wifi-ADB: %1$s.</string>
+    <string name="purpose_reason_blocked">această rețea Wi-Fi este blocată</string>
+    <string name="purpose_reason_permission">lipsește permisiunea de sistem</string>
+
+    <string name="purpose_missing_title">Încă nu este permis</string>
+    <string name="purpose_missing_system">Fără permisiunea de sistem, KeepADB nu poate porni sau opri Wifi-ADB.</string>
+    <string name="purpose_missing_notifications">Fără notificări nu vezi când Keep-Alive se oprește temporar sau întreabă despre o rețea Wi-Fi.</string>
+    <string name="purpose_missing_location">Fără acces la locație, KeepADB nu poate recunoaște rețeaua ta Wi-Fi, deci Keep-Alive rămâne oprit temporar.</string>
+    <string name="purpose_missing_background">Fără „Permite tot timpul”, Keep-Alive se poate opri temporar cât timp KeepADB nu este deschis, de exemplu după o repornire.</string>
+    <string name="purpose_missing_battery">Fără excepția de la optimizarea bateriei, Android poate opri KeepADB în fundal.</string>
+    <string name="purpose_missing_unused">Android poate elimina permisiunile dacă nu deschizi KeepADB câteva luni.</string>
+
+    <string name="purpose_done_failed">Nu s-a aplicat: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB nu a pornit: %1$s.</string>
+    <string name="purpose_done_start_failed">Android nu a reușit să pornească Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB nu poate citi dacă Wifi-ADB este pornit.</string>
+    <string name="purpose_next_paired">Pe computer, rulează comanda de conectare. Ecranul de pornire o arată cât timp Wifi-ADB este pornit.</string>
+    <string name="purpose_next_pair">Asociază computerul o singură dată, apoi conectează-l.</string>
+    <string name="purpose_next_unsure">1. Verifică mai întâi conexiunea: Wifi-ADB este pornit, iar ambele dispozitive sunt în aceeași rețea Wi-Fi sau VPN.</string>
+    <string name="purpose_check_address">2. Pe computer, rulează comanda de conectare cu adresa și portul afișate acum pe ecranul de pornire. Acestea se pot schimba când Wifi-ADB repornește.</string>
+    <string name="purpose_check_paired">3. O conexiune nereușită nu înseamnă neapărat că asocierea lipsește. Android afișează computerele asociate în setările Wifi-ADB din Opțiuni pentru dezvoltatori. Asociază computerul doar dacă nu apare în listă.</string>
+    <string name="purpose_next_command_line">Linia de comandă</string>
+    <string name="purpose_next_studio">În Android Studio, deschide Device Manager și alege „Pair Devices Using Wi-Fi”. Pe acest dispozitiv, deschide setările Wifi-ADB din Opțiuni pentru dezvoltatori și asociază-te cu codul QR sau cu codul de asociere.</string>
+    <string name="purpose_next_studio_paired">În Android Studio, deschide Device Manager pentru a găsi acest dispozitiv. Selectează-l ca dispozitiv țintă când rulezi sau depanezi aplicația.</string>
+    <string name="purpose_check_studio">2. În Android Studio, deschide Device Manager și verifică dacă acest dispozitiv este conectat.</string>
+    <string name="purpose_next_reachable">Keep-Alive nu poate ajunge la un dispozitiv care este oprit sau aflat într-o rețea Wi-Fi în care nu ai încredere.</string>
+    <string name="purpose_next_automate">Finalizează singur configurarea de cealaltă parte. KeepADB nu modifică alte aplicații sau servere.</string>
+
+    <string name="purpose_guide_question">Cum conectezi o aplicație de pe acest dispozitiv</string>
+    <string name="purpose_guide_start">1. Pornește Wifi-ADB în KeepADB.</string>
+    <string name="purpose_guide_open">2. Deschide cealaltă aplicație și caută setarea pentru Wifi-ADB sau depanarea wireless.</string>
+    <string name="purpose_guide_pair">3. Dacă aplicația cere un cod de asociere, deschide setările Wifi-ADB din Opțiuni pentru dezvoltatori și atinge „Asociază dispozitivul cu un cod de asociere”. Asocierea KeepADB sau a unui computer nu asociază această aplicație.</string>
+    <string name="home_shortcut_app_guide">Instrucțiuni pentru aplicație</string>
+
+    <string name="purpose_resume_title">Configurarea nu este terminată</string>
+    <string name="purpose_resume_body">Răspunsurile tale pentru „%1$s” sunt salvate. Nu s-a aplicat nimic.</string>
+    <string name="purpose_resume_action">Continuă</string>
+    <string name="purpose_resume_discard">Renunță</string>
+    <string name="purpose_offer_title">Comenzi rapide pentru scopul tău</string>
+    <string name="purpose_offer_body">Computerul este asociat. Ecranul de pornire poate afișa acum: %1$s.</string>
+    <string name="purpose_offer_accept">Folosește acestea</string>
+    <string name="purpose_offer_decline">Păstrează pe ale mele</string>
+    <string name="purpose_offer_confirm">Computerul este asociat</string>
+    <string name="purpose_offer_confirmed">Ecranul de pornire oferă acum comenzi rapide pentru acest scop.</string>
+</resources>

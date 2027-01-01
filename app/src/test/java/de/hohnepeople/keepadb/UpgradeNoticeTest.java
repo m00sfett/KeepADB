@@ -117,9 +117,10 @@ public class UpgradeNoticeTest {
         assertNotNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
         first.recreate();
         assertNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
-        first.get().findViewById(R.id.onboarding_next).performClick();
+        SetupWalk.take(first.get(), SetupGoal.PC);
         first.get().onBackPressed();
         assertNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
+        SetupDraft.discard(context); // #1467: with answers, Home offers to continue instead
         assertNull(handOver().findViewById(R.id.onboarding_upgrade_notice));
         assertNull(start(OnboardingActivity.fullIntent(context)).get()
                 .findViewById(R.id.onboarding_upgrade_notice));

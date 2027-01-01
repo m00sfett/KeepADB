@@ -15,7 +15,7 @@
         android:fontFamily="sans-serif"
         android:text="@string/privacy_switches_hint"
         android:textColor="@color/night_muted"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <Switch
         android:id="@+id/privacy_switch_app"
@@ -36,7 +36,7 @@
         android:fontFamily="sans-serif"
         android:text="@string/privacy_app_body"
         android:textColor="@color/night_muted"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <Switch
         android:id="@+id/privacy_switch_notifications"
@@ -57,7 +57,7 @@
         android:fontFamily="sans-serif"
         android:text="@string/privacy_notifications_body"
         android:textColor="@color/night_muted"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <!-- #920: a sub-option of the notification switch, indented under it. -->
     <Switch
@@ -81,7 +81,7 @@
         android:fontFamily="sans-serif"
         android:text="@string/privacy_lockscreen_body"
         android:textColor="@color/night_muted"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <Switch
         android:id="@+id/privacy_switch_widgets"
@@ -102,6 +102,6 @@
         android:fontFamily="sans-serif"
         android:text="@string/privacy_widgets_body"
         android:textColor="@color/night_muted"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
 </LinearLayout>

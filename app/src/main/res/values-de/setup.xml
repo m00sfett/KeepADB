@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Wofür möchtest du KeepADB nutzen?</string>
+    <string name="purpose_intro">KeepADB fragt nur das ab, was dein Zweck braucht. Du siehst jede Änderung, bevor sie übernommen wird.</string>
+    <string name="purpose_only_title">Nur Wifi-ADB einschalten</string>
+    <string name="purpose_only_body">Schaltet es sofort ein und ändert keine andere Einstellung.</string>
+    <string name="purpose_help_title">Hilf mir bei der Auswahl</string>
+    <string name="purpose_help_body">Eine oder zwei kurze Fragen.</string>
+    <string name="purpose_restore_title">Sicherung wiederherstellen</string>
+    <string name="purpose_goal_pc_title">Vom PC aus bedienen</string>
+    <string name="purpose_goal_pc_body">adb-Befehle ausführen oder den Bildschirm spiegeln.</string>
+    <string name="purpose_goal_develop_title">Apps entwickeln und testen</string>
+    <string name="purpose_goal_develop_body">Über Android Studio oder die Kommandozeile installieren und debuggen.</string>
+    <string name="purpose_goal_reachable_title">Gerät erreichbar halten</string>
+    <string name="purpose_goal_reachable_body">KeepADB schaltet Wifi-ADB in vertrauenswürdigen WLANs wieder ein.</string>
+    <string name="purpose_goal_local_title">Eine App auf diesem Gerät nutzen</string>
+    <string name="purpose_goal_local_body">Für eine App, die auf diesem Gerät läuft und dort Wifi-ADB braucht.</string>
+    <string name="purpose_goal_automate_title">Abläufe automatisieren</string>
+    <string name="purpose_goal_automate_body">Eine andere App KeepADB steuern lassen oder die Adresse an deinen Server melden.</string>
+
+    <string name="purpose_help_question">Wer soll Wifi-ADB nutzen?</string>
+    <string name="purpose_help_computer_title">Ein Computer</string>
+    <string name="purpose_help_computer_body">Im selben Netzwerk oder über ein VPN.</string>
+    <string name="purpose_help_computer_question">Wofür ist der Computer da?</string>
+
+    <string name="purpose_paired_title">Ist der Computer schon gekoppelt?</string>
+    <string name="purpose_paired_body">Android verrät KeepADB nicht, welche Computer gekoppelt sind.</string>
+    <string name="purpose_paired_yes">Ja</string>
+    <string name="purpose_paired_no">Nein</string>
+    <string name="purpose_paired_unsure">Weiß ich nicht</string>
+
+    <string name="purpose_session_title">Wann soll Wifi-ADB ausgehen?</string>
+    <string name="purpose_session_manual_title">Wenn ich es ausschalte</string>
+    <string name="purpose_session_manual_body">KeepADB schaltet es nicht von selbst wieder ein.</string>
+    <string name="purpose_session_timer_title">Nach einer festen Zeit</string>
+    <string name="purpose_session_timer_body">Ein Timer schaltet es aus. Die Zeit wählst du im nächsten Schritt.</string>
+    <string name="purpose_session_recovery_title">In vertrauenswürdigen WLANs eingeschaltet bleiben</string>
+    <string name="purpose_session_recovery_body">Keep-Alive schaltet es nach einem Neustart oder einem Verbindungsabbruch wieder ein.</string>
+
+    <string name="purpose_integration_title">Was soll mit KeepADB zusammenarbeiten?</string>
+    <string name="purpose_integration_app_title">Eine App auf diesem Gerät</string>
+    <string name="purpose_integration_app_body">Die App schaltet Wifi-ADB mit einem Zugriffstoken ein.</string>
+    <string name="purpose_integration_server_title">Ein Server</string>
+    <string name="purpose_integration_server_body">KeepADB meldet die aktuelle Adresse an eine URL, die du eingibst.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB kann die aktuelle WLAN-Sicherheitsstufe nicht lesen. Du kannst diesem Access Point später vertrauen, sobald seine Sicherheitsstufe verfügbar ist.</string>
+    <string name="purpose_trust_unreadable">KeepADB kann das aktuelle WLAN nicht lesen, deshalb gibt es jetzt nichts zu vertrauen. Du kannst es später unter Einstellungen → WLAN-Netzwerke festlegen.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive ist eingeschaltet</string>
+    <string name="purpose_keep_alive_note_body">Es schaltet Wifi-ADB nach einem Neustart oder einem Verbindungsabbruch von selbst wieder ein, soweit deine Schutzstufe das erlaubt. Dieser Schritt ändert daran nichts. Keep-Alive kannst du auf der Startseite ausschalten.</string>
+
+    <string name="purpose_preview_title">Änderungen prüfen</string>
+    <string name="purpose_preview_body">Noch ist nichts geändert. Schalte ab, was du nicht willst.</string>
+    <string name="purpose_preview_none">Deine Einstellungen passen schon zu diesem Zweck. Es ändert sich nichts.</string>
+    <string name="purpose_preview_shortcuts">Danach auf der Startseite verfügbare Schnellzugriffe: %1$s.</string>
+    <string name="purpose_apply">Übernehmen</string>
+    <string name="purpose_change_protection_strict">Keep-Alive darf Wifi-ADB nur an Zugangspunkten einschalten, denen du vertraust.</string>
+    <string name="purpose_change_protection_balanced">Weniger streng: Keep-Alive darf Wifi-ADB auch an jedem Zugangspunkt einschalten, der den Namen eines vertrauenswürdigen WLANs trägt. Ein Name lässt sich leicht nachahmen.</string>
+    <string name="purpose_change_trust">„%1$s“ vertrauen</string>
+    <string name="purpose_change_shutdown">Das unterbricht auch eine laufende Verbindung, wenn das Gerät in ein solches WLAN wechselt.</string>
+    <string name="purpose_change_timer">Timer-Dauer: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Keep-Alive einschalten</string>
+    <string name="purpose_change_keep_alive_off">Keep-Alive ausschalten</string>
+    <string name="purpose_change_shortcut">Schnellzugriff auf der Startseite: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Ersetzt „%1$s“.</string>
+    <string name="purpose_change_start">Wifi-ADB einschalten</string>
+    <string name="purpose_change_start_timer">Wifi-ADB für %1$s einschalten</string>
+    <string name="purpose_change_limit_timer">Wifi-ADB in %1$s ausschalten</string>
+
+    <string name="purpose_start_now">Wifi-ADB startet jetzt.</string>
+    <string name="purpose_start_running">Wifi-ADB ist bereits eingeschaltet.</string>
+    <string name="purpose_start_no">Wifi-ADB startet jetzt nicht.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB startet jetzt nicht: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive schaltet es in einem WLAN ein, dem du vertraust.</string>
+    <string name="purpose_start_waits">Keep-Alive wartet, bis du Wifi-ADB einschaltest.</string>
+    <string name="purpose_start_stops_after_check">Wenn das WLAN auch nach erneutem Prüfen nicht lesbar ist, schaltet KeepADB Wifi-ADB aus.</string>
+    <string name="purpose_start_stops">Beim Übernehmen wird Wifi-ADB ausgeschaltet: %1$s.</string>
+    <string name="purpose_reason_blocked">dieses WLAN ist gesperrt</string>
+    <string name="purpose_reason_permission">die Systemberechtigung fehlt</string>
+
+    <string name="purpose_missing_title">Noch nicht erlaubt</string>
+    <string name="purpose_missing_system">Ohne die Systemberechtigung kann KeepADB Wifi-ADB nicht umschalten.</string>
+    <string name="purpose_missing_notifications">Ohne Benachrichtigungen siehst du nicht, wenn Keep-Alive pausiert oder bei einem WLAN nachfragt.</string>
+    <string name="purpose_missing_location">Ohne Standortzugriff kann KeepADB dein WLAN nicht erkennen, deshalb bleibt Keep-Alive pausiert.</string>
+    <string name="purpose_missing_background">Ohne „Immer zulassen“ kann Keep-Alive pausieren, während KeepADB nicht geöffnet ist, zum Beispiel nach einem Neustart.</string>
+    <string name="purpose_missing_battery">Ohne die Ausnahme von der Akkuoptimierung kann Android KeepADB im Hintergrund beenden.</string>
+    <string name="purpose_missing_unused">Android kann die Berechtigungen entfernen, wenn du KeepADB ein paar Monate lang nicht öffnest.</string>
+
+    <string name="purpose_done_failed">Nicht übernommen: %1$s</string>
+    <string name="purpose_done_no_start">Nicht gestartet: %1$s.</string>
+    <string name="purpose_done_start_failed">Android hat Wifi-ADB nicht eingeschaltet.</string>
+    <string name="purpose_done_unreadable">KeepADB kann nicht erkennen, ob Wifi-ADB eingeschaltet ist.</string>
+    <string name="purpose_next_paired">Führe auf dem Computer den Verbindungsbefehl aus. Die Startseite zeigt ihn, solange Wifi-ADB eingeschaltet ist.</string>
+    <string name="purpose_next_pair">Koppel den Computer einmal und verbinde ihn dann.</string>
+    <string name="purpose_next_unsure">1. Prüfe zuerst die Verbindung: Wifi-ADB ist eingeschaltet und beide Geräte sind im selben WLAN oder über ein VPN verbunden.</string>
+    <string name="purpose_check_address">2. Führe auf dem Computer den Verbindungsbefehl mit der Adresse und dem Port aus, die die Startseite jetzt anzeigt. Beides kann sich ändern, wenn Wifi-ADB neu startet.</string>
+    <string name="purpose_check_paired">3. Eine fehlgeschlagene Verbindung bedeutet allein nicht, dass die Kopplung fehlt. Android listet gekoppelte Computer in den Wifi-ADB-Einstellungen unter Entwickleroptionen. Koppel den Computer nur, wenn er dort nicht aufgeführt ist.</string>
+    <string name="purpose_next_command_line">Kommandozeile</string>
+    <string name="purpose_next_studio">Öffne in Android Studio den Geräte-Manager und wähle „Pair Devices Using Wi-Fi“. Öffne auf diesem Gerät die Wifi-ADB-Einstellungen in den Entwickleroptionen und koppele mit dem QR-Code oder dem Kopplungscode.</string>
+    <string name="purpose_next_studio_paired">Öffne in Android Studio den Geräte-Manager, um dieses Gerät zu finden. Wähle es als Ziel aus, wenn du deine App ausführst oder debuggst.</string>
+    <string name="purpose_check_studio">2. Öffne in Android Studio den Geräte-Manager und prüfe, ob dieses Gerät verbunden ist.</string>
+    <string name="purpose_next_reachable">Keep-Alive kann ein Gerät nicht erreichen, das ausgeschaltet ist oder in einem WLAN liegt, dem du nicht vertraust.</string>
+    <string name="purpose_next_automate">Schließe die Einrichtung auf der anderen Seite selbst ab. KeepADB ändert keine anderen Apps oder Server.</string>
+
+    <string name="purpose_guide_question">So verbindest du eine App auf diesem Gerät</string>
+    <string name="purpose_guide_start">1. Schalte Wifi-ADB in KeepADB ein.</string>
+    <string name="purpose_guide_open">2. Öffne die andere App und suche dort die Einrichtung für Wifi-ADB oder drahtloses Debugging.</string>
+    <string name="purpose_guide_pair">3. Fragt die App nach einem Kopplungscode, öffne die Wifi-ADB-Einstellungen in den Entwickleroptionen und tippe auf „Gerät mit Kopplungscode koppeln“. Das Koppeln von KeepADB oder eines Computers koppelt diese App nicht.</string>
+    <string name="home_shortcut_app_guide">App-Anleitung</string>
+
+    <string name="purpose_resume_title">Einrichtung ist nicht abgeschlossen</string>
+    <string name="purpose_resume_body">Deine Antworten für „%1$s“ sind gespeichert. Nichts wurde übernommen.</string>
+    <string name="purpose_resume_action">Weiter</string>
+    <string name="purpose_resume_discard">Verwerfen</string>
+    <string name="purpose_offer_title">Schnellzugriffe für deinen Zweck</string>
+    <string name="purpose_offer_body">Der Computer ist gekoppelt. Auf der Startseite können jetzt diese Schnellzugriffe angezeigt werden: %1$s.</string>
+    <string name="purpose_offer_accept">Diese übernehmen</string>
+    <string name="purpose_offer_decline">Meine behalten</string>
+    <string name="purpose_offer_confirm">Computer ist gekoppelt</string>
+    <string name="purpose_offer_confirmed">Die Startseite bietet jetzt Schnellzugriffe für diesen Zweck an.</string>
+</resources>

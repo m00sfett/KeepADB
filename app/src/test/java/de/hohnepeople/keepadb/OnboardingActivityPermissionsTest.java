@@ -125,12 +125,11 @@ public class OnboardingActivityPermissionsTest {
         assertNull("a single Keep-Alive step", shadowOf((Application) context).getNextStartedService());
 
         OnboardingActivity full = open(OnboardingActivity.fullIntent(context));
-        click(full, R.id.onboarding_next); // Keep-Alive page
+        SetupWalk.take(full, SetupGoal.REACHABLE); // the protection level
         lastController.pause().resume();
         assertNull("the full assistant away from the permissions page",
                 shadowOf((Application) context).getNextStartedService());
 
-        click(full, R.id.onboarding_next); // protection
         click(full, R.id.onboarding_next); // permissions
         lastController.pause().resume();
         assertNotNull("the full assistant on the permissions page",
@@ -276,7 +275,7 @@ public class OnboardingActivityPermissionsTest {
         OnboardingActivity assistant = open(wizard
                 ? OnboardingActivity.fullIntent(context) : permissionsStepIntent());
         if (wizard) {
-            for (int i = 0; i < 3; i++) click(assistant, R.id.onboarding_next);
+            SetupWalk.take(assistant, SetupGoal.REACHABLE, null);
         }
         float[][] sizes = new float[titles.length][];
         for (int i = 0; i < titles.length; i++) {
@@ -360,9 +359,7 @@ public class OnboardingActivityPermissionsTest {
     @Test
     public void navigatingAwayAndBackInTheFullAssistantClearsTheChoice() {
         OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next); // permissions
+        SetupWalk.take(assistant, SetupGoal.REACHABLE, null); // permissions
         checkBox(assistant, R.string.onboarding_perm_battery_title).performClick();
         click(assistant, R.id.onboarding_next); // away
         click(assistant, R.id.onboarding_back); // back to permissions
@@ -590,24 +587,21 @@ public class OnboardingActivityPermissionsTest {
     @Test
     public void publishingStatusWhileAnotherStepIsShowingLeavesItsContentUntouched() {
         OnboardingActivity assistant = open(new Intent(context, OnboardingActivity.class));
-        // Advance past Intro to Step 1, 2, 3 (Permissions)
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next);
+        SetupWalk.take(assistant, SetupGoal.REACHABLE, null);
         assertTrue(allText(assistant).contains(
                 context.getString(R.string.onboarding_permissions_title)));
 
-        click(assistant, R.id.onboarding_next); // Step 4: Wi-Fi Trust
-        String step4Content = allText(assistant);
-        assertFalse(step4Content.contains(context.getString(R.string.onboarding_permissions_title)));
+        click(assistant, R.id.onboarding_next); // the Wi-Fi
+        String nextPage = allText(assistant);
+        assertFalse(nextPage.contains(context.getString(R.string.onboarding_permissions_title)));
 
         KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
                 KeepADBSelfPairService.Phase.DIALOG_FOUND, null,
                 KeepADBSelfPairService.Cleanup.LEFT_ON));
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
-        assertEquals("Step 4 content must not be cleared or overwritten by self-pair status",
-                step4Content, allText(assistant));
+        assertEquals("The next page must not be cleared or overwritten by self-pair status",
+                nextPage, allText(assistant));
     }
 
     @Test
@@ -802,8 +796,6 @@ public class OnboardingActivityPermissionsTest {
                 context.getString(R.string.notification_permission_panel_title)));
         assertNull(findButton(assistant,
                 context.getString(R.string.notification_permission_request_button)));
-        // The system permission and the location permission count; the notifications do not.
-        assertEquals(2, OnboardingPermissions.missingCount(context));
     }
 
     @Test
@@ -815,7 +807,6 @@ public class OnboardingActivityPermissionsTest {
 
         assertEquals("Missing", statusOf(assistant,
                 context.getString(R.string.notification_permission_panel_title)));
-        assertEquals(3, OnboardingPermissions.missingCount(context));
     }
 
     // ---- Location ----------------------------------------------------------------------------------
@@ -995,35 +986,6 @@ public class OnboardingActivityPermissionsTest {
     }
 
     // ---- Skip, Next, focus ---------------------------------------------------------------------------
-
-    @Test
-    public void skipGoesOnWithoutWritingAndOnlyActionStepsOfferIt() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        assertEquals(context.getString(R.string.onboarding_later), text(assistant, R.id.onboarding_secondary));
-        click(assistant, R.id.onboarding_next);
-        assertEquals("a pure choice has no Skip", View.GONE,
-                assistant.findViewById(R.id.onboarding_secondary).getVisibility());
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next); // permissions
-        assertEquals(context.getString(R.string.onboarding_permissions_title),
-                text(assistant, R.id.onboarding_page_title));
-        assertEquals(context.getString(R.string.onboarding_skip),
-                text(assistant, R.id.onboarding_secondary));
-
-        Map<String, ?> before = prefs().getAll();
-        click(assistant, R.id.onboarding_secondary);
-        assertEquals(context.getString(R.string.onboarding_network_title),
-                text(assistant, R.id.onboarding_page_title));
-        assertEquals("Skip wrote nothing", before, prefs().getAll());
-        assertFalse(assistant.isFinishing());
-        assertEquals("Skip is no Later: the assistant is not closed", 0,
-                KeepADBPreferences.getOnboardingCompletedVersion(context));
-
-        click(assistant, R.id.onboarding_secondary); // skip the Wi-Fi as well
-        assertEquals(context.getString(R.string.webhook_status_title),
-                text(assistant, R.id.onboarding_page_title));
-    }
-
     @Test
     public void aSingleStepNeverOffersSkip() {
         OnboardingActivity assistant = open(permissionsStepIntent());
@@ -1148,173 +1110,6 @@ public class OnboardingActivityPermissionsTest {
     }
 
     // ---- Summary and the Keep-Alive hint -------------------------------------------------------------
-
-    @Test
-    public void theSummaryNamesTheRequiredPermissionAndCountsTheOptionalOnes() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-        assertEquals("System permission: Missing\nOptional, missing: 2",
-                statusOf(assistant, context.getString(R.string.onboarding_permissions_title)));
-
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
-                Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACCESS_FINE_LOCATION);
-        OnboardingActivity granted = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(granted);
-        String shown = allText(granted);
-        assertTrue(shown, shown.contains(context.getString(R.string.onboarding_permissions_summary_done)));
-        assertFalse(shown.contains(context.getString(R.string.onboarding_permissions_summary_optional, 0)));
-    }
-
-    /** #1331: no "Setup complete" and no Keep-Alive offer while the home screen's switches are off. */
-    @Test
-    public void withoutTheSystemPermissionTheSummaryNamesTheBlockerAndLeadsToItsRow() {
-        shadowOf((Application) context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS,
-                Manifest.permission.ACCESS_FINE_LOCATION);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-
-        assertSummaryBlocked(assistant);
-        String permissions = context.getString(R.string.onboarding_permissions_title);
-        assertEquals("System permission: Missing", statusOf(assistant, permissions));
-        for (View view : allViews(assistant.findViewById(R.id.onboarding_page_content))) {
-            CharSequence description = view.getContentDescription();
-            if (description != null && description.toString().startsWith(permissions + ", ")) {
-                view.performClick();
-                break;
-            }
-        }
-        assertEquals(permissions, text(assistant, R.id.onboarding_page_title));
-        assertEquals("Missing", status(assistant, R.string.onboarding_perm_system_title));
-
-        // Skipping stays possible, and so does finishing.
-        click(assistant, R.id.onboarding_secondary);
-        advanceToSummary(assistant);
-        assertSummaryBlocked(assistant);
-        click(assistant, R.id.onboarding_next);
-        assertTrue(assistant.isFinishing());
-    }
-
-    @Test
-    public void withOnlyTheSystemPermissionTheSetupIsCompleteAndTheRestIsOptional() {
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-
-        assertSummaryComplete(assistant);
-        assertEquals("Optional, missing: 2",
-                statusOf(assistant, context.getString(R.string.onboarding_permissions_title)));
-    }
-
-    @Test
-    public void theSummaryFollowsTheSystemPermissionWhenTheUserReturns() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-        assertSummaryBlocked(assistant);
-
-        lastController.pause();
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        lastController.resume();
-        assertSummaryComplete(assistant);
-
-        View row = ((ViewGroup) assistant.findViewById(R.id.onboarding_page_content)).getChildAt(0);
-        lastController.pause().resume();
-        assertEquals("an unchanged summary is not rebuilt", row,
-                ((ViewGroup) assistant.findViewById(R.id.onboarding_page_content)).getChildAt(0));
-
-        lastController.pause();
-        shadowOf((Application) context).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        lastController.resume();
-        assertSummaryBlocked(assistant);
-    }
-
-    @Test
-    public void aStoredKeepAliveIsNotShownAsPlainOnWithoutTheSystemPermission() {
-        KeepADBPreferences.setKeepAliveEnabled(context, true);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-        String keepAlive = context.getString(R.string.settings_section_keep_alive);
-        assertEquals("On\nSystem permission: Missing", statusOf(assistant, keepAlive));
-        assertTrue("the stored choice is kept", KeepADBPreferences.isKeepAliveEnabled(context));
-
-        lastController.pause();
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        lastController.resume();
-        assertEquals("On", statusOf(assistant, keepAlive));
-    }
-
-    /** A grant from a computer: no pause and no self-pairing run, only the focus comes back. */
-    @Test
-    public void theSummaryFollowsAnExternalGrantWhenTheWindowRegainsTheFocus() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-        ViewGroup content = assistant.findViewById(R.id.onboarding_page_content);
-        View row = content.getChildAt(0);
-        assistant.onWindowFocusChanged(false);
-        assistant.onWindowFocusChanged(true);
-        assertEquals("an unchanged summary is not rebuilt", row, content.getChildAt(0));
-
-        assistant.onWindowFocusChanged(false);
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        assertSummaryBlocked(assistant);
-        assistant.onWindowFocusChanged(true);
-        assertSummaryComplete(assistant);
-    }
-
-    /** The notification shade does not pause the assistant, so the run's end has to redraw it. */
-    @Test
-    public void theSummaryFollowsAGrantFromASelfPairingRunWithoutAPause() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        advanceToSummary(assistant);
-        assertSummaryBlocked(assistant);
-
-        shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
-        KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
-                KeepADBSelfPairService.Phase.DONE, null,
-                KeepADBSelfPairService.Cleanup.LEFT_ON));
-        shadowOf(android.os.Looper.getMainLooper()).idle();
-        assertSummaryComplete(assistant);
-    }
-
-    @Test
-    public void theKeepAliveStepNamesTheStepWhereTheNotificationPermissionIsAsked() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        click(assistant, R.id.onboarding_next); // Keep-Alive, Off preselected
-        String hint = context.getString(R.string.onboarding_keep_alive_notification_hint,
-                OnboardingActivity.stepNumber(KeepADBOnboarding.Step.PERMISSIONS));
-        assertTrue(hint, hint.contains("3"));
-        assertFalse("Off needs no notification", isShown(assistant, hint));
-
-        cardAt(assistant, 1).performClick(); // On
-        assertTrue("On without the permission", isShown(assistant, hint));
-        cardAt(assistant, 0).performClick();
-        assertFalse(isShown(assistant, hint));
-
-        // The other side: the permission is there, or the step stands alone.
-        cardAt(assistant, 1).performClick();
-        shadowOf((Application) context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
-        OnboardingActivity granted = open(OnboardingActivity.stepIntent(context,
-                KeepADBOnboarding.Step.KEEP_ALIVE));
-        cardAt(granted, 1).performClick();
-        assertFalse("permission granted", isShown(granted, hint));
-
-        shadowOf((Application) context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
-        OnboardingActivity alone = open(OnboardingActivity.stepIntent(context,
-                KeepADBOnboarding.Step.KEEP_ALIVE));
-        cardAt(alone, 1).performClick();
-        assertFalse("a step on its own has no next step to point at", isShown(alone, hint));
-    }
-
-    @Test
-    @Config(sdk = 30)
-    public void beforeAndroid13TheKeepAliveStepShowsNoNotificationHint() {
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        click(assistant, R.id.onboarding_next);
-        cardAt(assistant, 1).performClick(); // On
-        String hint = context.getString(R.string.onboarding_keep_alive_notification_hint,
-                OnboardingActivity.stepNumber(KeepADBOnboarding.Step.PERMISSIONS));
-        assertFalse(isShown(assistant, hint));
-    }
-
     // ---- Helpers ---------------------------------------------------------------------------------------
 
     /** The view with the focus (the window's own lookup answers null under Robolectric). */
@@ -1356,35 +1151,6 @@ public class OnboardingActivityPermissionsTest {
         assertNotNull("the notification is posted", notification);
         return shadowOf(notification.contentIntent).getSavedIntent();
     }
-
-    private void advanceToSummary(OnboardingActivity assistant) {
-        for (int i = 0; i < 12
-                && assistant.findViewById(R.id.onboarding_connect_help) == null; i++) {
-            click(assistant, R.id.onboarding_next);
-        }
-    }
-
-    private void assertSummaryBlocked(OnboardingActivity assistant) {
-        assertEquals(context.getString(R.string.onboarding_summary_title_incomplete),
-                text(assistant, R.id.onboarding_page_title));
-        assertEquals(View.VISIBLE,
-                assistant.findViewById(R.id.onboarding_page_question).getVisibility());
-        assertEquals(context.getString(R.string.onboarding_summary_system_missing,
-                context.getString(R.string.onboarding_permissions_title)),
-                text(assistant, R.id.onboarding_page_question));
-        assertFalse("Keep-Alive cannot be switched on yet", isShown(assistant,
-                context.getString(R.string.onboarding_summary_keep_alive_off)));
-    }
-
-    private void assertSummaryComplete(OnboardingActivity assistant) {
-        assertEquals(context.getString(R.string.onboarding_summary_title),
-                text(assistant, R.id.onboarding_page_title));
-        assertEquals(View.GONE,
-                assistant.findViewById(R.id.onboarding_page_question).getVisibility());
-        assertTrue(isShown(assistant,
-                context.getString(R.string.onboarding_summary_keep_alive_off)));
-    }
-
     private void click(android.app.Activity activity, int id) {
         View view = activity.findViewById(id);
         assertEquals("button " + id + " must be visible", View.VISIBLE, view.getVisibility());

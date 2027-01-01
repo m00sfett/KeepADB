@@ -82,9 +82,8 @@ public class OnboardingSettingsImportTest {
         View button = assistant.findViewById(R.id.onboarding_import_settings);
         assertNotNull("the intro offers the import", button);
         assertEquals(View.VISIBLE, button.getVisibility());
-        assertEquals(context.getString(R.string.onboarding_import_hint),
-                ((android.widget.TextView) assistant.findViewById(R.id.onboarding_import_hint))
-                        .getText().toString());
+        assertTrue(button.getContentDescription().toString().contains(
+                context.getString(R.string.onboarding_import_hint)));
 
         button.performClick();
         org.robolectric.shadows.ShadowActivity.IntentForResult picker =
@@ -99,7 +98,7 @@ public class OnboardingSettingsImportTest {
     @Test
     public void onlyTheIntroOffersIt() {
         OnboardingActivity assistant = start(OnboardingActivity.autoStartIntent(context));
-        click(assistant, R.id.onboarding_next);
+        SetupWalk.take(assistant, SetupGoal.PC);
         assertNull(assistant.findViewById(R.id.onboarding_import_settings));
 
         OnboardingActivity single = start(
@@ -144,17 +143,12 @@ public class OnboardingSettingsImportTest {
         assertNotNull("the intro is shown again", assistant.findViewById(R.id.onboarding_import_settings));
 
         Map<String, Object> imported = managed();
-        click(assistant, R.id.onboarding_next); // Keep-Alive
-        click(assistant, R.id.onboarding_next); // Protection
-        assertTrue("the step starts from the imported level", cards(assistant).get(1).isActivated());
-        for (int i = 0; i < OnboardingActivity.buildSteps().size() - 1; i++) {
-            click(assistant, R.id.onboarding_next);
-        }
-        click(assistant, R.id.onboarding_next); // summary
-        click(assistant, R.id.onboarding_next); // Done
+        SetupWalk.take(assistant, SetupGoal.REACHABLE);
+        assertTrue("the question starts from the imported level", cards(assistant).get(1).isActivated());
+        click(assistant, R.id.onboarding_close);
         assertTrue(assistant.isFinishing());
 
-        assertEquals("walking through without a change keeps every imported value",
+        assertEquals("leaving before the preview keeps every imported value",
                 imported, managed());
         assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
         assertEquals(KeepADBOnboarding.CURRENT_VERSION,

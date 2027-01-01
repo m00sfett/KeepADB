@@ -115,120 +115,54 @@ public class OnboardingActivityTest {
         assertTrue(fromSettings.isFinishing());
     }
 
-    // ---- New installation: Next on every step == Later on the intro ---------------------------------
-
-    @Test
-    public void newInstallNextOnEveryStepStoresWhatLaterStores() {
-        Map<String, String> later = runNewInstall(false);
-        resetPrefs();
-        KeepADB.resetForTesting();
-        Map<String, String> walkedThrough = runNewInstall(true);
-
-        assertEquals("Next without input must store exactly what Later stores", later, walkedThrough);
-        assertEquals("false", walkedThrough.get(KeepADBPreferences.KEY_ONBOARDING_EXISTING_INSTALL));
-        assertFalse("no setting key is written by a step", walkedThrough.containsKey("keep_alive_enabled"));
-        assertFalse(walkedThrough.containsKey(KeepADBPreferences.KEY_NOTIFICATION_PRIVACY_ENABLED));
-    }
-
+    // ---- New installation ---------------------------------------------------------------------------
     @Test
     public void newInstallStartsOnTheSafeChoices() {
-        OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next); // to Keep-Alive
-        assertEquals("Off", checkedTitle(assistant)); // F2: Keep-Alive preselected Off
-        click(assistant, R.id.onboarding_next); // to protection
-        assertEquals(context.getString(R.string.force_level_maximum), checkedTitle(assistant));
+        assertEquals("Off", checkedTitle(step(KeepADBOnboarding.Step.KEEP_ALIVE))); // F2
+        assertEquals(context.getString(R.string.force_level_maximum),
+                checkedTitle(step(KeepADBOnboarding.Step.PROTECTION)));
     }
 
     @Test
     public void newInstallChangedCardIsStored() {
-        OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next);
-        cards(assistant).get(1).performClick(); // Keep-Alive: On
-        click(assistant, R.id.onboarding_next);
-        cards(assistant).get(1).performClick(); // Balanced
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK); // past permissions and Wi-Fi
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next); // Done
+        OnboardingActivity keepAlive = step(KeepADBOnboarding.Step.KEEP_ALIVE);
+        cards(keepAlive).get(1).performClick(); // On
+        click(keepAlive, R.id.onboarding_next);
+        OnboardingActivity protection = step(KeepADBOnboarding.Step.PROTECTION);
+        cards(protection).get(1).performClick(); // Balanced
+        click(protection, R.id.onboarding_next);
 
         assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
         assertEquals(KeepADBTrustedNetwork.ProtectionLevel.BALANCED,
                 KeepADBTrustedNetwork.getProtectionLevel(context));
     }
-
-    private Map<String, String> runNewInstall(boolean walkThrough) {
-        OnboardingActivity assistant = startHandedOver();
-        if (!walkThrough) {
-            click(assistant, R.id.onboarding_secondary);
-        } else {
-            click(assistant, R.id.onboarding_next); // intro -> keep-alive
-            for (int i = 0; i < OnboardingActivity.buildSteps().size(); i++) {
-                click(assistant, R.id.onboarding_next);
-            }
-            click(assistant, R.id.onboarding_next); // Done on the summary
-        }
-        assertTrue(assistant.isFinishing());
-        // Both ends are followed by the same read of the home screen.
-        KeepADBTrustedNetwork.getMode(context);
-        Map<String, String> result = snapshot();
-        // Independent installs have independent display episodes, but identical settings/causes.
-        String warningState = result.get(KeepADBWarningState.KEY);
-        if (warningState != null) {
-            try {
-                org.json.JSONObject state = new org.json.JSONObject(warningState);
-                java.util.Iterator<String> keys = state.keys();
-                while (keys.hasNext()) {
-                    String key = keys.next();
-                    if (key.startsWith("reason_episode_")) {
-                        assertFalse("an observed episode has a token", state.getString(key).isEmpty());
-                        state.put(key, "independent-episode");
-                    }
-                }
-                result.put(KeepADBWarningState.KEY, state.toString());
-            } catch (org.json.JSONException invalid) {
-                throw new AssertionError("warning display state must remain valid", invalid);
-            }
-        }
-        return result;
-    }
-
-    // ---- Existing installation: Next changes nothing -----------------------------------------------
+    // ---- Existing installation: Done without input changes nothing ---------------------------------
 
     @Test
-    public void existingInstallNextWithoutInputLeavesEveryKeyUnchanged() {
-        for (int variant = 0; variant < 3; variant++) {
+    public void doneWithoutInputLeavesEveryKeyUnchanged() {
+        for (int variant = -1; variant < 3; variant++) { // -1: a new installation
             resetPrefs();
             KeepADB.resetForTesting();
-            seedExisting(variant);
-            OnboardingActivity assistant = startHandedOver();
-            Map<String, String> before = snapshotWithoutAssistantKeys();
-            assertFalse(before.isEmpty());
-
-            click(assistant, R.id.onboarding_next);
-            for (int i = 0; i < OnboardingActivity.buildSteps().size(); i++) {
+            if (variant >= 0) seedExisting(variant);
+            for (KeepADBOnboarding.Step step : KeepADBOnboarding.Step.values()) {
+                OnboardingActivity assistant = step(step);
+                Map<String, String> before = snapshotWithoutAssistantKeys();
                 click(assistant, R.id.onboarding_next);
+                assertEquals("variant " + variant + ", " + step, before,
+                        snapshotWithoutAssistantKeys());
             }
-            click(assistant, R.id.onboarding_next);
-
-            assertEquals("variant " + variant + ": Next must not move any stored key", before,
-                    snapshotWithoutAssistantKeys());
-            assertEquals(KeepADBOnboarding.CURRENT_VERSION,
-                    KeepADBPreferences.getOnboardingCompletedVersion(context));
         }
     }
 
     @Test
     public void existingInstallChangedCardIsStoredAndKeepsTheOldLists() {
         seedExisting(0); // all Wi-Fi, webhook over http
-        OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next);
-        click(assistant, R.id.onboarding_next); // protection: legacy card is preselected
+        OnboardingActivity assistant = step(KeepADBOnboarding.Step.PROTECTION); // legacy preselected
         List<View> protection = cards(assistant);
         assertEquals(4, protection.size()); // legacy card, two presets, force
         assertEquals(context.getString(R.string.force_level_legacy_all), title(protection.get(0)));
         assertTrue(protection.get(0).isActivated());
         protection.get(1).performClick(); // Maximum security
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
-        click(assistant, R.id.onboarding_next);
         click(assistant, R.id.onboarding_next);
 
         assertEquals(KeepADBTrustedNetwork.MODE_ALLOWLIST, KeepADBTrustedNetwork.getMode(context));
@@ -332,27 +266,6 @@ public class OnboardingActivityTest {
         }
     }
 
-    @Test
-    public void existingIntroCountsTheMarkedSettings() {
-        seedExisting(0);
-        OnboardingActivity assistant = startHandedOver();
-        assertEquals(context.getString(R.string.onboarding_intro_title_existing), pageTitle(assistant));
-        assertEquals(context.getString(R.string.onboarding_intro_body_existing), introBody(assistant));
-        assertTrue(allText(assistant).contains(
-                context.getString(R.string.onboarding_intro_less_secure)));
-
-        resetPrefs();
-        KeepADB.resetForTesting();
-        OnboardingActivity fresh = startHandedOver();
-        assertEquals(context.getString(R.string.onboarding_intro_title_new,
-                OnboardingActivity.buildSteps().size()), pageTitle(fresh));
-        assertEquals(context.getString(R.string.onboarding_intro_body_new), introBody(fresh));
-    }
-
-    private static String introBody(OnboardingActivity assistant) {
-        return ((TextView) assistant.findViewById(R.id.onboarding_page_question)).getText().toString();
-    }
-
     /**
      * #797 (point 4 of #782): the intro of an existing installation counts the webhook over
      * {@code http://} and an active force mode, and since #768 the assistant can change both (the
@@ -387,10 +300,7 @@ public class OnboardingActivityTest {
     public void singleStepModeWorksForEveryStep() {
         for (KeepADBOnboarding.Step step : KeepADBOnboarding.Step.values()) {
             resetPrefs();
-            OnboardingStep expected = null;
-            for (OnboardingStep candidate : OnboardingActivity.buildSteps()) {
-                if (candidate.id == step) expected = candidate;
-            }
+            OnboardingStep expected = OnboardingActivity.buildStep(step);
             assertNotNull("a step without a class: " + step, expected);
 
             OnboardingActivity assistant = start(OnboardingActivity.stepIntent(context, step));
@@ -488,60 +398,28 @@ public class OnboardingActivityTest {
     public void unknownStepFallsBackToTheFullAssistant() {
         OnboardingActivity assistant = start(
                 OnboardingActivity.fullIntent(context).putExtra(OnboardingActivity.EXTRA_STEP, "nope"));
-        assertEquals(context.getString(R.string.onboarding_intro_title_new,
-                OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+        assertEquals(context.getString(R.string.purpose_title), pageTitle(assistant));
     }
-
-    /** #1347: opened by the user, the intro neither announces an update nor promises safe defaults. */
-    @Test
-    public void openedByTheUserTheIntroSaysThatCurrentValuesAreKept() {
-        for (boolean existing : new boolean[] {false, true}) {
-            resetPrefs();
-            KeepADB.resetForTesting();
-            if (existing) seedExisting(0);
-            OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-            assertEquals(context.getString(R.string.onboarding_intro_title_new,
-                    OnboardingActivity.buildSteps().size()), pageTitle(assistant));
-            assertEquals(context.getString(R.string.onboarding_intro_body_reopened), introBody(assistant));
-            assertEquals(existing, allText(assistant).contains(
-                    context.getString(R.string.onboarding_intro_less_secure)));
-        }
-    }
-
     // ---- Back --------------------------------------------------------------------------------------
 
     @Test
-    public void systemBackGoesOneStepBackAndOnTheIntroActsAsLater() {
+    public void systemBackGoesOnePageBackAndOnTheFirstPageActsAsLater() {
         OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next); // Keep-Alive
-        click(assistant, R.id.onboarding_next); // protection
-        assertEquals(context.getString(R.string.onboarding_protection_title), pageTitle(assistant));
+        SetupWalk.take(assistant, SetupGoal.PC, SetupDraft.Paired.YES);
+        assertEquals(context.getString(R.string.purpose_session_title), pageTitle(assistant));
 
         assistant.onBackPressed();
-        assertEquals(context.getString(R.string.settings_section_keep_alive), pageTitle(assistant));
+        assertEquals(context.getString(R.string.purpose_paired_title), pageTitle(assistant));
         assistant.onBackPressed();
-        assertEquals(context.getString(R.string.onboarding_intro_title_new,
-                OnboardingActivity.buildSteps().size()), pageTitle(assistant));
+        assertEquals(context.getString(R.string.purpose_title), pageTitle(assistant));
         assertFalse(assistant.isFinishing());
         assertEquals(0, KeepADBPreferences.getOnboardingCompletedVersion(context));
 
-        assistant.onBackPressed(); // on the intro: Later
+        assistant.onBackPressed(); // on the first page: Later
         assertTrue(assistant.isFinishing());
         assertEquals(KeepADBOnboarding.CURRENT_VERSION,
                 KeepADBPreferences.getOnboardingCompletedVersion(context));
     }
-
-    @Test
-    public void backDiscardsThePendingChoiceOfTheLeftPage() {
-        OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next);
-        cards(assistant).get(1).performClick(); // Keep-Alive On, not yet taken over
-        assistant.onBackPressed();
-        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
-        click(assistant, R.id.onboarding_next);
-        assertEquals("Off", checkedTitle(assistant));
-    }
-
     // ---- Settings entries ---------------------------------------------------------------------------
 
     @Test
@@ -570,14 +448,14 @@ public class OnboardingActivityTest {
     @Test
     public void rotationKeepsThePageAndThePendingChoice() {
         ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
-                OnboardingActivity.class, OnboardingActivity.fullIntent(context)).setup();
+                OnboardingActivity.class, OnboardingActivity.stepIntent(context,
+                        KeepADBOnboarding.Step.KEEP_ALIVE)).setup();
         controllers.add(controller);
-        click(controller.get(), R.id.onboarding_next);
         cards(controller.get()).get(1).performClick(); // Keep-Alive On, pending
         controller.recreate();
         OnboardingActivity again = controller.get();
 
-        assertEquals(context.getString(R.string.settings_section_keep_alive), pageTitle(again));
+        assertEquals(context.getString(R.string.settings_section_keep_alive), text(again, R.id.onboarding_header_title));
         assertEquals("On", checkedTitle(again));
         assertFalse("pending, not stored", KeepADBPreferences.isKeepAliveEnabled(context));
     }
@@ -588,9 +466,8 @@ public class OnboardingActivityTest {
         for (KeepADBOnboarding.Step step : new KeepADBOnboarding.Step[] {
                 KeepADBOnboarding.Step.KEEP_ALIVE, KeepADBOnboarding.Step.PROTECTION}) {
             ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
-                    OnboardingActivity.class, OnboardingActivity.fullIntent(context)).setup();
+                    OnboardingActivity.class, OnboardingActivity.stepIntent(context, step)).setup();
             controllers.add(controller);
-            advanceTo(controller.get(), step);
             int count = cards(controller.get()).size();
             for (int choice = -1; choice < count; choice++) { // -1: the default, nothing tapped
                 if (choice >= 0) cards(controller.get()).get(choice).performClick();
@@ -618,15 +495,15 @@ public class OnboardingActivityTest {
     @Config(qualifiers = "w599dp-h900dp")
     public void resizingReflowsThePendingChoiceWithoutSavingOrAdvancing() {
         ActivityController<OnboardingActivity> controller = Robolectric.buildActivity(
-                OnboardingActivity.class, OnboardingActivity.fullIntent(context)).setup();
+                OnboardingActivity.class, OnboardingActivity.stepIntent(context,
+                        KeepADBOnboarding.Step.KEEP_ALIVE)).setup();
         controllers.add(controller);
-        click(controller.get(), R.id.onboarding_next);
         cards(controller.get()).get(1).performClick();
         for (int width : new int[] {600, 840, 599}) {
             RuntimeEnvironment.setQualifiers("w" + width + "dp-h900dp");
             controller.recreate();
             OnboardingActivity again = controller.get();
-            assertEquals(context.getString(R.string.settings_section_keep_alive), pageTitle(again));
+            assertEquals(context.getString(R.string.settings_section_keep_alive), text(again, R.id.onboarding_header_title));
             assertEquals("On", checkedTitle(again));
             assertFalse("resize does not commit", KeepADBPreferences.isKeepAliveEnabled(context));
             assertComparison(again, width);
@@ -754,31 +631,50 @@ public class OnboardingActivityTest {
                         + (landscape ? 360 : 1100) + "dp-" + (landscape ? "land" : "port"));
                 for (float fontScale : new float[] {1f, 1.3f, 2f}) {
                     RuntimeEnvironment.setFontScale(fontScale);
-                    OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-                    int steps = OnboardingActivity.buildSteps().size();
-                    for (int page = 0; page <= steps + 1; page++) {
-                        View root = assistant.getWindow().getDecorView();
-                        float density = assistant.getResources().getDisplayMetrics().density;
-                        int pixels = Math.round(width * density);
-                        root.measure(View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY),
-                                View.MeasureSpec.makeMeasureSpec(Math.round(
-                                        (landscape ? 360 : 1100) * density), View.MeasureSpec.EXACTLY));
-                        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
-                        String where = width + "dp, " + fontScale + ", page " + page;
-                        assertInside(root, 0, pixels, where);
-                        View task = assistant.findViewById(R.id.onboarding_page);
-                        boolean comparison = page == 1 || page == 2;
-                        int maximum = Math.round((comparison ? 840 : 640) * density);
-                        assertTrue(where + ": bounded task", task.getWidth() <= maximum);
-                        View viewport = assistant.findViewById(R.id.onboarding_scroll);
-                        assertEquals(where + ": centered task", (viewport.getWidth() - task.getWidth()) / 2,
-                                task.getLeft(), 1);
-                        if (comparison) assertComparison(assistant, width);
-                        if (page <= steps) click(assistant, R.id.onboarding_next);
-                    }
+                    String where = width + "dp, " + fontScale;
+                    int size = width;
+                    everyPage(assistant -> assertReadable(assistant, size, landscape ? 360 : 1100, where));
                 }
             }
         }
+    }
+
+    private void assertReadable(OnboardingActivity assistant, int width, int height, String size) {
+        String where = size + ", " + assistant.findViewById(R.id.onboarding_page).getAccessibilityPaneTitle();
+        View root = assistant.getWindow().getDecorView();
+        float density = assistant.getResources().getDisplayMetrics().density;
+        int pixels = Math.round(width * density);
+        root.measure(View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(Math.round(height * density), View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+        assertInside(root, 0, pixels, where);
+        View task = assistant.findViewById(R.id.onboarding_page);
+        String step = assistant.getIntent().getStringExtra(OnboardingActivity.EXTRA_STEP);
+        boolean comparison = KeepADBOnboarding.Step.KEEP_ALIVE.id.equals(step)
+                || KeepADBOnboarding.Step.PROTECTION.id.equals(step);
+        int maximum = Math.round((comparison ? 840 : 640) * density);
+        assertTrue(where + ": bounded task", task.getWidth() <= maximum);
+        View viewport = assistant.findViewById(R.id.onboarding_scroll);
+        assertEquals(where + ": centered task", (viewport.getWidth() - task.getWidth()) / 2,
+                task.getLeft(), 1);
+        if (comparison) assertComparison(assistant, width);
+    }
+
+    /** Every page of the setup and every step on its own. */
+    private void everyPage(java.util.function.Consumer<OnboardingActivity> check) {
+        for (Object[] route : SetupWalk.ROUTES) {
+            resetPrefs();
+            OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
+            SetupWalk.toResult(assistant, () -> check.accept(assistant), route);
+            assertTrue("the route ends on the result: " + route[0],
+                    KeepADBPreferences.getOnboardingCompletedVersion(context) > 0);
+        }
+        resetPrefs();
+        for (KeepADBOnboarding.Step step : KeepADBOnboarding.Step.values()) check.accept(step(step));
+    }
+
+    private OnboardingActivity step(KeepADBOnboarding.Step step) {
+        return start(OnboardingActivity.stepIntent(context, step));
     }
 
     private void assertComparison(OnboardingActivity assistant, int width) {
@@ -799,8 +695,7 @@ public class OnboardingActivityTest {
 
     @Test
     public void choiceCardIsOneRadioButtonNodeWithItsTextAndState() {
-        OnboardingActivity assistant = startHandedOver();
-        click(assistant, R.id.onboarding_next);
+        OnboardingActivity assistant = step(KeepADBOnboarding.Step.KEEP_ALIVE);
         List<View> cards = cards(assistant);
         AccessibilityNodeInfo off = cards.get(0).createAccessibilityNodeInfo();
         AccessibilityNodeInfo on = cards.get(1).createAccessibilityNodeInfo();
@@ -817,25 +712,26 @@ public class OnboardingActivityTest {
     @Config(sdk = 34, qualifiers = "w320dp-h640dp")
     public void narrowDisplayWithLargeFontKeepsEverythingInsideAndStacksTheBar() {
         RuntimeEnvironment.setFontScale(2.0f);
-        OnboardingActivity assistant = startHandedOver();
-        assertEquals(2.0f, assistant.getResources().getConfiguration().fontScale, 0.001f);
-        assertEquals(320, assistant.getResources().getConfiguration().screenWidthDp);
-        int steps = OnboardingActivity.buildSteps().size();
-        for (int page = 0; page <= steps + 1; page++) {
+        everyPage(assistant -> {
+            assertEquals(2.0f, assistant.getResources().getConfiguration().fontScale, 0.001f);
+            assertEquals(320, assistant.getResources().getConfiguration().screenWidthDp);
+            String where = String.valueOf(assistant.findViewById(R.id.onboarding_page)
+                    .getAccessibilityPaneTitle());
             View root = assistant.getWindow().getDecorView();
             int width = Math.round(320 * context.getResources().getDisplayMetrics().density);
             root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(8000, View.MeasureSpec.AT_MOST));
             root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
-            assertInside(root, 0, width, "page " + page);
+            assertInside(root, 0, width, where);
 
             android.widget.LinearLayout bar = assistant.findViewById(R.id.onboarding_bottom_bar);
             assertEquals("stacked bar", android.widget.LinearLayout.VERTICAL, bar.getOrientation());
             View next = assistant.findViewById(R.id.onboarding_next);
-            assertEquals("Next fills the bar", bar.getMeasuredWidth() - bar.getPaddingLeft()
-                    - bar.getPaddingRight(), next.getMeasuredWidth());
-            if (page <= steps) click(assistant, R.id.onboarding_next);
-        }
+            if (next.getVisibility() == View.VISIBLE) {
+                assertEquals(where + ": Next fills the bar", bar.getMeasuredWidth()
+                        - bar.getPaddingLeft() - bar.getPaddingRight(), next.getMeasuredWidth());
+            }
+        });
     }
 
     // ---- Helpers ---------------------------------------------------------------------------------------
@@ -849,8 +745,9 @@ public class OnboardingActivityTest {
         if (view instanceof TextView) {
             TextView text = (TextView) view;
             assertNull(where + ": no ellipsis", text.getEllipsize());
-            // An input field is one line on purpose (a URL scrolls sideways); it cuts no text.
-            if (!(view instanceof android.widget.EditText)) {
+            // An input field and a tab are one line on purpose and scroll sideways; they cut no text.
+            if (!(view instanceof android.widget.EditText) && !(view.getParent().getParent()
+                    instanceof de.hohnepeople.keepadb.ui.KeepADBTabs)) {
                 assertTrue(where + ": no line cap", text.getMaxLines() >= 100);
             }
         }
@@ -891,20 +788,6 @@ public class OnboardingActivityTest {
         assertNotNull("the home screen did not hand over", handOver);
         return start(handOver);
     }
-
-    /** Presses "Next" until the page of {@code step} shows (from the intro or from an earlier step). */
-    private void advanceTo(OnboardingActivity assistant, KeepADBOnboarding.Step step) {
-        String wanted = null;
-        for (OnboardingStep candidate : OnboardingActivity.buildSteps()) {
-            if (candidate.id == step) wanted = context.getString(candidate.titleRes);
-        }
-        assertNotNull(step.id, wanted);
-        for (int i = 0; i < 12 && !wanted.equals(pageTitle(assistant)); i++) {
-            click(assistant, R.id.onboarding_next);
-        }
-        assertEquals(wanted, pageTitle(assistant));
-    }
-
     private void click(android.app.Activity activity, int id) {
         View view = activity.findViewById(id);
         assertEquals("button " + id + " must be visible", View.VISIBLE, view.getVisibility());

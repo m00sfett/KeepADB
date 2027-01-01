@@ -64,11 +64,18 @@ final class OnboardingSystemPermissionHelp {
     /** Set by {@link #restore}: the next build is a recreation, not a new visit. */
     private boolean keepTicked;
 
+    /** #1467: the items a purpose needs; null offers all of them. */
+    private Set<String> only;
+
     private final Runnable render;
     private Activity host;
 
     OnboardingSystemPermissionHelp(Runnable render) {
         this.render = render;
+    }
+
+    void limitTo(Set<String> items) {
+        only = items;
     }
 
     /**
@@ -159,7 +166,7 @@ final class OnboardingSystemPermissionHelp {
             addOptionalChecklist(row, true);
             addKeepKeyChoice(row);
             addStartBlockers(row);
-            row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), true,
+            row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), false,
                     v -> startSelfPair()));
         }
         row.addView(foldToggle(host.getString(R.string.onboarding_perm_browser_toggle),
@@ -190,11 +197,7 @@ final class OnboardingSystemPermissionHelp {
         }
         addResult(row);
         addKeptKeyNotes(row);
-        if (OnboardingPermissions.isLocationGranted(host)
-                && KeepADBBackgroundLocation.isGranted(host)
-                && KeepADBBatteryOptimization.isExempt(host)) {
-            return;
-        }
+        if (!offersLocation() && !offersBackground() && !offersBattery()) return;
         row.addView(foldToggle(host.getString(R.string.selfpair_restore_toggle), restoreOpen,
                 v -> {
                     restoreOpen = !restoreOpen;
@@ -206,7 +209,7 @@ final class OnboardingSystemPermissionHelp {
         addKeepKeyChoice(row);
         addStartBlockers(row);
         restoreButton = OnboardingActionSteps.button(host,
-                host.getString(R.string.selfpair_restore_button), true, v -> startSelfPair());
+                host.getString(R.string.selfpair_restore_button), false, v -> startSelfPair());
         updateRestoreButton();
         row.addView(restoreButton);
     }
@@ -257,7 +260,7 @@ final class OnboardingSystemPermissionHelp {
     /** What the user does in Android's settings, and where the run stands. */
     private void addSelfPairProgress(LinearLayout row, KeepADBSelfPairService.Status status) {
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_step_1)));
-        row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_open_developer_options), true,
+        row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_open_developer_options), false,
                 v -> openDeveloperOptions()));
         row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_developer_options_hint)));
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_step_2)));
@@ -296,19 +299,16 @@ final class OnboardingSystemPermissionHelp {
      * locks the location box.
      */
     private void addOptionalChecklist(LinearLayout row, boolean withTitle) {
-        boolean location = OnboardingPermissions.isLocationGranted(host);
-        boolean background = KeepADBBackgroundLocation.isGranted(host);
-        boolean battery = KeepADBBatteryOptimization.isExempt(host);
-        if (location && background && battery) return;
+        if (!offersLocation() && !offersBackground() && !offersBattery()) return;
         if (withTitle) {
             TextView title = OnboardingActionSteps.label(host,
                     host.getString(R.string.selfpair_optional_title));
             title.setAccessibilityHeading(true);
             row.addView(title);
         }
-        CheckBox locationBox = location ? null : optionalBox(row, OptionalGrant.LOCATION,
+        CheckBox locationBox = !offersLocation() ? null : optionalBox(row, OptionalGrant.LOCATION,
                 R.string.onboarding_perm_location_title, R.string.selfpair_optional_location_why);
-        if (!background) {
+        if (offersBackground()) {
             CheckBox backgroundBox = optionalBox(row, OptionalGrant.BACKGROUND_LOCATION,
                     R.string.onboarding_perm_background_title,
                     R.string.selfpair_optional_background_why);
@@ -320,10 +320,27 @@ final class OnboardingSystemPermissionHelp {
                 });
             }
         }
-        if (!battery) {
+        if (offersBattery()) {
             optionalBox(row, OptionalGrant.BATTERY, R.string.onboarding_perm_battery_title,
                     R.string.selfpair_optional_battery_why);
         }
+    }
+
+    private boolean offersLocation() {
+        return needs(KeepADBOnboarding.ITEM_LOCATION) && !OnboardingPermissions.isLocationGranted(host);
+    }
+
+    private boolean offersBackground() {
+        return needs(KeepADBOnboarding.ITEM_BACKGROUND_LOCATION)
+                && !KeepADBBackgroundLocation.isGranted(host);
+    }
+
+    private boolean offersBattery() {
+        return needs(KeepADBOnboarding.ITEM_BATTERY) && !KeepADBBatteryOptimization.isExempt(host);
+    }
+
+    private boolean needs(String item) {
+        return only == null || only.contains(item);
     }
 
     /** Background location is sent with location, so its box shows location as included. */

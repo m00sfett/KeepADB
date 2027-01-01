@@ -59,6 +59,24 @@ final class OnboardingPermissions {
         return askedBefore && !rationaleAvailable ? Action.OPEN_SETTINGS : Action.REQUEST;
     }
 
+    /** Whether Android already gives what the {@code ITEM_*} of {@link KeepADBOnboarding} names. */
+    static boolean isGranted(Context context, String item) {
+        switch (item) {
+            case KeepADBOnboarding.ITEM_SYSTEM:
+                return isSystemPermissionGranted(context);
+            case KeepADBOnboarding.ITEM_NOTIFICATIONS:
+                return !isNotificationMissing(context);
+            case KeepADBOnboarding.ITEM_LOCATION:
+                return isLocationGranted(context);
+            case KeepADBOnboarding.ITEM_BACKGROUND_LOCATION:
+                return KeepADBBackgroundLocation.isGranted(context);
+            case KeepADBOnboarding.ITEM_BATTERY:
+                return KeepADBBatteryOptimization.isExempt(context);
+            default:
+                return KeepADBUnusedAppExemption.isExempt(context);
+        }
+    }
+
     // ---- System permission ------------------------------------------------------------------------
 
     static boolean isSystemPermissionGranted(Context context) {
@@ -148,20 +166,6 @@ final class OnboardingPermissions {
     }
 
     // ---- Summary ----------------------------------------------------------------------------------
-
-    /**
-     * How many permissions are missing: the system permission, which KeepADB requires, and the
-     * optional notification (API 33 and later) and location permissions. The background grant and
-     * the battery exemption are recommendations and never counted.
-     */
-    static int missingCount(Context context) {
-        int missing = 0;
-        if (!isSystemPermissionGranted(context)) missing++;
-        if (isNotificationMissing(context)) missing++;
-        if (!isLocationGranted(context)) missing++;
-        return missing;
-    }
-
     private static SharedPreferences sharedAsks(Activity activity) {
         return activity.getSharedPreferences(SHARED_ASKS_FILE, Context.MODE_PRIVATE);
     }

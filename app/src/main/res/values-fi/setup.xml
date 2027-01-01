@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Mihin haluat käyttää KeepADB:tä?</string>
+    <string name="purpose_intro">KeepADB kysyy vain sen, mitä tarkoituksesi vaatii. Näet jokaisen muutoksen ennen kuin se otetaan käyttöön.</string>
+    <string name="purpose_only_title">Vain Wifi-ADB päälle</string>
+    <string name="purpose_only_body">Kytkee sen heti päälle eikä muuta muita asetuksia.</string>
+    <string name="purpose_help_title">Auta minua valitsemaan</string>
+    <string name="purpose_help_body">Yksi tai kaksi lyhyttä kysymystä.</string>
+    <string name="purpose_restore_title">Palauta varmuuskopio</string>
+    <string name="purpose_goal_pc_title">Ohjaa tätä laitetta tietokoneelta</string>
+    <string name="purpose_goal_pc_body">Suorita adb-komentoja tai peilaa näyttö.</string>
+    <string name="purpose_goal_develop_title">Kehitä ja testaa sovelluksia</string>
+    <string name="purpose_goal_develop_body">Asenna ja debugaa Android Studiosta tai komentoriviltä.</string>
+    <string name="purpose_goal_reachable_title">Pidä tämä laite tavoitettavissa</string>
+    <string name="purpose_goal_reachable_body">KeepADB kytkee Wifi-ADB:n takaisin päälle luotetuissa Wi-Fi-verkoissa.</string>
+    <string name="purpose_goal_local_title">Käytä sovellusta tällä laitteella</string>
+    <string name="purpose_goal_local_body">Sovellukselle, joka tarvitsee Wifi-ADB:n laitteella, jolla se toimii.</string>
+    <string name="purpose_goal_automate_title">Automatisoi</string>
+    <string name="purpose_goal_automate_body">Anna toisen sovelluksen ohjata KeepADB:tä tai ilmoittaa osoite palvelimellesi.</string>
+
+    <string name="purpose_help_question">Kenen pitää käyttää Wifi-ADB:tä?</string>
+    <string name="purpose_help_computer_title">Tietokone</string>
+    <string name="purpose_help_computer_body">Samassa verkossa tai VPN:n kautta.</string>
+    <string name="purpose_help_computer_question">Mihin tietokonetta käytetään?</string>
+
+    <string name="purpose_paired_title">Onko tietokone jo yhdistetty?</string>
+    <string name="purpose_paired_body">Android ei kerro KeepADB:lle, mitkä tietokoneet on yhdistetty.</string>
+    <string name="purpose_paired_yes">Kyllä</string>
+    <string name="purpose_paired_no">Ei</string>
+    <string name="purpose_paired_unsure">En ole varma</string>
+
+    <string name="purpose_session_title">Milloin Wifi-ADB:n pitää sammua?</string>
+    <string name="purpose_session_manual_title">Kun itse sammutan sen</string>
+    <string name="purpose_session_manual_body">KeepADB ei kytke sitä takaisin päälle itsestään.</string>
+    <string name="purpose_session_timer_title">Asetetun ajan jälkeen</string>
+    <string name="purpose_session_timer_body">Ajastin sammuttaa sen. Valitset ajan seuraavassa vaiheessa.</string>
+    <string name="purpose_session_recovery_title">Pysy päällä luotetuissa Wi-Fi-verkoissa</string>
+    <string name="purpose_session_recovery_body">Keep-Alive kytkee sen takaisin päälle uudelleenkäynnistyksen tai katkenneen yhteyden jälkeen.</string>
+
+    <string name="purpose_integration_title">Mikä toimii KeepADB:n kanssa?</string>
+    <string name="purpose_integration_app_title">Sovellus tällä laitteella</string>
+    <string name="purpose_integration_app_body">Se kytkee Wifi-ADB:n päälle käyttöoikeustunnuksella.</string>
+    <string name="purpose_integration_server_title">Palvelin</string>
+    <string name="purpose_integration_server_body">KeepADB ilmoittaa nykyisen osoitteen URL-osoitteeseen, jonka syötät.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB ei pysty lukemaan nykyisen Wi-Fi-verkon suojaustasoa. Voit luottaa tähän tukiasemaan myöhemmin, kun sen suojaustaso on saatavilla.</string>
+    <string name="purpose_trust_unreadable">KeepADB ei pysty lukemaan nykyistä Wi-Fi-verkkoa, joten nyt ei ole mitään luotettavaksi merkittävää. Voit tehdä sen myöhemmin kohdassa Asetukset → Wi-Fi-verkot.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive on päällä</string>
+    <string name="purpose_keep_alive_note_body">Se kytkee Wifi-ADB:n takaisin päälle itsestään uudelleenkäynnistyksen tai katkenneen yhteyden jälkeen, jos suojaustasosi sallii sen. Tämä vaihe ei muuta sitä. Voit sammuttaa Keep-Alive:n kotinäytöltä.</string>
+
+    <string name="purpose_preview_title">Tarkista muutokset</string>
+    <string name="purpose_preview_body">Mitään ei ole vielä muutettu. Poista käytöstä se, mitä et halua.</string>
+    <string name="purpose_preview_none">Asetuksesi vastaavat jo tätä tarkoitusta. Mitään ei muuteta.</string>
+    <string name="purpose_preview_shortcuts">Pikavalinnat aloitusnäytössä tämän jälkeen: %1$s.</string>
+    <string name="purpose_apply">Ota käyttöön</string>
+    <string name="purpose_change_protection_strict">Keep-Alive saa kytkeä Wifi-ADB:n päälle vain tukiasemilla, joihin luotat.</string>
+    <string name="purpose_change_protection_balanced">Vähemmän tiukka: Keep-Alive saa kytkeä Wifi-ADB:n päälle myös millä tahansa tukiasemalla, jonka nimi on luotetun Wi-Fi-verkon nimi. Nimi on helppo jäljitellä.</string>
+    <string name="purpose_change_trust">Luota kohteeseen ”%1$s”</string>
+    <string name="purpose_change_shutdown">Tämä keskeyttää myös käynnissä olevan yhteyden, kun laite siirtyy tällaiseen verkkoon.</string>
+    <string name="purpose_change_timer">Ajastimen kesto: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Kytke Keep-Alive päälle</string>
+    <string name="purpose_change_keep_alive_off">Kytke Keep-Alive pois päältä</string>
+    <string name="purpose_change_shortcut">Pikavalinta kotinäytöllä: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Korvaa kohteen ”%1$s”.</string>
+    <string name="purpose_change_start">Kytke Wifi-ADB päälle</string>
+    <string name="purpose_change_start_timer">Kytke Wifi-ADB päälle %1$s ajaksi</string>
+    <string name="purpose_change_limit_timer">Kytke Wifi-ADB pois päältä %1$s kuluttua</string>
+
+    <string name="purpose_start_now">Wifi-ADB käynnistyy nyt.</string>
+    <string name="purpose_start_running">Wifi-ADB on jo päällä.</string>
+    <string name="purpose_start_no">Wifi-ADB ei käynnisty nyt.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB ei käynnisty nyt: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive kytkee sen päälle luotetussa Wi-Fi-verkossa.</string>
+    <string name="purpose_start_waits">Keep-Alive odottaa, kunnes otat Wifi-ADB:n käyttöön.</string>
+    <string name="purpose_start_stops_after_check">Jos Wi-Fi-verkkoa ei vieläkään pystytä lukemaan uudelleentarkistuksen jälkeen, KeepADB poistaa Wifi-ADB:n käytöstä.</string>
+    <string name="purpose_start_stops">Muutosten käyttöönotto poistaa Wifi-ADB:n käytöstä: %1$s.</string>
+    <string name="purpose_reason_blocked">tämä Wi-Fi-verkko on estetty</string>
+    <string name="purpose_reason_permission">järjestelmän lupa puuttuu</string>
+
+    <string name="purpose_missing_title">Ei vielä sallittu</string>
+    <string name="purpose_missing_system">Ilman järjestelmän lupaa KeepADB ei voi kytkeä Wifi-ADB:tä päälle tai pois.</string>
+    <string name="purpose_missing_notifications">Ilman ilmoituksia et huomaa, kun Keep-Alive keskeytyy tai kysyy Wi-Fi-verkosta.</string>
+    <string name="purpose_missing_location">Ilman sijaintiin pääsyä KeepADB ei tunnista Wi-Fi-verkkoasi, joten Keep-Alive pysyy keskeytettynä.</string>
+    <string name="purpose_missing_background">Ilman ”Salli aina” -asetusta Keep-Alive voi keskeytyä, kun KeepADB ei ole auki, esimerkiksi uudelleenkäynnistyksen jälkeen.</string>
+    <string name="purpose_missing_battery">Ilman akun optimoinnin poikkeusta Android voi pysäyttää KeepADB:n taustalla.</string>
+    <string name="purpose_missing_unused">Android voi poistaa luvat, jos et avaa KeepADB:tä muutamaan kuukauteen.</string>
+
+    <string name="purpose_done_failed">Ei otettu käyttöön: %1$s</string>
+    <string name="purpose_done_no_start">Ei käynnistynyt: %1$s.</string>
+    <string name="purpose_done_start_failed">Android ei ottanut Wifi-ADB:tä käyttöön.</string>
+    <string name="purpose_done_unreadable">KeepADB ei pysty lukemaan, onko Wifi-ADB käytössä.</string>
+    <string name="purpose_next_paired">Suorita tietokoneella yhdistämiskomento. Kotinäyttö näyttää sen, kun Wifi-ADB on päällä.</string>
+    <string name="purpose_next_pair">Yhdistä tietokone kerran ja yhdistä sitten.</string>
+    <string name="purpose_next_unsure">1. Tarkista ensin yhteys: Wifi-ADB on käytössä ja molemmat laitteet ovat samassa Wi-Fi-verkossa tai VPN:ssä.</string>
+    <string name="purpose_check_address">2. Suorita tietokoneella yhdistämiskomento käyttäen osoitetta ja porttia, jotka aloitusnäyttö näyttää nyt. Ne voivat muuttua, kun Wifi-ADB käynnistyy uudelleen.</string>
+    <string name="purpose_check_paired">3. Pelkkä epäonnistunut yhteys ei tarkoita, että pariliitos puuttuu. Android näyttää pariliitetyt tietokoneet Kehittäjäasetusten Wifi-ADB-asetuksissa. Yhdistä tietokone pariksi vain, jos sitä ei näy siellä.</string>
+    <string name="purpose_next_command_line">Komentorivi</string>
+    <string name="purpose_next_studio">Avaa Android Studiossa Device Manager ja valitse ”Pair Devices Using Wi-Fi”. Avaa tällä laitteella Wifi-ADB-asetukset kehittäjäasetuksissa ja yhdistä QR-koodilla tai parituskoodilla.</string>
+    <string name="purpose_next_studio_paired">Avaa Android Studiossa Device Manager ja etsi tämä laite. Valitse se kohteeksi, kun suoritat tai debuggat sovellustasi.</string>
+    <string name="purpose_check_studio">2. Avaa Android Studiossa Device Manager ja tarkista, onko tämä laite yhdistetty.</string>
+    <string name="purpose_next_reachable">Keep-Alive ei tavoita laitetta, joka on sammutettu tai joka on verkossa, johon et luota.</string>
+    <string name="purpose_next_automate">Viimeistele asetukset toisella puolella itse. KeepADB ei muuta muita sovelluksia tai palvelimia.</string>
+
+    <string name="purpose_guide_question">Miten yhdistää sovellus tällä laitteella</string>
+    <string name="purpose_guide_start">1. Kytke Wifi-ADB päälle KeepADB:ssä.</string>
+    <string name="purpose_guide_open">2. Avaa toinen sovellus ja etsi sen Wifi-ADB- tai langattoman virheenjäljityksen asetukset.</string>
+    <string name="purpose_guide_pair">3. Jos sovellus pyytää parituskoodia, avaa Wifi-ADB-asetukset kehittäjäasetuksissa ja napauta ”Yhdistä laite pariliitoskoodilla”. KeepADB:n tai tietokoneen yhdistäminen ei yhdistä tätä sovellusta.</string>
+    <string name="home_shortcut_app_guide">Sovelluksen ohjeet</string>
+
+    <string name="purpose_resume_title">Asetusta ei ole viety loppuun</string>
+    <string name="purpose_resume_body">Vastauksesi kohteelle ”%1$s” on tallennettu. Mitään ei ole otettu käyttöön.</string>
+    <string name="purpose_resume_action">Jatka</string>
+    <string name="purpose_resume_discard">Hylkää</string>
+    <string name="purpose_offer_title">Pikavalinnat tarkoitukseesi</string>
+    <string name="purpose_offer_body">Tietokone on pariliitetty. Aloitusnäyttö voi nyt näyttää: %1$s.</string>
+    <string name="purpose_offer_accept">Käytä näitä</string>
+    <string name="purpose_offer_decline">Pidä omani</string>
+    <string name="purpose_offer_confirm">Tietokone on pariliitetty</string>
+    <string name="purpose_offer_confirmed">Aloitusnäyttö tarjoaa nyt tämän tarkoituksen pikavalintoja.</string>
+</resources>

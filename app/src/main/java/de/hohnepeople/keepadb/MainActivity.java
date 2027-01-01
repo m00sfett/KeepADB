@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private HomeKeepAliveSection keepAlive;
     private HomeNetworkRow networkRow;
     private HomeShortcutsSection shortcuts;
+    private HomeSetupSection setup;
     private HomeMoreSection more;
     // #761: set when onCreate handed over to the setup assistant; nothing of the screen exists then.
     private boolean handedOverToAssistant;
@@ -109,6 +110,7 @@ public class MainActivity extends Activity {
         endpointSection = new HomeEndpointSection(this, this::refresh);
         networkRow = new HomeNetworkRow(this);
         shortcuts = new HomeShortcutsSection(this, findViewById(R.id.home_shortcuts), this::refresh);
+        setup = new HomeSetupSection(this, findViewById(R.id.home_setup), this::refresh);
         more = new HomeMoreSection(this, shortcuts::showConnectHelp);
         warnings = new HomeWarningsController(this, this::refresh, endpointSection::isSurfaceActive);
         // #941: tap masks or shows this screen, long press opens the privacy switches.
@@ -336,6 +338,7 @@ public class MainActivity extends Activity {
                 on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
         keepAlive.render(configured);
         shortcuts.refresh();
+        setup.refresh();
         more.render(endpointSection.hasEndpoint());
         renderTransportOverview();
     }

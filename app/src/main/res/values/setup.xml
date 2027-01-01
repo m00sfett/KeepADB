@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">What do you want to use KeepADB for?</string>
+    <string name="purpose_intro">KeepADB asks only what your purpose needs. You see every change before it applies.</string>
+    <string name="purpose_only_title">Only switch on Wifi-ADB</string>
+    <string name="purpose_only_body">Switches it on now and changes no other setting.</string>
+    <string name="purpose_help_title">Help me choose</string>
+    <string name="purpose_help_body">One or two short questions.</string>
+    <string name="purpose_restore_title">Restore a backup</string>
+    <string name="purpose_goal_pc_title">Control this device from a computer</string>
+    <string name="purpose_goal_pc_body">Run adb commands or mirror the screen.</string>
+    <string name="purpose_goal_develop_title">Develop and test apps</string>
+    <string name="purpose_goal_develop_body">Install and debug from Android Studio or the command line.</string>
+    <string name="purpose_goal_reachable_title">Keep this device reachable</string>
+    <string name="purpose_goal_reachable_body">KeepADB switches Wifi-ADB back on in Wi-Fi networks you trust.</string>
+    <string name="purpose_goal_local_title">Use an app on this device</string>
+    <string name="purpose_goal_local_body">For an app that needs Wifi-ADB on the device it runs on.</string>
+    <string name="purpose_goal_automate_title">Automate</string>
+    <string name="purpose_goal_automate_body">Let another app control KeepADB, or report the address to your server.</string>
+
+    <string name="purpose_help_question">What should use Wifi-ADB?</string>
+    <string name="purpose_help_computer_title">A computer</string>
+    <string name="purpose_help_computer_body">In the same network or through a VPN.</string>
+    <string name="purpose_help_computer_question">What is the computer for?</string>
+
+    <string name="purpose_paired_title">Is the computer already paired?</string>
+    <string name="purpose_paired_body">Android does not tell KeepADB which computers are paired.</string>
+    <string name="purpose_paired_yes">Yes</string>
+    <string name="purpose_paired_no">No</string>
+    <string name="purpose_paired_unsure">Not sure</string>
+
+    <string name="purpose_session_title">When should Wifi-ADB switch off?</string>
+    <string name="purpose_session_manual_title">When I switch it off</string>
+    <string name="purpose_session_manual_body">KeepADB does not switch it back on by itself.</string>
+    <string name="purpose_session_timer_title">After a set time</string>
+    <string name="purpose_session_timer_body">A timer switches it off. You choose the time next.</string>
+    <string name="purpose_session_recovery_title">Stay on in trusted Wi-Fi</string>
+    <string name="purpose_session_recovery_body">Keep-Alive switches it back on after a restart or a lost connection.</string>
+
+    <string name="purpose_integration_title">What should work with KeepADB?</string>
+    <string name="purpose_integration_app_title">An app on this device</string>
+    <string name="purpose_integration_app_body">It switches Wifi-ADB with an access token.</string>
+    <string name="purpose_integration_server_title">A server</string>
+    <string name="purpose_integration_server_body">KeepADB reports the current address to a URL you enter.</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB cannot read the current Wi-Fi security level. You can trust this access point later when its security level is available.</string>
+    <string name="purpose_trust_unreadable">KeepADB cannot read the current Wi-Fi, so there is nothing to trust now. You can trust it later under Settings → Wi-Fi networks.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive is on</string>
+    <string name="purpose_keep_alive_note_body">It switches Wifi-ADB back on by itself after a restart or a lost connection, where your protection level allows it. This step does not change that. You can switch Keep-Alive off on Home.</string>
+
+    <string name="purpose_preview_title">Check the changes</string>
+    <string name="purpose_preview_body">Nothing has changed yet. Switch off what you do not want.</string>
+    <string name="purpose_preview_none">Your settings already fit this purpose. Nothing will change.</string>
+    <string name="purpose_preview_shortcuts">Shortcuts on Home afterwards: %1$s.</string>
+    <string name="purpose_apply">Apply</string>
+    <string name="purpose_change_protection_strict">Keep-Alive may switch Wifi-ADB on only at access points you trust.</string>
+    <string name="purpose_change_protection_balanced">Less strict: Keep-Alive may also switch Wifi-ADB on at any access point with the name of a trusted Wi-Fi. A name is easy to imitate.</string>
+    <string name="purpose_change_trust">Trust “%1$s”</string>
+    <string name="purpose_change_shutdown">This also interrupts a running connection when the device changes to such a Wi-Fi.</string>
+    <string name="purpose_change_timer">Timer length: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Switch Keep-Alive on</string>
+    <string name="purpose_change_keep_alive_off">Switch Keep-Alive off</string>
+    <string name="purpose_change_shortcut">Shortcut on Home: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Replaces “%1$s”.</string>
+    <string name="purpose_change_start">Switch Wifi-ADB on</string>
+    <string name="purpose_change_start_timer">Switch Wifi-ADB on for %1$s</string>
+    <string name="purpose_change_limit_timer">Switch Wifi-ADB off in %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB starts now.</string>
+    <string name="purpose_start_running">Wifi-ADB is already on.</string>
+    <string name="purpose_start_no">Wifi-ADB does not start now.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB does not start now: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive switches it on in a Wi-Fi you trust.</string>
+    <string name="purpose_start_waits">Keep-Alive waits until you switch Wifi-ADB on.</string>
+    <string name="purpose_start_stops_after_check">If the Wi-Fi is still unreadable after checking again, KeepADB will switch Wifi-ADB off.</string>
+    <string name="purpose_start_stops">Applying switches Wifi-ADB off: %1$s.</string>
+    <string name="purpose_reason_blocked">this Wi-Fi is blocked</string>
+    <string name="purpose_reason_permission">the system permission is missing</string>
+
+    <string name="purpose_missing_title">Not allowed yet</string>
+    <string name="purpose_missing_system">Without the system permission KeepADB cannot switch Wifi-ADB.</string>
+    <string name="purpose_missing_notifications">Without notifications you do not see when Keep-Alive pauses or asks about a Wi-Fi.</string>
+    <string name="purpose_missing_location">Without location access KeepADB cannot recognize your Wi-Fi, so Keep-Alive stays paused.</string>
+    <string name="purpose_missing_background">Without “Allow all the time” Keep-Alive can pause while KeepADB is not open, for example after a restart.</string>
+    <string name="purpose_missing_battery">Without the battery exemption Android may stop KeepADB in the background.</string>
+    <string name="purpose_missing_unused">Android may remove the permissions if you do not open KeepADB for a few months.</string>
+
+    <string name="purpose_done_failed">Not applied: %1$s</string>
+    <string name="purpose_done_no_start">It did not start: %1$s.</string>
+    <string name="purpose_done_start_failed">Android did not switch it on.</string>
+    <string name="purpose_done_unreadable">KeepADB cannot read whether Wifi-ADB is on.</string>
+    <string name="purpose_next_paired">On the computer, run the connect command. Home shows it while Wifi-ADB is on.</string>
+    <string name="purpose_next_pair">Pair the computer once, then connect it.</string>
+    <string name="purpose_next_unsure">1. Check the connection first: Wifi-ADB is on, and both devices are in the same Wi-Fi or VPN.</string>
+    <string name="purpose_check_address">2. On the computer, run the connect command with the address and port that Home shows now. They can change when Wifi-ADB restarts.</string>
+    <string name="purpose_check_paired">3. A failed connection alone does not mean that the pairing is missing. Android lists paired computers in the Wifi-ADB settings in Developer options. Pair the computer only if it is not listed there.</string>
+    <string name="purpose_next_command_line">Command line</string>
+    <string name="purpose_next_studio">In Android Studio, open the Device Manager and choose “Pair Devices Using Wi-Fi”. On this device, open the Wifi-ADB settings in Developer options and pair with the QR code or the pairing code.</string>
+    <string name="purpose_next_studio_paired">In Android Studio, open the Device Manager to find this device. Select it as the target when you run or debug your app.</string>
+    <string name="purpose_check_studio">2. In Android Studio, open the Device Manager and check whether this device is connected.</string>
+    <string name="purpose_next_reachable">Keep-Alive cannot reach a device that is switched off or in a Wi-Fi you do not trust.</string>
+    <string name="purpose_next_automate">Finish the setup on the other side yourself. KeepADB does not change other apps or servers.</string>
+
+    <string name="purpose_guide_question">How to connect an app on this device</string>
+    <string name="purpose_guide_start">1. Switch Wifi-ADB on in KeepADB.</string>
+    <string name="purpose_guide_open">2. Open the other app and look for its Wifi-ADB or wireless debugging setup.</string>
+    <string name="purpose_guide_pair">3. If the app asks for a pairing code, open the Wifi-ADB settings in Developer options and tap “Pair device with pairing code”. Pairing KeepADB or a computer does not pair this app.</string>
+    <string name="home_shortcut_app_guide">App instructions</string>
+
+    <string name="purpose_resume_title">Setup is not finished</string>
+    <string name="purpose_resume_body">Your answers for “%1$s” are saved. Nothing has been applied.</string>
+    <string name="purpose_resume_action">Continue</string>
+    <string name="purpose_resume_discard">Discard</string>
+    <string name="purpose_offer_title">Shortcuts for your purpose</string>
+    <string name="purpose_offer_body">The computer is paired. Home can now show: %1$s.</string>
+    <string name="purpose_offer_accept">Use these</string>
+    <string name="purpose_offer_decline">Keep mine</string>
+    <string name="purpose_offer_confirm">Computer is paired</string>
+    <string name="purpose_offer_confirmed">Home now offers shortcuts for this purpose.</string>
+</resources>

@@ -142,14 +142,14 @@ apply. A changed refresh interval replaces a pending refresh alarm, as the inter
 
 ## Import from the setup assistant (#1093)
 
-The first page of the full setup assistant (not a single step) offers **Import settings** before
-the steps start, for a fresh installation. It runs the same picker, validation, confirmation and
+The first page of the full setup assistant (not a single step) offers **Restore a backup** beside
+the purposes. It runs the same picker, validation, confirmation and
 apply path as the Settings card (`KeepADBSettingsBackupController`, import half only); there is no
 second format and no storage permission. The page says that only the supported settings in the
 file are restored and that an import never turns on Wifi-ADB, Keep-Alive or webhook sync and never
 grants the system permission. After a confirmed import the first page is built again and every
-later step reads the stored values, so the imported ones are the baseline and "Next" without a
-change writes nothing over them. Canceling the picker or the confirmation, or a rejected file,
+purpose reads the stored values, so the imported ones are the baseline and the preview lists only
+what differs from them. Canceling the picker or the confirmation, or a rejected file,
 changes nothing and does not mark the assistant closed.
 
 Code evidence: `OnboardingSettingsImportTest` (handoff to the picker, intro only, imported values

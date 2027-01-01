@@ -81,64 +81,39 @@ public class OnboardingWebhookForceTest {
         KeepADBForceMode.resetForTesting();
     }
 
-    // ---- Webhook: Skip writes nothing, Next applies a typed URL (#888) -----------------------------------
+    // ---- Webhook: leaving writes nothing, Done applies a typed URL (#888) --------------------------------
 
     @Test
-    public void skipNeverSavesATypedUrlButNextAndTheFormsOwnButtonDo() {
-        prefs().edit().clear().commit();
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
+    public void backNeverSavesATypedUrlButTheFormsOwnButtonDoes() {
+        OnboardingActivity assistant = webhookStep();
         type(assistant, HTTPS_URL);
         Map<String, String> before = snapshot();
-        click(assistant, R.id.onboarding_secondary);
-        assertEquals("skipping writes nothing", before, snapshot());
+        assistant.onBackPressed();
+        assertEquals("leaving writes nothing", before, snapshot());
         assertNull(KeepADBPreferences.getRegisterWebhookUrl(context));
 
-        prefs().edit().clear().commit();
-        assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
-        type(assistant, HTTPS_URL);
-        click(assistant, R.id.onboarding_next);
-        // #888: "Next" saves like "Save URL", which also switches sync on.
-        assertEquals(HTTPS_URL, KeepADBPreferences.getRegisterWebhookUrl(context));
-        assertTrue(KeepADBPreferences.isRegisterWebhookEnabled(context));
-        prefs().edit().clear().commit();
-
-        // The other side: the form's own "Save URL" stores and enables.
-        assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
+        assistant = webhookStep();
         type(assistant, HTTPS_URL);
         click(assistant, R.id.settings_webhook_save);
         assertEquals(HTTPS_URL, KeepADBPreferences.getRegisterWebhookUrl(context));
         assertTrue(KeepADBPreferences.isRegisterWebhookEnabled(context));
     }
 
-    @Test
-    public void skipIsOfferedAndNothingIsPrefilled() {
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
+    private OnboardingActivity webhookStep() {
+        return start(OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.WEBHOOK));
+    }
 
-        assertEquals(View.VISIBLE, assistant.findViewById(R.id.onboarding_secondary).getVisibility());
+    @Test
+    public void nothingIsPrefilledAndDoneWithoutInputStoresNoWebhookKey() {
+        OnboardingActivity assistant = webhookStep();
         assertEquals("", ((EditText) assistant.findViewById(R.id.settings_webhook_url))
                 .getText().toString());
         assertFalse(((android.widget.Switch) assistant.findViewById(R.id.settings_webhook_toggle))
                 .isChecked());
-        assertEquals("the webhook is the last step", "Step 5 of 5",
-                text(assistant, R.id.onboarding_header_counter));
-    }
-
-    @Test
-    public void walkingAFreshInstallThroughTheWebhookStepStoresNoWebhookKey() {
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        click(assistant, R.id.onboarding_next);
-        for (int i = 0; i < OnboardingActivity.buildSteps().size(); i++) {
-            click(assistant, R.id.onboarding_next);
-        }
         click(assistant, R.id.onboarding_next);
         assertFalse(prefs().contains("register_webhook_enabled"));
         assertFalse(prefs().contains("register_webhook_url"));
     }
-
     // ---- Webhook: validation and the plaintext mark -------------------------------------------------------
 
     @Test
@@ -192,8 +167,8 @@ public class OnboardingWebhookForceTest {
         KeepADBPreferences.setRegisterWebhookUrl(context, HTTP_URL);
         KeepADBPreferences.setRegisterWebhookEnabled(context, true);
         prefs().edit().putBoolean("last_desired_on", true).commit();
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.WEBHOOK);
+        OnboardingActivity assistant = start(OnboardingActivity.stepIntent(context,
+                KeepADBOnboarding.Step.WEBHOOK));
         assertEquals(View.VISIBLE, marker(assistant).getVisibility());
         assertEquals(HTTP_URL, ((EditText) assistant.findViewById(R.id.settings_webhook_url))
                 .getText().toString());
@@ -248,8 +223,8 @@ public class OnboardingWebhookForceTest {
 
     @Test
     public void tappingTheForceCardOpensTheDialogAndChangesNothing() {
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        advanceTo(assistant, KeepADBOnboarding.Step.PROTECTION);
+        OnboardingActivity assistant = start(OnboardingActivity.stepIntent(context,
+                KeepADBOnboarding.Step.PROTECTION));
         Map<String, String> before = snapshot();
 
         forceCard(assistant).performClick();
@@ -384,15 +359,12 @@ public class OnboardingWebhookForceTest {
     }
 
     @Test
-    public void walkingTheWholeAssistantWithNextNeverStartsForce() {
-        OnboardingActivity assistant = start(OnboardingActivity.fullIntent(context));
-        click(assistant, R.id.onboarding_next);
-        for (int i = 0; i < OnboardingActivity.buildSteps().size(); i++) {
-            click(assistant, R.id.onboarding_next);
+    public void noPurposeEverStartsForce() {
+        for (Object[] route : SetupWalk.ROUTES) {
+            SetupWalk.toResult(start(OnboardingActivity.fullIntent(context)), () -> { }, route);
+            assertFalse(KeepADBForceMode.isActive(context));
+            assertFalse(prefs().contains(KeepADBForceMode.KEY_STATE));
         }
-        click(assistant, R.id.onboarding_next);
-        assertFalse(KeepADBForceMode.isActive(context));
-        assertFalse(prefs().contains(KeepADBForceMode.KEY_STATE));
     }
 
     // ---- Helpers --------------------------------------------------------------------------------------------
@@ -403,19 +375,6 @@ public class OnboardingWebhookForceTest {
         controllers.add(controller);
         return controller.get();
     }
-
-    private void advanceTo(OnboardingActivity assistant, KeepADBOnboarding.Step step) {
-        String wanted = null;
-        for (OnboardingStep candidate : OnboardingActivity.buildSteps()) {
-            if (candidate.id == step) wanted = context.getString(candidate.titleRes);
-        }
-        assertNotNull(step.id, wanted);
-        for (int i = 0; i < 12 && !wanted.equals(text(assistant, R.id.onboarding_page_title)); i++) {
-            click(assistant, R.id.onboarding_next);
-        }
-        assertEquals(wanted, text(assistant, R.id.onboarding_page_title));
-    }
-
     private void click(android.app.Activity activity, int id) {
         View view = activity.findViewById(id);
         assertEquals("button " + id + " must be visible", View.VISIBLE, view.getVisibility());

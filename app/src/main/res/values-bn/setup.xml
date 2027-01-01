@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">KeepADB কী কাজে ব্যবহার করতে চান?</string>
+    <string name="purpose_intro">KeepADB শুধু আপনার উদ্দেশ্যের জন্য যা দরকার তাই জিজ্ঞেস করে। প্রয়োগ করার আগে প্রতিটি পরিবর্তন আপনি দেখতে পান।</string>
+    <string name="purpose_only_title">শুধু Wifi-ADB চালু করুন</string>
+    <string name="purpose_only_body">এটি এখনই চালু করে এবং অন্য কোনো সেটিং বদলায় না।</string>
+    <string name="purpose_help_title">বেছে নিতে সাহায্য করুন</string>
+    <string name="purpose_help_body">এক বা দুটি ছোট প্রশ্ন।</string>
+    <string name="purpose_restore_title">ব্যাকআপ পুনরুদ্ধার করুন</string>
+    <string name="purpose_goal_pc_title">কম্পিউটার থেকে এই ডিভাইস নিয়ন্ত্রণ করুন</string>
+    <string name="purpose_goal_pc_body">adb কমান্ড চালান বা স্ক্রিন মিরর করুন।</string>
+    <string name="purpose_goal_develop_title">অ্যাপ তৈরি ও পরীক্ষা করুন</string>
+    <string name="purpose_goal_develop_body">Android Studio বা কমান্ড লাইন থেকে ইনস্টল ও ডিবাগ করুন।</string>
+    <string name="purpose_goal_reachable_title">এই ডিভাইসকে সংযোগযোগ্য রাখুন</string>
+    <string name="purpose_goal_reachable_body">বিশ্বস্ত Wi-Fi নেটওয়ার্কে KeepADB আবার Wifi-ADB চালু করে।</string>
+    <string name="purpose_goal_local_title">এই ডিভাইসের একটি অ্যাপ ব্যবহার করুন</string>
+    <string name="purpose_goal_local_body">যে অ্যাপ যে ডিভাইসে চলে সেখানে Wifi-ADB দরকার, তার জন্য।</string>
+    <string name="purpose_goal_automate_title">স্বয়ংক্রিয় করুন</string>
+    <string name="purpose_goal_automate_body">অন্য একটি অ্যাপকে KeepADB নিয়ন্ত্রণ করতে দিন, অথবা আপনার সার্ভারে ঠিকানা জানান।</string>
+
+    <string name="purpose_help_question">Wifi-ADB কে ব্যবহার করবে?</string>
+    <string name="purpose_help_computer_title">একটি কম্পিউটার</string>
+    <string name="purpose_help_computer_body">একই নেটওয়ার্কে বা VPN-এর মাধ্যমে।</string>
+    <string name="purpose_help_computer_question">কম্পিউটারটি কী কাজে লাগবে?</string>
+
+    <string name="purpose_paired_title">কম্পিউটার কি আগে থেকেই পেয়ার করা আছে?</string>
+    <string name="purpose_paired_body">Android KeepADB-কে জানায় না কোন কম্পিউটারগুলো পেয়ার করা আছে।</string>
+    <string name="purpose_paired_yes">হ্যাঁ</string>
+    <string name="purpose_paired_no">না</string>
+    <string name="purpose_paired_unsure">নিশ্চিত নই</string>
+
+    <string name="purpose_session_title">Wifi-ADB কখন বন্ধ হওয়া উচিত?</string>
+    <string name="purpose_session_manual_title">যখন আমি নিজে বন্ধ করি</string>
+    <string name="purpose_session_manual_body">KeepADB নিজে থেকে এটি আবার চালু করে না।</string>
+    <string name="purpose_session_timer_title">একটি নির্দিষ্ট সময় পরে</string>
+    <string name="purpose_session_timer_body">একটি টাইমার এটি বন্ধ করে। পরের ধাপে আপনি সময় বেছে নেবেন।</string>
+    <string name="purpose_session_recovery_title">বিশ্বস্ত Wi-Fi-তে চালু থাকুক</string>
+    <string name="purpose_session_recovery_body">পুনরায় চালু হওয়ার বা সংযোগ বিচ্ছিন্ন হওয়ার পর Keep-Alive এটি আবার চালু করে।</string>
+
+    <string name="purpose_integration_title">KeepADB-এর সঙ্গে কী কাজ করবে?</string>
+    <string name="purpose_integration_app_title">এই ডিভাইসের একটি অ্যাপ</string>
+    <string name="purpose_integration_app_body">অ্যাক্সেস টোকেন দিয়ে এটি Wifi-ADB চালু করে।</string>
+    <string name="purpose_integration_server_title">একটি সার্ভার</string>
+    <string name="purpose_integration_server_body">KeepADB বর্তমান ঠিকানা আপনার দেওয়া URL-এ জানায়।</string>
+
+    <string name="purpose_trust_security_unreadable">KeepADB বর্তমান Wi-Fi-এর নিরাপত্তা স্তর পড়তে পারে না। নিরাপত্তা স্তর পাওয়া গেলে পরে আপনি এই অ্যাক্সেস পয়েন্টটিকে বিশ্বস্ত ধরতে পারবেন।</string>
+    <string name="purpose_trust_unreadable">KeepADB বর্তমান Wi-Fi পড়তে পারছে না, তাই এখন বিশ্বস্ত করার মতো কিছু নেই। পরে সেটিংস → Wi-Fi নেটওয়ার্কে গিয়ে এটি বিশ্বস্ত করতে পারবেন।</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive চালু আছে</string>
+    <string name="purpose_keep_alive_note_body">আপনার সুরক্ষার স্তর অনুমতি দিলে, পুনরায় চালু হওয়ার বা সংযোগ বিচ্ছিন্ন হওয়ার পর Keep-Alive নিজে থেকেই Wifi-ADB আবার চালু করে। এই ধাপ সেটি বদলায় না। হোম স্ক্রিনে আপনি Keep-Alive বন্ধ করতে পারেন।</string>
+
+    <string name="purpose_preview_title">পরিবর্তনগুলো দেখুন</string>
+    <string name="purpose_preview_body">এখনো কিছু বদলানো হয়নি। যা চান না তা বন্ধ করুন।</string>
+    <string name="purpose_preview_none">আপনার সেটিংস ইতিমধ্যে এই উদ্দেশ্যের সঙ্গে মিলে যায়। কিছুই বদলাবে না।</string>
+    <string name="purpose_preview_shortcuts">এরপর হোম স্ক্রিনে শর্টকাট: %1$s।</string>
+    <string name="purpose_apply">প্রয়োগ করুন</string>
+    <string name="purpose_change_protection_strict">Keep-Alive শুধু বিশ্বস্ত অ্যাক্সেস পয়েন্টে Wifi-ADB চালু করতে পারে।</string>
+    <string name="purpose_change_protection_balanced">কম কড়া: Keep-Alive বিশ্বস্ত Wi-Fi-এর নামের যেকোনো অ্যাক্সেস পয়েন্টেও Wifi-ADB চালু করতে পারে। নাম সহজে নকল করা যায়।</string>
+    <string name="purpose_change_trust">“%1$s” বিশ্বাস করুন</string>
+    <string name="purpose_change_shutdown">ডিভাইস এমন Wi-Fi-তে গেলে এটি চলমান সংযোগও বাধাগ্রস্ত করে।</string>
+    <string name="purpose_change_timer">টাইমারের সময়কাল: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Keep-Alive চালু করুন</string>
+    <string name="purpose_change_keep_alive_off">Keep-Alive বন্ধ করুন</string>
+    <string name="purpose_change_shortcut">হোম স্ক্রিনে শর্টকাট: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">“%1$s”-এর জায়গা নেবে।</string>
+    <string name="purpose_change_start">Wifi-ADB চালু করুন</string>
+    <string name="purpose_change_start_timer">%1$s-এর জন্য Wifi-ADB চালু করুন</string>
+    <string name="purpose_change_limit_timer">%1$s-এর মধ্যে Wifi-ADB বন্ধ করুন</string>
+
+    <string name="purpose_start_now">Wifi-ADB এখনই শুরু হবে।</string>
+    <string name="purpose_start_running">Wifi-ADB ইতিমধ্যে চালু আছে।</string>
+    <string name="purpose_start_no">Wifi-ADB এখন শুরু হবে না।</string>
+    <string name="purpose_start_no_reason">Wifi-ADB এখন শুরু হবে না: %1$s।</string>
+    <string name="purpose_start_later">একটি বিশ্বস্ত Wi-Fi-তে Keep-Alive এটি চালু করে।</string>
+    <string name="purpose_start_waits">আপনি Wifi-ADB চালু না করা পর্যন্ত Keep-Alive অপেক্ষা করে।</string>
+    <string name="purpose_start_stops_after_check">আবার পরীক্ষা করার পরও Wi-Fi পড়া না গেলে KeepADB Wifi-ADB বন্ধ করে দেবে।</string>
+    <string name="purpose_start_stops">পরিবর্তন প্রয়োগ করলে Wifi-ADB বন্ধ হয়ে যায়: %1$s।</string>
+    <string name="purpose_reason_blocked">এই Wi-Fi ব্লক করা আছে</string>
+    <string name="purpose_reason_permission">সিস্টেম অনুমতি নেই</string>
+
+    <string name="purpose_missing_title">এখনও অনুমোদিত নয়</string>
+    <string name="purpose_missing_system">সিস্টেম অনুমতি ছাড়া KeepADB Wifi-ADB চালু বা বন্ধ করতে পারে না।</string>
+    <string name="purpose_missing_notifications">বিজ্ঞপ্তি ছাড়া Keep-Alive কখন বিরতি নেয় বা কোনো Wi-Fi নিয়ে জিজ্ঞেস করে তা আপনি দেখতে পাবেন না।</string>
+    <string name="purpose_missing_location">অবস্থানের অনুমতি ছাড়া KeepADB আপনার Wi-Fi চিনতে পারে না, তাই Keep-Alive বিরতিতে থাকে।</string>
+    <string name="purpose_missing_background">“সব সময় অনুমতি দিন” ছাড়া KeepADB খোলা না থাকলে, যেমন পুনরায় চালু হওয়ার পর, Keep-Alive বিরতিতে যেতে পারে।</string>
+    <string name="purpose_missing_battery">ব্যাটারি অপ্টিমাইজেশনের ব্যতিক্রম ছাড়া Android ব্যাকগ্রাউন্ডে KeepADB বন্ধ করে দিতে পারে।</string>
+    <string name="purpose_missing_unused">কয়েক মাস KeepADB না খুললে Android অনুমতিগুলো সরিয়ে দিতে পারে।</string>
+
+    <string name="purpose_done_failed">প্রয়োগ হয়নি: %1$s</string>
+    <string name="purpose_done_no_start">এটি চালু হয়নি: %1$s।</string>
+    <string name="purpose_done_start_failed">Android এটি চালু করেনি।</string>
+    <string name="purpose_done_unreadable">Wifi-ADB চালু আছে কি না KeepADB পড়তে পারে না।</string>
+    <string name="purpose_next_paired">কম্পিউটারে সংযোগ কমান্ড চালান। Wifi-ADB চালু থাকা অবস্থায় হোম স্ক্রিন এটি দেখায়।</string>
+    <string name="purpose_next_pair">কম্পিউটারটি একবার পেয়ার করুন, তারপর সংযুক্ত করুন।</string>
+    <string name="purpose_next_unsure">1. আগে সংযোগ পরীক্ষা করুন: Wifi-ADB চালু আছে এবং দুটি ডিভাইস একই Wi-Fi বা VPN-এ আছে।</string>
+    <string name="purpose_check_address">2. কম্পিউটারে, হোম স্ক্রিনে এখন দেখানো ঠিকানা ও পোর্ট দিয়ে connect কমান্ড চালান। Wifi-ADB পুনরায় চালু হলে এগুলো বদলাতে পারে।</string>
+    <string name="purpose_check_paired">3. শুধু সংযোগ ব্যর্থ হওয়া মানেই পেয়ারিং নেই, তা নয়। Android ডেভেলপার অপশনের Wifi-ADB সেটিংসে পেয়ার করা কম্পিউটারগুলোর তালিকা দেখায়। সেখানে না থাকলেই শুধু কম্পিউটারটি পেয়ার করুন।</string>
+    <string name="purpose_next_command_line">কমান্ড লাইন</string>
+    <string name="purpose_next_studio">Android Studio-তে Device Manager খুলে “Pair Devices Using Wi-Fi” বেছে নিন। এই ডিভাইসে ডেভেলপার অপশনে Wifi-ADB সেটিংস খুলে QR কোড বা পেয়ারিং কোড দিয়ে পেয়ার করুন।</string>
+    <string name="purpose_next_studio_paired">Android Studio-তে এই ডিভাইসটি খুঁজতে Device Manager খুলুন। আপনার অ্যাপ চালানো বা ডিবাগ করার সময় এটিকে লক্ষ্য ডিভাইস হিসেবে নির্বাচন করুন।</string>
+    <string name="purpose_check_studio">2. Android Studio-তে Device Manager খুলে এই ডিভাইসটি সংযুক্ত আছে কি না পরীক্ষা করুন।</string>
+    <string name="purpose_next_reachable">Keep-Alive বন্ধ থাকা বা আপনি বিশ্বাস করেন না এমন Wi-Fi-তে থাকা ডিভাইসে পৌঁছাতে পারে না।</string>
+    <string name="purpose_next_automate">অন্য পাশের সেটআপ নিজে শেষ করুন। KeepADB অন্য অ্যাপ বা সার্ভার বদলায় না।</string>
+
+    <string name="purpose_guide_question">এই ডিভাইসের একটি অ্যাপ কীভাবে সংযুক্ত করবেন</string>
+    <string name="purpose_guide_start">1. KeepADB-তে Wifi-ADB চালু করুন।</string>
+    <string name="purpose_guide_open">2. অন্য অ্যাপটি খুলুন এবং সেখানে Wifi-ADB বা ওয়্যারলেস ডিবাগিংয়ের সেটআপ খুঁজুন।</string>
+    <string name="purpose_guide_pair">3. অ্যাপ পেয়ারিং কোড চাইলে ডেভেলপার অপশনে Wifi-ADB সেটিংস খুলে “পেয়ারিং কোড দিয়ে ডিভাইস পেয়ার করুন”-এ ট্যাপ করুন। KeepADB বা কম্পিউটার পেয়ার করলে এই অ্যাপ পেয়ার হয় না।</string>
+    <string name="home_shortcut_app_guide">অ্যাপের নির্দেশনা</string>
+
+    <string name="purpose_resume_title">সেটআপ শেষ হয়নি</string>
+    <string name="purpose_resume_body">“%1$s”-এর জন্য আপনার উত্তর সংরক্ষিত আছে। কিছুই প্রয়োগ করা হয়নি।</string>
+    <string name="purpose_resume_action">চালিয়ে যান</string>
+    <string name="purpose_resume_discard">বাতিল করুন</string>
+    <string name="purpose_offer_title">এই উদ্দেশ্যের শর্টকাট</string>
+    <string name="purpose_offer_body">কম্পিউটারটি পেয়ার করা হয়েছে। এখন হোম স্ক্রিনে দেখা যেতে পারে: %1$s।</string>
+    <string name="purpose_offer_accept">এগুলো ব্যবহার করুন</string>
+    <string name="purpose_offer_decline">আমারগুলো রাখুন</string>
+    <string name="purpose_offer_confirm">কম্পিউটার পেয়ার করা হয়েছে</string>
+    <string name="purpose_offer_confirmed">এখন হোম স্ক্রিনে এই উদ্দেশ্যের শর্টকাট দেখা যাবে।</string>
+</resources>

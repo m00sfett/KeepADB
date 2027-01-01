@@ -50,6 +50,10 @@ are retrospective issue-version records and were never published as separate rel
 - Home uses a polite screen reader announcement for new warnings. When another issue joins
   an existing warning, the announcement names the new reason (#1464).
 - Home names what switched Wifi-ADB off when it was not the user: the timer, an automation or the network protection. The cause is stored for display only, a manual off replaces it and the next “on” drops it; a current Keep-Alive block always takes the line instead (#1446).
+- The setup assistant asks what KeepADB is for: only switching Wifi-ADB on, controlling the device from a computer, developing apps, keeping it reachable, an app on the device, or automation. Each purpose asks only its own questions and for the missing permissions it needs; a skipped one is named with its consequence. A preview lists every change, lets each one be left out and says whether Wifi-ADB starts now. Trusting the current Wi-Fi is always an explicit choice. Opened again later, it shows only the differences and keeps everything else (#1467).
+- Leaving the setup keeps the answers; Home offers to continue or discard them, also after a restart in the middle of the first setup, and neither starts Wifi-ADB. Once the user confirms that the first computer is paired, Home offers the shortcuts that fit the purpose, one time (#1467).
+- The setup checks the network protection again at the moment it switches Wifi-ADB on, and keeps Wifi-ADB off if the user had switched it off and no start was part of the changes. Its preview names the resulting shortcuts and says when applying would switch a running Wifi-ADB off; the last page shows whether Wifi-ADB is on, off or still switching, apart from settings that could not be changed (#1467).
+- Home shortcuts “App instructions” and “Automation” (#1467).
 - Up to three shortcuts on Home, chosen and ordered by the user (#1465).
 - Home warns while the unencrypted fixed port is open and while the current network is unknown or blocked. These rows follow the live state and cannot be hidden (#1466).
 
@@ -64,6 +68,8 @@ are retrospective issue-version records and were never published as separate rel
 - Settings open with an overview in three groups: connection and protection, automation and integrations, app and help. Each topic shows its current value and has its own page. The timer shortcut's length is under Timer, muted warnings, backup and the reset under Diagnostics & Maintenance, the key kept for a reset under Connection, Force mode under Keep-Alive, and the problem report and ideas under Help & feedback (#1441).
 - Search in Settings, at the top of the overview: it finds a function by its name, its purpose or a common word such as "night mode", in the language of the app. A result names its topic and what has to be on or off first, and leads there without changing anything (#1442).
 - Back in Settings returns to the row or search result that was used, with the search and the scroll position; the first Back on the overview ends a search. A notification tapped while Settings is open now opens its page there, and Back returns to the page before (#1444).
+
+- The setup assistant no longer walks through Keep-Alive, protection, permissions, Wi-Fi and webhook in a fixed order. Each of these pages still opens on its own from Settings, warnings and notifications. The webhook is set up in Settings (#1467).
 
 ### Fixed
 

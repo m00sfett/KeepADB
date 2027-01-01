@@ -66,6 +66,27 @@ final class KeepADBPreferences {
         prefs(context).edit().remove(KEY_HOME_SHORTCUTS).apply();
     }
 
+    /** #1467: the answers of a setup that was not applied yet ({@link SetupDraft}), or null. */
+    static final String KEY_SETUP_DRAFT = "setup_draft";
+    /** #1467: the purpose whose shortcuts Home offers once ({@link SetupShortcutOffer}), or null. */
+    static final String KEY_SETUP_SHORTCUT_OFFER = "setup_shortcut_offer";
+
+    static String getSetupDraft(Context context) {
+        return prefs(context).getString(KEY_SETUP_DRAFT, null);
+    }
+
+    static void setSetupDraft(Context context, String draft) {
+        prefs(context).edit().putString(KEY_SETUP_DRAFT, draft).apply();
+    }
+
+    static String getSetupShortcutOffer(Context context) {
+        return prefs(context).getString(KEY_SETUP_SHORTCUT_OFFER, null);
+    }
+
+    static void setSetupShortcutOffer(Context context, String offer) {
+        prefs(context).edit().putString(KEY_SETUP_SHORTCUT_OFFER, offer).apply();
+    }
+
     /** #1000: the preselected Wifi-ADB timer duration, a {@link KeepADBTimer.Duration} token. */
     static final String KEY_TIMER_DEFAULT_DURATION = "timer_default_duration";
     // #904: three independent, opt-in privacy switches (all off on a new installation). Each one

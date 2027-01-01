@@ -136,6 +136,9 @@ public class KeepADBToggleSourceContractTest {
         if ("SOURCE_SHORTCUT".equals(constantName)) {
             return KeepADB.SOURCE_SHORTCUT;
         }
+        if ("SOURCE_APP".equals(constantName)) { // #1467: "Apply" is a tap in the app
+            return KeepADB.SOURCE_APP;
+        }
         if ("SOURCE_NETWORK_TRUST_PROMPT".equals(constantName)) {
             return KeepADB.SOURCE_NETWORK_TRUST_PROMPT;
         }
