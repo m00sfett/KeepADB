@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="claim_boot" value="41" />
+    <long name="claim_elapsed" value="17970000" />
+    <string name="claim_run">00000000-0000-4000-8000-000000000004</string>
+    <int name="found_off_boot" value="41" />
+    <long name="found_off_elapsed" value="17940000" />
+    <boolean name="found_off_restore" value="false" />
+</map>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="force_expired_notice_pending" value="true" />
+    <string name="force_expired_reason">safety</string>
+    <boolean name="keep_alive_enabled" value="true" />
+    <boolean name="last_desired_on" value="true" />
+    <boolean name="observation_history_discarded" value="true" />
+    <int name="onboarding_completed_version" value="1" />
+    <boolean name="onboarding_existing_install" value="true" />
+    <boolean name="open_network_shutdown_enabled" value="true" />
+    <boolean name="privacy_split_initialized" value="true" />
+    <long name="restart_on_pending_at" value="17880000" />
+    <int name="restart_on_pending_boot" value="40" />
+    <string name="restart_on_pending_bssid">02:11:22:33:44:01</string>
+    <boolean name="timer_expired_notice_pending" value="true" />
+    <string name="timer_expired_reason">while_off</string>
+    <boolean name="timer_shutdown_pending" value="true" />
+    <int name="timer_shutdown_retry_count" value="2" />
+    <string name="trusted_network_mode">allowlist</string>
+    <boolean name="trusted_network_mode_initialized" value="true" />
+    <boolean name="trusted_network_security_check" value="false" />
+    <boolean name="untrusted_shutdown_enabled" value="true" />
+    <string name="warnings_v1_state">{&quot;schema&quot;:1,&quot;muted&quot;:&quot;battery_exemption_missing|webhook_cleartext&quot;,&quot;LIMITED_observed&quot;:&quot;battery_exemption_missing&quot;,&quot;LIMITED_dismissed&quot;:&quot;battery_exemption_missing&quot;,&quot;reason_episode_battery_exemption_missing&quot;:&quot;00000000-0000-4000-8000-000000000001&quot;}</string>
+</map>

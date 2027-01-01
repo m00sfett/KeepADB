@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="events">2027-01-15T07:00:00.000Z elapsed=17000000 pid=1 event=keep_alive_setting source=app outcome=enabled detail=user_setting</string>
+</map>

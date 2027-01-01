@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="fixed_port_active_port" value="5557" />
+    <int name="fixed_port_boot" value="41" />
+    <boolean name="fixed_port_cleanup_required" value="true" />
+    <boolean name="fixed_port_enabled" value="false" />
+    <string name="fixed_port_last_reason">STILL_OPEN</string>
+    <string name="fixed_port_last_status">TEARDOWN_FAILED</string>
+    <boolean name="fixed_port_may_be_open" value="true" />
+    <boolean name="fixed_port_paired" value="true" />
+    <int name="fixed_port_port" value="5557" />
+    <int name="fixed_port_risk_confirmation_id" value="3" />
+    <boolean name="fixed_port_risk_confirmed" value="true" />
+    <boolean name="fixed_port_teardown_failed" value="true" />
+    <boolean name="keep_alive_enabled" value="false" />
+    <boolean name="last_desired_on" value="true" />
+    <boolean name="observation_history_discarded" value="true" />
+    <int name="onboarding_completed_version" value="1" />
+    <boolean name="onboarding_existing_install" value="true" />
+    <boolean name="open_network_shutdown_enabled" value="true" />
+    <boolean name="privacy_split_initialized" value="true" />
+    <string name="trusted_network_mode">allowlist</string>
+    <boolean name="trusted_network_mode_initialized" value="true" />
+    <boolean name="trusted_network_security_check" value="true" />
+    <boolean name="untrusted_shutdown_enabled" value="true" />
+</map>

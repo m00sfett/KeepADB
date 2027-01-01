@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="widget.11">keep_alive;webhook_sync,adb,keep_alive;1</string>
+    <string name="widget.12">adb;adb,keep_alive,webhook_sync;0</string>
+</map>

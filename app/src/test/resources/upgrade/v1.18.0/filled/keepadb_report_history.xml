@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="entries">[{&quot;t&quot;:1799991000000,&quot;e&quot;:&quot;endpoint_found&quot;,&quot;ep&quot;:&quot;192.0.2.10:40001&quot;,&quot;ok&quot;:true,&quot;o&quot;:&quot;&quot;,&quot;r&quot;:0,&quot;m&quot;:-1},{&quot;t&quot;:1799991000000,&quot;e&quot;:&quot;report&quot;,&quot;ep&quot;:&quot;192.0.2.10:40001&quot;,&quot;ok&quot;:true,&quot;o&quot;:&quot;http=200&quot;,&quot;r&quot;:0,&quot;m&quot;:3},{&quot;t&quot;:1799998800000,&quot;e&quot;:&quot;report&quot;,&quot;ep&quot;:&quot;192.0.2.10:40002&quot;,&quot;ok&quot;:false,&quot;o&quot;:&quot;error=ConnectException&quot;,&quot;r&quot;:3,&quot;m&quot;:3}]</string>
+</map>

@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="app_language">de</string>
+    <boolean name="automation_enabled" value="true" />
+    <long name="automation_last_rejected_at" value="1799999400000" />
+    <int name="automation_rejected_count" value="3" />
+    <string name="automation_token">c3ludGhldGljLXRva2VuLW5vdC1hLXNlY3JldC0xMTg</string>
+    <string name="blocked_bssid_name_02:11:22:33:44:99">Neighbor</string>
+    <string name="blocked_bssid_ssid_02:11:22:33:44:99">Test Guest</string>
+    <set name="blocked_bssids">
+        <string>02:11:22:33:44:99</string>
+    </set>
+    <string name="blocked_network_0_bssid">02:11:22:33:44:71</string>
+    <long name="blocked_network_0_seen" value="1799992800000" />
+    <string name="blocked_network_0_ssid">Test Airport</string>
+    <string name="blocked_network_1_bssid">02:11:22:33:44:72</string>
+    <long name="blocked_network_1_seen" value="1799996400000" />
+    <string name="blocked_network_1_ssid"></string>
+    <string name="blocked_network_entries">0,1</string>
+    <set name="blocked_ssids">
+        <string> Test Cafe</string>
+        <string>Test Hotel</string>
+    </set>
+    <boolean name="fixed_port_all_wifi_confirmed" value="true" />
+    <boolean name="fixed_port_enabled" value="true" />
+    <string name="fixed_port_last_reason">NONE</string>
+    <string name="fixed_port_last_status">TEARDOWN_OK</string>
+    <boolean name="fixed_port_paired" value="true" />
+    <int name="fixed_port_port" value="5557" />
+    <int name="fixed_port_risk_confirmation_id" value="3" />
+    <boolean name="fixed_port_risk_confirmed" value="true" />
+    <string name="force_state">2;24h;86400000;1800000000000;18000000;41</string>
+    <boolean name="hide_notification_enabled" value="true" />
+    <boolean name="keep_alive_enabled" value="true" />
+    <boolean name="keep_display_on_enabled" value="true" />
+    <int name="last_adb_port" value="40002" />
+    <int name="last_adb_port_boot" value="41" />
+    <boolean name="last_desired_on" value="true" />
+    <boolean name="lockscreen_privacy_enabled" value="true" />
+    <long name="network_prompt_at" value="1799996400000" />
+    <string name="network_prompt_bssid">02:11:22:33:44:72</string>
+    <string name="network_prompt_history">02:11:22:33:44:71|1799992800000,02:11:22:33:44:72|1799996400000</string>
+    <string name="network_prompt_posted_bssid">02:11:22:33:44:72</string>
+    <string name="network_prompt_posted_label">Test Airport</string>
+    <boolean name="notification_details_enabled" value="false" />
+    <boolean name="notification_privacy_enabled" value="true" />
+    <boolean name="observation_history_discarded" value="true" />
+    <int name="onboarding_completed_version" value="1" />
+    <boolean name="onboarding_existing_install" value="true" />
+    <boolean name="open_network_shutdown_enabled" value="true" />
+    <boolean name="pairing_hint_dismissed" value="true" />
+    <long name="pairing_timeout_previous" value="604800000" />
+    <boolean name="privacy_mode_enabled" value="true" />
+    <boolean name="privacy_split_initialized" value="true" />
+    <boolean name="profile_1_fixed_port" value="false" />
+    <string name="profile_1_force">none</string>
+    <string name="profile_1_keep_alive">on</string>
+    <string name="profile_1_label">Work</string>
+    <string name="profile_1_timer">8h</string>
+    <string name="profile_1_webhook">on</string>
+    <boolean name="profile_2_fixed_port" value="true" />
+    <string name="profile_2_fixed_port_confirmed">5557:3:1</string>
+    <string name="profile_2_force">1h</string>
+    <string name="profile_2_keep_alive">unchanged</string>
+    <string name="profile_2_label">Travel</string>
+    <string name="profile_2_timer">30m</string>
+    <string name="profile_2_webhook">off</string>
+    <boolean name="profile_3_fixed_port" value="false" />
+    <string name="profile_3_force">none</string>
+    <string name="profile_3_keep_alive">off</string>
+    <string name="profile_3_label">Bench</string>
+    <string name="profile_3_timer">none</string>
+    <string name="profile_3_webhook">unchanged</string>
+    <int name="profile_active" value="2" />
+    <int name="profile_fixed_port_consent_generation" value="1" />
+    <int name="register_webhook_alerts_shown" value="1" />
+    <boolean name="register_webhook_dispatch_failed" value="true" />
+    <string name="register_webhook_dispatched_endpoint">192.0.2.10:40002</string>
+    <string name="register_webhook_dispatched_url">https://hook.example.invalid/adb?device=test</string>
+    <boolean name="register_webhook_enabled" value="true" />
+    <long name="register_webhook_failure_since" value="1799994600000" />
+    <string name="register_webhook_last_endpoint">192.0.2.10:40001</string>
+    <long name="register_webhook_last_reported" value="1799998800000" />
+    <string name="register_webhook_last_status">failed</string>
+    <long name="register_webhook_last_success_at" value="1799991000000" />
+    <string name="register_webhook_last_success_url">https://hook.example.invalid/adb?device=test</string>
+    <string name="register_webhook_last_url">https://hook.example.invalid/adb?device=test</string>
+    <set name="register_webhook_pending_cleanup">
+        <string>https://old-1.example.invalid/adb</string>
+        <string>https://old-2.example.invalid/adb</string>
+    </set>
+    <string name="register_webhook_pending_cleanup_order">https://old-2.example.invalid/adb&#29;https://old-1.example.invalid/adb</string>
+    <string name="register_webhook_pending_cleanup_retry_state:https://old-1.example.invalid/adb">1,1800000030000,1800086400000</string>
+    <string name="register_webhook_pending_cleanup_retry_state:https://old-2.example.invalid/adb">2,1800000060000,1800043200000</string>
+    <boolean name="register_webhook_periodic_enabled" value="true" />
+    <string name="register_webhook_periodic_interval">12h</string>
+    <string name="register_webhook_url">https://hook.example.invalid/adb?device=test</string>
+    <string name="reset_key_fingerprint">00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF</string>
+    <long name="service_last_heartbeat" value="1799999940000" />
+    <string name="timer_default_duration">4h</string>
+    <string name="timer_state">1;7200000;1800000000000;18000000;41</string>
+    <boolean name="trust_by_name" value="true" />
+    <string name="trusted_network_1_bssid">02:11:22:33:44:01</string>
+    <string name="trusted_network_1_label">Test Home</string>
+    <string name="trusted_network_1_name">Hallway</string>
+    <int name="trusted_network_1_security" value="2" />
+    <string name="trusted_network_1_ssid">Test Home</string>
+    <string name="trusted_network_3_bssid">02:11:22:33:44:03</string>
+    <string name="trusted_network_3_label">Test Office</string>
+    <int name="trusted_network_3_security" value="3" />
+    <string name="trusted_network_3_ssid">Test Office</string>
+    <string name="trusted_network_ids">1,3</string>
+    <string name="trusted_network_mode">allowlist</string>
+    <boolean name="trusted_network_mode_initialized" value="true" />
+    <int name="trusted_network_next_id" value="4" />
+    <boolean name="trusted_network_security_check" value="true" />
+    <boolean name="trusted_network_ssid_matching" value="true" />
+    <string name="trusted_ssid_2_ssid">Test Mesh</string>
+    <string name="trusted_ssid_ids">2</string>
+    <int name="trusted_ssid_next_id" value="3" />
+    <boolean name="untrusted_shutdown_enabled" value="true" />
+    <long name="untrusted_shutdown_manual_at" value="17940000" />
+    <string name="untrusted_shutdown_manual_bssid">02:11:22:33:44:01</string>
+    <boolean name="upgrade_notice_1_10_shown" value="true" />
+    <string name="warnings_force_episode">00000000-0000-4000-8000-000000000002</string>
+    <string name="warnings_force_fingerprint">0284bf2335b215c5c58f350959139da4bc7eb9d52d7469b88781f4deed0c3e17</string>
+    <string name="warnings_v1_state">{&quot;schema&quot;:1,&quot;muted&quot;:&quot;battery_exemption_missing|webhook_cleartext&quot;,&quot;LIMITED_observed&quot;:&quot;battery_exemption_missing&quot;,&quot;LIMITED_dismissed&quot;:&quot;battery_exemption_missing&quot;,&quot;reason_episode_battery_exemption_missing&quot;:&quot;00000000-0000-4000-8000-000000000001&quot;,&quot;FORCE_observed&quot;:&quot;force_mode&quot;,&quot;FORCE_dismissed&quot;:&quot;force_mode&quot;,&quot;force_dismissed_episode&quot;:&quot;00000000-0000-4000-8000-000000000002&quot;,&quot;reason_episode_force_mode&quot;:&quot;00000000-0000-4000-8000-000000000003&quot;}</string>
+    <boolean name="widget_privacy_enabled" value="true" />
+    <boolean name="wifi_aps_feature_enabled" value="true" />
+</map>
