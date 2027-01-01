@@ -130,6 +130,12 @@ final class KeepADBLanguagePicker {
         View focused = dialog.getCurrentFocus();
         Bundle state = new Bundle();
         String query = search.getText().toString();
+        // The search field temporarily holds focus until the result can take it.
+        // A second save in that interval must retain the intended row and offset.
+        if (restoredState != null && ((LanguageAdapter) list.getAdapter()).restoringFocus
+                && focused == search && query.equals(restoredState.getString(QUERY))) {
+            return new Bundle(restoredState);
+        }
         state.putString(QUERY, query);
         state.putInt(SELECTION_START, search.getSelectionStart());
         state.putInt(SELECTION_END, search.getSelectionEnd());
@@ -169,7 +175,9 @@ final class KeepADBLanguagePicker {
         }
         // The attached window knows its current touch mode. Before attachment a keyboard
         // focus request can use the device's default mode and lose the selected result.
+        adapter.restoringFocus = true;
         focus.post(() -> {
+            adapter.restoringFocus = false;
             if (!dialog.isShowing() || !TextUtils.equals(search.getText(), state.getString(QUERY))) {
                 return;
             }
@@ -219,6 +227,7 @@ final class KeepADBLanguagePicker {
         private final LayoutInflater inflater;
         private final String currentTag;
         private final List<KeepADBLocaleHelper.LanguageItem> items;
+        private boolean restoringFocus;
 
         LanguageAdapter(
                 Context context,

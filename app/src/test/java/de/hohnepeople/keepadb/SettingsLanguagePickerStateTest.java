@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.AlertDialog;
 import android.content.res.Configuration;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -98,6 +99,40 @@ public class SettingsLanguagePickerStateTest {
             controller.recreate();
             AlertDialog pinnedResult = restoredPicker(rebuilt);
             assertTrue(pinnedResult.findViewById(R.id.language_system_default_row).isFocused());
+            assertLanguageUnchanged(controller);
+        }
+    }
+
+    @Test
+    public void secondRecreationBeforeFocusCallbackKeepsSelectedLanguage() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
+        try (ActivityController<SettingsActivity> controller = openAppearance()) {
+            AlertDialog original = openPicker(controller);
+            search(original).setText("a");
+            ListView list = results(original);
+            exitTouchMode(list);
+            layoutResults(list, 320);
+            assertTrue(list.requestFocus());
+            list.setSelectionFromTop(8, 24);
+            layoutResults(list, 320);
+            String tag = tagAt(list, 8);
+            int top = list.getSelectedView().getTop();
+
+            // ActivityController may idle the main looper during recreation. Rebuild the
+            // dialog directly so the second save precedes the posted focus request.
+            Bundle first = KeepADBLanguagePicker.saveState(original, null);
+            original.dismiss();
+            AlertDialog middle = KeepADBLanguagePicker.create(controller.get(), first);
+            middle.show();
+            KeepADBLanguagePicker.restorePosition(middle, first);
+            Bundle second = KeepADBLanguagePicker.saveState(middle, first);
+            middle.dismiss();
+            AlertDialog last = KeepADBLanguagePicker.create(controller.get(), second);
+            last.show();
+            KeepADBLanguagePicker.restorePosition(last, second);
+            ShadowLooper.idleMainLooper();
+            assertFocusedResult(last, tag, top, 320);
+            last.dismiss();
             assertLanguageUnchanged(controller);
         }
     }
