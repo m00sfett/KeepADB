@@ -367,6 +367,22 @@ public class SetupPlanTest {
     }
 
     @Test
+    public void theConfirmedPlanCannotAddAStartAfterValidation() {
+        KeepADB.recordExplicitIntent(context, false);
+        KeepADBReceiver.allowBssidOnly(context, GARDEN, "Garden");
+        SetupDraft draft = reachable(true);
+        draft.excluded.add(SetupPlan.TRUST);
+        SetupPlan plan = new SetupPlan(context, draft);
+        SetupPlan.Preview confirmed = plan.preview(draft.excluded);
+        assertFalse(confirmed.starts());
+
+        connectTo("Garden", GARDEN);
+        assertTrue(new SetupPlan(context, draft).preview(draft.excluded).starts());
+        plan.apply(draft.excluded, confirmed);
+        assertHeldOff();
+    }
+
+    @Test
     public void aRecoveryStartIsNoManualExemptionFromTheProtection() {
         apply(reachable(true));
         assertEquals(List.of(true), wifiAdb.writes);
@@ -447,6 +463,28 @@ public class SetupPlanTest {
                 new SetupPlan(context, draft).observed(false));
     }
 
+    @Test
+    public void shutdownAppliesImmediatelyWhileOnlyATimerKeepsWifiAdbAlive() {
+        KeepADBReceiver.allowBssidOnly(context, KITCHEN, HOME);
+        assertTrue(KeepADBTimer.start(context, KeepADBTimer.Duration.MINUTES_30,
+                KeepADB.SOURCE_APP).isSuccess());
+        shadowOf((WifiManager) context.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(
+                new WifiInfo.Builder().setSsid(new byte[] {'G'}).setBssid(GARDEN)
+                        .setCurrentSecurityType(WifiInfo.SECURITY_TYPE_PSK).build());
+        assertTrue(KeepADBTimer.isActive(context));
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertFalse(KeepADBPreferences.isUntrustedShutdownEnabled(context));
+        SetupDraft draft = reachable(false);
+        draft.excluded.add(SetupPlan.KEEP_ALIVE);
+
+        assertEquals(text(R.string.purpose_start_stops, text(R.string.overview_reason_untrusted)),
+                notice(draft));
+        apply(draft);
+        assertTrue(KeepADBPreferences.isUntrustedShutdownEnabled(context));
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertEquals(List.of(true, false), wifiAdb.writes);
+    }
+
     private void assertHeldOff() {
         assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
         assertTrue(KeepADB.wasLastExplicitIntentOff(context));
@@ -524,7 +562,7 @@ public class SetupPlanTest {
     }
 
     private String notice(SetupDraft draft) {
-        return new SetupPlan(context, draft).startNotice(draft.excluded);
+        return new SetupPlan(context, draft).preview(draft.excluded).notice();
     }
 
     private void assertNotStarted(SetupDraft draft, int reason) {

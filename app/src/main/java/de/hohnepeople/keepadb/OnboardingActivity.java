@@ -69,6 +69,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private final OnboardingPermissionsStep permissions = new OnboardingPermissionsStep();
     /** The {@link #deviceState} the page was drawn from. */
     private List<String> shown;
+    private SetupPlan.Preview previewShown;
     /** The settings {@link #apply} could not write, and whether the start failed: for the last page. */
     private ArrayList<String> failed;
     private boolean startFailed;
@@ -368,11 +369,12 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** The one place where the setup changes settings, on the user's tap. */
     private void apply() {
         SetupPlan plan = new SetupPlan(this, draft);
-        if (page == SetupPage.PREVIEW && !plan.lines().equals(shown)) {
+        SetupPlan.Preview current = plan.preview(draft.excluded);
+        if (page == SetupPage.PREVIEW && !current.equals(previewShown)) {
             drawPage(); // never apply something the user did not see
             return;
         }
-        failed = new ArrayList<>(plan.apply(draft.excluded));
+        failed = new ArrayList<>(plan.apply(draft.excluded, current));
         startFailed = plan.startFailed;
         SetupDraft.discard(this);
         SetupShortcutOffer.onApplied(this, draft);
@@ -487,7 +489,8 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
                 pages.addTrust(pageContent, draft);
                 break;
             case PREVIEW:
-                pages.addPreview(pageContent, draft, new SetupPlan(this, draft));
+                pages.addPreview(pageContent, draft, new SetupPlan(this, draft),
+                        preview -> previewShown = preview);
                 break;
             case DONE:
                 pages.addDone(pageContent, draft, startFailed, failed);
@@ -545,13 +548,15 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** Redraws only what depends on the device and only if it changed, so the focus stays. */
     private void refreshPage() {
         if (single != null || draft == null) return;
-        if (deviceState().equals(shown)) updateButtons();
+        boolean same = page == SetupPage.PREVIEW
+                ? new SetupPlan(this, draft).preview(draft.excluded).equals(previewShown)
+                : deviceState().equals(shown);
+        if (same) updateButtons();
         else drawPage();
     }
 
     /** What the page shows of the device itself and not of the answers. */
     private List<String> deviceState() {
-        if (page == SetupPage.PREVIEW) return new SetupPlan(this, draft).lines();
         if (page == SetupPage.DONE) return pages.observed(draft, startFailed);
         if (page != SetupPage.TRUST) return List.of();
         KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(this);
@@ -567,6 +572,9 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         secondaryButton.setVisibility(single == null && first ? View.VISIBLE : View.GONE);
         secondaryButton.setText(R.string.onboarding_later);
         nextButton.setVisibility(single == null && chooses ? View.GONE : View.VISIBLE);
+        boolean preview = single == null && page == SetupPage.PREVIEW;
+        boolean applies = preview && previewShown.writes();
+        bottomBar.setNextPrimary(!preview || applies);
         if (single != null || page == SetupPage.DONE) {
             nextButton.setText(R.string.onboarding_done);
             return;
@@ -576,8 +584,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         boolean starts = draft.goal == SetupGoal.ONLY
                 && page.next(this, draft) == SetupPage.DONE && KeepADB.hasPermission(this);
         // Without a selected change there is nothing to apply, only the last page to go to.
-        nextButton.setText(page == SetupPage.PREVIEW
-                && new SetupPlan(this, draft).writes(draft.excluded) ? R.string.purpose_apply
+        nextButton.setText(applies ? R.string.purpose_apply
                 : starts ? R.string.purpose_change_start : R.string.onboarding_next);
     }
 

@@ -438,6 +438,35 @@ public class SetupActivityTest {
         assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
     }
 
+    @Test
+    public void aNewlyEnabledStartRequiresAnotherLookEvenWhenTheRowsAreTheSame() {
+        KeepADB.recordExplicitIntent(context, false);
+        KeepADBReceiver.allowBssidOnly(context, GARDEN, "Garden");
+        openTrust();
+        answer(true);
+        assertEquals(KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY,
+                SetupDraft.load(context).level);
+        change(SetupPlan.TRUST).performClick();
+        assertFalse(change(SetupPlan.START).isEnabled());
+        assertShows(R.string.purpose_start_no_reason, text(R.string.overview_reason_untrusted));
+
+        connectTo("Garden", GARDEN);
+        next().performClick();
+        assertTitle(R.string.purpose_preview_title);
+        assertTrue(wifiAdb.writes.isEmpty());
+        assertTrue(KeepADB.wasLastExplicitIntentOff(context));
+        assertTrue(change(SetupPlan.START).isEnabled());
+        assertTrue(change(SetupPlan.START).isChecked());
+        assertFalse(change(SetupPlan.TRUST).isChecked());
+        assertShows(R.string.purpose_start_now);
+
+        change(SetupPlan.START).performClick();
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertTrue(wifiAdb.writes.isEmpty());
+        assertTrue(KeepADB.wasLastExplicitIntentOff(context));
+    }
+
     // ---- Results, the offer on Home (E-1) and the instructions -------------------------------------------------------
 
     /** KeepADB cannot see a pairing: only the user's word counts, and help says nothing about it. */
@@ -542,9 +571,22 @@ public class SetupActivityTest {
         change("shortcut:copy_command").performClick();
         change("start").performClick();
         assertEquals(text(R.string.onboarding_next), next().getText().toString());
+        assertEquals(0, primaries(next()));
+        assertEquals(context.getColorStateList(R.color.btn_text_secondary).getDefaultColor(),
+                next().getCurrentTextColor());
+        assertTrue(next().isEnabled());
+        assertTrue(next().isFocusable());
+        change("start").performClick();
+        assertEquals(text(R.string.purpose_apply), next().getText().toString());
+        assertEquals(1, primaries(next()));
+        assertEquals(context.getColorStateList(R.color.btn_text_primary).getDefaultColor(),
+                next().getCurrentTextColor());
+        change("start").performClick();
+        assertEquals(0, primaries(next()));
         Map<String, ?> before = settings();
         next().performClick();
         assertTitle(R.string.onboarding_summary_title);
+        assertEquals(1, primaries(next()));
         assertEquals(before, settings());
         assertTrue(wifiAdb.writes.isEmpty());
     }

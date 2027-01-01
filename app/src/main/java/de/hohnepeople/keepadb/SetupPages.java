@@ -193,12 +193,14 @@ final class SetupPages {
 
     // ---- Preview (E-3) ----------------------------------------------------------------------------------
 
-    void addPreview(ViewGroup content, SetupDraft draft, SetupPlan plan) {
-        content.addView(OnboardingActionSteps.body(activity, text(plan.changes.isEmpty()
+    void addPreview(ViewGroup content, SetupDraft draft, SetupPlan plan,
+            Consumer<SetupPlan.Preview> onShown) {
+        SetupPlan.Preview initial = plan.preview(draft.excluded);
+        content.addView(OnboardingActionSteps.body(activity, text(initial.rows().isEmpty()
                 ? R.string.purpose_preview_none : R.string.purpose_preview_body)));
         LinearLayout noticePanel = OnboardingActionSteps.panel(activity);
         TextView notice = OnboardingActionSteps.text(
-                activity, plan.startNotice(draft.excluded), 15, R.color.night_text, 0);
+                activity, initial.notice(), 15, R.color.night_text, 0);
         notice.setId(R.id.setup_start_notice);
         notice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         noticePanel.addView(notice);
@@ -207,43 +209,44 @@ final class SetupPages {
         KeepADBSwitchRow[] start = new KeepADBSwitchRow[1];
         TextView shortcuts = OnboardingActionSteps.muted(activity, "");
         shortcuts.setId(R.id.setup_shortcuts_after);
-        Runnable follow = () -> {
-            notice.setText(plan.startNotice(draft.excluded));
-            if (start[0] != null) start[0].setEnabled(plan.canStart(draft.excluded));
-            String names = plan.shortcutsAfter(draft.excluded).stream()
+        Consumer<SetupPlan.Preview> follow = preview -> {
+            notice.setText(preview.notice());
+            if (start[0] != null) start[0].setEnabled(preview.canStart());
+            String names = preview.shortcuts().stream()
                     .map(shortcut -> text(shortcut.titleRes)).collect(Collectors.joining(", "));
             shortcuts.setText(activity.getString(R.string.purpose_preview_shortcuts, names));
+            onShown.accept(preview);
         };
-        for (SetupPlan.Change change : plan.changes) {
-            KeepADBSwitchRow row = new KeepADBSwitchRow(activity, change.title, (view, included) -> {
-                if (included) draft.excluded.remove(change.id);
-                else draft.excluded.add(change.id);
-                follow.run();
+        for (SetupPlan.Preview.Row change : initial.rows()) {
+            KeepADBSwitchRow row = new KeepADBSwitchRow(activity, change.title(), (view, included) -> {
+                if (included) draft.excluded.remove(change.id());
+                else draft.excluded.add(change.id());
+                follow.accept(plan.preview(draft.excluded));
                 host.answered();
             });
-            row.setTag(change.id);
+            row.setTag(change.id());
             row.setPadding(0, 0, 0, 0); // the panel has its own
-            row.setChecked(!draft.excluded.contains(change.id));
+            row.setChecked(change.checked());
             LinearLayout panel = OnboardingActionSteps.panel(activity);
             panel.addView(row);
-            if (!change.detail.isEmpty()) {
-                TextView detail = OnboardingActionSteps.muted(activity, change.detail);
+            if (!change.detail().isEmpty()) {
+                TextView detail = OnboardingActionSteps.muted(activity, change.detail());
                 detail.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                row.setContentDescription(change.title + ". " + change.detail);
+                row.setContentDescription(change.title() + ". " + change.detail());
                 panel.addView(detail);
             }
             content.addView(panel);
-            if (change.id.equals(SetupPlan.START)) start[0] = row;
-            if (change.id.startsWith(SetupPlan.SHORTCUT)) {
+            if (change.id().equals(SetupPlan.START)) start[0] = row;
+            if (change.id().startsWith(SetupPlan.SHORTCUT)) {
                 content.removeView(shortcuts); // stays below the last one
                 content.addView(shortcuts);
             }
         }
-        follow.run();
-        if (draft.session == SetupGoal.Session.RECOVERY && KeepADBForceMode.isActive(activity)) {
+        follow.accept(initial);
+        if (initial.force()) {
             content.addView(OnboardingActionSteps.muted(activity, text(R.string.networks_force_note)));
         }
-        addMissing(content, draft.missing(activity));
+        addMissing(content, initial.missing());
     }
 
     /** E-2: what a skipped permission means. */

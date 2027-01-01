@@ -20,6 +20,7 @@ final class OnboardingBottomBar {
     private final Button backButton;
     private final Button secondaryButton;
     private final Button nextButton;
+    private boolean nextPrimary = true;
     private boolean stackedBar;
     /** #1335: the bar scrolls as the end of the page instead of being pinned below it. */
     private boolean barInPage;
@@ -44,6 +45,15 @@ final class OnboardingBottomBar {
             pageRoot.addView(bar);
             activity.findViewById(R.id.onboarding_bar_divider).setVisibility(View.GONE);
         }
+    }
+
+    /** Keep the same focusable action while its emphasis changes with the preview selection. */
+    void setNextPrimary(boolean primary) {
+        if (nextPrimary == primary) return;
+        nextPrimary = primary;
+        nextButton.setBackgroundResource(primary ? R.drawable.bg_btn_primary : R.drawable.bg_btn_secondary);
+        nextButton.setTextColor(activity.getColorStateList(
+                primary ? R.color.btn_text_primary : R.color.btn_text_secondary));
     }
 
     void applyOrder() {

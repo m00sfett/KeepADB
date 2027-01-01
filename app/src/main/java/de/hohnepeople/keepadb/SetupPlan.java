@@ -44,6 +44,8 @@ final class SetupPlan {
     private final SetupDraft draft;
     private final Boolean on;
     private final KeepADBTrustedNetwork.Decision decision;
+    private final List<String> missing;
+    private final boolean force;
     /** Set by {@link #apply}: whether Keep-Alive may act on its own once it is switched on. */
     private boolean keepAliveMayStart = true;
     /** Set by {@link #apply}: the start was included, but Android or the protection refused it. */
@@ -54,6 +56,8 @@ final class SetupPlan {
         this.draft = draft;
         on = KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_APP);
         decision = KeepADBTrustedNetwork.evaluateCurrent(context);
+        missing = List.copyOf(draft.missing(context));
+        force = isRecovery() && KeepADBForceMode.isActive(context);
         if (draft.goal != SetupGoal.ONLY) {
             if (isRecovery()) addRecovery();
             if (draft.session == SetupGoal.Session.TIMER
@@ -181,24 +185,25 @@ final class SetupPlan {
     }
 
     /** Whether anything would be written. */
-    boolean writes(Set<String> excluded) {
+    private boolean writes(Set<String> excluded, boolean canStart) {
         return changes.stream().anyMatch(change -> !excluded.contains(change.id)
-                && (!change.id.equals(START) || canStart(excluded)));
+                && (!change.id.equals(START) || canStart));
     }
 
     /** One or two sentences: whether Wifi-ADB starts or stops now, and if not, why. */
-    String startNotice(Set<String> excluded) {
+    private String startNotice(Set<String> excluded, boolean canStart, boolean starts,
+            boolean stops, boolean writes) {
         if (Boolean.TRUE.equals(on)) {
-            return stops(excluded) ? text(R.string.purpose_start_stops, text(reasonOrUntrusted()))
+            return stops ? text(R.string.purpose_start_stops, text(reasonOrUntrusted()))
                     : text(R.string.purpose_start_running);
         }
-        if (starts(excluded)) return text(R.string.purpose_start_now);
-        boolean unexplained = draft.session == SetupGoal.Session.NONE || canStart(excluded)
+        if (starts) return text(R.string.purpose_start_now);
+        boolean unexplained = draft.session == SetupGoal.Session.NONE || canStart
                 || on == null && KeepADB.hasPermission(context);
         String notice = unexplained ? text(R.string.purpose_start_no)
                 : text(R.string.purpose_start_no_reason, text(reasonOrUntrusted()));
         return keepAliveAfter(excluded) && KeepADB.hasPermission(context)
-                ? notice + " " + text(staysOff(excluded) ? R.string.purpose_start_waits
+                ? notice + " " + text(staysOff(excluded, writes) ? R.string.purpose_start_waits
                         : R.string.purpose_start_later) : notice;
     }
 
@@ -251,20 +256,20 @@ final class SetupPlan {
      * session switched on by hand is exempt while Keep-Alive already watches it; switching
      * Keep-Alive on ends an older exemption ({@link KeepADBUntrustedShutdown#onObservationResumed}).
      */
-    private boolean stops(Set<String> excluded) {
+    private boolean stops(Set<String> excluded, boolean writes) {
         boolean covered = decision.isOpenNetwork()
                 || KeepADBPreferences.isUntrustedShutdownEnabled(context)
                 || has(SHUTDOWN) && !excluded.contains(SHUTDOWN);
-        return writes(excluded) && covered && keepAliveAfter(excluded)
+        return writes && covered && keepAliveAfter(excluded)
                 && KeepADBService.isWifiConnected(context) && !isAllowedAfter(excluded)
-                && !(KeepADBPreferences.isKeepAliveEnabled(context)
+                && !(KeepADBPreferences.isKeepAliveEffective(context)
                         && KeepADBUntrustedShutdown.isManuallyExempt(context, decision));
     }
 
     /** Keep-Alive follows the last explicit on or off; leaving the offered start out is an "off". */
-    private boolean staysOff(Set<String> excluded) {
+    private boolean staysOff(Set<String> excluded, boolean writes) {
         return KeepADB.wasLastExplicitIntentOff(context)
-                || writes(excluded) && has(START) && excluded.contains(START);
+                || writes && has(START) && excluded.contains(START);
     }
 
     /** E-4: a block or the open-Wi-Fi rule says no; an unknown Wi-Fi does not stop a manual start. */
@@ -289,8 +294,12 @@ final class SetupPlan {
     }
 
     private boolean keepAliveAfter(Set<String> excluded) {
-        return KeepADBPreferences.isKeepAliveEnabled(context)
+        if (KeepADBTimer.isExpiryPending(context) || KeepADBTimer.isShutdownPending(context)) {
+            return false;
+        }
+        boolean storedAfter = KeepADBPreferences.isKeepAliveEnabled(context)
                 != (has(KEEP_ALIVE) && !excluded.contains(KEEP_ALIVE));
+        return storedAfter || KeepADBTimer.isActive(context);
     }
 
     /** E-5: whether the current Wi-Fi still has to be asked about for the chosen level. */
@@ -312,34 +321,50 @@ final class SetupPlan {
      * @return the titles of the settings that failed; the others hold. See {@link #startFailed}
      */
     List<String> apply(Set<String> excluded) {
+        return apply(excluded, preview(excluded));
+    }
+
+    /** Apply the confirmed selection and effects. Live checks can still veto an on or off. */
+    List<String> apply(Set<String> excluded, Preview confirmed) {
         List<String> failed = new ArrayList<>();
-        if (!writes(excluded)) return failed;
-        boolean starts = starts(excluded);
-        boolean stops = stops(excluded);
-        List<HomeShortcut> shortcuts = shortcutsAfter(excluded);
-        if (!Boolean.TRUE.equals(on) && keepAliveAfter(excluded) && staysOff(excluded)) {
+        if (!confirmed.writes()) return failed;
+        if (!Boolean.TRUE.equals(on) && keepAliveAfter(excluded) && staysOff(excluded, true)) {
             keepAliveMayStart = false;
             KeepADB.recordExplicitIntent(context, false); // before the first write that lets it act
         }
         for (Change change : changes) {
-            if (excluded.contains(change.id) || change.id.equals(START) && !starts) continue;
+            if (excluded.contains(change.id) || change.id.equals(START) && !confirmed.starts()) continue;
             if (change.write.getAsBoolean()) continue;
             if (change.id.equals(START)) startFailed = true;
             else failed.add(change.title);
         }
-        if (!shortcuts.equals(HomeShortcuts.selected(context))) HomeShortcuts.store(context, shortcuts);
-        if (starts) KeepADBService.sync(context); // the start lifted an "off" Keep-Alive waited on
-        if (stops) KeepADBUntrustedShutdown.evaluate(context, "settings_network");
+        if (confirmed.rows().stream().anyMatch(row -> row.checked() && row.id().startsWith(SHORTCUT))
+                && !confirmed.shortcuts().equals(HomeShortcuts.selected(context))) {
+            HomeShortcuts.store(context, confirmed.shortcuts());
+        }
+        if (confirmed.starts()) KeepADBService.sync(context); // the start lifted an "off" Keep-Alive waited on
+        if (confirmed.stops()) KeepADBUntrustedShutdown.evaluate(context, "settings_network");
         return failed;
     }
 
-    /** What the preview says, to notice that the device changed while it was open. */
-    List<String> lines() {
-        List<String> lines = new ArrayList<>();
-        for (Change change : changes) lines.add(change.id + "\n" + change.title + "\n" + change.detail);
-        lines.add(startNotice(Set.of())); // the exclusions are the user's, not the device's
-        lines.addAll(draft.missing(context));
-        return lines;
+    /** What the preview shows, including the effect of the switches the user actually chose. */
+    record Preview(List<Row> rows, boolean canStart, boolean starts, boolean stops, boolean writes,
+                   String notice, List<HomeShortcut> shortcuts, List<String> missing, boolean force) {
+        record Row(String id, String title, String detail, boolean checked) {}
+    }
+
+    Preview preview(Set<String> excluded) {
+        List<Preview.Row> rows = changes.stream().map(change -> new Preview.Row(
+                change.id, change.title, change.detail, !excluded.contains(change.id)))
+                .collect(Collectors.toList());
+        List<HomeShortcut> shortcuts = changes.stream().anyMatch(change -> change.id.startsWith(SHORTCUT))
+                ? shortcutsAfter(excluded) : List.of();
+        boolean canStart = canStart(excluded);
+        boolean starts = canStart && !excluded.contains(START);
+        boolean writes = writes(excluded, canStart);
+        boolean stops = Boolean.TRUE.equals(on) && stops(excluded, writes);
+        return new Preview(rows, canStart, starts, stops, writes,
+                startNotice(excluded, canStart, starts, stops, writes), shortcuts, missing, force);
     }
 
     // ---- Helpers --------------------------------------------------------------------------------------
