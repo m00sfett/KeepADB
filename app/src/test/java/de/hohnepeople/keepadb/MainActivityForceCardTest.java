@@ -107,7 +107,9 @@ public class MainActivityForceCardTest {
 
         Button end = activity.findViewById(R.id.btn_force_end);
         Button settings = activity.findViewById(R.id.btn_force_settings);
-        assertEquals("End force mode", end.getText().toString());
+        // #1466: short beside the title; a screen reader hears the whole action.
+        assertEquals("End", end.getText().toString());
+        assertEquals("End force mode", end.getContentDescription().toString());
         assertEquals("Settings", settings.getText().toString());
         int buttons = 0;
         android.view.ViewGroup panel = activity.findViewById(R.id.force_warning_panel);

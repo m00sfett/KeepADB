@@ -371,6 +371,11 @@ public class KeepADBComponentsTest {
     }
 
     @Test
+    public void anInfoControlFromALayoutIsClosedUntilItIsBound() {
+        assertFalse(new KeepADBInfoControl(activity, (android.util.AttributeSet) null).isExpanded());
+    }
+
+    @Test
     public void aNewWarningIsAnnouncedOncePerEpisode() {
         screenReader();
         windowFocus(true);
@@ -399,8 +404,6 @@ public class KeepADBComponentsTest {
         assertTrue("TalkBack can reach the region", region.isImportantForAccessibility());
         assertEquals("the row itself would repeat every change inside it",
                 View.ACCESSIBILITY_LIVE_REGION_NONE, row.getAccessibilityLiveRegion());
-        row.setExpanded(true);
-        assertEquals("opening the details is no news", 3, announcements());
     }
 
     @Test

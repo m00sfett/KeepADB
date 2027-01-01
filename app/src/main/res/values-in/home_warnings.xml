@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Sembunyikan</string>
+    <string name="home_warning_fixed_port_active_title">Port TCP tetap tanpa enkripsi terbuka</string>
+    <string name="home_warning_network_unknown_title">Jaringan saat ini tidak dikenal</string>
+    <string name="home_warning_network_blocked_title">Jaringan saat ini diblokir</string>
+    <string name="home_warning_force_end">Akhiri</string>
+</resources>

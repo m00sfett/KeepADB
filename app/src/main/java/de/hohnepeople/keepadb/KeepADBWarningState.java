@@ -61,17 +61,31 @@ final class KeepADBWarningState {
             this.mutable = mutable; this.label = label;
         }
     }
+    /**
+     * #1466 (W-5): warnings read live, which can be neither dismissed nor muted. They are no
+     * {@link Reason}: older versions reject a stored state that names a reason they do not know.
+     */
+    enum Live {
+        FIXED_PORT_ACTIVE("fixed_port_active"),
+        NETWORK_UNKNOWN("network_unknown"),
+        NETWORK_BLOCKED("network_blocked");
+        /** Holds the {@link KeepADBWarningState#token} of the last episode that was spoken, while the cause lasts. */
+        final String announcedKey;
+        Live(String id) { announcedKey = "live_announced_" + id; }
+    }
     static final class Snapshot {
         final Set<Reason> active;
         final Set<Reason> muted;
         final Set<Card> visible;
+        final Set<Live> live;
         final String forceEpisode;
         final Map<Reason, String> reasonEpisodes;
-        Snapshot(Set<Reason> active, Set<Reason> muted, Set<Card> visible, String episode,
-                Map<Reason, String> reasonEpisodes) {
+        Snapshot(Set<Reason> active, Set<Reason> muted, Set<Card> visible, Set<Live> live,
+                String episode, Map<Reason, String> reasonEpisodes) {
             this.active = Collections.unmodifiableSet(EnumSet.copyOf(active));
             this.muted = Collections.unmodifiableSet(EnumSet.copyOf(muted));
             this.visible = Collections.unmodifiableSet(EnumSet.copyOf(visible));
+            this.live = Collections.unmodifiableSet(EnumSet.copyOf(live));
             this.forceEpisode = episode;
             this.reasonEpisodes = Collections.unmodifiableMap(new EnumMap<>(reasonEpisodes));
         }
@@ -189,6 +203,7 @@ final class KeepADBWarningState {
                             .putString(FORCE_FINGERPRINT, fingerprint(raw)).commit();
                 }
             }
+            Set<Live> live = KeepADBHomeWarnings.live(context, active);
             Set<Card> visible = EnumSet.noneOf(Card.class);
             Map<Reason, String> reasonEpisodes = new EnumMap<>(Reason.class);
             for (Card card : Card.values()) {
@@ -207,16 +222,16 @@ final class KeepADBWarningState {
                 }
                 Set<Reason> acknowledged = decode(state.optString(key + "_dismissed"), card, false);
                 acknowledged.retainAll(current);
-                if (card == Card.FORCE && !episode.equals(state.optString("force_dismissed_episode"))) {
-                    acknowledged.clear();
-                }
-                // #1069: the port may still be open; this card stays until the condition clears.
-                if (card == Card.FIXED_PORT) acknowledged.clear();
+                // #1466: 1.18.0 could still store one for the missing grant and Force mode.
+                if (!dismissible(card)) acknowledged.clear();
                 put(state, key + "_observed", signature(current));
                 put(state, key + "_dismissed", signature(acknowledged));
                 Set<Reason> eligible = EnumSet.copyOf(current);
                 eligible.removeAll(muted);
                 if (!eligible.isEmpty() && !acknowledged.containsAll(eligible)) visible.add(card);
+            }
+            for (Live warning : Live.values()) {
+                if (!live.contains(warning)) state.remove(warning.announcedKey);
             }
             if (!save(prefs, state)) {
                 // Failed storage must not hide a critical warning.
@@ -229,9 +244,7 @@ final class KeepADBWarningState {
             } else if (active.contains(Reason.NETWORK_IDENTITY_UNAVAILABLE)) {
                 visible.remove(Card.LIMITED);
             }
-            int count = 0;
-            for (Card card : Card.values()) if (visible.contains(card) && ++count > 3) visible.remove(card);
-            return new Snapshot(active, muted, visible, episode, reasonEpisodes);
+            return new Snapshot(active, muted, visible, live, episode, reasonEpisodes);
         }
     }
     static boolean dismiss(Context context, Card card, Snapshot shown) {
@@ -242,21 +255,18 @@ final class KeepADBWarningState {
             Set<Reason> acknowledged = shown.reasons(card);
             acknowledged.retainAll(current.active);
             acknowledged.removeIf(reason -> !sameEpisode(shown, current, reason));
-            if (card == Card.FORCE && !shown.forceEpisode.equals(current.forceEpisode)) return false;
             put(state, card.name() + "_dismissed", signature(acknowledged));
-            if (card == Card.FORCE) put(state, "force_dismissed_episode", shown.forceEpisode);
             return save(prefs(context), state);
         }
     }
-    /** #1069: every card but the failed fixed-port teardown, which shows while the port may be open. */
+    /** #1069, #1466: a missing grant, Force mode and a port that may be open show until resolved. */
     static boolean dismissible(Card card) {
-        return card != Card.FIXED_PORT;
+        return card != Card.SYSTEM && card != Card.FORCE && card != Card.FIXED_PORT;
     }
 
     static boolean undo(Context context, Card card, Snapshot shown) {
         synchronized (LOCK) {
             Snapshot current = observe(context);
-            if (card == Card.FORCE && !shown.forceEpisode.equals(current.forceEpisode)) return false;
             JSONObject state = read(prefs(context));
             Set<Reason> acknowledged = decode(state.optString(card.name() + "_dismissed"), card, false);
             for (Reason reason : shown.reasons(card)) {
@@ -268,6 +278,7 @@ final class KeepADBWarningState {
     }
     /** Spoken while the stored state is unusable; its episodes are new at every read then. */
     private static final Set<Reason> SPOKEN_UNSTORED = EnumSet.noneOf(Reason.class);
+    private static final Set<Live> LIVE_SPOKEN_UNSTORED = EnumSet.noneOf(Live.class);
 
     /**
      * #1464: the reasons of a shown card whose episode no screen reader has spoken yet. They count
@@ -288,8 +299,7 @@ final class KeepADBWarningState {
             // The row may have waited for window focus. Episode tokens outlive the reason.
             news.retainAll(decode(state.optString(card.name() + "_observed"), card, false));
             news.removeAll(decode(state.optString("muted"), card, true));
-            if (dismissible(card) && (card != Card.FORCE
-                    || shown.forceEpisode.equals(state.optString("force_dismissed_episode")))) {
+            if (dismissible(card)) {
                 news.removeAll(decode(state.optString(card.name() + "_dismissed"), card, false));
             }
             news.removeIf(reason -> {
@@ -310,6 +320,26 @@ final class KeepADBWarningState {
             // apply(): this runs while Home draws. A lost write only repeats the announcement.
             if (!news.isEmpty()) prefs.edit().putString(KEY, state.toString()).apply();
             return news;
+        }
+    }
+    /** "salt:hash", so the stored state never names the network (SECURITY.md). */
+    private static String token(String salt, String episode) {
+        return salt + ":" + fingerprint(salt + episode);
+    }
+    /** {@link #claimAnnouncement} for a live warning. */
+    static boolean claimAnnouncement(Context context, Live warning) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = prefs(context);
+            if (!prefs.contains(KEY) || !KeepADBHomeWarnings.live(context,
+                    KeepADBHomeWarnings.reasons(context)).contains(warning)) return false;
+            if (!writable(prefs)) return LIVE_SPOKEN_UNSTORED.add(warning);
+            JSONObject state = read(prefs);
+            String episode = KeepADBHomeWarnings.liveEpisode(context, warning);
+            String spoken = state.optString(warning.announcedKey);
+            if (spoken.equals(token(spoken.split(":", 2)[0], episode))) return false;
+            put(state, warning.announcedKey, token(UUID.randomUUID().toString(), episode));
+            prefs.edit().putString(KEY, state.toString()).apply();
+            return true;
         }
     }
     static boolean mute(Context context, Reason reason, boolean muted) {

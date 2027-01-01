@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Nascondi</string>
+    <string name="home_warning_fixed_port_active_title">Porta TCP fissa non crittografata aperta</string>
+    <string name="home_warning_network_unknown_title">Rete attuale sconosciuta</string>
+    <string name="home_warning_network_blocked_title">Rete attuale bloccata</string>
+    <string name="home_warning_force_end">Termina</string>
+</resources>

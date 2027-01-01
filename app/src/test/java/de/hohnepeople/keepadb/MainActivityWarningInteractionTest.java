@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.Switch;
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -53,8 +54,14 @@ public class MainActivityWarningInteractionTest {
         return Robolectric.buildActivity(MainActivity.class).setup();
     }
     private void close(MainActivity activity, int card) {
-        activity.findViewById(card).findViewById(card == R.id.force_warning_panel
-                ? R.id.force_warning_dismiss : R.id.home_warning_dismiss).performClick();
+        View warning = activity.findViewById(card);
+        View hide = warning.findViewById(R.id.home_warning_dismiss);
+        assertFalse("not in the collapsed row", hide.isShown());
+        warning.findViewById(R.id.warning_row).performClick();
+        assertEquals(View.VISIBLE, warning.findViewById(R.id.warning_details).getVisibility());
+        assertEquals(View.VISIBLE, hide.getVisibility());
+        assertEquals("Hide", ((Button) hide).getText().toString());
+        hide.performClick();
     }
     private boolean visible(MainActivity activity, int id) {
         return activity.findViewById(id).getVisibility() == View.VISIBLE;
@@ -79,7 +86,22 @@ public class MainActivityWarningInteractionTest {
         assertTrue(visible(activity, R.id.warning_feedback));
         activity.findViewById(R.id.warning_undo).performClick();
         assertTrue(visible(activity, R.id.warning_less_secure));
+        assertEquals("restored collapsed", View.GONE, activity.findViewById(R.id.warning_less_secure)
+                .findViewById(R.id.warning_details).getVisibility());
         assertFalse(visible(activity, R.id.warning_feedback));
+    }
+    /** #1466 (W-3, O-1): the details of a critical warning offer no way to hide it. */
+    @Test public void criticalWarningsOfferNoHide() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        MainActivity activity = open().get();
+        for (int card : new int[] {R.id.warning_system, R.id.warning_fixed_port}) {
+            activity.findViewById(card).findViewById(R.id.warning_row).performClick();
+            assertEquals(View.GONE, activity.findViewById(card)
+                    .findViewById(R.id.home_warning_dismiss).getVisibility());
+        }
     }
     /** #889 (s20 beta test): the bar after closing a card goes away by itself. */
     @Test public void feedbackBarExpiresAfterItsTimeoutAndTheCardStaysClosed() {
@@ -242,14 +264,12 @@ public class MainActivityWarningInteractionTest {
         }
     }
 
-    @Test public void forceXDoesNotEndModeAndSettingsEndPathRemainsAccessible() {
+    @Test public void forceCannotBeHiddenAndItsSettingsPathRemainsAccessible() {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         MainActivity activity = open().get();
-        close(activity, R.id.force_warning_panel);
-        assertFalse(visible(activity, R.id.force_warning_panel));
-        assertTrue(KeepADBForceMode.isActive(context));
+        activity.findViewById(R.id.force_warning_panel).findViewById(R.id.warning_row).performClick();
+        assertNull(findButton(activity.findViewById(R.id.force_warning_panel), "Hide"));
         assertTrue(visible(activity, R.id.btn_security_warnings));
-        assertFalse(visible(activity, R.id.warning_mute));
         activity.findViewById(R.id.btn_security_warnings).performClick();
         Intent listIntent = shadowOf(activity).getNextStartedActivity();
         assertEquals(WarningsActivity.class.getName(), listIntent.getComponent().getClassName());
@@ -318,7 +338,7 @@ public class MainActivityWarningInteractionTest {
         assertFalse("destroying the activity dismisses the dialog", dialog.isShowing());
         assertNull(activity.getActiveWarningMuteDialog());
     }
-    @Test public void headerCountAndListContainEverySecurityReasonDespiteCardLimit() {
+    @Test public void headerCountAndListContainEverySecurityReason() {
         shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
         // Enable the warning without triggering register traffic from an activity resume.
@@ -338,9 +358,131 @@ public class MainActivityWarningInteractionTest {
                 list.getString(R.string.home_warning_action_review)));
         assertNull(findButton((ViewGroup) list.findViewById(android.R.id.content),
                 list.getString(R.string.force_action_end)));
-        // Close the higher priority card: the triangle's reason set is independent of dismissal.
-        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.SYSTEM, snapshot));
+        // The triangle's reason set is independent of dismissal.
+        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.LESS_SECURE, snapshot));
         assertEquals(4, KeepADBWarningState.observe(context).security().size());
+    }
+    /** #1466 (W-1): the screen follows the order, also when "all Wi-Fi networks" comes and goes. */
+    @Test public void everyWarningIsOnTheScreenInItsOrder() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE))
+                .setIgnoringBatteryOptimizations(context.getPackageName(), false);
+        KeepADBPreferences.setRegisterWebhookUrl(context, "http://localhost/register/test");
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        ActivityController<MainActivity> controller = open();
+        java.util.List<Integer> ordinary = java.util.List.of(R.id.force_warning_panel,
+                R.id.warning_fixed_port, R.id.warning_less_secure, R.id.warning_limited);
+        assertEquals(ordinary, visibleWarnings(controller.get()));
+
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        controller.pause().resume();
+        assertEquals(java.util.List.of(R.id.force_warning_panel, R.id.warning_less_secure,
+                R.id.warning_fixed_port, R.id.warning_limited), visibleWarnings(controller.get()));
+
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        controller.pause().resume();
+        assertEquals(ordinary, visibleWarnings(controller.get()));
+    }
+    private static java.util.List<Integer> visibleWarnings(MainActivity activity) {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        View feedback = activity.findViewById(R.id.warning_feedback);
+        ViewGroup parent = (ViewGroup) feedback.getParent();
+        for (int i = 0; i < parent.indexOfChild(feedback); i++) {
+            if (parent.getChildAt(i).getVisibility() == View.VISIBLE) ids.add(parent.getChildAt(i).getId());
+        }
+        return ids;
+    }
+    // ---- #1466 (W-5): the open fixed port and the current network ----
+
+    private static final String BSSID = "02:11:22:33:44:55";
+    private void connectToCafe() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setSsid("CafeWifi".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .setBssid(BSSID).build());
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+    }
+    private String title(MainActivity activity, int card) {
+        return ((android.widget.TextView) activity.findViewById(card)
+                .findViewById(R.id.home_warning_title)).getText().toString();
+    }
+    private Intent act(MainActivity activity, int card) {
+        activity.findViewById(card).findViewById(R.id.home_warning_action).performClick();
+        return shadowOf(activity).getNextStartedActivity();
+    }
+    private static String texts(View view) {
+        StringBuilder text = new StringBuilder().append(view.getContentDescription()).append('\n');
+        if (view instanceof android.widget.TextView) text.append(((android.widget.TextView) view).getText());
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                text.append(texts(((ViewGroup) view).getChildAt(i)));
+            }
+        }
+        return text.toString();
+    }
+    @Test public void theOpenFixedPortLeadsToItsSettingsAndOffersNoHide() {
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        ActivityController<MainActivity> controller = open();
+        MainActivity activity = controller.get();
+        assertTrue(visible(activity, R.id.warning_fixed_port_active));
+        assertEquals("Unencrypted fixed port is open", title(activity, R.id.warning_fixed_port_active));
+        Intent settings = act(activity, R.id.warning_fixed_port_active);
+        assertEquals(SettingsActivity.class.getName(), settings.getComponent().getClassName());
+        assertTrue(settings.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, false));
+
+        View card = activity.findViewById(R.id.warning_fixed_port_active);
+        card.findViewById(R.id.warning_info).performClick();
+        assertTrue(texts(card).contains("runs without encryption"));
+        assertEquals(View.GONE, card.findViewById(R.id.home_warning_dismiss).getVisibility());
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownFailed(5555,
+                FixedPortResult.Reason.NEEDS_REPAIR), true);
+        controller.pause().resume();
+        assertTrue(visible(activity, R.id.warning_fixed_port));
+        assertFalse(visible(activity, R.id.warning_fixed_port_active));
+    }
+    @Test public void theUnknownNetworkLeadsToTheDecisionOrTheProtectionPage() {
+        connectToCafe();
+        MainActivity activity = open().get();
+        assertEquals("Current network is unknown", title(activity, R.id.warning_network));
+        assertEquals("never asked: the dialog would say expired", ProtectionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+
+        KeepADBBlockedNetworkHistory.record(context, KeepADBNetworkIdentity.current(context),
+                System.currentTimeMillis());
+        assertEquals(NetworkDecisionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+    }
+    @Test public void theBlockedNetworkLeadsToTheProtectionPageAndOffersNoHide() {
+        connectToCafe();
+        assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+        MainActivity activity = open().get();
+        assertEquals("Current network is blocked", title(activity, R.id.warning_network));
+        assertEquals(ProtectionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+        activity.findViewById(R.id.warning_network).findViewById(R.id.warning_row).performClick();
+        assertEquals(View.GONE, activity.findViewById(R.id.warning_network)
+                .findViewById(R.id.home_warning_dismiss).getVisibility());
+    }
+    @Test public void theNetworkRowNamesNoNetworkInPrivacyMode() {
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_PRIVACY_MODE_ENABLED, true).commit();
+        connectToCafe();
+        for (boolean blocked : new boolean[] {false, true}) {
+            if (blocked) assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+            MainActivity activity = open().get();
+            assertTrue(KeepADBPrivacy.isAppMasked(activity));
+            View card = activity.findViewById(R.id.warning_network);
+            assertEquals(View.VISIBLE, card.getVisibility());
+            card.findViewById(R.id.warning_row).performClick();
+            String texts = texts(card);
+            assertFalse(texts, texts.contains("CafeWifi") || texts.toLowerCase().contains(BSSID));
+        }
     }
     @Test public void operationalWarningsHaveNoTriangleAndMuteControlsHaveEightReasons() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);

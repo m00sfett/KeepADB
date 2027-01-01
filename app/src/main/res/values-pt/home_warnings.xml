@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Ocultar</string>
+    <string name="home_warning_fixed_port_active_title">Porta TCP fixa sem criptografia aberta</string>
+    <string name="home_warning_network_unknown_title">Rede atual desconhecida</string>
+    <string name="home_warning_network_blocked_title">Rede atual bloqueada</string>
+    <string name="home_warning_force_end">Terminar</string>
+</resources>

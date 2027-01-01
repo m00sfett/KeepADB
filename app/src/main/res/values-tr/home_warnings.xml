@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Gizle</string>
+    <string name="home_warning_fixed_port_active_title">Şifresiz sabit TCP bağlantı noktası açık</string>
+    <string name="home_warning_network_unknown_title">Geçerli ağ bilinmiyor</string>
+    <string name="home_warning_network_blocked_title">Geçerli ağ engellendi</string>
+    <string name="home_warning_force_end">Bitir</string>
+</resources>

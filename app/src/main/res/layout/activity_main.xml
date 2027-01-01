@@ -87,24 +87,15 @@
                     layout="@layout/view_home_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone" />
-                <!-- #826: display dismissal is independent of the force end action.
-                     #963: one collapsed row like the other warnings (view_force_warning.xml). -->
+                <!-- #963: one collapsed row like the other warnings (view_force_warning.xml). -->
                 <include
                     android:id="@+id/force_warning_panel"
                     layout="@layout/view_force_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone" />
-
-                <include
-                    android:id="@+id/warning_fixed_port"
-                    layout="@layout/view_home_warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone" />
 
                 <include
@@ -112,7 +103,31 @@
                     layout="@layout/view_home_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/warning_fixed_port"
+                    layout="@layout/view_home_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/warning_fixed_port_active"
+                    layout="@layout/view_home_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/warning_network"
+                    layout="@layout/view_home_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone" />
 
                 <include
@@ -120,7 +135,7 @@
                     layout="@layout/view_home_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone" />
 
                 <include
@@ -128,7 +143,7 @@
                     layout="@layout/view_home_warning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:visibility="gone" />
 
                 <!-- Feedback after a warning card was closed: a calm panel, undo first. -->
@@ -136,7 +151,7 @@
                     android:id="@+id/warning_feedback"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:background="@drawable/bg_panel"
                     android:orientation="vertical"
                     android:visibility="gone">

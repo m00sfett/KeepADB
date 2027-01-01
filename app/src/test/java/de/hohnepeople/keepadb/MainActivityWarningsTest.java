@@ -389,7 +389,7 @@ public class MainActivityWarningsTest {
     // ---- At most three -----------------------------------------------------------------------------
 
     @Test
-    public void withEveryConditionTrueThereAreNeverMoreThanThreeCards() {
+    public void aMissingGrantSilencesOnlyWhatDependsOnIt() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS,
                 android.Manifest.permission.POST_NOTIFICATIONS,
@@ -421,12 +421,12 @@ public class MainActivityWarningsTest {
     }
 
     @Test
-    public void warningHasAnIndependentDismissTarget() {
+    public void theWarningRowHasOneActionAndAnInfoControl() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
         MainActivity activity = open();
 
-        // #963: the row is icon, title, the one review action and the independent close target.
+        // #963: the row is icon, title, the one review action and the info control (#1466).
         android.view.ViewGroup card = (android.view.ViewGroup) activity.findViewById(R.id.warning_system);
         android.view.ViewGroup row = card.findViewById(R.id.warning_row);
         int buttons = 0;
@@ -434,12 +434,13 @@ public class MainActivityWarningsTest {
             if (row.getChildAt(i) instanceof android.widget.Button) buttons++;
         }
         assertEquals("one review action in the card row", 1, buttons);
-        assertEquals("icon, title, action, independent close target and the explanation", 5, row.getChildCount());
+        assertEquals("icon, title, action, info control and the explanation", 5, row.getChildCount());
         assertEquals(R.id.warning_details, row.getChildAt(4).getId());
         assertTrue("TalkBack still reaches the explanation inside the focusable row",
                 card.findViewById(R.id.home_warning_text).isFocusable());
-        assertTrue(card.findViewById(R.id.home_warning_dismiss).isClickable());
-        assertEquals(48, card.findViewById(R.id.home_warning_dismiss).getLayoutParams().width);
+        assertEquals(R.id.warning_info, row.getChildAt(3).getId());
+        assertTrue(card.findViewById(R.id.warning_info).isClickable());
+        assertEquals(48, card.findViewById(R.id.warning_info).getLayoutParams().width);
     }
 
     // ---- The status: state, reason, action (#957) ---------------------------------------------------

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_warning_hide">Ascunde</string>
+    <string name="home_warning_fixed_port_active_title">Port TCP fix necriptat deschis</string>
+    <string name="home_warning_network_unknown_title">Rețeaua curentă necunoscută</string>
+    <string name="home_warning_network_blocked_title">Rețeaua curentă blocată</string>
+    <string name="home_warning_force_end">Oprește</string>
+</resources>
