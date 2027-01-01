@@ -76,8 +76,6 @@ final class KeepADBDiagnosticsController {
                 .setOnClickListener(v -> shareDiagnostics());
         activity.findViewById(R.id.settings_issue_report)
                 .setOnClickListener(v -> showIssueReportDialog());
-        activity.findViewById(R.id.settings_general_feedback)
-                .setOnClickListener(v -> showIssueReportDialog(null, false, "suggestion", true));
     }
 
     /** Call from {@code SettingsActivity#onCreate} with the incoming (possibly null) state. */
@@ -90,7 +88,7 @@ final class KeepADBDiagnosticsController {
         boolean includeDiagnostics = savedInstanceState.getBoolean(
                 STATE_ISSUE_REPORT_DIAGNOSTICS, false);
         showIssueReportDialog(draftBody, includeDiagnostics,
-                savedInstanceState.getString(STATE_ISSUE_REPORT_TYPE, "bug"), false);
+                savedInstanceState.getString(STATE_ISSUE_REPORT_TYPE, "bug"));
     }
 
     /** Call from {@code SettingsActivity#onSaveInstanceState}. */
@@ -148,11 +146,12 @@ final class KeepADBDiagnosticsController {
         return position >= 0 && position < ISSUE_TYPES.length ? ISSUE_TYPES[position] : "other";
     }
 
-    private boolean copyDraft(String body) {
+    /** Copies a feedback text and says so; {@code false} after a visible failure. */
+    static boolean copyDraft(Activity activity, String label, String body) {
         try {
             ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
             if (clipboard == null) throw new IllegalStateException("Clipboard unavailable");
-            ClipData clip = ClipData.newPlainText(activity.getString(R.string.issue_report_title), body);
+            ClipData clip = ClipData.newPlainText(label, body);
             // Free text may contain private details: hide Android's clipboard preview.
             KeepADBClipboard.markSensitive(clip);
             clipboard.setPrimaryClip(clip);
@@ -167,11 +166,11 @@ final class KeepADBDiagnosticsController {
     }
 
     private void showIssueReportDialog() {
-        showIssueReportDialog(null, false, "bug", false);
+        showIssueReportDialog(null, false, "bug");
     }
 
     private void showIssueReportDialog(String draftBody, boolean includeDiagnostics,
-            String issueType, boolean generalFeedback) {
+            String issueType) {
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
         int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
@@ -230,7 +229,7 @@ final class KeepADBDiagnosticsController {
         previewScroll.addView(preview);
         content.addView(previewScroll);
 
-        String withoutDiagnostics = KeepADBIssueReporter.buildBody(activity, false, generalFeedback);
+        String withoutDiagnostics = KeepADBIssueReporter.buildBody(activity, false);
         final String[] diagnosticsSection = {null};
         String diagnosticsTitle = activity.getString(R.string.issue_report_diagnostics_section);
         preview.setText(withoutDiagnostics);
@@ -280,7 +279,10 @@ final class KeepADBDiagnosticsController {
                     preview.setText(KeepADBIssueReporter.removeDiagnosticsSection(
                             preview.getText().toString(), diagnosticsTitle));
                 }
-                if (!copyDraft(preview.getText().toString())) return;
+                if (!copyDraft(activity, activity.getString(R.string.issue_report_title),
+                        preview.getText().toString())) {
+                    return;
+                }
                 // Keep the editable draft available after returning, including browser failures.
                 intro.setText(R.string.feedback_draft_copied);
                 openWebLink.accept(KeepADBIssueReporter.buildFeedbackUrl(activity,
