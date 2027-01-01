@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Vad skulle göra KeepADB bättre för dig? En eller två meningar räcker.\n\n”Öppna feedbacksidan” kopierar din text och öppnar webbplatsen. Klistra in den där och skicka den själv. KeepADB lägger inte till några enhetsuppgifter.</string>
     <string name="feedback_idea_label">Din idé eller ditt meddelande</string>
     <string name="feedback_idea_share">Dela text</string>
+    <string name="feedback_mail_hint">”Skriv e-post” öppnar din e-postapp med den här texten. Du skickar den själv därifrån. Din e-postadress blir sedan synlig för utvecklaren.</string>
+    <string name="feedback_mail_button">Skriv e-post</string>
+    <string name="feedback_mail_no_app">Ingen e-postapp hittades. Din text finns kvar här. Du kan också skriva till %1$s.</string>
 </resources>

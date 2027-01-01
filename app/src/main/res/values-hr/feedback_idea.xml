@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Što bi KeepADB učinilo boljim za vas? Jedna ili dvije rečenice su dovoljne.\n\n„Otvori stranicu za povratne informacije“ kopira vaš tekst i otvara web-mjesto. Zalijepite ga tamo i sami ga pošaljete. KeepADB ne dodaje podatke o uređaju.</string>
     <string name="feedback_idea_label">Vaša ideja ili poruka</string>
     <string name="feedback_idea_share">Podijelite tekst</string>
+    <string name="feedback_mail_hint">„Napiši e-poštu“ otvara vašu aplikaciju e-pošte s ovim tekstom. Poslat ćete ga sami iz nje. Nakon toga vaša adresa e-pošte bit će vidljiva programeru.</string>
+    <string name="feedback_mail_button">Napiši e-poštu</string>
+    <string name="feedback_mail_no_app">Nije pronađena aplikacija e-pošte. Vaš tekst je i dalje ovdje. Možete pisati i na %1$s.</string>
 </resources>

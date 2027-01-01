@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Was würde KeepADB für dich besser machen? Ein oder zwei Sätze genügen.\n\n„Feedback-Seite öffnen“ kopiert deinen Text und öffnet die Website. Füge ihn dort ein und sende ihn selbst ab. KeepADB fügt keine Gerätedaten hinzu.</string>
     <string name="feedback_idea_label">Deine Idee oder Nachricht</string>
     <string name="feedback_idea_share">Text teilen</string>
+    <string name="feedback_mail_hint">„E-Mail schreiben“ öffnet deine E-Mail-App mit diesem Text. Dort sendest du ihn selbst ab. Deine E-Mail-Adresse ist danach für den Entwickler sichtbar.</string>
+    <string name="feedback_mail_button">E-Mail schreiben</string>
+    <string name="feedback_mail_no_app">Keine E-Mail-App gefunden. Dein Text ist noch da. Du kannst auch an %1$s schreiben.</string>
 </resources>

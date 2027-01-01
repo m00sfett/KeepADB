@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">কী হলে KeepADB আপনার জন্য আরও ভালো হতো? এক বা দুই বাক্যই যথেষ্ট।\n\n“মতামত পেজ খুলুন” আপনার লেখা কপি করে ওয়েবসাইট খোলে। সেখানে পেস্ট করে নিজেই পাঠান। KeepADB কোনো ডিভাইসের তথ্য যোগ করে না।</string>
     <string name="feedback_idea_label">আপনার ধারণা বা বার্তা</string>
     <string name="feedback_idea_share">লেখা শেয়ার করুন</string>
+    <string name="feedback_mail_hint">“ইমেল লিখুন” আপনার ইমেল অ্যাপ এই লেখা সহ খুলে দেয়। সেখান থেকে পাঠাবেন আপনি নিজে। এরপর আপনার ইমেল ঠিকানা ডেভেলপারের কাছে দৃশ্যমান থাকবে।</string>
+    <string name="feedback_mail_button">ইমেল লিখুন</string>
+    <string name="feedback_mail_no_app">কোনো ইমেল অ্যাপ পাওয়া যায়নি। আপনার লেখা এখনও এখানেই আছে। আপনি চাইলে %1$s ঠিকানায়ও লিখতে পারেন।</string>
 </resources>

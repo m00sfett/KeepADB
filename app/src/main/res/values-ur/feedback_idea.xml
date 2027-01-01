@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">KeepADB آپ کے لیے کیسے بہتر ہو سکتا ہے؟ ایک یا دو جملے کافی ہیں۔\n\n“تاثرات کا صفحہ کھولیں” آپ کا متن کاپی کرتا ہے اور ویب سائٹ کھولتا ہے۔ اسے وہاں پیسٹ کریں اور خود فارم جمع کریں۔ KeepADB ڈیوائس کی تفصیلات شامل نہیں کرتا۔</string>
     <string name="feedback_idea_label">آپ کا خیال یا پیغام</string>
     <string name="feedback_idea_share">متن شیئر کریں</string>
+    <string name="feedback_mail_hint">“ای میل لکھیں” آپ کی ای میل ایپ اس متن کے ساتھ کھولتا ہے۔ آپ اسے وہاں خود بھیجتے ہیں۔ اس کے بعد آپ کا ای میل پتا ڈیویلپر کو نظر آئے گا۔</string>
+    <string name="feedback_mail_button">ای میل لکھیں</string>
+    <string name="feedback_mail_no_app">کوئی ای میل ایپ نہیں ملی۔ آپ کا متن ابھی بھی یہاں موجود ہے۔ آپ %1$s پر بھی ای میل لکھ سکتے ہیں۔</string>
 </resources>

@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Co sprawiłoby, że KeepADB byłby dla ciebie lepszy? Wystarczy jedno lub dwa zdania.\n\n„Otwórz stronę opinii” kopiuje twój tekst i otwiera stronę internetową. Wklej go tam i wyślij samodzielnie. KeepADB nie dodaje szczegółów o urządzeniu.</string>
     <string name="feedback_idea_label">Twój pomysł lub wiadomość</string>
     <string name="feedback_idea_share">Udostępnij tekst</string>
+    <string name="feedback_mail_hint">„Napisz e-mail” otwiera aplikację poczty z tym tekstem. Wysyłasz go tam samodzielnie. Twój adres e-mail będzie wtedy widoczny dla programisty.</string>
+    <string name="feedback_mail_button">Napisz e-mail</string>
+    <string name="feedback_mail_no_app">Nie znaleziono aplikacji poczty. Twój tekst nadal tu jest. Możesz też napisać na adres %1$s.</string>
 </resources>

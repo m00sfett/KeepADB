@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Ano ang magpapaganda sa KeepADB para sa iyo? Sapat na ang isa o dalawang pangungusap.\n\nKinokopya ng “Buksan ang page ng feedback” ang iyong teksto at binubuksan ang website. I-paste ito roon at ikaw mismo ang magpadala. Hindi nagdaragdag ng detalye ng device ang KeepADB.</string>
     <string name="feedback_idea_label">Ang iyong ideya o mensahe</string>
     <string name="feedback_idea_share">Magbahagi ng teksto</string>
+    <string name="feedback_mail_hint">“Sumulat ng email” ang magbubukas ng email app mo kasama ang tekstong ito. Ikaw mismo ang magpapadala nito doon. Makikita na ng developer ang email address mo pagkatapos.</string>
+    <string name="feedback_mail_button">Sumulat ng email</string>
+    <string name="feedback_mail_no_app">Walang nahanap na email app. Nandiyan pa rin ang teksto mo. Puwede ka ring sumulat sa %1$s.</string>
 </resources>
