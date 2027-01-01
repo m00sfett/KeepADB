@@ -50,7 +50,7 @@ final class SettingsNavigation {
             return entry.anchorId;
         }
 
-        default void restoreSearchSelection() {}
+        default void restoreListState(String sourceRow) {}
 
         /** Carries view state needed by another screen, without changing settings. */
         default void prepareExternalIntent(Intent intent) {}
@@ -86,6 +86,7 @@ final class SettingsNavigation {
     /** The entry to show, until the page was laid out and it was. */
     private static final String TARGET = "target";
     private static final String SCROLL = "scroll";
+    private static final String SOURCE_ROW = "source_row";
     private static final String FOCUS = "focus";
     private static final String FOCUS_VISIBLE = "focus_visible";
     /** The control nearest to the upper edge and its distance: survives a different line wrap. */
@@ -191,6 +192,12 @@ final class SettingsNavigation {
         }
         if (!places.isEmpty()) {
             capture(from);
+            if (from != null && from.getTag() instanceof String) {
+                String tag = (String) from.getTag();
+                if (tag.startsWith("topic:") || tag.startsWith("search:")) {
+                    current().putString(SOURCE_ROW, tag);
+                }
+            }
             if (topicId.equals(current().getString(TOPIC))) {
                 if (entry == null) return;
                 current().putString(TARGET, id);
@@ -260,7 +267,7 @@ final class SettingsNavigation {
             if (target == null) {
                 restore(scroller, place);
                 // Only after the compact detail has restored its own position and focus.
-                host.restoreSearchSelection();
+                host.restoreListState(place.getString(SOURCE_ROW));
             } else {
                 reveal(scroller, place, target);
             }

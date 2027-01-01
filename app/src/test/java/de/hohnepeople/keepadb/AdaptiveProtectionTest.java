@@ -78,6 +78,7 @@ public class AdaptiveProtectionTest {
         org.robolectric.android.controller.ActivityController<ProtectionActivity> first =
                 Robolectric.buildActivity(ProtectionActivity.class).setup();
         ((EditText) first.get().findViewById(R.id.settings_search_field)).setText("timer");
+        ((EditText) first.get().findViewById(R.id.settings_search_field)).setSelection(1, 4);
         android.os.Bundle wide = new android.os.Bundle();
         first.pause().saveInstanceState(wide).stop().destroy();
         org.robolectric.RuntimeEnvironment.setQualifiers("w360dp-h800dp");
@@ -89,6 +90,10 @@ public class AdaptiveProtectionTest {
         org.robolectric.RuntimeEnvironment.setQualifiers("w1000dp-h800dp");
         ProtectionActivity restored = Robolectric.buildActivity(ProtectionActivity.class).setup(narrow).get();
         assertEquals("timer", ((EditText) restored.findViewById(R.id.settings_search_field)).getText().toString());
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        EditText field = restored.findViewById(R.id.settings_search_field);
+        assertEquals(1, field.getSelectionStart());
+        assertEquals(4, field.getSelectionEnd());
     }
 
     @Test public void returningToSettingsReusesCallerAndCarriesQuery() {

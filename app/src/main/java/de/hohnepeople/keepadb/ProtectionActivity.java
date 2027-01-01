@@ -53,6 +53,8 @@ public class ProtectionActivity extends Activity {
     private final Map<Catalog.Topic, KeepADBValueRow> topicRows = new LinkedHashMap<>();
     private KeepADBSettingsSearch topicSearch;
     private ScrollView topicScroll;
+    private static final String STATE_LIST_SELECTION = "protection_list_selection";
+    private int[] listSelection;
     private String listQuery = "";
     private String listFocus;
     private int listScroll;
@@ -94,6 +96,7 @@ public class ProtectionActivity extends Activity {
         setContentView(R.layout.activity_protection);
         scrollView = findViewById(R.id.protection_scroll);
         if (savedInstanceState != null) {
+            listSelection = savedInstanceState.getIntArray(STATE_LIST_SELECTION);
             listQuery = savedInstanceState.getString(STATE_LIST_QUERY, "");
             listScroll = savedInstanceState.getInt(STATE_LIST_SCROLL);
             listFocus = savedInstanceState.getString(STATE_LIST_FOCUS);
@@ -171,6 +174,7 @@ public class ProtectionActivity extends Activity {
         super.onSaveInstanceState(outState);
         if (topicSearch != null) {
             EditText field = topicSearch.findViewById(R.id.settings_search_field);
+            listSelection = new int[]{field.getSelectionStart(), field.getSelectionEnd()};
             listQuery = field.getText().toString();
             listScroll = topicScroll.getScrollY();
             View focus = topicScroll.findFocus();
@@ -181,6 +185,7 @@ public class ProtectionActivity extends Activity {
         if (focused != null && focused.getParent() == findViewById(R.id.protection_level_options)) {
             outState.putInt(STATE_LEVEL_FOCUS, focused.getId());
         }
+        outState.putIntArray(STATE_LIST_SELECTION, listSelection);
         outState.putString(STATE_LIST_QUERY, listQuery);
         outState.putInt(STATE_LIST_SCROLL, listScroll);
         outState.putString(STATE_LIST_FOCUS, listFocus);
@@ -257,6 +262,10 @@ public class ProtectionActivity extends Activity {
             View focus = "field".equals(listFocus) ? field
                     : listFocus == null ? null : topicScroll.findViewWithTag(listFocus);
             if (focus != null) focus.requestFocus();
+            if (listSelection != null && listSelection[0] >= 0 && listSelection[1] >= 0) {
+                field.setSelection(Math.min(field.length(), listSelection[0]),
+                        Math.min(field.length(), listSelection[1]));
+            }
         });
         return columns;
     }

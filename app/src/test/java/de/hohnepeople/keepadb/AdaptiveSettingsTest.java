@@ -77,4 +77,53 @@ public class AdaptiveSettingsTest {
         assertTrue("Actual focus " + field.getRootView().findFocus(), field.isFocused());
         assertEquals(View.GONE, restored.findViewById(R.id.settings_overview).getVisibility());
     }
+
+    @Test public void backRestoresRowUsedBesideAnOpenDetail() {
+        SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        activity.openTopic("appearance");
+        ShadowLooper.idleMainLooper();
+        View row = activity.topicRow("timer");
+        row.performClick();
+        ShadowLooper.idleMainLooper();
+        activity.onBackPressed();
+        ShadowLooper.idleMainLooper();
+        assertEquals("appearance", activity.currentTopic());
+        assertTrue(row.isFocused());
+    }
+
+    @Test public void wideListKeepsTopicFocus() { roundTrip("topic:timer"); }
+
+    @Test public void wideListKeepsSearchResultFocus() { roundTrip("search:timer.default_duration"); }
+
+    @Test public void wideListKeepsIndependentScroll() { roundTrip(null); }
+
+    private void roundTrip(String tag) {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().openTopic("diagnostics");
+        ShadowLooper.idleMainLooper();
+        View overview = controller.get().findViewById(R.id.settings_overview);
+        if (tag != null) {
+            if (tag.startsWith("search:")) {
+                ((EditText) overview.findViewById(R.id.settings_search_field)).setText("timer");
+            }
+            assertTrue(overview.findViewWithTag(tag).requestFocusFromTouch());
+        } else {
+            ((View) overview.getParent()).scrollTo(0, 100);
+            assertEquals(100, ((View) overview.getParent()).getScrollY());
+        }
+        for (String size : new String[]{"w360dp-h800dp", "w1000dp-h800dp"}) {
+            Bundle state = new Bundle();
+            controller.pause().saveInstanceState(state).stop().destroy();
+            RuntimeEnvironment.setQualifiers(size);
+            controller = Robolectric.buildActivity(SettingsActivity.class).setup(state);
+            ShadowLooper.idleMainLooper();
+            overview = controller.get().findViewById(R.id.settings_overview);
+            if (size.startsWith("w360")) {
+                if (overview.findFocus() != null) overview.findFocus().clearFocus();
+                controller.get().scroller().scrollTo(0, 0);
+            }
+        }
+        if (tag != null) assertTrue(overview.findViewWithTag(tag).isFocused());
+        else assertEquals(100, ((View) overview.getParent()).getScrollY());
+    }
 }

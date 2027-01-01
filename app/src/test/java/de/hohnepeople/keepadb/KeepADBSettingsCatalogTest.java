@@ -602,6 +602,10 @@ public class KeepADBSettingsCatalogTest {
         PART_OF.put("settings_reset_key_delete", "connection.reset_key");
         PART_OF.put("settings_website_link", "help.about");
         PART_OF.put("settings_automation_guide_access_link", "automation.guide");
+        PART_OF.put("protection_level_balanced", "protection.level");
+        PART_OF.put("protection_level_maximum", "protection.level");
+        PART_OF.put("protection_level_legacy_all", "protection.level");
+        PART_OF.put("protection_level_legacy_names", "protection.level");
         PART_OF.put("network_status_action", "protection.current_network");
         PART_OF.put("network_status_decide", "protection.current_network");
         PART_OF.put("network_networks_row", "protection.networks");

@@ -77,7 +77,11 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private ScrollView scrollView;
     private ScrollView detailScroll;
     private static final String STATE_SEARCH_SELECTION = "settings_search_selection";
+    private static final String STATE_LIST_ROW = "settings_list_row";
+    private static final String STATE_LIST_SCROLL = "settings_list_scroll";
     private int[] pendingSearchSelection;
+    private String pendingListRow;
+    private int pendingListScroll = -1;
     private TextView title;
     private View overview;
     private View permissionPanel;
@@ -126,6 +130,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         if (savedInstanceState == null) applyListQuery(getIntent());
         navigation.start(savedInstanceState);
         if (savedInstanceState != null) {
+            pendingListRow = savedInstanceState.getString(STATE_LIST_ROW);
+            pendingListScroll = savedInstanceState.getInt(STATE_LIST_SCROLL, -1);
             pendingSearchSelection = savedInstanceState.getIntArray(STATE_SEARCH_SELECTION);
         }
         useUp(getIntent());
@@ -196,8 +202,19 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
 
     // Keep an active search across a compact detail where its editor is temporarily hidden.
     @Override
-    public void restoreSearchSelection() {
-        if (pendingSearchSelection == null || !overview.isShown() || isDestroyed()) return;
+    public void restoreListState(String sourceRow) {
+        if (!overview.isShown() || isDestroyed()) return;
+        if (pendingListScroll >= 0) {
+            scrollView.scrollTo(0, pendingListScroll);
+            pendingListScroll = -1;
+        }
+        String row = pendingListRow != null ? pendingListRow : sourceRow;
+        pendingListRow = null;
+        if (row != null && pendingSearchSelection == null) {
+            View target = overview.findViewWithTag(row);
+            if (target != null && target.isShown()) target.requestFocusFromTouch();
+        }
+        if (pendingSearchSelection == null) return;
         EditText field = search.findViewById(R.id.settings_search_field);
         int[] range = pendingSearchSelection;
         pendingSearchSelection = null;
@@ -209,6 +226,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        pendingListRow = null;
         pendingSearchSelection = null;
     }
 
@@ -350,6 +368,16 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         navigation.save(outState);
+        if (overview.isShown()) {
+            outState.putInt(STATE_LIST_SCROLL, scrollView.getScrollY());
+            View row = overview.findFocus();
+            if (row != null && row.getTag() instanceof String) {
+                outState.putString(STATE_LIST_ROW, (String) row.getTag());
+            }
+        } else {
+            outState.putInt(STATE_LIST_SCROLL, pendingListScroll);
+            outState.putString(STATE_LIST_ROW, pendingListRow);
+        }
         EditText field = search.findViewById(R.id.settings_search_field);
         if (field.isShown() && field.isFocused() && field.getSelectionStart() >= 0
                 && field.getSelectionEnd() >= 0) {

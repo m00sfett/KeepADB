@@ -154,7 +154,9 @@ public class SubPageContentWidthTest {
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         measureAndLayout(settings, 1024, 768);
         ScrollView settingsScroll = settings.findViewById(R.id.settings_scroll_view);
-        View settingsColumn = settingsScroll.getChildAt(0);
+        View settingsColumn = settings.findViewById(R.id.settings_columns);
+        assertEquals(settingsColumn, settingsScroll.getParent());
+        assertEquals(settingsScroll.getWidth(), ((View) settings.findViewById(R.id.settings_pages).getParent()).getWidth());
         assertTrue(settingsColumn instanceof KeepADBContentColumnLayout);
         // The settings overview and details share the available width on a tablet.
         assertEquals(width1024Px, settingsColumn.getMeasuredWidth());
