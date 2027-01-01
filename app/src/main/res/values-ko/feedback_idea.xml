@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">KeepADB를 어떻게 하면 더 좋게 만들 수 있을까요? 한두 문장이면 충분합니다.\n\n“피드백 페이지 열기”을 누르면 텍스트가 복사되고 웹사이트가 열립니다. 그곳에 붙여 넣고 직접 보내 주세요. KeepADB는 기기 정보를 추가하지 않습니다.</string>
     <string name="feedback_idea_label">아이디어 또는 메시지</string>
     <string name="feedback_idea_share">텍스트 공유</string>
+    <string name="feedback_mail_hint">“이메일 쓰기”를 누르면 이 텍스트가 담긴 이메일 앱이 열립니다. 보내기는 직접 해 주세요. 그 뒤 이메일 주소가 개발자에게 보이게 됩니다.</string>
+    <string name="feedback_mail_button">이메일 쓰기</string>
+    <string name="feedback_mail_no_app">이메일 앱을 찾을 수 없습니다. 입력한 내용은 그대로 남아 있습니다. %1$s 주소로 직접 메일을 보낼 수도 있습니다.</string>
 </resources>

@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Apakah yang boleh menjadikan KeepADB lebih baik? Satu atau dua ayat sudah memadai.\n\n“Buka halaman maklum balas” menyalin teks itu dan membuka laman web. Tampalkannya di sana, kemudian hantar sendiri. KeepADB tidak menambah butiran peranti.</string>
     <string name="feedback_idea_label">Idea atau mesej</string>
     <string name="feedback_idea_share">Kongsi teks</string>
+    <string name="feedback_mail_hint">“Tulis e-mel” membuka aplikasi e-mel anda dengan teks ini. Anda sendiri yang menghantarnya dari sana. Alamat e-mel anda kemudian akan kelihatan kepada pembangun.</string>
+    <string name="feedback_mail_button">Tulis e-mel</string>
+    <string name="feedback_mail_no_app">Tiada aplikasi e-mel ditemui. Teks anda masih ada di sini. Anda juga boleh menulis kepada %1$s.</string>
 </resources>

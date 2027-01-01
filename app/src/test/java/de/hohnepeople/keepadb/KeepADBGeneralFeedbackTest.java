@@ -101,10 +101,12 @@ public class KeepADBGeneralFeedbackTest {
             field(dialog).setText(blank);
             assertFalse(open.isEnabled());
             assertFalse(share.isEnabled());
+            assertFalse(mail(dialog).isEnabled());
         }
         field(dialog).setText(IDEA);
         assertTrue(open.isEnabled());
         assertTrue(share.isEnabled());
+        assertTrue(mail(dialog).isEnabled());
         field(dialog).setText("");
         assertFalse(open.isEnabled());
         assertFalse(share.isEnabled());
@@ -208,6 +210,144 @@ public class KeepADBGeneralFeedbackTest {
     }
 
     @Test
+    public void mailingOpensAnAddressedDraftWithOnlyTheUsersWordsAndCanBeRepeated() {
+        AlertDialog dialog = openIdea();
+        // The second round stands for a user who cancelled the email and edited the text.
+        for (String idea : new String[] {IDEA, "1 + 1 = 100 % #sure"}) {
+            field(dialog).setText(idea);
+            mail(dialog).performClick();
+
+            Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+            assertEquals("Only email apps, no chooser", Intent.ACTION_SENDTO, opened.getAction());
+            assertNull(opened.getExtras());
+            assertEquals("mailto:feedback@roteson.de?subject="
+                    + Uri.encode(text(R.string.app_name) + ": " + text(R.string.feedback_idea_title))
+                    + "&body=" + Uri.encode(idea.replace("\n", "\r\n")), opened.getDataString());
+            assertNull("One tap opens one draft", shadowOf(controller.get()).getNextStartedActivity());
+            assertFalse(clipboard().hasPrimaryClip());
+            assertTrue(dialog.isShowing());
+            assertEquals(idea, field(dialog).getText().toString());
+        }
+    }
+
+    @Test
+    public void everyLineBreakOfTheMailBodyIsCrLf() {
+        AlertDialog dialog = openIdea();
+        field(dialog).setText("a\nb\r\nc\rd\n\ne");
+        mail(dialog).performClick();
+        String uri = shadowOf(controller.get()).getNextStartedActivity().getDataString();
+        assertEquals("a%0D%0Ab%0D%0Ac%0D%0Ad%0D%0A%0D%0Ae",
+                uri.substring(uri.indexOf("&body=") + "&body=".length()));
+    }
+
+    @Test
+    public void aLongIdeaReachesTheMailAppInFullWithoutTheClipboard() {
+        // 30,000 letters fit the address; a CJK character needs nine characters there.
+        AlertDialog dialog = openIdea();
+        field(dialog).setText("a".repeat(30_000));
+        mail(dialog).performClick();
+        assertTrue(shadowOf(controller.get()).getNextStartedActivity().getDataString()
+                .endsWith("&body=" + "a".repeat(30_000)));
+
+        for (String big : new String[] {"a".repeat(70_000), "\u6f22".repeat(20_000),
+                "\u6f22\n".repeat(60_000), "b".repeat(128 * 1024)}) {
+            field(dialog).setText(big);
+            mail(dialog).performClick();
+            Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+            assertEquals(Intent.ACTION_SENDTO, opened.getAction());
+            assertEquals("mailto:feedback@roteson.de", opened.getDataString());
+            assertEquals(text(R.string.app_name) + ": " + text(R.string.feedback_idea_title),
+                    opened.getStringExtra(Intent.EXTRA_SUBJECT));
+            assertEquals(big, opened.getStringExtra(Intent.EXTRA_TEXT));
+            assertFalse(clipboard().hasPrimaryClip());
+            assertFalse(shown(dialog, text(R.string.feedback_draft_copied)));
+            assertFalse(shown(dialog, text(R.string.webhook_copy_done)));
+            assertEquals(big, field(dialog).getText().toString());
+        }
+    }
+
+    @Test
+    @Config(sdk = {31, 34})
+    public void anExtremeIdeaIsCopiedInFullWithoutTheWebsiteInstruction() {
+        String huge = "a".repeat(128 * 1024 + 1);
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(huge);
+        mail(dialog).performClick();
+        Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+        assertEquals("mailto:feedback@roteson.de?subject=" + Uri.encode(
+                text(R.string.app_name) + ": " + text(R.string.feedback_idea_title)),
+                opened.getDataString());
+        assertNull(opened.getExtras());
+        assertEquals(huge, clipboard().getPrimaryClip().getItemAt(0).getText().toString());
+        assertTrue(clipboard().getPrimaryClip().getDescription().getExtras()
+                .getBoolean("android.content.extra.IS_SENSITIVE"));
+        assertShown(dialog, text(R.string.webhook_copy_done));
+        assertFalse(shown(dialog, text(R.string.feedback_draft_copied)));
+        assertFalse(text(R.string.feedback_draft_copied)
+                .equals(ShadowToast.getTextOfLatestToast()));
+        assertEquals(huge, field(dialog).getText().toString());
+
+        field(dialog).setText(IDEA);
+        mail(dialog).performClick();
+        assertFalse("An old message does not stay", shown(dialog, text(R.string.webhook_copy_done)));
+    }
+
+    @Test
+    @Config(shadows = SettingsIssueReportDialogTest.BrokenClipboard.class)
+    public void anExtremeIdeaThatCannotBeCopiedOpensNothingAndStays() {
+        String huge = "a".repeat(128 * 1024 + 1);
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(huge);
+        mail(dialog).performClick();
+        assertNull(shadowOf(controller.get()).getNextStartedActivity());
+        assertShown(dialog, text(R.string.feedback_copy_failed));
+        assertEquals(huge, field(dialog).getText().toString());
+    }
+
+    /** Stands for a failed binder transaction, which Android reports as a RuntimeException. */
+    public static class FailingSettingsActivity extends SettingsActivity {
+        @Override
+        public void startActivity(Intent intent) {
+            throw new RuntimeException("Failure from system");
+        }
+    }
+
+    @Test
+    public void anUnexpectedStartFailureKeepsTheDialogAndTheText() {
+        ActivityController<FailingSettingsActivity> failing =
+                Robolectric.buildActivity(FailingSettingsActivity.class).setup();
+        failing.get().openTopic("help");
+        failing.get().findViewById(R.id.settings_general_feedback).performClick();
+        ShadowLooper.idleMainLooper();
+        AlertDialog dialog = latest();
+        field(dialog).setText(IDEA);
+        mail(dialog).performClick();
+        assertShown(dialog, controller.get().getString(
+                R.string.feedback_mail_no_app, "feedback@roteson.de"));
+        assertEquals(IDEA, field(dialog).getText().toString());
+        failing.pause().stop().destroy();
+    }
+
+    @Test
+    public void aMissingMailAppNamesTheAddressAndKeepsTheText() {
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(IDEA);
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        String message = controller.get().getString(
+                R.string.feedback_mail_no_app, "feedback@roteson.de");
+        assertFalse(shown(dialog, message));
+        mail(dialog).performClick();
+        assertTrue(message.contains("feedback@roteson.de"));
+        TextView status = assertShown(dialog, message);
+        assertTrue("The address can be copied", status.isTextSelectable());
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, status.getAccessibilityLiveRegion());
+        assertEquals(View.TEXT_DIRECTION_LOCALE, status.getTextDirection());
+        assertNull("Android 12 cuts a toast after two lines", ShadowToast.getLatestToast());
+        assertTrue(dialog.isShowing());
+        assertEquals(IDEA, field(dialog).getText().toString());
+    }
+
+    @Test
     public void aMissingShareTargetKeepsTheDialogAndTheText() {
         AlertDialog dialog = openIdea();
         field(dialog).setText(IDEA);
@@ -265,6 +405,7 @@ public class KeepADBGeneralFeedbackTest {
                 text(R.string.feedback_idea_label).contentEquals(v.getText())
                         && field.getId() != View.NO_ID && v.getLabelFor() == field.getId()));
         assertTrue(field.getMinimumHeight() >= 48 * density);
+        assertTrue(mail(dialog).getMinHeight() >= 48 * density);
         for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL,
                 AlertDialog.BUTTON_NEGATIVE}) {
             assertTrue(dialog.getButton(which).getMinHeight() >= 48 * density);
@@ -318,6 +459,24 @@ public class KeepADBGeneralFeedbackTest {
 
     private static String title(AlertDialog dialog) {
         return shadowOf(dialog).getTitle().toString();
+    }
+
+    private static boolean shown(AlertDialog dialog, String message) {
+        return all(dialog, TextView.class).stream().anyMatch(v ->
+                v.getVisibility() == View.VISIBLE && message.contentEquals(v.getText()));
+    }
+
+    private static TextView assertShown(AlertDialog dialog, String message) {
+        assertTrue("Not shown in the dialog: " + message, shown(dialog, message));
+        assertTrue(dialog.isShowing());
+        return all(dialog, TextView.class).stream()
+                .filter(v -> message.contentEquals(v.getText())).findFirst().get();
+    }
+
+    private Button mail(AlertDialog dialog) {
+        return all(dialog, Button.class).stream()
+                .filter(b -> text(R.string.feedback_mail_button).contentEquals(b.getText()))
+                .findFirst().orElseThrow(() -> new AssertionError("No email button"));
     }
 
     private static EditText field(AlertDialog dialog) {

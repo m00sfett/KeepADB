@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Wat zou KeepADB voor jou beter maken? Eén of twee zinnen zijn genoeg.\n\n“Feedbackpagina openen” kopieert je tekst en opent de website. Plak hem daar en verstuur hem zelf. KeepADB voegt geen apparaatgegevens toe.</string>
     <string name="feedback_idea_label">Je idee of bericht</string>
     <string name="feedback_idea_share">Tekst delen</string>
+    <string name="feedback_mail_hint">“E-mail schrijven” opent je e-mailapp met deze tekst. Daar verstuur je hem zelf. Je e-mailadres is daarna zichtbaar voor de ontwikkelaar.</string>
+    <string name="feedback_mail_button">E-mail schrijven</string>
+    <string name="feedback_mail_no_app">Geen e-mailapp gevonden. Je tekst is nog steeds hier. Je kunt ook schrijven naar %1$s.</string>
 </resources>
