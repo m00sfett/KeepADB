@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">KeepADB’yi senin için daha iyi yapacak ne olurdu? Bir ya da iki cümle yeterli.\n\n“Geri bildirim sayfasını aç” metnini kopyalar ve web sitesini açar. Metni oraya yapıştır ve formu kendin gönder. KeepADB cihaz bilgisi eklemez.</string>
     <string name="feedback_idea_label">Fikrin veya mesajın</string>
     <string name="feedback_idea_share">Metni paylaş</string>
+    <string name="feedback_mail_hint">“E-posta yaz” bu metinle birlikte e-posta uygulamanı açar. Göndermeyi orada kendin yaparsın. E-posta adresin bundan sonra geliştiriciye görünür olur.</string>
+    <string name="feedback_mail_button">E-posta yaz</string>
+    <string name="feedback_mail_no_app">E-posta uygulaması bulunamadı. Metnin hâlâ burada. %1$s adresine de yazabilirsin.</string>
 </resources>

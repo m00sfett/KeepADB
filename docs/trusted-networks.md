@@ -8,10 +8,13 @@ on/off control.
 
 One model (#760) decides whether every automatic recovery is allowed: the service (observer and
 60-second check), recovery pulse, and Keep-Alive switch all consult the same place.
-One exception from Android 17 on (#1197): a recovery pulse that already wrote "off" and is then
-interrupted (network change, Wi-Fi lost, trust withdrawn) puts back the "on" it found, without a
-new trust decision, because the system keeps that "on" across Wi-Fi changes anyway. The
-untrusted and open-network shutdown then judges the restored state.
+From Android 17 on (#1197), a recovery pulse that already wrote "off" and is then interrupted by a
+network change or a lost Wi-Fi puts back the "on" it found, because the system keeps that "on"
+across Wi-Fi changes anyway. This is no exception to the trust decision (#1458): on a Wi-Fi that
+allows no automatic recovery (untrusted, blocked, unreadable, or open with the rule below on)
+Wifi-ADB stays off, also while "Turn off on untrusted Wi-Fi" is off. Keep-Alive switches it on again
+on a trusted network. Without any Wi-Fi the "on" is put back, and the shutdown rules below judge
+the next Wi-Fi.
 The UI previously said “allowed” and “allowlist”; the policy means “trusted.” The wording was
 updated with the Wi-Fi networks list (#762).
 

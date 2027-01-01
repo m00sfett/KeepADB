@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Điều gì sẽ giúp KeepADB tốt hơn với bạn? Chỉ cần một hoặc hai câu.\n\n“Mở trang phản hồi” sẽ sao chép nội dung và mở trang web. Dán nội dung vào đó rồi tự gửi. KeepADB không thêm thông tin thiết bị.</string>
     <string name="feedback_idea_label">Ý tưởng hoặc tin nhắn</string>
     <string name="feedback_idea_share">Chia sẻ văn bản</string>
+    <string name="feedback_mail_hint">“Viết email” sẽ mở ứng dụng email của bạn với nội dung này. Bạn tự gửi từ đó. Sau đó, địa chỉ email của bạn sẽ hiển thị với nhà phát triển.</string>
+    <string name="feedback_mail_button">Viết email</string>
+    <string name="feedback_mail_no_app">Không tìm thấy ứng dụng email. Nội dung của bạn vẫn còn ở đây. Bạn cũng có thể viết email đến %1$s.</string>
 </resources>

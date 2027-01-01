@@ -101,7 +101,9 @@ it restarts Wifi-ADB by itself on networks the user confirmed with "Always allow
 (#1193, measured on the Android 17 emulator). The switch-off rules above still apply, but only while
 Keep-Alive runs, and the trust rule and blocked access points switch off only with "Turn off on
 untrusted Wi-Fi" on. Without Keep-Alive, a manual "on" stays on across reboots and comes back on every
-always-allowed network, where Android 11–16 turned it off. Use Keep-Alive's protection rules or the
+always-allowed network, where Android 11–16 turned it off. A recovery pulse that is interrupted after
+its "off" does not switch Wifi-ADB on again on a Wi-Fi that allows no automatic recovery, also with
+"Turn off on untrusted Wi-Fi" off (#1458). Use Keep-Alive's protection rules or the
 timer if Wifi-ADB should end when the phone leaves a network.
 The setting "Check Wi-Fi security of trusted access points" (#860, Android 12 and later; on for new
 installations since 1.17.0, beta-tested as 1.16.x; off for existing ones until switched on, #1139) compares the
@@ -563,6 +565,10 @@ Security fixes apply to the latest published version. There is no separate long-
 Please do not report a vulnerability through a public GitHub issue. Use the feedback form in
 Settings or [keepadb.roteson.de/feedback](https://keepadb.roteson.de/feedback), choose "Other", and
 start the message with "SECURITY". Do not post details publicly.
+
+"Write an email" in the app's feedback dialogs only opens a draft in your email app. KeepADB sends
+nothing itself. The draft contains the text shown in the dialog, and diagnostics only if you included
+them. An email shows your sender address to the developer.
 
 Include the KeepADB version, Android version/API level, reproduction steps, and relevant network
 conditions. Do not include a webhook URL, pairing key, or other credentials.

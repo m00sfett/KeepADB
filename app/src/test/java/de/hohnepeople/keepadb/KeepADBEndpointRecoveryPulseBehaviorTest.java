@@ -7,10 +7,16 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.wifi.SupplicantState;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -23,6 +29,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowNetwork;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowWifiInfo;
 
 /**
  * End-to-end behavior coverage for the endpoint-owned recovery guard (#347). #596 added the
@@ -32,6 +41,10 @@ import org.robolectric.shadows.ShadowLooper;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class KeepADBEndpointRecoveryPulseBehaviorTest {
+
+    private static final String HOME = "aa:bb:cc:00:00:01";
+    private static final String CAFE = "aa:bb:cc:00:00:02";
+    private static final String OFFICE = "aa:bb:cc:00:00:03";
 
     @Rule
     public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
@@ -321,7 +334,7 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
     /**
      * #1197: on Android 17 the system restarts Wifi-ADB on the next Wi-Fi while the setting is
      * on, so a pulse interrupted after its off write restores on instead of leaving Wifi-ADB off
-     * until a manual toggle -- whatever changed during the pause.
+     * until a manual toggle, unless the phone is now in an untrusted network (#1458).
      */
     @Test
     public void onAndroid17ANetworkChangeDuringThePulseStillRestores() {
@@ -333,10 +346,131 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         assertRestoredOnAndroid17(() -> KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false));
     }
 
+    /** #1458: the production guard fails for the trust itself; the restore must not skip it. */
     @Test
-    public void onAndroid17WithdrawnTrustDuringThePulseStillRestores() {
-        assertRestoredOnAndroid17(
-                () -> KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST));
+    public void onAndroid17WithdrawnTrustDuringThePulseStaysOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            assertEquals(Collections.singletonList(false), interruptedPulseWrites(
+                    () -> KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST)));
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    /**
+     * #1458 review: in a handover {@code onLost} of the old Wi-Fi comes first, and the tracker knows
+     * no Wi-Fi until the new one reports its capabilities, while {@link WifiManager} already names
+     * it. That gap is no lost Wi-Fi.
+     */
+    @Test
+    public void onAndroid17AHandoverToAnUntrustedWifiStaysOffBeforeItsCallback() {
+        List<Boolean> writes = handoverPulseWrites(wifiInfo("Cafe", CAFE, 7, SupplicantState.COMPLETED));
+
+        assertEquals(Collections.singletonList(false), writes);
+
+        // The pending callback arrives: still off, also with the shutdown setting off.
+        deliverWifi(ShadowNetwork.newInstance(101));
+        KeepADBUntrustedShutdown.evaluate(context, "network_callback");
+        ShadowLooper.idleMainLooper();
+        assertFalse(KeepADB.isEnabled(context));
+    }
+
+    /** Without location access Android masks the names and the network id, not the association. */
+    @Test
+    public void onAndroid17AHandoverToAMaskedWifiStaysOffBeforeItsCallback() {
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.COMPLETED)));
+    }
+
+    @Test
+    public void onAndroid17AHandoverToAMaskedAssociatedWifiStaysOff() {
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.ASSOCIATED)));
+    }
+
+    @Test
+    public void onAndroid17AHandoverDuringTheMaskedHandshakeStaysOff() {
+        assertEquals(Collections.singletonList(false),
+                handoverPulseWrites(maskedWifi(SupplicantState.FOUR_WAY_HANDSHAKE)));
+    }
+
+    /** Every state of a masked connection, so that a state added to neither side shows. */
+    @Test
+    public void aMaskedWifiCountsAsAssociatedFromTheAuthenticationOn() {
+        EnumSet<SupplicantState> associated = EnumSet.noneOf(SupplicantState.class);
+        for (SupplicantState state : SupplicantState.values()) {
+            shadowOf(context.getSystemService(WifiManager.class)).setConnectionInfo(maskedWifi(state));
+            if (KeepADBNetworkIdentity.isAssociated(context)) associated.add(state);
+        }
+        assertEquals(EnumSet.of(SupplicantState.AUTHENTICATING, SupplicantState.ASSOCIATING,
+                SupplicantState.ASSOCIATED, SupplicantState.FOUR_WAY_HANDSHAKE,
+                SupplicantState.GROUP_HANDSHAKE, SupplicantState.COMPLETED), associated);
+    }
+
+    @Test
+    public void onAndroid17AHandoverToATrustedWifiStillRestoresBeforeItsCallback() {
+        KeepADBTrustedNetwork.addBssid(context, OFFICE, "Office");
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(wifiInfo("Office", OFFICE, 7, SupplicantState.COMPLETED)));
+    }
+
+    /** #1197: with no association either, the Wi-Fi is really gone and "on" is put back. */
+    @Test
+    public void onAndroid17AWifiLossWithoutAnAssociationStillRestoresWithTheAllowlist() {
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(maskedWifi(SupplicantState.DISCONNECTED)));
+    }
+
+    /** Looking for a Wi-Fi is not joining one. */
+    @Test
+    public void onAndroid17AWifiLossFollowedByAScanStillRestoresWithTheAllowlist() {
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(maskedWifi(SupplicantState.SCANNING)));
+    }
+
+    /** A pulse on the trusted Home Wi-Fi, whose real loss callback arrives during the pause. */
+    private List<Boolean> handoverPulseWrites(WifiInfo next) {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(null);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, HOME, "Home");
+        WifiManager wifiManager = context.getSystemService(WifiManager.class);
+        shadowOf(wifiManager).setConnectionInfo(wifiInfo("Home", HOME, 5, SupplicantState.COMPLETED));
+        Network home = ShadowNetwork.newInstance(100);
+        deliverWifi(home);
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            return interruptedPulseWrites(() -> {
+                shadowOf(wifiManager).setConnectionInfo(next);
+                KeepADBNetwork.get(context).wifiCallbackForTesting().onLost(home);
+                KeepADB.noteNetworkChanged();
+                assertFalse("the tracker knows no Wi-Fi in the gap",
+                        KeepADBService.isWifiConnected(context));
+            });
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    private void deliverWifi(Network network) {
+        NetworkCapabilities capabilities = ShadowNetworkCapabilities.newInstance();
+        shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        KeepADBNetwork.get(context).wifiCallbackForTesting().onCapabilitiesChanged(network, capabilities);
+    }
+
+    /** What Android reports without location access. */
+    private static WifiInfo maskedWifi(SupplicantState state) {
+        return wifiInfo(null, KeepADBNetworkIdentity.REDACTED_BSSID, -1, state);
+    }
+
+    /** A null SSID reads as {@link WifiManager#UNKNOWN_SSID}, as on a device. */
+    private static WifiInfo wifiInfo(String ssid, String bssid, int networkId, SupplicantState state) {
+        WifiInfo info = ShadowWifiInfo.newInstance();
+        if (ssid != null) shadowOf(info).setSSID(ssid);
+        shadowOf(info).setBSSID(bssid);
+        shadowOf(info).setNetworkId(networkId);
+        shadowOf(info).setSupplicantState(state);
+        return info;
     }
 
     private void assertRestoredOnAndroid17(Runnable change) {

@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">什麼能讓 KeepADB 對你更有用？一兩句話就夠了。\n\n「開啟意見回饋頁面」會複製你的文字並開啟網站。請在那裡貼上，並由你自己送出。KeepADB 不會加入裝置資訊。</string>
     <string name="feedback_idea_label">你的想法或留言</string>
     <string name="feedback_idea_share">分享文字</string>
+    <string name="feedback_mail_hint">「寫電子郵件」會開啟你的電子郵件應用程式，並帶入這段文字。需要由你自己在那裡送出。之後，你的電子郵件地址會對開發者可見。</string>
+    <string name="feedback_mail_button">寫電子郵件</string>
+    <string name="feedback_mail_no_app">找不到電子郵件應用程式。你的文字仍保留在這裡。你也可以寫信到 %1$s。</string>
 </resources>

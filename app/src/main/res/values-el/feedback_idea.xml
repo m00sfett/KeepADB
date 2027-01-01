@@ -6,4 +6,7 @@
     <string name="feedback_idea_message">Τι θα έκανε το KeepADB καλύτερο για εσάς; Μία ή δύο προτάσεις αρκούν.\n\n«Άνοιγμα σελίδας σχολίων» αντιγράφει το κείμενό σας και ανοίγει τον ιστότοπο. Επικολλήστε το εκεί και στείλτε το μόνοι σας. Το KeepADB δεν προσθέτει στοιχεία συσκευής.</string>
     <string name="feedback_idea_label">Η ιδέα ή το μήνυμά σας</string>
     <string name="feedback_idea_share">Κοινοποίηση κειμένου</string>
+    <string name="feedback_mail_hint">«Σύνταξη email» ανοίγει την εφαρμογή email σας με αυτό το κείμενο. Το στέλνετε εσείς από εκεί. Η διεύθυνση email σας γίνεται τότε ορατή στον προγραμματιστή.</string>
+    <string name="feedback_mail_button">Σύνταξη email</string>
+    <string name="feedback_mail_no_app">Δεν βρέθηκε εφαρμογή email. Το κείμενό σας είναι ακόμη εδώ. Μπορείτε επίσης να γράψετε στο %1$s.</string>
 </resources>

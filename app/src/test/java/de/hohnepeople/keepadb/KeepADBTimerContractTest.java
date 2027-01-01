@@ -39,7 +39,7 @@ public class KeepADBTimerContractTest {
         EFFECTIVE_SITES.put("KeepADBSelfPairCleanup.java", 1);
         EFFECTIVE_SITES.put("KeepADBNetworkTrustPrompt.java", 1);
         EFFECTIVE_SITES.put("KeepADBService.java", 5);
-        EFFECTIVE_SITES.put("KeepADBUntrustedShutdown.java", 2);
+        EFFECTIVE_SITES.put("KeepADBUntrustedShutdown.java", 3);
         EFFECTIVE_SITES.put("BootReceiver.java", 1);
         EFFECTIVE_SITES.put("KeepADB.java", 1);
     }
