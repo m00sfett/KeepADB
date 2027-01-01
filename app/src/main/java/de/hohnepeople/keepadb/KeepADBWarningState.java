@@ -61,17 +61,31 @@ final class KeepADBWarningState {
             this.mutable = mutable; this.label = label;
         }
     }
+    /**
+     * #1466 (W-5): warnings read live, which can be neither dismissed nor muted. They are no
+     * {@link Reason}: older versions reject a stored state that names a reason they do not know.
+     */
+    enum Live {
+        FIXED_PORT_ACTIVE("fixed_port_active"),
+        NETWORK_UNKNOWN("network_unknown"),
+        NETWORK_BLOCKED("network_blocked");
+        /** Set while the running episode has been spoken. */
+        final String announcedKey;
+        Live(String id) { announcedKey = "live_announced_" + id; }
+    }
     static final class Snapshot {
         final Set<Reason> active;
         final Set<Reason> muted;
         final Set<Card> visible;
+        final Set<Live> live;
         final String forceEpisode;
         final Map<Reason, String> reasonEpisodes;
-        Snapshot(Set<Reason> active, Set<Reason> muted, Set<Card> visible, String episode,
-                Map<Reason, String> reasonEpisodes) {
+        Snapshot(Set<Reason> active, Set<Reason> muted, Set<Card> visible, Set<Live> live,
+                String episode, Map<Reason, String> reasonEpisodes) {
             this.active = Collections.unmodifiableSet(EnumSet.copyOf(active));
             this.muted = Collections.unmodifiableSet(EnumSet.copyOf(muted));
             this.visible = Collections.unmodifiableSet(EnumSet.copyOf(visible));
+            this.live = Collections.unmodifiableSet(EnumSet.copyOf(live));
             this.forceEpisode = episode;
             this.reasonEpisodes = Collections.unmodifiableMap(new EnumMap<>(reasonEpisodes));
         }
@@ -189,6 +203,7 @@ final class KeepADBWarningState {
                             .putString(FORCE_FINGERPRINT, fingerprint(raw)).commit();
                 }
             }
+            Set<Live> live = KeepADBHomeWarnings.live(context, active);
             Set<Card> visible = EnumSet.noneOf(Card.class);
             Map<Reason, String> reasonEpisodes = new EnumMap<>(Reason.class);
             for (Card card : Card.values()) {
@@ -215,6 +230,11 @@ final class KeepADBWarningState {
                 eligible.removeAll(muted);
                 if (!eligible.isEmpty() && !acknowledged.containsAll(eligible)) visible.add(card);
             }
+            // shortcut: moving between two unknown networks with no observation in between counts
+            // as one episode, until the state may hold a token of the network.
+            for (Live warning : Live.values()) {
+                if (!live.contains(warning)) state.remove(warning.announcedKey);
+            }
             if (!save(prefs, state)) {
                 // Failed storage must not hide a critical warning.
                 if (active.contains(Reason.SYSTEM_PERMISSION)) visible.add(Card.SYSTEM);
@@ -226,7 +246,7 @@ final class KeepADBWarningState {
             } else if (active.contains(Reason.NETWORK_IDENTITY_UNAVAILABLE)) {
                 visible.remove(Card.LIMITED);
             }
-            return new Snapshot(active, muted, visible, episode, reasonEpisodes);
+            return new Snapshot(active, muted, visible, live, episode, reasonEpisodes);
         }
     }
     static boolean dismiss(Context context, Card card, Snapshot shown) {
@@ -260,6 +280,7 @@ final class KeepADBWarningState {
     }
     /** Spoken while the stored state is unusable; its episodes are new at every read then. */
     private static final Set<Reason> SPOKEN_UNSTORED = EnumSet.noneOf(Reason.class);
+    private static final Set<Live> LIVE_SPOKEN_UNSTORED = EnumSet.noneOf(Live.class);
 
     /**
      * #1464: the reasons of a shown card whose episode no screen reader has spoken yet. They count
@@ -301,6 +322,20 @@ final class KeepADBWarningState {
             // apply(): this runs while Home draws. A lost write only repeats the announcement.
             if (!news.isEmpty()) prefs.edit().putString(KEY, state.toString()).apply();
             return news;
+        }
+    }
+    /** {@link #claimAnnouncement} for a live warning. */
+    static boolean claimAnnouncement(Context context, Live warning) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = prefs(context);
+            if (!prefs.contains(KEY) || !KeepADBHomeWarnings.live(context,
+                    KeepADBHomeWarnings.reasons(context)).contains(warning)) return false;
+            if (!writable(prefs)) return LIVE_SPOKEN_UNSTORED.add(warning);
+            JSONObject state = read(prefs);
+            if (state.optBoolean(warning.announcedKey)) return false;
+            put(state, warning.announcedKey, true);
+            prefs.edit().putString(KEY, state.toString()).apply();
+            return true;
         }
     }
     static boolean mute(Context context, Reason reason, boolean muted) {

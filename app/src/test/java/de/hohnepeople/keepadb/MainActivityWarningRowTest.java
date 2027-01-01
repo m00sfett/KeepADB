@@ -18,6 +18,8 @@ import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
 
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -226,17 +228,34 @@ public class MainActivityWarningRowTest {
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
                 .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
                 .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
-        for (String language : new String[] {"en", "de"}) assertFourCompactWarnings(language);
+        for (String language : new String[] {"en", "de"}) {
+            assertCompact(language, R.id.warning_system, R.id.force_warning_panel,
+                    R.id.warning_less_secure, R.id.warning_fixed_port);
+        }
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.endNow(context));
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        makeKeepAliveLimited();
+        connectToUnknownNetwork();
+        assertCompact("en", R.id.warning_fixed_port_active, R.id.warning_network, R.id.warning_limited);
     }
 
-    private void assertFourCompactWarnings(String language) {
-        KeepADBPreferences.setAppLanguage(context, language);
+    private void connectToUnknownNetwork() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setBssid("02:11:22:33:44:55").build());
+    }
+
+    private void assertCompact(String language, int... cards) {
+        org.robolectric.RuntimeEnvironment.setQualifiers("+" + language);
         MainActivity activity = start().get();
+        assertEquals(language, activity.getResources().getConfiguration().getLocales().get(0).getLanguage());
         float density = activity.getResources().getDisplayMetrics().density;
         StringBuilder heights = new StringBuilder(language).append(' ');
         boolean compact = true;
-        for (int id : new int[] {R.id.warning_system, R.id.force_warning_panel,
-                R.id.warning_less_secure, R.id.warning_fixed_port}) {
+        for (int id : cards) {
             View card = activity.findViewById(id);
             float height = card.getHeight() / density;
             heights.append(activity.getResources().getResourceEntryName(id)).append(' ').append(height)
@@ -649,6 +668,34 @@ public class MainActivityWarningRowTest {
         assertTrue(KeepADBForceMode.endNow(context));
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.UNLIMITED, true));
         assertEquals(1, openHome(R.id.force_warning_panel).size());
+    }
+
+    /** #1466 (W-5): the open fixed port and the current network follow the same rule. */
+    @Test
+    public void theLiveWarningsAreSpokenOncePerEpisodeAcrossProcesses() {
+        turnScreenReaderOn();
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectToUnknownNetwork();
+        ActivityController<MainActivity> controller = start();
+        controller.windowFocusChanged(true);
+        assertEquals(java.util.List.of("Unencrypted fixed port is open"),
+                spoken(controller.get(), R.id.warning_fixed_port_active));
+        assertEquals(java.util.List.of("Current network is unknown"),
+                spoken(controller.get(), R.id.warning_network));
+        controller.pause().resume();
+        assertEquals(1, spoken(controller.get(), R.id.warning_fixed_port_active).size());
+        assertEquals(1, spoken(controller.get(), R.id.warning_network).size());
+
+        startNewProcess();
+        assertEquals(java.util.List.of(), openHome(R.id.warning_fixed_port_active));
+        assertEquals(java.util.List.of(), spoken(controllers.get(0).get(), R.id.warning_network));
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        KeepADBWarningState.observe(context); // as after every change of the port
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        startNewProcess();
+        assertEquals(1, openHome(R.id.warning_fixed_port_active).size());
     }
 
     /** "Reset App" clears the stored data and ends the process. */

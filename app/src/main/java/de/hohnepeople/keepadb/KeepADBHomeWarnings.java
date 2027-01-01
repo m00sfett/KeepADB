@@ -104,6 +104,38 @@ final class KeepADBHomeWarnings {
         return result;
     }
 
+    /** #1466 (W-5): the live warnings beside the raw causes {@code active}. Never writes. */
+    static java.util.Set<KeepADBWarningState.Live> live(Context context,
+            java.util.Set<KeepADBWarningState.Reason> active) {
+        java.util.Set<KeepADBWarningState.Live> result = java.util.EnumSet.noneOf(
+                KeepADBWarningState.Live.class);
+        Context app = context.getApplicationContext();
+        if (KeepADBFixedPort.isActive(app)
+                && !active.contains(KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED)) {
+            result.add(KeepADBWarningState.Live.FIXED_PORT_ACTIVE);
+        }
+        // Trust matters while KeepADB may switch on here or Wifi-ADB already is on.
+        boolean inUse = KeepADBPreferences.isKeepAliveEnabled(context)
+                || Boolean.TRUE.equals(KeepADB.isEnabledOrNull(app, "get_state"));
+        if (active.contains(KeepADBWarningState.Reason.SYSTEM_PERMISSION) || !inUse
+                || !KeepADBService.isWifiConnected(context)) return result;
+        // Without the open-network rule: an open network can be unknown or blocked as well.
+        switch (KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(context)) {
+            case BLOCKED_ACCESS_POINT:
+            case BLOCKED_NAME:
+                result.add(KeepADBWarningState.Live.NETWORK_BLOCKED);
+                break;
+            case UNKNOWN_NETWORK:
+            case SECURITY_MISMATCH:
+                result.add(KeepADBWarningState.Live.NETWORK_UNKNOWN);
+                break;
+            default:
+                // Trusted, overridden by Force mode, or unreadable, which has its own warning.
+                break;
+        }
+        return result;
+    }
+
     /** The warnings that hold right now. */
     static KeepADBHomeWarnings evaluate(Context context) {
         // The same read that disables the main switch, so card and switch can never disagree.

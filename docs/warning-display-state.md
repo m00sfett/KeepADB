@@ -36,6 +36,14 @@ token per reason at most. It never affects what is shown, acknowledged or muted,
 creates `warnings_v1_state`, so the first-start checks see no new key. While the stored state is
 unusable, each reason is spoken once per process instead.
 
+Two rows of Home are no reasons (#1466): the open fixed TCP port and the current network being
+unknown or blocked (`KeepADBWarningState.Live`). `KeepADBHomeWarnings.live()` reads them at each
+observation. They can be neither muted nor dismissed and do not count in the header triangle. The
+network row needs a connected Wi-Fi and either Keep-Alive or Wifi-ADB switched on; a missing grant,
+an unreadable network and Force mode have their own warnings and silence it. The only thing stored
+is `live_announced_<id>`, set when a screen reader spoke the running episode and removed by the
+first observation without the cause. Older versions ignore it.
+
 The system-warning cause reads only the permission and the existing guarded Settings value. It
 does not query an endpoint monitor while holding the display monitor; endpoint callbacks that run
 synchronously on the UI thread may render warnings in turn.

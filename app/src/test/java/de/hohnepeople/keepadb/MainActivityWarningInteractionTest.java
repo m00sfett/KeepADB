@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.Switch;
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -394,6 +395,94 @@ public class MainActivityWarningInteractionTest {
             if (parent.getChildAt(i).getVisibility() == View.VISIBLE) ids.add(parent.getChildAt(i).getId());
         }
         return ids;
+    }
+    // ---- #1466 (W-5): the open fixed port and the current network ----
+
+    private static final String BSSID = "02:11:22:33:44:55";
+    private void connectToCafe() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setSsid("CafeWifi".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .setBssid(BSSID).build());
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+    }
+    private String title(MainActivity activity, int card) {
+        return ((android.widget.TextView) activity.findViewById(card)
+                .findViewById(R.id.home_warning_title)).getText().toString();
+    }
+    private Intent act(MainActivity activity, int card) {
+        activity.findViewById(card).findViewById(R.id.home_warning_action).performClick();
+        return shadowOf(activity).getNextStartedActivity();
+    }
+    private static String texts(View view) {
+        StringBuilder text = new StringBuilder().append(view.getContentDescription()).append('\n');
+        if (view instanceof android.widget.TextView) text.append(((android.widget.TextView) view).getText());
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                text.append(texts(((ViewGroup) view).getChildAt(i)));
+            }
+        }
+        return text.toString();
+    }
+    @Test public void theOpenFixedPortLeadsToItsSettingsAndOffersNoHide() {
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        ActivityController<MainActivity> controller = open();
+        MainActivity activity = controller.get();
+        assertTrue(visible(activity, R.id.warning_fixed_port_active));
+        assertEquals("Unencrypted fixed port is open", title(activity, R.id.warning_fixed_port_active));
+        Intent settings = act(activity, R.id.warning_fixed_port_active);
+        assertEquals(SettingsActivity.class.getName(), settings.getComponent().getClassName());
+        assertTrue(settings.getBooleanExtra(SettingsActivity.EXTRA_FOCUS_FIXED_PORT, false));
+
+        View card = activity.findViewById(R.id.warning_fixed_port_active);
+        card.findViewById(R.id.warning_info).performClick();
+        assertTrue(texts(card).contains("runs without encryption"));
+        assertEquals(View.GONE, card.findViewById(R.id.home_warning_dismiss).getVisibility());
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownFailed(5555,
+                FixedPortResult.Reason.NEEDS_REPAIR), true);
+        controller.pause().resume();
+        assertTrue(visible(activity, R.id.warning_fixed_port));
+        assertFalse(visible(activity, R.id.warning_fixed_port_active));
+    }
+    @Test public void theUnknownNetworkLeadsToTheDecisionOrTheProtectionPage() {
+        connectToCafe();
+        MainActivity activity = open().get();
+        assertEquals("Current network is unknown", title(activity, R.id.warning_network));
+        assertEquals("never asked: the dialog would say expired", ProtectionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+
+        KeepADBBlockedNetworkHistory.record(context, KeepADBNetworkIdentity.current(context),
+                System.currentTimeMillis());
+        assertEquals(NetworkDecisionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+    }
+    @Test public void theBlockedNetworkLeadsToTheProtectionPageAndOffersNoHide() {
+        connectToCafe();
+        assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+        MainActivity activity = open().get();
+        assertEquals("Current network is blocked", title(activity, R.id.warning_network));
+        assertEquals(ProtectionActivity.class.getName(),
+                act(activity, R.id.warning_network).getComponent().getClassName());
+        activity.findViewById(R.id.warning_network).findViewById(R.id.warning_row).performClick();
+        assertEquals(View.GONE, activity.findViewById(R.id.warning_network)
+                .findViewById(R.id.home_warning_dismiss).getVisibility());
+    }
+    @Test public void theNetworkRowNamesNoNetworkInPrivacyMode() {
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_PRIVACY_MODE_ENABLED, true).commit();
+        connectToCafe();
+        for (boolean blocked : new boolean[] {false, true}) {
+            if (blocked) assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+            MainActivity activity = open().get();
+            assertTrue(KeepADBPrivacy.isAppMasked(activity));
+            View card = activity.findViewById(R.id.warning_network);
+            assertEquals(View.VISIBLE, card.getVisibility());
+            card.findViewById(R.id.warning_row).performClick();
+            String texts = texts(card);
+            assertFalse(texts, texts.contains("CafeWifi") || texts.toLowerCase().contains(BSSID));
+        }
     }
     @Test public void operationalWarningsHaveNoTriangleAndMuteControlsHaveEightReasons() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);

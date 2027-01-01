@@ -14,9 +14,15 @@ import java.util.function.Supplier;
  * {@link KeepADBWarningState}.
  */
 final class HomeWarningSelection {
+    /** The rows of Home: one per card of {@link KeepADBWarningState}, by name, and the live ones. */
+    enum Row { SYSTEM, FORCE, LESS_SECURE, FIXED_PORT, FIXED_PORT_ACTIVE, NETWORK, PAUSED, LIMITED }
+
     /** One warning to draw. */
     static final class Item {
+        final Row row;
+        /** Exactly one of these two is set. */
         final KeepADBWarningState.Card card;
+        final KeepADBWarningState.Live live;
         final int title;
         /** The explanation; null for Force mode, whose card has its own texts and actions. */
         final String text;
@@ -25,27 +31,129 @@ final class HomeWarningSelection {
         final Supplier<Intent> target;
 
         private Item(KeepADBWarningState.Card card, String text, int action, Supplier<Intent> target) {
+            this(row(card), card, null, title(card), text, action, target);
+        }
+
+        private Item(Row row, KeepADBWarningState.Live live, int title, String text, int action,
+                Supplier<Intent> target) {
+            this(row, null, live, title, text, action, target);
+        }
+
+        private Item(Row row, KeepADBWarningState.Card card, KeepADBWarningState.Live live, int title,
+                String text, int action, Supplier<Intent> target) {
+            this.row = row;
             this.card = card;
-            this.title = title(card);
+            this.live = live;
+            this.title = title;
             this.text = text;
             this.action = action;
             this.target = target;
         }
     }
 
-    private HomeWarningSelection() {}
+    private final Context context;
+    private final KeepADBWarningState.Snapshot snapshot;
+    private final List<Item> items = new ArrayList<>();
+
+    private HomeWarningSelection(Context context, KeepADBWarningState.Snapshot snapshot) {
+        this.context = context;
+        this.snapshot = snapshot;
+    }
 
     /** The visible warnings of {@code snapshot}, in the order of Home (W-1). */
     static List<Item> of(Context context, KeepADBWarningState.Snapshot snapshot) {
-        List<Item> items = new ArrayList<>();
-        add(items, context, snapshot, KeepADBWarningState.Card.SYSTEM);
-        add(items, context, snapshot, KeepADBWarningState.Card.FORCE);
-        if (allWifi(snapshot)) add(items, context, snapshot, KeepADBWarningState.Card.LESS_SECURE);
-        add(items, context, snapshot, KeepADBWarningState.Card.FIXED_PORT);
-        add(items, context, snapshot, KeepADBWarningState.Card.PAUSED);
-        if (!allWifi(snapshot)) add(items, context, snapshot, KeepADBWarningState.Card.LESS_SECURE);
-        add(items, context, snapshot, KeepADBWarningState.Card.LIMITED);
-        return items;
+        HomeWarningSelection selection = new HomeWarningSelection(context, snapshot);
+        selection.choose();
+        return selection.items;
+    }
+
+    private void choose() {
+        addSystem();
+        if (shown(KeepADBWarningState.Card.FORCE)) {
+            items.add(new Item(KeepADBWarningState.Card.FORCE, null, 0, null));
+        }
+        if (allWifi(snapshot)) {
+            addReasons(KeepADBWarningState.Card.LESS_SECURE, R.string.home_warning_action_review);
+        }
+        addFixedPort();
+        addNetwork();
+        if (!allWifi(snapshot)) {
+            addReasons(KeepADBWarningState.Card.LESS_SECURE, R.string.home_warning_action_review);
+        }
+        addReasons(KeepADBWarningState.Card.LIMITED, R.string.home_warning_action_fix);
+    }
+
+    private boolean shown(KeepADBWarningState.Card card) {
+        return snapshot.visible.contains(card);
+    }
+
+    private void addSystem() {
+        if (!shown(KeepADBWarningState.Card.SYSTEM)) return;
+        items.add(new Item(KeepADBWarningState.Card.SYSTEM,
+                context.getString(R.string.home_warning_system_text), R.string.home_warning_action_guide,
+                () -> KeepADBHomeWarnings.systemIntent(context)));
+    }
+
+    private void addFixedPort() {
+        Supplier<Intent> settings = () -> KeepADBWarningState.reviewIntent(context,
+                KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED);
+        if (shown(KeepADBWarningState.Card.FIXED_PORT)) {
+            items.add(new Item(KeepADBWarningState.Card.FIXED_PORT,
+                    context.getString(R.string.fixed_port_teardown_failed_text,
+                            KeepADBFixedPort.activePort(context)),
+                    R.string.home_warning_action_review, settings));
+        }
+        if (snapshot.live.contains(KeepADBWarningState.Live.FIXED_PORT_ACTIVE)) {
+            items.add(new Item(Row.FIXED_PORT_ACTIVE, KeepADBWarningState.Live.FIXED_PORT_ACTIVE,
+                    R.string.home_warning_fixed_port_active_title,
+                    context.getString(R.string.fixed_port_warning),
+                    R.string.home_warning_action_review, settings));
+        }
+    }
+
+    /** The texts never name the network, so there is nothing to mask in privacy mode. */
+    private void addNetwork() {
+        if (snapshot.live.contains(KeepADBWarningState.Live.NETWORK_BLOCKED)) {
+            items.add(new Item(Row.NETWORK, KeepADBWarningState.Live.NETWORK_BLOCKED,
+                    R.string.home_warning_network_blocked_title,
+                    context.getString(R.string.network_cause_blocked),
+                    R.string.home_warning_action_review, this::networkIntent));
+        } else if (snapshot.live.contains(KeepADBWarningState.Live.NETWORK_UNKNOWN)) {
+            items.add(new Item(Row.NETWORK, KeepADBWarningState.Live.NETWORK_UNKNOWN,
+                    R.string.home_warning_network_unknown_title,
+                    context.getString(R.string.network_decision_text),
+                    R.string.networks_recent_decide, this::networkIntent));
+        }
+        if (shown(KeepADBWarningState.Card.PAUSED)) {
+            items.add(new Item(KeepADBWarningState.Card.PAUSED,
+                    context.getString(R.string.home_warning_paused_text), R.string.home_warning_action_fix,
+                    () -> KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(context)));
+        }
+    }
+
+    /**
+     * The open question about this access point, or the Protection page with the current
+     * connection: a blocked network is decided, and a question never asked would end in "expired".
+     */
+    private Intent networkIntent() {
+        String bssid = KeepADBNetworkIdentity.current(context).bssid;
+        return KeepADBNetworkDecision.resolve(context, bssid).status == KeepADBNetworkDecision.Status.PENDING
+                ? KeepADBNetworkTrustPrompt.decisionIntent(context, bssid)
+                : ProtectionActivity.intent(context);
+    }
+
+    /** A card that collects several reasons: it names each and leads to the first. */
+    private void addReasons(KeepADBWarningState.Card card, int action) {
+        if (!shown(card)) return;
+        List<String> labels = new ArrayList<>();
+        if (card == KeepADBWarningState.Card.LIMITED) {
+            labels.add(context.getString(R.string.home_warning_limited_text));
+        }
+        for (KeepADBWarningState.Reason reason : snapshot.reasons(card)) {
+            labels.add(context.getString(reason.label));
+        }
+        items.add(new Item(card, TextUtils.join("\n", labels), action,
+                () -> KeepADBWarningState.reviewIntent(context, snapshot.reasons(card).iterator().next())));
     }
 
     /** "All Wi-Fi" weighs as much as Force mode and lifts the card that collects it. */
@@ -54,34 +162,8 @@ final class HomeWarningSelection {
                 .contains(KeepADBWarningState.Reason.PROTECTION_ALL_WIFI);
     }
 
-    private static void add(List<Item> items, Context context, KeepADBWarningState.Snapshot snapshot,
-            KeepADBWarningState.Card card) {
-        if (snapshot.visible.contains(card)) items.add(item(context, snapshot, card));
-    }
-
-    private static Item item(Context context, KeepADBWarningState.Snapshot snapshot,
-            KeepADBWarningState.Card card) {
-        switch (card) {
-            case SYSTEM:
-                return new Item(card, context.getString(R.string.home_warning_system_text),
-                        R.string.home_warning_action_guide, () -> KeepADBHomeWarnings.systemIntent(context));
-            case FORCE:
-                return new Item(card, null, 0, null);
-            case FIXED_PORT:
-                return new Item(card, context.getString(R.string.fixed_port_teardown_failed_text,
-                        KeepADBFixedPort.activePort(context)), R.string.home_warning_action_review,
-                        () -> firstReview(context, snapshot, card));
-            case LESS_SECURE:
-                return new Item(card, reasonText(context, snapshot, card),
-                        R.string.home_warning_action_review, () -> firstReview(context, snapshot, card));
-            case PAUSED:
-                return new Item(card, context.getString(R.string.home_warning_paused_text),
-                        R.string.home_warning_action_fix,
-                        () -> KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(context));
-            default:
-                return new Item(card, reasonText(context, snapshot, card),
-                        R.string.home_warning_action_fix, () -> firstReview(context, snapshot, card));
-        }
+    static Row row(KeepADBWarningState.Card card) {
+        return Row.valueOf(card.name());
     }
 
     static int title(KeepADBWarningState.Card card) {
@@ -93,22 +175,5 @@ final class HomeWarningSelection {
             case PAUSED: return R.string.home_warning_paused_title;
             default: return R.string.home_warning_limited_title;
         }
-    }
-
-    private static Intent firstReview(Context context, KeepADBWarningState.Snapshot snapshot,
-            KeepADBWarningState.Card card) {
-        return KeepADBWarningState.reviewIntent(context, snapshot.reasons(card).iterator().next());
-    }
-
-    private static String reasonText(Context context, KeepADBWarningState.Snapshot snapshot,
-            KeepADBWarningState.Card card) {
-        List<String> labels = new ArrayList<>();
-        if (card == KeepADBWarningState.Card.LIMITED) {
-            labels.add(context.getString(R.string.home_warning_limited_text));
-        }
-        for (KeepADBWarningState.Reason reason : snapshot.reasons(card)) {
-            labels.add(context.getString(reason.label));
-        }
-        return TextUtils.join("\n", labels);
     }
 }

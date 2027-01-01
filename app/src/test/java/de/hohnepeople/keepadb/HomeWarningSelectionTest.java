@@ -7,6 +7,8 @@ import android.app.Application;
 import android.content.Context;
 import android.os.PowerManager;
 
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -76,11 +78,24 @@ public class HomeWarningSelectionTest {
         battery(false);
     }
 
+    private void portActive() {
+        KeepADBFixedPort.record(context, FixedPortResult.active(5555), false);
+        assertTrue(KeepADBFixedPort.isActive(context));
+    }
+
+    private void connectTo(String bssid) {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setSsid("CafeWifi".getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .setBssid(bssid).build());
+    }
+
     private String order() {
         List<String> names = new ArrayList<>();
         for (HomeWarningSelection.Item item
                 : HomeWarningSelection.of(context, KeepADBWarningState.observe(context))) {
-            names.add(item.card.name());
+            names.add(item.live == null ? item.row.name() : item.live.name());
         }
         return String.join(" ", names);
     }
@@ -114,10 +129,143 @@ public class HomeWarningSelectionTest {
     @Test public void anUnreadableNetworkComesBeforeTheRemainingReasons() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
-        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
-                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder().setBssid("").build());
+        connectTo("");
         cleartextWebhook();
         portMayBeOpen();
         assertEquals("FIXED_PORT PAUSED LESS_SECURE", order());
+    }
+
+    // ---- W-5: the two live rows ----
+
+    private static final String BSSID = "02:11:22:33:44:55";
+
+    @Test public void anOpenFixedPortIsShownUntilItClosesOrItsTeardownFails() {
+        portActive();
+        assertEquals("FIXED_PORT_ACTIVE", order());
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownFailed(5555,
+                FixedPortResult.Reason.NEEDS_REPAIR), true);
+        assertEquals("one row about the port", "FIXED_PORT", order());
+
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        assertEquals("", order());
+    }
+
+    @Test public void anUnknownNetworkIsShownWhileKeepAliveOrWifiAdbIsOn() {
+        connectTo(BSSID);
+        assertEquals("nothing is on, nothing to warn about", "", order());
+
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
+        assertEquals("NETWORK_UNKNOWN", order());
+
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(false));
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        assertEquals("NETWORK_UNKNOWN", order());
+
+        KeepADBTrustedNetwork.addBssid(context, BSSID, "Cafe");
+        assertEquals("", order());
+    }
+
+    @Test public void aBlockedNetworkIsShownAsBlockedAlsoUnderAllWifi() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectTo(BSSID);
+        assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+        assertEquals("NETWORK_BLOCKED", order());
+        allWifi();
+        assertEquals("LESS_SECURE NETWORK_BLOCKED", order());
+    }
+
+    @Test public void theNetworkRowNeverContradictsAnotherRow() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectTo(BSSID);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+        assertEquals("no Wi-Fi", "", order());
+
+        connectTo("");
+        assertEquals("only the unreadable network", "PAUSED", order());
+
+        connectTo(BSSID);
+        allWifi();
+        assertEquals("trusted by policy", "LESS_SECURE", order());
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+
+        force();
+        assertEquals("Force mode overrides trust", "FORCE", order());
+        assertTrue(KeepADBForceMode.endNow(context));
+
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertEquals("SYSTEM", order());
+    }
+
+    @Test public void theLiveRowsStandBetweenTheCriticalAndTheRemainingWarnings() {
+        limited();
+        cleartextWebhook();
+        portActive();
+        connectTo(BSSID);
+        assertEquals("FIXED_PORT_ACTIVE NETWORK_UNKNOWN LESS_SECURE LIMITED", order());
+    }
+
+    // ---- W-5: spoken once per episode ----
+
+    private boolean claim(KeepADBWarningState.Live warning) {
+        KeepADBWarningState.observe(context);
+        return KeepADBWarningState.claimAnnouncement(context, warning);
+    }
+
+    @Test public void aLiveWarningIsClaimedOncePerEpisode() {
+        KeepADBWarningState.Live port = KeepADBWarningState.Live.FIXED_PORT_ACTIVE;
+        assertFalse("not active", claim(port));
+        portActive();
+        assertTrue(claim(port));
+        assertFalse(claim(port));
+        // Closed and opened again while Home is closed; the app observes after every change.
+        KeepADBFixedPort.record(context, FixedPortResult.teardownOk(5555), true);
+        KeepADBWarningState.observe(context);
+        portActive();
+        assertTrue(claim(port));
+        assertFalse(claim(port));
+    }
+
+    @Test public void aQueuedLiveAnnouncementIsDroppedWhenTheCauseEnded() {
+        portActive();
+        KeepADBWarningState.observe(context);
+        KeepADBPreferences.prefs(context).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, false).commit();
+        assertFalse(KeepADBWarningState.claimAnnouncement(context,
+                KeepADBWarningState.Live.FIXED_PORT_ACTIVE));
+    }
+
+    @Test public void blockingTheUnknownNetworkIsNews() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectTo(BSSID);
+        assertTrue(claim(KeepADBWarningState.Live.NETWORK_UNKNOWN));
+        assertTrue(KeepADBNetworkBlocklist.blockBssid(context, BSSID));
+        assertTrue(claim(KeepADBWarningState.Live.NETWORK_BLOCKED));
+        assertFalse(claim(KeepADBWarningState.Live.NETWORK_BLOCKED));
+    }
+
+    @Test public void claimingNeverCreatesOrRepairsTheStoredState() {
+        KeepADBWarningState.Live port = KeepADBWarningState.Live.FIXED_PORT_ACTIVE;
+        portActive();
+        android.content.SharedPreferences prefs = KeepADBPreferences.prefs(context);
+        prefs.edit().remove(KeepADBWarningState.KEY).commit();
+        assertFalse("after a reset", KeepADBWarningState.claimAnnouncement(context, port));
+        assertFalse(prefs.contains(KeepADBWarningState.KEY));
+
+        prefs.edit().putString(KeepADBWarningState.KEY, "{\"schema\":2}").commit();
+        assertTrue("unusable state: once per process", claim(port));
+        assertFalse(claim(port));
+        assertEquals("{\"schema\":2}", prefs.getString(KeepADBWarningState.KEY, ""));
+    }
+
+    /** 1.18.0 reads the state after a downgrade only while it knows every stored reason. */
+    @Test public void theStoredStateNamesNoNewReason() throws Exception {
+        portActive();
+        assertTrue(claim(KeepADBWarningState.Live.FIXED_PORT_ACTIVE));
+        org.json.JSONObject state = new org.json.JSONObject(
+                KeepADBPreferences.prefs(context).getString(KeepADBWarningState.KEY, ""));
+        assertEquals(1, state.getInt("schema"));
+        assertTrue(state.getBoolean("live_announced_fixed_port_active"));
+        assertEquals(12, KeepADBWarningState.Reason.values().length);
     }
 }
