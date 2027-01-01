@@ -855,6 +855,27 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void serverWithoutWebhookOffersConfigurationButNoShortcut() {
+        shadowOf(context.getPackageManager()).setAutoRevokeWhitelisted(true);
+        open();
+        tap(SetupGoal.AUTOMATE);
+        answer(SetupGoal.Integration.SERVER);
+        assertTitle(R.string.purpose_preview_title);
+        assertNull(view("shortcut:webhook"));
+        assertFalse(((TextView) setup.findViewById(R.id.setup_shortcuts_after)).getText()
+                .toString().contains(text(HomeShortcut.WEBHOOK.titleRes)));
+        next().performClick();
+        assertFalse(HomeShortcuts.selected(context).contains(HomeShortcut.WEBHOOK));
+        String stored = KeepADBPreferences.getHomeShortcuts(context);
+        assertTrue(stored == null || !stored.contains("webhook"));
+        button(setup, HomeShortcut.WEBHOOK.titleRes).performClick();
+        Intent destination = shadowOf(setup).getNextStartedActivity();
+        assertEquals(SettingsActivity.class.getName(), destination.getComponent().getClassName());
+        assertEquals("webhook", destination.getStringExtra(SettingsActivity.EXTRA_ENTRY));
+        assertTrue(wifiAdb.writes.isEmpty());
+    }
+
+    @Test
     public void automateLeadsToTheChosenIntegrationAndStartsNothing() {
         shadowOf(context.getPackageManager()).setAutoRevokeWhitelisted(true);
         open();

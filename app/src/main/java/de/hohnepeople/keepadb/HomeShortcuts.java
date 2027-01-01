@@ -26,6 +26,9 @@ final class HomeShortcuts {
     static List<HomeShortcut> offered(Context context) {
         List<HomeShortcut> offered = new ArrayList<>(Arrays.asList(HomeShortcut.values()));
         if (TelevisionUi.isTelevision(context)) offered.remove(HomeShortcut.COPY_COMMAND);
+        if (!WebhookUrlCodec.isValid(KeepADBPreferences.getRegisterWebhookUrl(context))) {
+            offered.remove(HomeShortcut.WEBHOOK);
+        }
         return offered;
     }
 

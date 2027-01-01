@@ -356,7 +356,8 @@ final class SetupPages {
                 addGuide(activity, content);
                 break;
             case AUTOMATE:
-                HomeShortcut target = draft.shortcuts(activity).get(0);
+                HomeShortcut target = draft.integration == SetupGoal.Integration.SERVER
+                        ? HomeShortcut.WEBHOOK : HomeShortcut.AUTOMATION;
                 content.addView(OnboardingActionSteps.body(activity, text(R.string.purpose_next_automate)));
                 content.addView(OnboardingActionSteps.button(activity, text(target.titleRes), false,
                         v -> target.command(activity, host::showConnectHelp).run()));
