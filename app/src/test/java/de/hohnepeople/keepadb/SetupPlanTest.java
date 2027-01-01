@@ -345,11 +345,25 @@ public class SetupPlanTest {
     }
 
     @Test
+    public void setupGrantKeepsTheValidatedBaselineIfWifiChangesDuringTheWrite() {
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, true);
+        KeepADBNetworkIdentity validated = new KeepADBNetworkIdentity(
+                HOME, KITCHEN, KeepADBNetworkSecurity.TIER_PERSONAL);
+        connectTo("Garden", GARDEN);
+
+        KeepADBTrustedNetwork.Entry entry = KeepADBReceiver.allowSetupAccessPoint(context, validated, HOME);
+        assertEquals(List.of(KITCHEN), trusted());
+        assertEquals(Integer.valueOf(KeepADBNetworkSecurity.TIER_PERSONAL),
+                KeepADBTrustedNetwork.getSecurityBaseline(context, entry.id));
+    }
+
+    @Test
     public void noStartOutlivesAChangeOfTheWifi() {
         SetupPlan plan = new SetupPlan(context, reachable(true));
         connectTo("Cafe", GARDEN);
         plan.apply(Set.of());
-        assertEquals(List.of(KITCHEN), trusted());
+        assertTrue(plan.trustStale);
+        assertTrue(trusted().isEmpty());
         assertTrue("nobody trusted this one", wifiAdb.writes.isEmpty());
 
         KeepADBPreferences.prefs(context).edit().clear().commit();
@@ -485,6 +499,37 @@ public class SetupPlanTest {
         assertEquals(List.of(true, false), wifiAdb.writes);
     }
 
+    @Test
+    public void enablingShutdownChecksAnUnreadableOpenWifiDespiteTheManualExemption() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        shadowOf((WifiManager) context.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(
+                new WifiInfo.Builder().setBssid(KeepADBNetworkIdentity.REDACTED_BSSID)
+                        .setCurrentSecurityType(WifiInfo.SECURITY_TYPE_OPEN).build());
+        wifiAdb.setEnabledByUser(true);
+        KeepADBUntrustedShutdown.onManualToggleApplied(context, true);
+        assertEquals(KeepADBTrustedNetwork.Decision.OPEN_NETWORK,
+                KeepADBTrustedNetwork.evaluateCurrent(context));
+        assertEquals(KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE,
+                KeepADBUntrustedShutdown.actionableDecision(context));
+
+        SetupDraft draft = SetupDraft.start(context, SetupGoal.REACHABLE);
+        assertEquals(text(R.string.purpose_start_stops_after_check), notice(draft));
+        advanceIdentityRechecks();
+        assertTrue(wifiAdb.writes.isEmpty());
+
+        apply(draft);
+        assertTrue(wifiAdb.writes.isEmpty());
+        advanceIdentityRechecks();
+        assertEquals(List.of(false), wifiAdb.writes);
+    }
+
+    private void advanceIdentityRechecks() {
+        for (long delay : KeepADBNetworkTrustPrompt.IDENTITY_RECHECK_DELAYS_MS) {
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(delay));
+        }
+    }
+
     private void assertHeldOff() {
         assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
         assertTrue(KeepADB.wasLastExplicitIntentOff(context));
@@ -532,8 +577,7 @@ public class SetupPlanTest {
         connectTo("Cafe", GARDEN);
         assertFalse(SetupPage.TRUST.isAnswered(context, draft));
         apply(draft);
-        assertEquals("applying trusts what was confirmed, not where the device is now",
-                List.of(KITCHEN), trusted());
+        assertTrue("the old access point must be confirmed again", trusted().isEmpty());
         assertTrue(wifiAdb.writes.isEmpty());
     }
 

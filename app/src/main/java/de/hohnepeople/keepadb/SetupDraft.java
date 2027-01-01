@@ -9,6 +9,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -30,6 +31,7 @@ final class SetupDraft {
     Boolean trust;
     String trustBssid;
     String trustLabel;
+    Integer trustTier;
     /** The IDs of the proposed changes the user switched off. */
     final Set<String> excluded = new LinkedHashSet<>();
     /** What the permissions page asked for; a row stays there after it was granted. */
@@ -77,11 +79,25 @@ final class SetupDraft {
         trust = wanted;
         trustBssid = identity.bssid;
         trustLabel = KeepADBNetworkTrustPrompt.labelFor(identity);
+        trustTier = identity.securityTier;
     }
 
-    /** An unreadable Wi-Fi cannot be trusted, so there is no question; another one is asked again. */
+    void clearTrustAnswer() {
+        trust = null;
+        trustBssid = null;
+        trustLabel = null;
+        trustTier = null;
+    }
+
+    static boolean canConfirmTrust(Context context, KeepADBNetworkIdentity identity) {
+        return identity.isKnown() && (!KeepADBNetworkSecurity.isSupported()
+                || !KeepADBTrustedNetwork.isSecurityCheckEnabled(context)
+                || identity.securityTier != null && identity.securityTier != KeepADBNetworkSecurity.TIER_UNKNOWN);
+    }
+
     boolean hasTrustAnswer(KeepADBNetworkIdentity identity) {
-        return !identity.isKnown() || trust != null && identity.bssid.equalsIgnoreCase(trustBssid);
+        return trust != null && identity.isKnown() && identity.bssid.equalsIgnoreCase(trustBssid)
+                && (!trust || Objects.equals(trustTier, identity.securityTier));
     }
 
     /** E-1: the shortcuts to propose. Before the first pairing they are about getting there. */
@@ -120,6 +136,7 @@ final class SetupDraft {
                     .putOpt("trust", trust)
                     .putOpt("trust_bssid", trustBssid)
                     .putOpt("trust_label", trustLabel)
+                    .putOpt("trust_tier", trustTier)
                     .put("excluded", new JSONArray(excluded))
                     .put("asked", new JSONArray(asked))
                     .toString();
@@ -147,6 +164,7 @@ final class SetupDraft {
                 draft.trust = json.getBoolean("trust");
                 draft.trustBssid = json.getString("trust_bssid");
                 draft.trustLabel = json.optString("trust_label");
+                if (json.has("trust_tier")) draft.trustTier = json.getInt("trust_tier");
             }
             addAll(draft.excluded, json.optJSONArray("excluded"));
             addAll(draft.asked, json.optJSONArray("asked"));

@@ -49,7 +49,8 @@ enum SetupPage {
             case INTEGRATION:
                 return draft.integration != null;
             case TRUST:
-                return draft.hasTrustAnswer(KeepADBNetworkIdentity.current(context));
+                KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(context);
+                return !SetupDraft.canConfirmTrust(context, identity) || draft.hasTrustAnswer(identity);
             default:
                 return true;
         }

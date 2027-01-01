@@ -50,6 +50,8 @@ final class SetupPlan {
     private boolean keepAliveMayStart = true;
     /** Set by {@link #apply}: the start was included, but Android or the protection refused it. */
     boolean startFailed;
+    /** The selected trust change no longer matches the current association. */
+    boolean trustStale;
 
     SetupPlan(Context context, SetupDraft draft) {
         this.context = context;
@@ -83,11 +85,9 @@ final class SetupPlan {
                     () -> KeepADBOnboarding.commitProtection(context, draft.level));
         }
         if (Boolean.TRUE.equals(draft.trust) && !isListed(draft.trustBssid)) {
-            changes.add(new Change(TRUST, text(R.string.purpose_change_trust,
+            add(TRUST, text(R.string.purpose_change_trust,
                     KeepADBNetworkDisplay.quoted(context, draft.trustLabel, draft.trustBssid)),
-                    text(R.string.network_decision_text),
-                    () -> KeepADBReceiver.allowBssidOnly(
-                            context, draft.trustBssid, draft.trustLabel) != null));
+                    text(R.string.network_decision_text), () -> { }); // Uses the validated association in apply().
         }
         if (draft.goal == SetupGoal.REACHABLE
                 && !KeepADBPreferences.isUntrustedShutdownEnabled(context)) {
@@ -192,16 +192,19 @@ final class SetupPlan {
 
     /** One or two sentences: whether Wifi-ADB starts or stops now, and if not, why. */
     private String startNotice(Set<String> excluded, boolean canStart, boolean starts,
-            boolean stops, boolean writes) {
+            KeepADBTrustedNetwork.Decision shutdown, boolean writes) {
         if (Boolean.TRUE.equals(on)) {
-            return stops ? text(R.string.purpose_start_stops, text(reasonOrUntrusted()))
-                    : text(R.string.purpose_start_running);
+            if (shutdown == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE) {
+                return text(R.string.purpose_start_stops_after_check);
+            }
+            return shutdown == null ? text(R.string.purpose_start_running)
+                    : text(R.string.purpose_start_stops, text(reasonOrUntrusted(shutdown)));
         }
         if (starts) return text(R.string.purpose_start_now);
         boolean unexplained = draft.session == SetupGoal.Session.NONE || canStart
                 || on == null && KeepADB.hasPermission(context);
         String notice = unexplained ? text(R.string.purpose_start_no)
-                : text(R.string.purpose_start_no_reason, text(reasonOrUntrusted()));
+                : text(R.string.purpose_start_no_reason, text(reasonOrUntrusted(decision)));
         return keepAliveAfter(excluded) && KeepADB.hasPermission(context)
                 ? notice + " " + text(staysOff(excluded, writes) ? R.string.purpose_start_waits
                         : R.string.purpose_start_later) : notice;
@@ -236,6 +239,10 @@ final class SetupPlan {
 
     /** What keeps Wifi-ADB from starting right now, or 0. */
     private int reason() {
+        return reason(decision);
+    }
+
+    private int reason(KeepADBTrustedNetwork.Decision decision) {
         return !KeepADB.hasPermission(context) ? R.string.purpose_reason_permission
                 : !KeepADBService.isWifiConnected(context) ? R.string.overview_reason_no_wifi
                 : decision.isBlocked() ? R.string.purpose_reason_blocked
@@ -246,8 +253,8 @@ final class SetupPlan {
     }
 
     /** For a Wi-Fi that is trusted now and not once the changes are written. */
-    private int reasonOrUntrusted() {
-        int reason = reason();
+    private int reasonOrUntrusted(KeepADBTrustedNetwork.Decision decision) {
+        int reason = reason(decision);
         return reason == 0 ? R.string.overview_reason_untrusted : reason;
     }
 
@@ -256,14 +263,20 @@ final class SetupPlan {
      * session switched on by hand is exempt while Keep-Alive already watches it; switching
      * Keep-Alive on ends an older exemption ({@link KeepADBUntrustedShutdown#onObservationResumed}).
      */
-    private boolean stops(Set<String> excluded, boolean writes) {
-        boolean covered = decision.isOpenNetwork()
+    private KeepADBTrustedNetwork.Decision shutdownAfter(Set<String> excluded, boolean writes) {
+        if (!Boolean.TRUE.equals(on) || !writes || !keepAliveAfter(excluded)
+                || !KeepADBService.isWifiConnected(context)) return null;
+        boolean alreadyObserving = KeepADBPreferences.isKeepAliveEffective(context);
+        KeepADBTrustedNetwork.Decision actionable = alreadyObserving
+                ? KeepADBUntrustedShutdown.actionableDecision(context, decision) : decision;
+        boolean covered = actionable.isOpenNetwork()
                 || KeepADBPreferences.isUntrustedShutdownEnabled(context)
                 || has(SHUTDOWN) && !excluded.contains(SHUTDOWN);
-        return writes && covered && keepAliveAfter(excluded)
-                && KeepADBService.isWifiConnected(context) && !isAllowedAfter(excluded)
-                && !(KeepADBPreferences.isKeepAliveEffective(context)
-                        && KeepADBUntrustedShutdown.isManuallyExempt(context, decision));
+        if (!covered || isAllowedAfter(excluded, actionable)
+                || alreadyObserving && KeepADBUntrustedShutdown.isManuallyExempt(context, actionable)) {
+            return null;
+        }
+        return actionable;
     }
 
     /** Keep-Alive follows the last explicit on or off; leaving the offered start out is an "off". */
@@ -279,12 +292,16 @@ final class SetupPlan {
 
     /** Whether the protection lets Keep-Alive act in the current Wi-Fi once the changes are written. */
     private boolean isAllowedAfter(Set<String> excluded) {
+        return isAllowedAfter(excluded, decision);
+    }
+
+    private boolean isAllowedAfter(Set<String> excluded, KeepADBTrustedNetwork.Decision decision) {
         if (decision == KeepADBTrustedNetwork.Decision.FORCE_MODE) return true;
         if (!decision.allowsAutomaticEnable
                 && decision != KeepADBTrustedNetwork.Decision.UNKNOWN_NETWORK) return false;
         KeepADBNetworkIdentity current = KeepADBNetworkIdentity.current(context);
         if (isListed(current.bssid) || has(TRUST) && !excluded.contains(TRUST)
-                && draft.trustBssid.equalsIgnoreCase(current.bssid)) return true;
+                && matchesTrust(current)) return true;
         if (!has(LEVEL) || excluded.contains(LEVEL)) return decision.allowsAutomaticEnable;
         String name = current.displaySsid();
         return draft.level == KeepADBTrustedNetwork.ProtectionLevel.BALANCED && name != null
@@ -300,6 +317,18 @@ final class SetupPlan {
         boolean storedAfter = KeepADBPreferences.isKeepAliveEnabled(context)
                 != (has(KEEP_ALIVE) && !excluded.contains(KEEP_ALIVE));
         return storedAfter || KeepADBTimer.isActive(context);
+    }
+
+    boolean needsTrustConfirmation(Set<String> excluded) {
+        return selectsTrust(excluded) && !matchesTrust(KeepADBNetworkIdentity.current(context));
+    }
+
+    private boolean selectsTrust(Set<String> excluded) {
+        return has(TRUST) && !excluded.contains(TRUST);
+    }
+
+    private boolean matchesTrust(KeepADBNetworkIdentity identity) {
+        return SetupDraft.canConfirmTrust(context, identity) && draft.hasTrustAnswer(identity);
     }
 
     /** E-5: whether the current Wi-Fi still has to be asked about for the chosen level. */
@@ -328,12 +357,25 @@ final class SetupPlan {
     List<String> apply(Set<String> excluded, Preview confirmed) {
         List<String> failed = new ArrayList<>();
         if (!confirmed.writes()) return failed;
+        KeepADBNetworkIdentity trustIdentity = selectsTrust(excluded)
+                ? KeepADBNetworkIdentity.current(context) : null;
+        if (trustIdentity != null && !matchesTrust(trustIdentity)) {
+            trustStale = true;
+            return failed;
+        }
         if (!Boolean.TRUE.equals(on) && keepAliveAfter(excluded) && staysOff(excluded, true)) {
             keepAliveMayStart = false;
             KeepADB.recordExplicitIntent(context, false); // before the first write that lets it act
         }
+        // The trust grant uses the association just checked, before other writes can change it.
+        if (trustIdentity != null
+                && KeepADBReceiver.allowSetupAccessPoint(context, trustIdentity, draft.trustLabel) == null) {
+            changes.stream().filter(change -> change.id.equals(TRUST)).findFirst()
+                    .ifPresent(change -> failed.add(change.title));
+        }
         for (Change change : changes) {
-            if (excluded.contains(change.id) || change.id.equals(START) && !confirmed.starts()) continue;
+            if (change.id.equals(TRUST) || excluded.contains(change.id)
+                    || change.id.equals(START) && !confirmed.starts()) continue;
             if (change.write.getAsBoolean()) continue;
             if (change.id.equals(START)) startFailed = true;
             else failed.add(change.title);
@@ -362,9 +404,9 @@ final class SetupPlan {
         boolean canStart = canStart(excluded);
         boolean starts = canStart && !excluded.contains(START);
         boolean writes = writes(excluded, canStart);
-        boolean stops = Boolean.TRUE.equals(on) && stops(excluded, writes);
-        return new Preview(rows, canStart, starts, stops, writes,
-                startNotice(excluded, canStart, starts, stops, writes), shortcuts, missing, force);
+        KeepADBTrustedNetwork.Decision shutdown = shutdownAfter(excluded, writes);
+        return new Preview(rows, canStart, starts, shutdown != null, writes,
+                startNotice(excluded, canStart, starts, shutdown, writes), shortcuts, missing, force);
     }
 
     // ---- Helpers --------------------------------------------------------------------------------------

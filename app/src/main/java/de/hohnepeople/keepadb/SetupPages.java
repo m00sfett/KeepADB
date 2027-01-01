@@ -185,6 +185,10 @@ final class SetupPages {
             KeepADBPrivacy.bindShowButton(show, KeepADBPrivacy.SCOPE_ASSISTANT, host::redraw);
             content.addView(show);
         }
+        if (!SetupDraft.canConfirmTrust(activity, identity)) {
+            content.addView(OnboardingActionSteps.body(activity, text(R.string.purpose_trust_security_unreadable)));
+            return;
+        }
         Choices<Boolean> choices = new Choices<>(content, answer -> draft.answerTrust(identity, answer));
         choices.add(true, R.string.network_decision_trust, 0);
         choices.add(false, R.string.network_decision_later, 0);

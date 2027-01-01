@@ -23,11 +23,13 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.junit.After;
 import org.junit.Before;
@@ -467,6 +469,45 @@ public class SetupActivityTest {
         assertTrue(KeepADB.wasLastExplicitIntentOff(context));
     }
 
+    @Test
+    public void theTrustAnswerMustBeRenewedAfterRoamingOrAChangeInSecurityTier() {
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, true);
+        connectTo("Garden", GARDEN, WifiInfo.SECURITY_TYPE_PSK);
+        KeepADBReceiver.allowBssidOnly(context, GARDEN, "Garden");
+        for (String changedBssid : List.of(GARDEN, KITCHEN)) {
+            connectTo("Home", KITCHEN, WifiInfo.SECURITY_TYPE_PSK);
+            openTrust();
+            answer(true);
+            connectTo("Changed", changedBssid, WifiInfo.SECURITY_TYPE_EAP);
+            next().performClick();
+            assertTitle(R.string.network_decision_title);
+            assertFalse(next().isEnabled());
+            assertEquals(List.of(GARDEN), KeepADBTrustedNetwork.getEntries(context).stream()
+                    .map(entry -> entry.bssid).collect(Collectors.toList()));
+            assertTrue(wifiAdb.writes.isEmpty());
+            assertFalse(KeepADBPreferences.isUntrustedShutdownEnabled(context));
+        }
+        answer(true);
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        KeepADBTrustedNetwork.Entry trusted = KeepADBTrustedNetwork.findEntryForCurrentNetwork(context);
+        assertEquals(KITCHEN, trusted.bssid);
+        assertEquals(Integer.valueOf(KeepADBNetworkSecurity.TIER_ENTERPRISE),
+                KeepADBTrustedNetwork.getSecurityBaseline(context, trusted.id));
+    }
+
+    @Test
+    public void unknownSecurityCannotCreateAnAddressOnlyTrustWhenTheCheckIsEnabled() {
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, true);
+        openTrust();
+        assertShows(R.string.purpose_trust_security_unreadable);
+        assertNull(view(true));
+        next().performClick();
+        assertNull(change(SetupPlan.TRUST));
+        next().performClick();
+        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
+    }
+
     // ---- Results, the offer on Home (E-1) and the instructions -------------------------------------------------------
 
     /** KeepADB cannot see a pairing: only the user's word counts, and help says nothing about it. */
@@ -881,6 +922,12 @@ public class SetupActivityTest {
 
     private String text(int res, Object... args) {
         return context.getString(res, args);
+    }
+
+    private void connectTo(String ssid, String bssid, int securityType) {
+        shadowOf((WifiManager) context.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(
+                new WifiInfo.Builder().setSsid(ssid.getBytes(StandardCharsets.UTF_8))
+                        .setBssid(bssid).setCurrentSecurityType(securityType).build());
     }
 
     private void connectTo(String ssid, String bssid) {

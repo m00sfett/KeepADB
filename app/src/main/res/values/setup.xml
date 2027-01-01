@@ -44,6 +44,7 @@
     <string name="purpose_integration_server_title">A server</string>
     <string name="purpose_integration_server_body">KeepADB reports the current address to a URL you enter.</string>
 
+    <string name="purpose_trust_security_unreadable">KeepADB cannot read the current Wi-Fi security level. You can trust this access point later when its security level is available.</string>
     <string name="purpose_trust_unreadable">KeepADB cannot read the current Wi-Fi, so there is nothing to trust now. You can trust it later under Settings → Wi-Fi networks.</string>
 
     <string name="purpose_keep_alive_note_title">Keep-Alive is on</string>
@@ -73,6 +74,7 @@
     <string name="purpose_start_no_reason">Wifi-ADB does not start now: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive switches it on in a Wi-Fi you trust.</string>
     <string name="purpose_start_waits">Keep-Alive waits until you switch Wifi-ADB on.</string>
+    <string name="purpose_start_stops_after_check">If the Wi-Fi is still unreadable after checking again, KeepADB will switch Wifi-ADB off.</string>
     <string name="purpose_start_stops">Applying switches Wifi-ADB off: %1$s.</string>
     <string name="purpose_reason_blocked">this Wi-Fi is blocked</string>
     <string name="purpose_reason_permission">the system permission is missing</string>

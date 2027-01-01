@@ -454,7 +454,18 @@ public final class KeepADBReceiver extends BroadcastReceiver {
      */
     static KeepADBTrustedNetwork.Entry allowBssidOnly(Context context, String bssid, String label,
                                                       String knownSsid) {
-        KeepADBTrustedNetwork.Entry entry = recordTrust(context, bssid, label, knownSsid);
+        return finishGrantOnly(context, recordTrust(context, bssid, label, knownSsid));
+    }
+
+    /** Setup has just validated this exact association against the user's answer. */
+    static KeepADBTrustedNetwork.Entry allowSetupAccessPoint(Context context,
+            KeepADBNetworkIdentity identity, String label) {
+        return finishGrantOnly(context,
+                recordTrust(context, identity.bssid, label, identity.displaySsid(), identity));
+    }
+
+    private static KeepADBTrustedNetwork.Entry finishGrantOnly(Context context,
+            KeepADBTrustedNetwork.Entry entry) {
         // #760/#1280: a refused or failed grant has already been reported as such by recordTrust.
         if (entry != null) {
             KeepADBDiagnostics.event(context, "user_action", "network_allow", "allowed", "grant_only");
@@ -480,17 +491,24 @@ public final class KeepADBReceiver extends BroadcastReceiver {
 
     private static KeepADBTrustedNetwork.Entry recordTrust(Context context, String bssid, String label,
                                                            String knownSsid) {
+        return recordTrust(context, bssid, label, knownSsid, null);
+    }
+
+    private static KeepADBTrustedNetwork.Entry recordTrust(Context context, String bssid, String label,
+            String knownSsid, KeepADBNetworkIdentity setupIdentity) {
         // #760: the choke point of every trust write that goes through this class (notification
         // action, in-app confirmation, list and card actions, mesh offer). A block wins over trust
         // and is lifted only explicitly -- never as a side effect of trusting the same network --
         // so nothing is stored here; the caller sees the same null as for a blank BSSID.
-        if (isBlockedTarget(context, bssid, label)) {
+        if (isBlockedTarget(context, bssid, label) || setupIdentity != null
+                && KeepADBNetworkBlocklist.isBlocked(context, bssid, knownSsid)) {
             KeepADBDiagnostics.event(context, "user_action", "network_allow", "blocked",
                     "network_blocked");
             return null;
         }
         KeepADBTrustedNetwork.Entry entry =
-                KeepADBTrustedNetwork.addBssid(context, bssid, label, knownSsid);
+                KeepADBTrustedNetwork.addBssid(context, bssid, label, knownSsid,
+                        setupIdentity == null ? null : setupIdentity.securityTier);
         // #1280: blank address or no free ID -- nothing was trusted, so the question stays open.
         if (entry == null) {
             KeepADBDiagnostics.event(context, "user_action", "network_allow", "failed",
@@ -498,7 +516,7 @@ public final class KeepADBReceiver extends BroadcastReceiver {
             return null;
         }
         // #860: every explicit trust (re)records the security baseline of the current access point.
-        KeepADBTrustedNetwork.recordSecurityBaseline(context, entry.bssid);
+        if (setupIdentity == null) KeepADBTrustedNetwork.recordSecurityBaseline(context, entry.bssid);
         KeepADBBlockedNetworkHistory.remove(context, bssid);
         // #1280: a pending prompt for a different access point is still an open question.
         KeepADBNetworkTrustPrompt.cancel(context, bssid);

@@ -559,6 +559,11 @@ final class KeepADBTrustedNetwork {
      * including its (missing) stored name.
      */
     static Entry addBssid(Context context, String bssid, String label, String ssid) {
+        return addBssid(context, bssid, label, ssid, null);
+    }
+
+    /** Stores a new access point and its measured baseline together, using one association read. */
+    static Entry addBssid(Context context, String bssid, String label, String ssid, Integer securityTier) {
         String cleanBssid = clean(bssid);
         if (cleanBssid.isEmpty()) return null;
         for (Entry entry : getEntries(context)) {
@@ -573,12 +578,17 @@ final class KeepADBTrustedNetwork {
                 : ssidFromLabel(cleanLabel, cleanBssid);
         if (!KeepADBNetworkBlocklist.isUsableSsid(savedSsid)) savedSsid = null;
         Entry entry = new Entry(id, cleanLabel, cleanBssid, null, savedSsid);
-        write(preferences, entry);
         String ids = preferences.getString(KEY_IDS, "");
-        preferences.edit()
+        SharedPreferences.Editor editor = preferences.edit()
                 .putString(KEY_IDS, ids.isEmpty() ? String.valueOf(id) : ids + "," + id)
                 .putInt(KEY_NEXT_ID, id + 1)
-                .apply();
+                .putString(PREFIX + id + "_label", entry.label)
+                .putString(PREFIX + id + "_bssid", entry.bssid);
+        if (entry.savedSsid != null) editor.putString(PREFIX + id + "_ssid", entry.savedSsid);
+        if (securityTier != null && securityTier != KeepADBNetworkSecurity.TIER_UNKNOWN) {
+            editor.putInt(PREFIX + id + "_security", securityTier);
+        }
+        editor.apply();
         return entry;
     }
 
@@ -853,14 +863,6 @@ final class KeepADBTrustedNetwork {
         String savedSsid = preferences.getString(PREFIX + id + "_ssid", null);
         if (!KeepADBNetworkBlocklist.isUsableSsid(savedSsid)) savedSsid = null;
         return new Entry(id, label, bssid, customName, savedSsid);
-    }
-
-    private static void write(SharedPreferences preferences, Entry entry) {
-        SharedPreferences.Editor editor = preferences.edit()
-                .putString(PREFIX + entry.id + "_label", entry.label)
-                .putString(PREFIX + entry.id + "_bssid", entry.bssid);
-        if (entry.savedSsid != null) editor.putString(PREFIX + entry.id + "_ssid", entry.savedSsid);
-        editor.apply();
     }
 
     private static SharedPreferences prefs(Context context) {

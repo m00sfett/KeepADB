@@ -344,6 +344,10 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         } else if (page == SetupPage.DONE) {
             close();
         } else if (page.isAnswered(this, draft)) {
+            if (page == SetupPage.TRUST && !SetupDraft.canConfirmTrust(
+                    this, KeepADBNetworkIdentity.current(this))) {
+                draft.clearTrustAnswer();
+            }
             goTo(page.next(this, draft));
         } else {
             drawPage(); // the Wi-Fi changed under the trust question
@@ -369,18 +373,31 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** The one place where the setup changes settings, on the user's tap. */
     private void apply() {
         SetupPlan plan = new SetupPlan(this, draft);
+        if (plan.needsTrustConfirmation(draft.excluded)) {
+            reopenTrust();
+            return;
+        }
         SetupPlan.Preview current = plan.preview(draft.excluded);
         if (page == SetupPage.PREVIEW && !current.equals(previewShown)) {
             drawPage(); // never apply something the user did not see
             return;
         }
         failed = new ArrayList<>(plan.apply(draft.excluded, current));
+        if (plan.trustStale) {
+            reopenTrust();
+            return;
+        }
         startFailed = plan.startFailed;
         SetupDraft.discard(this);
         SetupShortcutOffer.onApplied(this, draft);
         KeepADBOnboarding.markCompleted(this);
         showPage(SetupPage.DONE);
         stateWatch.check();
+    }
+
+    private void reopenTrust() {
+        draft.clearTrustAnswer();
+        showPage(SetupPage.TRUST);
     }
 
     /** Later, the close button, Back on the first page and Done: the assistant does not return by itself. */
@@ -561,7 +578,9 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         if (page != SetupPage.TRUST) return List.of();
         KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(this);
         return identity.isKnown()
-                ? List.of(identity.bssid, KeepADBNetworkTrustPrompt.labelFor(identity)) : List.of("");
+                ? List.of(identity.bssid, KeepADBNetworkTrustPrompt.labelFor(identity),
+                        String.valueOf(identity.securityTier), String.valueOf(SetupDraft.canConfirmTrust(this, identity)))
+                : List.of("");
     }
 
     private void updateButtons() {
