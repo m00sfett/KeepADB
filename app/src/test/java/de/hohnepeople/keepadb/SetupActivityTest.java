@@ -558,6 +558,43 @@ public class SetupActivityTest {
         assertHidden(R.string.purpose_next_pair);
     }
 
+    @Test
+    public void bothDevelopmentTabsRespectTheAnswerAboutPairing() {
+        for (SetupDraft.Paired paired : SetupDraft.Paired.values()) {
+            finishComputer(SetupGoal.DEVELOP, paired);
+            if (paired == SetupDraft.Paired.NO) {
+                assertShows(R.string.purpose_next_studio);
+            } else {
+                assertHidden(R.string.purpose_next_studio);
+                if (paired == SetupDraft.Paired.YES) {
+                    assertShows(R.string.purpose_next_studio_paired);
+                } else {
+                    assertShows(R.string.purpose_next_unsure);
+                    assertShows(R.string.purpose_check_studio);
+                    assertShows(R.string.purpose_check_paired);
+                    assertHidden(R.string.purpose_check_address);
+                }
+            }
+
+            ArrayList<View> tabs = new ArrayList<>();
+            setup.findViewById(R.id.onboarding_page_content).findViewsWithText(tabs,
+                    text(R.string.purpose_next_command_line), View.FIND_VIEWS_WITH_TEXT);
+            assertEquals(1, tabs.size());
+            tabs.get(0).performClick();
+            assertHidden(R.string.purpose_next_studio);
+            switch (paired) {
+                case YES: assertShows(R.string.purpose_next_paired); break;
+                case NO: assertShows(R.string.purpose_next_pair); break;
+                case UNSURE:
+                    assertShows(R.string.purpose_next_unsure);
+                    assertShows(R.string.purpose_check_address);
+                    assertShows(R.string.purpose_check_paired);
+                    assertHidden(R.string.purpose_next_pair);
+                    break;
+            }
+        }
+    }
+
     /** The state is read from Android; a setting that failed is a line of its own. */
     @Test
     public void theResultFollowsTheObservedState() {

@@ -96,6 +96,8 @@
     <string name="purpose_check_paired">3. A failed connection alone does not mean that the pairing is missing. Android lists paired computers in the Wifi-ADB settings in Developer options. Pair the computer only if it is not listed there.</string>
     <string name="purpose_next_command_line">Command line</string>
     <string name="purpose_next_studio">In Android Studio, open the Device Manager and choose “Pair Devices Using Wi-Fi”. On this device, open the Wifi-ADB settings in Developer options and pair with the QR code or the pairing code.</string>
+    <string name="purpose_next_studio_paired">In Android Studio, open the Device Manager to find this device. Select it as the target when you run or debug your app.</string>
+    <string name="purpose_check_studio">2. In Android Studio, open the Device Manager and check whether this device is connected.</string>
     <string name="purpose_next_reachable">Keep-Alive cannot reach a device that is switched off or in a Wi-Fi you do not trust.</string>
     <string name="purpose_next_automate">Finish the setup on the other side yourself. KeepADB does not change other apps or servers.</string>
 

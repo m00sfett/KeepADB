@@ -305,7 +305,7 @@ final class SetupPages {
         }
         switch (draft.goal) {
             case PC:
-                addConnect(content, draft);
+                addConnect(content, draft, false);
                 addPairedConfirmation(content);
                 break;
             case DEVELOP:
@@ -315,10 +315,9 @@ final class SetupPages {
                 content.addView(new KeepADBTabs(activity, new CharSequence[] {
                         "Android Studio", text(R.string.purpose_next_command_line)}, 0, index -> {
                             way.removeAllViews();
-                            if (index == 0) addStudio(way);
-                            else addConnect(way, draft);
+                            addConnect(way, draft, index == 0);
                         }));
-                addStudio(way);
+                addConnect(way, draft, true);
                 content.addView(way);
                 addPairedConfirmation(content);
                 break;
@@ -338,16 +337,23 @@ final class SetupPages {
         }
     }
 
-    private void addStudio(ViewGroup content) {
-        content.addView(OnboardingActionSteps.body(activity, text(R.string.purpose_next_studio)));
-    }
-
-    private void addConnect(ViewGroup content, SetupDraft draft) {
+    private void addConnect(ViewGroup content, SetupDraft draft, boolean studio) {
         // Decision 37: a refused connection is no sign of a missing pairing.
-        int[] lines = draft.paired == SetupDraft.Paired.YES ? new int[] {R.string.purpose_next_paired}
-                : draft.paired == SetupDraft.Paired.NO ? new int[] {R.string.purpose_next_pair}
-                : new int[] {R.string.purpose_next_unsure, R.string.purpose_check_address,
+        int[] lines;
+        SetupDraft.Paired paired = draft.paired == null ? SetupDraft.Paired.UNSURE : draft.paired;
+        switch (paired) {
+            case YES:
+                lines = new int[] {studio ? R.string.purpose_next_studio_paired
+                        : R.string.purpose_next_paired};
+                break;
+            case NO:
+                lines = new int[] {studio ? R.string.purpose_next_studio : R.string.purpose_next_pair};
+                break;
+            default:
+                lines = new int[] {R.string.purpose_next_unsure,
+                        studio ? R.string.purpose_check_studio : R.string.purpose_check_address,
                         R.string.purpose_check_paired};
+        }
         for (int line : lines) content.addView(OnboardingActionSteps.body(activity, text(line)));
         Button help = OnboardingActionSteps.button(activity, text(R.string.connect_help_link), false,
                 v -> host.showConnectHelp());
