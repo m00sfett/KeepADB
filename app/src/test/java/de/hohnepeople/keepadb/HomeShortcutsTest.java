@@ -236,6 +236,23 @@ public class HomeShortcutsTest {
     }
 
     @Test
+    public void restoringTheUrlNeverDisplacesThreeExplicitlyChosenShortcuts() {
+        store("timer,webhook,diagnostics");
+        prefs().edit().remove("register_webhook_url").commit();
+        SettingsActivity screen = openEditor();
+        tap(screen, "shortcut:protection");
+        assertEquals(List.of("timer", "diagnostics", "protection"), selected());
+
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        screen.refresh();
+        assertEquals(List.of("timer", "diagnostics", "protection"), selected());
+        assertFalse(control(screen, "shortcut:webhook").isEnabled());
+        tap(screen, "shortcut:diagnostics");
+        tap(screen, "shortcut:webhook");
+        assertEquals(List.of("timer", "protection", "webhook"), selected());
+    }
+
+    @Test
     public void setupStorePreservesHiddenWebhookWhenThereIsRoom() {
         store("timer,webhook");
         prefs().edit().remove("register_webhook_url").commit();
