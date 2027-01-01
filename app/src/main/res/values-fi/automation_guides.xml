@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Sovellusyhteys</string>
+    <string name="automation_guide_access_on">Sovellusten käyttöoikeus on päällä: tämän sivun kytkin ”%1$s”.</string>
+    <string name="automation_guide_access_off">Sovellusten käyttöoikeus vaaditaan: tämän sivun kytkin ”%1$s”. Kytkin on pois päältä, joten KeepADB ei tee mitään muille sovelluksille.</string>
+    <string name="automation_guide_access_link">Siirry sovellusten käyttöoikeuteen</string>
+    <string name="automation_guide_tasker">1. Napauta Taskissa kohtaa Add action → Plugin → %1$s.\n2. Avaa sen asetukset, valitse esimerkiksi ”%2$s” ja napauta %3$s. KeepADB lisää käyttöavaimen itse.\n3. Aseta toiminnon aikaraja arvoa None suuremmaksi, muuten Tasker ei saa tulosmuuttujia.\n4. Profiilille, joka seuraa KeepADB:tä: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Lisää makroon toiminto ja valitse %1$s Locale/Tasker-laajennuksista.\n2. Avaa sen asetukset, valitse esimerkiksi ”%2$s” ja napauta %3$s. KeepADB lisää käyttöavaimen itse.\n3. MacroDroidissa ei ole laajennusehtoja, joten KeepADB voidaan käyttää vain toimintona.</string>
+    <string name="automation_guide_automate">1. Lisää virtaukseen Locale/Tasker-laajennuksen toimintolohko ja valitse %1$s.\n2. Avaa sen asetukset, valitse esimerkiksi ”%2$s” ja napauta %3$s. KeepADB lisää käyttöavaimen itse.\n3. Haaroita tilan mukaan käyttämällä lohkoa Plug-in decision? ja ehtoa %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Ilman laajennusta: Task → System → Send Intent, toiminto %2$s, extra token:TOKEN, paketti %1$s, kohde Broadcast Receiver. Korvaa TOKEN omalla käyttöavaimellasi.</string>
+    <string name="automation_guide_macrodroid_broadcast">Ilman laajennusta: Connectivity → Send Intent, kohde Broadcast, toiminto %2$s, paketti %1$s, extra token = TOKEN. Korvaa TOKEN omalla käyttöavaimellasi.</string>
+    <string name="automation_guide_automate_broadcast">Ilman laajennusta: Broadcast send -lohko, paketti %1$s, toiminto %2$s, extras {\"token\": \"TOKEN\"}. Korvaa TOKEN omalla käyttöavaimellasi.</string>
+    <string name="automation_guide_token">Automaatiosovellus tallentaa käyttöavaimen, myös varmuuskopioihinsa ja jaettuihin profiileihinsa. Kun saat uuden avaimen, tallenna jokainen KeepADB-toiminto uudelleen. Jos KeepADB on juuri asennettu tai se on pakkopysäytetty, avaa se ensin kerran.</string>
+    <string name="automation_guide_network">Verkkosuojaus on edelleen voimassa: automaatio ei voi ohittaa suojausasetuksiasi. Jos ne eivät salli Wifi-ADB:tä nykyisessä Wi-Fi-verkossa, esimerkiksi epäluotettavassa verkossa tai avoimessa Wi-Fi-verkossa, jossa on automaattinen sammutus, pyyntö epäonnistuu virheellä rejected_network.</string>
+</resources>

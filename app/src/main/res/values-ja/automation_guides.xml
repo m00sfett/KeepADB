@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">アプリ連携</string>
+    <string name="automation_guide_access_on">アプリへのアクセスはオンです：このページの「%1$s」スイッチ。</string>
+    <string name="automation_guide_access_off">アプリへのアクセスが必要です：このページの「%1$s」スイッチ。オフのため、KeepADB は他のアプリに対して何もしません。</string>
+    <string name="automation_guide_access_link">アプリへのアクセスに移動</string>
+    <string name="automation_guide_tasker">1. Task で Add action → Plugin → %1$s をタップします。\n2. その設定を開き、例として「%2$s」を選んで %3$s をタップします。KeepADB はアクセストークンを自動で追加します。\n3. アクションのタイムアウトを None より大きくしてください。そうしないと Tasker は結果の変数を受け取れません。\n4. KeepADB の状態に合わせるプロファイルの場合: Add state → Plugin → %4$s。</string>
+    <string name="automation_guide_macrodroid">1. マクロでアクションを追加し、Locale/Tasker プラグインから %1$s を選びます。\n2. その設定を開き、例として「%2$s」を選んで %3$s をタップします。KeepADB はアクセストークンを自動で追加します。\n3. MacroDroid にはプラグインの条件がないため、KeepADB はアクションとしてのみ使えます。</string>
+    <string name="automation_guide_automate">1. フローに Locale/Tasker プラグインのアクションブロックを追加し、%1$s を選びます。\n2. その設定を開き、例として「%2$s」を選んで %3$s をタップします。KeepADB はアクセストークンを自動で追加します。\n3. 状態によって分岐するには、%4$s を指定した Plug-in decision? ブロックを使います。</string>
+    <string name="automation_guide_tasker_broadcast">プラグインを使わない場合: Task → System → Send Intent で、アクション %2$s、extra token:TOKEN、パッケージ %1$s、ターゲット Broadcast Receiver を設定します。TOKEN はアクセストークンに置き換えてください。</string>
+    <string name="automation_guide_macrodroid_broadcast">プラグインを使わない場合: Connectivity → Send Intent で、ターゲット Broadcast、アクション %2$s、パッケージ %1$s、extra token = TOKEN を設定します。TOKEN はアクセストークンに置き換えてください。</string>
+    <string name="automation_guide_automate_broadcast">プラグインを使わない場合: Broadcast send ブロックで、パッケージ %1$s、アクション %2$s、extras {\"token\": \"TOKEN\"} を設定します。TOKEN はアクセストークンに置き換えてください。</string>
+    <string name="automation_guide_token">自動化アプリは、アクセストークンをバックアップや共有プロファイルにも含めて保存します。新しいトークンにしたら、KeepADB のアクションをすべて保存し直してください。KeepADB をインストールした直後や強制停止した後は、先に一度開いてください。</string>
+    <string name="automation_guide_network">ネットワーク保護は引き続き適用されます。自動化で「保護」の設定を回避することはできません。現在の Wi-Fi で設定が Wifi-ADB を許可しない場合（信頼できないネットワーク、自動でオフになる開放型 Wi-Fi など）、リクエストは rejected_network で失敗します。</string>
+</resources>

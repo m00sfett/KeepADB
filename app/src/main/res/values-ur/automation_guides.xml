@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">ایپ سے کنیکشن</string>
+    <string name="automation_guide_access_on">ایپ تک رسائی آن ہے: اس صفحے پر سوئچ “%1$s”۔</string>
+    <string name="automation_guide_access_off">ایپ تک رسائی درکار ہے: اس صفحے پر سوئچ “%1$s”۔ یہ آف ہے، اس لیے KeepADB دوسری ایپس کے لیے کچھ نہیں کرتا۔</string>
+    <string name="automation_guide_access_link">ایپ تک رسائی پر جائیں</string>
+    <string name="automation_guide_tasker">1. Task میں Add action → Plugin → %1$s پر ٹیپ کریں۔\n2. اس کی کنفیگریشن کھولیں، مثال کے طور پر “%2$s” منتخب کریں اور %3$s پر ٹیپ کریں۔ KeepADB رسائی ٹوکن خود شامل کرتا ہے۔\n3. ایکشن کا ٹائم آؤٹ None سے اوپر رکھیں، ورنہ Tasker کو نتیجے والے ویری ایبلز نہیں ملیں گے۔\n4. KeepADB کی پیروی کرنے والی پروفائل کے لیے: Add state → Plugin → %4$s۔</string>
+    <string name="automation_guide_macrodroid">1. ایک میکرو میں ایکشن شامل کریں اور Locale/Tasker پلگ اِنز میں سے %1$s منتخب کریں۔\n2. اس کی کنفیگریشن کھولیں، مثال کے طور پر “%2$s” منتخب کریں اور %3$s پر ٹیپ کریں۔ KeepADB رسائی ٹوکن خود شامل کرتا ہے۔\n3. MacroDroid میں پلگ اِن شرائط نہیں ہوتیں، اس لیے KeepADB کو صرف ایکشن کے طور پر استعمال کیا جا سکتا ہے۔</string>
+    <string name="automation_guide_automate">1. ایک فلو میں Locale/Tasker پلگ اِن کا ایکشن بلاک شامل کریں اور %1$s منتخب کریں۔\n2. اس کی کنفیگریشن کھولیں، مثال کے طور پر “%2$s” منتخب کریں اور %3$s پر ٹیپ کریں۔ KeepADB رسائی ٹوکن خود شامل کرتا ہے۔\n3. حالت کی بنیاد پر شاخ بنانے کے لیے %4$s کے ساتھ Plug-in decision? بلاک استعمال کریں۔</string>
+    <string name="automation_guide_tasker_broadcast">پلگ اِن کے بغیر: Task → System → Send Intent، ایکشن %2$s، extra token:TOKEN، پیکج %1$s، ہدف Broadcast Receiver۔ TOKEN کی جگہ اپنا رسائی ٹوکن لکھیں۔</string>
+    <string name="automation_guide_macrodroid_broadcast">پلگ اِن کے بغیر: Connectivity → Send Intent، ہدف Broadcast، ایکشن %2$s، پیکج %1$s، extra token = TOKEN۔ TOKEN کی جگہ اپنا رسائی ٹوکن لکھیں۔</string>
+    <string name="automation_guide_automate_broadcast">پلگ اِن کے بغیر: Broadcast send بلاک، پیکج %1$s، ایکشن %2$s، extras {\"token\": \"TOKEN\"}۔ TOKEN کی جگہ اپنا رسائی ٹوکن لکھیں۔</string>
+    <string name="automation_guide_token">آٹومیشن ایپ رسائی ٹوکن محفوظ رکھتی ہے، بشمول اس کے بیک اپ اور شیئر کیے گئے پروفائلز میں۔ نیا ٹوکن آنے کے بعد KeepADB کا ہر ایکشن دوبارہ محفوظ کریں۔ اگر KeepADB ابھی انسٹال ہوئی ہے یا زبردستی بند کی گئی ہے تو پہلے اسے ایک بار کھولیں۔</string>
+    <string name="automation_guide_network">نیٹ ورک تحفظ اب بھی لاگو ہے: آٹومیشن آپ کی تحفظ کی ترتیبات کو بائی پاس نہیں کر سکتی۔ اگر وہ موجودہ Wi-Fi پر Wifi-ADB کی اجازت نہ دیں، مثلاً غیر معتبر نیٹ ورک یا خودکار بندش والا کھلا Wi-Fi، تو درخواست rejected_network کے ساتھ ناکام ہو جاتی ہے۔</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">অ্যাপের সঙ্গে সংযোগ</string>
+    <string name="automation_guide_access_on">অ্যাপ অ্যাক্সেস চালু আছে: এই পৃষ্ঠার “%1$s” সুইচ।</string>
+    <string name="automation_guide_access_off">অ্যাপ অ্যাক্সেস লাগবে: এই পৃষ্ঠার “%1$s” সুইচ। এটি বন্ধ, তাই KeepADB অন্য অ্যাপের জন্য কিছু করে না।</string>
+    <string name="automation_guide_access_link">অ্যাপ অ্যাক্সেসে যান</string>
+    <string name="automation_guide_tasker">1. একটি Task-এ Add action → Plugin → %1$s ট্যাপ করুন।\n2. এর কনফিগারেশন খুলুন, যেমন “%2$s” বেছে নিন এবং %3$s ট্যাপ করুন। KeepADB নিজেই অ্যাক্সেস টোকেন যোগ করে।\n3. অ্যাকশনের টাইমআউট None-এর উপরে রাখুন, না হলে Tasker ফলাফলের ভেরিয়েবল পাবে না।\n4. KeepADB অনুসরণ করে এমন প্রোফাইলের জন্য: Add state → Plugin → %4$s।</string>
+    <string name="automation_guide_macrodroid">1. একটি ম্যাক্রোতে একটি অ্যাকশন যোগ করুন এবং Locale/Tasker প্লাগইন থেকে %1$s বেছে নিন।\n2. এর কনফিগারেশন খুলুন, যেমন “%2$s” বেছে নিন এবং %3$s ট্যাপ করুন। KeepADB নিজেই অ্যাক্সেস টোকেন যোগ করে।\n3. MacroDroid-এর প্লাগইন শর্ত নেই, তাই KeepADB শুধু অ্যাকশন হিসেবে ব্যবহার করা যায়।</string>
+    <string name="automation_guide_automate">1. একটি ফ্লোতে Locale/Tasker প্লাগইনের একটি অ্যাকশন ব্লক যোগ করুন এবং %1$s বেছে নিন।\n2. এর কনফিগারেশন খুলুন, যেমন “%2$s” বেছে নিন এবং %3$s ট্যাপ করুন। KeepADB নিজেই অ্যাক্সেস টোকেন যোগ করে।\n3. অবস্থা অনুযায়ী শাখা তৈরি করতে %4$s সহ Plug-in decision? ব্লকটি ব্যবহার করুন।</string>
+    <string name="automation_guide_tasker_broadcast">প্লাগইন ছাড়া: Task → System → Send Intent, অ্যাকশন %2$s, extra token:TOKEN, প্যাকেজ %1$s, টার্গেট Broadcast Receiver। TOKEN-এর জায়গায় আপনার অ্যাক্সেস টোকেন দিন।</string>
+    <string name="automation_guide_macrodroid_broadcast">প্লাগইন ছাড়া: Connectivity → Send Intent, টার্গেট Broadcast, অ্যাকশন %2$s, প্যাকেজ %1$s, extra token = TOKEN। TOKEN-এর জায়গায় আপনার অ্যাক্সেস টোকেন দিন।</string>
+    <string name="automation_guide_automate_broadcast">প্লাগইন ছাড়া: Broadcast send ব্লক, প্যাকেজ %1$s, অ্যাকশন %2$s, extras {\"token\": \"TOKEN\"}। TOKEN-এর জায়গায় আপনার অ্যাক্সেস টোকেন দিন।</string>
+    <string name="automation_guide_token">অটোমেশন অ্যাপ অ্যাক্সেস টোকেন সংরক্ষণ করে, এমনকি ব্যাকআপ ও শেয়ার করা প্রোফাইলেও। নতুন টোকেনের পর প্রতিটি KeepADB অ্যাকশন আবার সেভ করুন। KeepADB সদ্য ইনস্টল হলে বা জোর করে বন্ধ করা হলে, আগে একবার সেটি খুলুন।</string>
+    <string name="automation_guide_network">নেটওয়ার্ক সুরক্ষা এখনও কার্যকর: অটোমেশন আপনার সুরক্ষা সেটিংস বাইপাস করতে পারে না। সেটিংস যদি বর্তমান Wi-Fi-তে Wifi-ADB-কে অনুমতি না দেয়, যেমন কোনো অবিশ্বস্ত নেটওয়ার্ক বা স্বয়ংক্রিয়ভাবে বন্ধ হওয়া খোলা Wi-Fi, তাহলে অনুরোধটি rejected_network সহ ব্যর্থ হয়।</string>
+</resources>

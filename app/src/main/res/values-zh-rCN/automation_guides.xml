@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">应用连接</string>
+    <string name="automation_guide_access_on">应用访问已开启：本页的“%1$s”开关。</string>
+    <string name="automation_guide_access_off">需要开启应用访问：本页的“%1$s”开关。该开关已关闭，因此 KeepADB 不会对其他应用执行任何操作。</string>
+    <string name="automation_guide_access_link">前往应用访问</string>
+    <string name="automation_guide_tasker">1. 在 Task 中点击 Add action → Plugin → %1$s。\n2. 打开其配置，例如选择“%2$s”，然后点击 %3$s。KeepADB 会自行添加访问令牌。\n3. 将操作超时时间设为高于 None，否则 Tasker 无法获取结果变量。\n4. 若要让配置文件跟随 KeepADB：Add state → Plugin → %4$s。</string>
+    <string name="automation_guide_macrodroid">1. 在宏中添加一个操作，然后从 Locale/Tasker 插件中选择 %1$s。\n2. 打开其配置，例如选择“%2$s”，然后点击 %3$s。KeepADB 会自行添加访问令牌。\n3. MacroDroid 没有插件条件，因此 KeepADB 只能用作操作。</string>
+    <string name="automation_guide_automate">1. 在流程中添加一个 Locale/Tasker 插件操作块，然后选择 %1$s。\n2. 打开其配置，例如选择“%2$s”，然后点击 %3$s。KeepADB 会自行添加访问令牌。\n3. 若要根据状态分支，请使用 Plug-in decision? 块并配合 %4$s。</string>
+    <string name="automation_guide_tasker_broadcast">不使用插件：Task → System → Send Intent，操作为 %2$s，额外数据 token:TOKEN，包名为 %1$s，目标为 Broadcast Receiver。请将 TOKEN 替换为你的访问令牌。</string>
+    <string name="automation_guide_macrodroid_broadcast">不使用插件：Connectivity → Send Intent，目标为 Broadcast，操作为 %2$s，包名为 %1$s，额外数据 token = TOKEN。请将 TOKEN 替换为你的访问令牌。</string>
+    <string name="automation_guide_automate_broadcast">不使用插件：Broadcast send 块，包名为 %1$s，操作为 %2$s，额外数据 {\"token\": \"TOKEN\"}。请将 TOKEN 替换为你的访问令牌。</string>
+    <string name="automation_guide_token">自动化应用会保存访问令牌，包括在其备份和共享配置文件中。更换新令牌后，请重新保存每个 KeepADB 操作。如果 KeepADB 刚刚安装，或被强制停止，请先打开它一次。</string>
+    <string name="automation_guide_network">网络保护仍然有效：自动化无法绕过你的“保护”设置。如果这些设置不允许在当前 Wi-Fi 上使用 Wifi-ADB（例如不受信任的网络，或会自动关闭的开放 Wi-Fi），请求会因 rejected_network 而失败。</string>
+</resources>

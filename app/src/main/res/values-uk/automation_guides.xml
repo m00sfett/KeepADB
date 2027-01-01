@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Підключення застосунків</string>
+    <string name="automation_guide_access_on">Доступ для застосунків увімкнено: перемикач «%1$s» на цій сторінці.</string>
+    <string name="automation_guide_access_off">Потрібен доступ для застосунків: перемикач «%1$s» на цій сторінці. Він вимкнений, тож KeepADB не працює з іншими застосунками.</string>
+    <string name="automation_guide_access_link">Перейти до доступу для застосунків</string>
+    <string name="automation_guide_tasker">1. У Task натисніть Add action → Plugin → %1$s.\n2. Відкрийте його налаштування, виберіть, наприклад, «%2$s» і натисніть %3$s. KeepADB сам додасть токен доступу.\n3. Встановіть тайм-аут дії вищим за None, інакше Tasker не отримає змінних результату.\n4. Для профілю, який стежить за KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. У макросі додайте дію та виберіть %1$s із плагінів Locale/Tasker.\n2. Відкрийте його налаштування, виберіть, наприклад, «%2$s» і натисніть %3$s. KeepADB сам додасть токен доступу.\n3. У MacroDroid немає умов плагінів, тому KeepADB можна використовувати лише як дію.</string>
+    <string name="automation_guide_automate">1. У сценарії додайте блок дії плагіна Locale/Tasker і виберіть %1$s.\n2. Відкрийте його налаштування, виберіть, наприклад, «%2$s» і натисніть %3$s. KeepADB сам додасть токен доступу.\n3. Щоб розгалужувати за станом, використовуйте блок Plug-in decision? з %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Без плагіна: Task → System → Send Intent з дією %2$s, extra token:TOKEN, пакетом %1$s, ціллю Broadcast Receiver. Замініть TOKEN на свій токен доступу.</string>
+    <string name="automation_guide_macrodroid_broadcast">Без плагіна: Connectivity → Send Intent з ціллю Broadcast, дією %2$s, пакетом %1$s, extra token = TOKEN. Замініть TOKEN на свій токен доступу.</string>
+    <string name="automation_guide_automate_broadcast">Без плагіна: блок Broadcast send з пакетом %1$s, дією %2$s, extras {\"token\": \"TOKEN\"}. Замініть TOKEN на свій токен доступу.</string>
+    <string name="automation_guide_token">Застосунок автоматизації зберігає токен доступу, зокрема в резервних копіях і спільних профілях. Після нового токена збережіть кожну дію KeepADB знову. Якщо KeepADB щойно встановили або примусово зупинили, спершу відкрийте його один раз.</string>
+    <string name="automation_guide_network">Захист мережі діє й далі: автоматизація не може його обійти. Якщо налаштування «Захист» не дозволяють Wifi-ADB у поточній мережі Wi-Fi, наприклад у ненадійній мережі або відкритій Wi-Fi з автоматичним вимкненням, запит завершиться помилкою rejected_network.</string>
+</resources>
