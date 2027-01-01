@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -282,6 +283,45 @@ public class SettingsIssueReportDialogTest {
         String opted = preview(dialog).getText().toString();
         assertEquals(1, count(opted, sectionTitle()));
         assertEquals(1, count(opted, CANARY));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void mailingFollowsTheDiagnosticsOptIn() {
+        // The restored draft has a section, but the box is off: mailing strips it like sharing.
+        ActivityController<SettingsActivity> controller = Robolectric
+                .buildActivity(SettingsActivity.class)
+                .setup(savedDialog(restoredDraftWithSection(), false));
+        SettingsActivity activity = controller.get();
+        AlertDialog dialog = activity.getActiveIssueReportDialog();
+        mail(dialog).performClick();
+        String body = mailBody(activity);
+        assertEquals(0, count(body, sectionTitle()));
+        assertFalse(body.contains("SAVED_SECTION_MARKER"));
+        assertTrue(body.contains(HAND_TEXT));
+        assertEquals(body, preview(dialog).getText().toString());
+
+        checkBox(dialog).performClick();
+        mail(dialog).performClick();
+        body = mailBody(activity);
+        assertEquals(1, count(body, sectionTitle()));
+        assertEquals(1, count(body, CANARY));
+        assertEquals(body, preview(dialog).getText().toString());
+        assertTrue(dialog.isShowing());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aMissingMailAppNamesTheAddressAndKeepsTheReport() {
+        ActivityController<SettingsActivity> controller = start();
+        AlertDialog dialog = openIssueDialog(controller.get());
+        preview(dialog).setText(HAND_TEXT);
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        mail(dialog).performClick();
+        assertEquals(context.getString(R.string.feedback_mail_no_app, "feedback@roteson.de"),
+                ShadowToast.getTextOfLatestToast());
+        assertTrue(dialog.isShowing());
+        assertEquals(HAND_TEXT, preview(dialog).getText().toString());
         controller.pause().stop().destroy();
     }
 
@@ -800,6 +840,25 @@ public class SettingsIssueReportDialogTest {
         Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
         assertNotNull("The chooser wraps the send intent", send);
         return send;
+    }
+
+    private static Button mail(AlertDialog dialog) {
+        List<Button> buttons = new ArrayList<>();
+        collect(dialog.getWindow().getDecorView(), Button.class, buttons);
+        String label = dialog.getContext().getString(R.string.feedback_mail_button);
+        return buttons.stream().filter(b -> label.contentEquals(b.getText()))
+                .findFirst().orElseThrow(() -> new AssertionError("No email button"));
+    }
+
+    private static String mailBody(SettingsActivity activity) {
+        Intent mail = shadowOf(activity).getNextStartedActivity();
+        assertEquals(Intent.ACTION_SENDTO, mail.getAction());
+        String start = "mailto:feedback@roteson.de?subject="
+                + Uri.encode(activity.getString(R.string.issue_report_title)) + "&body=";
+        assertTrue(mail.getDataString(), mail.getDataString().startsWith(start));
+        assertNull(mail.getExtras());
+        assertNull("One tap opens one draft", shadowOf(activity).getNextStartedActivity());
+        return Uri.decode(mail.getDataString().substring(start.length()));
     }
 
     private static EditText preview(AlertDialog dialog) {

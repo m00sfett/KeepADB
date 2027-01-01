@@ -226,6 +226,8 @@ final class KeepADBDiagnosticsController {
         preview.setPadding(padding, padding, padding, padding);
         preview.setHint(R.string.settings_issue_report_preview_hint);
         preview.setContentDescription(activity.getString(R.string.settings_issue_report_preview));
+        // The whole dialog scrolls too, so a drag on the draft must stay with the draft.
+        previewScroll.setNestedScrollingEnabled(true);
         previewScroll.addView(preview);
         content.addView(previewScroll);
 
@@ -254,9 +256,20 @@ final class KeepADBDiagnosticsController {
             }
         });
 
+        KeepADBMailFeedback.addTo(content, activity, () -> {
+            String body = preview.getText().toString();
+            if (!diagnostics.isChecked()) {
+                body = KeepADBIssueReporter.removeDiagnosticsSection(body, diagnosticsTitle);
+                preview.setText(body);
+            }
+            KeepADBMailFeedback.open(activity, activity.getString(R.string.issue_report_title), body);
+        });
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(content);
+
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.settings_issue_report_dialog_title)
-                .setView(content)
+                .setView(scroll)
                 .setPositiveButton(R.string.settings_issue_report_open_feedback, null)
                 .setNeutralButton(R.string.settings_issue_report_share, null)
                 .setNegativeButton(android.R.string.cancel, null)
