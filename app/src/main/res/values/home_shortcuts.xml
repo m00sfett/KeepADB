@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1465: the shortcuts on the home screen and their editor in the settings. -->
+<resources>
+    <string name="home_shortcuts_title">Shortcuts</string>
+    <string name="home_shortcuts_hint">Choose up to three actions for the home screen.</string>
+    <string name="home_shortcuts_full">Three shortcuts are chosen. Turn one off to choose another.</string>
+    <string name="home_shortcuts_restore">Restore default shortcuts</string>
+    <!-- The place in the order and the name of the shortcut, e.g. "1. Timer". -->
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <!-- Read aloud for the arrow buttons; the placeholder is the name of the shortcut. -->
+    <string name="home_shortcuts_move_up">Move %1$s up</string>
+    <string name="home_shortcuts_move_down">Move %1$s down</string>
+    <!-- The current value of the "Home screen" topic when no shortcut is chosen. -->
+    <string name="home_shortcuts_none">No shortcuts</string>
+    <!-- On the home screen when no shortcut is chosen, above the button "Add action". -->
+    <string name="home_shortcuts_empty">There are no shortcuts on the home screen.</string>
+    <string name="home_shortcuts_add">Add action</string>
+
+    <!-- Names of the shortcuts: short, they stand below an icon in a third of the screen width. -->
+    <string name="home_shortcut_pair_pc">Pair a PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostics</string>
+    <string name="home_shortcut_copy_command">Copy command</string>
+    <!-- The placeholder is a time such as "42 min". -->
+    <string name="home_shortcut_time_left">%1$s left</string>
+    <!-- Second line of a shortcut that cannot be used right now. -->
+    <string name="home_shortcut_unavailable">Not available</string>
+
+    <!-- Read aloud by the screen reader. The placeholder is a page title. -->
+    <string name="home_shortcut_open_spoken">Open %1$s</string>
+    <!-- The placeholder is a duration such as "1 h". -->
+    <string name="home_shortcut_timer_start_spoken">Timer: switch Wifi-ADB on for %1$s</string>
+    <!-- The placeholder is a time such as "42 min". -->
+    <string name="home_shortcut_timer_running_spoken">Timer: %1$s left. Open the timer page</string>
+    <!-- The placeholders are the name of the shortcut and a sentence with the reason. -->
+    <string name="home_shortcut_unavailable_spoken">%1$s, not available. %2$s</string>
+
+    <!-- Why a shortcut does nothing right now. -->
+    <string name="home_shortcut_needs_permission">KeepADB needs the system permission first. Grant it in Settings under Connection.</string>
+    <string name="home_shortcut_unreadable">Android does not let KeepADB read the Wifi-ADB state right now.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB is off. Switch it on to copy the command.</string>
+    <string name="home_shortcut_copy_hidden">Addresses are hidden. Show them with the eye icon to copy the command.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB has no address yet. Try again in a moment.</string>
+
+    <!-- Search words, never shown, see settings_search.xml. -->
+    <string name="settings_search_terms_shortcuts">Quick actions, favorites, buttons, reorder, order</string>
+</resources>

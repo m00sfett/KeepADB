@@ -79,7 +79,7 @@ public class KeepADBSettingsCatalogTest {
         TOPICS.put("automation", List.of("access", "token", "new_token", "guide"));
         TOPICS.put("webhook", List.of("switch", "url", "copy_url", "copy_endpoint", "periodic",
                 "history", "vpn_battery", "vpn_settings"));
-        TOPICS.put("home", List.of("setup_assistant"));
+        TOPICS.put("home", List.of("shortcuts", "setup_assistant"));
         TOPICS.put("notifications", List.of("persistent", "permission"));
         TOPICS.put("privacy", List.of("app", "notifications", "lockscreen", "widgets"));
         TOPICS.put("appearance", List.of("theme", "language", "keep_display_on"));
@@ -598,6 +598,7 @@ public class KeepADBSettingsCatalogTest {
         PART_OF.put("settings_webhook_history", "webhook.history");
         // Home's hint to set up the webhook; the page shows the form itself instead.
         PART_OF.put("webhook_status_action", "webhook.url");
+        PART_OF.put("settings_home_shortcuts_restore", "home.shortcuts");
         PART_OF.put("settings_reset_key_delete", "connection.reset_key");
         PART_OF.put("settings_website_link", "help.about");
         PART_OF.put("network_status_action", "protection.current_network");
@@ -673,6 +674,7 @@ public class KeepADBSettingsCatalogTest {
         SETTING_KEYS.put("notification_privacy_enabled", "privacy.notifications");
         SETTING_KEYS.put("lockscreen_privacy_enabled", "privacy.lockscreen");
         SETTING_KEYS.put("widget_privacy_enabled", "privacy.widgets");
+        SETTING_KEYS.put("home_shortcuts", "home.shortcuts");
         SETTING_KEYS.put("app_theme", "appearance.theme");
         SETTING_KEYS.put("app_language", "appearance.language");
         SETTING_KEYS.put("keep_display_on_enabled", "appearance.keep_display_on");
@@ -921,7 +923,7 @@ public class KeepADBSettingsCatalogTest {
             terms++;
             if (!used.contains(field.getInt(null))) unused.add(field.getName());
         }
-        assertEquals(20, terms);
+        assertEquals(21, terms);
         assertEquals(Set.of(), unused);
     }
 

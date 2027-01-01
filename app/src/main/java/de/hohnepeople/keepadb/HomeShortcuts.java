@@ -1,0 +1,82 @@
+package de.hohnepeople.keepadb;
+
+import android.content.Context;
+import android.content.res.Configuration;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * #1465: the up to {@link #MAX} shortcuts the user chose for Home, in their order (H-4). A list the
+ * user emptied stays empty; only a list that was never stored reads as the default.
+ */
+final class HomeShortcuts {
+    static final int MAX = 3;
+    private static final List<HomeShortcut> DEFAULTS =
+            List.of(HomeShortcut.TIMER, HomeShortcut.PROTECTION, HomeShortcut.PAIR_PC);
+
+    private HomeShortcuts() {}
+
+    /** What can be chosen on this device. D-3: a TV has no use for copying a command. */
+    static List<HomeShortcut> offered(Context context) {
+        List<HomeShortcut> offered = new ArrayList<>(Arrays.asList(HomeShortcut.values()));
+        int type = context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_TYPE_MASK;
+        if (type == Configuration.UI_MODE_TYPE_TELEVISION) offered.remove(HomeShortcut.COPY_COMMAND);
+        return offered;
+    }
+
+    /** The chosen ones; IDs this version does not know or that repeat are skipped. */
+    static List<HomeShortcut> selected(Context context) {
+        String stored = KeepADBPreferences.getHomeShortcuts(context);
+        if (stored == null) return DEFAULTS;
+        List<HomeShortcut> offered = offered(context);
+        List<HomeShortcut> selected = new ArrayList<>();
+        for (String id : stored.split(",")) {
+            for (HomeShortcut shortcut : offered) {
+                if (shortcut.id.equals(id.trim()) && !selected.contains(shortcut)
+                        && selected.size() < MAX) {
+                    selected.add(shortcut);
+                }
+            }
+        }
+        return selected;
+    }
+
+    /** Whether Home shows the shortcut, so that it does not show the same thing twice (H-3, H-6). */
+    static boolean contains(Context context, String id) {
+        return selected(context).stream().anyMatch(shortcut -> shortcut.id.equals(id));
+    }
+
+    /** Appends it; false, and nothing changed, if it is there already or {@link #MAX} are. */
+    static boolean add(Context context, HomeShortcut shortcut) {
+        List<HomeShortcut> selected = new ArrayList<>(selected(context));
+        if (selected.size() >= MAX || selected.contains(shortcut)) return false;
+        selected.add(shortcut);
+        store(context, selected);
+        return true;
+    }
+
+    static void remove(Context context, HomeShortcut shortcut) {
+        List<HomeShortcut> selected = new ArrayList<>(selected(context));
+        if (selected.remove(shortcut)) store(context, selected);
+    }
+
+    /** Swaps it with its neighbour: -1 is towards the first place, 1 towards the last. */
+    static void move(Context context, HomeShortcut shortcut, int step) {
+        List<HomeShortcut> selected = new ArrayList<>(selected(context));
+        int from = selected.indexOf(shortcut);
+        int to = from + step;
+        if (from < 0 || to < 0 || to >= selected.size()) return;
+        Collections.swap(selected, from, to);
+        store(context, selected);
+    }
+
+    private static void store(Context context, List<HomeShortcut> selected) {
+        KeepADBPreferences.setHomeShortcuts(context,
+                selected.stream().map(shortcut -> shortcut.id).collect(Collectors.joining(",")));
+    }
+}

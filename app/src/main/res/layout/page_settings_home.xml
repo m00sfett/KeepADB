@@ -1,14 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- #1441: the Home screen page. -->
+<!-- #1441: the Home screen page: the shortcuts (#1465) and the setup assistant. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:text="@string/home_shortcuts_title"
+        android:textColor="@color/ui_ink"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Says how many may be chosen, or why no more can be; announced when that changes. -->
+    <TextView
+        android:id="@+id/settings_home_shortcuts_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="@color/ui_mut"
+        android:textSize="14sp" />
+
+    <!-- Filled by HomeShortcutsEditor. The rows bring their own side padding. -->
+    <LinearLayout
+        android:id="@+id/settings_home_shortcuts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel"
+        android:orientation="vertical"
+        android:padding="2dp" />
+
+    <Button
+        android:id="@+id/settings_home_shortcuts_restore"
+        style="@style/Widget.KeepADB.Button.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/home_shortcuts_restore" />
+
     <LinearLayout
         android:id="@+id/settings_onboarding_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:background="@drawable/bg_card_clickable"
         android:clickable="true"
         android:focusable="true"

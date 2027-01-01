@@ -759,6 +759,14 @@ public class KeepADBResourceContractTest {
         long longWitness = integerWitness;
         result.put("warnings_close", new Object[] {stringWitness});
         result.put("ui_info_details", new Object[] {stringWitness});
+        // #1465: the Home shortcuts.
+        result.put("home_shortcuts_numbered", new Object[] {1, stringWitness});
+        for (String name : new String[] {"home_shortcuts_move_up", "home_shortcuts_move_down",
+                "home_shortcut_time_left", "home_shortcut_open_spoken",
+                "home_shortcut_timer_start_spoken", "home_shortcut_timer_running_spoken"}) {
+            result.put(name, new Object[] {stringWitness});
+        }
+        result.put("home_shortcut_unavailable_spoken", new Object[] {stringWitness, stringWitness});
         result.put("settings_search_required_first", new Object[] {stringWitness});
         result.put("settings_search_turn_off_first", new Object[] {stringWitness});
         result.put("selfpair_done_removable", new Object[] {"AA:BB:CC", "KeepADB"});

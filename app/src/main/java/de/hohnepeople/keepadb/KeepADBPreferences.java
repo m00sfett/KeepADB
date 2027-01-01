@@ -50,6 +50,22 @@ final class KeepADBPreferences {
         prefs(context).edit().putString(KEY_THEME, mode.stored).apply();
     }
 
+    /** #1465: the chosen Home shortcuts, see {@link HomeShortcuts}; absent = default, "" = none. */
+    static final String KEY_HOME_SHORTCUTS = "home_shortcuts";
+
+    /** The stored IDs in their order, separated by commas; null while the user never chose. */
+    static String getHomeShortcuts(Context context) {
+        return prefs(context).getString(KEY_HOME_SHORTCUTS, null);
+    }
+
+    static void setHomeShortcuts(Context context, String ids) {
+        prefs(context).edit().putString(KEY_HOME_SHORTCUTS, ids).apply();
+    }
+
+    static void restoreDefaultHomeShortcuts(Context context) {
+        prefs(context).edit().remove(KEY_HOME_SHORTCUTS).apply();
+    }
+
     /** #1000: the preselected Wifi-ADB timer duration, a {@link KeepADBTimer.Duration} token. */
     static final String KEY_TIMER_DEFAULT_DURATION = "timer_default_duration";
     // #904: three independent, opt-in privacy switches (all off on a new installation). Each one
