@@ -50,7 +50,7 @@
     <string name="notification_service_text">Monitoreando conexión Wi-Fi y estado de Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Falta permiso</string>
     <string name="notification_permission_panel_title">Notificaciones</string>
-    <string name="notification_permission_panel_body">Con las notificaciones activadas, puedes ver si el servicio en segundo plano de KeepADB y Keep-Alive están funcionando. Si se pierde la conexión, KeepADB te avisa enseguida. Wifi-ADB también funciona sin este permiso.</string>
+    <string name="notification_permission_panel_body">Con las notificaciones activadas, puedes ver si el servicio en segundo plano de KeepADB y Keep-Alive están funcionando, junto con el estado actual de Wifi-ADB y las advertencias importantes. Wifi-ADB también funciona sin este permiso.</string>
     <string name="notification_permission_request_button">Permitir notificaciones</string>
     <string name="notification_permission_settings_button">Abrir ajustes de notificaciones</string>
     <string name="notification_permission_missing_text">Concede WRITE_SECURE_SETTINGS desde el PC mediante adb shell pm grant</string>

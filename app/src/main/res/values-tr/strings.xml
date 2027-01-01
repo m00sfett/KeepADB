@@ -50,7 +50,7 @@
     <string name="notification_service_text">Wi-Fi bağlantısı ve Wifi-ADB durumu izleniyor</string>
     <string name="notification_permission_missing_title">%1$s: İzin eksik</string>
     <string name="notification_permission_panel_title">Bildirimler</string>
-    <string name="notification_permission_panel_body">Bildirimler açık olduğunda KeepADB arka plan hizmetinin ve Keep-Alive\'ın çalışıp çalışmadığını görebilirsiniz. Bağlantı koparsa KeepADB sizi hemen bilgilendirir. Wifi-ADB bu izin olmadan da sorunsuz çalışır.</string>
+    <string name="notification_permission_panel_body">Bildirimler açık olduğunda KeepADB arka plan hizmetinin ve Keep-Alive\'ın çalışıp çalışmadığını, ayrıca Wifi-ADB\'nin güncel durumunu ve önemli uyarıları görebilirsiniz. Wifi-ADB bu izin olmadan da sorunsuz çalışır.</string>
     <string name="notification_permission_request_button">Bildirimlere izin ver</string>
     <string name="notification_permission_settings_button">Bildirim ayarlarını aç</string>
     <string name="notification_permission_missing_text">adb shell pm grant aracılığıyla PC’den WRITE_SECURE_SETTINGS izni verin</string>

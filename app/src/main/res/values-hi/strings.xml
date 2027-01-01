@@ -50,7 +50,7 @@
     <string name="notification_service_text">Wi-Fi कनेक्शन और Wifi-ADB स्थिति की निगरानी की जा रही है</string>
     <string name="notification_permission_missing_title">%1$s: अनुमति गायब है</string>
     <string name="notification_permission_panel_title">सूचनाएं</string>
-    <string name="notification_permission_panel_body">सूचनाएं चालू करने पर आप देख सकते हैं कि KeepADB की बैकग्राउंड सेवा और Keep-Alive चल रहे हैं या नहीं। कनेक्शन टूटने पर KeepADB आपको तुरंत बता देगा। इस अनुमति के बिना भी Wifi-ADB ठीक से काम करता है।</string>
+    <string name="notification_permission_panel_body">सूचनाएं चालू करने पर आप देख सकते हैं कि KeepADB की बैकग्राउंड सेवा और Keep-Alive चल रहे हैं या नहीं, साथ ही Wifi-ADB की मौजूदा स्थिति और महत्वपूर्ण चेतावनियां भी। इस अनुमति के बिना भी Wifi-ADB ठीक से काम करता है।</string>
     <string name="notification_permission_request_button">सूचनाओं की अनुमति दें</string>
     <string name="notification_permission_settings_button">सूचना सेटिंग खोलें</string>
     <string name="notification_permission_missing_text">PC से adb shell pm grant द्वारा WRITE_SECURE_SETTINGS प्रदान करें</string>

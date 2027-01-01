@@ -50,7 +50,7 @@
     <string name="notification_service_text">Đang theo dõi kết nối Wi-Fi và trạng thái Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Thiếu quyền</string>
     <string name="notification_permission_panel_title">Thông báo</string>
-    <string name="notification_permission_panel_body">Khi bật thông báo, bạn có thể xem dịch vụ nền của KeepADB và Keep-Alive có đang chạy hay không. Nếu mất kết nối, KeepADB sẽ báo cho bạn ngay lập tức. Wifi-ADB vẫn hoạt động tốt mà không cần quyền này.</string>
+    <string name="notification_permission_panel_body">Khi bật thông báo, bạn có thể xem dịch vụ nền của KeepADB và Keep-Alive có đang chạy hay không, cùng trạng thái hiện tại của Wifi-ADB và các cảnh báo quan trọng. Wifi-ADB vẫn hoạt động tốt mà không cần quyền này.</string>
     <string name="notification_permission_request_button">Cho phép thông báo</string>
     <string name="notification_permission_settings_button">Mở cài đặt thông báo</string>
     <string name="notification_permission_missing_text">Cấp quyền WRITE_SECURE_SETTINGS từ PC qua adb shell pm grant</string>

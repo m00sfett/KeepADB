@@ -57,7 +57,7 @@
     <string name="notification_permission_missing_title">%1$s: اجازت نہیں ہے</string>
     <string name="notification_permission_missing_text">پی سی سے adb shell pm grant کے ذریعے WRITE_SECURE_SETTINGS دیں</string>
     <string name="notification_permission_panel_title">اطلاعات</string>
-    <string name="notification_permission_panel_body">اطلاعات فعال ہونے پر آپ دیکھ سکتے ہیں کہ KeepADB پسِ منظر سروس اور Keep-Alive چل رہے ہیں یا نہیں۔ کنکشن منقطع ہونے پر KeepADB آپ کو فوراً بتا دیتا ہے۔ اس اجازت کے بغیر بھی Wifi-ADB ٹھیک کام کرتا ہے۔</string>
+    <string name="notification_permission_panel_body">اطلاعات فعال ہونے پر آپ دیکھ سکتے ہیں کہ KeepADB پسِ منظر سروس اور Keep-Alive چل رہے ہیں یا نہیں، ساتھ ہی Wifi-ADB کی موجودہ حالت اور اہم انتباہات بھی۔ اس اجازت کے بغیر بھی Wifi-ADB ٹھیک کام کرتا ہے۔</string>
     <string name="notification_permission_request_button">اطلاعات کی اجازت دیں</string>
     <string name="notification_permission_settings_button">اطلاعات کی ترتیبات کھولیں</string>
     <string name="battery_optimization_body">Android پسِ منظر میں Keep-Alive کو محدود یا بند کر سکتا ہے، جب تک کہ KeepADB کو بیٹری کی اصلاح سے مستثنیٰ نہ کیا جائے۔</string>

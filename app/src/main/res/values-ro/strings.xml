@@ -59,7 +59,7 @@
     <string name="notification_permission_missing_title">%1$s: Lipsește permisiunea</string>
     <string name="notification_permission_missing_text">Acordă WRITE_SECURE_SETTINGS de pe PC prin adb shell pm grant</string>
     <string name="notification_permission_panel_title">Notificări</string>
-    <string name="notification_permission_panel_body">Cu notificările activate, poți vedea dacă serviciul de fundal KeepADB și Keep-Alive rulează. Dacă conexiunea cade, KeepADB te anunță imediat. Wifi-ADB funcționează bine și fără această permisiune.</string>
+    <string name="notification_permission_panel_body">Cu notificările activate, poți vedea dacă serviciul de fundal KeepADB și Keep-Alive rulează, împreună cu starea actuală a Wifi-ADB și avertismentele importante. Wifi-ADB funcționează bine și fără această permisiune.</string>
     <string name="notification_permission_request_button">Permite notificările</string>
     <string name="notification_permission_settings_button">Deschide setările notificărilor</string>
     <string name="battery_optimization_body">Android poate restricționa sau opri Keep-Alive în fundal dacă KeepADB nu este exclus de la optimizarea bateriei.</string>

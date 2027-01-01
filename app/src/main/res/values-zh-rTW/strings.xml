@@ -50,7 +50,7 @@
     <string name="notification_service_text">正在監控 Wi-Fi 連線與無線 Wifi-ADB 狀態</string>
     <string name="notification_permission_missing_title">%1$s：缺少權限</string>
     <string name="notification_permission_panel_title">通知</string>
-    <string name="notification_permission_panel_body">開啟通知後，你可以查看 KeepADB 的背景服務與 Keep-Alive 是否正在運作。如果連線中斷，KeepADB 會立即通知你。即使沒有此權限，Wifi-ADB 也能正常運作。</string>
+    <string name="notification_permission_panel_body">開啟通知後，你可以查看 KeepADB 的背景服務與 Keep-Alive 是否正在運作，以及 Wifi-ADB 的目前狀態和重要警告。即使沒有此權限，Wifi-ADB 也能正常運作。</string>
     <string name="notification_permission_request_button">允許通知</string>
     <string name="notification_permission_settings_button">打開通知設定</string>
     <string name="notification_permission_missing_text">請在電腦上透過 adb shell pm grant 授予 WRITE_SECURE_SETTINGS 權限</string>

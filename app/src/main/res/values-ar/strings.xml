@@ -50,7 +50,7 @@
     <string name="notification_service_text">مراقبة اتصال Wi-Fi وحالة Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: الإذن مفقود</string>
     <string name="notification_permission_panel_title">الإشعارات</string>
-    <string name="notification_permission_panel_body">بتفعيل الإشعارات يمكنك معرفة ما إذا كانت خدمة KeepADB في الخلفية وKeep-Alive تعملان. وإذا انقطع الاتصال، يُعلمك KeepADB فورًا. يعمل Wifi-ADB بشكل جيد أيضًا بدون هذا الإذن.</string>
+    <string name="notification_permission_panel_body">بتفعيل الإشعارات يمكنك معرفة ما إذا كانت خدمة KeepADB في الخلفية وKeep-Alive تعملان، إلى جانب حالة Wifi-ADB الحالية والتحذيرات المهمة. يعمل Wifi-ADB بشكل جيد أيضًا بدون هذا الإذن.</string>
     <string name="notification_permission_request_button">السماح بالإشعارات</string>
     <string name="notification_permission_settings_button">فتح إعدادات الإشعارات</string>
     <string name="notification_permission_missing_text">امنح WRITE_SECURE_SETTINGS من الكمبيوتر عبر adb shell pm grant</string>

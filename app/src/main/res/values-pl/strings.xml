@@ -50,7 +50,7 @@
     <string name="notification_service_text">Monitorowanie połączenia Wi-Fi i stanu Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Brak uprawnień</string>
     <string name="notification_permission_panel_title">Powiadomienia</string>
-    <string name="notification_permission_panel_body">Po włączeniu powiadomień widzisz, czy usługa w tle KeepADB i Keep-Alive działają. Jeśli połączenie zostanie utracone, KeepADB od razu Cię poinformuje. Wifi-ADB działa również bez tego uprawnienia.</string>
+    <string name="notification_permission_panel_body">Po włączeniu powiadomień widzisz, czy usługa w tle KeepADB i Keep-Alive działają, a także aktualny stan Wifi-ADB i ważne ostrzeżenia. Wifi-ADB działa również bez tego uprawnienia.</string>
     <string name="notification_permission_request_button">Zezwól na powiadomienia</string>
     <string name="notification_permission_settings_button">Otwórz ustawienia powiadomień</string>
     <string name="notification_permission_missing_text">Nadaj WRITE_SECURE_SETTINGS z komputera przez adb shell pm grant</string>

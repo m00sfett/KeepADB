@@ -50,7 +50,7 @@
     <string name="notification_service_text">Memantau koneksi Wi-Fi dan status Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Izin kurang</string>
     <string name="notification_permission_panel_title">Notifikasi</string>
-    <string name="notification_permission_panel_body">Dengan notifikasi diaktifkan, Anda dapat melihat apakah layanan latar belakang KeepADB dan Keep-Alive sedang berjalan. Jika koneksi terputus, KeepADB akan segera memberi tahu Anda. Wifi-ADB tetap berfungsi baik tanpa izin ini.</string>
+    <string name="notification_permission_panel_body">Dengan notifikasi diaktifkan, Anda dapat melihat apakah layanan latar belakang KeepADB dan Keep-Alive sedang berjalan, beserta status Wifi-ADB saat ini dan peringatan penting. Wifi-ADB tetap berfungsi baik tanpa izin ini.</string>
     <string name="notification_permission_request_button">Izinkan notifikasi</string>
     <string name="notification_permission_settings_button">Buka setelan notifikasi</string>
     <string name="notification_permission_missing_text">Berikan WRITE_SECURE_SETTINGS dari PC melalui adb shell pm grant</string>

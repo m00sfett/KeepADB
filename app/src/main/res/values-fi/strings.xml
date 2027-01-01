@@ -58,7 +58,7 @@
     <string name="notification_permission_missing_title">%1$s: Lupa puuttuu</string>
     <string name="notification_permission_missing_text">Myönnä WRITE_SECURE_SETTINGS tietokoneelta komennolla adb shell pm grant</string>
     <string name="notification_permission_panel_title">Ilmoitukset</string>
-    <string name="notification_permission_panel_body">Kun ilmoitukset ovat käytössä, näet, ovatko KeepADB:n taustapalvelu ja Keep-Alive käynnissä. Jos yhteys katkeaa, KeepADB ilmoittaa siitä heti. Wifi-ADB toimii myös ilman tätä lupaa.</string>
+    <string name="notification_permission_panel_body">Kun ilmoitukset ovat käytössä, näet, ovatko KeepADB:n taustapalvelu ja Keep-Alive käynnissä, sekä Wifi-ADB:n nykyisen tilan ja tärkeät varoitukset. Wifi-ADB toimii myös ilman tätä lupaa.</string>
     <string name="notification_permission_request_button">Salli ilmoitukset</string>
     <string name="notification_permission_settings_button">Avaa ilmoitusasetukset</string>
     <string name="battery_optimization_body">Android voi rajoittaa tai pysäyttää Keep-Alive:n taustalla, ellei KeepADB:tä ole vapautettu akun optimoinnista.</string>

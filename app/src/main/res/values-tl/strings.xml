@@ -58,7 +58,7 @@
     <string name="notification_permission_missing_title">%1$s: Kulang ang pahintulot</string>
     <string name="notification_permission_missing_text">Ibigay ang WRITE_SECURE_SETTINGS mula sa PC gamit ang adb shell pm grant</string>
     <string name="notification_permission_panel_title">Mga notification</string>
-    <string name="notification_permission_panel_body">Kapag naka-enable ang mga notification, makikita mo kung gumagana ang serbisyo sa background ng KeepADB at ang Keep-Alive. Kung maputol ang koneksiyon, agad kang aabisuhan ng KeepADB. Maayos ding gumagana ang Wifi-ADB kahit wala ang pahintulot na ito.</string>
+    <string name="notification_permission_panel_body">Kapag naka-enable ang mga notification, makikita mo kung gumagana ang serbisyo sa background ng KeepADB at ang Keep-Alive, kasama ang kasalukuyang estado ng Wifi-ADB at mahahalagang babala. Maayos ding gumagana ang Wifi-ADB kahit wala ang pahintulot na ito.</string>
     <string name="notification_permission_request_button">Payagan ang mga notification</string>
     <string name="notification_permission_settings_button">Buksan ang mga setting ng notification</string>
     <string name="battery_optimization_body">Puwedeng limitahan o ihinto ng Android ang Keep-Alive sa background maliban kung hindi saklaw ang KeepADB ng pag-optimize ng baterya.</string>

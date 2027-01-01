@@ -60,6 +60,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wifi-ADB is still pending (#1461).
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
 - The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).
 - After pairing the fixed TCP port key, report a skipped activation and link to the port status.
@@ -74,6 +75,7 @@ are retrospective issue-version records and were never published as separate rel
 - Prevent a freeze when a background restart of Wifi-ADB met a redraw of the open home screen: each
   waited for the other's lock. Screens now redraw after the endpoint callback instead of inside it
   (#1456).
+- The notification permission text in all 29 languages no longer promises an alert when the connection drops. KeepADB sees the Wifi-ADB state, not whether a computer is connected (#1459).
 
 ## [1.18.0] - 2026-12-30
 

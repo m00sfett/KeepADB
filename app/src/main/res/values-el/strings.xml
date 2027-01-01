@@ -58,7 +58,7 @@
     <string name="notification_permission_missing_title">%1$s: Λείπει άδεια</string>
     <string name="notification_permission_missing_text">Εκχωρήστε το WRITE_SECURE_SETTINGS από υπολογιστή μέσω adb shell pm grant</string>
     <string name="notification_permission_panel_title">Ειδοποιήσεις</string>
-    <string name="notification_permission_panel_body">Με ενεργοποιημένες τις ειδοποιήσεις, μπορείτε να βλέπετε αν εκτελούνται η υπηρεσία παρασκηνίου του KeepADB και το Keep-Alive. Αν διακοπεί η σύνδεση, το KeepADB σας ειδοποιεί αμέσως. Το Wifi-ADB λειτουργεί κανονικά και χωρίς αυτή την άδεια.</string>
+    <string name="notification_permission_panel_body">Με ενεργοποιημένες τις ειδοποιήσεις, μπορείτε να βλέπετε αν εκτελούνται η υπηρεσία παρασκηνίου του KeepADB και το Keep-Alive, καθώς και την τρέχουσα κατάσταση του Wifi-ADB και τις σημαντικές προειδοποιήσεις. Το Wifi-ADB λειτουργεί κανονικά και χωρίς αυτή την άδεια.</string>
     <string name="notification_permission_request_button">Να επιτρέπονται οι ειδοποιήσεις</string>
     <string name="notification_permission_settings_button">Άνοιγμα ρυθμίσεων ειδοποιήσεων</string>
     <string name="battery_optimization_body">Το Android ενδέχεται να περιορίσει ή να διακόψει το Keep-Alive στο παρασκήνιο, εκτός αν το KeepADB εξαιρεθεί από τη βελτιστοποίηση μπαταρίας.</string>

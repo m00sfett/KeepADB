@@ -58,7 +58,7 @@
     <string name="notification_permission_missing_title">%1$s: Kebenaran tiada</string>
     <string name="notification_permission_missing_text">Berikan WRITE_SECURE_SETTINGS daripada PC melalui adb shell pm grant</string>
     <string name="notification_permission_panel_title">Pemberitahuan</string>
-    <string name="notification_permission_panel_body">Dengan pemberitahuan dihidupkan, anda dapat melihat sama ada perkhidmatan latar belakang KeepADB dan Keep-Alive sedang berjalan. Jika sambungan terputus, KeepADB akan memberitahu anda serta-merta. Wifi-ADB tetap berfungsi dengan baik tanpa kebenaran ini.</string>
+    <string name="notification_permission_panel_body">Dengan pemberitahuan dihidupkan, anda dapat melihat sama ada perkhidmatan latar belakang KeepADB dan Keep-Alive sedang berjalan, serta status Wifi-ADB semasa dan amaran penting. Wifi-ADB tetap berfungsi dengan baik tanpa kebenaran ini.</string>
     <string name="notification_permission_request_button">Benarkan pemberitahuan</string>
     <string name="notification_permission_settings_button">Buka tetapan pemberitahuan</string>
     <string name="battery_optimization_body">Android mungkin mengehadkan atau menghentikan Keep-Alive di latar belakang kecuali KeepADB dikecualikan daripada pengoptimuman bateri.</string>

@@ -50,7 +50,7 @@
     <string name="notification_service_text">Monitoraggio connessione Wi-Fi e stato di Wifi-ADB</string>
     <string name="notification_permission_missing_title">%1$s: Autorizzazione mancante</string>
     <string name="notification_permission_panel_title">Notifiche</string>
-    <string name="notification_permission_panel_body">Con le notifiche attive puoi vedere se il servizio in background di KeepADB e Keep-Alive sono in esecuzione. Se la connessione cade, KeepADB te lo segnala subito. Wifi-ADB funziona bene anche senza questa autorizzazione.</string>
+    <string name="notification_permission_panel_body">Con le notifiche attive puoi vedere se il servizio in background di KeepADB e Keep-Alive sono in esecuzione, insieme allo stato attuale di Wifi-ADB e agli avvisi importanti. Wifi-ADB funziona bene anche senza questa autorizzazione.</string>
     <string name="notification_permission_request_button">Consenti notifiche</string>
     <string name="notification_permission_settings_button">Apri impostazioni notifiche</string>
     <string name="notification_permission_missing_text">Concedi WRITE_SECURE_SETTINGS da PC tramite adb shell pm grant</string>
