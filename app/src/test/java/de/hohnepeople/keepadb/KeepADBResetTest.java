@@ -1546,6 +1546,13 @@ public class KeepADBResetTest {
         assertTrue(KeepADBResetService.status().left.isEmpty());
         assertTrue(text(dialog).contains(context.getString(R.string.reset_data_kept)));
         assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        for (int retry = 0; retry < 2; retry++) {
+            click(dialog, AlertDialog.BUTTON_POSITIVE);
+            idle();
+            assertTrue(dialog.isShowing());
+            assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+            assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        }
     }
 
     @Test

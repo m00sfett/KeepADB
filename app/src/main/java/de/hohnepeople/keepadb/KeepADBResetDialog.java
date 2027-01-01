@@ -175,8 +175,9 @@ final class KeepADBResetDialog {
             observedActiveRun = false;
             showComputerFallback = true;
         }
-        if (status.phase == Phase.FAILED && !status.left.isEmpty()) {
-            showComputerFallback = true;
+        if (status.phase == Phase.FAILED) {
+            observedActiveRun = false;
+            showComputerFallback = !status.left.isEmpty();
         }
         content.removeAllViews();
         if (status.phase == Phase.WORKING) {
