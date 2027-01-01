@@ -83,6 +83,7 @@ are retrospective issue-version records and were never published as separate rel
 
 - On Android TV, Back from the protection level returns through the Wi-Fi list to the original search results. Focused Wi-Fi groups keep their text and icons legible in both themes (#1492, #1493).
 - Settings search opens the shutdown rules for open and untrusted Wi-Fi without asking users to enable permanent Keep-Alive (#1494).
+- The language picker keeps its filter, text selection, scroll position and keyboard focus when the screen rotates or the window changes size (#1495).
 - Home and setup offer the webhook shortcut only when a valid URL is configured. Choosing a server during setup still leads to the webhook settings so users can enter the URL (#1496).
 - On Android 17, Wifi-ADB stays off when the phone moves to an untrusted, blocked, unidentified or open (with its rule on) Wi-Fi while a recovery pulse is running, also in the moment of a handover in which Android has not reported the new Wi-Fi yet. Before, the pulse switched it back on there; the network protection turned it off again only afterwards, or not at all with “Turn off on untrusted Wi-Fi” off. Keep-Alive switches it on again on a trusted network (#1458).
 - An “on” without a timer that Android accepts but that leaves Wifi-ADB off no longer ends a running timer. An “on” that takes effect late still does (#1457).
