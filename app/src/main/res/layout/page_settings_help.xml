@@ -6,6 +6,14 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/settings_troubleshooting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_panel"
+        android:orientation="vertical" />
+
+    <LinearLayout
         android:id="@+id/settings_feedback_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -27,6 +27,8 @@ import android.widget.TextView;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import de.hohnepeople.keepadb.catalog.Catalog;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -976,6 +978,78 @@ public class SettingsIssueReportDialogTest {
         ActivityController<SettingsActivity> controller =
                 Robolectric.buildActivity(SettingsActivity.class, invalid).setup();
         assertNull(controller.get().getActiveIssueReportDialog());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void troubleshootingExamplesOpenReportsAndSurviveRotation() {
+        ActivityController<SettingsActivity> controller = start();
+        SettingsActivity activity = controller.get();
+        activity.openTopic("help");
+        for (String reason : new String[] {"self_pair", "reset", "port"}) {
+            View header = activity.findViewById(android.R.id.content).findViewWithTag("troubleshoot:" + reason);
+            assertNotNull("Searchable troubleshooting heading: " + reason, header);
+            header.performClick();
+            View action = activity.findViewById(android.R.id.content).findViewWithTag("troubleshoot-report:" + reason);
+            assertNotNull(action);
+            assertEquals(View.VISIBLE, ((View) action.getParent()).getVisibility());
+            action.performClick();
+            AlertDialog dialog = activity.getActiveIssueReportDialog();
+            assertNotNull(dialog);
+            assertTrue(preview(dialog).getText().toString().contains(activity.getString(KeepADBContextReport.hint(reason))));
+            assertFalse(checkBox(dialog).isChecked());
+            dialog.cancel();
+            ShadowLooper.idleMainLooper();
+            controller = rotate(controller);
+            activity = controller.get();
+            action = activity.findViewById(android.R.id.content).findViewWithTag("troubleshoot-report:" + reason);
+            assertEquals(View.VISIBLE, ((View) action.getParent()).getVisibility());
+        }
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void troubleshootingCatalogLinksFindAndFocusTheirHeadings() {
+        ActivityController<SettingsActivity> controller = start();
+        SettingsActivity activity = controller.get();
+        String[] ids = {"help.troubleshoot_pairing", "help.troubleshoot_reset",
+                "help.troubleshoot_port"};
+        String[] reasons = {"self_pair", "reset", "port"};
+        for (int i = 0; i < ids.length; i++) {
+            Catalog.Entry entry = KeepADBSettingsCatalog.CATALOG.entry(ids[i]);
+            assertNotNull(entry);
+            assertTrue(KeepADBSettingsCatalog.CATALOG.search(activity,
+                    activity.getString(entry.titleRes)).contains(entry));
+            activity.openEntry(ids[i]);
+            ShadowLooper.idleMainLooper();
+            View heading = activity.findViewById(android.R.id.content)
+                    .findViewWithTag("troubleshoot:" + reasons[i]);
+            assertTrue(heading.isShown());
+            assertTrue(heading.hasFocus());
+        }
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void anotherContextLinkDismissesTheOldReportBeforeOpeningTheNewOne() {
+        ActivityController<SettingsActivity> controller = start();
+        SettingsActivity activity = controller.get();
+        activity.openTopic("help");
+        AlertDialog old = openIssueDialog(activity);
+        checkBox(old).performClick();
+        assertTrue(preview(old).getText().toString().contains(CANARY));
+        controller.newIntent(KeepADBContextReport.intent(context, "port"));
+        ShadowLooper.idleMainLooper();
+        AlertDialog fresh = activity.getActiveIssueReportDialog();
+        assertNotNull(fresh);
+        assertFalse(old.isShowing());
+        assertTrue(fresh.isShowing());
+        assertFalse(preview(fresh).getText().toString().contains(CANARY));
+        assertTrue(preview(fresh).getText().toString().contains(context.getString(R.string.report_context_port)));
+        fresh.cancel();
+        ShadowLooper.idleMainLooper();
+        assertNull(activity.getActiveIssueReportDialog());
+        assertFalse(old.isShowing());
         controller.pause().stop().destroy();
     }
 

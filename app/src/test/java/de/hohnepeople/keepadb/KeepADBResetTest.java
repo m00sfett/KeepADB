@@ -1670,6 +1670,12 @@ public class KeepADBResetTest {
         assertTrue(afterRotate.contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertTrue(afterRotate.contains(context.getString(R.string.reset_webusb_hint)));
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        Intent intent = shadowOf(activities.get(1).get()).getNextStartedActivity();
+        assertEquals(KeepADBContextReport.RESET,
+                intent.getStringExtra(KeepADBContextReport.EXTRA));
     }
 
     /** #1325: a refused revocation is traceable, does not skip the others and never stops the clearing. */

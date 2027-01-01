@@ -1052,6 +1052,10 @@ You can end it at any time from the home screen or the notification.</string>
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
+    <string name="troubleshooting_title">Troubleshooting</string>
+    <string name="troubleshooting_pairing">Self-pairing cannot find the pairing window</string>
+    <string name="troubleshooting_reset">Reset could not revoke access</string>
+    <string name="troubleshooting_port">The fixed port could not be closed</string>
     <string name="report_context_self_pair">Self-pairing failed.</string>
     <string name="report_context_reset">Returning access during app reset failed or was cancelled.</string>
     <string name="report_context_port">The fixed port could not be closed.</string>
