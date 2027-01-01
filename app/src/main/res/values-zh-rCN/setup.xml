@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">适用于需要在运行它的设备上使用 Wifi-ADB 的应用。</string>
     <string name="purpose_goal_automate_title">自动化</string>
     <string name="purpose_goal_automate_body">允许其他应用控制 KeepADB，或将地址报告给你的服务器。</string>
+
     <string name="purpose_help_question">谁需要使用 Wifi-ADB？</string>
     <string name="purpose_help_computer_title">一台电脑</string>
     <string name="purpose_help_computer_body">位于同一网络中，或通过 VPN 连接。</string>
     <string name="purpose_help_computer_question">这台电脑用来做什么？</string>
+
     <string name="purpose_paired_title">电脑是否已配对？</string>
     <string name="purpose_paired_body">Android 不会告诉 KeepADB 哪些电脑已配对。</string>
     <string name="purpose_paired_yes">是</string>
     <string name="purpose_paired_no">否</string>
     <string name="purpose_paired_unsure">不确定</string>
+
     <string name="purpose_session_title">Wifi-ADB 何时关闭？</string>
     <string name="purpose_session_manual_title">我手动关闭时</string>
     <string name="purpose_session_manual_body">KeepADB 不会自行将其重新开启。</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">计时器会将其关闭。你将在下一步选择时长。</string>
     <string name="purpose_session_recovery_title">在已信任的 Wi-Fi 中保持开启</string>
     <string name="purpose_session_recovery_body">重启或连接断开后，Keep-Alive 会将其重新开启。</string>
+
     <string name="purpose_integration_title">哪些内容应与 KeepADB 配合使用？</string>
     <string name="purpose_integration_app_title">此设备上的应用</string>
     <string name="purpose_integration_app_body">它通过访问令牌开启或关闭 Wifi-ADB。</string>
     <string name="purpose_integration_server_title">服务器</string>
     <string name="purpose_integration_server_body">KeepADB 会将当前地址报告到你输入的 URL。</string>
+
     <string name="purpose_trust_unreadable">KeepADB 无法读取当前的 Wi-Fi，因此目前没有可信任的对象。你可以稍后在“设置 → Wi-Fi 网络”中信任它。</string>
+
     <string name="purpose_keep_alive_note_title">Keep-Alive 已开启</string>
     <string name="purpose_keep_alive_note_body">在你的保护级别允许的情况下，重启或连接断开后，它会自行重新开启 Wifi-ADB。此步骤不会改变这一点。你可以在主屏幕上关闭 Keep-Alive。</string>
+
     <string name="purpose_preview_title">检查更改</string>
     <string name="purpose_preview_body">目前尚未作出任何更改。关闭你不需要的项目。</string>
     <string name="purpose_preview_none">你的设置已符合此用途，不会有任何更改。</string>
+    <string name="purpose_preview_shortcuts">之后主屏幕上的快捷方式：%1$s。</string>
     <string name="purpose_apply">应用</string>
     <string name="purpose_change_protection_strict">Keep-Alive 只能在你信任的接入点上开启 Wifi-ADB。</string>
     <string name="purpose_change_protection_balanced">不够严格：Keep-Alive 还可以在任何名称与已信任 Wi-Fi 相同的接入点上开启 Wifi-ADB。名称很容易被仿冒。</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">开启 Wifi-ADB</string>
     <string name="purpose_change_start_timer">开启 Wifi-ADB，持续 %1$s</string>
     <string name="purpose_change_limit_timer">%1$s 后关闭 Wifi-ADB</string>
+
     <string name="purpose_start_now">Wifi-ADB 现在启动。</string>
     <string name="purpose_start_running">Wifi-ADB 已开启。</string>
     <string name="purpose_start_no">Wifi-ADB 现在不会启动。</string>
     <string name="purpose_start_no_reason">Wifi-ADB 现在不会启动：%1$s。</string>
     <string name="purpose_start_later">Keep-Alive 会在你信任的 Wi-Fi 中将其开启。</string>
+    <string name="purpose_start_waits">Keep-Alive 会等到你开启 Wifi-ADB。</string>
+    <string name="purpose_start_stops">应用设置时会关闭 Wifi-ADB：%1$s。</string>
     <string name="purpose_reason_blocked">此 Wi-Fi 已被屏蔽</string>
     <string name="purpose_reason_permission">缺少系统权限</string>
+
     <string name="purpose_missing_title">尚未允许</string>
     <string name="purpose_missing_system">没有系统权限，KeepADB 无法开关 Wifi-ADB。</string>
     <string name="purpose_missing_notifications">没有通知权限，你就无法得知 Keep-Alive 何时暂停或何时询问某个 Wi-Fi。</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">如果没有“始终允许”，在 KeepADB 未打开时（例如重启后），Keep-Alive 可能会暂停。</string>
     <string name="purpose_missing_battery">如果没有电池豁免，Android 可能会在后台停止 KeepADB。</string>
     <string name="purpose_missing_unused">如果你几个月都不打开 KeepADB，Android 可能会撤销这些权限。</string>
+
     <string name="purpose_done_failed">未应用：%1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB 未能启动：%1$s。</string>
+    <string name="purpose_done_start_failed">Android 未能开启 Wifi-ADB。</string>
+    <string name="purpose_done_unreadable">KeepADB 无法读取 Wifi-ADB 是否已开启。</string>
     <string name="purpose_next_paired">在电脑上运行连接命令。Wifi-ADB 开启时，主屏幕会显示该命令。</string>
     <string name="purpose_next_pair">先将电脑配对一次，然后再连接。</string>
-    <string name="purpose_next_unsure">先在电脑上尝试连接命令。如果连接被拒绝，请配对电脑。</string>
+    <string name="purpose_next_unsure">1. 先检查连接：Wifi-ADB 已开启，且两台设备连接到同一 Wi-Fi 网络或 VPN。</string>
+    <string name="purpose_check_address">2. 在电脑上，使用主屏幕当前显示的地址和端口运行连接命令。Wifi-ADB 重启时，这些信息可能会更改。</string>
+    <string name="purpose_check_paired">3. 连接失败本身并不表示尚未配对。Android 会在“开发者选项”的 Wifi-ADB 设置中列出已配对的电脑。仅当电脑不在列表中时才配对。</string>
     <string name="purpose_next_command_line">命令行</string>
     <string name="purpose_next_studio">在 Android Studio 中，打开 Device Manager 并选择“Pair Devices Using Wi-Fi”。在此设备上，打开“开发者选项”中的 Wifi-ADB 设置，然后使用 QR 码或配对码进行配对。</string>
+    <string name="purpose_next_studio_paired">在 Android Studio 中打开 Device Manager 以查找此设备。在运行或调试应用时，将其选为目标设备。</string>
+    <string name="purpose_check_studio">2. 在 Android Studio 中打开 Device Manager，检查此设备是否已连接。</string>
     <string name="purpose_next_reachable">Keep-Alive 无法连接到已关闭的设备，或位于你不信任的 Wi-Fi 中的设备。</string>
     <string name="purpose_next_automate">请自行在另一端完成设置。KeepADB 不会更改其他应用或服务器。</string>
+
     <string name="purpose_guide_question">如何连接此设备上的应用</string>
     <string name="purpose_guide_start">1. 在 KeepADB 中开启 Wifi-ADB。</string>
     <string name="purpose_guide_open">2. 打开另一个应用，查找其 Wifi-ADB 或无线调试设置。</string>
     <string name="purpose_guide_pair">3. 如果应用要求输入配对码，请在“开发者选项”中打开 Wifi-ADB 设置，然后点按“使用配对码配对设备”。配对 KeepADB 或电脑不会配对此应用。</string>
     <string name="home_shortcut_app_guide">应用说明</string>
+
     <string name="purpose_resume_title">设置尚未完成</string>
     <string name="purpose_resume_body">你对“%1$s”的回答已保存。尚未应用任何内容。</string>
     <string name="purpose_resume_action">继续</string>
     <string name="purpose_resume_discard">放弃</string>
-    <string name="purpose_offer_title">电脑已连接吗？</string>
-    <string name="purpose_offer_body">那么这些快捷方式更适合放在主屏幕上：%1$s。</string>
+    <string name="purpose_offer_title">符合你用途的快捷方式</string>
+    <string name="purpose_offer_body">电脑已配对。主屏幕现在可以显示：%1$s。</string>
     <string name="purpose_offer_accept">使用这些</string>
     <string name="purpose_offer_decline">保留我的</string>
+    <string name="purpose_offer_confirm">电脑已配对</string>
+    <string name="purpose_offer_confirmed">主屏幕现在提供适用于此用途的快捷方式。</string>
 </resources>

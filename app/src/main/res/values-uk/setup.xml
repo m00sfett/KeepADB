@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">Для застосунку, якому потрібен Wifi-ADB на пристрої, де він працює.</string>
     <string name="purpose_goal_automate_title">Автоматизувати</string>
     <string name="purpose_goal_automate_body">Дозволити іншому застосунку керувати KeepADB або передавати адресу на ваш сервер.</string>
+
     <string name="purpose_help_question">Кому потрібен Wifi-ADB?</string>
     <string name="purpose_help_computer_title">Комп’ютеру</string>
     <string name="purpose_help_computer_body">У тій самій мережі або через VPN.</string>
     <string name="purpose_help_computer_question">Для чого комп’ютер?</string>
+
     <string name="purpose_paired_title">Комп’ютер уже сполучено?</string>
     <string name="purpose_paired_body">Android не повідомляє KeepADB, які комп’ютери сполучено.</string>
     <string name="purpose_paired_yes">Так</string>
     <string name="purpose_paired_no">Ні</string>
     <string name="purpose_paired_unsure">Не впевнений</string>
+
     <string name="purpose_session_title">Коли Wifi-ADB має вимикатися?</string>
     <string name="purpose_session_manual_title">Коли я вимкну його сам</string>
     <string name="purpose_session_manual_body">KeepADB не ввімкне його знову самостійно.</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">Таймер його вимкне. Час ви оберете на наступному кроці.</string>
     <string name="purpose_session_recovery_title">Залишатися ввімкненим у довіреному Wi-Fi</string>
     <string name="purpose_session_recovery_body">Keep-Alive знову вмикає його після перезапуску або втрати з’єднання.</string>
+
     <string name="purpose_integration_title">Що має працювати з KeepADB?</string>
     <string name="purpose_integration_app_title">Застосунок на цьому пристрої</string>
     <string name="purpose_integration_app_body">Він перемикає Wifi-ADB за допомогою токена доступу.</string>
     <string name="purpose_integration_server_title">Сервер</string>
     <string name="purpose_integration_server_body">KeepADB передає поточну адресу на URL, який ви вкажете.</string>
+
     <string name="purpose_trust_unreadable">KeepADB не може визначити поточну мережу Wi-Fi, тож наразі довіряти нічому. Пізніше можна довірити її в розділі «Налаштування → Мережі Wi-Fi».</string>
+
     <string name="purpose_keep_alive_note_title">Keep-Alive увімкнено</string>
     <string name="purpose_keep_alive_note_body">Після перезапуску або втрати з’єднання він сам знову вмикає Wifi-ADB, якщо це дозволяє ваш рівень захисту. Цей крок цього не змінює. Keep-Alive можна вимкнути на головному екрані.</string>
+
     <string name="purpose_preview_title">Перевірте зміни</string>
     <string name="purpose_preview_body">Поки що нічого не змінено. Вимкніть те, що вам не потрібно.</string>
     <string name="purpose_preview_none">Ваші налаштування вже відповідають цій меті. Нічого не зміниться.</string>
+    <string name="purpose_preview_shortcuts">Ярлики на головному екрані після застосування: %1$s.</string>
     <string name="purpose_apply">Застосувати</string>
     <string name="purpose_change_protection_strict">Keep-Alive може вмикати Wifi-ADB лише в точках доступу, яким ви довіряєте.</string>
     <string name="purpose_change_protection_balanced">Менш суворо: Keep-Alive може вмикати Wifi-ADB також у будь-якій точці доступу з назвою довіреної мережі Wi-Fi. Назву легко підробити.</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">Увімкнути Wifi-ADB</string>
     <string name="purpose_change_start_timer">Увімкнути Wifi-ADB на %1$s</string>
     <string name="purpose_change_limit_timer">Вимкнути Wifi-ADB через %1$s</string>
+
     <string name="purpose_start_now">Wifi-ADB запускається зараз.</string>
     <string name="purpose_start_running">Wifi-ADB уже ввімкнено.</string>
     <string name="purpose_start_no">Wifi-ADB зараз не запускається.</string>
     <string name="purpose_start_no_reason">Wifi-ADB зараз не запускається: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive увімкне його в довіреній мережі Wi-Fi.</string>
+    <string name="purpose_start_waits">Keep-Alive чекатиме, доки ви не ввімкнете Wifi-ADB.</string>
+    <string name="purpose_start_stops">Під час застосування Wifi-ADB вимкнеться: %1$s.</string>
     <string name="purpose_reason_blocked">цю мережу Wi-Fi заблоковано</string>
     <string name="purpose_reason_permission">бракує системного дозволу</string>
+
     <string name="purpose_missing_title">Поки що не дозволено</string>
     <string name="purpose_missing_system">Без системного дозволу KeepADB не може перемикати Wifi-ADB.</string>
     <string name="purpose_missing_notifications">Без сповіщень ви не побачите, коли Keep-Alive призупиняється або питає про мережу Wi-Fi.</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">Без дозволу «Завжди дозволяти» Keep-Alive може призупинятися, поки KeepADB не відкрито, наприклад після перезапуску.</string>
     <string name="purpose_missing_battery">Без винятку з оптимізації батареї Android може зупиняти KeepADB у фоні.</string>
     <string name="purpose_missing_unused">Android може відкликати дозволи, якщо ви не відкриватимете KeepADB кілька місяців.</string>
+
     <string name="purpose_done_failed">Не застосовано: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB не запустився: %1$s.</string>
+    <string name="purpose_done_start_failed">Android не ввімкнув Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB не може прочитати, чи ввімкнено Wifi-ADB.</string>
     <string name="purpose_next_paired">На комп’ютері виконайте команду підключення. Головний екран показує її, поки Wifi-ADB увімкнено.</string>
     <string name="purpose_next_pair">Сполучіть комп’ютер один раз, а потім підключіть його.</string>
-    <string name="purpose_next_unsure">Спочатку спробуйте команду підключення на комп’ютері. Якщо з’єднання відхилено, сполучіть комп’ютер.</string>
+    <string name="purpose_next_unsure">1. Спочатку перевірте підключення: Wifi-ADB увімкнено, а обидва пристрої перебувають в одній мережі Wi-Fi або VPN.</string>
+    <string name="purpose_check_address">2. На комп’ютері виконайте команду підключення з адресою та портом, які зараз показані на головному екрані. Вони можуть змінитися після перезапуску Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Невдале підключення саме по собі не означає, що сполучення відсутнє. Android показує сполучені комп’ютери в налаштуваннях Wifi-ADB у розділі «Для розробників». Сполучайте комп’ютер, лише якщо його немає в списку.</string>
     <string name="purpose_next_command_line">Командний рядок</string>
     <string name="purpose_next_studio">В Android Studio відкрийте Device Manager і виберіть «Pair Devices Using Wi-Fi». На цьому пристрої відкрийте налаштування Wifi-ADB у розділі «Для розробників» і сполучіться за QR-кодом або кодом підключення.</string>
+    <string name="purpose_next_studio_paired">В Android Studio відкрийте Device Manager, щоб знайти цей пристрій. Виберіть його цільовим пристроєм під час запуску або налагодження застосунку.</string>
+    <string name="purpose_check_studio">2. В Android Studio відкрийте Device Manager і перевірте, чи підключено цей пристрій.</string>
     <string name="purpose_next_reachable">Keep-Alive не може досягти пристрою, який вимкнено, або пристрою в мережі Wi-Fi, якій ви не довіряєте.</string>
     <string name="purpose_next_automate">Завершіть налаштування на іншому боці самостійно. KeepADB не змінює інші застосунки чи сервери.</string>
+
     <string name="purpose_guide_question">Як підключити застосунок на цьому пристрої</string>
     <string name="purpose_guide_start">1. Увімкніть Wifi-ADB у KeepADB.</string>
     <string name="purpose_guide_open">2. Відкрийте інший застосунок і знайдіть його налаштування Wifi-ADB або бездротового налагодження.</string>
     <string name="purpose_guide_pair">3. Якщо застосунок просить код підключення, відкрийте налаштування Wifi-ADB у розділі «Для розробників» і торкніться «Підключити пристрій за допомогою коду підключення». Сполучення KeepADB чи комп’ютера не сполучає цей застосунок.</string>
     <string name="home_shortcut_app_guide">Інструкції застосунку</string>
+
     <string name="purpose_resume_title">Налаштування не завершено</string>
     <string name="purpose_resume_body">Ваші відповіді для «%1$s» збережено. Нічого не застосовано.</string>
     <string name="purpose_resume_action">Продовжити</string>
     <string name="purpose_resume_discard">Скасувати</string>
-    <string name="purpose_offer_title">Комп’ютер підключився?</string>
-    <string name="purpose_offer_body">Тоді на головному екрані краще пасують ці ярлики: %1$s.</string>
+    <string name="purpose_offer_title">Ярлики для вашої мети</string>
+    <string name="purpose_offer_body">Комп’ютер сполучено. Тепер на головному екрані можна показувати: %1$s.</string>
     <string name="purpose_offer_accept">Використати їх</string>
     <string name="purpose_offer_decline">Залишити мої</string>
+    <string name="purpose_offer_confirm">Комп’ютер сполучено</string>
+    <string name="purpose_offer_confirmed">Тепер на головному екрані доступні ярлики для цієї мети.</string>
 </resources>

@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">För en app som behöver Wifi-ADB på enheten där den körs.</string>
     <string name="purpose_goal_automate_title">Automatisera</string>
     <string name="purpose_goal_automate_body">Låt en annan app styra KeepADB, eller rapportera adressen till din server.</string>
+
     <string name="purpose_help_question">Vad ska använda Wifi-ADB?</string>
     <string name="purpose_help_computer_title">En dator</string>
     <string name="purpose_help_computer_body">I samma nätverk eller via en VPN.</string>
     <string name="purpose_help_computer_question">Vad ska datorn användas till?</string>
+
     <string name="purpose_paired_title">Är datorn redan parkopplad?</string>
     <string name="purpose_paired_body">Android talar inte om för KeepADB vilka datorer som är parkopplade.</string>
     <string name="purpose_paired_yes">Ja</string>
     <string name="purpose_paired_no">Nej</string>
     <string name="purpose_paired_unsure">Osäker</string>
+
     <string name="purpose_session_title">När ska Wifi-ADB stängas av?</string>
     <string name="purpose_session_manual_title">När jag stänger av den</string>
     <string name="purpose_session_manual_body">KeepADB slår inte på den igen av sig själv.</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">En timer stänger av den. Du väljer tiden i nästa steg.</string>
     <string name="purpose_session_recovery_title">Förbli på i ett betrott Wi-Fi</string>
     <string name="purpose_session_recovery_body">Keep-Alive slår på den igen efter en omstart eller när anslutningen bryts.</string>
+
     <string name="purpose_integration_title">Vad ska fungera med KeepADB?</string>
     <string name="purpose_integration_app_title">En app på den här enheten</string>
     <string name="purpose_integration_app_body">Den slår på och av Wifi-ADB med en åtkomsttoken.</string>
     <string name="purpose_integration_server_title">En server</string>
     <string name="purpose_integration_server_body">KeepADB skickar den aktuella adressen till en URL som du anger.</string>
+
     <string name="purpose_trust_unreadable">KeepADB kan inte läsa det aktuella Wi-Fi-nätverket, så det finns inget att lita på just nu. Du kan lita på det senare under Inställningar → Wi-Fi-nätverk.</string>
+
     <string name="purpose_keep_alive_note_title">Keep-Alive är på</string>
     <string name="purpose_keep_alive_note_body">Den slår på Wifi-ADB igen av sig själv efter en omstart eller när anslutningen bryts, om din skyddsnivå tillåter det. Det här steget ändrar inte det. Du kan stänga av Keep-Alive på startskärmen.</string>
+
     <string name="purpose_preview_title">Kontrollera ändringarna</string>
     <string name="purpose_preview_body">Inget har ändrats än. Stäng av det du inte vill ha.</string>
     <string name="purpose_preview_none">Dina inställningar passar redan för syftet. Inget kommer att ändras.</string>
+    <string name="purpose_preview_shortcuts">Genvägar på startskärmen efteråt: %1$s.</string>
     <string name="purpose_apply">Tillämpa</string>
     <string name="purpose_change_protection_strict">Keep-Alive får bara slå på Wifi-ADB vid åtkomstpunkter som du litar på.</string>
     <string name="purpose_change_protection_balanced">Mindre strikt: Keep-Alive får också slå på Wifi-ADB vid vilken åtkomstpunkt som helst med namnet på ett betrott Wi-Fi. Ett namn är lätt att härma.</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">Slå på Wifi-ADB</string>
     <string name="purpose_change_start_timer">Slå på Wifi-ADB i %1$s</string>
     <string name="purpose_change_limit_timer">Stäng av Wifi-ADB om %1$s</string>
+
     <string name="purpose_start_now">Wifi-ADB startar nu.</string>
     <string name="purpose_start_running">Wifi-ADB är redan på.</string>
     <string name="purpose_start_no">Wifi-ADB startar inte nu.</string>
     <string name="purpose_start_no_reason">Wifi-ADB startar inte nu: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive slår på den i ett Wi-Fi som du litar på.</string>
+    <string name="purpose_start_waits">Keep-Alive väntar tills du slår på Wifi-ADB.</string>
+    <string name="purpose_start_stops">När inställningarna tillämpas stängs Wifi-ADB av: %1$s.</string>
     <string name="purpose_reason_blocked">det här Wi-Fi-nätverket är blockerat</string>
     <string name="purpose_reason_permission">systembehörigheten saknas</string>
+
     <string name="purpose_missing_title">Inte tillåtet än</string>
     <string name="purpose_missing_system">Utan systembehörigheten kan KeepADB inte slå på eller av Wifi-ADB.</string>
     <string name="purpose_missing_notifications">Utan aviseringar ser du inte när Keep-Alive pausar eller frågar om ett Wi-Fi-nätverk.</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">Utan ”Tillåt hela tiden” kan Keep-Alive pausa medan KeepADB inte är öppen, till exempel efter en omstart.</string>
     <string name="purpose_missing_battery">Utan undantaget för batteriet kan Android stoppa KeepADB i bakgrunden.</string>
     <string name="purpose_missing_unused">Android kan ta bort behörigheterna om du inte öppnar KeepADB på några månader.</string>
+
     <string name="purpose_done_failed">Inte tillämpat: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB startade inte: %1$s.</string>
+    <string name="purpose_done_start_failed">Android kunde inte slå på Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB kan inte läsa av om Wifi-ADB är på.</string>
     <string name="purpose_next_paired">Kör anslutningskommandot på datorn. Startskärmen visar det medan Wifi-ADB är på.</string>
     <string name="purpose_next_pair">Parkoppla datorn en gång och anslut den sedan.</string>
-    <string name="purpose_next_unsure">Prova först anslutningskommandot på datorn. Om anslutningen nekas, parkoppla datorn.</string>
+    <string name="purpose_next_unsure">1. Kontrollera anslutningen först: Wifi-ADB är på och båda enheterna är i samma Wi-Fi-nätverk eller VPN.</string>
+    <string name="purpose_check_address">2. Kör anslutningskommandot på datorn med adressen och porten som visas på startskärmen nu. De kan ändras när Wifi-ADB startas om.</string>
+    <string name="purpose_check_paired">3. En misslyckad anslutning betyder inte i sig att parkopplingen saknas. Android visar parkopplade datorer i Wifi-ADB-inställningarna under utvecklaralternativen. Parkoppla datorn bara om den inte finns i listan.</string>
     <string name="purpose_next_command_line">Kommandorad</string>
     <string name="purpose_next_studio">Öppna Device Manager i Android Studio och välj ”Pair Devices Using Wi-Fi”. Öppna Wifi-ADB-inställningarna under utvecklaralternativen på den här enheten och parkoppla med QR-koden eller parkopplingskoden.</string>
+    <string name="purpose_next_studio_paired">Öppna Device Manager i Android Studio för att hitta den här enheten. Välj den som målenhet när du kör eller felsöker appen.</string>
+    <string name="purpose_check_studio">2. Öppna Device Manager i Android Studio och kontrollera om den här enheten är ansluten.</string>
     <string name="purpose_next_reachable">Keep-Alive kan inte nå en enhet som är avstängd eller som finns i ett Wi-Fi-nätverk som du inte litar på.</string>
     <string name="purpose_next_automate">Slutför installationen på andra sidan själv. KeepADB ändrar inte andra appar eller servrar.</string>
+
     <string name="purpose_guide_question">Så ansluter du en app på den här enheten</string>
     <string name="purpose_guide_start">1. Slå på Wifi-ADB i KeepADB.</string>
     <string name="purpose_guide_open">2. Öppna den andra appen och leta efter dess inställning för Wifi-ADB eller trådlös felsökning.</string>
     <string name="purpose_guide_pair">3. Om appen frågar efter en parkopplingskod, öppna Wifi-ADB-inställningarna under utvecklaralternativen och tryck på ”Parkoppla enhet med parkopplingskod”. Att parkoppla KeepADB eller en dator parkopplar inte den här appen.</string>
     <string name="home_shortcut_app_guide">Appinstruktioner</string>
+
     <string name="purpose_resume_title">Installationen är inte klar</string>
     <string name="purpose_resume_body">Dina svar för ”%1$s” är sparade. Inget har tillämpats.</string>
     <string name="purpose_resume_action">Fortsätt</string>
     <string name="purpose_resume_discard">Kassera</string>
-    <string name="purpose_offer_title">Anslöt datorn?</string>
-    <string name="purpose_offer_body">Då passar de här genvägarna bättre på startskärmen: %1$s.</string>
+    <string name="purpose_offer_title">Genvägar för ditt syfte</string>
+    <string name="purpose_offer_body">Datorn är parkopplad. Nu kan startskärmen visa: %1$s.</string>
     <string name="purpose_offer_accept">Använd dessa</string>
     <string name="purpose_offer_decline">Behåll mina</string>
+    <string name="purpose_offer_confirm">Datorn är parkopplad</string>
+    <string name="purpose_offer_confirmed">Startskärmen erbjuder nu genvägar för det här syftet.</string>
 </resources>

@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">Para sa app na nangangailangan ng Wifi-ADB sa device kung saan ito tumatakbo.</string>
     <string name="purpose_goal_automate_title">Mag-automate</string>
     <string name="purpose_goal_automate_body">Hayaang kontrolin ng ibang app ang KeepADB, o i-report ang address sa iyong server.</string>
+
     <string name="purpose_help_question">Sino ang gagamit ng Wifi-ADB?</string>
     <string name="purpose_help_computer_title">Isang computer</string>
     <string name="purpose_help_computer_body">Nasa parehong network o sa pamamagitan ng VPN.</string>
     <string name="purpose_help_computer_question">Para saan ang computer?</string>
+
     <string name="purpose_paired_title">Naka-pair na ba ang computer?</string>
     <string name="purpose_paired_body">Hindi sinasabi ng Android sa KeepADB kung aling mga computer ang naka-pair.</string>
     <string name="purpose_paired_yes">Oo</string>
     <string name="purpose_paired_no">Hindi</string>
     <string name="purpose_paired_unsure">Hindi sigurado</string>
+
     <string name="purpose_session_title">Kailan dapat i-off ang Wifi-ADB?</string>
     <string name="purpose_session_manual_title">Kapag ako ang nag-off nito</string>
     <string name="purpose_session_manual_body">Hindi ito muling io-on ng KeepADB nang mag-isa.</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">Ang timer ang mag-o-off nito. Pipiliin mo ang oras sa susunod na hakbang.</string>
     <string name="purpose_session_recovery_title">Manatiling naka-on sa pinagkakatiwalaang Wi-Fi</string>
     <string name="purpose_session_recovery_body">Muling io-on ito ng Keep-Alive pagkatapos ng restart o nawalang koneksyon.</string>
+
     <string name="purpose_integration_title">Ano ang dapat gumana kasama ng KeepADB?</string>
     <string name="purpose_integration_app_title">Isang app sa device na ito</string>
     <string name="purpose_integration_app_body">Ino-on at io-off nito ang Wifi-ADB gamit ang access token.</string>
     <string name="purpose_integration_server_title">Isang server</string>
     <string name="purpose_integration_server_body">Ire-report ng KeepADB ang kasalukuyang address sa URL na ilalagay mo.</string>
+
     <string name="purpose_trust_unreadable">Hindi mabasa ng KeepADB ang kasalukuyang Wi-Fi, kaya walang maaaring pagkatiwalaan ngayon. Maaari mo itong pagkatiwalaan sa ibang pagkakataon sa Mga Setting → Mga Wi-Fi network.</string>
+
     <string name="purpose_keep_alive_note_title">Naka-on ang Keep-Alive</string>
     <string name="purpose_keep_alive_note_body">Awtomatiko nitong muling io-on ang Wifi-ADB pagkatapos ng restart o nawalang koneksyon, kung pinapayagan ito ng iyong antas ng proteksyon. Hindi nito binabago iyon sa hakbang na ito. Maaari mong i-off ang Keep-Alive sa Pangunahing screen.</string>
+
     <string name="purpose_preview_title">Suriin ang mga pagbabago</string>
     <string name="purpose_preview_body">Wala pang nagbago. I-off ang mga ayaw mo.</string>
     <string name="purpose_preview_none">Akma na sa layuning ito ang iyong mga setting. Walang magbabago.</string>
+    <string name="purpose_preview_shortcuts">Mga shortcut sa Pangunahing screen pagkatapos nito: %1$s.</string>
     <string name="purpose_apply">Ilapat</string>
     <string name="purpose_change_protection_strict">Sa mga access point na pinagkakatiwalaan mo lang puwedeng i-on ng Keep-Alive ang Wifi-ADB.</string>
     <string name="purpose_change_protection_balanced">Hindi gaanong mahigpit: puwede ring i-on ng Keep-Alive ang Wifi-ADB sa anumang access point na may pangalan ng pinagkakatiwalaang Wi-Fi. Madaling gayahin ang pangalan.</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">I-on ang Wifi-ADB</string>
     <string name="purpose_change_start_timer">I-on ang Wifi-ADB nang %1$s</string>
     <string name="purpose_change_limit_timer">I-off ang Wifi-ADB sa loob ng %1$s</string>
+
     <string name="purpose_start_now">Magsisimula na ang Wifi-ADB.</string>
     <string name="purpose_start_running">Naka-on na ang Wifi-ADB.</string>
     <string name="purpose_start_no">Hindi pa magsisimula ang Wifi-ADB ngayon.</string>
     <string name="purpose_start_no_reason">Hindi pa magsisimula ang Wifi-ADB ngayon: %1$s.</string>
     <string name="purpose_start_later">Io-on ito ng Keep-Alive sa Wi-Fi na pinagkakatiwalaan mo.</string>
+    <string name="purpose_start_waits">Maghihintay ang Keep-Alive hanggang i-on mo ang Wifi-ADB.</string>
+    <string name="purpose_start_stops">Kapag inilapat ang mga setting, io-off ang Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">naka-block ang Wi-Fi na ito</string>
     <string name="purpose_reason_permission">kulang ang pahintulot ng system</string>
+
     <string name="purpose_missing_title">Hindi pa pinapayagan</string>
     <string name="purpose_missing_system">Kung walang pahintulot ng system, hindi maio-on o ma-o-off ng KeepADB ang Wifi-ADB.</string>
     <string name="purpose_missing_notifications">Kung walang notification, hindi mo makikita kapag huminto sandali ang Keep-Alive o nagtanong tungkol sa Wi-Fi.</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">Kung walang “Palaging payagan”, puwedeng mag-pause ang Keep-Alive habang hindi bukas ang KeepADB, halimbawa pagkatapos ng restart.</string>
     <string name="purpose_missing_battery">Kung walang battery exemption, puwedeng itigil ng Android ang KeepADB sa background.</string>
     <string name="purpose_missing_unused">Puwedeng alisin ng Android ang mga pahintulot kung hindi mo bubuksan ang KeepADB nang ilang buwan.</string>
+
     <string name="purpose_done_failed">Hindi nailapat: %1$s</string>
+    <string name="purpose_done_no_start">Hindi nagsimula ang Wifi-ADB: %1$s.</string>
+    <string name="purpose_done_start_failed">Hindi na-on ng Android ang Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">Hindi matukoy ng KeepADB kung naka-on ang Wifi-ADB.</string>
     <string name="purpose_next_paired">Sa computer, patakbuhin ang connect command. Ipinapakita ito ng Pangunahing screen habang naka-on ang Wifi-ADB.</string>
     <string name="purpose_next_pair">I-pair ang computer nang isang beses, saka ito i-connect.</string>
-    <string name="purpose_next_unsure">Unahin munang subukan ang connect command sa computer. Kung tanggihan ang koneksyon, i-pair ang computer.</string>
+    <string name="purpose_next_unsure">1. Suriin muna ang koneksyon: naka-on ang Wifi-ADB at nasa iisang Wi-Fi network o VPN ang dalawang device.</string>
+    <string name="purpose_check_address">2. Sa computer, patakbuhin ang connect command gamit ang address at port na kasalukuyang ipinapakita sa Pangunahing screen. Maaaring magbago ang mga ito kapag nag-restart ang Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Hindi awtomatikong nangangahulugang walang pairing ang bigong koneksyon. Nakalista sa mga setting ng Wifi-ADB sa Mga opsiyon ng developer ang mga naka-pair na computer. I-pair lang ang computer kung wala ito sa listahan.</string>
     <string name="purpose_next_command_line">Linya ng utos</string>
     <string name="purpose_next_studio">Sa Android Studio, buksan ang Device Manager at piliin ang “Pair Devices Using Wi-Fi”. Sa device na ito, buksan ang mga setting ng Wifi-ADB sa Mga opsiyon ng developer at mag-pair gamit ang QR code o pairing code.</string>
+    <string name="purpose_next_studio_paired">Sa Android Studio, buksan ang Device Manager para hanapin ang device na ito. Piliin ito bilang target device kapag ni-run o dine-debug mo ang app mo.</string>
+    <string name="purpose_check_studio">2. Sa Android Studio, buksan ang Device Manager at tingnan kung nakakonekta ang device na ito.</string>
     <string name="purpose_next_reachable">Hindi maaabot ng Keep-Alive ang device na naka-off o nasa Wi-Fi na hindi mo pinagkakatiwalaan.</string>
     <string name="purpose_next_automate">Ikaw na ang tumapos ng setup sa kabilang panig. Hindi binabago ng KeepADB ang ibang app o server.</string>
+
     <string name="purpose_guide_question">Paano kumonekta ng app sa device na ito</string>
     <string name="purpose_guide_start">1. I-on ang Wifi-ADB sa KeepADB.</string>
     <string name="purpose_guide_open">2. Buksan ang kabilang app at hanapin ang setting nito para sa Wifi-ADB o wireless debugging.</string>
     <string name="purpose_guide_pair">3. Kung humihingi ng pairing code ang app, buksan ang mga setting ng Wifi-ADB sa Mga opsiyon ng developer at i-tap ang “I-pair ang device gamit ang pairing code”. Hindi napapa-pair ang app na ito kapag nag-pair ng KeepADB o computer.</string>
     <string name="home_shortcut_app_guide">Mga instruksyon ng app</string>
+
     <string name="purpose_resume_title">Hindi pa tapos ang setup</string>
     <string name="purpose_resume_body">Nai-save ang mga sagot mo para sa “%1$s”. Wala pang nailapat.</string>
     <string name="purpose_resume_action">Magpatuloy</string>
     <string name="purpose_resume_discard">Itapon</string>
-    <string name="purpose_offer_title">Nakakonekta ba ang computer?</string>
-    <string name="purpose_offer_body">Kung oo, mas bagay sa Pangunahing screen ang mga shortcut na ito: %1$s.</string>
+    <string name="purpose_offer_title">Mga shortcut para sa layunin mo</string>
+    <string name="purpose_offer_body">Naka-pair na ang computer. Maaaring ipakita na ng Pangunahing screen ang: %1$s.</string>
     <string name="purpose_offer_accept">Gamitin ang mga ito</string>
     <string name="purpose_offer_decline">Panatilihin ang akin</string>
+    <string name="purpose_offer_confirm">Naka-pair na ang computer</string>
+    <string name="purpose_offer_confirmed">May mga shortcut na para sa layuning ito sa Pangunahing screen.</string>
 </resources>

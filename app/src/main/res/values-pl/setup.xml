@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">Dla aplikacji, która potrzebuje Wifi-ADB na urządzeniu, na którym działa.</string>
     <string name="purpose_goal_automate_title">Automatyzuj</string>
     <string name="purpose_goal_automate_body">Pozwól innej aplikacji sterować KeepADB lub zgłaszaj adres do swojego serwera.</string>
+
     <string name="purpose_help_question">Kto ma używać Wifi-ADB?</string>
     <string name="purpose_help_computer_title">Komputer</string>
     <string name="purpose_help_computer_body">W tej samej sieci albo przez VPN.</string>
     <string name="purpose_help_computer_question">Do czego służy komputer?</string>
+
     <string name="purpose_paired_title">Czy komputer jest już sparowany?</string>
     <string name="purpose_paired_body">Android nie mówi KeepADB, które komputery są sparowane.</string>
     <string name="purpose_paired_yes">Tak</string>
     <string name="purpose_paired_no">Nie</string>
     <string name="purpose_paired_unsure">Nie wiem</string>
+
     <string name="purpose_session_title">Kiedy Wifi-ADB ma się wyłączyć?</string>
     <string name="purpose_session_manual_title">Gdy sam je wyłączę</string>
     <string name="purpose_session_manual_body">KeepADB nie włączy go ponownie sam z siebie.</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">Minutnik je wyłączy. Czas wybierzesz w następnym kroku.</string>
     <string name="purpose_session_recovery_title">Pozostań włączony w zaufanym Wi-Fi</string>
     <string name="purpose_session_recovery_body">Keep-Alive włącza go ponownie po restarcie lub utracie połączenia.</string>
+
     <string name="purpose_integration_title">Co ma współpracować z KeepADB?</string>
     <string name="purpose_integration_app_title">Aplikacja na tym urządzeniu</string>
     <string name="purpose_integration_app_body">Przełącza Wifi-ADB za pomocą tokenu dostępu.</string>
     <string name="purpose_integration_server_title">Serwer</string>
     <string name="purpose_integration_server_body">KeepADB zgłasza aktualny adres pod podany przez ciebie URL.</string>
+
     <string name="purpose_trust_unreadable">KeepADB nie może odczytać bieżącej sieci Wi-Fi, więc teraz nie ma czego zaufać. Możesz to zrobić później w Ustawienia → Sieci Wi-Fi.</string>
+
     <string name="purpose_keep_alive_note_title">Keep-Alive jest włączony</string>
     <string name="purpose_keep_alive_note_body">Po restarcie lub utracie połączenia sam ponownie włącza Wifi-ADB, o ile na to pozwala twój poziom ochrony. Ten krok tego nie zmienia. Keep-Alive możesz wyłączyć na ekranie głównym.</string>
+
     <string name="purpose_preview_title">Sprawdź zmiany</string>
     <string name="purpose_preview_body">Jeszcze nic się nie zmieniło. Wyłącz to, czego nie chcesz.</string>
     <string name="purpose_preview_none">Twoje ustawienia już pasują do tego celu. Nic się nie zmieni.</string>
+    <string name="purpose_preview_shortcuts">Skróty na ekranie głównym po zastosowaniu: %1$s.</string>
     <string name="purpose_apply">Zastosuj</string>
     <string name="purpose_change_protection_strict">Keep-Alive może włączać Wifi-ADB tylko w punktach dostępowych, którym ufasz.</string>
     <string name="purpose_change_protection_balanced">Mniej surowo: Keep-Alive może też włączać Wifi-ADB w dowolnym punkcie dostępowym o nazwie zaufanej sieci Wi-Fi. Nazwę łatwo podrobić.</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">Włącz Wifi-ADB</string>
     <string name="purpose_change_start_timer">Włącz Wifi-ADB na %1$s</string>
     <string name="purpose_change_limit_timer">Wyłącz Wifi-ADB za %1$s</string>
+
     <string name="purpose_start_now">Wifi-ADB uruchamia się teraz.</string>
     <string name="purpose_start_running">Wifi-ADB jest już włączony.</string>
     <string name="purpose_start_no">Wifi-ADB nie uruchamia się teraz.</string>
     <string name="purpose_start_no_reason">Wifi-ADB nie uruchamia się teraz: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive włączy go w zaufanej sieci Wi-Fi.</string>
+    <string name="purpose_start_waits">Keep-Alive czeka, aż włączysz Wifi-ADB.</string>
+    <string name="purpose_start_stops">Po zastosowaniu ustawień Wifi-ADB zostanie wyłączony: %1$s.</string>
     <string name="purpose_reason_blocked">ta sieć Wi-Fi jest zablokowana</string>
     <string name="purpose_reason_permission">brakuje uprawnienia systemowego</string>
+
     <string name="purpose_missing_title">Jeszcze niedozwolone</string>
     <string name="purpose_missing_system">Bez uprawnienia systemowego KeepADB nie może przełączać Wifi-ADB.</string>
     <string name="purpose_missing_notifications">Bez powiadomień nie zobaczysz, kiedy Keep-Alive się wstrzymuje albo pyta o sieć Wi-Fi.</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">Bez opcji „Zezwalaj przez cały czas” Keep-Alive może się wstrzymać, gdy KeepADB nie jest otwarty, na przykład po restarcie.</string>
     <string name="purpose_missing_battery">Bez wyjątku dla baterii Android może zatrzymać KeepADB w tle.</string>
     <string name="purpose_missing_unused">Android może odebrać uprawnienia, jeśli nie otworzysz KeepADB przez kilka miesięcy.</string>
+
     <string name="purpose_done_failed">Nie zastosowano: %1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB nie został uruchomiony: %1$s.</string>
+    <string name="purpose_done_start_failed">Android nie włączył Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB nie może odczytać, czy Wifi-ADB jest włączony.</string>
     <string name="purpose_next_paired">Na komputerze uruchom polecenie połączenia. Ekran główny pokazuje je, gdy Wifi-ADB jest włączony.</string>
     <string name="purpose_next_pair">Sparuj komputer raz, a potem go połącz.</string>
-    <string name="purpose_next_unsure">Najpierw spróbuj polecenia połączenia na komputerze. Jeśli połączenie zostanie odrzucone, sparuj komputer.</string>
+    <string name="purpose_next_unsure">1. Najpierw sprawdź połączenie: Wifi-ADB jest włączony, a oba urządzenia są w tej samej sieci Wi-Fi lub VPN.</string>
+    <string name="purpose_check_address">2. Na komputerze uruchom polecenie połączenia z adresem i portem widocznymi teraz na ekranie głównym. Mogą się zmienić po ponownym uruchomieniu Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Nieudane połączenie samo w sobie nie oznacza braku parowania. Android wyświetla sparowane komputery w ustawieniach Wifi-ADB w Opcjach programisty. Sparuj komputer tylko wtedy, gdy nie ma go na liście.</string>
     <string name="purpose_next_command_line">Wiersz poleceń</string>
     <string name="purpose_next_studio">W Android Studio otwórz Device Manager i wybierz „Pair Devices Using Wi-Fi”. Na tym urządzeniu otwórz ustawienia Wifi-ADB w Opcjach programisty i sparuj za pomocą kodu QR lub kodu parowania.</string>
+    <string name="purpose_next_studio_paired">W Android Studio otwórz Device Manager, aby znaleźć to urządzenie. Wybierz je jako urządzenie docelowe podczas uruchamiania lub debugowania aplikacji.</string>
+    <string name="purpose_check_studio">2. W Android Studio otwórz Device Manager i sprawdź, czy to urządzenie jest połączone.</string>
     <string name="purpose_next_reachable">Keep-Alive nie dotrze do urządzenia, które jest wyłączone, ani do urządzenia w sieci Wi-Fi, której nie ufasz.</string>
     <string name="purpose_next_automate">Dokończ konfigurację po drugiej stronie samodzielnie. KeepADB nie zmienia innych aplikacji ani serwerów.</string>
+
     <string name="purpose_guide_question">Jak połączyć aplikację na tym urządzeniu</string>
     <string name="purpose_guide_start">1. Włącz Wifi-ADB w KeepADB.</string>
     <string name="purpose_guide_open">2. Otwórz drugą aplikację i poszukaj ustawień Wifi-ADB lub debugowania bezprzewodowego.</string>
     <string name="purpose_guide_pair">3. Jeśli aplikacja poprosi o kod parowania, otwórz ustawienia Wifi-ADB w Opcjach programisty i dotknij „Sparuj urządzenie za pomocą kodu parowania”. Parowanie KeepADB lub komputera nie paruje tej aplikacji.</string>
     <string name="home_shortcut_app_guide">Instrukcje aplikacji</string>
+
     <string name="purpose_resume_title">Konfiguracja nie jest zakończona</string>
     <string name="purpose_resume_body">Twoje odpowiedzi dla „%1$s” są zapisane. Nic nie zostało zastosowane.</string>
     <string name="purpose_resume_action">Kontynuuj</string>
     <string name="purpose_resume_discard">Odrzuć</string>
-    <string name="purpose_offer_title">Czy komputer się połączył?</string>
-    <string name="purpose_offer_body">W takim razie te skróty lepiej pasują na ekran główny: %1$s.</string>
+    <string name="purpose_offer_title">Skróty do Twojego celu</string>
+    <string name="purpose_offer_body">Komputer jest sparowany. Ekran główny może teraz wyświetlać: %1$s.</string>
     <string name="purpose_offer_accept">Użyj tych</string>
     <string name="purpose_offer_decline">Zostaw moje</string>
+    <string name="purpose_offer_confirm">Komputer jest sparowany</string>
+    <string name="purpose_offer_confirmed">Ekran główny oferuje teraz skróty do tego celu.</string>
 </resources>

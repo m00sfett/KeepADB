@@ -18,15 +18,18 @@
     <string name="purpose_goal_local_body">適用於需要在執行它的裝置上使用 Wifi-ADB 的應用程式。</string>
     <string name="purpose_goal_automate_title">自動化</string>
     <string name="purpose_goal_automate_body">允許其他應用程式控制 KeepADB，或將位址回報給你的伺服器。</string>
+
     <string name="purpose_help_question">誰需要使用 Wifi-ADB？</string>
     <string name="purpose_help_computer_title">一台電腦</string>
     <string name="purpose_help_computer_body">位於同一網路中，或透過 VPN 連線。</string>
     <string name="purpose_help_computer_question">這台電腦用來做什麼？</string>
+
     <string name="purpose_paired_title">電腦是否已配對？</string>
     <string name="purpose_paired_body">Android 不會告訴 KeepADB 哪些電腦已配對。</string>
     <string name="purpose_paired_yes">是</string>
     <string name="purpose_paired_no">否</string>
     <string name="purpose_paired_unsure">不確定</string>
+
     <string name="purpose_session_title">Wifi-ADB 何時要關閉？</string>
     <string name="purpose_session_manual_title">我手動關閉時</string>
     <string name="purpose_session_manual_body">KeepADB 不會自行重新開啟它。</string>
@@ -34,17 +37,22 @@
     <string name="purpose_session_timer_body">計時器會將其關閉。你會在下一步選擇時間。</string>
     <string name="purpose_session_recovery_title">在已信任的 Wi-Fi 中保持開啟</string>
     <string name="purpose_session_recovery_body">重新啟動或連線中斷後，Keep-Alive 會將其重新開啟。</string>
+
     <string name="purpose_integration_title">哪些項目應與 KeepADB 搭配運作？</string>
     <string name="purpose_integration_app_title">此裝置上的應用程式</string>
     <string name="purpose_integration_app_body">它會使用存取權杖開啟或關閉 Wifi-ADB。</string>
     <string name="purpose_integration_server_title">伺服器</string>
     <string name="purpose_integration_server_body">KeepADB 會將目前的位址回報到你輸入的 URL。</string>
+
     <string name="purpose_trust_unreadable">KeepADB 無法讀取目前的 Wi-Fi，因此現在沒有可信任的項目。你可以稍後在「設定 → Wi-Fi 網路」中信任它。</string>
+
     <string name="purpose_keep_alive_note_title">Keep-Alive 已開啟</string>
     <string name="purpose_keep_alive_note_body">在你的保護等級允許的情況下，重新啟動或連線中斷後，它會自行重新開啟 Wifi-ADB。此步驟不會改變這一點。你可以在主畫面上關閉 Keep-Alive。</string>
+
     <string name="purpose_preview_title">檢查變更</string>
     <string name="purpose_preview_body">目前尚未有任何變更。關閉你不需要的項目。</string>
     <string name="purpose_preview_none">你的設定已符合此用途，不會有任何變更。</string>
+    <string name="purpose_preview_shortcuts">之後主畫面上的捷徑：%1$s。</string>
     <string name="purpose_apply">套用</string>
     <string name="purpose_change_protection_strict">Keep-Alive 只能在你信任的存取點上開啟 Wifi-ADB。</string>
     <string name="purpose_change_protection_balanced">較不嚴格：Keep-Alive 也可以在任何名稱與已信任 Wi-Fi 相同的存取點上開啟 Wifi-ADB。名稱很容易被仿冒。</string>
@@ -58,13 +66,17 @@
     <string name="purpose_change_start">開啟 Wifi-ADB</string>
     <string name="purpose_change_start_timer">開啟 Wifi-ADB，持續 %1$s</string>
     <string name="purpose_change_limit_timer">%1$s 後關閉 Wifi-ADB</string>
+
     <string name="purpose_start_now">Wifi-ADB 現在啟動。</string>
     <string name="purpose_start_running">Wifi-ADB 已開啟。</string>
     <string name="purpose_start_no">Wifi-ADB 現在不會啟動。</string>
     <string name="purpose_start_no_reason">Wifi-ADB 現在不會啟動：%1$s。</string>
     <string name="purpose_start_later">Keep-Alive 會在你信任的 Wi-Fi 中將其開啟。</string>
+    <string name="purpose_start_waits">Keep-Alive 會等到你開啟 Wifi-ADB。</string>
+    <string name="purpose_start_stops">套用時會關閉 Wifi-ADB：%1$s。</string>
     <string name="purpose_reason_blocked">此 Wi-Fi 已被封鎖</string>
     <string name="purpose_reason_permission">缺少系統權限</string>
+
     <string name="purpose_missing_title">尚未允許</string>
     <string name="purpose_missing_system">沒有系統權限，KeepADB 無法開關 Wifi-ADB。</string>
     <string name="purpose_missing_notifications">沒有通知，你就看不到 Keep-Alive 何時暫停或何時詢問某個 Wi-Fi。</string>
@@ -72,25 +84,37 @@
     <string name="purpose_missing_background">如果沒有「一律允許」，在 KeepADB 未開啟時（例如重新啟動後），Keep-Alive 可能會暫停。</string>
     <string name="purpose_missing_battery">如果沒有電池例外設定，Android 可能會在背景停止 KeepADB。</string>
     <string name="purpose_missing_unused">如果你好幾個月都沒有開啟 KeepADB，Android 可能會撤銷這些權限。</string>
+
     <string name="purpose_done_failed">未套用：%1$s</string>
+    <string name="purpose_done_no_start">Wifi-ADB 未能啟動：%1$s。</string>
+    <string name="purpose_done_start_failed">Android 未能開啟 Wifi-ADB。</string>
+    <string name="purpose_done_unreadable">KeepADB 無法讀取 Wifi-ADB 是否已開啟。</string>
     <string name="purpose_next_paired">在電腦上執行連線指令。Wifi-ADB 開啟時，主畫面會顯示此指令。</string>
     <string name="purpose_next_pair">先將電腦配對一次，然後再連線。</string>
-    <string name="purpose_next_unsure">先在電腦上嘗試連線指令。如果連線被拒絕，請配對電腦。</string>
+    <string name="purpose_next_unsure">1. 先檢查連線：Wifi-ADB 已開啟，而且兩部裝置位於相同的 Wi-Fi 網路或 VPN。</string>
+    <string name="purpose_check_address">2. 在電腦上，使用主畫面目前顯示的位址和連接埠執行連線指令。Wifi-ADB 重新啟動時，這些資訊可能會變更。</string>
+    <string name="purpose_check_paired">3. 連線失敗本身不代表尚未配對。Android 會在「開發人員選項」的 Wifi-ADB 設定中列出已配對的電腦。只有電腦不在清單中時才進行配對。</string>
     <string name="purpose_next_command_line">指令列</string>
     <string name="purpose_next_studio">在 Android Studio 中開啟 Device Manager，然後選擇「Pair Devices Using Wi-Fi」。在此裝置上，開啟「開發人員選項」中的 Wifi-ADB 設定，然後使用 QR 碼或配對碼進行配對。</string>
+    <string name="purpose_next_studio_paired">在 Android Studio 中開啟 Device Manager 以尋找此裝置。執行或偵錯應用程式時，將它選為目標裝置。</string>
+    <string name="purpose_check_studio">2. 在 Android Studio 中開啟 Device Manager，檢查此裝置是否已連線。</string>
     <string name="purpose_next_reachable">Keep-Alive 無法連到已關閉的裝置，或位於你不信任的 Wi-Fi 中的裝置。</string>
     <string name="purpose_next_automate">請自行在另一端完成設定。KeepADB 不會變更其他應用程式或伺服器。</string>
+
     <string name="purpose_guide_question">如何連線此裝置上的應用程式</string>
     <string name="purpose_guide_start">1. 在 KeepADB 中開啟 Wifi-ADB。</string>
     <string name="purpose_guide_open">2. 開啟另一個應用程式，尋找其 Wifi-ADB 或無線偵錯設定。</string>
     <string name="purpose_guide_pair">3. 如果應用程式要求配對碼，請在「開發人員選項」中開啟 Wifi-ADB 設定，然後點選「使用配對碼配對裝置」。配對 KeepADB 或電腦不會配對此應用程式。</string>
     <string name="home_shortcut_app_guide">應用程式說明</string>
+
     <string name="purpose_resume_title">設定尚未完成</string>
     <string name="purpose_resume_body">你對「%1$s」的回答已儲存。尚未套用任何內容。</string>
     <string name="purpose_resume_action">繼續</string>
     <string name="purpose_resume_discard">捨棄</string>
-    <string name="purpose_offer_title">電腦已連線嗎？</string>
-    <string name="purpose_offer_body">那麼這些捷徑更適合放在主畫面上：%1$s。</string>
+    <string name="purpose_offer_title">符合你用途的捷徑</string>
+    <string name="purpose_offer_body">電腦已配對。主畫面現在可以顯示：%1$s。</string>
     <string name="purpose_offer_accept">使用這些</string>
     <string name="purpose_offer_decline">保留我的</string>
+    <string name="purpose_offer_confirm">電腦已配對</string>
+    <string name="purpose_offer_confirmed">主畫面現在提供符合此用途的捷徑。</string>
 </resources>
