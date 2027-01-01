@@ -55,6 +55,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private static final String STATE_PAGE = "onboarding_page";
     private static final String STATE_DRAFT = "onboarding_draft";
     private static final String STATE_RESULT = "onboarding_result";
+    private static final String STATE_RESULT_TAB = "onboarding_result_tab";
     private static final String STATE_START_FAILED = "onboarding_start_failed";
     private static final String STATE_PRIVACY_EXPANDED = "onboarding_privacy_expanded";
     private static final String STATE_CONNECT_HELP = "onboarding_connect_help_showing";
@@ -73,6 +74,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** The settings {@link #apply} could not write, and whether the start failed: for the last page. */
     private ArrayList<String> failed;
     private boolean startFailed;
+    private int resultTab;
     private final Runnable refresh = this::refreshPage;
     private final SetupStateWatch stateWatch = new SetupStateWatch(this, refresh);
     /** #958: whether the privacy switches are open; survives a rotation. */
@@ -204,6 +206,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         draft = SetupDraft.decode(state.getString(STATE_DRAFT));
         failed = state.getStringArrayList(STATE_RESULT);
         startFailed = state.getBoolean(STATE_START_FAILED);
+        resultTab = state.getInt(STATE_RESULT_TAB);
         page = SetupPage.valueOf(state.getString(STATE_PAGE, SetupPage.START.name()));
     }
 
@@ -281,6 +284,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         if (draft != null) outState.putString(STATE_DRAFT, draft.encode());
         outState.putStringArrayList(STATE_RESULT, failed);
         outState.putBoolean(STATE_START_FAILED, startFailed);
+        outState.putInt(STATE_RESULT_TAB, resultTab);
         outState.putBoolean(STATE_PRIVACY_EXPANDED, privacyExpanded);
         outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
         OnboardingStep current = currentStep();
@@ -510,7 +514,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
                         preview -> previewShown = preview);
                 break;
             case DONE:
-                pages.addDone(pageContent, draft, startFailed, failed);
+                pages.addDone(pageContent, draft, startFailed, failed, resultTab, tab -> resultTab = tab);
                 break;
             default: // KEEP_ALIVE_NOTE is its text
         }

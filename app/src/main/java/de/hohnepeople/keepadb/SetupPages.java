@@ -10,6 +10,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 
 import de.hohnepeople.keepadb.ui.KeepADBSwitchRow;
@@ -289,7 +290,8 @@ final class SetupPages {
      * Wifi-ADB as it is now, then what could not be set: two things, and neither stands for the
      * other.
      */
-    void addDone(ViewGroup content, SetupDraft draft, boolean startFailed, List<String> failures) {
+    void addDone(ViewGroup content, SetupDraft draft, boolean startFailed, List<String> failures,
+            int resultTab, IntConsumer onTabSelected) {
         if (!OnboardingPermissions.isSystemPermissionGranted(activity)) {
             row(content, SetupPage.PERMISSIONS, R.string.onboarding_permissions_title,
                     R.string.onboarding_perm_system_title, () -> activity.startActivity(
@@ -317,11 +319,12 @@ final class SetupPages {
                 LinearLayout way = new LinearLayout(activity);
                 way.setOrientation(LinearLayout.VERTICAL);
                 content.addView(new KeepADBTabs(activity, new CharSequence[] {
-                        "Android Studio", text(R.string.purpose_next_command_line)}, 0, index -> {
+                        "Android Studio", text(R.string.purpose_next_command_line)}, resultTab, index -> {
+                            onTabSelected.accept(index);
                             way.removeAllViews();
                             addConnect(way, draft, index == 0);
                         }));
-                addConnect(way, draft, true);
+                addConnect(way, draft, resultTab == 0);
                 content.addView(way);
                 addPairedConfirmation(content);
                 break;

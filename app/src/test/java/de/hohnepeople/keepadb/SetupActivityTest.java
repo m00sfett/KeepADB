@@ -578,6 +578,60 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void decliningTheOfferKeepsTheCurrentShortcutsAndDoesNotResetPairing() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
+        SetupShortcutOffer.confirmPaired(context);
+        List<HomeShortcut> before = HomeShortcuts.selected(context);
+        button(home(), R.string.purpose_offer_decline).performClick();
+        assertEquals(before, HomeShortcuts.selected(context));
+
+        open();
+        SetupWalk.take(setup, SetupGoal.PC, SetupDraft.Paired.UNSURE, SetupGoal.Session.MANUAL);
+        assertNotNull(change(SetupPlan.SHORTCUT + HomeShortcut.COPY_COMMAND.id));
+        change(SetupPlan.SHORTCUT + HomeShortcut.COPY_COMMAND.id).performClick();
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertEquals(before, HomeShortcuts.selected(context));
+        assertHidden(R.string.purpose_offer_confirm);
+        assertFalse(homeOffers());
+    }
+
+    @Test
+    public void aRecordedFirstPairingKeepsThePurposeShortcutsEvenWhenTheAnswerIsUnsure() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
+        SetupShortcutOffer.confirmPaired(context);
+        button(home(), R.string.purpose_offer_accept).performClick();
+        List<HomeShortcut> accepted = HomeShortcuts.selected(context);
+
+        open();
+        SetupWalk.take(setup, SetupGoal.PC, SetupDraft.Paired.UNSURE, SetupGoal.Session.MANUAL);
+        assertNull(change(SetupPlan.SHORTCUT + HomeShortcut.PAIR_PC.id));
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertShows(R.string.purpose_next_unsure);
+        assertEquals(accepted, HomeShortcuts.selected(context));
+        assertFalse(homeOffers());
+    }
+
+    @Test
+    public void theCommandLineTabSurvivesAStateRedrawAndRecreation() {
+        finishComputer(SetupGoal.DEVELOP, SetupDraft.Paired.YES);
+        ArrayList<View> tabs = new ArrayList<>();
+        setup.findViewById(R.id.onboarding_page_content).findViewsWithText(tabs,
+                text(R.string.purpose_next_command_line), View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, tabs.size());
+        tabs.get(0).performClick();
+        assertShows(R.string.purpose_next_paired);
+
+        wifiAdb.setEnabledByUser(false);
+        setup.onWindowFocusChanged(true);
+        assertShows(R.string.home_state_off);
+        assertShows(R.string.purpose_next_paired);
+        recreate();
+        assertShows(R.string.purpose_next_paired);
+    }
+
+    @Test
     public void anOfferEndsWithAnotherPurpose() {
         finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
         SetupShortcutOffer.confirmPaired(context);

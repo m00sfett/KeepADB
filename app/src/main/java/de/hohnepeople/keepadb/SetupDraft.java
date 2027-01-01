@@ -103,6 +103,7 @@ final class SetupDraft {
     /** E-1: the shortcuts to propose. Before the first pairing they are about getting there. */
     List<HomeShortcut> shortcuts(Context context) {
         List<HomeShortcut> wanted = new ArrayList<>(goal.asksPaired && paired != Paired.YES
+                && !SetupShortcutOffer.pairingOfferResolved(context)
                 ? List.of(HomeShortcut.TIMER, HomeShortcut.PROTECTION, HomeShortcut.PAIR_PC)
                 : goal.shortcuts(integration));
         wanted.retainAll(HomeShortcuts.offered(context));

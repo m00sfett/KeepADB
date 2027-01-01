@@ -31,6 +31,11 @@ final class SetupShortcutOffer {
         }
     }
 
+    /** The first pairing is known and the user has already been offered the purpose shortcuts. */
+    static boolean pairingOfferResolved(Context context) {
+        return DONE.equals(stored(context));
+    }
+
     /** Whether the user can still say that the computer is paired. */
     static boolean awaitsPairing(Context context) {
         return goal(stored(context)) != null;
