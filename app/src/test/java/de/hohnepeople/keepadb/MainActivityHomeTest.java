@@ -165,11 +165,25 @@ public class MainActivityHomeTest {
         assertEquals("warnings", warnings, shown);
         assertEquals("the address is there", View.VISIBLE,
                 home.findViewById(R.id.endpoint_copy_icon).getVisibility());
-        int bottom = bounds(home, home.findViewById(R.id.home_shortcuts)).bottom;
+        // H-1 counts the whole screen, so the title bar above the scrolling content is part of it.
+        View header = home.findViewById(R.id.header_bar);
+        header.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int bottom = header.getMeasuredHeight()
+                + bounds(home, home.findViewById(R.id.home_shortcuts)).bottom;
         assertTrue(warnings + " warnings end at " + bottom + " dp", bottom <= 700);
     }
 
     // ---- The network row (H-2) ----
+
+    /** Some ROMs keep reporting the last SSID after Wi-Fi dropped. */
+    @Test
+    public void aStaleSsidWithoutWifiIsNotShown() {
+        shadowOf((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(
+                new WifiInfo.Builder().setSsid(SSID.getBytes(StandardCharsets.UTF_8)).build());
+
+        assertEquals("No Wi-Fi connection", text(open(), R.id.home_network_row));
+    }
 
     @Test
     public void theNetworkRowNamesTheNetworkItsTrustAndOpensProtection() {

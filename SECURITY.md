@@ -288,8 +288,8 @@ point name in KeepADB when the notification privacy switch is on.
 Android forgets every computer that was paired over Wi-Fi or allowed over USB with "Always allow"
 once it has not connected for `Settings.Global.adb_allowed_connection_time` (AOSP default 7 days;
 `0` = never). This expiry is a protection: a computer that is lost or no longer used loses access
-by itself. KeepADB explains it in "Connect a computer" and, once, below the endpoint, because the
-phone shows nothing while a computer is rejected.
+by itself. KeepADB explains it in "Connect a computer" and, once, below "Pair a PC" on the home
+screen, because the phone shows nothing while a computer is rejected.
 
 KeepADB can turn the timeout off (Settings → Computer pairings, "Keep pairings without a time
 limit"), which writes `0`, the same as Android's developer option "Disable adb authorization

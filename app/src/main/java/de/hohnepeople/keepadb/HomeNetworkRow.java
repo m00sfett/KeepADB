@@ -64,7 +64,9 @@ final class HomeNetworkRow {
         }
         String text = activity.getString(label);
         // A network blocked by its name may have no readable address.
-        if (identity.isKnown() || !TextUtils.isEmpty(identity.displaySsid())) {
+        // Without Wi-Fi no name: some ROMs keep reporting the last SSID.
+        if (state.connection != KeepADBNetworkCardState.Connection.NO_WIFI
+                && (identity.isKnown() || !TextUtils.isEmpty(identity.displaySsid()))) {
             text = KeepADBNetworkDisplay.label(activity, identity.displaySsid(), identity.bssid, null)
                     + " · " + text;
         }
