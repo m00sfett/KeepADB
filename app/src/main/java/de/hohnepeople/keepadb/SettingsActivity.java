@@ -118,9 +118,10 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         configureColumns();
         KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
                 detailScroll == null ? scrollView : findViewById(R.id.settings_columns));
-        buildOverviewAndPages();
+        Catalog catalog = KeepADBSettingsCatalog.forScreen(this);
+        buildOverviewAndPages(catalog);
 
-        search = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG,
+        search = new KeepADBSettingsSearch(this, catalog,
                 findViewById(R.id.settings_groups), (entry, row) -> openEntry(entry.id, row));
         ((ViewGroup) findViewById(R.id.settings_search_container)).addView(search);
 
@@ -129,7 +130,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         if (savedInstanceState != null) {
             for (SettingsPage page : pages.values()) page.restore(savedInstanceState);
         }
-        navigation = new SettingsNavigation(this, KeepADBSettingsCatalog.CATALOG, this);
+        navigation = new SettingsNavigation(this, catalog, this);
         if (savedInstanceState == null) applyListQuery(getIntent());
         navigation.start(savedInstanceState);
         if (savedInstanceState != null) {
@@ -172,11 +173,11 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     }
 
     /** One heading and one panel of rows per group, and the hidden page of every topic. */
-    private void buildOverviewAndPages() {
+    private void buildOverviewAndPages(Catalog catalog) {
         LinearLayout groups = findViewById(R.id.settings_groups);
         ViewGroup container = findViewById(R.id.settings_pages);
         SettingsTopicList.build(this, groups, rows, (topic, row) -> navigation.open(topic.id, row));
-        for (Catalog.Group group : KeepADBSettingsCatalog.CATALOG.groups) {
+        for (Catalog.Group group : catalog.groups) {
             for (Catalog.Topic topic : group.topics) {
                 SettingsPage page = KeepADBSettingsCatalog.createPage(this, container, topic);
                 if (page != null) pages.put(topic.id, page);
@@ -214,7 +215,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     // Keep an active search across a compact detail where its editor is temporarily hidden.
     @Override
     public void restoreListState(String sourceRow) {
-        if (!overview.isShown() || isDestroyed()) return;
+        if (!overview.isShown() || isDestroyed()
+                || (TelevisionUi.isTelevision(this) && !currentTopic.equals(OVERVIEW))) return;
         if (pendingListScroll >= 0) {
             scrollView.scrollTo(0, pendingListScroll);
             pendingListScroll = -1;

@@ -101,15 +101,20 @@ final class KeepADBConnectHelp {
         int inset = dp(context, 24);
         content.setPadding(inset, dp(context, 8), inset, 0);
 
-        content.addView(step(context, 1, context.getString(R.string.connect_help_step_phone)));
-        content.addView(step(context, 2, context.getString(R.string.connect_help_step_pair)));
+        boolean tv = TelevisionUi.isTelevision(context);
+        content.addView(step(context, 1, context.getString(tv
+                ? R.string.tv_connect_help_step_device : R.string.connect_help_step_phone)));
+        content.addView(step(context, 2, context.getString(tv
+                ? R.string.tv_connect_help_step_pair : R.string.connect_help_step_pair)));
         content.addView(command(context, KeepADBConnectHelp::pairCommand, "adb pair",
                 R.string.connect_help_copy_pair));
-        content.addView(step(context, 3, context.getString(R.string.connect_help_step_connect)));
+        content.addView(step(context, 3, context.getString(tv
+                ? R.string.tv_connect_help_step_connect : R.string.connect_help_step_connect)));
         content.addView(connectBlock(context));
         content.addView(expiryNote(context));
 
         ScrollView scroll = new ScrollView(context);
+        if (tv) scroll.setFocusable(true);
         scroll.addView(content, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return scroll;
@@ -214,6 +219,7 @@ final class KeepADBConnectHelp {
         row.addView(command, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        if (TelevisionUi.isTelevision(context)) return row;
         ImageButton copy = new ImageButton(context);
         copy.setImageResource(R.drawable.ic_copy);
         TypedValue ripple = new TypedValue();

@@ -1,6 +1,7 @@
 package de.hohnepeople.keepadb;
 
 import android.app.Activity;
+import android.content.Context;
 import android.view.View;
 import android.widget.Switch;
 
@@ -30,6 +31,13 @@ final class KeepADBPrivacySwitches {
         Switch notifications = root.findViewById(R.id.privacy_switch_notifications);
         Switch widgets = root.findViewById(R.id.privacy_switch_widgets);
         Switch lockScreen = root.findViewById(R.id.privacy_switch_lockscreen);
+
+        if (TelevisionUi.isTelevision(activity)) {
+            widgets.setVisibility(View.GONE);
+            lockScreen.setVisibility(View.GONE);
+            root.findViewById(R.id.privacy_widgets_description).setVisibility(View.GONE);
+            root.findViewById(R.id.privacy_lockscreen_description).setVisibility(View.GONE);
+        }
 
         app.setOnClickListener(v -> {
             setApp(activity, app.isChecked());
@@ -107,6 +115,16 @@ final class KeepADBPrivacySwitches {
         KeepADBPrivacyToggle.update(activity);
         KeepADBWidget.refreshAllState(activity);
         KeepADBTileService.requestRefresh(activity);
+    }
+
+    /** Privacy settings presented on this device. The stored phone settings still survive. */
+    static boolean[] shownStates(Context context) {
+        boolean app = KeepADBPreferences.isAppPrivacyEnabled(context);
+        boolean notifications = KeepADBPreferences.isNotificationPrivacyEnabled(context);
+        if (TelevisionUi.isTelevision(context)) return new boolean[]{app, notifications};
+        return new boolean[]{app, notifications,
+                KeepADBPreferences.isLockScreenPrivacyEnabled(context),
+                KeepADBPreferences.isWidgetPrivacyEnabled(context)};
     }
 
     /** Shows the stored state of the three switches if {@code activity} shows the block. */

@@ -18,7 +18,7 @@ final class SettingsTopicList {
 
     static void build(Activity activity, LinearLayout groups,
             Map<Catalog.Topic, KeepADBValueRow> rows, BiConsumer<Catalog.Topic, View> open) {
-        for (Catalog.Group group : KeepADBSettingsCatalog.CATALOG.groups) {
+        for (Catalog.Group group : KeepADBSettingsCatalog.forScreen(activity).groups) {
             TextView heading = KeepADBUiKit.text(activity, activity.getString(group.titleRes), 14, R.color.ui_mut);
             heading.setAccessibilityHeading(true);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(

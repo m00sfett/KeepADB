@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import de.hohnepeople.keepadb.catalog.Catalog;
@@ -59,6 +60,29 @@ final class KeepADBSettingsCatalog {
                     appearance(), diagnostics(), help()));
 
     private KeepADBSettingsCatalog() {}
+
+    /** Use the same available destinations in the topic list, search and deep links. */
+    static Catalog forScreen(Context context) {
+        return TelevisionUi.isTelevision(context) ? TelevisionCatalog.INSTANCE : CATALOG;
+    }
+
+    private static final class TelevisionCatalog {
+        private static final Set<String> HIDDEN = Set.of(
+                "connection.copy_connect", "privacy.lockscreen", "privacy.widgets");
+        private static final Catalog INSTANCE = new Catalog(CATALOG.groups.stream()
+                .map(group -> new Group(group.id, group.titleRes, group.topics.stream()
+                        .filter(topic -> !topic.id.equals("profiles"))
+                        .map(TelevisionCatalog::withoutUnsupportedEntries)
+                        .toArray(Topic[]::new)))
+                .toArray(Group[]::new));
+
+        private static Topic withoutUnsupportedEntries(Topic topic) {
+            Entry[] entries = topic.entries.stream().filter(entry -> !HIDDEN.contains(entry.id))
+                    .toArray(Entry[]::new);
+            return entries.length == topic.entries.size() ? topic
+                    : new Topic(topic.id, topic.titleRes, entries);
+        }
+    }
 
     /** The one registration of a topic; {@code page} is null for a topic with its own screen. */
     private static Topic topic(String id, int titleRes, Function<Context, String> value,

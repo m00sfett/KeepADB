@@ -254,7 +254,7 @@ public class ProtectionActivity extends Activity {
                 openTopicDestination(SettingsActivity.entryIntent(this, topic.id));
             }
         });
-        topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG, groups,
+        topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.forScreen(this), groups,
                 (entry, row) -> openListEntry(entry));
         list.addView(topicSearch);
         list.addView(groups);

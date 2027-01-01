@@ -6,6 +6,7 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ScrollView;
 
@@ -15,8 +16,8 @@ import java.util.ArrayList;
 
 /**
  * #1444: which page of Settings is open, how the user got there and what Back restores. The first
- * place is where Settings was entered, so a link from a warning, a shortcut or a notification
- * returns to its origin and not to an overview the user never saw.
+ * place is where Settings was entered on a phone. On TV, the topic list is the first place
+ * so that Back can return to it after opening a topic directly.
  *
  * <p>Destinations are the stable IDs of the {@link Catalog}, a topic or an entry. Opening one only
  * shows, scrolls and focuses; it never clicks a control or writes a setting.
@@ -96,6 +97,7 @@ final class SettingsNavigation {
     private final Activity activity;
     private final Catalog catalog;
     private final Host host;
+    private final boolean television;
     /** The way back; the last one is open. */
     private final ArrayList<Bundle> places = new ArrayList<>();
     /** False until the open page was laid out and its position applied. */
@@ -107,6 +109,7 @@ final class SettingsNavigation {
         this.activity = activity;
         this.catalog = catalog;
         this.host = host;
+        television = TelevisionUi.isTelevision(activity);
     }
 
     /** The destination an intent asks for, or null for the overview. */
@@ -148,6 +151,10 @@ final class SettingsNavigation {
             show();
             return;
         }
+        if (television) {
+            push(null);
+            show();
+        }
         follow(activity.getIntent());
         if (places.isEmpty()) {
             push(null);
@@ -182,6 +189,10 @@ final class SettingsNavigation {
             Intent page = onPage.page.intent(activity);
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
                 if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
+                if (television) {
+                    returnToTopicList(topicId, from);
+                    show();
+                }
                 leftFrom = from;
                 if (!places.isEmpty()) host.prepareExternalIntent(page);
                 activity.startActivity(page);
@@ -190,7 +201,14 @@ final class SettingsNavigation {
                 return;
             }
         }
-        if (!places.isEmpty()) {
+        if (television) {
+            if (topicId.equals(current().getString(TOPIC))) {
+                current().putString(TARGET, entry == null ? null : id);
+                show();
+                return;
+            }
+            returnToTopicList(topicId, from);
+        } else if (!places.isEmpty()) {
             capture(from);
             if (from != null && from.getTag() instanceof String) {
                 String tag = (String) from.getTag();
@@ -209,6 +227,16 @@ final class SettingsNavigation {
         push(topicId);
         if (entry != null) current().putString(TARGET, id);
         show();
+    }
+
+    /** Keep one level of detail on TV, regardless of how it was opened. */
+    private void returnToTopicList(String topicId, View from) {
+        if (places.size() == 1) capture(from);
+        places.subList(1, places.size()).clear();
+        Object tag = from == null ? null : from.getTag();
+        String row = tag instanceof String && ((String) tag).startsWith("search:")
+                ? (String) tag : "topic:" + topicId;
+        current().putString(SOURCE_ROW, row);
     }
 
     /** One place back. False when there is none: the activity then finishes. */
@@ -271,6 +299,22 @@ final class SettingsNavigation {
             } else {
                 reveal(scroller, place, target);
             }
+            if (television && topic != null
+                    && (scroller.findFocus() == null || scroller.isFocused())) {
+                View content = scroller.findViewById(R.id.settings_pages);
+                if (content != null && !TelevisionUi.focusFirstControl(content)) {
+                    content.getViewTreeObserver().addOnGlobalLayoutListener(
+                            new ViewTreeObserver.OnGlobalLayoutListener() {
+                                @Override public void onGlobalLayout() {
+                                    content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                                    if (!activity.isDestroyed() && current() == place
+                                            && content.findFocus() == null) {
+                                        TelevisionUi.focusFirstControl(content);
+                                    }
+                                }
+                            });
+                }
+            }
         });
     }
 
@@ -321,6 +365,7 @@ final class SettingsNavigation {
         }
         Bundle place = new Bundle();
         place.putString(TOPIC, current().getString(TOPIC));
+        if (television) place.putString(SOURCE_ROW, current().getString(SOURCE_ROW));
         int scroll = scroller.getScrollY();
         place.putInt(SCROLL, scroll);
 

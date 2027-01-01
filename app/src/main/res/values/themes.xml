@@ -13,7 +13,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/ui_acc</item>
         <item name="android:colorControlActivated">@color/ui_acc</item>
-        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:colorControlHighlight">@color/ui_control_highlight</item>
         <item name="android:textColorPrimary">@color/ui_ink</item>
         <item name="android:textColorSecondary">@color/ui_mut</item>
         <item name="android:colorBackground">@color/ui_base</item>
@@ -40,7 +40,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/ui_acc</item>
         <item name="android:colorControlActivated">@color/ui_acc</item>
-        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:colorControlHighlight">@color/ui_control_highlight</item>
         <item name="android:textColorPrimary">@color/ui_ink</item>
         <item name="android:textColorSecondary">@color/ui_mut</item>
         <item name="android:colorBackground">@color/ui_base</item>
@@ -59,7 +59,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/ui_acc</item>
         <item name="android:colorControlActivated">@color/ui_acc</item>
-        <item name="android:colorControlHighlight">@color/ui_highlight</item>
+        <item name="android:colorControlHighlight">@color/ui_control_highlight</item>
         <item name="android:textColorPrimary">@color/ui_ink</item>
         <item name="android:textColorSecondary">@color/ui_mut</item>
         <item name="android:colorBackground">@color/ui_panel</item>

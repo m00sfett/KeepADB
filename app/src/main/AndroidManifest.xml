@@ -26,6 +26,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
     <!-- #999: the automation apps that host the plugin, visible so the condition's
          REQUEST_QUERY reaches them and the edit screen can show the caller's name (Android 11+
          package visibility). Nothing else is queried. -->
@@ -50,10 +54,15 @@
 
         <activity
             android:name=".MainActivity"
+            android:banner="@drawable/tv_launcher_banner"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- #953: a long press on the Quick Settings tile opens the home screen instead of
                  Android's app-info page. -->

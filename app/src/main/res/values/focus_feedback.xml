@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="color" name="ui_control_highlight">@color/ui_highlight</item>
+</resources>

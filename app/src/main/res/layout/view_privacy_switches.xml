@@ -74,6 +74,7 @@
         android:textSize="15sp" />
 
     <TextView
+        android:id="@+id/privacy_lockscreen_description"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -96,6 +97,7 @@
         android:textSize="17sp" />
 
     <TextView
+        android:id="@+id/privacy_widgets_description"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"

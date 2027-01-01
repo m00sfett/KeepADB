@@ -23,9 +23,6 @@ import de.hohnepeople.keepadb.ui.KeepADBUiKit;
  * name (#904).
  */
 final class OnboardingPrivacyRow {
-    /** The switches the summary counts: app, notifications, lock screen option, widgets. */
-    static final int SWITCH_COUNT = 4;
-
     private final Activity activity;
     private final View section;
     private final TextView summary;
@@ -45,22 +42,16 @@ final class OnboardingPrivacyRow {
         this.expanded = expanded;
     }
 
-    /** How many of the four privacy switches are on. */
-    static int countOn(Activity activity) {
-        int on = 0;
-        if (KeepADBPreferences.isAppPrivacyEnabled(activity)) on++;
-        if (KeepADBPreferences.isNotificationPrivacyEnabled(activity)) on++;
-        if (KeepADBPreferences.isLockScreenPrivacyEnabled(activity)) on++;
-        if (KeepADBPreferences.isWidgetPrivacyEnabled(activity)) on++;
-        return on;
-    }
-
-    /** "Privacy: nothing hidden" with every switch off, "Privacy: 2 of 4 on" otherwise. */
+    /** Reports how many of the privacy switches shown on this device are on. */
     static String summaryText(Activity activity) {
-        int on = countOn(activity);
+        boolean[] switches = KeepADBPrivacySwitches.shownStates(activity);
+        int on = 0;
+        for (boolean enabled : switches) {
+            if (enabled) on++;
+        }
         return on == 0
                 ? activity.getString(R.string.onboarding_privacy_summary_off)
-                : activity.getString(R.string.onboarding_privacy_summary_on, on, SWITCH_COUNT);
+                : activity.getString(R.string.onboarding_privacy_summary_on, on, switches.length);
     }
 
     /**
