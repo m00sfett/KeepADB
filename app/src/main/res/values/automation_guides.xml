@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1470: setup steps per automation app. Facts: docs/automation.md. Menu names of the other apps
+     (Add action, Send Intent, Broadcast send, …) and the words TOKEN, None and rejected_network
+     stay as they are. -->
+<resources>
+    <string name="automation_guide_title">App setup</string>
+    <string name="automation_guide_access_on">App access is on: the switch “%1$s” on this page.</string>
+    <string name="automation_guide_access_off">Needs App access: the switch “%1$s” on this page. It is off, so KeepADB does nothing for other apps.</string>
+    <string name="automation_guide_access_link">Go to App access</string>
+    <!-- %1$s: plugin action name, %2$s: request “Turn Wifi-ADB on”, %3$s: Save button, %4$s: plugin condition name -->
+    <string name="automation_guide_tasker">1. In a task, tap Add action → Plugin → %1$s.\n2. Open its configuration, choose for example “%2$s” and tap %3$s. KeepADB adds the access token itself.\n3. Keep the action timeout above None, otherwise Tasker gets no result variables.\n4. For a profile that follows KeepADB: Add state → Plugin → %4$s.</string>
+    <!-- %1$s: plugin action name, %2$s: request “Turn Wifi-ADB on”, %3$s: Save button -->
+    <string name="automation_guide_macrodroid">1. In a macro, add an action and pick %1$s from the Locale/Tasker plugins.\n2. Open its configuration, choose for example “%2$s” and tap %3$s. KeepADB adds the access token itself.\n3. MacroDroid has no plugin conditions, so KeepADB can only be used as an action.</string>
+    <!-- %1$s: plugin action name, %2$s: request “Turn Wifi-ADB on”, %3$s: Save button, %4$s: plugin condition name -->
+    <string name="automation_guide_automate">1. In a flow, add a Locale/Tasker plugin action block and pick %1$s.\n2. Open its configuration, choose for example “%2$s” and tap %3$s. KeepADB adds the access token itself.\n3. To branch on the state, use the block Plug-in decision? with %4$s.</string>
+    <!-- %1$s: package name of KeepADB, %2$s: intent action -->
+    <string name="automation_guide_tasker_broadcast">Without the plugin: Task → System → Send Intent with action %2$s, extra token:TOKEN, package %1$s, target Broadcast Receiver. Replace TOKEN with your access token.</string>
+    <!-- %1$s: package name of KeepADB, %2$s: intent action -->
+    <string name="automation_guide_macrodroid_broadcast">Without the plugin: Connectivity → Send Intent with target Broadcast, action %2$s, package %1$s, extra token = TOKEN. Replace TOKEN with your access token.</string>
+    <!-- %1$s: package name of KeepADB, %2$s: intent action -->
+    <string name="automation_guide_automate_broadcast">Without the plugin: block Broadcast send with package %1$s, action %2$s, extras {\"token\": \"TOKEN\"}. Replace TOKEN with your access token.</string>
+    <string name="automation_guide_token">The automation app stores the access token, also in its backups and shared profiles. After a new token, save each KeepADB action again. If KeepADB was just installed or force-stopped, open it once first.</string>
+    <string name="automation_guide_network">Network protection still applies: automation cannot bypass your Protection settings. If they do not allow Wifi-ADB on the current Wi-Fi, for example an untrusted network or open Wi-Fi with automatic shutdown, the request fails with rejected_network.</string>
+</resources>
