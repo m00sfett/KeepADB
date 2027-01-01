@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Comenzi rapide</string>
+    <string name="home_shortcuts_hint">Alege până la trei acțiuni pentru ecranul de pornire.</string>
+    <string name="home_shortcuts_full">Au fost alese trei comenzi rapide. Dezactivează una ca să alegi alta.</string>
+    <string name="home_shortcuts_restore">Restabilește comenzile rapide implicite</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Mută %1$s în sus</string>
+    <string name="home_shortcuts_move_down">Mută %1$s în jos</string>
+    <string name="home_shortcuts_none">Nicio comandă rapidă</string>
+    <string name="home_shortcuts_empty">Nu există comenzi rapide pe ecranul de pornire.</string>
+    <string name="home_shortcuts_add">Adaugă acțiune</string>
+    <string name="home_shortcut_pair_pc">Asociază PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostic</string>
+    <string name="home_shortcut_copy_command">Copiază comanda</string>
+    <string name="home_shortcut_time_left">Mai sunt %1$s</string>
+    <string name="home_shortcut_unavailable">Indisponibil</string>
+    <string name="home_shortcut_open_spoken">Deschide %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Cronometru: activează Wifi-ADB pentru %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Cronometru: mai sunt %1$s. Deschide pagina cronometrului</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, indisponibil. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB are nevoie mai întâi de permisiunea sistemului. Acordă-o în Setări, la Conexiune.</string>
+    <string name="home_shortcut_unreadable">Android nu permite momentan ca KeepADB să citească starea Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB este dezactivat. Activează-l ca să copiezi comanda.</string>
+    <string name="home_shortcut_copy_hidden">Adresele sunt ascunse. Afișează-le cu pictograma ochi ca să copiezi comanda.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB nu are încă o adresă. Încearcă din nou peste puțin timp.</string>
+    <string name="settings_search_terms_shortcuts">comenzi rapide, acțiuni rapide, favorite, butoane, reordonare, ordine</string>
+</resources>

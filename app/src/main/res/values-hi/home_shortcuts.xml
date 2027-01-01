@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">शॉर्टकट</string>
+    <string name="home_shortcuts_hint">होम स्क्रीन के लिए अधिकतम तीन कार्रवाइयाँ चुनें।</string>
+    <string name="home_shortcuts_full">तीन शॉर्टकट चुने जा चुके हैं। कोई दूसरा चुनने के लिए एक बंद करें।</string>
+    <string name="home_shortcuts_restore">डिफ़ॉल्ट शॉर्टकट वापस लाएँ</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s को ऊपर ले जाएँ</string>
+    <string name="home_shortcuts_move_down">%1$s को नीचे ले जाएँ</string>
+    <string name="home_shortcuts_none">कोई शॉर्टकट नहीं</string>
+    <string name="home_shortcuts_empty">होम स्क्रीन पर कोई शॉर्टकट नहीं है।</string>
+    <string name="home_shortcuts_add">कार्रवाई जोड़ें</string>
+    <string name="home_shortcut_pair_pc">PC पेयर करें</string>
+    <string name="home_shortcut_diagnostics">निदान</string>
+    <string name="home_shortcut_copy_command">कमांड कॉपी करें</string>
+    <string name="home_shortcut_time_left">%1$s बाकी</string>
+    <string name="home_shortcut_unavailable">उपलब्ध नहीं</string>
+    <string name="home_shortcut_open_spoken">%1$s खोलें</string>
+    <string name="home_shortcut_timer_start_spoken">टाइमर: %1$s के लिए Wifi-ADB चालू करें</string>
+    <string name="home_shortcut_timer_running_spoken">टाइमर: %1$s बाकी। टाइमर पेज खोलें</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, उपलब्ध नहीं। %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB को पहले सिस्टम की अनुमति चाहिए। इसे सेटिंग्स में कनेक्शन के अंतर्गत दें।</string>
+    <string name="home_shortcut_unreadable">Android अभी KeepADB को Wifi-ADB की स्थिति पढ़ने की अनुमति नहीं देता।</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB बंद है। कमांड कॉपी करने के लिए इसे चालू करें।</string>
+    <string name="home_shortcut_copy_hidden">पते छिपे हैं। कमांड कॉपी करने के लिए आँख वाले आइकन से उन्हें दिखाएँ।</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB के पास अभी कोई पता नहीं है। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="settings_search_terms_shortcuts">शॉर्टकट, त्वरित कार्रवाई, पसंदीदा, बटन, क्रम, व्यवस्थित करें</string>
+</resources>

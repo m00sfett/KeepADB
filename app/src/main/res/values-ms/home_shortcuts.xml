@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Pintasan</string>
+    <string name="home_shortcuts_hint">Pilih sehingga tiga tindakan untuk skrin utama.</string>
+    <string name="home_shortcuts_full">Tiga pintasan telah dipilih. Matikan satu untuk memilih yang lain.</string>
+    <string name="home_shortcuts_restore">Pulihkan pintasan lalai</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Alihkan %1$s ke atas</string>
+    <string name="home_shortcuts_move_down">Alihkan %1$s ke bawah</string>
+    <string name="home_shortcuts_none">Tiada pintasan</string>
+    <string name="home_shortcuts_empty">Tiada pintasan pada skrin utama.</string>
+    <string name="home_shortcuts_add">Tambah tindakan</string>
+    <string name="home_shortcut_pair_pc">Gandingkan PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostik</string>
+    <string name="home_shortcut_copy_command">Salin arahan</string>
+    <string name="home_shortcut_time_left">Tinggal %1$s</string>
+    <string name="home_shortcut_unavailable">Tidak tersedia</string>
+    <string name="home_shortcut_open_spoken">Buka %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Pemasa: hidupkan Wifi-ADB selama %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Pemasa: tinggal %1$s. Buka halaman pemasa</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, tidak tersedia. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB memerlukan kebenaran sistem dahulu. Berikan dalam Tetapan di bawah Sambungan.</string>
+    <string name="home_shortcut_unreadable">Android tidak membenarkan KeepADB membaca status Wifi-ADB buat masa ini.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB dimatikan. Hidupkannya untuk menyalin arahan.</string>
+    <string name="home_shortcut_copy_hidden">Alamat disembunyikan. Tunjukkannya dengan ikon mata untuk menyalin arahan.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB belum mempunyai alamat. Cuba lagi sebentar nanti.</string>
+    <string name="settings_search_terms_shortcuts">pintasan, tindakan pantas, kegemaran, butang, susun, aturan</string>
+</resources>

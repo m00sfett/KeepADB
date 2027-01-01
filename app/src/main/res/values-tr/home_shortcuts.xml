@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Kısayollar</string>
+    <string name="home_shortcuts_hint">Ana ekran için en fazla üç işlem seçin.</string>
+    <string name="home_shortcuts_full">Üç kısayol seçildi. Başka birini seçmek için birini kapatın.</string>
+    <string name="home_shortcuts_restore">Varsayılan kısayolları geri yükle</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s öğesini yukarı taşı</string>
+    <string name="home_shortcuts_move_down">%1$s öğesini aşağı taşı</string>
+    <string name="home_shortcuts_none">Kısayol yok</string>
+    <string name="home_shortcuts_empty">Ana ekranda kısayol yok.</string>
+    <string name="home_shortcuts_add">İşlem ekle</string>
+    <string name="home_shortcut_pair_pc">PC eşleştir</string>
+    <string name="home_shortcut_diagnostics">Tanılama</string>
+    <string name="home_shortcut_copy_command">Komutu kopyala</string>
+    <string name="home_shortcut_time_left">%1$s kaldı</string>
+    <string name="home_shortcut_unavailable">Kullanılamıyor</string>
+    <string name="home_shortcut_open_spoken">%1$s aç</string>
+    <string name="home_shortcut_timer_start_spoken">Zamanlayıcı: Wifi-ADB’yi %1$s boyunca açın</string>
+    <string name="home_shortcut_timer_running_spoken">Zamanlayıcı: %1$s kaldı. Zamanlayıcı sayfasını açın</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, kullanılamıyor. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB önce sistem iznine ihtiyaç duyar. Bunu Ayarlar’daki Bağlantı bölümünden verin.</string>
+    <string name="home_shortcut_unreadable">Android şu anda KeepADB’nin Wifi-ADB durumunu okumasına izin vermiyor.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB kapalı. Komutu kopyalamak için açın.</string>
+    <string name="home_shortcut_copy_hidden">Adresler gizli. Komutu kopyalamak için göz simgesiyle gösterin.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB’nin henüz bir adresi yok. Birazdan tekrar deneyin.</string>
+    <string name="settings_search_terms_shortcuts">kısayollar, hızlı işlemler, favoriler, düğmeler, sıralama, sırala</string>
+</resources>

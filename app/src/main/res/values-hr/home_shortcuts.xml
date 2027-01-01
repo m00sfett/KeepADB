@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Prečaci</string>
+    <string name="home_shortcuts_hint">Odaberite do tri radnje za početni zaslon.</string>
+    <string name="home_shortcuts_full">Odabrana su tri prečaca. Isključite jedan da biste odabrali drugi.</string>
+    <string name="home_shortcuts_restore">Vrati zadane prečace</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Pomakni %1$s prema gore</string>
+    <string name="home_shortcuts_move_down">Pomakni %1$s prema dolje</string>
+    <string name="home_shortcuts_none">Nema prečaca</string>
+    <string name="home_shortcuts_empty">Na početnom zaslonu nema prečaca.</string>
+    <string name="home_shortcuts_add">Dodaj radnju</string>
+    <string name="home_shortcut_pair_pc">Upari PC</string>
+    <string name="home_shortcut_diagnostics">Dijagnostika</string>
+    <string name="home_shortcut_copy_command">Kopiraj naredbu</string>
+    <string name="home_shortcut_time_left">Preostalo %1$s</string>
+    <string name="home_shortcut_unavailable">Nije dostupno</string>
+    <string name="home_shortcut_open_spoken">Otvori %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Tajmer: uključi Wifi-ADB na %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Tajmer: preostalo %1$s. Otvorite stranicu tajmera</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, nije dostupno. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB najprije treba dopuštenje sustava. Odobrite ga u Postavkama, u odjeljku Veza.</string>
+    <string name="home_shortcut_unreadable">Android trenutačno ne dopušta KeepADB-u čitanje stanja Wifi-ADB-a.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB je isključen. Uključite ga da biste kopirali naredbu.</string>
+    <string name="home_shortcut_copy_hidden">Adrese su skrivene. Prikažite ih ikonom oka da biste kopirali naredbu.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB još nema adresu. Pokušajte ponovno za trenutak.</string>
+    <string name="settings_search_terms_shortcuts">prečaci, brze radnje, favoriti, gumbi, redoslijed, poredaj</string>
+</resources>

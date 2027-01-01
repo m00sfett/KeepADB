@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">ショートカット</string>
+    <string name="home_shortcuts_hint">ホーム画面に表示する操作を最大3つまで選んでください。</string>
+    <string name="home_shortcuts_full">ショートカットは3つ選択済みです。別のものを選ぶには、1つをオフにしてください。</string>
+    <string name="home_shortcuts_restore">既定のショートカットに戻す</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">%1$s を上へ移動</string>
+    <string name="home_shortcuts_move_down">%1$s を下へ移動</string>
+    <string name="home_shortcuts_none">ショートカットなし</string>
+    <string name="home_shortcuts_empty">ホーム画面にショートカットはありません。</string>
+    <string name="home_shortcuts_add">操作を追加</string>
+    <string name="home_shortcut_pair_pc">PC をペアリング</string>
+    <string name="home_shortcut_diagnostics">診断</string>
+    <string name="home_shortcut_copy_command">コマンドをコピー</string>
+    <string name="home_shortcut_time_left">残り %1$s</string>
+    <string name="home_shortcut_unavailable">利用できません</string>
+    <string name="home_shortcut_open_spoken">%1$s を開く</string>
+    <string name="home_shortcut_timer_start_spoken">タイマー: %1$s の間 Wifi-ADB をオンにします</string>
+    <string name="home_shortcut_timer_running_spoken">タイマー: 残り %1$s。タイマーページを開きます</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s、利用できません。%2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB にはまずシステムの許可が必要です。設定の接続で許可してください。</string>
+    <string name="home_shortcut_unreadable">現在 Android は KeepADB による Wifi-ADB の状態の読み取りを許可していません。</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB はオフです。コマンドをコピーするにはオンにしてください。</string>
+    <string name="home_shortcut_copy_hidden">アドレスは非表示です。コマンドをコピーするには目のアイコンで表示してください。</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB のアドレスがまだありません。少し待ってから再試行してください。</string>
+    <string name="settings_search_terms_shortcuts">ショートカット、クイック操作、お気に入り、ボタン、並べ替え、順番</string>
+</resources>

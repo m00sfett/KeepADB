@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Mga shortcut</string>
+    <string name="home_shortcuts_hint">Pumili ng hanggang tatlong aksyon para sa home screen.</string>
+    <string name="home_shortcuts_full">Tatlong shortcut na ang napili. I-off ang isa para makapili ng iba.</string>
+    <string name="home_shortcuts_restore">Ibalik ang default na shortcut</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Ilipat pataas ang %1$s</string>
+    <string name="home_shortcuts_move_down">Ilipat pababa ang %1$s</string>
+    <string name="home_shortcuts_none">Walang shortcut</string>
+    <string name="home_shortcuts_empty">Walang shortcut sa home screen.</string>
+    <string name="home_shortcuts_add">Magdagdag ng aksyon</string>
+    <string name="home_shortcut_pair_pc">I-pair ang PC</string>
+    <string name="home_shortcut_diagnostics">Diagnosis</string>
+    <string name="home_shortcut_copy_command">Kopyahin ang command</string>
+    <string name="home_shortcut_time_left">Natitira ang %1$s</string>
+    <string name="home_shortcut_unavailable">Hindi available</string>
+    <string name="home_shortcut_open_spoken">Buksan ang %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Timer: i-on ang Wifi-ADB nang %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Timer: natitira ang %1$s. Buksan ang timer page</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, hindi available. %2$s</string>
+    <string name="home_shortcut_needs_permission">Kailangan muna ng KeepADB ang pahintulot ng system. Ibigay ito sa Mga Setting sa ilalim ng Koneksyon.</string>
+    <string name="home_shortcut_unreadable">Hindi pinapayagan ngayon ng Android ang KeepADB na basahin ang estado ng Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Naka-off ang Wifi-ADB. I-on ito para makopya ang command.</string>
+    <string name="home_shortcut_copy_hidden">Nakatago ang mga address. Ipakita ang mga ito gamit ang icon na mata para makopya ang command.</string>
+    <string name="home_shortcut_copy_searching">Wala pang address ang Wifi-ADB. Subukan ulit maya-maya.</string>
+    <string name="settings_search_terms_shortcuts">shortcut, mabilisang aksyon, paborito, button, ayusin, pagkakasunod-sunod</string>
+</resources>

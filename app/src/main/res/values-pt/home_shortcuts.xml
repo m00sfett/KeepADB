@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Atalhos</string>
+    <string name="home_shortcuts_hint">Escolha até três ações para a tela inicial.</string>
+    <string name="home_shortcuts_full">Três atalhos já estão escolhidos. Desative um para escolher outro.</string>
+    <string name="home_shortcuts_restore">Restaurar atalhos padrão</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Mover %1$s para cima</string>
+    <string name="home_shortcuts_move_down">Mover %1$s para baixo</string>
+    <string name="home_shortcuts_none">Nenhum atalho</string>
+    <string name="home_shortcuts_empty">Não há atalhos na tela inicial.</string>
+    <string name="home_shortcuts_add">Adicionar ação</string>
+    <string name="home_shortcut_pair_pc">Parear PC</string>
+    <string name="home_shortcut_diagnostics">Diagnóstico</string>
+    <string name="home_shortcut_copy_command">Copiar comando</string>
+    <string name="home_shortcut_time_left">Faltam %1$s</string>
+    <string name="home_shortcut_unavailable">Indisponível</string>
+    <string name="home_shortcut_open_spoken">Abrir %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Temporizador: ativar o Wifi-ADB por %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Temporizador: faltam %1$s. Abrir a página do temporizador</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, indisponível. %2$s</string>
+    <string name="home_shortcut_needs_permission">O KeepADB precisa primeiro da permissão do sistema. Conceda-a em Configurações, em Conexão.</string>
+    <string name="home_shortcut_unreadable">No momento, o Android não permite que o KeepADB leia o estado do Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">O Wifi-ADB está desligado. Ative-o para copiar o comando.</string>
+    <string name="home_shortcut_copy_hidden">Os endereços estão ocultos. Mostre-os com o ícone de olho para copiar o comando.</string>
+    <string name="home_shortcut_copy_searching">O Wifi-ADB ainda não tem endereço. Tente novamente daqui a pouco.</string>
+    <string name="settings_search_terms_shortcuts">atalhos, ações rápidas, favoritos, botões, reordenar, ordem</string>
+</resources>

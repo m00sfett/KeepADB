@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Phím tắt</string>
+    <string name="home_shortcuts_hint">Chọn tối đa ba thao tác cho màn hình chính.</string>
+    <string name="home_shortcuts_full">Đã chọn ba phím tắt. Tắt một phím tắt để chọn phím khác.</string>
+    <string name="home_shortcuts_restore">Khôi phục phím tắt mặc định</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Di chuyển %1$s lên trên</string>
+    <string name="home_shortcuts_move_down">Di chuyển %1$s xuống dưới</string>
+    <string name="home_shortcuts_none">Không có phím tắt</string>
+    <string name="home_shortcuts_empty">Không có phím tắt nào trên màn hình chính.</string>
+    <string name="home_shortcuts_add">Thêm thao tác</string>
+    <string name="home_shortcut_pair_pc">Ghép nối PC</string>
+    <string name="home_shortcut_diagnostics">Chẩn đoán</string>
+    <string name="home_shortcut_copy_command">Sao chép lệnh</string>
+    <string name="home_shortcut_time_left">Còn %1$s</string>
+    <string name="home_shortcut_unavailable">Không khả dụng</string>
+    <string name="home_shortcut_open_spoken">Mở %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Hẹn giờ: bật Wifi-ADB trong %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Hẹn giờ: còn %1$s. Mở trang hẹn giờ</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, không khả dụng. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB cần quyền hệ thống trước. Hãy cấp quyền trong Cài đặt, mục Kết nối.</string>
+    <string name="home_shortcut_unreadable">Hiện tại Android không cho KeepADB đọc trạng thái Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB đang tắt. Hãy bật để sao chép lệnh.</string>
+    <string name="home_shortcut_copy_hidden">Địa chỉ đang bị ẩn. Hãy hiển thị bằng biểu tượng con mắt để sao chép lệnh.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB chưa có địa chỉ. Hãy thử lại sau ít phút.</string>
+    <string name="settings_search_terms_shortcuts">phím tắt, thao tác nhanh, yêu thích, nút, sắp xếp, thứ tự</string>
+</resources>

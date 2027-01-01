@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_shortcuts_title">Scorciatoie</string>
+    <string name="home_shortcuts_hint">Scegli fino a tre azioni per la schermata Home.</string>
+    <string name="home_shortcuts_full">Sono state scelte tre scorciatoie. Disattivane una per sceglierne un\'altra.</string>
+    <string name="home_shortcuts_restore">Ripristina le scorciatoie predefinite</string>
+    <string name="home_shortcuts_numbered">%1$d. %2$s</string>
+    <string name="home_shortcuts_move_up">Sposta %1$s in alto</string>
+    <string name="home_shortcuts_move_down">Sposta %1$s in basso</string>
+    <string name="home_shortcuts_none">Nessuna scorciatoia</string>
+    <string name="home_shortcuts_empty">Nella schermata Home non ci sono scorciatoie.</string>
+    <string name="home_shortcuts_add">Aggiungi azione</string>
+    <string name="home_shortcut_pair_pc">Associa PC</string>
+    <string name="home_shortcut_diagnostics">Diagnostica</string>
+    <string name="home_shortcut_copy_command">Copia comando</string>
+    <string name="home_shortcut_time_left">Restano %1$s</string>
+    <string name="home_shortcut_unavailable">Non disponibile</string>
+    <string name="home_shortcut_open_spoken">Apri %1$s</string>
+    <string name="home_shortcut_timer_start_spoken">Timer: attiva Wifi-ADB per %1$s</string>
+    <string name="home_shortcut_timer_running_spoken">Timer: restano %1$s. Apri la pagina del timer</string>
+    <string name="home_shortcut_unavailable_spoken">%1$s, non disponibile. %2$s</string>
+    <string name="home_shortcut_needs_permission">KeepADB ha prima bisogno dell\'autorizzazione di sistema. Concedila in Impostazioni, sotto Connessione.</string>
+    <string name="home_shortcut_unreadable">Al momento Android non permette a KeepADB di leggere lo stato di Wifi-ADB.</string>
+    <string name="home_shortcut_copy_off">Wifi-ADB è disattivato. Attivalo per copiare il comando.</string>
+    <string name="home_shortcut_copy_hidden">Gli indirizzi sono nascosti. Mostrali con l\'icona dell\'occhio per copiare il comando.</string>
+    <string name="home_shortcut_copy_searching">Wifi-ADB non ha ancora un indirizzo. Riprova tra poco.</string>
+    <string name="settings_search_terms_shortcuts">scorciatoie, azioni rapide, preferiti, pulsanti, ordine, riordina</string>
+</resources>
