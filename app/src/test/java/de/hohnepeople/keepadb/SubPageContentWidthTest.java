@@ -144,19 +144,23 @@ public class SubPageContentWidthTest {
         ScrollView protectionScroll = protection.findViewById(R.id.protection_scroll);
         View protectionColumn = protectionScroll.getChildAt(0);
         assertTrue(protectionColumn instanceof KeepADBContentColumnLayout);
-        assertEquals(maxPx, protectionColumn.getMeasuredWidth());
-        assertEquals(maxPx, protectionColumn.getWidth());
+        // The protection page occupies the detail half beside the settings topics.
+        assertEquals(width1024Px / 2, protectionScroll.getWidth());
+        assertEquals(protectionScroll.getWidth(), protectionColumn.getMeasuredWidth());
+        assertEquals(protectionScroll.getWidth(), protectionColumn.getWidth());
         assertCentered(protectionScroll.getWidth(), protectionColumn);
 
         // 2. SettingsActivity
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
         measureAndLayout(settings, 1024, 768);
         ScrollView settingsScroll = settings.findViewById(R.id.settings_scroll_view);
-        View settingsColumn = settingsScroll.getChildAt(0);
+        View settingsColumn = settings.findViewById(R.id.settings_columns);
+        assertEquals(settingsColumn, settingsScroll.getParent());
+        assertEquals(settingsScroll.getWidth(), ((View) settings.findViewById(R.id.settings_pages).getParent()).getWidth());
         assertTrue(settingsColumn instanceof KeepADBContentColumnLayout);
-        assertEquals(maxPx, settingsColumn.getMeasuredWidth());
-        assertEquals(maxPx, settingsColumn.getWidth());
-        assertCentered(settingsScroll.getWidth(), settingsColumn);
+        // The settings overview and details share the available width on a tablet.
+        assertEquals(width1024Px, settingsColumn.getMeasuredWidth());
+        assertEquals(width1024Px, settingsColumn.getWidth());
 
         // 3. NetworkListActivity
         NetworkListActivity networkList = Robolectric.buildActivity(

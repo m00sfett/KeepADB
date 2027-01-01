@@ -5,7 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import de.hohnepeople.keepadb.catalog.Catalog;
+import de.hohnepeople.keepadb.ui.KeepADBUiKit;
+import de.hohnepeople.keepadb.ui.KeepADBValueRow;
 
 /**
  * #959: the Protection page, opened from the "Protection" row of {@link SettingsActivity}. It holds
@@ -36,6 +44,22 @@ public class ProtectionActivity extends Activity {
     private static final String STATE_CONSUMED_FOCUS = "protection_consumed_focus";
     private final java.util.ArrayList<String> consumedFocus = new java.util.ArrayList<>();
 
+    static final String EXTRA_FROM_SETTINGS = "protection_from_settings";
+    static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
+    private static final String STATE_LEVEL_FOCUS = "protection_level_focus";
+    private static final String STATE_LIST_QUERY = "protection_list_query";
+    private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
+    private String listAccessibility;
+    private static final String STATE_LIST_SCROLL = "protection_list_scroll";
+    private static final String STATE_LIST_FOCUS = "protection_list_focus";
+    private final Map<Catalog.Topic, KeepADBValueRow> topicRows = new LinkedHashMap<>();
+    private KeepADBSettingsSearch topicSearch;
+    private ScrollView topicScroll;
+    private static final String STATE_LIST_SELECTION = "protection_list_selection";
+    private int[] listSelection;
+    private String listQuery = "";
+    private String listFocus;
+    private int listScroll;
     private ScrollView scrollView;
     private KeepADBNetworkCard networkCard;
     private KeepADBProtectionLevelSection levelSection;
@@ -72,11 +96,19 @@ public class ProtectionActivity extends Activity {
             return;
         }
         setContentView(R.layout.activity_protection);
-        KeepADBWindowInsets.apply(
-                getWindow(),
-                findViewById(R.id.header_bar),
-                findViewById(R.id.protection_scroll));
+        AdaptiveWidth.watchWindow(this);
         scrollView = findViewById(R.id.protection_scroll);
+        if (savedInstanceState != null) {
+            listAccessibility = savedInstanceState.getString(STATE_LIST_ACCESSIBILITY);
+            listSelection = savedInstanceState.getIntArray(STATE_LIST_SELECTION);
+            listQuery = savedInstanceState.getString(STATE_LIST_QUERY, "");
+            listScroll = savedInstanceState.getInt(STATE_LIST_SCROLL);
+            listFocus = savedInstanceState.getString(STATE_LIST_FOCUS);
+        } else if (getIntent().hasExtra(EXTRA_LIST_QUERY)) {
+            listQuery = getIntent().getStringExtra(EXTRA_LIST_QUERY);
+        }
+        View content = AdaptiveWidth.twoColumns(this) ? addTopicList() : scrollView;
+        KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar), content);
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         // #725: same eye as on the main view; refresh() redraws the masked page.
@@ -144,8 +176,39 @@ public class ProtectionActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (topicSearch != null) {
+            EditText field = topicSearch.findViewById(R.id.settings_search_field);
+            listSelection = new int[]{field.getSelectionStart(), field.getSelectionEnd()};
+            listQuery = field.getText().toString();
+            listScroll = topicScroll.getScrollY();
+            View focus = topicScroll.findFocus();
+            listFocus = focus == field ? "field" : focus != null && focus.getTag() instanceof String
+                    ? (String) focus.getTag() : null;
+        }
+        View focused = scrollView.findFocus();
+        if (focused != null && focused.getParent() == findViewById(R.id.protection_level_options)) {
+            outState.putInt(STATE_LEVEL_FOCUS, focused.getId());
+        }
+        outState.putString(STATE_LIST_ACCESSIBILITY, topicScroll == null
+                ? listAccessibility : SettingsTopicList.accessibilityTarget(topicScroll));
+        outState.putIntArray(STATE_LIST_SELECTION, listSelection);
+        outState.putString(STATE_LIST_QUERY, listQuery);
+        outState.putInt(STATE_LIST_SCROLL, listScroll);
+        outState.putString(STATE_LIST_FOCUS, listFocus);
         outState.putStringArrayList(STATE_CONSUMED_FOCUS, new java.util.ArrayList<>(consumedFocus));
         networkCard.saveState(outState);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle state) {
+        super.onRestoreInstanceState(state);
+        View focused = findViewById(state.getInt(STATE_LEVEL_FOCUS, View.NO_ID));
+        if (focused != null) {
+            // The window and the refreshed cards need to be attached before taking focus.
+            focused.post(() -> {
+                if (focused.isShown() && !isDestroyed()) focused.requestFocusFromTouch();
+            });
+        }
     }
 
     @Override
@@ -158,6 +221,90 @@ public class ProtectionActivity extends Activity {
         KeepADBWarningState.observe(this);
         networkCard.refresh();
         levelSection.refresh();
+        if (topicSearch != null) {
+            SettingsTopicList.refresh(this, topicRows);
+            topicSearch.refresh();
+        }
+    }
+
+    /** Adds the shared list beside the existing page; the page keeps its own lifecycle. */
+    private View addTopicList() {
+        LinearLayout parent = (LinearLayout) scrollView.getParent();
+        int index = parent.indexOfChild(scrollView);
+        ViewGroup.LayoutParams original = scrollView.getLayoutParams();
+        parent.removeView(scrollView);
+        LinearLayout columns = new LinearLayout(this);
+        columns.setOrientation(LinearLayout.HORIZONTAL);
+        columns.setBaselineAligned(false);
+        parent.addView(columns, index, original);
+
+        topicScroll = new ScrollView(this);
+        topicScroll.setId(R.id.settings_scroll_view);
+        topicScroll.setFillViewport(true);
+        LinearLayout list = new LinearLayout(this);
+        list.setId(R.id.settings_overview);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int padding = KeepADBUiKit.dp(this, 16);
+        list.setPadding(padding, padding, padding, padding);
+        LinearLayout groups = new LinearLayout(this);
+        groups.setId(R.id.settings_groups);
+        groups.setOrientation(LinearLayout.VERTICAL);
+        SettingsTopicList.build(this, groups, topicRows, (topic, row) -> {
+            if (!topic.id.equals("protection")) {
+                openTopicDestination(SettingsActivity.entryIntent(this, topic.id));
+            }
+        });
+        topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG, groups,
+                (entry, row) -> openListEntry(entry));
+        list.addView(topicSearch);
+        list.addView(groups);
+        topicScroll.addView(list);
+        columns.addView(topicScroll, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        columns.addView(scrollView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        EditText field = topicSearch.findViewById(R.id.settings_search_field);
+        field.setText(listQuery);
+        topicScroll.post(() -> {
+            topicScroll.scrollTo(0, listScroll);
+            View focus = "field".equals(listFocus) ? field
+                    : listFocus == null ? null : topicScroll.findViewWithTag(listFocus);
+            if (focus != null) focus.requestFocus();
+            SettingsTopicList.restoreAccessibility(topicScroll, listAccessibility);
+            if (listSelection != null && listSelection[0] >= 0 && listSelection[1] >= 0) {
+                field.setSelection(Math.min(field.length(), listSelection[0]),
+                        Math.min(field.length(), listSelection[1]));
+            }
+        });
+        return columns;
+    }
+
+    private void openListEntry(Catalog.Entry entry) {
+        Intent destination = entry.page.intent(this);
+        if (destination.getComponent() != null
+                && getClass().getName().equals(destination.getComponent().getClassName())) {
+            View target = findViewById(entry.anchorId);
+            if (target != null && target.isShown()) {
+                scrollTo(target);
+                focusTarget(target);
+            }
+            return;
+        }
+        destination.putExtra(SettingsNavigation.EXTRA_DESTINATION, entry.id);
+        openTopicDestination(destination);
+    }
+
+    private void openTopicDestination(Intent destination) {
+        boolean settings = destination.getComponent() != null
+                && SettingsActivity.class.getName().equals(destination.getComponent().getClassName());
+        if (settings) {
+            EditText field = topicSearch.findViewById(R.id.settings_search_field);
+            destination.putExtra(EXTRA_LIST_QUERY, field.getText().toString());
+        }
+        // Only replace this intermediary when Settings actually stayed underneath it.
+        boolean returning = settings && getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
+        if (returning) destination.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
+        startActivity(destination);
+        if (returning) finish();
     }
 
     private boolean consumeFocus(String extra) {

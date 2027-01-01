@@ -13,7 +13,7 @@ public final class OnboardingPageLayout extends LinearLayout {
     }
 
     void setComparisonPage(boolean comparison) {
-        maximumWidthDp = comparison ? 840 : 640;
+        maximumWidthDp = comparison ? Math.round(840 * Math.max(1f, getResources().getConfiguration().fontScale)) : 640;
         requestLayout();
     }
 

@@ -42,6 +42,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 
+- On wide screens, Settings shows the topic list beside the open page. Each side scrolls independently. Home and the first setup page also use two columns when the text fits. Larger text brings back one column and full-width Home shortcuts (#1468, #1452).
 - Help & feedback offers searchable troubleshooting examples for self-pairing, revoking access and closing a fixed port. Each can open an optional problem report with its context; diagnostics remain opt-in (#1360).
 - Pairing, reset and fixed-port failure states offer a contextual problem report without sending anything automatically (#1360).
 
@@ -61,6 +62,8 @@ are retrospective issue-version records and were never published as separate rel
 - Home warns while the unencrypted fixed port is open and while the current network is unknown or blocked. These rows follow the live state and cannot be hidden (#1466).
 
 ### Changed
+
+- Home, Settings and the first setup screen adapt to the available width and text size. On large text, setup actions scroll with the page (#1468, #1452).
 
 - Home starts with warnings and the current Wifi-ADB session: state, address, network and Keep-Alive, then the shortcuts, PC pairing and diagnostics. Force mode and a start blocked by the network have their own state. The webhook details are in Settings only. A tap on a hidden address shows it and copies nothing; the next tap copies (#1443).
 - Home warnings are compact rows. Their explanation and “Hide” open from an info button, one at a time (#1466).

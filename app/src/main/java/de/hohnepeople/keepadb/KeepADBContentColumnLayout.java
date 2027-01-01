@@ -18,12 +18,19 @@ public final class KeepADBContentColumnLayout extends LinearLayout {
         super(context, attrs);
     }
 
+    private boolean uncapped;
+
+    void setUncapped(boolean uncapped) {
+        this.uncapped = uncapped;
+        requestLayout();
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int maximum = getResources().getDimensionPixelSize(R.dimen.main_content_max_width);
         int mode = MeasureSpec.getMode(widthMeasureSpec);
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        if (mode == MeasureSpec.UNSPECIFIED || width > maximum) {
+        if (!uncapped && (mode == MeasureSpec.UNSPECIFIED || width > maximum)) {
             widthMeasureSpec = MeasureSpec.makeMeasureSpec(maximum, MeasureSpec.EXACTLY);
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);

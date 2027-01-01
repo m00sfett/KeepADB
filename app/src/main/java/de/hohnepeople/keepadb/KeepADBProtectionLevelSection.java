@@ -64,6 +64,12 @@ final class KeepADBProtectionLevelSection {
         levels.add(level);
         OnboardingChoiceCard card = OnboardingChoiceCard.add(activity, options, title,
                 activity.getString(bodyRes), badge);
+        switch (level) {
+            case LEGACY_ALL_WIFI: card.view.setId(R.id.protection_level_legacy_all); break;
+            case LEGACY_NAME_LIST: card.view.setId(R.id.protection_level_legacy_names); break;
+            case MAXIMUM_SECURITY: card.view.setId(R.id.protection_level_maximum); break;
+            case BALANCED: card.view.setId(R.id.protection_level_balanced); break;
+        }
         cards.add(card);
         KeepADBTouchGuard.guard(card.view);
         group.register(card);

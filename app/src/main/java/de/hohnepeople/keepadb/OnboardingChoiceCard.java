@@ -68,7 +68,7 @@ final class OnboardingChoiceCard {
     /** A comparison pair; other tasks (legacy, force, customization) remain outside this row. */
     static ViewGroup comparison(Activity host, ViewGroup parent) {
         LinearLayout pair = new LinearLayout(host);
-        boolean wide = host.getResources().getConfiguration().screenWidthDp >= 600;
+        boolean wide = AdaptiveWidth.twoColumns(host);
         pair.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         pair.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         parent.addView(pair, new ViewGroup.LayoutParams(

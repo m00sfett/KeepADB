@@ -59,6 +59,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private static final String STATE_START_FAILED = "onboarding_start_failed";
     private static final String STATE_PRIVACY_EXPANDED = "onboarding_privacy_expanded";
     private static final String STATE_CONNECT_HELP = "onboarding_connect_help_showing";
+    private static final String STATE_FOCUS_TAG = "onboarding_focus_tag";
 
     /** The one step of the single-step mode, or null in the full assistant. */
     private OnboardingStep single;
@@ -154,6 +155,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_onboarding);
+        AdaptiveWidth.watchWindow(this);
         KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
                 findViewById(R.id.onboarding_body));
 
@@ -190,6 +192,11 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         if (savedInstanceState != null) restore(savedInstanceState);
         else if (single == null && intent.getBooleanExtra(EXTRA_RESUME, false)) resume();
         showPage(page);
+        if (savedInstanceState != null) {
+            String focusedTag = savedInstanceState.getString(STATE_FOCUS_TAG);
+            View focused = findTaggedFocus(pageContent, focusedTag);
+            if (focused != null) focused.post(focused::requestFocus);
+        }
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             connectHelp.show();
         }
@@ -280,6 +287,13 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         backupController.saveState(outState);
+        View focused = pageContent.findFocus();
+        while (focused != null && focused != pageContent && focused.getTag() == null) {
+            focused = focused.getParent() instanceof View ? (View) focused.getParent() : null;
+        }
+        if (focused != null && focused != pageContent && focused.getTag() != null) {
+            outState.putString(STATE_FOCUS_TAG, focusTag(focused.getTag()));
+        }
         outState.putString(STATE_PAGE, page.name());
         if (draft != null) outState.putString(STATE_DRAFT, draft.encode());
         outState.putStringArrayList(STATE_RESULT, failed);
@@ -289,6 +303,24 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
         OnboardingStep current = currentStep();
         if (current != null) current.saveState(outState);
+    }
+
+    private static String focusTag(Object tag) {
+        return tag.getClass().getName() + ":" + tag;
+    }
+
+    private static View findTaggedFocus(View view, String tag) {
+        if (tag == null) return null;
+        Object value = view.getTag();
+        if (value != null && tag.equals(focusTag(value))) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findTaggedFocus(group.getChildAt(i), tag);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /**
@@ -451,6 +483,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         if (single != null) {
             drawSingleStep();
         } else {
+            pageRoot.setComparisonPage(page == SetupPage.START && AdaptiveWidth.twoColumns(this));
             headerTitle.setText(draft == null || page.ordinal() <= SetupPage.HELP_COMPUTER.ordinal()
                     ? R.string.onboarding_title : draft.goal.titleRes);
             // The mark stands above the title (#791).

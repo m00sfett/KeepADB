@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -74,6 +75,15 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private KeepADBSettingsSearch search;
     private String currentTopic = OVERVIEW;
     private ScrollView scrollView;
+    private ScrollView detailScroll;
+    private static final String STATE_SEARCH_SELECTION = "settings_search_selection";
+    private static final String STATE_LIST_ROW = "settings_list_row";
+    private static final String STATE_LIST_ACCESSIBILITY = "list_accessibility";
+    private String listAccessibility;
+    private static final String STATE_LIST_SCROLL = "settings_list_scroll";
+    private int[] pendingSearchSelection;
+    private String pendingListRow;
+    private int pendingListScroll = -1;
     private TextView title;
     private View overview;
     private View permissionPanel;
@@ -95,13 +105,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
-        // #324: keep header and content clear of the system bars and the keyboard under forced
-        // edge-to-edge.
-        KeepADBWindowInsets.apply(
-                getWindow(),
-                findViewById(R.id.header_bar),
-                findViewById(R.id.settings_scroll_view));
-
+        AdaptiveWidth.watchWindow(this);
         findViewById(R.id.btn_back).setOnClickListener(v -> {
             if (!goBack()) finish();
         });
@@ -111,6 +115,9 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         title = findViewById(R.id.settings_title);
         overview = findViewById(R.id.settings_overview);
         permissionPanel = findViewById(R.id.settings_permission_panel);
+        configureColumns();
+        KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
+                detailScroll == null ? scrollView : findViewById(R.id.settings_columns));
         buildOverviewAndPages();
 
         search = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG,
@@ -123,7 +130,14 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
             for (SettingsPage page : pages.values()) page.restore(savedInstanceState);
         }
         navigation = new SettingsNavigation(this, KeepADBSettingsCatalog.CATALOG, this);
+        if (savedInstanceState == null) applyListQuery(getIntent());
         navigation.start(savedInstanceState);
+        if (savedInstanceState != null) {
+            listAccessibility = savedInstanceState.getString(STATE_LIST_ACCESSIBILITY);
+            pendingListRow = savedInstanceState.getString(STATE_LIST_ROW);
+            pendingListScroll = savedInstanceState.getInt(STATE_LIST_SCROLL, -1);
+            pendingSearchSelection = savedInstanceState.getIntArray(STATE_SEARCH_SELECTION);
+        }
         if (savedInstanceState == null) showContextReport(getIntent());
         useUp(getIntent());
     }
@@ -135,6 +149,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         setIntent(intent);
         String before = currentTopic;
         boolean linked = SettingsNavigation.destination(intent) != null;
+        applyListQuery(intent);
         navigation.onNewIntent(intent);
         boolean samePage = before.equals(currentTopic);
         // The header offers the language on every page, so any page can be under its dialog.
@@ -160,28 +175,80 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private void buildOverviewAndPages() {
         LinearLayout groups = findViewById(R.id.settings_groups);
         ViewGroup container = findViewById(R.id.settings_pages);
+        SettingsTopicList.build(this, groups, rows, (topic, row) -> navigation.open(topic.id, row));
         for (Catalog.Group group : KeepADBSettingsCatalog.CATALOG.groups) {
-            TextView heading = KeepADBUiKit.text(this, getString(group.titleRes), 14, R.color.ui_mut);
-            heading.setAccessibilityHeading(true);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = KeepADBUiKit.dp(this, 16);
-            params.bottomMargin = KeepADBUiKit.dp(this, 8);
-            groups.addView(heading, params);
-            LinearLayout panel = KeepADBUiKit.panel(this, R.drawable.bg_panel);
-            // The rows bring their own side padding.
-            int inset = KeepADBUiKit.dp(this, 2);
-            panel.setPadding(inset, inset, inset, inset);
-            groups.addView(panel);
             for (Catalog.Topic topic : group.topics) {
-                KeepADBValueRow row = new KeepADBValueRow(this, getString(topic.titleRes),
-                        v -> navigation.open(topic.id, v));
-                row.setTag("topic:" + topic.id); // how Back and a rotation find it again
-                panel.addView(row);
-                rows.put(topic, row);
                 SettingsPage page = KeepADBSettingsCatalog.createPage(this, container, topic);
                 if (page != null) pages.put(topic.id, page);
             }
+        }
+    }
+
+    private void configureColumns() {
+        boolean wide = AdaptiveWidth.twoColumns(this);
+        KeepADBContentColumnLayout columns = findViewById(R.id.settings_columns);
+        columns.setUncapped(wide);
+        columns.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        if (wide) {
+            ViewGroup pages = findViewById(R.id.settings_pages);
+            ViewGroup parent = (ViewGroup) scrollView.getParent();
+            int index = parent.indexOfChild(scrollView);
+            ViewGroup.LayoutParams bounds = scrollView.getLayoutParams();
+            parent.removeView(scrollView);
+            scrollView.removeView(columns);
+            columns.removeView(overview);
+            columns.removeView(pages);
+            parent.addView(columns, index, bounds);
+            columns.setBaselineAligned(false);
+            scrollView.addView(overview);
+            detailScroll = new ScrollView(this);
+            detailScroll.setFillViewport(true);
+            detailScroll.addView(pages);
+            columns.addView(scrollView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+            LinearLayout.LayoutParams detail = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            detail.setMarginStart(KeepADBUiKit.dp(this, 16));
+            columns.addView(detailScroll, detail);
+        }
+    }
+
+    // Keep an active search across a compact detail where its editor is temporarily hidden.
+    @Override
+    public void restoreListState(String sourceRow) {
+        if (!overview.isShown() || isDestroyed()) return;
+        if (pendingListScroll >= 0) {
+            scrollView.scrollTo(0, pendingListScroll);
+            pendingListScroll = -1;
+        }
+        String row = pendingListRow != null ? pendingListRow : sourceRow;
+        pendingListRow = null;
+        if (row != null && pendingSearchSelection == null) {
+            View target = overview.findViewWithTag(row);
+            if (target != null && target.isShown()) target.requestFocusFromTouch();
+        }
+        SettingsTopicList.restoreAccessibility(overview, listAccessibility);
+        listAccessibility = null;
+        if (pendingSearchSelection == null) return;
+        EditText field = search.findViewById(R.id.settings_search_field);
+        int[] range = pendingSearchSelection;
+        pendingSearchSelection = null;
+        if (field.requestFocusFromTouch()) {
+            field.setSelection(Math.min(range[0], field.length()), Math.min(range[1], field.length()));
+        }
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        pendingListRow = null;
+        pendingSearchSelection = null;
+    }
+
+    private void applyListQuery(Intent intent) {
+        String query = intent.getStringExtra(ProtectionActivity.EXTRA_LIST_QUERY);
+        if (query != null) {
+            EditText field = search.findViewById(R.id.settings_search_field);
+            field.setText(query);
+            field.setSelection(field.length());
         }
     }
 
@@ -235,7 +302,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     @Override
     public void showPage(String topicId, Catalog.Entry target) {
         currentTopic = topicId == null ? OVERVIEW : topicId;
-        overview.setVisibility(topicId == null ? View.VISIBLE : View.GONE);
+        overview.setVisibility(topicId == null || AdaptiveWidth.twoColumns(this) ? View.VISIBLE : View.GONE);
         title.setText(R.string.title_settings);
         for (Map.Entry<String, SettingsPage> entry : pages.entrySet()) {
             entry.getValue().setShown(entry.getKey().equals(topicId));
@@ -246,13 +313,23 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     }
 
     @Override
+    public void prepareExternalIntent(Intent intent) {
+        if (intent.getComponent() != null
+                && ProtectionActivity.class.getName().equals(intent.getComponent().getClassName())) {
+            EditText field = search.findViewById(R.id.settings_search_field);
+            intent.putExtra(ProtectionActivity.EXTRA_FROM_SETTINGS, true);
+            intent.putExtra(ProtectionActivity.EXTRA_LIST_QUERY, field.getText().toString());
+        }
+    }
+
+    @Override
     public boolean hasPage(String topicId) {
         return pages.containsKey(topicId);
     }
 
     @Override
     public ScrollView scroller() {
-        return scrollView;
+        return detailScroll != null && !currentTopic.equals(OVERVIEW) ? detailScroll : scrollView;
     }
 
     /**
@@ -304,6 +381,26 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         navigation.save(outState);
+        outState.putString(STATE_LIST_ACCESSIBILITY, overview.isShown()
+                ? SettingsTopicList.accessibilityTarget(overview) : listAccessibility);
+        if (overview.isShown()) {
+            outState.putInt(STATE_LIST_SCROLL, scrollView.getScrollY());
+            View row = overview.findFocus();
+            if (row != null && row.getTag() instanceof String) {
+                outState.putString(STATE_LIST_ROW, (String) row.getTag());
+            }
+        } else {
+            outState.putInt(STATE_LIST_SCROLL, pendingListScroll);
+            outState.putString(STATE_LIST_ROW, pendingListRow);
+        }
+        EditText field = search.findViewById(R.id.settings_search_field);
+        if (field.isShown() && field.isFocused() && field.getSelectionStart() >= 0
+                && field.getSelectionEnd() >= 0) {
+            outState.putIntArray(STATE_SEARCH_SELECTION,
+                    new int[]{field.getSelectionStart(), field.getSelectionEnd()});
+        } else if (!field.isShown() && pendingSearchSelection != null) {
+            outState.putIntArray(STATE_SEARCH_SELECTION, pendingSearchSelection);
+        }
         for (SettingsPage page : pages.values()) page.save(outState);
     }
 
@@ -363,9 +460,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         KeepADBWarningState.observe(this);
         permissionPanel.setVisibility(KeepADB.hasPermission(this) ? View.GONE : View.VISIBLE);
         for (SettingsPage page : pages.values()) page.refresh();
-        for (Map.Entry<Catalog.Topic, KeepADBValueRow> row : rows.entrySet()) {
-            row.getValue().setValue(KeepADBSettingsCatalog.value(this, row.getKey()));
-        }
+        SettingsTopicList.refresh(this, rows);
         search.refresh();
     }
 }
