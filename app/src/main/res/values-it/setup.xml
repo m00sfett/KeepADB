@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">Per cosa vuoi usare KeepADB?</string>
+    <string name="purpose_intro">KeepADB chiede solo ciò che serve al tuo scopo. Vedi ogni modifica prima che venga applicata.</string>
+    <string name="purpose_only_title">Attiva solo Wifi-ADB</string>
+    <string name="purpose_only_body">Lo attiva subito e non cambia nessun’altra impostazione.</string>
+    <string name="purpose_help_title">Aiutami a scegliere</string>
+    <string name="purpose_help_body">Una o due domande brevi.</string>
+    <string name="purpose_restore_title">Ripristina un backup</string>
+    <string name="purpose_goal_pc_title">Controlla questo dispositivo da un computer</string>
+    <string name="purpose_goal_pc_body">Esegui comandi adb o visualizza lo schermo sul computer.</string>
+    <string name="purpose_goal_develop_title">Sviluppa e testa app</string>
+    <string name="purpose_goal_develop_body">Installa e fai il debug da Android Studio o dalla riga di comando.</string>
+    <string name="purpose_goal_reachable_title">Mantieni raggiungibile questo dispositivo</string>
+    <string name="purpose_goal_reachable_body">KeepADB riattiva Wifi-ADB nelle reti Wi-Fi attendibili.</string>
+    <string name="purpose_goal_local_title">Usa un’app su questo dispositivo</string>
+    <string name="purpose_goal_local_body">Per un’app che ha bisogno di Wifi-ADB sul dispositivo su cui gira.</string>
+    <string name="purpose_goal_automate_title">Automatizza</string>
+    <string name="purpose_goal_automate_body">Fai controllare KeepADB da un’altra app o invia l’indirizzo al tuo server.</string>
+
+    <string name="purpose_help_question">Chi deve usare Wifi-ADB?</string>
+    <string name="purpose_help_computer_title">Un computer</string>
+    <string name="purpose_help_computer_body">Nella stessa rete o tramite una VPN.</string>
+    <string name="purpose_help_computer_question">A cosa serve il computer?</string>
+
+    <string name="purpose_paired_title">Il computer è già associato?</string>
+    <string name="purpose_paired_body">Android non dice a KeepADB quali computer sono associati.</string>
+    <string name="purpose_paired_yes">Sì</string>
+    <string name="purpose_paired_no">No</string>
+    <string name="purpose_paired_unsure">Non sono sicuro</string>
+
+    <string name="purpose_session_title">Quando deve spegnersi Wifi-ADB?</string>
+    <string name="purpose_session_manual_title">Quando lo spengo io</string>
+    <string name="purpose_session_manual_body">KeepADB non lo riattiva da solo.</string>
+    <string name="purpose_session_timer_title">Dopo un tempo prestabilito</string>
+    <string name="purpose_session_timer_body">Un timer lo spegne. Sceglierai il tempo nel passaggio successivo.</string>
+    <string name="purpose_session_recovery_title">Resta attivo nelle reti Wi-Fi attendibili</string>
+    <string name="purpose_session_recovery_body">Keep-Alive lo riattiva dopo un riavvio o una connessione persa.</string>
+
+    <string name="purpose_integration_title">Cosa deve funzionare con KeepADB?</string>
+    <string name="purpose_integration_app_title">Un’app su questo dispositivo</string>
+    <string name="purpose_integration_app_body">Attiva Wifi-ADB con un token di accesso.</string>
+    <string name="purpose_integration_server_title">Un server</string>
+    <string name="purpose_integration_server_body">KeepADB invia l’indirizzo attuale a un URL che inserisci.</string>
+
+    <string name="purpose_trust_unreadable">KeepADB non riesce a leggere la rete Wi-Fi attuale, quindi ora non c’è nulla da considerare attendibile. Puoi farlo più tardi in Impostazioni → Reti Wi-Fi.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive è attivo</string>
+    <string name="purpose_keep_alive_note_body">Riattiva da solo Wifi-ADB dopo un riavvio o una connessione persa, dove lo consente il tuo livello di protezione. Questo passaggio non lo cambia. Puoi disattivare Keep-Alive nella schermata Home.</string>
+
+    <string name="purpose_preview_title">Controlla le modifiche</string>
+    <string name="purpose_preview_body">Non è ancora cambiato nulla. Disattiva ciò che non vuoi.</string>
+    <string name="purpose_preview_none">Le tue impostazioni corrispondono già a questo scopo. Non cambierà nulla.</string>
+    <string name="purpose_apply">Applica</string>
+    <string name="purpose_change_protection_strict">Keep-Alive può attivare Wifi-ADB solo nei punti di accesso attendibili.</string>
+    <string name="purpose_change_protection_balanced">Meno rigido: Keep-Alive può attivare Wifi-ADB anche in qualsiasi punto di accesso con il nome di una rete Wi-Fi attendibile. Un nome è facile da imitare.</string>
+    <string name="purpose_change_trust">Considera attendibile «%1$s»</string>
+    <string name="purpose_change_shutdown">Interrompe anche una connessione in corso quando il dispositivo passa a una rete del genere.</string>
+    <string name="purpose_change_timer">Durata del timer: %1$s</string>
+    <string name="purpose_change_keep_alive_on">Attiva Keep-Alive</string>
+    <string name="purpose_change_keep_alive_off">Disattiva Keep-Alive</string>
+    <string name="purpose_change_shortcut">Scorciatoia nella schermata Home: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">Sostituisce «%1$s».</string>
+    <string name="purpose_change_start">Attiva Wifi-ADB</string>
+    <string name="purpose_change_start_timer">Attiva Wifi-ADB per %1$s</string>
+    <string name="purpose_change_limit_timer">Disattiva Wifi-ADB tra %1$s</string>
+
+    <string name="purpose_start_now">Wifi-ADB si avvia ora.</string>
+    <string name="purpose_start_running">Wifi-ADB è già attivo.</string>
+    <string name="purpose_start_no">Wifi-ADB non si avvia ora.</string>
+    <string name="purpose_start_no_reason">Wifi-ADB non si avvia ora: %1$s.</string>
+    <string name="purpose_start_later">Keep-Alive lo attiva in una rete Wi-Fi attendibile.</string>
+    <string name="purpose_reason_blocked">questa rete Wi-Fi è bloccata</string>
+    <string name="purpose_reason_permission">manca l’autorizzazione di sistema</string>
+
+    <string name="purpose_missing_title">Non ancora consentito</string>
+    <string name="purpose_missing_system">Senza l’autorizzazione di sistema KeepADB non può attivare Wifi-ADB.</string>
+    <string name="purpose_missing_notifications">Senza notifiche non vedrai quando Keep-Alive si mette in pausa o chiede conferma per una rete Wi-Fi.</string>
+    <string name="purpose_missing_location">Senza l’accesso alla posizione KeepADB non può riconoscere la tua rete Wi-Fi, quindi Keep-Alive resta in pausa.</string>
+    <string name="purpose_missing_background">Senza «Consenti sempre» Keep-Alive può mettersi in pausa mentre KeepADB non è aperta, ad esempio dopo un riavvio.</string>
+    <string name="purpose_missing_battery">Senza l’esenzione dalla batteria Android può chiudere KeepADB in background.</string>
+    <string name="purpose_missing_unused">Android può rimuovere le autorizzazioni se non apri KeepADB per alcuni mesi.</string>
+
+    <string name="purpose_done_failed">Non applicato: %1$s</string>
+    <string name="purpose_next_paired">Sul computer esegui il comando di connessione. La schermata Home lo mostra mentre Wifi-ADB è attivo.</string>
+    <string name="purpose_next_pair">Associa il computer una volta, poi connettilo.</string>
+    <string name="purpose_next_unsure">Prova prima il comando di connessione sul computer. Se la connessione viene rifiutata, associa il computer.</string>
+    <string name="purpose_next_command_line">Riga di comando</string>
+    <string name="purpose_next_studio">In Android Studio apri Device Manager e scegli «Pair Devices Using Wi-Fi». Su questo dispositivo apri le impostazioni di Wifi-ADB in Opzioni sviluppatore e associa con il codice QR o con il codice di accoppiamento.</string>
+    <string name="purpose_next_reachable">Keep-Alive non può raggiungere un dispositivo spento o che si trova in una rete Wi-Fi non attendibile.</string>
+    <string name="purpose_next_automate">Completa tu stesso la configurazione dall’altra parte. KeepADB non modifica altre app o server.</string>
+
+    <string name="purpose_guide_question">Come collegare un’app su questo dispositivo</string>
+    <string name="purpose_guide_start">1. Attiva Wifi-ADB in KeepADB.</string>
+    <string name="purpose_guide_open">2. Apri l’altra app e cerca la sua configurazione di Wifi-ADB o del debug wireless.</string>
+    <string name="purpose_guide_pair">3. Se l’app chiede un codice di accoppiamento, apri le impostazioni di Wifi-ADB in Opzioni sviluppatore e tocca «Associa dispositivo con codice di accoppiamento». Associare KeepADB o un computer non associa questa app.</string>
+    <string name="home_shortcut_app_guide">Istruzioni dell’app</string>
+
+    <string name="purpose_resume_title">Configurazione non terminata</string>
+    <string name="purpose_resume_body">Le tue risposte per «%1$s» sono salvate. Non è stato applicato nulla.</string>
+    <string name="purpose_resume_action">Continua</string>
+    <string name="purpose_resume_discard">Scarta</string>
+    <string name="purpose_offer_title">Il computer si è connesso?</string>
+    <string name="purpose_offer_body">In tal caso, queste scorciatoie si adattano meglio alla schermata Home: %1$s.</string>
+    <string name="purpose_offer_accept">Usale</string>
+    <string name="purpose_offer_decline">Tieni le mie</string>
+</resources>

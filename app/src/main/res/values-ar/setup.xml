@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1467: setup by purpose: first screen, questions, preview, result and the cards on Home. -->
+<resources>
+    <string name="purpose_title">ما الذي تريد استخدام KeepADB من أجله؟</string>
+    <string name="purpose_intro">يسأل KeepADB فقط عما يحتاجه غرضك. ترى كل تغيير قبل تطبيقه.</string>
+    <string name="purpose_only_title">تشغيل Wifi-ADB فقط</string>
+    <string name="purpose_only_body">يشغّله الآن دون تغيير أي إعداد آخر.</string>
+    <string name="purpose_help_title">ساعدني في الاختيار</string>
+    <string name="purpose_help_body">سؤال أو سؤالان قصيران.</string>
+    <string name="purpose_restore_title">استعادة نسخة احتياطية</string>
+    <string name="purpose_goal_pc_title">التحكم في هذا الجهاز من الحاسوب</string>
+    <string name="purpose_goal_pc_body">تشغيل أوامر adb أو عكس الشاشة.</string>
+    <string name="purpose_goal_develop_title">تطوير التطبيقات واختبارها</string>
+    <string name="purpose_goal_develop_body">التثبيت والتصحيح من Android Studio أو سطر الأوامر.</string>
+    <string name="purpose_goal_reachable_title">إبقاء هذا الجهاز متاحًا للاتصال</string>
+    <string name="purpose_goal_reachable_body">يعيد KeepADB تشغيل Wifi-ADB في شبكات Wi-Fi الموثوقة.</string>
+    <string name="purpose_goal_local_title">استخدام تطبيق على هذا الجهاز</string>
+    <string name="purpose_goal_local_body">لتطبيق يحتاج إلى Wifi-ADB على الجهاز الذي يعمل عليه.</string>
+    <string name="purpose_goal_automate_title">الأتمتة</string>
+    <string name="purpose_goal_automate_body">اسمح لتطبيق آخر بالتحكم في KeepADB، أو أبلغ خادمك بالعنوان.</string>
+
+    <string name="purpose_help_question">من الذي يجب أن يستخدم Wifi-ADB؟</string>
+    <string name="purpose_help_computer_title">حاسوب</string>
+    <string name="purpose_help_computer_body">على الشبكة نفسها أو عبر VPN.</string>
+    <string name="purpose_help_computer_question">ما الغرض من الحاسوب؟</string>
+
+    <string name="purpose_paired_title">هل تم إقران الحاسوب مسبقًا؟</string>
+    <string name="purpose_paired_body">لا يخبر Android برنامج KeepADB بالحواسيب المقترنة.</string>
+    <string name="purpose_paired_yes">نعم</string>
+    <string name="purpose_paired_no">لا</string>
+    <string name="purpose_paired_unsure">لست متأكدًا</string>
+
+    <string name="purpose_session_title">متى يجب إيقاف Wifi-ADB؟</string>
+    <string name="purpose_session_manual_title">عندما أوقفه بنفسي</string>
+    <string name="purpose_session_manual_body">لا يعيد KeepADB تشغيله تلقائيًا.</string>
+    <string name="purpose_session_timer_title">بعد مدة محددة</string>
+    <string name="purpose_session_timer_body">يوقفه مؤقت. تختار المدة في الخطوة التالية.</string>
+    <string name="purpose_session_recovery_title">البقاء مفعّلًا في شبكات Wi-Fi الموثوقة</string>
+    <string name="purpose_session_recovery_body">يعيد Keep-Alive تشغيله بعد إعادة التشغيل أو انقطاع الاتصال.</string>
+
+    <string name="purpose_integration_title">ما الذي يجب أن يعمل مع KeepADB؟</string>
+    <string name="purpose_integration_app_title">تطبيق على هذا الجهاز</string>
+    <string name="purpose_integration_app_body">يشغّل Wifi-ADB باستخدام رمز وصول.</string>
+    <string name="purpose_integration_server_title">خادم</string>
+    <string name="purpose_integration_server_body">يرسل KeepADB العنوان الحالي إلى عنوان URL تدخله.</string>
+
+    <string name="purpose_trust_unreadable">لا يستطيع KeepADB قراءة شبكة Wi-Fi الحالية، لذلك لا يوجد ما يمكن الوثوق به الآن. يمكنك ذلك لاحقًا من الإعدادات ← شبكات Wi-Fi.</string>
+
+    <string name="purpose_keep_alive_note_title">Keep-Alive مفعّل</string>
+    <string name="purpose_keep_alive_note_body">يعيد تشغيل Wifi-ADB تلقائيًا بعد إعادة التشغيل أو انقطاع الاتصال، حيث يسمح بذلك مستوى الحماية لديك. هذه الخطوة لا تغيّر ذلك. يمكنك إيقاف Keep-Alive من الشاشة الرئيسية.</string>
+
+    <string name="purpose_preview_title">راجع التغييرات</string>
+    <string name="purpose_preview_body">لم يتغير شيء بعد. أوقف ما لا تريده.</string>
+    <string name="purpose_preview_none">إعداداتك مناسبة لهذا الغرض بالفعل. لن يتغير شيء.</string>
+    <string name="purpose_apply">تطبيق</string>
+    <string name="purpose_change_protection_strict">يمكن لـ Keep-Alive تشغيل Wifi-ADB فقط في نقاط الوصول الموثوقة.</string>
+    <string name="purpose_change_protection_balanced">أقل صرامة: يمكن لـ Keep-Alive أيضًا تشغيل Wifi-ADB في أي نقطة وصول تحمل اسم شبكة Wi-Fi موثوقة. الاسم سهل التقليد.</string>
+    <string name="purpose_change_trust">الوثوق بـ «%1$s»</string>
+    <string name="purpose_change_shutdown">يؤدي هذا أيضًا إلى قطع الاتصال الجاري عندما ينتقل الجهاز إلى شبكة Wi-Fi من هذا النوع.</string>
+    <string name="purpose_change_timer">مدة المؤقت: %1$s</string>
+    <string name="purpose_change_keep_alive_on">تشغيل Keep-Alive</string>
+    <string name="purpose_change_keep_alive_off">إيقاف Keep-Alive</string>
+    <string name="purpose_change_shortcut">الاختصار على الشاشة الرئيسية: %1$s</string>
+    <string name="purpose_change_shortcut_replaces">يحل محل «%1$s».</string>
+    <string name="purpose_change_start">تشغيل Wifi-ADB</string>
+    <string name="purpose_change_start_timer">تشغيل Wifi-ADB لمدة %1$s</string>
+    <string name="purpose_change_limit_timer">إيقاف Wifi-ADB خلال %1$s</string>
+
+    <string name="purpose_start_now">يبدأ Wifi-ADB الآن.</string>
+    <string name="purpose_start_running">Wifi-ADB مفعّل بالفعل.</string>
+    <string name="purpose_start_no">لا يبدأ Wifi-ADB الآن.</string>
+    <string name="purpose_start_no_reason">لا يبدأ Wifi-ADB الآن: %1$s.</string>
+    <string name="purpose_start_later">يشغّله Keep-Alive في شبكة Wi-Fi موثوقة.</string>
+    <string name="purpose_reason_blocked">شبكة Wi-Fi هذه محظورة</string>
+    <string name="purpose_reason_permission">إذن النظام مفقود</string>
+
+    <string name="purpose_missing_title">غير مسموح بعد</string>
+    <string name="purpose_missing_system">بدون إذن النظام لا يستطيع KeepADB تشغيل Wifi-ADB أو إيقافه.</string>
+    <string name="purpose_missing_notifications">بدون الإشعارات لن تعرف متى يتوقف Keep-Alive مؤقتًا أو يسأل عن شبكة Wi-Fi.</string>
+    <string name="purpose_missing_location">بدون إذن الموقع لا يستطيع KeepADB التعرف على شبكة Wi-Fi الخاصة بك، لذلك يبقى Keep-Alive متوقفًا مؤقتًا.</string>
+    <string name="purpose_missing_background">بدون «السماح طوال الوقت» قد يتوقف Keep-Alive مؤقتًا بينما لا يكون KeepADB مفتوحًا، مثلًا بعد إعادة التشغيل.</string>
+    <string name="purpose_missing_battery">بدون استثناء من توفير البطارية قد يوقف Android تشغيل KeepADB في الخلفية.</string>
+    <string name="purpose_missing_unused">قد يزيل Android الأذونات إذا لم تفتح KeepADB لبضعة أشهر.</string>
+
+    <string name="purpose_done_failed">لم يُطبَّق: %1$s</string>
+    <string name="purpose_next_paired">على الحاسوب، شغّل أمر الاتصال. تعرض الشاشة الرئيسية هذا الأمر طالما أن Wifi-ADB مفعّل.</string>
+    <string name="purpose_next_pair">أقرن الحاسوب مرة واحدة، ثم صِله.</string>
+    <string name="purpose_next_unsure">جرّب أولًا أمر الاتصال على الحاسوب. إذا رُفض الاتصال، فأقرن الحاسوب.</string>
+    <string name="purpose_next_command_line">سطر الأوامر</string>
+    <string name="purpose_next_studio">في Android Studio، افتح Device Manager واختر «Pair Devices Using Wi-Fi». على هذا الجهاز، افتح إعدادات Wifi-ADB في خيارات المطور، ثم أقرن باستخدام رمز QR أو رمز الإقران.</string>
+    <string name="purpose_next_reachable">لا يستطيع Keep-Alive الوصول إلى جهاز مغلق أو موجود في شبكة Wi-Fi غير موثوقة.</string>
+    <string name="purpose_next_automate">أكمل الإعداد على الطرف الآخر بنفسك. لا يغيّر KeepADB التطبيقات أو الخوادم الأخرى.</string>
+
+    <string name="purpose_guide_question">كيفية توصيل تطبيق على هذا الجهاز</string>
+    <string name="purpose_guide_start">1. شغّل Wifi-ADB في KeepADB.</string>
+    <string name="purpose_guide_open">2. افتح التطبيق الآخر وابحث عن إعداد Wifi-ADB أو تصحيح الأخطاء اللاسلكي فيه.</string>
+    <string name="purpose_guide_pair">3. إذا طلب التطبيق رمز إقران، فافتح إعدادات Wifi-ADB في خيارات المطور واضغط على «إقران الجهاز باستخدام رمز الإقران». إقران KeepADB أو الحاسوب لا يقرن هذا التطبيق.</string>
+    <string name="home_shortcut_app_guide">إرشادات التطبيق</string>
+
+    <string name="purpose_resume_title">الإعداد غير مكتمل</string>
+    <string name="purpose_resume_body">إجاباتك لـ «%1$s» محفوظة. لم يُطبَّق أي شيء.</string>
+    <string name="purpose_resume_action">متابعة</string>
+    <string name="purpose_resume_discard">تجاهل</string>
+    <string name="purpose_offer_title">هل اتصل الحاسوب؟</string>
+    <string name="purpose_offer_body">في هذه الحالة تناسب هذه الاختصارات الشاشة الرئيسية بشكل أفضل: %1$s.</string>
+    <string name="purpose_offer_accept">استخدام هذه</string>
+    <string name="purpose_offer_decline">الاحتفاظ بإعداداتي</string>
+</resources>
