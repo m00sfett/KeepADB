@@ -25,6 +25,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.After;
@@ -204,6 +205,43 @@ public class KeepADBGeneralFeedbackTest {
 
         controller.get().openTopic("help");
         assertEquals("A new idea starts empty", "", field(openIdea()).getText().toString());
+    }
+
+    @Test
+    public void aMissingShareTargetKeepsTheDialogAndTheText() {
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(IDEA);
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertTrue(dialog.isShowing());
+        assertEquals(IDEA, field(dialog).getText().toString());
+    }
+
+    @Test
+    public void aRepeatedHelpLinkClosesTheIdeaDialog() {
+        for (String target : new String[] {"help.about", "help.report_problem"}) {
+            AlertDialog dialog = openIdea();
+            controller.newIntent(SettingsActivity.entryIntent(controller.get(), target));
+            ShadowLooper.idleMainLooper();
+            assertEquals("help", controller.get().currentTopic());
+            assertFalse(target, dialog.isShowing());
+        }
+    }
+
+    @Test
+    public void aCancelledDialogIsNotHeldOn() throws Exception {
+        openIdea().cancel();
+        ShadowLooper.idleMainLooper();
+        Object page = read(controller.get(), "pages", Map.class).get("help");
+        Object idea = read(page, "ideaDialog", Object.class);
+        assertNull(read(idea, "dialog", Object.class));
+        assertNull(read(idea, "field", Object.class));
+    }
+
+    private static <T> T read(Object owner, String name, Class<T> type) throws Exception {
+        java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return type.cast(field.get(owner));
     }
 
     @Test

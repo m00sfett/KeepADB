@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -103,6 +104,13 @@ final class KeepADBIdeaFeedbackDialog {
         field = input;
         // A tap beside the dialog must not throw the written text away.
         dialog.setCanceledOnTouchOutside(false);
+        AlertDialog created = dialog;
+        created.setOnDismissListener(d -> {
+            if (dialog == d) {
+                dialog = null;
+                field = null;
+            }
+        });
         dialog.show();
 
         // Set after show(), so that a tap does not close the dialog and the text stays.
@@ -146,7 +154,11 @@ final class KeepADBIdeaFeedbackDialog {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, activity.getString(R.string.feedback_idea_title))
                 .putExtra(Intent.EXTRA_TEXT, idea);
-        activity.startActivity(Intent.createChooser(send,
-                activity.getString(R.string.feedback_idea_share)));
+        try {
+            activity.startActivity(Intent.createChooser(send,
+                    activity.getString(R.string.feedback_idea_share)));
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            // No share target; the dialog and its text stay.
+        }
     }
 }
