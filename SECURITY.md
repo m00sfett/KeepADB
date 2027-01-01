@@ -460,8 +460,9 @@ which network may enable Wifi-ADB.
 **Copying the endpoint (#951):** a tap on the endpoint row of the home screen (and on a verified
 transport row) puts `adb connect <host>:<port>` on the clipboard. The notification's "Copy" action
 was removed in #1000, so nothing reaches the clipboard from the notification shade or the lock
-screen any more. A tap is an explicit action, so the real address is always copied, never the masked
-one. The clip is flagged sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`) while the app switch is on,
+screen any more. While the address of the endpoint row is hidden, a tap only shows the details and
+copies nothing (#1443); the next tap copies. What is copied is always the real address, never the
+masked one. The clip is flagged sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`) while the app switch is on,
 even if “Show on this screen” currently reveals the row, or while “Hide on this screen” masks the
 screen with the switch off. Otherwise the clip is a plain one, without the flag. KeepADB sets the
 flag under the same condition on every Android version, but only Android 13 and later read it, so
@@ -469,7 +470,7 @@ the system's clipboard preview does not print the address there. Android 11 and 
 Android 13 and later confirm a copy themselves. On Android 11 and 12 KeepADB shows a short toast.
 The clipboard is readable by the app in the foreground and by the keyboard, as for any copied text.
 
-**Webhook URL (#350, #1036):** the copy button on the webhook card copies the stored URL character
+**Webhook URL (#350, #1036):** the copy button on the webhook page of Settings copies the stored URL character
 for character, path and query included, and the last reported endpoint as its host and port. It copies the
 real value even while the app switch masks the card. This copy is not flagged sensitive
 (`EXTRA_IS_SENSITIVE` is not set; maintainer decision in #1036), so a clipboard preview may show the
