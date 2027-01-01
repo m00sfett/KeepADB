@@ -72,7 +72,7 @@
     <string name="purpose_start_no">Wifi-ADB şimdi başlamıyor.</string>
     <string name="purpose_start_no_reason">Wifi-ADB şimdi başlamıyor: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive, güvendiğiniz bir Wi-Fi’de onu açar.</string>
-    <string name="purpose_start_waits">Keep-Alive, siz Wifi-ADB'yi açana kadar bekler.</string>
+    <string name="purpose_start_waits">Keep-Alive, siz Wifi-ADB’yi açana kadar bekler.</string>
     <string name="purpose_start_stops">Ayarlar uygulandığında Wifi-ADB kapatılır: %1$s.</string>
     <string name="purpose_reason_blocked">bu Wi-Fi engellendi</string>
     <string name="purpose_reason_permission">sistem izni eksik</string>
@@ -87,17 +87,17 @@
 
     <string name="purpose_done_failed">Uygulanmadı: %1$s</string>
     <string name="purpose_done_no_start">Wifi-ADB başlatılamadı: %1$s.</string>
-    <string name="purpose_done_start_failed">Android Wifi-ADB'yi açamadı.</string>
-    <string name="purpose_done_unreadable">KeepADB, Wifi-ADB'nin açık olup olmadığını belirleyemiyor.</string>
+    <string name="purpose_done_start_failed">Android Wifi-ADB’yi açamadı.</string>
+    <string name="purpose_done_unreadable">KeepADB, Wifi-ADB’nin açık olup olmadığını belirleyemiyor.</string>
     <string name="purpose_next_paired">Bilgisayarda bağlantı komutunu çalıştırın. Wifi-ADB açık olduğunda bu komutu Ana ekran gösterir.</string>
     <string name="purpose_next_pair">Bilgisayarı bir kez eşleyin, sonra bağlayın.</string>
-    <string name="purpose_next_unsure">1. Önce bağlantıyı kontrol edin: Wifi-ADB açık ve iki cihaz da aynı Wi-Fi ağında veya VPN'de.</string>
+    <string name="purpose_next_unsure">1. Önce bağlantıyı kontrol edin: Wifi-ADB açık ve iki cihaz da aynı Wi-Fi ağında veya VPN’de.</string>
     <string name="purpose_check_address">2. Bilgisayarda, Ana ekranda şu anda gösterilen adresi ve bağlantı noktasını kullanarak bağlantı komutunu çalıştırın. Wifi-ADB yeniden başlatıldığında bunlar değişebilir.</string>
     <string name="purpose_check_paired">3. Tek başına başarısız bir bağlantı, eşlemenin eksik olduğu anlamına gelmez. Android, Geliştirici seçeneklerindeki Wifi-ADB ayarlarında eşlenmiş bilgisayarları listeler. Bilgisayarı yalnızca listede yoksa eşleyin.</string>
     <string name="purpose_next_command_line">Komut satırı</string>
     <string name="purpose_next_studio">Android Studio’da Device Manager’ı açın ve “Pair Devices Using Wi-Fi” seçeneğini seçin. Bu cihazda Geliştirici seçenekleri içinde Wifi-ADB ayarlarını açın ve QR kodu veya eşleme kodu ile eşleyin.</string>
-    <string name="purpose_next_studio_paired">Android Studio'da bu cihazı bulmak için Device Manager'ı açın. Uygulamanızı çalıştırırken veya hata ayıklarken bu cihazı hedef olarak seçin.</string>
-    <string name="purpose_check_studio">2. Android Studio'da Device Manager'ı açın ve bu cihazın bağlı olup olmadığını kontrol edin.</string>
+    <string name="purpose_next_studio_paired">Android Studio’da bu cihazı bulmak için Device Manager’ı açın. Uygulamanızı çalıştırırken veya hata ayıklarken bu cihazı hedef olarak seçin.</string>
+    <string name="purpose_check_studio">2. Android Studio’da Device Manager’ı açın ve bu cihazın bağlı olup olmadığını kontrol edin.</string>
     <string name="purpose_next_reachable">Keep-Alive, kapalı olan veya güvenmediğiniz bir Wi-Fi’deki bir cihaza ulaşamaz.</string>
     <string name="purpose_next_automate">Kurulumu diğer tarafta kendiniz tamamlayın. KeepADB diğer uygulamaları veya sunucuları değiştirmez.</string>
 
