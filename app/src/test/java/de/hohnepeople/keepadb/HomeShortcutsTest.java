@@ -220,6 +220,29 @@ public class HomeShortcutsTest {
         assertNotNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
     }
 
+    @Test
+    public void hiddenWebhookSurvivesEditsWhenThereIsRoom() {
+        store("timer,webhook,diagnostics");
+        prefs().edit().remove("register_webhook_url").commit();
+        HomeShortcuts.move(app, HomeShortcut.DIAGNOSTICS, -1);
+        assertEquals("diagnostics,webhook,timer", prefs().getString("home_shortcuts", null));
+        HomeShortcuts.remove(app, HomeShortcut.TIMER);
+        assertTrue(HomeShortcuts.add(app, HomeShortcut.PROTECTION));
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        assertEquals(List.of("diagnostics", "webhook", "protection"), selected());
+        assertFalse(HomeShortcuts.add(app, HomeShortcut.WEBHOOK));
+        assertFalse(HomeShortcuts.add(app, HomeShortcut.TIMER));
+    }
+
+    @Test
+    public void setupStorePreservesHiddenWebhookWhenThereIsRoom() {
+        store("timer,webhook");
+        prefs().edit().remove("register_webhook_url").commit();
+        HomeShortcuts.store(app, List.of(HomeShortcut.TIMER, HomeShortcut.DIAGNOSTICS));
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
+    }
+
     // The tiles on Home
 
     private void showSection() {
