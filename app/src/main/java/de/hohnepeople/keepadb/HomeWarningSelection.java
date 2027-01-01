@@ -117,11 +117,16 @@ final class HomeWarningSelection {
             items.add(new Item(Row.NETWORK, KeepADBWarningState.Live.NETWORK_BLOCKED,
                     R.string.home_warning_network_blocked_title,
                     context.getString(R.string.network_cause_blocked),
-                    R.string.home_warning_action_review, this::networkIntent));
+                    R.string.home_warning_action_review,
+                    () -> ProtectionActivity.intent(context)));
         } else if (snapshot.live.contains(KeepADBWarningState.Live.NETWORK_UNKNOWN)) {
+            // A trusted access point whose Wi-Fi security got weaker is no open question of trust.
+            boolean weaker = KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(context)
+                    == KeepADBTrustedNetwork.Decision.SECURITY_MISMATCH;
             items.add(new Item(Row.NETWORK, KeepADBWarningState.Live.NETWORK_UNKNOWN,
                     R.string.home_warning_network_unknown_title,
-                    context.getString(R.string.network_decision_text),
+                    context.getString(weaker ? R.string.network_cause_security_mismatch
+                            : R.string.network_decision_text),
                     R.string.networks_recent_decide, this::networkIntent));
         }
         if (shown(KeepADBWarningState.Card.PAUSED)) {
@@ -132,8 +137,8 @@ final class HomeWarningSelection {
     }
 
     /**
-     * The open question about this access point, or the Protection page with the current
-     * connection: a blocked network is decided, and a question never asked would end in "expired".
+     * The open question about this unknown access point, or the Protection page with the current
+     * connection: a question never asked would end in "expired".
      */
     private Intent networkIntent() {
         String bssid = KeepADBNetworkIdentity.current(context).bssid;

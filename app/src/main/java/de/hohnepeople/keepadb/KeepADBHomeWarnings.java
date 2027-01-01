@@ -136,6 +136,21 @@ final class KeepADBHomeWarnings {
         return result;
     }
 
+    /**
+     * #1466: what tells one episode of a live warning from the next without an observation in
+     * between. It may name the network, so store it only as a salted hash.
+     */
+    static String liveEpisode(Context context, KeepADBWarningState.Live warning) {
+        if (warning == KeepADBWarningState.Live.FIXED_PORT_ACTIVE) {
+            return KeepADBFixedPort.activePort(context) + "/" + KeepADBPreferences.prefs(context)
+                    .getInt(KeepADBPreferences.KEY_FIXED_PORT_BOOT, -1);
+        }
+        // Trust is decided per access point; a network blocked by its name may have no address.
+        KeepADBNetworkIdentity network = KeepADBNetworkIdentity.current(context);
+        return network.isKnown() ? network.bssid.toLowerCase(java.util.Locale.ROOT)
+                : String.valueOf(network.displaySsid());
+    }
+
     /** The warnings that hold right now. */
     static KeepADBHomeWarnings evaluate(Context context) {
         // The same read that disables the main switch, so card and switch can never disagree.

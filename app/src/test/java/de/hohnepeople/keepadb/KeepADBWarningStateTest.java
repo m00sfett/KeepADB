@@ -495,4 +495,78 @@ public class KeepADBWarningStateTest {
         KeepADBWarningState.claimAnnouncement(watchedContext, KeepADBWarningState.Card.LESS_SECURE, shown);
         assertEquals("one write, in the background", java.util.List.of("apply"), writes);
     }
+    // ---- #1466: one announcement per network, also while nothing observes in between ----
+
+    private static final String CAFE = "02:11:22:33:44:55";
+    private static final String HOTEL = "02:11:22:33:44:66";
+
+    private void connect(String ssid, String bssid) {
+        KeepADB.setGatewayForTesting(new KeepADBFakeSettingsGateway(true));
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
+                .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
+                        .setSsid(ssid.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .setBssid(bssid).build());
+    }
+
+    /** What Home does on a redraw; nothing is in memory, as in a new process. */
+    private boolean spokenByHome(KeepADBWarningState.Live warning) {
+        assertTrue(snapshot().live.contains(warning));
+        return KeepADBWarningState.claimAnnouncement(context, warning);
+    }
+
+    @Test public void anotherUnknownNetworkIsNewsWithoutKeepAlive() {
+        KeepADBWarningState.Live unknown = KeepADBWarningState.Live.NETWORK_UNKNOWN;
+        assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
+        connect("CafeWifi", CAFE);
+        assertTrue(spokenByHome(unknown));
+        assertFalse(spokenByHome(unknown));
+        connect("CafeWifi", CAFE.toUpperCase(java.util.Locale.ROOT));
+        assertFalse("the same network", spokenByHome(unknown));
+
+        connect("HotelWifi", HOTEL);
+        assertTrue(spokenByHome(unknown));
+        assertFalse(spokenByHome(unknown));
+    }
+
+    @Test public void anotherBlockedNetworkIsNewsAlsoWhenOnlyItsNameIsReadable() {
+        KeepADBWarningState.Live blocked = KeepADBWarningState.Live.NETWORK_BLOCKED;
+        assertTrue(KeepADBNetworkBlocklist.blockSsid(context, "CafeWifi"));
+        assertTrue(KeepADBNetworkBlocklist.blockSsid(context, "HotelWifi"));
+        connect("CafeWifi", KeepADBNetworkIdentity.REDACTED_BSSID);
+        assertTrue(spokenByHome(blocked));
+        assertFalse(spokenByHome(blocked));
+        connect("HotelWifi", KeepADBNetworkIdentity.REDACTED_BSSID);
+        assertTrue(spokenByHome(blocked));
+        assertFalse(spokenByHome(blocked));
+    }
+
+    @Test public void theFixedPortOnAnotherPortIsNews() {
+        KeepADBWarningState.Live port = KeepADBWarningState.Live.FIXED_PORT_ACTIVE;
+        KeepADBFixedPort.record(context,
+                de.hohnepeople.keepadb.selfpair.FixedPortResult.active(5555), false);
+        assertTrue(spokenByHome(port));
+        assertFalse(spokenByHome(port));
+        prefs().edit().putInt(KeepADBPreferences.KEY_FIXED_PORT_ACTIVE_PORT, 5556).commit();
+        assertTrue(spokenByHome(port));
+        assertFalse(spokenByHome(port));
+    }
+
+    @Test public void theStoredStateNeverNamesTheNetwork() throws Exception {
+        String key = KeepADBWarningState.Live.NETWORK_UNKNOWN.announcedKey;
+        java.util.Set<String> tokens = new java.util.HashSet<>();
+        for (int install = 0; install < 2; install++) {
+            prefs().edit().clear().commit();
+            connect("CafeWifi", CAFE);
+            assertTrue(spokenByHome(KeepADBWarningState.Live.NETWORK_UNKNOWN));
+            String stored = prefs().getString(KeepADBWarningState.KEY, "");
+            String lower = stored.toLowerCase(java.util.Locale.ROOT);
+            assertFalse(stored, lower.contains("cafewifi") || lower.contains(CAFE)
+                    || lower.contains(CAFE.replace(":", "")));
+            tokens.add(new org.json.JSONObject(stored).getString(key));
+            assertTrue("still accepted as schema 1", KeepADBWarningState.mute(context,
+                    KeepADBWarningState.Reason.WEBHOOK_CLEARTEXT, true));
+        }
+        assertEquals("salted, so equal networks do not look equal", 2, tokens.size());
+    }
 }

@@ -49,7 +49,7 @@ public final class KeepADBInfoControl extends ImageButton {
     }
 
     public boolean isExpanded() {
-        return page.open == this;
+        return page != null && page.open == this;
     }
 
     public void setExpanded(boolean expanded) {

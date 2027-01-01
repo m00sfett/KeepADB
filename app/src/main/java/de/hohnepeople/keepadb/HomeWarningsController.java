@@ -97,7 +97,7 @@ final class HomeWarningsController {
                 showExpansion();
             };
             info.setOnClickListener(toggle);
-            // A tap on the row (not on its buttons) does the same.
+            // A tap on the row (not on its buttons) does the same, for touch only.
             view.findViewById(R.id.warning_row).setOnClickListener(toggle);
         }
         feedbackBar = activity.findViewById(R.id.warning_feedback);
@@ -422,7 +422,6 @@ final class HomeWarningsController {
     private void showExpansion() {
         for (Map.Entry<Row, View> card : rows.entrySet()) {
             boolean open = card.getKey() == expanded;
-            ((KeepADBWarningRow) card.getValue().findViewById(R.id.warning_row)).setExpanded(open);
             ((KeepADBInfoControl) card.getValue().findViewById(R.id.warning_info)).setExpanded(open);
         }
     }

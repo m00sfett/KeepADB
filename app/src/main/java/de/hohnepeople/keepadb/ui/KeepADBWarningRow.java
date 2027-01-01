@@ -10,11 +10,10 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import java.util.function.Supplier;
-
-import de.hohnepeople.keepadb.R;
 
 /**
  * #963, #1466: the collapsed row of a home warning: icon, title, the action button and the info
@@ -37,11 +36,11 @@ import de.hohnepeople.keepadb.R;
  * title and the action, so the explanation reads before the button it explains. The explanation
  * belongs to the row only for the geometry: a tap on it is not a tap on the row (it neither
  * toggles nor draws the press feedback), and its text is a focus target of its own for TalkBack
- * (the layouts mark it focusable), since a focusable row hides plain text inside it.
+ * (the layouts mark it focusable), since a row read as one text hides plain text inside it.
  *
- * <p>TalkBack: the row is one focus target announced as a button, its label is the title (see
- * {@link #setTitle}) and its state "Collapsed" or "Expanded" (the {@code card_state_*} strings);
- * the action and the info control stay separate focus targets.
+ * <p>The info control is the only button that opens the explanation for TalkBack, a keyboard and a
+ * remote (#1466). The row itself is a plain text stop for TalkBack, labelled with the title (see
+ * {@link #setTitle}), and no stop for the other two; its tap is an extra for touch.
  */
 public class KeepADBWarningRow extends ViewGroup {
     /** Lines the title may use next to the action button before the action moves below it. */
@@ -52,8 +51,6 @@ public class KeepADBWarningRow extends ViewGroup {
     private static final int INLINE_DETAILS_GAP_DP = 4;
 
     private boolean stacked;
-    private boolean expanded;
-    private boolean expandable = true;
 
     public KeepADBWarningRow(Context context) {
         this(context, null);
@@ -61,9 +58,9 @@ public class KeepADBWarningRow extends ViewGroup {
 
     public KeepADBWarningRow(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setClickable(true);
-        setFocusable(true);
-        renderState();
+        // Explicit: a tap listener would otherwise make the row focusable, too.
+        setFocusable(false);
+        setExpandable(true);
     }
 
     /**
@@ -106,8 +103,10 @@ public class KeepADBWarningRow extends ViewGroup {
         return stacked;
     }
 
+    /** Whether the explanation below the title shows. */
     public boolean isExpanded() {
-        return expanded;
+        View details = details();
+        return details != null && details.getVisibility() != GONE;
     }
 
     /**
@@ -185,7 +184,7 @@ public class KeepADBWarningRow extends ViewGroup {
         String text = news.get();
         if (text == null) return;
         // The live region is the icon: it has no content of its own that a redraw could change,
-        // and inside the tappable row it is no extra stop. Turning it on sends the one update.
+        // and inside a row read as one text it is no extra stop. Turning it on sends the one update.
         View region = getChildAt(0);
         preparingRegion = true;
         region.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
@@ -213,31 +212,21 @@ public class KeepADBWarningRow extends ViewGroup {
         return getContext().getSystemService(AccessibilityManager.class);
     }
 
-    public void setExpanded(boolean value) {
-        if (expanded == value) return;
-        expanded = value;
-        renderState();
-    }
-
     /**
-     * A row that does not open anything (the list of security reasons reuses the card): no tap
-     * target, no state.
+     * A row that does not open anything (the list of security reasons reuses the card) is no tap
+     * target, and its title is a stop of its own.
      */
     public void setExpandable(boolean value) {
-        expandable = value;
         setClickable(value);
-        setFocusable(value);
-        renderState();
+        setScreenReaderFocusable(value);
     }
 
-    private void renderState() {
-        setStateDescription(!expandable ? null : getContext().getString(expanded
-                ? R.string.card_state_expanded : R.string.card_state_collapsed));
-    }
-
+    /** The tap is for touch only: as an action it would repeat the info control. */
     @Override
-    public CharSequence getAccessibilityClassName() {
-        return android.widget.Button.class.getName();
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setClickable(false);
+        info.removeAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
     }
 
     private TextView title() {
@@ -249,15 +238,10 @@ public class KeepADBWarningRow extends ViewGroup {
         return getChildCount() > 4 ? getChildAt(4) : null;
     }
 
-    private boolean detailsShown() {
-        View details = details();
-        return details != null && details.getVisibility() != GONE;
-    }
-
     /** A tap on the explanation is no tap on the row: it neither opens nor closes anything. */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (detailsShown()) {
+        if (isExpanded()) {
             View details = details();
             if (event.getY() >= details.getTop() && event.getY() < details.getBottom()) {
                 return false;
@@ -269,7 +253,7 @@ public class KeepADBWarningRow extends ViewGroup {
     /** The press feedback belongs to the header (and the stacked action line), not the explanation. */
     @Override
     public void onDrawForeground(Canvas canvas) {
-        if (!detailsShown()) {
+        if (!isExpanded()) {
             super.onDrawForeground(canvas);
             return;
         }
@@ -308,7 +292,7 @@ public class KeepADBWarningRow extends ViewGroup {
         if (stacked) measureTitle(title, available - iconWidth - infoWidth);
 
         int detailsHeight = 0;
-        if (detailsShown()) {
+        if (isExpanded()) {
             measureDetails(details(), available);
             detailsHeight = outerHeight(details());
             // The inline action's bottom edge must not touch the explanation's first line.
@@ -341,7 +325,7 @@ public class KeepADBWarningRow extends ViewGroup {
         boolean actionShown = action.getVisibility() != GONE;
         int total = right - left;
         int innerTop = getPaddingTop();
-        boolean detailsShown = detailsShown();
+        boolean detailsShown = isExpanded();
         int detailsHeight = detailsShown ? outerHeight(details()) : 0;
         int inlineGap = detailsShown && !stacked && actionShown ? dp(INLINE_DETAILS_GAP_DP) : 0;
         int innerHeight = bottom - top - getPaddingTop() - getPaddingBottom();
@@ -423,12 +407,15 @@ public class KeepADBWarningRow extends ViewGroup {
         return Math.max(0, (room - size) / 2);
     }
 
+    /** 0 for a hidden child: it reserves no room. */
     private static int outerWidth(View child) {
+        if (child.getVisibility() == GONE) return 0;
         MarginLayoutParams lp = (MarginLayoutParams) child.getLayoutParams();
         return child.getMeasuredWidth() + lp.getMarginStart() + lp.getMarginEnd();
     }
 
     private static int outerHeight(View child) {
+        if (child.getVisibility() == GONE) return 0;
         MarginLayoutParams lp = (MarginLayoutParams) child.getLayoutParams();
         return child.getMeasuredHeight() + lp.topMargin + lp.bottomMargin;
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- #963, #1466: collapsed to one row (icon, title, action, info control); a tap on the row or on
-     the info control opens the explanation below it, which holds "Hide" (#826: it does not resolve
+<!-- #963, #1466: collapsed to one row (icon, title, action, info control); the info control, or
+     a tap on the row, opens the explanation below it, which holds "Hide" (#826: it does not resolve
      the cause). KeepADBWarningRow lays the four children out in this order and moves
      the action below the title when the title needs more than two lines. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"

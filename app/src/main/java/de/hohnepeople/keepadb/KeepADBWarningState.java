@@ -69,7 +69,7 @@ final class KeepADBWarningState {
         FIXED_PORT_ACTIVE("fixed_port_active"),
         NETWORK_UNKNOWN("network_unknown"),
         NETWORK_BLOCKED("network_blocked");
-        /** Set while the running episode has been spoken. */
+        /** Holds the {@link KeepADBWarningState#token} of the last episode that was spoken, while the cause lasts. */
         final String announcedKey;
         Live(String id) { announcedKey = "live_announced_" + id; }
     }
@@ -230,8 +230,6 @@ final class KeepADBWarningState {
                 eligible.removeAll(muted);
                 if (!eligible.isEmpty() && !acknowledged.containsAll(eligible)) visible.add(card);
             }
-            // shortcut: moving between two unknown networks with no observation in between counts
-            // as one episode, until the state may hold a token of the network.
             for (Live warning : Live.values()) {
                 if (!live.contains(warning)) state.remove(warning.announcedKey);
             }
@@ -324,6 +322,10 @@ final class KeepADBWarningState {
             return news;
         }
     }
+    /** "salt:hash", so the stored state never names the network (SECURITY.md). */
+    private static String token(String salt, String episode) {
+        return salt + ":" + fingerprint(salt + episode);
+    }
     /** {@link #claimAnnouncement} for a live warning. */
     static boolean claimAnnouncement(Context context, Live warning) {
         synchronized (LOCK) {
@@ -332,8 +334,10 @@ final class KeepADBWarningState {
                     KeepADBHomeWarnings.reasons(context)).contains(warning)) return false;
             if (!writable(prefs)) return LIVE_SPOKEN_UNSTORED.add(warning);
             JSONObject state = read(prefs);
-            if (state.optBoolean(warning.announcedKey)) return false;
-            put(state, warning.announcedKey, true);
+            String episode = KeepADBHomeWarnings.liveEpisode(context, warning);
+            String spoken = state.optString(warning.announcedKey);
+            if (spoken.equals(token(spoken.split(":", 2)[0], episode))) return false;
+            put(state, warning.announcedKey, token(UUID.randomUUID().toString(), episode));
             prefs.edit().putString(KEY, state.toString()).apply();
             return true;
         }

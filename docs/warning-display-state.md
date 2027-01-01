@@ -42,7 +42,10 @@ observation. They can be neither muted nor dismissed and do not count in the hea
 network row needs a connected Wi-Fi and either Keep-Alive or Wifi-ADB switched on; a missing grant,
 an unreadable network and Force mode have their own warnings and silence it. The only thing stored
 is `live_announced_<id>`, set when a screen reader spoke the running episode and removed by the
-first observation without the cause. Older versions ignore it.
+first observation without the cause. Older versions ignore it. Its value is a fresh random salt and
+the SHA-256 of that salt with the access point (or the Wi-Fi name, if only that is readable), or
+with the open port and its boot. Another unknown network is therefore spoken even when nothing
+observed the change, and the state never holds a network name or address in plain text.
 
 The system-warning cause reads only the permission and the existing guarded Settings value. It
 does not query an endpoint monitor while holding the display monitor; endpoint callbacks that run
@@ -74,7 +77,9 @@ triangle, Check, mute reversal, recreation, and Settings focus.
 
 ## Collapsed rows (#963)
 
-Each home warning and the Force panel is one compact row; a tap on the row opens its explanation.
+Each home warning and the Force panel is one compact row; its info control opens the explanation.
+A tap on the row does the same for touch, but only the info control is a button for TalkBack, a
+keyboard or a remote (#1466).
 Whether a warning is open is held in memory by `MainActivity` only: it is neither stored nor part
 of the display state above, survives the periodic refresh and a rotation (saved instance state),
 and is dropped when the warning is no longer shown, so one that closes, is muted or resolves and

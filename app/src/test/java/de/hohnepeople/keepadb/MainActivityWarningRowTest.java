@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
@@ -101,6 +102,10 @@ public class MainActivityWarningRowTest {
         return activity.findViewById(cardId).findViewById(R.id.warning_row);
     }
 
+    private static View info(MainActivity activity, int cardId) {
+        return activity.findViewById(cardId).findViewById(R.id.warning_info);
+    }
+
     private static View details(MainActivity activity, int cardId) {
         return activity.findViewById(cardId).findViewById(R.id.warning_details);
     }
@@ -120,7 +125,7 @@ public class MainActivityWarningRowTest {
         assertFalse(row(activity, R.id.warning_limited).isExpanded());
         assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
         assertEquals(context.getString(R.string.card_state_collapsed),
-                row(activity, R.id.warning_limited).getStateDescription());
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
     @Test
@@ -133,7 +138,8 @@ public class MainActivityWarningRowTest {
 
         assertTrue(row.isExpanded());
         assertEquals(View.VISIBLE, details(activity, R.id.warning_limited).getVisibility());
-        assertEquals(context.getString(R.string.card_state_expanded), row.getStateDescription());
+        assertEquals(context.getString(R.string.card_state_expanded),
+                info(activity, R.id.warning_limited).getStateDescription());
         assertEquals(context.getString(R.string.home_warning_limited_text) + "\n"
                         + context.getString(R.string.onboarding_perm_battery_title),
                 text(activity, R.id.warning_limited).getText().toString());
@@ -142,20 +148,35 @@ public class MainActivityWarningRowTest {
 
         assertFalse(row.isExpanded());
         assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
-        assertEquals(context.getString(R.string.card_state_collapsed), row.getStateDescription());
+        assertEquals(context.getString(R.string.card_state_collapsed),
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
+    /** #1466: the title is read as text; only the info control opens and closes the explanation. */
     @Test
-    public void theRowIsOneFocusTargetLabelledWithTheTitleAndAnnouncedAsAButton() {
+    public void theInfoControlIsTheOnlyExpandButtonOfARow() {
         makeKeepAliveLimited();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         MainActivity activity = start().get();
-        KeepADBWarningRow row = row(activity, R.id.warning_limited);
+        for (int card : new int[] {R.id.warning_limited, R.id.force_warning_panel}) {
+            KeepADBWarningRow row = row(activity, card);
+            assertFalse("no keyboard stop", row.isFocusable());
+            assertNull(row.getStateDescription());
+            AccessibilityNodeInfo node = row.createAccessibilityNodeInfo();
+            assertFalse(node.isFocusable());
+            assertFalse("no button for TalkBack", node.isClickable());
+            assertFalse(node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK));
+            assertFalse(android.widget.Button.class.getName().contentEquals(node.getClassName()));
+            assertTrue("the title and the icon are one text stop", node.isScreenReaderFocusable());
+            assertTrue(row.getContentDescription().toString().startsWith(context.getString(
+                    card == R.id.warning_limited ? R.string.home_warning_limited_title
+                            : R.string.force_card_title)));
 
-        assertTrue(row.isFocusable());
-        assertTrue(row.isClickable());
-        assertEquals(context.getString(R.string.home_warning_limited_title),
-                row.getContentDescription().toString());
-        assertEquals(android.widget.Button.class.getName(), row.getAccessibilityClassName().toString());
+            AccessibilityNodeInfo info = info(activity, card).createAccessibilityNodeInfo();
+            assertTrue(info.isFocusable() && info.isClickable());
+            assertTrue(info.getContentDescription().toString().startsWith("Details about "));
+            assertEquals(context.getString(R.string.card_state_collapsed), info.getStateDescription());
+        }
         // The two buttons stay separate focus targets of at least 48dp.
         float density = activity.getResources().getDisplayMetrics().density;
         View action = activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_action);
@@ -285,7 +306,7 @@ public class MainActivityWarningRowTest {
         assertTrue(text(activity, R.id.warning_limited).getText().toString()
                 .contains(context.getString(R.string.notification_permission_panel_title)));
         assertEquals(context.getString(R.string.card_state_expanded),
-                row(activity, R.id.warning_limited).getStateDescription());
+                info(activity, R.id.warning_limited).getStateDescription());
     }
 
     @Test
@@ -494,17 +515,19 @@ public class MainActivityWarningRowTest {
         controller.windowFocusChanged(true);
         MainActivity activity = controller.get();
         assertEquals(1, limitedAnnouncements(activity));
-        KeepADBWarningRow row = row(activity, R.id.warning_limited);
+        View info = info(activity, R.id.warning_limited);
 
         for (int state : new int[] {R.string.card_state_expanded, R.string.card_state_collapsed}) {
             int before = contentChanges().size();
-            row.performClick();
+            info.performClick();
 
             java.util.List<AccessibilityEvent> events = contentChanges();
-            assertEquals(1, events.subList(before, events.size()).stream()
-                    .filter(e -> source(e) == row && (e.getContentChangeTypes()
-                            & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0).count());
-            assertEquals(activity.getString(state), String.valueOf(row.getStateDescription()));
+            assertEquals("on the whole screen", java.util.List.of(info),
+                    events.subList(before, events.size()).stream()
+                    .filter(e -> (e.getContentChangeTypes()
+                            & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0)
+                    .map(MainActivityWarningRowTest::source).collect(java.util.stream.Collectors.toList()));
+            assertEquals(activity.getString(state), String.valueOf(info.getStateDescription()));
             assertEquals("no news in it", 1, limitedAnnouncements(activity));
         }
         assertTrue("the text stays a stop of its own",

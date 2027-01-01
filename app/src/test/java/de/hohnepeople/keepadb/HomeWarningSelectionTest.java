@@ -84,11 +84,15 @@ public class HomeWarningSelectionTest {
     }
 
     private void connectTo(String bssid) {
+        connectTo(bssid, android.net.wifi.WifiInfo.SECURITY_TYPE_PSK);
+    }
+
+    private void connectTo(String bssid, int security) {
         KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
         shadowOf((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE))
                 .setConnectionInfo(new android.net.wifi.WifiInfo.Builder()
                         .setSsid("CafeWifi".getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                        .setBssid(bssid).build());
+                        .setBssid(bssid).setCurrentSecurityType(security).build());
     }
 
     private String order() {
@@ -205,6 +209,42 @@ public class HomeWarningSelectionTest {
         assertEquals("FIXED_PORT_ACTIVE NETWORK_UNKNOWN LESS_SECURE LIMITED", order());
     }
 
+    private HomeWarningSelection.Item onlyItem() {
+        List<HomeWarningSelection.Item> items =
+                HomeWarningSelection.of(context, KeepADBWarningState.observe(context));
+        assertEquals(1, items.size());
+        return items.get(0);
+    }
+
+    @Test public void aWeakerWifiSecurityIsNamedInsteadOfTheTrustQuestion() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        connectTo(BSSID);
+        assertEquals(context.getString(R.string.network_decision_text), onlyItem().text);
+
+        KeepADBReceiver.allowBssidOnly(context, BSSID, "Cafe");
+        KeepADBTrustedNetwork.setSecurityCheckEnabled(context, true);
+        connectTo(BSSID, android.net.wifi.WifiInfo.SECURITY_TYPE_OPEN);
+        assertEquals(KeepADBTrustedNetwork.Decision.SECURITY_MISMATCH,
+                KeepADBTrustedNetwork.evaluateCurrentWithoutOpenRule(context));
+        HomeWarningSelection.Item item = onlyItem();
+        assertEquals(KeepADBWarningState.Live.NETWORK_UNKNOWN, item.live);
+        assertEquals(context.getString(R.string.network_cause_security_mismatch), item.text);
+    }
+
+    /** The access point was asked about before its name could be read; then the name was blocked. */
+    @Test public void aNetworkBlockedByNameNeverOpensTheOldQuestion() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBBlockedNetworkHistory.record(context, new KeepADBNetworkIdentity(null, BSSID), 1L);
+        assertTrue(KeepADBNetworkBlocklist.blockSsid(context, "CafeWifi"));
+        connectTo(BSSID);
+        assertEquals(KeepADBNetworkDecision.Status.PENDING,
+                KeepADBNetworkDecision.resolve(context, BSSID).status);
+        HomeWarningSelection.Item item = onlyItem();
+        assertEquals(KeepADBWarningState.Live.NETWORK_BLOCKED, item.live);
+        assertEquals(ProtectionActivity.class.getName(),
+                item.target.get().getComponent().getClassName());
+    }
+
     // ---- W-5: spoken once per episode ----
 
     private boolean claim(KeepADBWarningState.Live warning) {
@@ -265,7 +305,7 @@ public class HomeWarningSelectionTest {
         org.json.JSONObject state = new org.json.JSONObject(
                 KeepADBPreferences.prefs(context).getString(KeepADBWarningState.KEY, ""));
         assertEquals(1, state.getInt("schema"));
-        assertTrue(state.getBoolean("live_announced_fixed_port_active"));
+        assertFalse(state.getString("live_announced_fixed_port_active").isEmpty());
         assertEquals(12, KeepADBWarningState.Reason.values().length);
     }
 }
