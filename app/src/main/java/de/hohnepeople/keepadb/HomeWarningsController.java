@@ -26,8 +26,9 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * #1048: the warning cards of the home screen, split out of {@link MainActivity}: W1/W3/W4/W5 from
- * {@link KeepADBHomeWarnings}, the force card W2 (#763), the security triangle, the feedback bar
+ * #1048: draws the warning cards of the home screen, split out of {@link MainActivity}. {@link
+ * HomeWarningSelection} chooses them (#1466); the force card W2 (#763) keeps its own texts. Also
+ * here: the security triangle, the feedback bar
  * after a card was closed (undo, mute, its timeout #889 and swipe #906), the expanded state (#963)
  * and the mute choice. Their state survives a rotation through {@link #save}/{@link #restore}.
  */
@@ -45,11 +46,7 @@ final class HomeWarningsController {
     private final Runnable refresh;
     /** Whether the screen is in front; focus moves only then (after returning from the list). */
     private final BooleanSupplier surfaceActive;
-    private final View warningSystem;
-    private final View warningFixedPort;
-    private final View warningLessSecure;
-    private final View warningPaused;
-    private final View warningLimited;
+    private final Map<KeepADBWarningState.Card, View> cards = new EnumMap<>(KeepADBWarningState.Card.class);
     private final View forceWarningPanel;
     private final TextView forceWarningText;
     private final KeepADBSwipeDismissLayout feedbackBar;
@@ -79,12 +76,13 @@ final class HomeWarningsController {
         this.activity = activity;
         this.refresh = refresh;
         this.surfaceActive = surfaceActive;
-        warningSystem = activity.findViewById(R.id.warning_system);
-        warningFixedPort = activity.findViewById(R.id.warning_fixed_port);
-        warningLessSecure = activity.findViewById(R.id.warning_less_secure);
-        warningPaused = activity.findViewById(R.id.warning_paused);
-        warningLimited = activity.findViewById(R.id.warning_limited);
         forceWarningPanel = activity.findViewById(R.id.force_warning_panel);
+        cards.put(KeepADBWarningState.Card.SYSTEM, activity.findViewById(R.id.warning_system));
+        cards.put(KeepADBWarningState.Card.FORCE, forceWarningPanel);
+        cards.put(KeepADBWarningState.Card.FIXED_PORT, activity.findViewById(R.id.warning_fixed_port));
+        cards.put(KeepADBWarningState.Card.LESS_SECURE, activity.findViewById(R.id.warning_less_secure));
+        cards.put(KeepADBWarningState.Card.PAUSED, activity.findViewById(R.id.warning_paused));
+        cards.put(KeepADBWarningState.Card.LIMITED, activity.findViewById(R.id.warning_limited));
         forceWarningText = activity.findViewById(R.id.force_warning_text);
         feedbackBar = activity.findViewById(R.id.warning_feedback);
         feedbackText = activity.findViewById(R.id.warning_feedback_text);
@@ -108,7 +106,7 @@ final class HomeWarningsController {
                 KeepADBWarningState.Card restored = dismissedCard;
                 dismissedCard = null;
                 render();
-                View card = cardView(restored);
+                View card = cards.get(restored);
                 if (card.getVisibility() == View.VISIBLE) focus(card);
                 else focus(activity.findViewById(R.id.btn_open_settings));
             }
@@ -187,49 +185,18 @@ final class HomeWarningsController {
                 .setTitle(line, title + ", " + status);
     }
 
-    /**
-     * #764: the warning cards. The force card (W2) is drawn by {@link #renderForceWarning}; the
-     * others come from {@link KeepADBHomeWarnings}, each leading to the assistant's matching step.
-     */
+    /** #764: draws the warnings {@link HomeWarningSelection} chose. */
     void render() {
         warningSnapshot = KeepADBWarningState.observe(activity);
-        bind(warningSystem, KeepADBWarningState.Card.SYSTEM,
-                R.string.home_warning_system_title, activity.getString(R.string.home_warning_system_text),
-                R.string.home_warning_action_guide,
-                () -> activity.startActivity(KeepADBHomeWarnings.systemIntent(activity)));
-        bind(warningFixedPort, KeepADBWarningState.Card.FIXED_PORT,
-                R.string.fixed_port_teardown_failed_title,
-                activity.getString(R.string.fixed_port_teardown_failed_text,
-                        KeepADBFixedPort.activePort(activity)),
-                R.string.home_warning_action_review,
-                () -> activity.startActivity(KeepADBWarningState.reviewIntent(activity,
-                        KeepADBWarningState.Reason.FIXED_PORT_TEARDOWN_FAILED)));
-        bind(warningLessSecure, KeepADBWarningState.Card.LESS_SECURE,
-                R.string.home_warning_less_secure_title,
-                reasonText(KeepADBWarningState.Card.LESS_SECURE),
-                R.string.home_warning_action_review,
-                () -> activity.startActivity(KeepADBWarningState.reviewIntent(activity,
-                        warningSnapshot.reasons(KeepADBWarningState.Card.LESS_SECURE).iterator().next())));
-        bind(warningPaused, KeepADBWarningState.Card.PAUSED,
-                R.string.home_warning_paused_title, activity.getString(R.string.home_warning_paused_text),
-                R.string.home_warning_action_fix,
-                () -> activity.startActivity(KeepADBNetworkTrustPrompt.identityUnavailableFixIntent(activity)));
-        bind(warningLimited, KeepADBWarningState.Card.LIMITED,
-                R.string.home_warning_limited_title,
-                reasonText(KeepADBWarningState.Card.LIMITED),
-                R.string.home_warning_action_fix,
-                () -> activity.startActivity(KeepADBWarningState.reviewIntent(activity,
-                        warningSnapshot.reasons(KeepADBWarningState.Card.LIMITED).iterator().next())));
-        forceWarningPanel.setVisibility(warningSnapshot.visible.contains(KeepADBWarningState.Card.FORCE)
-                ? View.VISIBLE : View.GONE);
-        bindExpansion(forceWarningPanel, KeepADBWarningState.Card.FORCE);
-        bindDismiss(warningSystem, KeepADBWarningState.Card.SYSTEM, R.string.home_warning_system_title);
-        bindDismiss(warningFixedPort, KeepADBWarningState.Card.FIXED_PORT,
-                R.string.fixed_port_teardown_failed_title);
-        bindDismiss(warningLessSecure, KeepADBWarningState.Card.LESS_SECURE, R.string.home_warning_less_secure_title);
-        bindDismiss(warningPaused, KeepADBWarningState.Card.PAUSED, R.string.home_warning_paused_title);
-        bindDismiss(warningLimited, KeepADBWarningState.Card.LIMITED, R.string.home_warning_limited_title);
-        bindDismiss(forceWarningPanel, KeepADBWarningState.Card.FORCE, R.string.force_card_title);
+        for (Map.Entry<KeepADBWarningState.Card, View> card : cards.entrySet()) {
+            if (warningSnapshot.visible.contains(card.getKey())) continue;
+            card.getValue().setVisibility(View.GONE);
+            // #963: a warning that goes away and returns starts collapsed.
+            expandedWarnings.remove(card.getKey());
+        }
+        for (HomeWarningSelection.Item item : HomeWarningSelection.of(activity, warningSnapshot)) {
+            bind(cards.get(item.card), item);
+        }
         int count = warningSnapshot.security().size();
         triangle.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
         triangle.setContentDescription(activity.getResources().getQuantityString(R.plurals.warnings_count, count, count));
@@ -239,15 +206,6 @@ final class HomeWarningsController {
             View target = count == 0 ? activity.findViewById(R.id.btn_open_settings) : triangle;
             target.post(() -> focus(target));
         }
-    }
-
-    private String reasonText(KeepADBWarningState.Card card) {
-        List<String> labels = new ArrayList<>();
-        if (card == KeepADBWarningState.Card.LIMITED) {
-            labels.add(activity.getString(R.string.home_warning_limited_text));
-        }
-        for (KeepADBWarningState.Reason reason : warningSnapshot.reasons(card)) labels.add(activity.getString(reason.label));
-        return TextUtils.join("\n", labels);
     }
 
     private void bindDismiss(View card, KeepADBWarningState.Card kind, int title) {
@@ -294,28 +252,6 @@ final class HomeWarningsController {
         view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
     }
 
-    private View cardView(KeepADBWarningState.Card card) {
-        switch (card) {
-            case SYSTEM: return warningSystem;
-            case FORCE: return forceWarningPanel;
-            case FIXED_PORT: return warningFixedPort;
-            case LESS_SECURE: return warningLessSecure;
-            case PAUSED: return warningPaused;
-            default: return warningLimited;
-        }
-    }
-
-    private static int title(KeepADBWarningState.Card card) {
-        switch (card) {
-            case SYSTEM: return R.string.home_warning_system_title;
-            case FORCE: return R.string.force_card_title;
-            case FIXED_PORT: return R.string.fixed_port_teardown_failed_title;
-            case LESS_SECURE: return R.string.home_warning_less_secure_title;
-            case PAUSED: return R.string.home_warning_paused_title;
-            default: return R.string.home_warning_limited_title;
-        }
-    }
-
     private void renderFeedback() {
         feedbackBar.setVisibility(dismissedCard == null ? View.GONE : View.VISIBLE);
         if (dismissedCard == null) {
@@ -324,7 +260,7 @@ final class HomeWarningsController {
             feedbackBar.resetSwipe();
             return;
         }
-        String text = activity.getString(R.string.warnings_closed, activity.getString(title(dismissedCard)));
+        String text = activity.getString(R.string.warnings_closed, activity.getString(HomeWarningSelection.title(dismissedCard)));
         if (!TextUtils.equals(feedbackText.getText(), text)) feedbackText.setText(text);
         muteButton.setVisibility(mutableClosedReasons().isEmpty() ? View.GONE : View.VISIBLE);
     }
@@ -422,23 +358,20 @@ final class HomeWarningsController {
         } catch (IllegalArgumentException invalid) { dismissedCard = null; }
     }
 
-    private void bind(View card, KeepADBWarningState.Card kind, int titleRes, String text,
-            int actionRes, Runnable onAction) {
-        boolean visible = warningSnapshot.visible.contains(kind);
-        card.setVisibility(visible ? View.VISIBLE : View.GONE);
-        if (!visible) {
-            // #963: a warning that goes away and returns starts collapsed.
-            expandedWarnings.remove(kind);
-            return;
+    private void bind(View card, HomeWarningSelection.Item item) {
+        card.setVisibility(View.VISIBLE);
+        // The texts and actions of the force card are its own (renderForceWarning).
+        if (item.card != KeepADBWarningState.Card.FORCE) {
+            String title = activity.getString(item.title);
+            ((KeepADBWarningRow) card.findViewById(R.id.warning_row)).setTitle(title, title);
+            TextView body = card.findViewById(R.id.home_warning_text);
+            if (!TextUtils.equals(body.getText(), item.text)) body.setText(item.text);
+            Button action = card.findViewById(R.id.home_warning_action);
+            action.setText(item.action);
+            action.setOnClickListener(v -> activity.startActivity(item.target.get()));
         }
-        String title = activity.getString(titleRes);
-        ((KeepADBWarningRow) card.findViewById(R.id.warning_row)).setTitle(title, title);
-        TextView body = card.findViewById(R.id.home_warning_text);
-        if (!TextUtils.equals(body.getText(), text)) body.setText(text);
-        Button action = card.findViewById(R.id.home_warning_action);
-        action.setText(actionRes);
-        action.setOnClickListener(v -> onAction.run());
-        bindExpansion(card, kind);
+        bindExpansion(card, item.card);
+        bindDismiss(card, item.card, item.title);
     }
 
     /**
@@ -446,10 +379,6 @@ final class HomeWarningsController {
      * state lives in {@link #expandedWarnings}, so a refresh that binds the card again keeps it.
      */
     private void bindExpansion(View card, KeepADBWarningState.Card kind) {
-        if (card.getVisibility() != View.VISIBLE) {
-            expandedWarnings.remove(kind);
-            return;
-        }
         KeepADBWarningRow row = card.findViewById(R.id.warning_row);
         row.setOnClickListener(v -> {
             if (!expandedWarnings.remove(kind)) expandedWarnings.add(kind);
