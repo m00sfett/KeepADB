@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Uygulama bağlantısı</string>
+    <string name="automation_guide_access_on">Uygulama erişimi açık: bu sayfadaki „%1$s“ anahtarı.</string>
+    <string name="automation_guide_access_off">Uygulama erişimi gerekli: bu sayfadaki „%1$s“ anahtarı. Kapalı olduğu için KeepADB diğer uygulamalar için hiçbir şey yapmaz.</string>
+    <string name="automation_guide_access_link">Uygulama erişimine git</string>
+    <string name="automation_guide_tasker">1. Bir Task içinde Add action → Plugin → %1$s seçeneğine dokunun.\n2. Yapılandırmasını açın, örneğin „%2$s“ seçin ve %3$s düğmesine dokunun. KeepADB erişim belirtecini kendisi ekler.\n3. Eylem zaman aşımını None değerinden yüksek ayarlayın; aksi halde Tasker sonuç değişkenlerini almaz.\n4. KeepADB\'yi izleyen bir profil için: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Bir makroda bir eylem ekleyin ve Locale/Tasker eklentilerinden %1$s seçin.\n2. Yapılandırmasını açın, örneğin „%2$s“ seçin ve %3$s düğmesine dokunun. KeepADB erişim belirtecini kendisi ekler.\n3. MacroDroid\'de eklenti koşulu yoktur, bu yüzden KeepADB yalnızca eylem olarak kullanılabilir.</string>
+    <string name="automation_guide_automate">1. Bir akışta bir Locale/Tasker eklenti eylem bloğu ekleyin ve %1$s seçin.\n2. Yapılandırmasını açın, örneğin „%2$s“ seçin ve %3$s düğmesine dokunun. KeepADB erişim belirtecini kendisi ekler.\n3. Duruma göre dallanmak için %4$s ile Plug-in decision? bloğunu kullanın.</string>
+    <string name="automation_guide_tasker_broadcast">Eklenti olmadan: Task → System → Send Intent, eylem %2$s, extra token:TOKEN, paket %1$s, hedef Broadcast Receiver. TOKEN yerine erişim belirtecinizi yazın.</string>
+    <string name="automation_guide_macrodroid_broadcast">Eklenti olmadan: Connectivity → Send Intent, hedef Broadcast, eylem %2$s, paket %1$s, extra token = TOKEN. TOKEN yerine erişim belirtecinizi yazın.</string>
+    <string name="automation_guide_automate_broadcast">Eklenti olmadan: Broadcast send bloğu, paket %1$s, eylem %2$s, extras {\"token\": \"TOKEN\"}. TOKEN yerine erişim belirtecinizi yazın.</string>
+    <string name="automation_guide_token">Otomasyon uygulaması erişim belirtecini yedeklerinde ve paylaşılan profillerinde de saklar. Yeni bir belirteçten sonra her KeepADB eylemini yeniden kaydedin. KeepADB yeni kurulduysa veya zorla durdurulduysa, önce bir kez açın.</string>
+    <string name="automation_guide_network">Ağ koruması geçerli olmaya devam eder: otomasyon Koruma ayarlarını atlayamaz. Koruma ayarları geçerli Wi-Fi ağında Wifi-ADB\'ye izin vermezse, örneğin güvenilmeyen bir ağda ya da otomatik kapanan açık bir Wi-Fi\'de, istek rejected_network hatasıyla başarısız olur.</string>
+</resources>

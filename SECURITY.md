@@ -522,9 +522,10 @@ Webhook traffic is off by default and goes only to the URL entered by the user. 
 [webhook contract](docs/webhook-register.md) describes the payload created by the app code and
 distinguishes it from unverified claims about an external server. HTTPS is recommended; HTTP is
 available for self-hosted LAN or VPN endpoints, but is unencrypted and identified in the app.
-KeepADB sends no analytics or crash reports. The feedback link in Settings opens the website with the
-app version, device model, Android version and the selected report type as URL parameters; nothing
-else is added.
+KeepADB sends no analytics or crash reports. A problem or translation report in Settings opens the
+website with the app version, device model, Android version and the selected report type as URL
+parameters; sharing a general idea opens the website with only the report type (`suggestion`) and no
+device details. Nothing else is added automatically.
 
 Android cloud backup and device transfer are disabled. This includes the webhook URL, saved
 network trusts, and diagnostics data. These data are lost when the app is uninstalled

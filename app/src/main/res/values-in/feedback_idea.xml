@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Laporan terpandu. Data diagnostik dapat ditambahkan jika diinginkan.</string>
+    <string name="feedback_idea_summary">Ide, harapan, atau pujian dengan kata-kata sendiri.</string>
+    <string name="feedback_idea_title">Bagikan ide</string>
+    <string name="feedback_idea_message">Apa yang akan membuat KeepADB lebih baik bagi Anda? Satu atau dua kalimat sudah cukup.\n\n“Buka halaman umpan balik” menyalin teks dan membuka situs web. Tempelkan di sana, lalu kirim sendiri. KeepADB tidak menambahkan detail perangkat.</string>
+    <string name="feedback_idea_label">Ide atau pesan</string>
+    <string name="feedback_idea_share">Bagikan teks</string>
+</resources>

@@ -709,6 +709,7 @@ public class SettingsOverviewTest {
                 {"diagnostics", R.id.settings_reset_app},
                 {"diagnostics", R.id.settings_backup_export},
                 {"help", R.id.settings_issue_report},
+                {"help", R.id.settings_general_feedback},
         };
         List<String> stillOpen = new ArrayList<>();
         for (Object[] row : dialogs) {

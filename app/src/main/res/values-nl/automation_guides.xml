@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">App-koppeling</string>
+    <string name="automation_guide_access_on">App-toegang staat aan: de schakelaar „%1$s“ op deze pagina.</string>
+    <string name="automation_guide_access_off">Vereist app-toegang: de schakelaar „%1$s“ op deze pagina. Hij staat uit, dus KeepADB doet niets voor andere apps.</string>
+    <string name="automation_guide_access_link">Naar app-toegang</string>
+    <string name="automation_guide_tasker">1. Tik in een Task op Add action → Plugin → %1$s.\n2. Open de configuratie, kies bijvoorbeeld „%2$s“ en tik op %3$s. KeepADB voegt het toegangstoken zelf toe.\n3. Zet de time-out van de actie hoger dan None, anders krijgt Tasker geen resultaatvariabelen.\n4. Voor een profiel dat KeepADB volgt: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. Voeg in een macro een actie toe en kies %1$s uit de Locale/Tasker-plugins.\n2. Open de configuratie, kies bijvoorbeeld „%2$s“ en tik op %3$s. KeepADB voegt het toegangstoken zelf toe.\n3. MacroDroid heeft geen plugin-voorwaarden, dus KeepADB kan alleen als actie worden gebruikt.</string>
+    <string name="automation_guide_automate">1. Voeg in een flow een actieblok van de Locale/Tasker-plugin toe en kies %1$s.\n2. Open de configuratie, kies bijvoorbeeld „%2$s“ en tik op %3$s. KeepADB voegt het toegangstoken zelf toe.\n3. Om op de status te vertakken, gebruik je het blok Plug-in decision? met %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Zonder de plugin: Task → System → Send Intent met actie %2$s, extra token:TOKEN, pakket %1$s, doel Broadcast Receiver. Vervang TOKEN door je toegangstoken.</string>
+    <string name="automation_guide_macrodroid_broadcast">Zonder de plugin: Connectivity → Send Intent met doel Broadcast, actie %2$s, pakket %1$s, extra token = TOKEN. Vervang TOKEN door je toegangstoken.</string>
+    <string name="automation_guide_automate_broadcast">Zonder de plugin: blok Broadcast send met pakket %1$s, actie %2$s, extras {\"token\": \"TOKEN\"}. Vervang TOKEN door je toegangstoken.</string>
+    <string name="automation_guide_token">De automatiseringsapp slaat het toegangstoken op, ook in haar back-ups en gedeelde profielen. Sla na een nieuw token elke KeepADB-actie opnieuw op. Als KeepADB net is geïnstalleerd of geforceerd gestopt, open het dan eerst één keer.</string>
+    <string name="automation_guide_network">De netwerkbeveiliging blijft gelden: automatisering kan de instellingen voor Beveiliging niet omzeilen. Staan die Wifi-ADB op het huidige wifi-netwerk niet toe, bijvoorbeeld een onbetrouwbaar netwerk of open wifi met automatisch uitschakelen, dan mislukt het verzoek met rejected_network.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Yönlendirmeli bir rapor. İstersen tanılama verileri de ekleyebilirsin.</string>
+    <string name="feedback_idea_summary">Fikirler, istekler veya övgüler kendi sözlerinle.</string>
+    <string name="feedback_idea_title">Bir fikir paylaş</string>
+    <string name="feedback_idea_message">KeepADB’yi senin için daha iyi yapacak ne olurdu? Bir ya da iki cümle yeterli.\n\n“Geri bildirim sayfasını aç” metnini kopyalar ve web sitesini açar. Metni oraya yapıştır ve formu kendin gönder. KeepADB cihaz bilgisi eklemez.</string>
+    <string name="feedback_idea_label">Fikrin veya mesajın</string>
+    <string name="feedback_idea_share">Metni paylaş</string>
+</resources>

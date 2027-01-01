@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Połączenie z aplikacjami</string>
+    <string name="automation_guide_access_on">Dostęp dla aplikacji jest włączony: przełącznik „%1$s” na tej stronie.</string>
+    <string name="automation_guide_access_off">Wymaga dostępu dla aplikacji: przełącznik „%1$s” na tej stronie. Jest wyłączony, więc KeepADB nie działa dla innych aplikacji.</string>
+    <string name="automation_guide_access_link">Przejdź do dostępu dla aplikacji</string>
+    <string name="automation_guide_tasker">1. W Task stuknij Add action → Plugin → %1$s.\n2. Otwórz jego konfigurację, wybierz na przykład „%2$s” i stuknij %3$s. KeepADB dodaje token dostępu sam.\n3. Ustaw limit czasu akcji powyżej None, inaczej Tasker nie dostanie zmiennych wyniku.\n4. Dla profilu, który reaguje na KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. W makrze dodaj akcję i wybierz %1$s z wtyczek Locale/Tasker.\n2. Otwórz jego konfigurację, wybierz na przykład „%2$s” i stuknij %3$s. KeepADB dodaje token dostępu sam.\n3. MacroDroid nie ma warunków wtyczek, więc KeepADB można użyć tylko jako akcji.</string>
+    <string name="automation_guide_automate">1. W przepływie dodaj blok akcji wtyczki Locale/Tasker i wybierz %1$s.\n2. Otwórz jego konfigurację, wybierz na przykład „%2$s” i stuknij %3$s. KeepADB dodaje token dostępu sam.\n3. Aby rozgałęzić według stanu, użyj bloku Plug-in decision? z %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Bez wtyczki: Task → System → Send Intent z akcją %2$s, extra token:TOKEN, pakietem %1$s, celem Broadcast Receiver. Zamień TOKEN na swój token dostępu.</string>
+    <string name="automation_guide_macrodroid_broadcast">Bez wtyczki: Connectivity → Send Intent z celem Broadcast, akcją %2$s, pakietem %1$s, extra token = TOKEN. Zamień TOKEN na swój token dostępu.</string>
+    <string name="automation_guide_automate_broadcast">Bez wtyczki: blok Broadcast send z pakietem %1$s, akcją %2$s, extras {\"token\": \"TOKEN\"}. Zamień TOKEN na swój token dostępu.</string>
+    <string name="automation_guide_token">Aplikacja automatyzacji przechowuje token dostępu, także w kopiach zapasowych i udostępnionych profilach. Po nowym tokenie zapisz ponownie każdą akcję KeepADB. Jeśli KeepADB właśnie zainstalowano albo wymuszono jego zatrzymanie, najpierw otwórz go raz.</string>
+    <string name="automation_guide_network">Ochrona sieci nadal obowiązuje: automatyzacja nie może obejść ustawień Ochrony. Jeśli nie zezwalają one na Wifi-ADB w bieżącej sieci Wi-Fi, na przykład w niezaufanej sieci lub otwartym Wi-Fi z automatycznym wyłączaniem, żądanie kończy się błędem rejected_network.</string>
+</resources>

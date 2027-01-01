@@ -23,16 +23,12 @@ final class KeepADBIssueReporter {
     private KeepADBIssueReporter() {}
 
     static String buildBody(Context context, boolean includeDiagnostics) {
-        return buildBody(context, includeDiagnostics, false);
-    }
-
-    static String buildBody(Context context, boolean includeDiagnostics, boolean generalFeedback) {
-        String body = buildBaseBody(context, generalFeedback);
+        String body = buildBaseBody(context);
         return includeDiagnostics
                 ? addDiagnosticsSection(body, buildDiagnosticsSection(context)) : body;
     }
 
-    private static String buildBaseBody(Context context, boolean generalFeedback) {
+    private static String buildBaseBody(Context context) {
         String unavailable = context.getString(R.string.issue_report_unavailable);
         String version = unavailable;
         String versionCode = unavailable;
@@ -52,11 +48,6 @@ final class KeepADBIssueReporter {
         String androidVersion = Build.VERSION.RELEASE == null || Build.VERSION.RELEASE.isEmpty()
                 ? unavailable : Build.VERSION.RELEASE;
         String model = Build.MODEL == null || Build.MODEL.isEmpty() ? unavailable : Build.MODEL;
-
-        if (generalFeedback) {
-            return context.getString(R.string.feedback_report_body, version, versionCode,
-                    androidVersion, Integer.toString(Build.VERSION.SDK_INT), model);
-        }
 
         String body = context.getString(R.string.issue_report_body,
                 context.getString(R.string.issue_report_placeholder_problem_type), locale,

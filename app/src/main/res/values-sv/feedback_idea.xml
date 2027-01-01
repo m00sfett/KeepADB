@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">En vägledd rapport. Du kan lägga till diagnosdata om du vill.</string>
+    <string name="feedback_idea_summary">Idéer, önskemål eller beröm med egna ord.</string>
+    <string name="feedback_idea_title">Dela en idé</string>
+    <string name="feedback_idea_message">Vad skulle göra KeepADB bättre för dig? En eller två meningar räcker.\n\n”Öppna feedbacksidan” kopierar din text och öppnar webbplatsen. Klistra in den där och skicka den själv. KeepADB lägger inte till några enhetsuppgifter.</string>
+    <string name="feedback_idea_label">Din idé eller ditt meddelande</string>
+    <string name="feedback_idea_share">Dela text</string>
+</resources>

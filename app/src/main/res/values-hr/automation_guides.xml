@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">Povezivanje s aplikacijom</string>
+    <string name="automation_guide_access_on">Pristup aplikacijama je uključen: prekidač „%1$s“ na ovoj stranici.</string>
+    <string name="automation_guide_access_off">Potreban je pristup aplikacijama: prekidač „%1$s“ na ovoj stranici. Isključen je, pa KeepADB ne radi ništa za druge aplikacije.</string>
+    <string name="automation_guide_access_link">Idi na pristup aplikacijama</string>
+    <string name="automation_guide_tasker">1. U Task-u dodirnite Add action → Plugin → %1$s.\n2. Otvorite njegovu konfiguraciju, odaberite na primjer „%2$s“ i dodirnite %3$s. KeepADB sam dodaje pristupni token.\n3. Vremensko ograničenje radnje postavite iznad None, inače Tasker neće dobiti varijable rezultata.\n4. Za profil koji slijedi KeepADB: Add state → Plugin → %4$s.</string>
+    <string name="automation_guide_macrodroid">1. U makrou dodajte radnju i odaberite %1$s iz Locale/Tasker dodataka.\n2. Otvorite njegovu konfiguraciju, odaberite na primjer „%2$s“ i dodirnite %3$s. KeepADB sam dodaje pristupni token.\n3. MacroDroid nema uvjete za dodatke, pa se KeepADB može koristiti samo kao radnja.</string>
+    <string name="automation_guide_automate">1. U tijeku rada dodajte blok radnje Locale/Tasker dodatka i odaberite %1$s.\n2. Otvorite njegovu konfiguraciju, odaberite na primjer „%2$s“ i dodirnite %3$s. KeepADB sam dodaje pristupni token.\n3. Za grananje prema stanju upotrijebite blok Plug-in decision? s %4$s.</string>
+    <string name="automation_guide_tasker_broadcast">Bez dodatka: Task → System → Send Intent s radnjom %2$s, extra token:TOKEN, paketom %1$s, ciljem Broadcast Receiver. Zamijenite TOKEN vašim pristupnim tokenom.</string>
+    <string name="automation_guide_macrodroid_broadcast">Bez dodatka: Connectivity → Send Intent s ciljem Broadcast, radnjom %2$s, paketom %1$s, extra token = TOKEN. Zamijenite TOKEN vašim pristupnim tokenom.</string>
+    <string name="automation_guide_automate_broadcast">Bez dodatka: blok Broadcast send s paketom %1$s, radnjom %2$s, extras {\"token\": \"TOKEN\"}. Zamijenite TOKEN vašim pristupnim tokenom.</string>
+    <string name="automation_guide_token">Aplikacija za automatizaciju sprema pristupni token, uključujući i njegove sigurnosne kopije i dijeljene profile. Nakon novog tokena ponovno spremite svaku radnju KeepADB. Ako je KeepADB upravo instaliran ili prisilno zaustavljen, najprije ga jednom otvorite.</string>
+    <string name="automation_guide_network">Zaštita mreže i dalje vrijedi: automatizacija ne može zaobići vaše postavke Zaštite. Ako te postavke ne dopuštaju Wifi-ADB na trenutačnoj Wi-Fi mreži, primjerice na nepouzdanoj mreži ili otvorenom Wi-Fi-ju s automatskim isključivanjem, zahtjev ne uspijeva s rejected_network.</string>
+</resources>

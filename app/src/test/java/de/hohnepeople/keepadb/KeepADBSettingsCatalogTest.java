@@ -601,6 +601,7 @@ public class KeepADBSettingsCatalogTest {
         PART_OF.put("settings_home_shortcuts_restore", "home.shortcuts");
         PART_OF.put("settings_reset_key_delete", "connection.reset_key");
         PART_OF.put("settings_website_link", "help.about");
+        PART_OF.put("settings_automation_guide_access_link", "automation.guide");
         PART_OF.put("network_status_action", "protection.current_network");
         PART_OF.put("network_status_decide", "protection.current_network");
         PART_OF.put("network_networks_row", "protection.networks");
@@ -866,6 +867,12 @@ public class KeepADBSettingsCatalogTest {
     }
 
     /** #1442: in every language the local word for timer also finds the shortcut duration. */
+    @Test
+    public void theAutomationGuideIsFoundByItsHeading() {
+        assertTrue(search(language("en"), "App setup").contains("automation.guide"));
+        assertTrue(search(language("de"), "App-Anbindung").contains("automation.guide"));
+    }
+
     @Test
     public void everyEntryIsFoundByItsTitleInEveryLanguage() {
         configureEverything();

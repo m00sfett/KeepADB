@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_guide_title">앱 연결</string>
+    <string name="automation_guide_access_on">앱 액세스가 켜져 있습니다: 이 페이지의 “%1$s” 스위치.</string>
+    <string name="automation_guide_access_off">앱 액세스가 필요합니다: 이 페이지의 “%1$s” 스위치. 꺼져 있으므로 KeepADB는 다른 앱에 대해 아무 작업도 하지 않습니다.</string>
+    <string name="automation_guide_access_link">앱 액세스로 이동</string>
+    <string name="automation_guide_tasker">1. Task에서 Add action → Plugin → %1$s 순서로 탭하세요.\n2. 설정을 열고 예를 들어 “%2$s” 같은 항목을 선택한 다음 %3$s 버튼을 탭하세요. KeepADB가 액세스 토큰을 직접 추가합니다.\n3. 작업 시간 제한을 None보다 크게 설정하세요. 그렇지 않으면 Tasker가 결과 변수를 받지 못합니다.\n4. KeepADB 상태를 따르는 프로필에는 Add state → Plugin → %4$s 순서로 추가하세요.</string>
+    <string name="automation_guide_macrodroid">1. 매크로에 동작을 추가하고 Locale/Tasker 플러그인에서 %1$s 항목을 고르세요.\n2. 설정을 열고 예를 들어 “%2$s” 같은 항목을 선택한 다음 %3$s 버튼을 탭하세요. KeepADB가 액세스 토큰을 직접 추가합니다.\n3. MacroDroid에는 플러그인 조건이 없으므로 KeepADB는 동작으로만 사용할 수 있습니다.</string>
+    <string name="automation_guide_automate">1. 플로에 Locale/Tasker 플러그인 동작 블록을 추가하고 %1$s 항목을 고르세요.\n2. 설정을 열고 예를 들어 “%2$s” 같은 항목을 선택한 다음 %3$s 버튼을 탭하세요. KeepADB가 액세스 토큰을 직접 추가합니다.\n3. 상태에 따라 분기하려면 %4$s 조건과 함께 Plug-in decision? 블록을 사용하세요.</string>
+    <string name="automation_guide_tasker_broadcast">플러그인 없이: Task → System → Send Intent, 동작 %2$s, extra token:TOKEN, 패키지 %1$s, 대상 Broadcast Receiver. TOKEN을 액세스 토큰으로 바꾸세요.</string>
+    <string name="automation_guide_macrodroid_broadcast">플러그인 없이: Connectivity → Send Intent, 대상 Broadcast, 동작 %2$s, 패키지 %1$s, extra token = TOKEN. TOKEN을 액세스 토큰으로 바꾸세요.</string>
+    <string name="automation_guide_automate_broadcast">플러그인 없이: Broadcast send 블록, 패키지 %1$s, 동작 %2$s, extras {\"token\": \"TOKEN\"}. TOKEN을 액세스 토큰으로 바꾸세요.</string>
+    <string name="automation_guide_token">자동화 앱은 액세스 토큰을 백업과 공유 프로필에도 저장합니다. 새 토큰을 만든 뒤에는 KeepADB 동작을 각각 다시 저장하세요. KeepADB를 방금 설치했거나 강제 종료했다면 먼저 한 번 열어 주세요.</string>
+    <string name="automation_guide_network">네트워크 보호는 계속 적용됩니다. 자동화로 “보호” 설정을 우회할 수 없습니다. 현재 Wi-Fi에서 그 설정이 Wifi-ADB를 허용하지 않으면(예: 신뢰할 수 없는 네트워크나 자동으로 꺼지는 개방형 Wi-Fi), 요청은 rejected_network 오류로 실패합니다.</string>
+</resources>
