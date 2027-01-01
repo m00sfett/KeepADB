@@ -184,7 +184,7 @@ final class RegisterTransactions {
                 if (KeepADBRegisterClient.isCurrent(opGen)) {
                     KeepADBRegisterClient.endUpdateLocked();
                     WebhookReportPrefs.setWebhookLastReportStatus(
-                            context, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
+                            context, WebhookReportPrefs.WEBHOOK_STATUS_FAILED, targetUrl);
                     KeepADBRegisterClient.schedulePostRetryLocked(context, targetUrl, targetEndpoint,
                             opGen);
                     KeepADBWebhookAlert.onReportFailed(context);
@@ -251,8 +251,7 @@ final class RegisterTransactions {
                 if (KeepADBRegisterClient.isCurrent(opGen)) {
                     KeepADBRegisterClient.endUpdateLocked();
                     KeepADBRegisterClient.unavailableLocked().reset();
-                    WebhookReportPrefs.setWebhookReportSnapshot(context, null, null,
-                            WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED, true);
+                    WebhookReportPrefs.recordWithdrawal(context, urlToDelete);
                     RegisterStateNotifier.notifyChanged(context);
                 }
             }
@@ -266,7 +265,7 @@ final class RegisterTransactions {
                     KeepADBRegisterClient.endUpdateLocked();
                     KeepADBRegisterClient.unavailableLocked().recordFailure();
                     WebhookReportPrefs.setWebhookLastReportStatus(
-                            context, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
+                            context, WebhookReportPrefs.WEBHOOK_STATUS_FAILED, urlToDelete);
                     RegisterStateNotifier.notifyChanged(context);
                 }
             }

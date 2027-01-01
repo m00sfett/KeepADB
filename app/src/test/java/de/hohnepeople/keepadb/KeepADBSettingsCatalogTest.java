@@ -734,7 +734,7 @@ public class KeepADBSettingsCatalogTest {
             "register_webhook_dispatch_failed", "register_webhook_dispatched_endpoint",
             "register_webhook_dispatched_url", "register_webhook_failure_since",
             "register_webhook_last_endpoint", "register_webhook_last_reported",
-            "register_webhook_last_status", "register_webhook_last_success_at",
+            "register_webhook_last_status", "register_webhook_last_status_target", "register_webhook_last_success_at",
             "register_webhook_last_success_url", "register_webhook_last_url",
             "register_webhook_pending_cleanup", "register_webhook_pending_cleanup_retry_state",
             "reset_claim_owner", "reset_intent_before", "restart_on_pending_at",

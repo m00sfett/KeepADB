@@ -223,6 +223,24 @@ public class HomeWebhookTest {
     }
 
     @Test
+    public void changingTargetDoesNotCarryOverFailure() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, URL);
+        WebhookReportPrefs.setWebhookLastReportStatus(app, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
+        KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/new");
+        open();
+        assertStatus("Off · last reported: never");
+    }
+
+    @Test
+    public void changingTargetDoesNotCarryOverWithdrawal() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, URL);
+        WebhookReportPrefs.recordWithdrawal(app, URL);
+        KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/new");
+        open();
+        assertStatus("Off · last reported: never");
+    }
+
+    @Test
     public void draggingSwitchOffStopsSyncAndDraggingOnRequiresHttpConsent() {
         KeepADBPreferences.setRegisterWebhookUrl(app, "http://example.com/hook");
         KeepADBPreferences.setRegisterWebhookEnabled(app, true);

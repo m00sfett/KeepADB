@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
  * #1050: what the webhook client recorded about its reports, split out of {@link
  * KeepADBPreferences}: the #317 report snapshot (URL, endpoint, status, times), the #893 last
  * success, the #923 dispatch marker, the #868 failure episode and the fixed #866/#960 retry series.
- * Same preferences file, keys and values as before.
  */
 final class WebhookReportPrefs {
     static final String WEBHOOK_STATUS_NEVER = "never";
@@ -18,6 +17,7 @@ final class WebhookReportPrefs {
     private static final String KEY_WEBHOOK_LAST_ENDPOINT = "register_webhook_last_endpoint";
     private static final String KEY_WEBHOOK_LAST_URL = "register_webhook_last_url";
     private static final String KEY_WEBHOOK_LAST_STATUS = "register_webhook_last_status";
+    private static final String KEY_STATUS_TARGET = "register_webhook_last_status_target";
     /** #734: epoch-millis of the last SUCCESSFUL report only; never touched by failures or deregistration. */
     private static final String KEY_WEBHOOK_LAST_SUCCESS_AT = "register_webhook_last_success_at";
     /** #893 (Codex review): the URL that accepted the success at {@link #KEY_WEBHOOK_LAST_SUCCESS_AT}. */
@@ -130,13 +130,42 @@ final class WebhookReportPrefs {
     }
 
     static void setWebhookLastReportStatus(Context context, String status) {
+        setWebhookLastReportStatus(context, status, KeepADBPreferences.getRegisterWebhookUrl(context));
+    }
+
+    static void setWebhookLastReportStatus(Context context, String status, String target) {
         if (context == null) return;
-        SharedPreferences prefs = KeepADBPreferences.prefs(context);
-        if (isWebhookReportStatus(status)) {
-            prefs.edit().putString(KEY_WEBHOOK_LAST_STATUS, status).apply();
+        SharedPreferences.Editor editor = KeepADBPreferences.prefs(context).edit();
+        writeStatus(editor, status, target);
+        editor.apply();
+    }
+
+    private static void writeStatus(SharedPreferences.Editor editor, String status, String target) {
+        editor.putString(KEY_WEBHOOK_LAST_STATUS, isWebhookReportStatus(status) ? status : null);
+        // A failed request need not have registered anything. DELETE clears the registration.
+        // Keep only a fingerprint for these outcomes, never another copy of a secret URL.
+        if (WEBHOOK_STATUS_FAILED.equals(status) || WEBHOOK_STATUS_DEREGISTERED.equals(status)) {
+            editor.putString(KEY_STATUS_TARGET, targetFingerprint(target));
         } else {
-            prefs.edit().remove(KEY_WEBHOOK_LAST_STATUS).apply();
+            editor.remove(KEY_STATUS_TARGET);
         }
+    }
+
+    private static String targetFingerprint(String target) {
+        String url = WebhookUrlCodec.sanitize(target);
+        if (url == null || url.isEmpty()) return null;
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return android.util.Base64.encodeToString(digest, android.util.Base64.NO_WRAP);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    static boolean outcomeMatchesCurrentTarget(Context context) {
+        String owner = KeepADBPreferences.prefs(context).getString(KEY_STATUS_TARGET, null);
+        return owner != null && owner.equals(targetFingerprint(KeepADBPreferences.getRegisterWebhookUrl(context)));
     }
 
     private static boolean isWebhookReportStatus(String status) {
@@ -159,6 +188,15 @@ final class WebhookReportPrefs {
      */
     static void setWebhookReportSnapshot(Context context, String url, String endpoint, String status,
             boolean touchTimestamp) {
+        writeSnapshot(context, url, endpoint, status, touchTimestamp, url);
+    }
+
+    static void recordWithdrawal(Context context, String target) {
+        writeSnapshot(context, null, null, WEBHOOK_STATUS_DEREGISTERED, true, target);
+    }
+
+    private static void writeSnapshot(Context context, String url, String endpoint, String status,
+            boolean touchTimestamp, String target) {
         if (context == null) return;
         SharedPreferences prefs = KeepADBPreferences.prefs(context);
         SharedPreferences.Editor editor = prefs.edit();
@@ -178,11 +216,7 @@ final class WebhookReportPrefs {
             editor.putString(KEY_WEBHOOK_LAST_ENDPOINT, endpoint);
         }
         if (status != null) {
-            if (isWebhookReportStatus(status)) {
-                editor.putString(KEY_WEBHOOK_LAST_STATUS, status);
-            } else {
-                editor.remove(KEY_WEBHOOK_LAST_STATUS);
-            }
+            writeStatus(editor, status, target);
         }
         if (touchTimestamp) {
             long now = System.currentTimeMillis();

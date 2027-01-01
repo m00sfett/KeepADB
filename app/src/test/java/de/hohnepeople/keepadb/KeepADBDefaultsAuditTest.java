@@ -197,7 +197,7 @@ public class KeepADBDefaultsAuditTest {
     private static final Set<String> RECORD_KEYS = Collections.unmodifiableSet(new TreeSet<>(Arrays.asList(
             "setup_draft", "setup_shortcut_offer",
             "register_webhook_last_reported", "register_webhook_last_endpoint",
-            "register_webhook_last_url", "register_webhook_last_status",
+            "register_webhook_last_url", "register_webhook_last_status", "register_webhook_last_status_target",
             "register_webhook_last_success_at", "register_webhook_last_success_url",
             "register_webhook_pending_cleanup", "register_webhook_dispatched_url",
             "register_webhook_dispatched_endpoint", "register_webhook_dispatch_failed",

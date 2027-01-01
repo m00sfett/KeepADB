@@ -70,13 +70,16 @@ final class KeepADBWebhookStatusText {
     /** Home exposes the sync state and the last outcome without delivery details. */
     static String homeStatus(Context context, boolean enabled) {
         String reportStatus = WebhookReportPrefs.getWebhookLastReportStatus(context);
-        String last = WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS.equals(reportStatus)
-                ? formatTime(context, WebhookReportPrefs.getWebhookLastSuccessAt(context),
-                        DateFormat.SHORT, DateFormat.SHORT)
-                : lastReported(context, reportStatus, DateFormat.SHORT, DateFormat.SHORT);
-        if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(reportStatus)) {
-            return context.getString(R.string.home_webhook_withdrawn, context.getString(
-                    enabled ? R.string.onboarding_value_on : R.string.onboarding_value_off), last);
+        String last = context.getString(R.string.webhook_status_never);
+        if (WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS.equals(reportStatus)) {
+            last = formatTime(context, WebhookReportPrefs.getWebhookLastSuccessAt(context),
+                    DateFormat.SHORT, DateFormat.SHORT);
+        } else if (WebhookReportPrefs.outcomeMatchesCurrentTarget(context)) {
+            last = lastReported(context, reportStatus, DateFormat.SHORT, DateFormat.SHORT);
+            if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(reportStatus)) {
+                return context.getString(R.string.home_webhook_withdrawn, context.getString(
+                        enabled ? R.string.onboarding_value_on : R.string.onboarding_value_off), last);
+            }
         }
         return context.getString(enabled ? R.string.settings_webhook_header_status_on
                 : R.string.home_webhook_status_off, last);
