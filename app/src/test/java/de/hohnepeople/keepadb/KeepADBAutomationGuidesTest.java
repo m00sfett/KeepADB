@@ -7,10 +7,12 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -23,6 +25,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 import de.hohnepeople.keepadb.ui.KeepADBTabs;
 
@@ -162,6 +165,49 @@ public class KeepADBAutomationGuidesTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(KeepADBPreferences.isAutomationEnabled(context));
         assertEquals(token, KeepADBPreferences.getAutomationToken(context));
+    }
+
+    @Test
+    public void theAccessLineFollowsTheSwitchOnTheSamePage() {
+        SettingsActivity activity = open();
+        TextView access = (TextView) view(activity, "settings_automation_guide_access");
+        View toggle = view(activity, "settings_automation_toggle");
+        String name = activity.getString(R.string.settings_automation_toggle);
+        String off = activity.getString(R.string.automation_guide_access_off, name);
+        String on = activity.getString(R.string.automation_guide_access_on, name);
+        assertEquals(off, access.getText().toString());
+
+        toggle.performClick();
+        ShadowAlertDialog.getLatestAlertDialog()
+                .getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(on, access.getText().toString());
+
+        toggle.performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(off, access.getText().toString());
+    }
+
+    /** D-5 and T-3: the guide's texts follow the language and use the ink/muted tokens. */
+    @Test
+    public void guideTextsFollowTheLanguageAndUseSemanticColors() {
+        SettingsActivity activity = open();
+        ViewGroup guide = (ViewGroup) view(activity, "settings_automation_guide");
+        View title = view(activity, "settings_automation_guide_title");
+        View steps = view(activity, "settings_automation_guide_steps");
+        int texts = 0;
+        for (int i = 0; i < guide.getChildCount(); i++) {
+            View child = guide.getChildAt(i);
+            if (!(child instanceof TextView) || child instanceof Button) continue;
+            texts++;
+            assertEquals("child " + i, View.TEXT_DIRECTION_LOCALE, child.getTextDirection());
+            assertEquals("child " + i, activity.getColor(child == title || child == steps
+                            ? R.color.ui_ink : R.color.ui_mut),
+                    ((TextView) child).getCurrentTextColor());
+        }
+        assertEquals(6, texts);
+        assertEquals(View.TEXT_DIRECTION_LOCALE,
+                view(activity, "settings_automation_guide_access_link").getTextDirection());
     }
 
     @Test

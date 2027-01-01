@@ -12,8 +12,8 @@ final class SettingsAutomationPage extends SettingsPage {
 
     SettingsAutomationPage(SettingsActivity activity, ViewGroup container) {
         super(activity, container, R.layout.view_settings_automation);
-        section = new KeepADBAutomationSection(activity, activity::openWebLink);
         guides = new KeepADBAutomationGuides(activity);
+        section = new KeepADBAutomationSection(activity, activity::openWebLink, guides::refresh);
         guides.refresh();
     }
 

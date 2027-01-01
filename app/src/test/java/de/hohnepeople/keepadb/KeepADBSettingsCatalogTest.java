@@ -866,6 +866,12 @@ public class KeepADBSettingsCatalogTest {
 
     /** #1442: in every language the local word for timer also finds the shortcut duration. */
     @Test
+    public void theAutomationGuideIsFoundByItsHeading() {
+        assertTrue(search(language("en"), "App setup").contains("automation.guide"));
+        assertTrue(search(language("de"), "App-Anbindung").contains("automation.guide"));
+    }
+
+    @Test
     public void everyEntryIsFoundByItsTitleInEveryLanguage() {
         configureEverything();
         for (Context localized : languages()) {

@@ -38,7 +38,8 @@
                 android:layout_marginTop="0dp"
                 android:fontFamily="sans-serif"
                 android:text="@string/automation_guide_title"
-                android:textColor="@color/text_yellow"
+                android:textColor="@color/ui_ink"
+                android:textDirection="locale"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -53,7 +54,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif"
-                android:textColor="@color/night_muted"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
                 android:textSize="14sp" />
 
             <Button
@@ -63,7 +65,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:minHeight="48dp"
-                android:text="@string/automation_guide_access_link" />
+                android:text="@string/automation_guide_access_link"
+                android:textDirection="locale" />
 
             <TextView
                 android:id="@+id/settings_automation_guide_steps"
@@ -71,7 +74,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif"
-                android:textColor="@color/text_yellow"
+                android:textColor="@color/ui_ink"
+                android:textDirection="locale"
                 android:textSize="14sp" />
 
             <TextView
@@ -80,25 +84,30 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif"
-                android:textColor="@color/night_muted"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/settings_automation_guide_token"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif"
                 android:text="@string/automation_guide_token"
-                android:textColor="@color/night_muted"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/settings_automation_guide_network"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif"
                 android:text="@string/automation_guide_network"
-                android:textColor="@color/night_muted"
+                android:textColor="@color/ui_mut"
+                android:textDirection="locale"
                 android:textSize="14sp" />
 
             <Button
