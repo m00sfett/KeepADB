@@ -207,11 +207,8 @@ final class KeepADBWarningState {
                 }
                 Set<Reason> acknowledged = decode(state.optString(key + "_dismissed"), card, false);
                 acknowledged.retainAll(current);
-                if (card == Card.FORCE && !episode.equals(state.optString("force_dismissed_episode"))) {
-                    acknowledged.clear();
-                }
-                // #1069: the port may still be open; this card stays until the condition clears.
-                if (card == Card.FIXED_PORT) acknowledged.clear();
+                // #1466: 1.18.0 could still store one for the missing grant and Force mode.
+                if (!dismissible(card)) acknowledged.clear();
                 put(state, key + "_observed", signature(current));
                 put(state, key + "_dismissed", signature(acknowledged));
                 Set<Reason> eligible = EnumSet.copyOf(current);
@@ -229,8 +226,6 @@ final class KeepADBWarningState {
             } else if (active.contains(Reason.NETWORK_IDENTITY_UNAVAILABLE)) {
                 visible.remove(Card.LIMITED);
             }
-            int count = 0;
-            for (Card card : Card.values()) if (visible.contains(card) && ++count > 3) visible.remove(card);
             return new Snapshot(active, muted, visible, episode, reasonEpisodes);
         }
     }
@@ -242,21 +237,18 @@ final class KeepADBWarningState {
             Set<Reason> acknowledged = shown.reasons(card);
             acknowledged.retainAll(current.active);
             acknowledged.removeIf(reason -> !sameEpisode(shown, current, reason));
-            if (card == Card.FORCE && !shown.forceEpisode.equals(current.forceEpisode)) return false;
             put(state, card.name() + "_dismissed", signature(acknowledged));
-            if (card == Card.FORCE) put(state, "force_dismissed_episode", shown.forceEpisode);
             return save(prefs(context), state);
         }
     }
-    /** #1069: every card but the failed fixed-port teardown, which shows while the port may be open. */
+    /** #1069, #1466: a missing grant, Force mode and a port that may be open show until resolved. */
     static boolean dismissible(Card card) {
-        return card != Card.FIXED_PORT;
+        return card != Card.SYSTEM && card != Card.FORCE && card != Card.FIXED_PORT;
     }
 
     static boolean undo(Context context, Card card, Snapshot shown) {
         synchronized (LOCK) {
             Snapshot current = observe(context);
-            if (card == Card.FORCE && !shown.forceEpisode.equals(current.forceEpisode)) return false;
             JSONObject state = read(prefs(context));
             Set<Reason> acknowledged = decode(state.optString(card.name() + "_dismissed"), card, false);
             for (Reason reason : shown.reasons(card)) {
@@ -288,8 +280,7 @@ final class KeepADBWarningState {
             // The row may have waited for window focus. Episode tokens outlive the reason.
             news.retainAll(decode(state.optString(card.name() + "_observed"), card, false));
             news.removeAll(decode(state.optString("muted"), card, true));
-            if (dismissible(card) && (card != Card.FORCE
-                    || shown.forceEpisode.equals(state.optString("force_dismissed_episode")))) {
+            if (dismissible(card)) {
                 news.removeAll(decode(state.optString(card.name() + "_dismissed"), card, false));
             }
             news.removeIf(reason -> {

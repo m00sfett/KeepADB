@@ -15,6 +15,12 @@ again. A later return is unacknowledged. Mutes are independent and persist while
 removes only mutes and acknowledgements for those reasons. System and Force reasons are rejected at
 both mute boundaries.
 
+A missing grant, Force mode and a fixed port that failed to close can be neither muted nor
+dismissed (#1466). Versions up to 1.18.0 could store a dismissal for the first two; `observe()`
+clears it, and `force_dismissed_episode` is no longer read. Home shows every visible card;
+`HomeWarningSelection` orders them, and "all Wi-Fi networks" lifts the "less secure" card to the
+place behind Force mode.
+
 For each reason, an additive `reason_episode_<id>` token records its observed display episode.
 When it goes away and returns, the token changes. X, Undo, and mute feedback compare the displayed
 token with the current one; matching reason IDs alone is not enough. Feedback retains its tokens

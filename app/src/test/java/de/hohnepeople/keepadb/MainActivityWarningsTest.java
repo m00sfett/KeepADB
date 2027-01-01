@@ -389,7 +389,7 @@ public class MainActivityWarningsTest {
     // ---- At most three -----------------------------------------------------------------------------
 
     @Test
-    public void withEveryConditionTrueThereAreNeverMoreThanThreeCards() {
+    public void aMissingGrantSilencesOnlyWhatDependsOnIt() {
         shadowOf((Application) context).denyPermissions(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS,
                 android.Manifest.permission.POST_NOTIFICATIONS,

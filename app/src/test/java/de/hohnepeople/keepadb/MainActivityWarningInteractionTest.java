@@ -242,14 +242,12 @@ public class MainActivityWarningInteractionTest {
         }
     }
 
-    @Test public void forceXDoesNotEndModeAndSettingsEndPathRemainsAccessible() {
+    @Test public void forceCannotBeHiddenAndItsSettingsPathRemainsAccessible() {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         MainActivity activity = open().get();
-        close(activity, R.id.force_warning_panel);
-        assertFalse(visible(activity, R.id.force_warning_panel));
-        assertTrue(KeepADBForceMode.isActive(context));
+        activity.findViewById(R.id.force_warning_panel).findViewById(R.id.warning_row).performClick();
+        assertNull(findButton(activity.findViewById(R.id.force_warning_panel), "Hide"));
         assertTrue(visible(activity, R.id.btn_security_warnings));
-        assertFalse(visible(activity, R.id.warning_mute));
         activity.findViewById(R.id.btn_security_warnings).performClick();
         Intent listIntent = shadowOf(activity).getNextStartedActivity();
         assertEquals(WarningsActivity.class.getName(), listIntent.getComponent().getClassName());
@@ -318,7 +316,7 @@ public class MainActivityWarningInteractionTest {
         assertFalse("destroying the activity dismisses the dialog", dialog.isShowing());
         assertNull(activity.getActiveWarningMuteDialog());
     }
-    @Test public void headerCountAndListContainEverySecurityReasonDespiteCardLimit() {
+    @Test public void headerCountAndListContainEverySecurityReason() {
         shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
         // Enable the warning without triggering register traffic from an activity resume.
@@ -338,9 +336,43 @@ public class MainActivityWarningInteractionTest {
                 list.getString(R.string.home_warning_action_review)));
         assertNull(findButton((ViewGroup) list.findViewById(android.R.id.content),
                 list.getString(R.string.force_action_end)));
-        // Close the higher priority card: the triangle's reason set is independent of dismissal.
-        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.SYSTEM, snapshot));
+        // The triangle's reason set is independent of dismissal.
+        assertTrue(KeepADBWarningState.dismiss(context, KeepADBWarningState.Card.LESS_SECURE, snapshot));
         assertEquals(4, KeepADBWarningState.observe(context).security().size());
+    }
+    /** #1466 (W-1): the screen follows the order, also when "all Wi-Fi networks" comes and goes. */
+    @Test public void everyWarningIsOnTheScreenInItsOrder() {
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE))
+                .setIgnoringBatteryOptimizations(context.getPackageName(), false);
+        KeepADBPreferences.setRegisterWebhookUrl(context, "http://localhost/register/test");
+        KeepADBPreferences.setRegisterWebhookEnabled(context, true);
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        ActivityController<MainActivity> controller = open();
+        java.util.List<Integer> ordinary = java.util.List.of(R.id.force_warning_panel,
+                R.id.warning_fixed_port, R.id.warning_less_secure, R.id.warning_limited);
+        assertEquals(ordinary, visibleWarnings(controller.get()));
+
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        controller.pause().resume();
+        assertEquals(java.util.List.of(R.id.force_warning_panel, R.id.warning_less_secure,
+                R.id.warning_fixed_port, R.id.warning_limited), visibleWarnings(controller.get()));
+
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        controller.pause().resume();
+        assertEquals(ordinary, visibleWarnings(controller.get()));
+    }
+    private static java.util.List<Integer> visibleWarnings(MainActivity activity) {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        View feedback = activity.findViewById(R.id.warning_feedback);
+        ViewGroup parent = (ViewGroup) feedback.getParent();
+        for (int i = 0; i < parent.indexOfChild(feedback); i++) {
+            if (parent.getChildAt(i).getVisibility() == View.VISIBLE) ids.add(parent.getChildAt(i).getId());
+        }
+        return ids;
     }
     @Test public void operationalWarningsHaveNoTriangleAndMuteControlsHaveEightReasons() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);

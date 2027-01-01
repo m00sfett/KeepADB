@@ -19,8 +19,8 @@ import android.content.Intent;
  *       card and is not counted here).</li>
  *   <li><b>W4</b> Keep-Alive is on, but the network cannot be read, so nothing switches on by
  *       itself.</li>
- *   <li><b>W5</b> Keep-Alive is on and a permission it needs for reliable work is missing. W4 and
- *       W5 share one slot (W4 wins), so there are never more than three cards at once.</li>
+ *   <li><b>W5</b> Keep-Alive is on and a permission it needs for reliable work is missing. W4
+ *       silences W5.</li>
  * </ul>
  *
  * <p>Pure reads. Display acknowledgments and mutes live in KeepADBWarningState.

@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
@@ -197,6 +198,7 @@ final class HomeWarningsController {
         for (HomeWarningSelection.Item item : HomeWarningSelection.of(activity, warningSnapshot)) {
             bind(cards.get(item.card), item);
         }
+        placeLessSecure();
         int count = warningSnapshot.security().size();
         triangle.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
         triangle.setContentDescription(activity.getResources().getQuantityString(R.plurals.warnings_count, count, count));
@@ -206,6 +208,17 @@ final class HomeWarningsController {
             View target = count == 0 ? activity.findViewById(R.id.btn_open_settings) : triangle;
             target.post(() -> focus(target));
         }
+    }
+
+    /** #1466: the one card whose place depends on its reasons; TalkBack follows the view order. */
+    private void placeLessSecure() {
+        View card = cards.get(KeepADBWarningState.Card.LESS_SECURE);
+        View next = cards.get(HomeWarningSelection.allWifi(warningSnapshot)
+                ? KeepADBWarningState.Card.FIXED_PORT : KeepADBWarningState.Card.LIMITED);
+        ViewGroup parent = (ViewGroup) card.getParent();
+        if (parent.indexOfChild(card) == parent.indexOfChild(next) - 1) return;
+        parent.removeView(card);
+        parent.addView(card, parent.indexOfChild(next));
     }
 
     private void bindDismiss(View card, KeepADBWarningState.Card kind, int title) {

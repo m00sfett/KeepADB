@@ -35,11 +35,28 @@ final class HomeWarningSelection {
 
     private HomeWarningSelection() {}
 
-    /** The visible warnings of {@code snapshot}, in the order of Home. */
+    /** The visible warnings of {@code snapshot}, in the order of Home (W-1). */
     static List<Item> of(Context context, KeepADBWarningState.Snapshot snapshot) {
         List<Item> items = new ArrayList<>();
-        for (KeepADBWarningState.Card card : snapshot.visible) items.add(item(context, snapshot, card));
+        add(items, context, snapshot, KeepADBWarningState.Card.SYSTEM);
+        add(items, context, snapshot, KeepADBWarningState.Card.FORCE);
+        if (allWifi(snapshot)) add(items, context, snapshot, KeepADBWarningState.Card.LESS_SECURE);
+        add(items, context, snapshot, KeepADBWarningState.Card.FIXED_PORT);
+        add(items, context, snapshot, KeepADBWarningState.Card.PAUSED);
+        if (!allWifi(snapshot)) add(items, context, snapshot, KeepADBWarningState.Card.LESS_SECURE);
+        add(items, context, snapshot, KeepADBWarningState.Card.LIMITED);
         return items;
+    }
+
+    /** "All Wi-Fi" weighs as much as Force mode and lifts the card that collects it. */
+    static boolean allWifi(KeepADBWarningState.Snapshot snapshot) {
+        return snapshot.reasons(KeepADBWarningState.Card.LESS_SECURE)
+                .contains(KeepADBWarningState.Reason.PROTECTION_ALL_WIFI);
+    }
+
+    private static void add(List<Item> items, Context context, KeepADBWarningState.Snapshot snapshot,
+            KeepADBWarningState.Card card) {
+        if (snapshot.visible.contains(card)) items.add(item(context, snapshot, card));
     }
 
     private static Item item(Context context, KeepADBWarningState.Snapshot snapshot,

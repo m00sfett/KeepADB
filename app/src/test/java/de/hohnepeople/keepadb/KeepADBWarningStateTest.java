@@ -213,8 +213,6 @@ public class KeepADBWarningStateTest {
                         KeepADBForceTestSupport.DAY, clock.wall, clock.elapsed, clock.boot))).commit();
         assertTrue(shown(KeepADBWarningState.Card.FORCE));
         String token = snapshot().forceEpisode;
-        dismiss(KeepADBWarningState.Card.FORCE);
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
         assertEquals(token, snapshot().forceEpisode);
         prefs().edit().putString(KeepADBWarningState.KEY, "{\"schema\":2}").commit();
         assertTrue(shown(KeepADBWarningState.Card.FORCE));
@@ -265,48 +263,76 @@ public class KeepADBWarningStateTest {
         assertFalse(KeepADBWarningState.dismiss(failedContext, KeepADBWarningState.Card.LESS_SECURE, snapshot()));
         assertTrue(shown(KeepADBWarningState.Card.LESS_SECURE));
     }
-    @Test public void forceCloseDoesNotChangeStateAndNewActivationCannotReuseIt() {
+    /** #1466 (O-1): a missing grant, Force mode and a port that failed to close stay until resolved. */
+    @Test public void criticalCardsCannotBeDismissed() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
-        String before = prefs().getString(KeepADBForceMode.KEY_STATE, "");
+        prefs().edit().putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        java.util.Set<KeepADBWarningState.Card> critical = java.util.EnumSet.of(KeepADBWarningState.Card.SYSTEM,
+                KeepADBWarningState.Card.FORCE, KeepADBWarningState.Card.FIXED_PORT);
+        for (KeepADBWarningState.Card card : KeepADBWarningState.Card.values()) {
+            assertEquals(card.name(), !critical.contains(card), KeepADBWarningState.dismissible(card));
+        }
+        for (KeepADBWarningState.Card card : critical) {
+            assertFalse(card.name(), KeepADBWarningState.dismiss(context, card, snapshot()));
+            assertTrue(card.name(), shown(card));
+        }
+    }
+    /** #1466: 1.18.0 could close these two; what it stored must not hide them after the update. */
+    @Test public void aDismissalStoredBy118NoLongerHidesACriticalWarning() throws Exception {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        String episode = snapshot().forceEpisode;
+        prefs().edit().putString(KeepADBWarningState.KEY, stored()
+                .put("SYSTEM_dismissed", "system_permission").put("FORCE_dismissed", "force_mode")
+                .put("force_dismissed_episode", episode).toString()).commit();
+
+        KeepADBWarningState.Snapshot updated = snapshot();
+        assertTrue(updated.visible.containsAll(java.util.EnumSet.of(
+                KeepADBWarningState.Card.SYSTEM, KeepADBWarningState.Card.FORCE)));
+        assertEquals("and both are spoken", 1, KeepADBWarningState.claimAnnouncement(
+                context, KeepADBWarningState.Card.FORCE, updated).size());
+        assertEquals("", stored().getString("SYSTEM_dismissed"));
+        assertEquals("", stored().getString("FORCE_dismissed"));
+        assertEquals("the same Force session", episode, updated.forceEpisode);
+
+        shadowOf((Application) context).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.endNow(context));
+        assertTrue("gone once resolved", snapshot().visible.isEmpty());
+    }
+    @Test public void everyNewForceActivationIsANewEpisode() {
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         String token = snapshot().forceEpisode;
-        dismiss(KeepADBWarningState.Card.FORCE);
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
-        assertEquals(before, prefs().getString(KeepADBForceMode.KEY_STATE, ""));
-        assertTrue(KeepADBForceMode.isActive(context));
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         assertNotEquals(token, snapshot().forceEpisode);
         assertTrue(shown(KeepADBWarningState.Card.FORCE));
     }
-    @Test public void forceRebootAndClockRebasePreserveEpisodeAndDismissal() {
+    @Test public void forceRebootAndClockRebasePreserveEpisode() {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOURS_24, false));
-        dismiss(KeepADBWarningState.Card.FORCE);
         String episode = snapshot().forceEpisode;
         clock.reboot(60_000, 1_000);
         KeepADBForceMode.finishIfExpired(context);
         assertEquals(episode, snapshot().forceEpisode);
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
         clock.advance(60_000);
         clock.setWallClock(clock.wall - 30_000);
         KeepADBForceMode.finishIfExpired(context);
         assertEquals(episode, snapshot().forceEpisode);
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
+        assertTrue(shown(KeepADBWarningState.Card.FORCE));
         clock.advance(2 * KeepADBForceTestSupport.DAY);
         KeepADBForceMode.finishIfExpired(context);
         assertFalse(snapshot().active.contains(KeepADBWarningState.Reason.FORCE_MODE));
     }
-    @Test public void unknownLegacyForceWriteInvalidatesOnceAndNormalUpgradePreserves() {
+    @Test public void unknownLegacyForceWriteStartsExactlyOneNewEpisode() {
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
-        dismiss(KeepADBWarningState.Card.FORCE);
         String episode = snapshot().forceEpisode;
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
         prefs().edit().putString(KeepADBForceMode.KEY_STATE, KeepADBForceMode.encode(
                 new KeepADBForceMode.State(KeepADBForceMode.Span.HOURS_24,
                         KeepADBForceTestSupport.DAY, clock.wall, clock.elapsed, clock.boot))).commit();
         assertTrue(shown(KeepADBWarningState.Card.FORCE));
-        assertNotEquals(episode, snapshot().forceEpisode);
-        dismiss(KeepADBWarningState.Card.FORCE);
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
-        assertFalse(shown(KeepADBWarningState.Card.FORCE));
+        String renewed = snapshot().forceEpisode;
+        assertNotEquals(episode, renewed);
+        assertEquals(renewed, snapshot().forceEpisode);
     }
     @Test public void suppressionIsNotRecoveryOfTheUnderlyingCause() {
         KeepADBPreferences.setKeepAliveEnabled(context, true);
@@ -413,13 +439,12 @@ public class KeepADBWarningStateTest {
         assertTrue(KeepADBWarningState.undo(context, card, queued));
         assertEquals(1, claim(snapshot()).size());
     }
-    @Test public void aQueuedForceAnnouncementRespectsDismissalAndReactivation() {
+    @Test public void aQueuedForceAnnouncementRespectsReactivation() {
         KeepADBWarningState.Card card = KeepADBWarningState.Card.FORCE;
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
         KeepADBWarningState.Snapshot queued = snapshot();
-        dismiss(card);
-        assertTrue(KeepADBWarningState.claimAnnouncement(context, card, queued).isEmpty());
         assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        assertTrue(KeepADBWarningState.claimAnnouncement(context, card, queued).isEmpty());
         assertEquals(1, KeepADBWarningState.claimAnnouncement(context, card, snapshot()).size());
     }
     @Test public void forceExpiryCancelsQueuedSpeechBeforeTheNextObservation() {
