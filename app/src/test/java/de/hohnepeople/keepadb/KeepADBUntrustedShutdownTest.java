@@ -563,19 +563,148 @@ public class KeepADBUntrustedShutdownTest {
         assertNull(KeepADBSessionEnd.get(context));
     }
 
-    /** #1458: an off stage that did not take effect must not be reported as "turned off". */
+    /** #1458 review: an off stage without effect is made up for at once, not by the heartbeat. */
     @Test
-    public void aProtectedPulseWhoseOffDidNotTakeEffectClaimsNothing() {
+    public void aProtectedPulseWhoseOffDidNotTakeEffectIsShutDownAtOnce() {
         gateway.setWriteTakesEffect(false);
 
         pulseOnAndroid17(() -> {
-            connectTo("Cafe", CAFE);
+            moveTo("Cafe", CAFE);
+            gateway.setWriteTakesEffect(true);
+        });
+
+        assertEquals("the pulse's off, then the shutdown's", Arrays.asList(false, false), gateway.writes);
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(context.getString(R.string.untrusted_shutdown_off_title),
+                posted().extras.getString(Notification.EXTRA_TITLE));
+        assertEquals(KeepADBSessionEnd.Reason.NETWORK_PROTECTION, KeepADBSessionEnd.get(context));
+    }
+
+    @Test
+    public void aProtectedPulseThatCannotSwitchOffReportsTheFailure() {
+        gateway.setWriteTakesEffect(false);
+
+        pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+
+        assertEquals(Arrays.asList(false, false), gateway.writes);
+        assertEquals(context.getString(R.string.untrusted_shutdown_failed_title),
+                posted().extras.getString(Notification.EXTRA_TITLE));
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    @Test
+    public void aProtectedPulseWhoseOffDidNotTakeEffectClaimsNothingWithoutAShutdownRule() {
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, false);
+        gateway.setWriteTakesEffect(false);
+
+        pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNull(posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458 review: the decision that stops the pulse is the one that is reported. */
+    @Test
+    public void theReportedReasonIsTheDecisionThatStoppedThePulse() {
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, false);
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+        int[] reads = {0};
+        try {
+            pulseOnAndroid17(() -> {
+                moveTo("Home", HOME);
+                KeepADBOpenNetwork.setProbeForTesting(new KeepADBOpenNetwork.Probe() {
+                    @Override
+                    public Integer securityTier(Context context) {
+                        return null;
+                    }
+
+                    @Override
+                    public boolean captivePortal(Context context) {
+                        return reads[0]++ == 0; // signed in right after the first look
+                    }
+                });
+            });
+        } finally {
+            KeepADBOpenNetwork.setProbeForTesting(null);
+        }
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertEquals(context.getString(R.string.open_network_off_text),
+                posted().extras.getString(Notification.EXTRA_TEXT));
+        assertEquals(KeepADBSessionEnd.Reason.NETWORK_PROTECTION, KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458 review: without Keep-Alive no shutdown rule runs, so none is named. */
+    @Test
+    public void aProtectedPulseNamesNoRuleOnceKeepAliveIsOff() {
+        pulseOnAndroid17(() -> {
+            moveTo("Cafe", CAFE);
+            KeepADBPreferences.setKeepAliveEnabled(context, false);
+        });
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNull(posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458 review: a manual session is exempt from the rule, so the rule is not the reason. */
+    @Test
+    public void aProtectedPulseNamesNoRuleForAManuallyExemptSession() {
+        KeepADBPreferences.setUntrustedShutdownManualBssid(context, HOME, 0L);
+
+        pulseOnAndroid17(() -> {
+            KeepADBNetworkBlocklist.blockBssid(context, HOME);
             KeepADB.noteNetworkChanged();
         });
 
         assertEquals(Collections.singletonList(false), gateway.writes);
         assertNull(posted());
         assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458 review: a manual "on" right after the pulse was stopped makes its notice stale. */
+    @Test
+    public void aNewerManualOnSuppressesTheNoticeOfTheProtectedPulse() {
+        runOnceOnSurfaceRefresh(() -> KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+
+        KeepADBFakeScheduler pulseScheduler = pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+        pulseScheduler.advanceBy(KeepADB.MANUAL_REENABLE_GAP_MS);
+
+        assertEquals(Arrays.asList(false, true), gateway.writes);
+        assertTrue(gateway.isEnabled(context));
+        assertNull(posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** The same for an "on" from Android's settings, which is no KeepADB intent. */
+    @Test
+    public void anOnFromAndroidSettingsSuppressesTheNoticeOfTheProtectedPulse() {
+        runOnceOnSurfaceRefresh(() -> {
+            KeepADBPreferences.setKeepAliveEnabled(context, false); // no shutdown of its own
+            gateway.setEnabledByUser(true);
+        });
+
+        pulseOnAndroid17(() -> moveTo("Cafe", CAFE));
+
+        assertTrue(gateway.isEnabled(context));
+        assertNull(posted());
+    }
+
+    /** The pulse refreshes the surfaces when it is stopped, before its notice. */
+    private void runOnceOnSurfaceRefresh(Runnable action) {
+        boolean[] done = {false};
+        KeepADB.setSurfaceRefresherForTesting(app -> {
+            if (done[0]) return;
+            done[0] = true;
+            action.run();
+        });
+    }
+
+    /** The network changed, but no callback has evaluated the shutdown yet. */
+    private void moveTo(String ssid, String bssid) {
+        connectTo(ssid, bssid);
+        KeepADB.noteNetworkChanged();
     }
 
     /** #1458: after the protected pulse, a trusted network brings Wifi-ADB back as usual. */
@@ -644,8 +773,7 @@ public class KeepADBUntrustedShutdownTest {
 
     /** What the Keep-Alive service does on a network callback. */
     private void roamTo(String ssid, String bssid) {
-        connectTo(ssid, bssid);
-        KeepADB.noteNetworkChanged();
+        moveTo(ssid, bssid);
         KeepADBUntrustedShutdown.evaluate(context, "roam");
     }
 

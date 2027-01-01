@@ -1,6 +1,7 @@
 package de.hohnepeople.keepadb;
 
 import android.content.Context;
+import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 
@@ -59,6 +60,26 @@ final class KeepADBNetworkIdentity {
         } catch (Exception ignored) {
         }
         return new KeepADBNetworkIdentity(null, null);
+    }
+
+    /**
+     * #1458: whether the phone is on, or joining, a Wi-Fi access point, as {@link WifiManager} knows
+     * it ahead of the network callbacks. Without location access the names and the network id are
+     * masked, the supplicant state is not. The masked BSSID itself is no evidence: Android reports it
+     * without a Wi-Fi as well.
+     */
+    static boolean isAssociated(Context context) {
+        try {
+            WifiManager wm = context.getApplicationContext().getSystemService(WifiManager.class);
+            WifiInfo info = wm == null ? null : wm.getConnectionInfo();
+            if (info == null) return false;
+            KeepADBNetworkIdentity identity = from(info);
+            String ssid = identity.displaySsid();
+            return info.getSupplicantState() == SupplicantState.COMPLETED || info.getNetworkId() != -1
+                    || identity.isKnown() || (ssid != null && !ssid.isEmpty());
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     boolean isKnown() {

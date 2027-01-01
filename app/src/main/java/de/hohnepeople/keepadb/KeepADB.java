@@ -1228,7 +1228,7 @@ final class KeepADB {
         final boolean rejected;
         /** The value read back right after the write. */
         final boolean actual;
-        /** #1458: the notice of the network protection that kept the pulse off, or null. */
+        /** #1458: what the network protection that kept the pulse off has to say, or null. */
         final Runnable notice;
 
         private PulseStage(boolean cancelled, boolean securityException, boolean rejected,
@@ -1281,9 +1281,9 @@ final class KeepADB {
                 }
                 // #1458: never in a network that allows no automatic "on", not even until the
                 // shutdown gets to it. Keep-Alive switches on again in the next trusted network.
-                if (KeepADBUntrustedShutdown.forbidsPulseRestore(appContext)) {
+                Runnable notice = KeepADBUntrustedShutdown.keepPulseOff(appContext);
+                if (notice != null) {
                     logPulseCancelled(appContext, pulseToken, stage, "network_not_allowed");
-                    Runnable notice = KeepADBUntrustedShutdown.onPulseKeptOff(appContext);
                     surfaces.refreshAll(appContext);
                     return new PulseStage(true, false, false, false, notice);
                 }
@@ -1388,7 +1388,12 @@ final class KeepADB {
 
                     PulseStage enable = runPulseStage(appContext, pulseToken, guard, true);
                     if (enable.cancelled) {
-                        if (enable.notice != null) enable.notice.run(); // Outside the lock.
+                        // Outside the lock, and only while nothing newer took over.
+                        if (enable.notice != null && isPulseOffCurrent(appContext, pulseToken)) {
+                            enable.notice.run();
+                        }
+                        // #1458: an off stage without effect left "on" standing.
+                        endPulseAndJudgeNetwork(appContext, pulseToken);
                         return;
                     }
                     boolean enableRejected = enable.rejected;
@@ -1409,10 +1414,8 @@ final class KeepADB {
                                     + " writeAccepted=" + !enableRejected);
                     surfaces.refreshAll(appContext);
                     // #1197: a shutdown evaluated during the pause saw "off" and skipped; the network
-                    // may have changed since the check before the write, so judge it again -- on the main
-                    // looper, in order with the service's network callbacks that also evaluate.
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(
-                            () -> KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse"));
+                    // may have changed since the check before the write, so judge it again.
+                    endPulseAndJudgeNetwork(appContext, pulseToken);
                 } finally {
                     clearActivePulseToken(pulseToken);
                 }
@@ -1421,6 +1424,22 @@ final class KeepADB {
             clearActivePulseToken(pulseToken);
             throw e;
         }
+    }
+
+    /** #1458: the off of this pulse still holds: no newer intent and nothing switched on since. */
+    private static synchronized boolean isPulseOffCurrent(Context appContext, long pulseToken) {
+        return state.isCurrentIntent(pulseToken)
+                && Boolean.FALSE.equals(isEnabledOrNull(appContext, "endpoint"));
+    }
+
+    /**
+     * Has the shutdown rules judge what the pulse left: on the main looper, in order with the
+     * service's network callbacks that also evaluate, and after the pulse no longer counts as active.
+     */
+    private static void endPulseAndJudgeNetwork(Context appContext, long pulseToken) {
+        clearActivePulseToken(pulseToken);
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                () -> KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse"));
     }
 
     private static synchronized void clearActivePulseToken(long pulseToken) {

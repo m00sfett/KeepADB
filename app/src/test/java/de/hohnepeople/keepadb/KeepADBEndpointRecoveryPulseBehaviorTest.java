@@ -7,6 +7,11 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.wifi.SupplicantState;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,6 +28,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowNetwork;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowWifiInfo;
 
 /**
  * End-to-end behavior coverage for the endpoint-owned recovery guard (#347). #596 added the
@@ -32,6 +40,10 @@ import org.robolectric.shadows.ShadowLooper;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class KeepADBEndpointRecoveryPulseBehaviorTest {
+
+    private static final String HOME = "aa:bb:cc:00:00:01";
+    private static final String CAFE = "aa:bb:cc:00:00:02";
+    private static final String OFFICE = "aa:bb:cc:00:00:03";
 
     @Rule
     public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();
@@ -343,6 +355,86 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         } finally {
             KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
         }
+    }
+
+    /**
+     * #1458 review: in a handover {@code onLost} of the old Wi-Fi comes first, and the tracker knows
+     * no Wi-Fi until the new one reports its capabilities, while {@link WifiManager} already names
+     * it. That gap is no lost Wi-Fi.
+     */
+    @Test
+    public void onAndroid17AHandoverToAnUntrustedWifiStaysOffBeforeItsCallback() {
+        List<Boolean> writes = handoverPulseWrites(wifiInfo("Cafe", CAFE, 7, SupplicantState.COMPLETED));
+
+        assertEquals(Collections.singletonList(false), writes);
+
+        // The pending callback arrives: still off, also with the shutdown setting off.
+        deliverWifi(ShadowNetwork.newInstance(101));
+        KeepADBUntrustedShutdown.evaluate(context, "network_callback");
+        ShadowLooper.idleMainLooper();
+        assertFalse(KeepADB.isEnabled(context));
+    }
+
+    /** Without location access Android masks the names and the network id, not the association. */
+    @Test
+    public void onAndroid17AHandoverToAMaskedWifiStaysOffBeforeItsCallback() {
+        assertEquals(Collections.singletonList(false), handoverPulseWrites(wifiInfo(
+                null, KeepADBNetworkIdentity.REDACTED_BSSID, -1,
+                SupplicantState.COMPLETED)));
+    }
+
+    @Test
+    public void onAndroid17AHandoverToATrustedWifiStillRestoresBeforeItsCallback() {
+        KeepADBTrustedNetwork.addBssid(context, OFFICE, "Office");
+        assertEquals(Arrays.asList(false, true),
+                handoverPulseWrites(wifiInfo("Office", OFFICE, 7, SupplicantState.COMPLETED)));
+    }
+
+    /** #1197: with no association either, the Wi-Fi is really gone and "on" is put back. */
+    @Test
+    public void onAndroid17AWifiLossWithoutAnAssociationStillRestoresWithTheAllowlist() {
+        assertEquals(Arrays.asList(false, true), handoverPulseWrites(wifiInfo(
+                null, KeepADBNetworkIdentity.REDACTED_BSSID, -1,
+                SupplicantState.DISCONNECTED)));
+    }
+
+    /** A pulse on the trusted Home Wi-Fi, whose real loss callback arrives during the pause. */
+    private List<Boolean> handoverPulseWrites(WifiInfo next) {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(null);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+        KeepADBTrustedNetwork.addBssid(context, HOME, "Home");
+        WifiManager wifiManager = context.getSystemService(WifiManager.class);
+        shadowOf(wifiManager).setConnectionInfo(wifiInfo("Home", HOME, 5, SupplicantState.COMPLETED));
+        Network home = ShadowNetwork.newInstance(100);
+        deliverWifi(home);
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            return interruptedPulseWrites(() -> {
+                shadowOf(wifiManager).setConnectionInfo(next);
+                KeepADBNetwork.get(context).wifiCallbackForTesting().onLost(home);
+                KeepADB.noteNetworkChanged();
+                assertFalse("the tracker knows no Wi-Fi in the gap",
+                        KeepADBService.isWifiConnected(context));
+            });
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+    }
+
+    private void deliverWifi(Network network) {
+        NetworkCapabilities capabilities = ShadowNetworkCapabilities.newInstance();
+        shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        KeepADBNetwork.get(context).wifiCallbackForTesting().onCapabilitiesChanged(network, capabilities);
+    }
+
+    /** A null SSID reads as {@link WifiManager#UNKNOWN_SSID}, as on a device. */
+    private static WifiInfo wifiInfo(String ssid, String bssid, int networkId, SupplicantState state) {
+        WifiInfo info = ShadowWifiInfo.newInstance();
+        if (ssid != null) shadowOf(info).setSSID(ssid);
+        shadowOf(info).setBSSID(bssid);
+        shadowOf(info).setNetworkId(networkId);
+        shadowOf(info).setSupplicantState(state);
+        return info;
     }
 
     private void assertRestoredOnAndroid17(Runnable change) {

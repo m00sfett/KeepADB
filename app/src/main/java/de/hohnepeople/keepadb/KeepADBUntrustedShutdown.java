@@ -167,29 +167,34 @@ final class KeepADBUntrustedShutdown {
         }
     }
 
-    /**
-     * #1458: whether an interrupted recovery pulse must stay off: the phone is on a Wi-Fi that
-     * allows no automatic "on". Independent of the shutdown switches, which are about a session that
-     * is on. Without Wi-Fi the restored "on" is judged on the next one (#1197).
-     */
-    static boolean forbidsPulseRestore(Context app) {
-        return KeepADBService.isWifiConnected(app)
-                && !KeepADBTrustedNetwork.isCurrentNetworkTrusted(app);
-    }
+    private static final Runnable NO_NOTICE = () -> {};
 
     /**
-     * #1458: books the off stage of a pulse that must not switch on again like the off of {@link
-     * KeepADB#applyPolicyOff}. Called under {@link KeepADB}'s lock: preferences and queued work only.
+     * #1458: the enable stage of an interrupted recovery pulse asks this once. On a Wi-Fi that allows
+     * no automatic "on" the pulse must stay off, and its off stage is booked here like the off of
+     * {@link KeepADB#applyPolicyOff}. That does not depend on the shutdown switches, which are about a
+     * session that is on; they only decide whether the protection is named as the reason. During a
+     * handover the tracker knows no Wi-Fi although the phone is already on the next one, so an
+     * association counts too. Without either, the restored "on" is judged on the next Wi-Fi (#1197).
      *
-     * @return the notice to post outside that lock, or null if no switched-on rule is the cause or
-     *         the off is not confirmed; an unreadable identity may be a roam, so it names none
+     * <p>Called under {@link KeepADB}'s lock: preferences and queued work only.
+     *
+     * @return null if the pulse may switch on again, else what to post outside that lock while the
+     *         off still stands: nothing if no active rule is the cause or the off is not confirmed.
+     *         An unreadable identity may be a roam, so it names no rule either
      */
-    static Runnable onPulseKeptOff(Context app) {
+    static Runnable keepPulseOff(Context app) {
+        if (!KeepADBService.isWifiConnected(app) && !KeepADBNetworkIdentity.isAssociated(app)) {
+            return null;
+        }
+        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
+        if (decision.allowsAutomaticEnable) return null;
         KeepADBFixedPort.requestTeardown(app, SOURCE);
         KeepADBProfiles.onWifiAdbOff(app);
-        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
-        if (!covers(app, decision) || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE
-                || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return null;
+        if (!KeepADBPreferences.isKeepAliveEffective(app)
+                || !covers(app, decision) || isManuallyExempt(app, decision)
+                || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE
+                || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return NO_NOTICE;
         KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
         return () -> notifyOff(app, decision);
     }
