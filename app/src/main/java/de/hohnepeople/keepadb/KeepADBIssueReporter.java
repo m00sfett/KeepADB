@@ -5,6 +5,10 @@ import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.net.Uri;
 
+import java.util.BitSet;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Builds a user-editable, privacy-safe feedback report draft. */
@@ -19,6 +23,10 @@ final class KeepADBIssueReporter {
     // SSID -- does not leak its remainder unmasked.
     private static final Pattern NETWORK_BSSID = Pattern.compile("(?i)\\bbssid=.*");
     private static final Pattern NETWORK_SSID = Pattern.compile("(?i)\\bssid=.*");
+
+    // Either part identifies one event of KeepADBDiagnostics.formatEvent(), also in an edited line.
+    private static final Pattern EVENT_KEY =
+            Pattern.compile("ts=\\d{4}-\\S+|elapsedMs=\\d+ pid=\\d+");
 
     private KeepADBIssueReporter() {}
 
@@ -129,11 +137,68 @@ final class KeepADBIssueReporter {
         return body.contains("\n\n" + sectionTitle + "\n\n");
     }
 
+    /**
+     * #1359: removes the marked range and every line of the generated {@code section}, wherever it
+     * is now: undo and paste put the text back without its mark. A generated line the user edited
+     * goes as a whole. Words next to an unchanged generated line stay.
+     *
+     * @param markStart start of the marked range, or -1
+     */
+    static String removeGeneratedDiagnostics(
+            String text, int markStart, int markEnd, String section) {
+        BitSet generated = new BitSet(text.length());
+        if (markStart >= 0) generated.set(markStart, markEnd);
+        if (section != null) {
+            Set<String> keys = new HashSet<>();
+            // The first line is the heading, which removeDiagnosticsSection() handles.
+            for (String line : section.substring(section.indexOf('\n') + 1).split("\n")) {
+                if (line.trim().isEmpty()) continue;
+                for (int at = text.indexOf(line); at >= 0;
+                        at = text.indexOf(line, at + line.length())) {
+                    generated.set(at, at + line.length());
+                }
+                Matcher key = EVENT_KEY.matcher(line);
+                while (key.find()) keys.add(key.group());
+            }
+            for (int start = 0, end; start < text.length(); start = end + 1) {
+                end = text.indexOf('\n', start);
+                if (end < 0) end = text.length();
+                Matcher key = EVENT_KEY.matcher(text).region(start, end);
+                while (key.find()) {
+                    if (!generated.get(key.start()) && keys.contains(key.group())) {
+                        generated.set(start, end);
+                    }
+                }
+                // An emptied line goes with its line break.
+                if (end > start && end < text.length() && generated.nextClearBit(start) >= end) {
+                    generated.set(end);
+                }
+            }
+        }
+        StringBuilder kept = new StringBuilder(text.length());
+        for (int at = 0; at < text.length(); ) {
+            int removed = generated.nextSetBit(at);
+            if (removed < 0) return kept.append(text, at, text.length()).toString();
+            kept.append(text, at, removed);
+            at = generated.nextClearBit(removed);
+            // Keep at most one blank line where the removed text was.
+            int before = 0;
+            while (before < kept.length() && kept.charAt(kept.length() - 1 - before) == '\n') before++;
+            int after = 0;
+            while (at + after < text.length() && text.charAt(at + after) == '\n') after++;
+            if (after > 0) {
+                kept.setLength(kept.length() - Math.min(before, Math.max(0, before + after - 2)));
+            }
+        }
+        return kept.toString();
+    }
+
     static String removeDiagnosticsSection(String body, String sectionTitle) {
         String marker = "\n\n" + sectionTitle + "\n\n";
         int start = body.indexOf(marker);
         if (start < 0) return body;
-        int nextHeading = body.indexOf("\n\n## ", start + marker.length());
+        // The marker's own line breaks may already belong to the next heading.
+        int nextHeading = body.indexOf("\n\n## ", start + marker.length() - 2);
         return nextHeading < 0
                 ? body.substring(0, start)
                 : body.substring(0, start) + body.substring(nextHeading);

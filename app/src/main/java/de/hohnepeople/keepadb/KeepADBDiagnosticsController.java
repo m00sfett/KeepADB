@@ -59,6 +59,7 @@ final class KeepADBDiagnosticsController {
             "settings_issue_report_section_start";
     private static final String STATE_ISSUE_REPORT_SECTION_END =
             "settings_issue_report_section_end";
+    private static final String STATE_ISSUE_REPORT_SECTION = "settings_issue_report_section";
     /** #1359: span over the inserted diagnostics, so an edited heading cannot hide them. */
     private static final Object DIAGNOSTICS_MARK = new Object();
 
@@ -69,6 +70,8 @@ final class KeepADBDiagnosticsController {
     private EditText activeIssueReportPreview;
     private CheckBox activeIssueReportDiagnostics;
     private Spinner activeIssueReportType;
+    /** The diagnostics generated for the current draft; kept after an opt-out to find leftovers. */
+    private String diagnosticsSection;
 
     /**
      * Binds the export and the feedback report buttons; call from {@code SettingsActivity#onCreate}.
@@ -95,6 +98,7 @@ final class KeepADBDiagnosticsController {
         String draftBody = savedInstanceState.getString(STATE_ISSUE_REPORT_DRAFT);
         boolean includeDiagnostics = savedInstanceState.getBoolean(
                 STATE_ISSUE_REPORT_DIAGNOSTICS, false);
+        diagnosticsSection = savedInstanceState.getString(STATE_ISSUE_REPORT_SECTION);
         showIssueReportDialog(draftBody, includeDiagnostics,
                 savedInstanceState.getString(STATE_ISSUE_REPORT_TYPE, "bug"));
         markDiagnostics(activeIssueReportPreview,
@@ -109,6 +113,7 @@ final class KeepADBDiagnosticsController {
             outState.putString(STATE_ISSUE_REPORT_DRAFT,
                     activeIssueReportPreview != null && activeIssueReportPreview.getText() != null
                             ? activeIssueReportPreview.getText().toString() : "");
+            outState.putString(STATE_ISSUE_REPORT_SECTION, diagnosticsSection);
             if (activeIssueReportPreview != null) {
                 Editable text = activeIssueReportPreview.getText();
                 outState.putInt(STATE_ISSUE_REPORT_SECTION_START,
@@ -188,18 +193,19 @@ final class KeepADBDiagnosticsController {
         preview.getText().setSpan(DIAGNOSTICS_MARK, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
-    /** Removes the marked section, and one found by its heading when the whole text was replaced. */
-    private static void removeDiagnostics(EditText preview, String diagnosticsTitle) {
+    /** Removes the diagnostics by mark, by generated line and by heading. */
+    private void removeDiagnostics(EditText preview, String diagnosticsTitle) {
         Editable text = preview.getText();
         String current = text.toString();
-        int start = text.getSpanStart(DIAGNOSTICS_MARK);
-        String without = start < 0 ? current : current.substring(0, start)
-                + current.substring(text.getSpanEnd(DIAGNOSTICS_MARK));
+        String without = KeepADBIssueReporter.removeGeneratedDiagnostics(current,
+                text.getSpanStart(DIAGNOSTICS_MARK), text.getSpanEnd(DIAGNOSTICS_MARK),
+                diagnosticsSection);
         without = KeepADBIssueReporter.removeDiagnosticsSection(without, diagnosticsTitle);
         if (!without.equals(current)) preview.setText(without);
     }
 
     private void showIssueReportDialog() {
+        diagnosticsSection = null;
         showIssueReportDialog(null, false, "bug");
     }
 
@@ -266,7 +272,6 @@ final class KeepADBDiagnosticsController {
         content.addView(previewScroll);
 
         String withoutDiagnostics = KeepADBIssueReporter.buildBody(activity, false);
-        final String[] diagnosticsSection = {null};
         String diagnosticsTitle = activity.getString(R.string.issue_report_diagnostics_section);
         preview.setText(withoutDiagnostics);
         if (draftBody != null) {
@@ -279,13 +284,13 @@ final class KeepADBDiagnosticsController {
             String current = preview.getText().toString();
             if (checked && preview.getText().getSpanStart(DIAGNOSTICS_MARK) < 0
                     && !KeepADBIssueReporter.containsDiagnosticsSection(current, diagnosticsTitle)) {
-                if (diagnosticsSection[0] == null) {
-                    diagnosticsSection[0] = KeepADBIssueReporter.buildDiagnosticsSection(activity);
+                if (diagnosticsSection == null) {
+                    diagnosticsSection = KeepADBIssueReporter.buildDiagnosticsSection(activity);
                 }
                 String added = KeepADBIssueReporter.addDiagnosticsSection(current,
-                        diagnosticsSection[0]);
+                        diagnosticsSection);
                 preview.setText(added);
-                int start = added.indexOf("\n\n" + diagnosticsSection[0]);
+                int start = added.indexOf("\n\n" + diagnosticsSection);
                 markDiagnostics(preview, start, start + added.length() - current.length());
             } else if (!checked) {
                 removeDiagnostics(preview, diagnosticsTitle);

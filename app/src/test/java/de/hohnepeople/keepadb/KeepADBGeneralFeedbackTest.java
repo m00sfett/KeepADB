@@ -241,36 +241,61 @@ public class KeepADBGeneralFeedbackTest {
     }
 
     @Test
-    public void anOversizedIdeaIsCopiedInFullAndTheMailOpensWithoutABody() {
-        // 30,000 letters fit; 10,000 CJK characters need nine URI characters each.
+    public void aLongIdeaReachesTheMailAppInFullWithoutTheClipboard() {
+        // 30,000 letters fit the address; a CJK character needs nine characters there.
         AlertDialog dialog = openIdea();
         field(dialog).setText("a".repeat(30_000));
         mail(dialog).performClick();
         assertTrue(shadowOf(controller.get()).getNextStartedActivity().getDataString()
                 .endsWith("&body=" + "a".repeat(30_000)));
-        assertFalse(clipboard().hasPrimaryClip());
 
-        for (String huge : new String[] {"a".repeat(70_000), "\u6f22".repeat(10_000)}) {
-            field(dialog).setText(huge);
+        for (String big : new String[] {"a".repeat(70_000), "\u6f22".repeat(20_000),
+                "\u6f22\n".repeat(60_000), "b".repeat(128 * 1024)}) {
+            field(dialog).setText(big);
             mail(dialog).performClick();
-            assertEquals("mailto:feedback@roteson.de?subject=" + Uri.encode(
-                    text(R.string.app_name) + ": " + text(R.string.feedback_idea_title)),
-                    shadowOf(controller.get()).getNextStartedActivity().getDataString());
-            assertEquals(huge, clipboard().getPrimaryClip().getItemAt(0).getText().toString());
-            assertTrue(clipboard().getPrimaryClip().getDescription().getExtras()
-                    .getBoolean(ClipDescription.EXTRA_IS_SENSITIVE));
-            assertShown(dialog, text(R.string.feedback_draft_copied));
-            assertEquals(huge, field(dialog).getText().toString());
+            Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+            assertEquals(Intent.ACTION_SENDTO, opened.getAction());
+            assertEquals("mailto:feedback@roteson.de", opened.getDataString());
+            assertEquals(text(R.string.app_name) + ": " + text(R.string.feedback_idea_title),
+                    opened.getStringExtra(Intent.EXTRA_SUBJECT));
+            assertEquals(big, opened.getStringExtra(Intent.EXTRA_TEXT));
+            assertFalse(clipboard().hasPrimaryClip());
+            assertFalse(shown(dialog, text(R.string.feedback_draft_copied)));
+            assertFalse(shown(dialog, text(R.string.webhook_copy_done)));
+            assertEquals(big, field(dialog).getText().toString());
         }
+    }
+
+    @Test
+    @Config(sdk = {31, 34})
+    public void anExtremeIdeaIsCopiedInFullWithoutTheWebsiteInstruction() {
+        String huge = "a".repeat(128 * 1024 + 1);
+        AlertDialog dialog = openIdea();
+        field(dialog).setText(huge);
+        mail(dialog).performClick();
+        Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+        assertEquals("mailto:feedback@roteson.de?subject=" + Uri.encode(
+                text(R.string.app_name) + ": " + text(R.string.feedback_idea_title)),
+                opened.getDataString());
+        assertNull(opened.getExtras());
+        assertEquals(huge, clipboard().getPrimaryClip().getItemAt(0).getText().toString());
+        assertTrue(clipboard().getPrimaryClip().getDescription().getExtras()
+                .getBoolean("android.content.extra.IS_SENSITIVE"));
+        assertShown(dialog, text(R.string.webhook_copy_done));
+        assertFalse(shown(dialog, text(R.string.feedback_draft_copied)));
+        assertFalse(text(R.string.feedback_draft_copied)
+                .equals(ShadowToast.getTextOfLatestToast()));
+        assertEquals(huge, field(dialog).getText().toString());
+
         field(dialog).setText(IDEA);
         mail(dialog).performClick();
-        assertFalse("An old message does not stay", shown(dialog, text(R.string.feedback_draft_copied)));
+        assertFalse("An old message does not stay", shown(dialog, text(R.string.webhook_copy_done)));
     }
 
     @Test
     @Config(shadows = SettingsIssueReportDialogTest.BrokenClipboard.class)
-    public void anOversizedIdeaThatCannotBeCopiedOpensNothingAndStays() {
-        String huge = "a".repeat(70_000);
+    public void anExtremeIdeaThatCannotBeCopiedOpensNothingAndStays() {
+        String huge = "a".repeat(128 * 1024 + 1);
         AlertDialog dialog = openIdea();
         field(dialog).setText(huge);
         mail(dialog).performClick();

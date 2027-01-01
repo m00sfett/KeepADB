@@ -16,6 +16,7 @@ import android.content.ClipDescription;
 import android.net.Uri;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
@@ -360,6 +361,99 @@ public class SettingsIssueReportDialogTest {
             assertEquals(0, count(preview(dialog).getText().toString(), CANARY));
         }
         controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void diagnosticsRestoredByUndoDoNotSurviveTheWithdrawnOptIn() {
+        KeepADBDiagnostics.event(context, "second_event", "test", "recorded", "canary=" + CANARY);
+        for (int rotations = 0; rotations < 3; rotations++) {
+            ActivityController<SettingsActivity> controller = start();
+            AlertDialog dialog = openIssueDialog(controller.get());
+            String body = KeepADBIssueReporter.buildBody(context, false);
+            checkBox(dialog).performClick();
+            // From the middle of the first event, so that one line is half inside the span.
+            Editable text = preview(dialog).getText();
+            int from = text.toString().indexOf("elapsedMs=");
+            int to = text.length();
+            String deleted = text.subSequence(from, to).toString();
+            text.delete(from, to);
+            text.insert(from, deleted);
+            editHeading(dialog);
+            for (int i = 0; i < rotations; i++) {
+                controller = rotate(controller);
+                dialog = controller.get().getActiveIssueReportDialog();
+            }
+            preview(dialog).getText().insert(0, HAND_TEXT);
+            preview(dialog).getText().append(HAND_TEXT);
+            checkBox(dialog).performClick();
+            assertEquals(HAND_TEXT + body + HAND_TEXT, preview(dialog).getText().toString());
+            assertEveryWayOutCarries(HAND_TEXT + body + HAND_TEXT, controller.get(), dialog);
+            controller.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void diagnosticsPastedWithoutTheirMarkDoNotSurviveTheWithdrawnOptIn() {
+        KeepADBDiagnostics.event(context, "second_event", "test", "recorded", "canary=" + CANARY);
+        for (int rotations = 0; rotations < 3; rotations++) {
+            ActivityController<SettingsActivity> controller = start();
+            AlertDialog dialog = openIssueDialog(controller.get());
+            String body = KeepADBIssueReporter.buildBody(context, false);
+            checkBox(dialog).performClick();
+            editHeading(dialog);
+            // One generated line is edited as well, and own words touch the last one.
+            String pasted = preview(dialog).getText().toString().trim()
+                    .replaceFirst("ts=2", "my note 2") + HAND_TEXT;
+            preview(dialog).setText(pasted);
+            for (int i = 0; i < rotations; i++) {
+                controller = rotate(controller);
+                dialog = controller.get().getActiveIssueReportDialog();
+            }
+            checkBox(dialog).performClick();
+            String left = preview(dialog).getText().toString();
+            assertNoGeneratedLine(left);
+            assertEquals(body + "\n\nMy data\n\n" + HAND_TEXT, left);
+            assertEveryWayOutCarries(left, controller.get(), dialog);
+
+            // Pasted back while the box is off: every way out still removes it.
+            preview(dialog).setText(HAND_TEXT + "\n\n" + pasted);
+            mail(dialog).performClick();
+            String mailed = mailBody(controller.get());
+            assertNoGeneratedLine(mailed);
+            assertTrue(mailed.startsWith(HAND_TEXT));
+            controller.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void ownWordsNextToAPastedGeneratedLineStay() {
+        ActivityController<SettingsActivity> controller = start();
+        AlertDialog dialog = openIssueDialog(controller.get());
+        checkBox(dialog).performClick();
+        String line = preview(dialog).getText().toString().lines()
+                .filter(l -> l.contains(CANARY)).findFirst().get();
+        preview(dialog).setText("before " + line + " after\n\n\nend");
+        checkBox(dialog).performClick();
+        assertEquals("before  after\n\n\nend", preview(dialog).getText().toString());
+        controller.pause().stop().destroy();
+    }
+
+    private static void assertNoGeneratedLine(String text) {
+        for (String part : new String[] {CANARY, "elapsedMs=", KeepADBDiagnostics.EXPORT_HEADER}) {
+            assertFalse(part + " in " + text, text.contains(part));
+        }
+    }
+
+    private static void assertEveryWayOutCarries(
+            String expected, SettingsActivity activity, AlertDialog dialog) {
+        mail(dialog).performClick();
+        assertEquals(expected, mailBody(activity));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        assertEquals(expected, sendIntent(shadowOf(activity).getNextStartedActivity())
+                .getStringExtra(Intent.EXTRA_TEXT));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertEquals(expected, clipboard(activity).getPrimaryClip().getItemAt(0).getText().toString());
+        assertEquals(Intent.ACTION_VIEW, shadowOf(activity).getNextStartedActivity().getAction());
     }
 
     /** Edits in place, as the keyboard does, instead of replacing the whole text. */

@@ -157,6 +157,22 @@ public class KeepADBIssueReporterContractTest {
     }
 
     @Test
+    public void generatedLinesAreRemovedBeforeALaterHeadingWithoutAGap() {
+        String section = "Title\n\nKeepADB diagnostics v1\nts=2027-01-01T00:00:00 elapsedMs=1 pid=2 x\n";
+        String payload = section.substring("Title\n\n".length());
+        String notes = "\n\n## Additional notes\nuser note";
+        assertEquals("## Logs\nlog\n\nMine" + notes, KeepADBIssueReporter.removeGeneratedDiagnostics(
+                "## Logs\nlog\n\nMine\n\n" + payload + notes, -1, -1, section));
+        // With the heading unchanged, its removal must not take the notes along.
+        assertEquals("## Logs\nlog" + notes, KeepADBIssueReporter.removeDiagnosticsSection(
+                KeepADBIssueReporter.removeGeneratedDiagnostics(
+                        "## Logs\nlog\n\n" + section + notes, -1, -1, section), "Title"));
+        String own = "a\n\n\n\nb elapsedMs=9 pid=9";
+        assertEquals(own, KeepADBIssueReporter.removeGeneratedDiagnostics(own, -1, -1, section));
+        assertEquals(own, KeepADBIssueReporter.removeGeneratedDiagnostics(own, -1, -1, null));
+    }
+
+    @Test
     public void everySupportedLocaleContainsIssueReportKeys() throws IOException {
         String[] required = {
                 "settings_issue_report_button", "settings_issue_report_accessibility",
