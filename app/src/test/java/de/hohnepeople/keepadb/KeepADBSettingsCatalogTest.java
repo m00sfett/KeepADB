@@ -362,8 +362,8 @@ public class KeepADBSettingsCatalogTest {
             assertEquals("Keep-Alive locks the switch", !keepAlive, isOperable(page, persistent));
             page.pause().stop().destroy();
             assertEquals(!keepAlive, usable(persistent));
-            assertEquals(keepAlive, usable(shutdown));
-            assertUnmet("keep_alive.switch", keepAlive, keepAlive ? persistent : shutdown);
+            assertTrue(usable(shutdown));
+            if (keepAlive) assertUnmet("keep_alive.switch", true, persistent);
             assertTrue(search(app, app.getString(persistent.titleRes)).contains(persistent.id));
             assertEquals("looking up switches nothing", keepAlive,
                     KeepADBPreferences.isKeepAliveEnabled(app));
@@ -375,6 +375,23 @@ public class KeepADBSettingsCatalogTest {
         KeepADB.setGatewayForTesting(new KeepADBThrowingSettingsGateway());
         assertFalse("Home locks Keep-Alive too",
                 search(app, app.getString(persistent.titleRes)).contains(persistent.id));
+    }
+
+    @Test
+    public void shutdownRulesRemainUsableWithoutKeepAliveWithOrWithoutTimer() {
+        for (boolean running : new boolean[]{false, true}) {
+            configureEverything();
+            prefs().edit().putBoolean("keep_alive_enabled", false).commit();
+            if (running) KeepADBTimer.start(app, KeepADBTimer.Duration.MINUTES_30, "test");
+            for (String id : List.of("protection.untrusted_shutdown", "protection.open_network_shutdown")) {
+                Catalog.Entry entry = CATALOG.entry(id);
+                assertTrue(search(app, app.getString(entry.titleRes)).contains(id));
+                assertNull(CATALOG.unmetPrerequisite(app, entry));
+                ActivityController<? extends Activity> page = open(entry);
+                assertTrue(id, isOperable(page, entry));
+                page.pause().stop().destroy();
+            }
+        }
     }
 
     /** Home locks or hides these without the grant, and also while Android refuses the read. */
@@ -785,8 +802,6 @@ public class KeepADBSettingsCatalogTest {
         expected.put("connection.fixed_port_activate", "connection.fixed_port");
         expected.put("keep_alive.switch", "connection.grant");
         expected.put("keep_alive.force", "connection.grant");
-        expected.put("protection.untrusted_shutdown", "connection.grant");
-        expected.put("protection.open_network_shutdown", "connection.grant");
         expected.put("timer.start", "connection.grant");
         expected.put("timer.extend", "connection.grant");
         expected.put("timer.remove", "connection.grant");
@@ -805,7 +820,8 @@ public class KeepADBSettingsCatalogTest {
         prefs().edit().putString("register_webhook_url", "https://host.example/x")
                 .putBoolean("fixed_port_enabled", true).commit();
         Map<String, String> second = unmet();
-        assertEquals("keep_alive.switch", second.get("protection.untrusted_shutdown"));
+        assertNull(second.get("protection.untrusted_shutdown"));
+        assertNull(second.get("protection.open_network_shutdown"));
         assertEquals("webhook.switch", second.get("webhook.periodic"));
         assertEquals("connection.fixed_port_pair", second.get("profiles.fixed_port"));
         assertNull("force mode turns Keep-Alive on itself", second.get("keep_alive.force"));

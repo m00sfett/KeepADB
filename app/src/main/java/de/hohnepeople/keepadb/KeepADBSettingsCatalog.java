@@ -243,14 +243,12 @@ final class KeepADBSettingsCatalog {
                 new Entry("protection.untrusted_shutdown", R.string.untrusted_shutdown_title,
                         ProtectionActivity::intent, R.id.settings_untrusted_shutdown_toggle)
                         .describedBy(R.string.protection_automatic_title,
-                                R.string.untrusted_shutdown_hint)
-                        .requires(KEEP_ALIVE),
+                                R.string.untrusted_shutdown_hint),
                 new Entry("protection.open_network_shutdown", R.string.open_network_shutdown_title,
                         ProtectionActivity::intent, R.id.settings_open_network_shutdown_toggle)
                         .describedBy(R.string.protection_automatic_title,
                                 R.string.open_network_shutdown_hint,
-                                R.string.settings_search_terms_open_network)
-                        .requires(KEEP_ALIVE),
+                                R.string.settings_search_terms_open_network),
                 new Entry("protection.security_check", R.string.security_check_title,
                         ProtectionActivity::intent, R.id.settings_security_check_toggle)
                         .describedBy(R.string.protection_automatic_title,
