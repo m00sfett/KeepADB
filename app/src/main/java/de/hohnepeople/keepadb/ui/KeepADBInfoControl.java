@@ -1,6 +1,7 @@
 package de.hohnepeople.keepadb.ui;
 
 import android.content.Context;
+import android.util.AttributeSet;
 import android.view.View;
 import android.widget.ImageButton;
 
@@ -17,21 +18,34 @@ public final class KeepADBInfoControl extends ImageButton {
         private KeepADBInfoControl open;
     }
 
-    private final View help;
-    private final Page page;
+    private View help;
+    private Page page;
 
     public KeepADBInfoControl(Context context, CharSequence rowTitle, View help, Page page) {
-        super(context);
-        this.help = help;
-        this.page = page;
+        this(context, null);
+        setRowTitle(rowTitle);
+        bind(help, page);
+    }
+
+    /** From a layout: {@link #bind} and {@link #setRowTitle} complete it. */
+    public KeepADBInfoControl(Context context, AttributeSet attrs) {
+        super(context, attrs);
         int size = KeepADBUiKit.dp(context, 48);
         setMinimumWidth(size);
         setMinimumHeight(size);
         setImageResource(R.drawable.ic_info);
         setBackgroundResource(R.drawable.ui_row);
-        setContentDescription(context.getString(R.string.ui_info_details, rowTitle));
+    }
+
+    public void bind(View help, Page page) {
+        this.help = help;
+        this.page = page;
         setOnClickListener(v -> setExpanded(!isExpanded()));
         show(false);
+    }
+
+    public void setRowTitle(CharSequence rowTitle) {
+        setContentDescription(getContext().getString(R.string.ui_info_details, rowTitle));
     }
 
     public boolean isExpanded() {

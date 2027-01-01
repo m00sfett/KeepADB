@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1466: the warnings on Home. -->
+<resources>
+    <!-- Button in the open details of a warning: hides it until its cause ends and returns. -->
+    <string name="home_warning_hide">Hide</string>
+
+    <!-- Button beside the title "Force mode on"; a screen reader says "End force mode". Keep it to
+         one short word, so the warning stays on one line. -->
+    <string name="home_warning_force_end">End</string>
+</resources>

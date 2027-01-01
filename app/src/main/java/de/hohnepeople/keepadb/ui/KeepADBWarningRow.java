@@ -17,12 +17,12 @@ import java.util.function.Supplier;
 import de.hohnepeople.keepadb.R;
 
 /**
- * #963: the collapsed row of a home warning: icon, title with a small chevron, the action button
- * and the close button on one line of at least 48dp. A tap on the row (not on one of the two
+ * #963, #1466: the collapsed row of a home warning: icon, title, the action button and the info
+ * control on one line of at least 48dp. A tap on the row (not on one of the two
  * buttons) opens and closes the explanation below it; this view only draws the row and reports
  * the tap, the card around it owns the explanation.
  *
- * <p>Its four children come in this order: icon, title ({@link TextView}), action, close (and, optionally, the explanation, see below). The
+ * <p>Its four children come in this order: icon, title ({@link TextView}), action, {@link KeepADBInfoControl} (and, optionally, the explanation, see below). The
  * title takes what is left and may use two lines next to the action. When it would need more
  * (large font, long translation) the action moves to its own line below the title, start-aligned
  * with it, instead of squeezing or clipping the title, and also when the room next to the action
@@ -41,7 +41,7 @@ import de.hohnepeople.keepadb.R;
  *
  * <p>TalkBack: the row is one focus target announced as a button, its label is the title (see
  * {@link #setTitle}) and its state "Collapsed" or "Expanded" (the {@code card_state_*} strings);
- * the action and close buttons stay separate focus targets.
+ * the action and the info control stay separate focus targets.
  */
 public class KeepADBWarningRow extends ViewGroup {
     /** Lines the title may use next to the action button before the action moves below it. */
@@ -220,8 +220,8 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     /**
-     * A row that does not open anything (the list of security reasons reuses the card): no
-     * chevron, no tap target, no state.
+     * A row that does not open anything (the list of security reasons reuses the card): no tap
+     * target, no state.
      */
     public void setExpandable(boolean value) {
         expandable = value;
@@ -231,19 +231,8 @@ public class KeepADBWarningRow extends ViewGroup {
     }
 
     private void renderState() {
-        if (getChildCount() > 1) {
-            TextView title = title();
-            title.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0,
-                    !expandable ? 0 : expanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more, 0);
-        }
         setStateDescription(!expandable ? null : getContext().getString(expanded
                 ? R.string.card_state_expanded : R.string.card_state_collapsed));
-    }
-
-    @Override
-    protected void onFinishInflate() {
-        super.onFinishInflate();
-        renderState();
     }
 
     @Override
@@ -298,7 +287,7 @@ public class KeepADBWarningRow extends ViewGroup {
         View icon = getChildAt(0);
         TextView title = title();
         View action = getChildAt(2);
-        View close = getChildAt(3);
+        View info = getChildAt(3);
         boolean actionShown = action.getVisibility() != GONE;
 
         int widthMode = MeasureSpec.getMode(widthSpec);
@@ -307,16 +296,16 @@ public class KeepADBWarningRow extends ViewGroup {
                 : Math.max(0, width - getPaddingLeft() - getPaddingRight());
 
         measureFree(icon, available);
-        measureFree(close, available);
+        measureFree(info, available);
         if (actionShown) measureFree(action, available);
         int iconWidth = outerWidth(icon);
-        int closeWidth = outerWidth(close);
+        int infoWidth = outerWidth(info);
         int actionWidth = actionShown ? outerWidth(action) : 0;
 
-        measureTitle(title, available - iconWidth - closeWidth - actionWidth);
+        measureTitle(title, available - iconWidth - infoWidth - actionWidth);
         // #1090: also when the narrow room next to the action would split a word.
         stacked = stackAction(title.getLineCount(), actionShown) || (actionShown && titleBreaksWord(title));
-        if (stacked) measureTitle(title, available - iconWidth - closeWidth);
+        if (stacked) measureTitle(title, available - iconWidth - infoWidth);
 
         int detailsHeight = 0;
         if (detailsShown()) {
@@ -329,12 +318,12 @@ public class KeepADBWarningRow extends ViewGroup {
         int inner;
         if (stacked) {
             int first = Math.max(getSuggestedMinimumHeight(),
-                    Math.max(outerHeight(icon), Math.max(outerHeight(title), outerHeight(close))));
+                    Math.max(outerHeight(icon), Math.max(outerHeight(title), outerHeight(info))));
             // The explanation sits between the title and the action.
             inner = first + detailsHeight + dp(STACKED_GAP_DP) + outerHeight(action);
         } else {
             inner = Math.max(getSuggestedMinimumHeight(), Math.max(outerHeight(icon),
-                    Math.max(outerHeight(title), Math.max(outerHeight(close),
+                    Math.max(outerHeight(title), Math.max(outerHeight(info),
                             actionShown ? outerHeight(action) : 0)))) + detailsHeight;
         }
         int measuredWidth = widthMode == MeasureSpec.EXACTLY ? width
@@ -348,7 +337,7 @@ public class KeepADBWarningRow extends ViewGroup {
         View icon = getChildAt(0);
         TextView title = title();
         View action = getChildAt(2);
-        View close = getChildAt(3);
+        View info = getChildAt(3);
         boolean actionShown = action.getVisibility() != GONE;
         int total = right - left;
         int innerTop = getPaddingTop();
@@ -361,7 +350,7 @@ public class KeepADBWarningRow extends ViewGroup {
 
         // Everything below is positioned from the start edge (or the end edge) in a left-to-right
         // frame; place() mirrors it for a right-to-left layout.
-        int closeX = end - outerWidth(close);
+        int infoX = end - outerWidth(info);
         int titleX = start + outerWidth(icon);
         if (!stacked) {
             // The header line, then the explanation (if shown) below it.
@@ -369,21 +358,21 @@ public class KeepADBWarningRow extends ViewGroup {
             place(icon, start, innerTop + centered(header, outerHeight(icon)), total);
             place(title, titleX, innerTop + centered(header, outerHeight(title)), total);
             if (actionShown) {
-                int actionX = closeX - outerWidth(action);
+                int actionX = infoX - outerWidth(action);
                 place(action, actionX, innerTop + centered(header, outerHeight(action)), total);
             }
-            place(close, closeX, innerTop + centered(header, outerHeight(close)), total);
+            place(info, infoX, innerTop + centered(header, outerHeight(info)), total);
             if (detailsShown) place(details(), start, innerTop + header + inlineGap, total);
         } else {
             int first = innerHeight - detailsHeight - outerHeight(action) - dp(STACKED_GAP_DP);
             int titleY = innerTop + centered(first, outerHeight(title));
-            // The icon sits on the first line of the title, the close button at the top.
+            // The icon sits on the first line of the title, the info control at the top.
             int iconY = titleY + Math.max(0, (title.getLineHeight() - icon.getMeasuredHeight()) / 2);
             place(icon, start, iconY, total);
             place(title, titleX, titleY, total);
-            place(close, closeX, innerTop, total);
+            place(info, infoX, innerTop, total);
             // Below the title, start-aligned with its text (the action's own start margin is for
-            // the inline position next to the close button and does not apply here).
+            // the inline position next to the info control and does not apply here).
             MarginLayoutParams titleParams = (MarginLayoutParams) title.getLayoutParams();
             MarginLayoutParams actionParams = (MarginLayoutParams) action.getLayoutParams();
             // Title, then the explanation (if shown), then the action.

@@ -53,8 +53,14 @@ public class MainActivityWarningInteractionTest {
         return Robolectric.buildActivity(MainActivity.class).setup();
     }
     private void close(MainActivity activity, int card) {
-        activity.findViewById(card).findViewById(card == R.id.force_warning_panel
-                ? R.id.force_warning_dismiss : R.id.home_warning_dismiss).performClick();
+        View warning = activity.findViewById(card);
+        View hide = warning.findViewById(R.id.home_warning_dismiss);
+        assertFalse("not in the collapsed row", hide.isShown());
+        warning.findViewById(R.id.warning_row).performClick();
+        assertEquals(View.VISIBLE, warning.findViewById(R.id.warning_details).getVisibility());
+        assertEquals(View.VISIBLE, hide.getVisibility());
+        assertEquals("Hide", ((Button) hide).getText().toString());
+        hide.performClick();
     }
     private boolean visible(MainActivity activity, int id) {
         return activity.findViewById(id).getVisibility() == View.VISIBLE;
@@ -79,7 +85,22 @@ public class MainActivityWarningInteractionTest {
         assertTrue(visible(activity, R.id.warning_feedback));
         activity.findViewById(R.id.warning_undo).performClick();
         assertTrue(visible(activity, R.id.warning_less_secure));
+        assertEquals("restored collapsed", View.GONE, activity.findViewById(R.id.warning_less_secure)
+                .findViewById(R.id.warning_details).getVisibility());
         assertFalse(visible(activity, R.id.warning_feedback));
+    }
+    /** #1466 (W-3, O-1): the details of a critical warning offer no way to hide it. */
+    @Test public void criticalWarningsOfferNoHide() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        context.getSharedPreferences("keepadb_prefs", 0).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        MainActivity activity = open().get();
+        for (int card : new int[] {R.id.warning_system, R.id.warning_fixed_port}) {
+            activity.findViewById(card).findViewById(R.id.warning_row).performClick();
+            assertEquals(View.GONE, activity.findViewById(card)
+                    .findViewById(R.id.home_warning_dismiss).getVisibility());
+        }
     }
     /** #889 (s20 beta test): the bar after closing a card goes away by itself. */
     @Test public void feedbackBarExpiresAfterItsTimeoutAndTheCardStaysClosed() {

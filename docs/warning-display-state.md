@@ -9,7 +9,7 @@ paused card. Suppression therefore does not end an episode.
 
 `warnings_v1_state` stores schema 1, canonical observed and acknowledged signatures per card,
 and explicitly muted reasons. All display-state changes go through the same storage monitor.
-Confirming the X covers only the displayed snapshot, intersected with the causes that remain
+Tapping "Hide" in the open details (the X up to 1.18.0) covers only the displayed snapshot, intersected with the causes that remain
 active. When a cause goes away, its acknowledgement is removed without showing the other causes
 again. A later return is unacknowledged. Mutes are independent and persist while inactive. Reset
 removes only mutes and acknowledgements for those reasons. System and Force reasons are rejected at
@@ -22,7 +22,7 @@ clears it, and `force_dismissed_episode` is no longer read. Home shows every vis
 place behind Force mode.
 
 For each reason, an additive `reason_episode_<id>` token records its observed display episode.
-When it goes away and returns, the token changes. X, Undo, and mute feedback compare the displayed
+When it goes away and returns, the token changes. Hide, Undo, and mute feedback compare the displayed
 token with the current one; matching reason IDs alone is not enough. Feedback retains its tokens
 through rotation. The feedback bar goes away by itself after 10 seconds, or after the longer time
 Android recommends for the user's accessibility settings (#889); the card stays closed. An update adds missing tokens without deleting valid saved acknowledgements or

@@ -157,11 +157,11 @@ public class MainActivityWarningRowTest {
         // The two buttons stay separate focus targets of at least 48dp.
         float density = activity.getResources().getDisplayMetrics().density;
         View action = activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_action);
-        View close = activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_dismiss);
-        assertTrue(action.isFocusable() && close.isFocusable());
+        View info = activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info);
+        assertTrue(action.isFocusable() && info.isFocusable());
         assertTrue(((android.widget.Button) action).getMinHeight() >= Math.round(48 * density));
-        assertEquals(Math.round(48 * density), close.getLayoutParams().width);
-        assertEquals(Math.round(48 * density), close.getLayoutParams().height);
+        assertEquals(Math.round(48 * density), info.getLayoutParams().width);
+        assertEquals(Math.round(48 * density), info.getLayoutParams().height);
     }
 
     // ---- The buttons work while collapsed ---------------------------------------------------------------
@@ -181,14 +181,71 @@ public class MainActivityWarningRowTest {
     }
 
     @Test
-    public void theCloseButtonFiresWhileCollapsed() {
+    public void theInfoControlOpensAndClosesTheExplanation() {
         makeKeepAliveLimited();
         MainActivity activity = start().get();
+        View info = activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info);
+        assertEquals("Details about Keep-Alive is limited", info.getContentDescription().toString());
+        assertEquals(context.getString(R.string.card_state_collapsed), info.getStateDescription());
 
-        activity.findViewById(R.id.warning_limited).findViewById(R.id.home_warning_dismiss).performClick();
+        info.performClick();
 
-        assertEquals(View.GONE, activity.findViewById(R.id.warning_limited).getVisibility());
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.warning_feedback).getVisibility());
+        assertTrue(row(activity, R.id.warning_limited).isExpanded());
+        assertEquals(View.VISIBLE, details(activity, R.id.warning_limited).getVisibility());
+        assertEquals(context.getString(R.string.card_state_expanded), info.getStateDescription());
+
+        info.performClick();
+
+        assertFalse(row(activity, R.id.warning_limited).isExpanded());
+        assertEquals(View.GONE, details(activity, R.id.warning_limited).getVisibility());
+    }
+
+    /** #1466: one open explanation at a time, so several warnings never push the switch away. */
+    @Test
+    public void openingAnExplanationClosesTheOneBefore() {
+        makeKeepAliveLimited();
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        MainActivity activity = start().get();
+
+        row(activity, R.id.force_warning_panel).performClick();
+        activity.findViewById(R.id.warning_limited).findViewById(R.id.warning_info).performClick();
+
+        assertFalse(row(activity, R.id.force_warning_panel).isExpanded());
+        assertEquals(View.GONE, details(activity, R.id.force_warning_panel).getVisibility());
+        assertTrue(row(activity, R.id.warning_limited).isExpanded());
+    }
+
+    /** #1466 (H-1): four collapsed warnings leave the room the prototype gives the controls. */
+    @Test
+    @Config(sdk = 34, qualifiers = "w360dp-h800dp-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void fourCollapsedWarningsStayCompact() {
+        shadowOf((Application) context).denyPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS);
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_MAY_BE_OPEN, true)
+                .putBoolean(KeepADBPreferences.KEY_FIXED_PORT_TEARDOWN_FAILED, true).commit();
+        for (String language : new String[] {"en", "de"}) assertFourCompactWarnings(language);
+    }
+
+    private void assertFourCompactWarnings(String language) {
+        KeepADBPreferences.setAppLanguage(context, language);
+        MainActivity activity = start().get();
+        float density = activity.getResources().getDisplayMetrics().density;
+        StringBuilder heights = new StringBuilder(language).append(' ');
+        boolean compact = true;
+        for (int id : new int[] {R.id.warning_system, R.id.force_warning_panel,
+                R.id.warning_less_secure, R.id.warning_fixed_port}) {
+            View card = activity.findViewById(id);
+            float height = card.getHeight() / density;
+            heights.append(activity.getResources().getResourceEntryName(id)).append(' ').append(height)
+                    .append(row(activity, id).isActionStacked() ? " stacked, " : ", ");
+            compact &= card.isShown() && height <= 56;
+            compact &= ((android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams()).bottomMargin
+                    == Math.round(8 * density);
+        }
+        assertTrue(heights.toString(), compact);
     }
 
     // ---- State: refresh, rotation, a warning that returns ------------------------------------------------

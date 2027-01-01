@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import de.hohnepeople.keepadb.ui.KeepADBInfoControl;
 import de.hohnepeople.keepadb.ui.KeepADBWarningRow;
 
 import java.util.ArrayList;
@@ -60,12 +61,10 @@ final class HomeWarningsController {
     private KeepADBWarningState.Card dismissedCard;
     private boolean returningFromWarnings;
     /**
-     * #963: the warnings whose explanation is open. A warning that is not shown is not in the set,
-     * so one that goes away and comes back starts collapsed; the set survives the periodic refresh
-     * and a rotation.
+     * #963, #1466: the one warning whose explanation is open, or null. A warning that goes away
+     * and comes back starts collapsed; it survives the periodic refresh and a rotation.
      */
-    private final EnumSet<KeepADBWarningState.Card> expandedWarnings =
-            EnumSet.noneOf(KeepADBWarningState.Card.class);
+    private KeepADBWarningState.Card expanded;
     /** #1047: the mute choice, dismissed with the activity so it cannot leak its window. */
     private AlertDialog activeMuteDialog;
     private final Runnable expireFeedback = () -> {
@@ -85,6 +84,19 @@ final class HomeWarningsController {
         cards.put(KeepADBWarningState.Card.PAUSED, activity.findViewById(R.id.warning_paused));
         cards.put(KeepADBWarningState.Card.LIMITED, activity.findViewById(R.id.warning_limited));
         forceWarningText = activity.findViewById(R.id.force_warning_text);
+        KeepADBInfoControl.Page page = new KeepADBInfoControl.Page();
+        for (Map.Entry<KeepADBWarningState.Card, View> card : cards.entrySet()) {
+            View view = card.getValue();
+            KeepADBInfoControl info = view.findViewById(R.id.warning_info);
+            info.bind(view.findViewById(R.id.warning_details), page);
+            View.OnClickListener toggle = v -> {
+                expanded = expanded == card.getKey() ? null : card.getKey();
+                showExpansion();
+            };
+            info.setOnClickListener(toggle);
+            // A tap on the row (not on its buttons) does the same.
+            view.findViewById(R.id.warning_row).setOnClickListener(toggle);
+        }
         feedbackBar = activity.findViewById(R.id.warning_feedback);
         feedbackText = activity.findViewById(R.id.warning_feedback_text);
         muteButton = activity.findViewById(R.id.warning_mute);
@@ -139,9 +151,7 @@ final class HomeWarningsController {
             outState.putBundle(STATE_CLOSED_REASON_EPISODES, episodes);
         }
         outState.putBoolean(STATE_RETURN_TO_TRIANGLE, returningFromWarnings);
-        ArrayList<String> expanded = new ArrayList<>();
-        for (KeepADBWarningState.Card card : expandedWarnings) expanded.add(card.name());
-        outState.putStringArrayList(STATE_EXPANDED, expanded);
+        if (expanded != null) outState.putString(STATE_EXPANDED, expanded.name());
     }
 
     void destroy() {
@@ -193,11 +203,12 @@ final class HomeWarningsController {
             if (warningSnapshot.visible.contains(card.getKey())) continue;
             card.getValue().setVisibility(View.GONE);
             // #963: a warning that goes away and returns starts collapsed.
-            expandedWarnings.remove(card.getKey());
+            if (expanded == card.getKey()) expanded = null;
         }
         for (HomeWarningSelection.Item item : HomeWarningSelection.of(activity, warningSnapshot)) {
             bind(cards.get(item.card), item);
         }
+        showExpansion();
         placeLessSecure();
         int count = warningSnapshot.security().size();
         triangle.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
@@ -221,19 +232,11 @@ final class HomeWarningsController {
         parent.addView(card, parent.indexOfChild(next));
     }
 
-    private void bindDismiss(View card, KeepADBWarningState.Card kind, int title) {
-        View close = card.findViewById(kind == KeepADBWarningState.Card.FORCE
-                ? R.id.force_warning_dismiss : R.id.home_warning_dismiss);
-        // #1069: a card that cannot be closed shows no close button (the shared layout has one).
-        boolean dismissible = KeepADBWarningState.dismissible(kind);
-        close.setVisibility(dismissible ? View.VISIBLE : View.GONE);
-        if (!dismissible) {
-            close.setOnClickListener(null);
-            return;
-        }
-        close.setContentDescription(activity.getString(R.string.warnings_close, activity.getString(title)));
+    /** #1466 (W-4): part of the open explanation; a critical warning has none (#1069, O-1). */
+    private void bindHide(View hide, KeepADBWarningState.Card kind) {
+        hide.setVisibility(KeepADBWarningState.dismissible(kind) ? View.VISIBLE : View.GONE);
         KeepADBWarningState.Snapshot shown = warningSnapshot;
-        close.setOnClickListener(v -> {
+        hide.setOnClickListener(v -> {
             if (!KeepADBWarningState.dismiss(activity, kind, shown)) return;
             // #906: a swipe of the previous bar still animating must not dismiss this new one.
             feedbackBar.resetSwipe();
@@ -382,24 +385,12 @@ final class HomeWarningsController {
             Button action = card.findViewById(R.id.home_warning_action);
             action.setText(item.action);
             action.setOnClickListener(v -> activity.startActivity(item.target.get()));
+            bindHide(card.findViewById(R.id.home_warning_dismiss), item.card);
         }
-        bindExpansion(card, item.card);
-        bindDismiss(card, item.card, item.title);
-    }
-
-    /**
-     * #963: a tap on the row (not on its buttons) opens or closes the explanation below it. The
-     * state lives in {@link #expandedWarnings}, so a refresh that binds the card again keeps it.
-     */
-    private void bindExpansion(View card, KeepADBWarningState.Card kind) {
         KeepADBWarningRow row = card.findViewById(R.id.warning_row);
-        row.setOnClickListener(v -> {
-            if (!expandedWarnings.remove(kind)) expandedWarnings.add(kind);
-            showExpansion(card, kind);
-        });
-        showExpansion(card, kind);
+        ((KeepADBInfoControl) card.findViewById(R.id.warning_info)).setRowTitle(activity.getString(item.title));
         KeepADBWarningState.Snapshot shown = warningSnapshot;
-        row.announceOnce(() -> news(row, kind, shown));
+        row.announceOnce(() -> news(row, item.card, shown));
     }
 
     /** #1464: the title with the reasons not spoken yet, which count as spoken from now on. */
@@ -418,21 +409,16 @@ final class HomeWarningsController {
         return text.toString();
     }
 
-    private void showExpansion(View card, KeepADBWarningState.Card kind) {
-        boolean expanded = expandedWarnings.contains(kind);
-        ((KeepADBWarningRow) card.findViewById(R.id.warning_row)).setExpanded(expanded);
-        card.findViewById(R.id.warning_details).setVisibility(expanded ? View.VISIBLE : View.GONE);
+    private void showExpansion() {
+        for (Map.Entry<KeepADBWarningState.Card, View> card : cards.entrySet()) {
+            boolean open = card.getKey() == expanded;
+            ((KeepADBWarningRow) card.getValue().findViewById(R.id.warning_row)).setExpanded(open);
+            ((KeepADBInfoControl) card.getValue().findViewById(R.id.warning_info)).setExpanded(open);
+        }
     }
 
     private void restoreExpanded(Bundle saved) {
-        ArrayList<String> names = saved.getStringArrayList(STATE_EXPANDED);
-        if (names == null) return;
-        for (String name : names) {
-            try {
-                expandedWarnings.add(KeepADBWarningState.Card.valueOf(name));
-            } catch (IllegalArgumentException ignored) {
-                // A name from another version: that warning simply starts collapsed.
-            }
-        }
+        String name = saved.getString(STATE_EXPANDED);
+        for (KeepADBWarningState.Card card : cards.keySet()) if (card.name().equals(name)) expanded = card;
     }
 }
