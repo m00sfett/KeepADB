@@ -5,7 +5,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -13,39 +12,6 @@ import android.widget.TextView;
 /** The rows the pages of the setup assistant are made of; no row knows the assistant's state. */
 final class OnboardingRows {
     private OnboardingRows() {
-    }
-
-    /** #1093: the optional "Import settings" action and what it restores; the intro only. */
-    static View importRow(Context context, Runnable onImport) {
-        LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.VERTICAL);
-        Button button = new Button(context, null, android.R.attr.borderlessButtonStyle);
-        button.setId(R.id.onboarding_import_settings);
-        button.setText(R.string.settings_backup_import);
-        button.setAllCaps(false);
-        button.setMinHeight(dp(context, 48));
-        button.setPadding(0, 0, dp(context, 16), 0);
-        button.setTextColor(context.getColor(R.color.text_yellow));
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        button.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
-                android.graphics.Typeface.BOLD));
-        button.setOnClickListener(v -> onImport.run());
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonParams.gravity = Gravity.START;
-        row.addView(button, buttonParams);
-        TextView hint = new TextView(context);
-        hint.setId(R.id.onboarding_import_hint);
-        hint.setText(R.string.onboarding_import_hint);
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        hint.setTextColor(context.getColor(R.color.night_muted));
-        hint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        row.addView(hint);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(context, 8);
-        row.setLayoutParams(params);
-        return row;
     }
 
     /** A whole-row button: a title, a value or explanation below it and a chevron. */

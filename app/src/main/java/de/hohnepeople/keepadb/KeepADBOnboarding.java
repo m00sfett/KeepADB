@@ -51,7 +51,9 @@ final class KeepADBOnboarding {
         PROTECTION("protection"),
         PERMISSIONS("permissions"),
         NETWORK("network"),
-        WEBHOOK("webhook");
+        WEBHOOK("webhook"),
+        /** #1467: how an app on this device is connected; the Home shortcut opens it again. */
+        APP_GUIDE("app_guide");
 
         final String id;
 

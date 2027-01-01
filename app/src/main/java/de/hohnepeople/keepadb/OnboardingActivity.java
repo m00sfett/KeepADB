@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
@@ -19,27 +18,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The setup assistant (#761, UX concept #758 section 1): intro, the steps, a closing summary.
+ * The setup assistant (#761): by purpose since #1467.
  *
  * <h2>Modes</h2>
  * <ul>
- *   <li><b>Full</b>: intro, every step, summary. Opened by the home screen the first time (see
- *       {@link KeepADBOnboarding#shouldAutoStart}) and from the Settings. Every way out (Later, the
- *       close button, Back on the intro, Done) marks the assistant closed; none of them writes
- *       anything the user did not choose.</li>
- *   <li><b>Single step</b>: {@link #EXTRA_STEP} names one step; the screen shows only that step
- *       with "Done". It never marks the assistant closed, and Back leaves without taking the
- *       choice over.</li>
+ *   <li><b>Full</b>: the purposes, then the pages the chosen one needs ({@link SetupPage}), a
+ *       preview and the result. Opened by the home screen the first time (see
+ *       {@link KeepADBOnboarding#shouldAutoStart}), from the Settings, and by Home to continue.</li>
+ *   <li><b>Single step</b>: {@link #EXTRA_STEP} names one setting; the screen shows only that
+ *       {@link OnboardingStep} with "Done". It never marks the assistant closed, and Back leaves
+ *       without taking the choice over.</li>
  * </ul>
  *
  * <h2>Writing</h2>
- * A step writes when it is left forward ("Next", "Done"), and only what differs from what it
- * loaded ({@link OnboardingStep#commit}). Back and the close button leave the pending choice of the
- * page that is showing behind; earlier steps keep what they took over.
+ * In the full mode an answer only goes into the {@link SetupDraft}, which is stored at once, so
+ * leaving keeps it (E-6). Settings change in one place, {@link #apply}, after the preview; "only
+ * Wifi-ADB" has nothing to preview (E-4). The permissions page and the privacy switches act at
+ * once, as everywhere. A single step writes on "Done", and only what differs from what it loaded.
  *
- * <p>The intent carries no setting and no value, only the step to show.
+ * <p>The intent carries no setting and no value, only what to show.
  */
-public class OnboardingActivity extends Activity {
+public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** Single-step mode: the {@link KeepADBOnboarding.Step#id} of the one step to show. */
     public static final String EXTRA_STEP = "onboarding_step";
     /**
@@ -50,29 +49,34 @@ public class OnboardingActivity extends Activity {
     public static final String EXTRA_FOCUS_ITEM = "onboarding_focus_item";
     /** Set by the home screen's hand-over: leaving the assistant opens the home screen. */
     static final String EXTRA_OPEN_HOME = "onboarding_open_home";
+    /** #1467: open the page the stored draft was left on. */
+    static final String EXTRA_RESUME = "onboarding_resume";
 
     private static final String STATE_PAGE = "onboarding_page";
+    private static final String STATE_DRAFT = "onboarding_draft";
+    private static final String STATE_RESULT = "onboarding_result";
     private static final String STATE_PRIVACY_EXPANDED = "onboarding_privacy_expanded";
     private static final String STATE_CONNECT_HELP = "onboarding_connect_help_showing";
-    private static final int PAGE_INTRO = 0;
 
-    private List<OnboardingStep> steps;
     /** The one step of the single-step mode, or null in the full assistant. */
     private OnboardingStep single;
     private boolean openHome;
-    private boolean existing;
-    /** #1331: what the summary showed last, to notice a change made while it is open. */
-    private List<String> shownSummary;
-    private final Runnable summaryRefresh = this::refreshSummary;
-    /** 0 = intro, 1..steps = a step, steps + 1 = summary. Always 0 in the single-step mode. */
-    private int page;
-    /** #958: whether the privacy switches of the intro are open; survives a rotation. */
+    private SetupPage page = SetupPage.START;
+    /** The purpose and its answers; null before one was chosen. */
+    private SetupDraft draft;
+    private SetupPages pages;
+    private final OnboardingPermissionsStep permissions = new OnboardingPermissionsStep();
+    /** The {@link #deviceState} the page was drawn from. */
+    private List<String> shown;
+    /** What {@link #apply} did, for the last page. */
+    private ArrayList<String> result;
+    private final Runnable refresh = this::refreshPage;
+    /** #958: whether the privacy switches are open; survives a rotation. */
     private boolean privacyExpanded;
     private OnboardingPrivacyRow privacyRow;
     private boolean upgradeNoticeShown;
-    /** #1093: the Settings backup's import path, offered on the intro of the full assistant. */
+    /** #1093: the Settings backup's import path, offered on the first page. */
     private KeepADBSettingsBackupController backupController;
-
     private OnboardingConnectHelp connectHelp;
     private OnboardingBottomBar bottomBar;
 
@@ -98,6 +102,11 @@ public class OnboardingActivity extends Activity {
         return new Intent(context, OnboardingActivity.class);
     }
 
+    /** The full assistant where the user left it. */
+    static Intent resumeIntent(Context context) {
+        return fullIntent(context).putExtra(EXTRA_RESUME, true);
+    }
+
     /** One step on its own. */
     static Intent stepIntent(Context context, KeepADBOnboarding.Step step) {
         return new Intent(context, OnboardingActivity.class).putExtra(EXTRA_STEP, step.id);
@@ -116,24 +125,18 @@ public class OnboardingActivity extends Activity {
         return intent;
     }
 
-    /** The steps this build has, in the order of the concept. */
-    static List<OnboardingStep> buildSteps() {
-        List<OnboardingStep> list = new ArrayList<>();
-        list.add(new OnboardingSteps.KeepAlive());
-        list.add(new OnboardingSteps.Protection());
-        list.add(new OnboardingPermissionsStep());
-        list.add(new OnboardingNetworkStep());
-        list.add(new OnboardingWebhookStep());
-        return list;
-    }
-
-    /** The 1-based position of {@code step} in the sequence, for texts like "in step 3". */
-    static int stepNumber(KeepADBOnboarding.Step step) {
-        List<OnboardingStep> list = buildSteps();
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).id == step) return i + 1;
+    /** The step for {@link #EXTRA_STEP}, or null for the full assistant. */
+    static OnboardingStep buildStep(KeepADBOnboarding.Step step) {
+        if (step == null) return null;
+        switch (step) {
+            case KEEP_ALIVE: return new OnboardingSteps.KeepAlive();
+            case PROTECTION: return new OnboardingSteps.Protection();
+            case PERMISSIONS: return new OnboardingPermissionsStep();
+            case NETWORK: return new OnboardingNetworkStep();
+            case WEBHOOK: return new OnboardingWebhookStep();
+            case APP_GUIDE: return new SetupGuideStep();
+            default: return null;
         }
-        return 0;
     }
 
     @Override
@@ -148,22 +151,12 @@ public class OnboardingActivity extends Activity {
         KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
                 findViewById(R.id.onboarding_body));
 
-        steps = buildSteps();
         Intent intent = getIntent();
-        KeepADBOnboarding.Step requested = KeepADBOnboarding.Step.fromId(
-                intent.getStringExtra(EXTRA_STEP));
-        if (requested != null) {
-            for (OnboardingStep step : steps) {
-                if (step.id == requested) single = step;
-            }
-        }
-        if (single != null) {
-            single.standalone = true;
-            single.setFocusItem(intent.getStringExtra(EXTRA_FOCUS_ITEM));
-        }
+        single = buildStep(KeepADBOnboarding.Step.fromId(intent.getStringExtra(EXTRA_STEP)));
+        if (single != null) single.setFocusItem(intent.getStringExtra(EXTRA_FOCUS_ITEM));
         openHome = intent.getBooleanExtra(EXTRA_OPEN_HOME, false);
-        // Decided before any step writes, and kept: the intro must read the same after a restart.
-        existing = KeepADBOnboarding.isExistingInstall(this) || single != null || !openHome;
+        // Decided before anything is written, and kept: it must read the same after a restart.
+        KeepADBOnboarding.isExistingInstall(this);
 
         headerTitle = findViewById(R.id.onboarding_header_title);
         headerCounter = findViewById(R.id.onboarding_header_counter);
@@ -179,30 +172,47 @@ public class OnboardingActivity extends Activity {
 
         findViewById(R.id.onboarding_close).setOnClickListener(v -> close());
         backButton.setOnClickListener(v -> goBack());
-        secondaryButton.setOnClickListener(v -> onSecondary());
+        secondaryButton.setOnClickListener(v -> close()); // "Later"
         nextButton.setOnClickListener(v -> goForward());
-        KeepADBTouchGuard.guard(nextButton); // every step commits its choice here
+        KeepADBTouchGuard.guard(nextButton); // applies the setup, or the single step
         bottomBar = new OnboardingBottomBar(this, pageRoot);
         connectHelp = new OnboardingConnectHelp(this);
+        pages = new SetupPages(this, this);
 
-        // An import rewrites the settings behind the assistant: every page is built again from the
-        // stored values, so the imported ones are the baseline and a step commits only a change.
-        backupController = new KeepADBSettingsBackupController(this, () -> showPage(PAGE_INTRO));
-        if (savedInstanceState != null) {
-            backupController.restore(savedInstanceState);
-            page = savedInstanceState.getInt(STATE_PAGE, PAGE_INTRO);
-            privacyExpanded = savedInstanceState.getBoolean(STATE_PRIVACY_EXPANDED);
-            for (OnboardingStep step : steps) step.restoreState(savedInstanceState);
-        }
-        showPage(single != null ? PAGE_INTRO : clampPage(page));
+        // An import rewrites the settings behind the assistant: start over from the stored values.
+        backupController = new KeepADBSettingsBackupController(this, () -> showPage(SetupPage.START));
+        if (savedInstanceState != null) restore(savedInstanceState);
+        else if (single == null && intent.getBooleanExtra(EXTRA_RESUME, false)) resume();
+        showPage(page);
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
             connectHelp.show();
         }
     }
 
+    private void restore(Bundle state) {
+        backupController.restore(state);
+        privacyExpanded = state.getBoolean(STATE_PRIVACY_EXPANDED);
+        if (single != null) {
+            single.restoreState(state);
+            return;
+        }
+        permissions.restoreState(state);
+        draft = SetupDraft.decode(state.getString(STATE_DRAFT));
+        result = state.getStringArrayList(STATE_RESULT);
+        page = SetupPage.valueOf(state.getString(STATE_PAGE, SetupPage.START.name()));
+    }
+
+    /** E-6: the page the draft was left on, or the next one that still applies. Applies nothing. */
+    private void resume() {
+        draft = SetupDraft.load(this);
+        if (draft == null) return;
+        page = draft.page.applies(this, draft) ? draft.page : draft.page.next(this, draft);
+        if (page == SetupPage.DONE) page = SetupPage.START;
+    }
+
     @Override
     protected void onPause() {
-        KeepADBSelfPairService.stopObserving(summaryRefresh);
+        KeepADBSelfPairService.stopObserving(refresh);
         connectHelp.stopFollowing();
         super.onPause();
     }
@@ -219,22 +229,23 @@ public class OnboardingActivity extends Activity {
         OnboardingStep current = currentStep();
         if (current != null) current.onResume(this);
         // A self-pairing run can finish behind the notification shade, without a pause.
-        KeepADBSelfPairService.observe(summaryRefresh);
-        refreshSummary();
+        KeepADBSelfPairService.observe(refresh);
+        refreshPage();
     }
 
     /** #1331: a grant from a computer can arrive while a system window covers the assistant. */
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) refreshSummary();
+        if (hasFocus) refreshPage();
     }
 
     @Override
     protected void onDestroy() {
         connectHelp.onDestroy();
         backupController.destroy();
-        for (OnboardingStep step : steps) step.onDestroy();
+        if (single != null) single.onDestroy();
+        permissions.onDestroy();
         super.onDestroy();
     }
 
@@ -259,25 +270,26 @@ public class OnboardingActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         backupController.saveState(outState);
-        outState.putInt(STATE_PAGE, page);
+        outState.putString(STATE_PAGE, page.name());
+        if (draft != null) outState.putString(STATE_DRAFT, draft.encode());
+        outState.putStringArrayList(STATE_RESULT, result);
         outState.putBoolean(STATE_PRIVACY_EXPANDED, privacyExpanded);
         outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
-        // Only the page that is showing has a pending choice; a left page's is discarded (Back).
         OnboardingStep current = currentStep();
         if (current != null) current.saveState(outState);
     }
 
     /**
-     * The system Back gesture: one page back; on the intro it is "Later"; in the single-step mode
-     * it leaves without taking the choice over. ({@code onBackPressed} is the dispatch of every
-     * supported release while the manifest does not opt into predictive back.)
+     * The system Back gesture: one page back; on the first and the last page it closes; in the
+     * single-step mode it leaves without taking the choice over. ({@code onBackPressed} is the
+     * dispatch of every supported release while the manifest does not opt into predictive back.)
      */
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (single != null) {
             leave();
-        } else if (page == PAGE_INTRO) {
+        } else if (page == SetupPage.START || page == SetupPage.DONE) {
             close();
         } else {
             goBack();
@@ -286,42 +298,87 @@ public class OnboardingActivity extends Activity {
 
     // ---- Navigation -------------------------------------------------------------------------------
 
+    /** The same purpose keeps its stored answers, another one starts with its own. */
+    @Override
+    public void choose(SetupGoal goal) {
+        SetupDraft stored = SetupDraft.load(this);
+        draft = stored != null && stored.goal == goal ? stored : SetupDraft.start(this, goal);
+        goTo(SetupPage.START.next(this, draft));
+    }
+
+    @Override
+    public void open(SetupPage target) {
+        showPage(target);
+    }
+
+    @Override
+    public void answered() {
+        draft.save(this);
+        updateButtons();
+        updateProgress();
+    }
+
+    @Override
+    public void redraw() {
+        drawPage();
+    }
+
+    @Override
+    public void showConnectHelp() {
+        connectHelp.show();
+    }
+
     private void goForward() {
         if (single != null) {
             if (!single.beforeNext()) return;
             single.commit(this);
             leave();
-            return;
-        }
-        if (page == PAGE_INTRO) {
-            showPage(1);
-            return;
-        }
-        if (page == summaryPage()) {
+        } else if (page == SetupPage.DONE) {
             close();
-            return;
-        }
-        if (!steps.get(page - 1).beforeNext()) return;
-        steps.get(page - 1).commit(this);
-        showPage(page + 1);
-    }
-
-    /** The second button: "Later" on the intro, "Skip" on a step with an action. Both write nothing. */
-    private void onSecondary() {
-        if (page == PAGE_INTRO) {
-            close();
-        } else if (single == null && page <= steps.size()) {
-            // Skipping is "Next" without the commit: the step has nothing the user chose.
-            showPage(page + 1);
+        } else if (page.isAnswered(this, draft)) {
+            goTo(page.next(this, draft));
+        } else {
+            drawPage(); // the Wi-Fi changed under the trust question
         }
     }
 
     private void goBack() {
-        if (single != null || page == PAGE_INTRO) return;
-        showPage(page - 1);
+        showPage(page.previous(this, draft));
     }
 
-    /** Later, the close button, Back on the intro and Done: the assistant is closed for good. */
+    private void goTo(SetupPage target) {
+        if (target == SetupPage.DONE) {
+            apply();
+            return;
+        }
+        if (target == SetupPage.PERMISSIONS) {
+            draft.asked.clear();
+            draft.asked.addAll(draft.missing(this));
+        }
+        showPage(target);
+    }
+
+    /** The one place where the setup changes settings, on the user's tap. */
+    private void apply() {
+        SetupPlan plan = new SetupPlan(this, draft);
+        if (page == SetupPage.PREVIEW && !plan.lines().equals(shown)) {
+            drawPage(); // never apply something the user did not see
+            return;
+        }
+        String notice = plan.startNotice(draft.excluded);
+        result = new ArrayList<>();
+        result.addAll(plan.apply(draft.excluded));
+        result.add(0, result.isEmpty() || !plan.starts(draft.excluded) ? notice
+                : getString(R.string.purpose_start_no));
+        SetupDraft.discard(this);
+        if (draft.goal.asksPaired && draft.paired != SetupDraft.Paired.YES) {
+            SetupShortcutOffer.arm(this, draft.goal);
+        }
+        KeepADBOnboarding.markCompleted(this);
+        showPage(SetupPage.DONE);
+    }
+
+    /** Later, the close button, Back on the first page and Done: the assistant does not return by itself. */
     private void close() {
         if (single == null) KeepADBOnboarding.markCompleted(this);
         leave();
@@ -338,17 +395,9 @@ public class OnboardingActivity extends Activity {
         finish();
     }
 
-    private int summaryPage() {
-        return steps.size() + 1;
-    }
-
-    private int clampPage(int value) {
-        return Math.max(PAGE_INTRO, Math.min(value, summaryPage()));
-    }
-
     private OnboardingStep currentStep() {
         if (single != null) return single;
-        return page >= 1 && page <= steps.size() ? steps.get(page - 1) : null;
+        return page == SetupPage.PERMISSIONS ? permissions : null;
     }
 
     boolean isShowing(OnboardingStep step) {
@@ -357,48 +406,94 @@ public class OnboardingActivity extends Activity {
 
     // ---- Pages ------------------------------------------------------------------------------------
 
-    private void showPage(int target) {
+    private void showPage(SetupPage target) {
         page = target;
+        if (draft != null && target.ordinal() > SetupPage.HELP_COMPUTER.ordinal()
+                && target != SetupPage.DONE) {
+            draft.page = target;
+            draft.save(this);
+        }
         // #904: a "Show" belongs to the page it was chosen on; no page inherits another's reveal.
         KeepADBPrivacy.concealAll(this);
-        OnboardingStep current = currentStep();
-        pageRoot.setComparisonPage(current != null
-                && (current.id == KeepADBOnboarding.Step.KEEP_ALIVE
-                || current.id == KeepADBOnboarding.Step.PROTECTION));
-        pageContent.removeAllViews();
-        findViewById(R.id.onboarding_page_icon).setVisibility(View.GONE);
         scroll.scrollTo(0, 0);
-        if (single != null) {
-            showSingleStep();
-        } else if (page == PAGE_INTRO) {
-            showIntro();
-        } else if (page == summaryPage()) {
-            showSummary();
-        } else {
-            showStep(steps.get(page - 1));
-        }
+        drawPage();
         announcePage();
     }
 
-    private void showIntro() {
-        int count = steps.size();
-        headerCounter.setVisibility(View.GONE);
-        progress.setVisibility(View.GONE);
-        headerTitle.setText(R.string.onboarding_title);
-        List<KeepADBOnboarding.LessSecure> marked = KeepADBOnboarding.lessSecure(this);
+    private void drawPage() {
+        pageContent.removeAllViews();
+        if (single != null) {
+            drawSingleStep();
+        } else {
+            headerTitle.setText(draft == null || page.ordinal() <= SetupPage.HELP_COMPUTER.ordinal()
+                    ? R.string.onboarding_title : draft.goal.titleRes);
+            // The mark stands above the title (#791).
+            findViewById(R.id.onboarding_page_icon).setVisibility(
+                    page == SetupPage.START ? View.VISIBLE : View.GONE);
+            pageTitle.setText(SetupPages.titleOf(page));
+            int question = SetupPages.questionOf(page);
+            pageQuestion.setVisibility(question == 0 ? View.GONE : View.VISIBLE);
+            if (question != 0) pageQuestion.setText(question);
+            if (page == SetupPage.DONE && !OnboardingPermissions.isSystemPermissionGranted(this)) {
+                // #1331: nothing KeepADB does works yet, so the setup is not called complete.
+                pageTitle.setText(R.string.onboarding_summary_title_incomplete);
+                pageQuestion.setVisibility(View.VISIBLE);
+                pageQuestion.setText(getString(R.string.onboarding_summary_system_missing,
+                        getString(R.string.onboarding_permissions_title)));
+            }
+            shown = deviceState();
+            fillPage();
+            updateProgress();
+        }
+        updateButtons();
+        bottomBar.applyOrder();
+    }
 
-        // The mark stands above the title (#791), not below the body text.
-        findViewById(R.id.onboarding_page_icon).setVisibility(View.VISIBLE);
+    private void fillPage() {
+        switch (page) {
+            case START:
+                fillStart();
+                break;
+            case HELP:
+                pages.addHelp(pageContent);
+                break;
+            case HELP_COMPUTER:
+                pages.addHelpComputer(pageContent);
+                break;
+            case PAIRED:
+                pages.addPaired(pageContent, draft);
+                break;
+            case SESSION:
+                pages.addSession(pageContent, draft);
+                break;
+            case DURATION:
+                pages.addDuration(pageContent, draft);
+                break;
+            case LEVEL:
+                pages.addLevel(pageContent, draft);
+                break;
+            case INTEGRATION:
+                pages.addIntegration(pageContent, draft);
+                break;
+            case PERMISSIONS:
+                permissions.limitTo(draft.permissions(this),
+                        draft.session == SetupGoal.Session.RECOVERY);
+                permissions.build(this, pageContent);
+                break;
+            case TRUST:
+                pages.addTrust(pageContent, draft);
+                break;
+            case PREVIEW:
+                pages.addPreview(pageContent, draft, new SetupPlan(this, draft));
+                break;
+            case DONE:
+                pages.addDone(pageContent, draft, result);
+                break;
+            default: // KEEP_ALIVE_NOTE is its text
+        }
+    }
 
-        pageTitle.setVisibility(View.VISIBLE);
-        // #1347: only the hand-over after an update announces the assistant as new.
-        pageTitle.setText(existing && openHome
-                ? getString(R.string.onboarding_intro_title_existing)
-                : getString(R.string.onboarding_intro_title_new, count));
-        pageQuestion.setVisibility(View.VISIBLE);
-        pageQuestion.setText(!openHome ? R.string.onboarding_intro_body_reopened
-                : existing ? R.string.onboarding_intro_body_existing
-                : R.string.onboarding_intro_body_new);
+    private void fillStart() {
         // Kept across a re-render (#1093): an import rebuilds this page, and the notice is consumed once.
         if (upgradeNoticeShown || KeepADBOnboarding.consumeUpgradeNotice(this)) {
             upgradeNoticeShown = true;
@@ -414,27 +509,15 @@ public class OnboardingActivity extends Activity {
             params.topMargin = dp(16);
             pageContent.addView(notice, params);
         }
-        // #958: the general security advice, a static row. It used to be a card on the home
-        // screen; everyone passes this page on a first start, including with "Later".
+        // #958: everyone passes this page on a first start, including with "Later".
         pageContent.addView(OnboardingRows.securityAdviceRow(this));
-        // #904: the privacy switches sit here, before any step shows a network name or an
-        // address, so the rest of the assistant respects them. #958: collapsed to one row that
-        // opens in place. They write at once, like the buttons of the action steps; "Later" and
-        // "Next" write nothing on top.
-        addPrivacyRow();
-        if (existing && !marked.isEmpty()) {
+        if (!KeepADBOnboarding.lessSecure(this).isEmpty()) {
             pageContent.addView(OnboardingRows.adviceRow(this,
                     getString(R.string.onboarding_intro_less_secure)));
         }
-        pageContent.addView(OnboardingRows.importRow(this, () -> backupController.startImport()));
-        backButton.setVisibility(View.GONE);
-        secondaryButton.setVisibility(View.VISIBLE);
-        secondaryButton.setText(R.string.onboarding_later);
-        nextButton.setText(R.string.onboarding_start);
-        bottomBar.applyOrder();
-    }
-
-    private void addPrivacyRow() {
+        pages.addStart(pageContent, () -> backupController.startImport());
+        // #904: the privacy switches sit here, before any page shows a network name or an address.
+        // They write at once. #958: collapsed to one row that opens in place.
         privacyRow = OnboardingPrivacyRow.create(this, privacyExpanded,
                 () -> privacyExpanded = privacyRow.isExpanded());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -443,121 +526,75 @@ public class OnboardingActivity extends Activity {
         pageContent.addView(privacyRow.view(), params);
     }
 
-    private void showStep(OnboardingStep step) {
-        int count = steps.size();
-        headerTitle.setText(R.string.onboarding_title);
-        headerCounter.setVisibility(View.VISIBLE);
-        headerCounter.setText(getString(R.string.onboarding_step_counter, page, count));
-        buildProgress(count, page);
-        pageTitle.setVisibility(View.VISIBLE);
-        pageTitle.setText(step.titleRes);
-        pageQuestion.setVisibility(View.VISIBLE);
-        pageQuestion.setText(step.questionRes);
-        step.build(this, pageContent);
-        // Back is hidden on the first step; the system gesture still goes back to the intro.
-        backButton.setVisibility(page == 1 ? View.GONE : View.VISIBLE);
-        secondaryButton.setVisibility(step.hasSkip() ? View.VISIBLE : View.GONE);
-        secondaryButton.setText(R.string.onboarding_skip);
-        nextButton.setText(R.string.onboarding_next);
-        bottomBar.applyOrder();
-    }
-
-    private void showSingleStep() {
+    private void drawSingleStep() {
+        pageRoot.setComparisonPage(single.id == KeepADBOnboarding.Step.KEEP_ALIVE
+                || single.id == KeepADBOnboarding.Step.PROTECTION);
+        findViewById(R.id.onboarding_page_icon).setVisibility(View.GONE);
         headerCounter.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
         headerTitle.setText(single.titleRes);
         headerTitle.setAccessibilityHeading(true);
         pageTitle.setVisibility(View.GONE);
-        pageQuestion.setVisibility(View.VISIBLE);
         pageQuestion.setText(single.questionRes);
         single.build(this, pageContent);
-        backButton.setVisibility(View.GONE);
-        secondaryButton.setVisibility(View.GONE);
-        nextButton.setText(R.string.onboarding_done);
-        bottomBar.applyOrder();
     }
 
-    private List<String> summaryValues() {
-        List<String> values = new ArrayList<>();
-        for (OnboardingStep step : steps) values.add(step.summary(this));
-        return values;
+    /** Redraws only what depends on the device and only if it changed, so the focus stays. */
+    private void refreshPage() {
+        if (single != null || draft == null) return;
+        if (deviceState().equals(shown)) updateButtons();
+        else drawPage();
     }
 
-    /** #1331: redraws the summary only when a value changed, so an unchanged page keeps its focus. */
-    private void refreshSummary() {
-        if (single != null || page != summaryPage() || summaryValues().equals(shownSummary)) return;
-        pageContent.removeAllViews();
-        showSummary();
-        announcePage();
-    }
-
-    private void showSummary() {
-        shownSummary = summaryValues();
-        boolean systemGranted = OnboardingPermissions.isSystemPermissionGranted(this);
-        headerTitle.setText(R.string.onboarding_title);
-        headerCounter.setVisibility(View.GONE);
-        progress.setVisibility(View.GONE);
-        pageTitle.setVisibility(View.VISIBLE);
-        pageTitle.setText(systemGranted ? R.string.onboarding_summary_title
-                : R.string.onboarding_summary_title_incomplete);
-        pageQuestion.setVisibility(systemGranted ? View.GONE : View.VISIBLE);
-        if (!systemGranted) {
-            pageQuestion.setText(getString(R.string.onboarding_summary_system_missing,
-                    getString(R.string.onboarding_permissions_title)));
+    /** What the page shows of the device itself and not of the answers. */
+    private List<String> deviceState() {
+        if (page == SetupPage.PREVIEW) return new SetupPlan(this, draft).lines();
+        if (page == SetupPage.DONE) {
+            return List.of(String.valueOf(OnboardingPermissions.isSystemPermissionGranted(this)));
         }
-        for (int i = 0; i < steps.size(); i++) {
-            OnboardingStep step = steps.get(i);
-            int stepPage = i + 1;
-            pageContent.addView(OnboardingRows.tapRow(this, getString(step.titleRes),
-                    step.summary(this), () -> showPage(stepPage)));
-        }
-        TextView hint = new TextView(this);
-        hint.setText(R.string.onboarding_summary_hint);
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        hint.setTextColor(getColor(R.color.night_muted));
-        hint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-        LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hintParams.topMargin = dp(16);
-        pageContent.addView(hint, hintParams);
-        // Without the system permission the home screen's switch is disabled (#1331).
-        if (systemGranted && !KeepADBPreferences.isKeepAliveEnabled(this)) {
-            TextView off = new TextView(this);
-            off.setText(R.string.onboarding_summary_keep_alive_off);
-            off.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            off.setTextColor(getColor(R.color.night_text));
-            off.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-            LinearLayout.LayoutParams offParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            offParams.topMargin = dp(8);
-            pageContent.addView(off, offParams);
-        }
-        // #952: the one place of the assistant that says how to connect a computer afterwards.
-        Button help = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        help.setId(R.id.onboarding_connect_help);
-        help.setText(R.string.connect_help_link);
-        help.setAllCaps(false);
-        help.setMinHeight(dp(48));
-        help.setPadding(0, 0, dp(16), 0);
-        help.setTextColor(getColor(R.color.text_yellow));
-        help.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        help.setTypeface(android.graphics.Typeface.create("sans-serif-condensed",
-                android.graphics.Typeface.BOLD));
-        help.setOnClickListener(v -> connectHelp.show());
-        LinearLayout.LayoutParams helpParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        helpParams.topMargin = dp(8);
-        helpParams.gravity = Gravity.START;
-        pageContent.addView(help, helpParams);
-        backButton.setVisibility(View.VISIBLE);
-        secondaryButton.setVisibility(View.GONE);
-        nextButton.setText(R.string.onboarding_done);
-        bottomBar.applyOrder();
+        if (page != SetupPage.TRUST) return List.of();
+        KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(this);
+        return identity.isKnown()
+                ? List.of(identity.bssid, KeepADBNetworkTrustPrompt.labelFor(identity)) : List.of("");
     }
 
+    private void updateButtons() {
+        boolean first = page == SetupPage.START;
+        boolean chooses = page.ordinal() <= SetupPage.HELP_COMPUTER.ordinal();
+        backButton.setVisibility(single != null || first || page == SetupPage.DONE
+                ? View.GONE : View.VISIBLE);
+        secondaryButton.setVisibility(single == null && first ? View.VISIBLE : View.GONE);
+        secondaryButton.setText(R.string.onboarding_later);
+        nextButton.setVisibility(single == null && chooses ? View.GONE : View.VISIBLE);
+        if (single != null || page == SetupPage.DONE) {
+            nextButton.setText(R.string.onboarding_done);
+            return;
+        }
+        if (chooses) return;
+        nextButton.setEnabled(page.isAnswered(this, draft));
+        boolean starts = draft.goal == SetupGoal.ONLY
+                && page.next(this, draft) == SetupPage.DONE && KeepADB.hasPermission(this);
+        nextButton.setText(page == SetupPage.PREVIEW ? R.string.purpose_apply
+                : starts ? R.string.purpose_change_start : R.string.onboarding_next);
+    }
 
-    private void buildProgress(int count, int current) {
-        progress.setVisibility(View.VISIBLE);
+    /** The pages of the purpose as far as the answers settle them. */
+    private List<SetupPage> steps() {
+        List<SetupPage> steps = new ArrayList<>();
+        for (SetupPage step = SetupPage.START.next(this, draft); step != SetupPage.DONE;
+                step = step.next(this, draft)) {
+            steps.add(step);
+        }
+        return steps;
+    }
+
+    private void updateProgress() {
+        int current = draft == null ? 0 : steps().indexOf(page) + 1;
+        headerCounter.setVisibility(current == 0 ? View.GONE : View.VISIBLE);
+        progress.setVisibility(current == 0 ? View.GONE : View.VISIBLE);
+        if (current == 0) return;
+        int count = steps().size();
+        headerCounter.setText(getString(R.string.onboarding_step_counter, current, count));
         progress.removeAllViews();
         for (int i = 1; i <= count; i++) {
             View segment = new View(this);
@@ -572,8 +609,9 @@ public class OnboardingActivity extends Activity {
     /** The pane title (a page change is announced) and the heading the screen reader lands on. */
     private void announcePage() {
         CharSequence title = single != null ? getString(single.titleRes) : pageTitle.getText();
-        if (single == null && page >= 1 && page <= steps.size()) {
-            title = getString(R.string.onboarding_pane_title, page, steps.size(), title);
+        int current = single != null || draft == null ? 0 : steps().indexOf(page) + 1;
+        if (current > 0) {
+            title = getString(R.string.onboarding_pane_title, current, steps().size(), title);
         }
         pageRoot.setAccessibilityPaneTitle(title);
         View target = pageTitle.getVisibility() == View.VISIBLE ? pageTitle : headerTitle;

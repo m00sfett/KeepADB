@@ -11,7 +11,8 @@
     <item name="onboarding_connect_help" type="id" />
     <!-- #1093: the optional settings import on the intro page of the assistant. -->
     <item name="onboarding_import_settings" type="id" />
-    <item name="onboarding_import_hint" type="id" />
+    <!-- #1467: whether Wifi-ADB starts, on the setup preview. -->
+    <item name="setup_start_notice" type="id" />
     <!-- #1464: the theme choices in Settings. -->
     <item name="theme_system" type="id" />
     <item name="theme_light" type="id" />

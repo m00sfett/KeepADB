@@ -73,43 +73,24 @@ public class OnboardingDisplayFindingsTest {
     }
 
     // ---- F5 ---------------------------------------------------------------------------------------
-
     @Test
     @Config(sdk = 34, qualifiers = "w320dp-h640dp")
-    public void onANarrowLargeFontDisplayBackAndSkipShareOneRowBelowNext() {
+    public void onANarrowLargeFontDisplayEveryPageStacksAtMostTwoButtons() {
         RuntimeEnvironment.setFontScale(2.0f);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        int rowsWithPair = 0;
-        for (int page = 0; page < 5; page++) {
-            Button back = assistant.findViewById(R.id.onboarding_back);
-            Button skip = assistant.findViewById(R.id.onboarding_secondary);
+        for (Object[] route : SetupWalk.ROUTES) {
+            OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
             LinearLayout bar = assistant.findViewById(R.id.onboarding_bottom_bar);
-            if (back.getVisibility() == View.VISIBLE && skip.getVisibility() == View.VISIBLE) {
-                rowsWithPair++;
-                assertSame("Back and Skip sit in one row", back.getParent(), skip.getParent());
-                assertNotSame("... which is not the bar itself", bar, back.getParent());
-                assertEquals("the bar is Next plus that row", 2, bar.getChildCount());
-                assertSame("Next stays on top", assistant.findViewById(R.id.onboarding_next),
-                        bar.getChildAt(0));
-            }
-            assistant.findViewById(R.id.onboarding_next).performClick();
+            SetupWalk.toResult(assistant, () -> {
+                int shown = 0;
+                for (int id : new int[] {R.id.onboarding_next, R.id.onboarding_secondary,
+                        R.id.onboarding_back}) {
+                    View button = assistant.findViewById(id);
+                    assertSame(bar, button.getParent());
+                    if (button.getVisibility() == View.VISIBLE) shown++;
+                }
+                assertTrue("buttons: " + shown, shown == 1 || shown == 2);
+            }, route);
         }
-        assertTrue("some page has both buttons", rowsWithPair > 0);
-    }
-
-    @Test
-    @Config(sdk = 34, qualifiers = "w320dp-h640dp")
-    public void aPageWithOnlyOneSecondaryButtonStaysStackedAndKeepsItsButtons() {
-        RuntimeEnvironment.setFontScale(2.0f);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        // The intro has "Later" and no Back: stacked, not paired.
-        LinearLayout bar = assistant.findViewById(R.id.onboarding_bottom_bar);
-        assertSame(bar, assistant.findViewById(R.id.onboarding_secondary).getParent());
-        assistant.findViewById(R.id.onboarding_next).performClick();
-        assistant.findViewById(R.id.onboarding_back).performClick();
-        assertSame("coming back rebuilds the bar without a stale pair row", bar,
-                assistant.findViewById(R.id.onboarding_secondary).getParent());
-        assertEquals(View.VISIBLE, assistant.findViewById(R.id.onboarding_next).getVisibility());
     }
 
     // ---- #1335: little height and a large font --------------------------------------------------------
@@ -121,19 +102,18 @@ public class OnboardingDisplayFindingsTest {
         OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
         View page = assistant.findViewById(R.id.onboarding_page);
         View scroll = assistant.findViewById(R.id.onboarding_scroll);
-        // The intro, every step and the summary.
-        for (int i = 0; i <= OnboardingActivity.buildSteps().size() + 1; i++) {
+        SetupWalk.take(assistant, () -> {
             org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            String where = String.valueOf(assistant.findViewById(R.id.onboarding_page)
+                    .getAccessibilityPaneTitle());
             LinearLayout bar = assistant.findViewById(R.id.onboarding_bottom_bar);
-            Button next = assistant.findViewById(R.id.onboarding_next);
-            assertSame("page " + i, page, bar.getParent());
-            assertEquals("page " + i + ": the page starts at its top", 0, scroll.getScrollY());
-            assertTrue("page " + i + ": only " + scroll.getHeight() + "px to read",
+            assertSame(where, page, bar.getParent());
+            assertEquals(where + ": the page starts at its top", 0, scroll.getScrollY());
+            assertTrue(where + ": only " + scroll.getHeight() + "px to read",
                     scroll.getHeight() >= KeepADBUiKit.dp(assistant, 120));
-            assertTrue("page " + i + ": the buttons end inside the scrolled page",
-                    next.getHeight() > 0 && bar.getBottom() <= page.getHeight());
-            if (i <= OnboardingActivity.buildSteps().size()) next.performClick();
-        }
+            assertTrue(where + ": the buttons end inside the scrolled page",
+                    bar.getHeight() > 0 && bar.getBottom() <= page.getHeight());
+        }, SetupGoal.REACHABLE, null);
         assistant.findViewById(R.id.onboarding_back).performClick();
         assertSame("Back rebuilds the bar in the page", page,
                 assistant.findViewById(R.id.onboarding_bottom_bar).getParent());
@@ -176,7 +156,7 @@ public class OnboardingDisplayFindingsTest {
     // ---- F8 ---------------------------------------------------------------------------------------
 
     @Test
-    public void theIntroIconStandsAboveTheTitleAndIsGoneOnTheNextPage() {
+    public void theFirstPagesIconStandsAboveTheTitleAndIsGoneOnTheNextPage() {
         OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
         View icon = assistant.findViewById(R.id.onboarding_page_icon);
         View title = assistant.findViewById(R.id.onboarding_page_title);
@@ -185,7 +165,7 @@ public class OnboardingDisplayFindingsTest {
         assertSame(page, icon.getParent());
         assertTrue("icon above title", page.indexOfChild(icon) < page.indexOfChild(title));
 
-        assistant.findViewById(R.id.onboarding_next).performClick();
+        SetupWalk.take(assistant, SetupGoal.PC);
         assertEquals(View.GONE, icon.getVisibility());
     }
 }

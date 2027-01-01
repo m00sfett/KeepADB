@@ -142,32 +142,25 @@ public class OnboardingActivityNetworkTest {
     }
 
     @Test
-    public void nextAndSkipWithoutAnsweringStoreNothingOnANewAndAnExistingInstall() {
+    public void doneWithoutAnsweringStoresNothingOnANewAndAnExistingInstall() {
         connectTo(HOME, KITCHEN);
-        // New installation: the whole walk equals "Later" on the intro.
-        Map<String, String> later = walk(false);
-        resetPrefs();
-        KeepADB.resetForTesting();
-        Map<String, String> walkedNext = walk(true);
-        assertEquals(later, walkedNext);
-        assertTrue(KeepADBTrustedNetwork.getEntries(context).isEmpty());
-        assertFalse(KeepADBNetworkBlocklist.isBssidBlocked(context, KITCHEN));
-
-        // Existing installation: nothing a step could write moves.
-        resetPrefs();
-        KeepADB.resetForTesting();
-        KeepADBTrustedNetwork.addBssid(context, "11:22:33:44:55:66", "Garten");
-        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
-        KeepADBPreferences.setKeepAliveEnabled(context, true);
-        KeepADBPreferences.setNotificationPrivacyEnabled(context, false);
-        Map<String, String> before = snapshotWithoutAssistantKeys();
-        OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-        for (int i = 0; i < OnboardingActivity.buildSteps().size() + 2; i++) {
+        for (boolean existing : new boolean[] {false, true}) {
+            resetPrefs();
+            KeepADB.resetForTesting();
+            if (existing) {
+                KeepADBTrustedNetwork.addBssid(context, "11:22:33:44:55:66", "Garten");
+                KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+                KeepADBPreferences.setKeepAliveEnabled(context, true);
+                KeepADBPreferences.setNotificationPrivacyEnabled(context, false);
+            }
+            OnboardingActivity assistant = open();
+            Map<String, String> before = snapshotWithoutAssistantKeys();
             click(assistant, R.id.onboarding_next);
+            assertTrue(assistant.isFinishing());
+            assertEquals(before, snapshotWithoutAssistantKeys());
+            assertEquals(existing ? 1 : 0, KeepADBTrustedNetwork.getEntries(context).size());
+            assertFalse(KeepADBNetworkBlocklist.isBssidBlocked(context, KITCHEN));
         }
-        assertEquals(before, snapshotWithoutAssistantKeys());
-        assertTrue("the intro records its one-time notice separately from network settings",
-                prefs().getBoolean(KeepADBPreferences.KEY_UPGRADE_NOTICE_SHOWN, false));
     }
 
     // ---- Privacy (#904): masked here too, "Show" reveals this screen ---------------------------------------
@@ -355,36 +348,7 @@ public class OnboardingActivityNetworkTest {
     }
 
     // ---- Summary -----------------------------------------------------------------------------------------
-
-    @Test
-    public void theSummaryCountsTheTrustedAndBlockedAccessPoints() {
-        connectTo(HOME, KITCHEN);
-        KeepADBTrustedNetwork.addBssid(context, KITCHEN, HOME);
-        OnboardingActivity assistant = open(OnboardingActivity.fullIntent(context));
-        for (int i = 0; i < OnboardingActivity.buildSteps().size() + 1; i++) {
-            click(assistant, R.id.onboarding_next);
-        }
-        assertTrue(allText(assistant), allText(assistant).contains(
-                context.getString(R.string.networks_count, 1, 0)));
-    }
-
     // ---- Helpers ---------------------------------------------------------------------------------------------
-
-    private Map<String, String> walk(boolean next) {
-        OnboardingActivity assistant = open(OnboardingActivity.autoStartIntent(context));
-        if (!next) {
-            click(assistant, R.id.onboarding_secondary); // Later
-        } else {
-            click(assistant, R.id.onboarding_next);
-            for (int i = 0; i < OnboardingActivity.buildSteps().size() + 1; i++) {
-                click(assistant, R.id.onboarding_next);
-            }
-        }
-        assertTrue(assistant.isFinishing());
-        KeepADBTrustedNetwork.getMode(context);
-        return snapshotWithoutAssistantKeys();
-    }
-
     private OnboardingActivity open() {
         return open(OnboardingActivity.stepIntent(context, KeepADBOnboarding.Step.NETWORK));
     }

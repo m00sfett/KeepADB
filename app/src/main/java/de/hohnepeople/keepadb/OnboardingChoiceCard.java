@@ -49,6 +49,7 @@ final class OnboardingChoiceCard {
         OnboardingChoiceCard result = new OnboardingChoiceCard(card, badge);
         result.titleView.setText(title);
         result.bodyView.setText(body);
+        if (body.length() == 0) result.bodyView.setVisibility(View.GONE);
         result.applyBadge(host, badge);
         card.setContentDescription(result.spokenText());
         card.setAccessibilityDelegate(new View.AccessibilityDelegate() {

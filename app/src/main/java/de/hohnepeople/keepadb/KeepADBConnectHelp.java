@@ -85,6 +85,7 @@ final class KeepADBConnectHelp {
                 .create();
         KeepADBPrivacy.followScreenProtection(activity, dialog);
         dialog.show();
+        SetupShortcutOffer.onConnectHelpShown(activity);
         return dialog;
     }
 

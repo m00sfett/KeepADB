@@ -147,13 +147,16 @@ privacy marker of #904 and the first-start protection defaults of #997 and #1139
 the check that decides “existing installation”):
 `onboarding_completed_version` is absent until the assistant is closed with “Later” or “Done”
 (then it contains the assistant version); `onboarding_existing_install` records once whether
-settings were already saved at first launch (only then does the intro show “New security
-settings”). `upgrade_notice_1_10_shown` is absent on new installations and is set once when the
+settings were already saved at first launch. `upgrade_notice_1_10_shown` is absent on new installations and is set once when the
 upgrade notice is shown to an existing installation without a completed assistant. The notice
 explains the documented changes from #827/#848; it does not appear again after a reboot or another
-update and changes no settings. Assistant steps write a value only if the user changes it;
-pressing “Next” without input leaves every key unchanged, so a new installation keeps the same safe
-defaults. This also applies to the “Permissions” and “Trusted Wi-Fi” steps (#767): their actions
+update and changes no settings. Since #1467 the full assistant asks for a purpose first. Its
+answers go into `setup_draft` only, so leaving keeps them; the settings change on “Apply” after the
+preview, and only the differences that stayed switched on there. “Only switch on Wifi-ADB” has no
+preview and writes no setting. `setup_shortcut_offer` holds the purpose whose shortcuts Home offers
+once after the first computer pairing was opened. Both keys are bookkeeping, absent by default and
+removed when they are done. A single step writes a value only if the user changes it; “Done”
+without input leaves every key unchanged, so a new installation keeps the same safe defaults. This also applies to the “Permissions” and “Trusted Wi-Fi” steps (#767): their actions
 (requesting a permission, trusting or blocking a network) take effect immediately and are explicit
 actions; “Next” and “Skip” write nothing. Like the buttons on the home screen and Wi-Fi networks list,
 the marker that records whether a permission was requested before—used to distinguish “denied”

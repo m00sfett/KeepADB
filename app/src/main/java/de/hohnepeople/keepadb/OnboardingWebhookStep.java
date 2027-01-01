@@ -33,11 +33,6 @@ final class OnboardingWebhookStep extends OnboardingStep {
     }
 
     @Override
-    boolean hasSkip() {
-        return true;
-    }
-
-    @Override
     void build(Activity host, ViewGroup content) {
         lessSecure = marker(host);
         content.addView(lessSecure);
@@ -98,12 +93,6 @@ final class OnboardingWebhookStep extends OnboardingStep {
     /** Everything the form wrote is already stored, including a URL applied by {@link #beforeNext}. */
     @Override
     void commit(Context context) {}
-
-    @Override
-    String summary(Context context) {
-        return context.getString(KeepADBPreferences.isRegisterWebhookEnabled(context)
-                ? R.string.onboarding_value_on : R.string.onboarding_value_off);
-    }
 
     @Override
     void saveState(Bundle out) {

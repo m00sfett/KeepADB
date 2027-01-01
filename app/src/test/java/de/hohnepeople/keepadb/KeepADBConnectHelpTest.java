@@ -181,8 +181,8 @@ public class KeepADBConnectHelpTest {
                         .setup();
         controllers.add(controller);
         OnboardingActivity assistant = controller.get();
-        int pages = OnboardingActivity.buildSteps().size();
-        for (int i = 0; i <= pages; i++) assistant.findViewById(R.id.onboarding_next).performClick();
+        SetupWalk.toResult(assistant, () -> { }, SetupGoal.PC, SetupDraft.Paired.YES,
+                SetupGoal.Session.MANUAL);
         assistant.findViewById(R.id.onboarding_connect_help).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(allText(dialog).contains("adb connect 192.168.0.5:41007"));
@@ -355,11 +355,10 @@ public class KeepADBConnectHelpTest {
         OnboardingActivity assistant = controller.get();
         assertNull("not on the intro", assistant.findViewById(R.id.onboarding_connect_help));
 
-        int pages = OnboardingActivity.buildSteps().size();
-        for (int i = 0; i < pages; i++) {
-            assistant.findViewById(R.id.onboarding_next).performClick();
-            assertNull("not on a step", assistant.findViewById(R.id.onboarding_connect_help));
-        }
+        SetupWalk.take(assistant, () -> assertNull("not on a question",
+                assistant.findViewById(R.id.onboarding_connect_help)),
+                SetupGoal.PC, SetupDraft.Paired.NO, SetupGoal.Session.MANUAL);
+        SetupWalk.toResult(assistant, () -> { });
         assistant.findViewById(R.id.onboarding_next).performClick(); // the last page
 
         Button link = assistant.findViewById(R.id.onboarding_connect_help);

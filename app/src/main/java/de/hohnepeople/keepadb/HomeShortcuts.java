@@ -6,7 +6,9 @@ import android.content.res.Configuration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -62,6 +64,44 @@ final class HomeShortcuts {
         selected.add(shortcut);
         store(context, selected);
         return true;
+    }
+
+    /**
+     * #1467: which of {@code wanted} Home does not show yet, each with the shortcut it replaces:
+     * the last one that is not wanted, or null while a place is free.
+     */
+    static Map<HomeShortcut, HomeShortcut> additions(Context context, List<HomeShortcut> wanted) {
+        List<HomeShortcut> selected = selected(context);
+        List<HomeShortcut> others = new ArrayList<>(selected);
+        others.removeAll(wanted);
+        int free = MAX - selected.size();
+        Map<HomeShortcut, HomeShortcut> additions = new LinkedHashMap<>();
+        for (HomeShortcut shortcut : wanted) {
+            if (selected.contains(shortcut)) continue;
+            additions.put(shortcut, free-- > 0 ? null : others.remove(others.size() - 1));
+        }
+        return additions;
+    }
+
+    /** #1467: puts it in the place of {@code replaced}, or at the end without one. */
+    static void put(Context context, HomeShortcut shortcut, HomeShortcut replaced) {
+        List<HomeShortcut> selected = new ArrayList<>(selected(context));
+        int place = selected.indexOf(replaced);
+        if (place < 0) {
+            add(context, shortcut);
+            return;
+        }
+        selected.set(place, shortcut);
+        store(context, selected);
+    }
+
+    /** #1467: {@code first} in its order, the others behind it as they were. */
+    static void sort(Context context, List<HomeShortcut> first) {
+        List<HomeShortcut> selected = selected(context);
+        List<HomeShortcut> sorted = new ArrayList<>(first);
+        sorted.retainAll(selected);
+        for (HomeShortcut shortcut : selected) if (!sorted.contains(shortcut)) sorted.add(shortcut);
+        store(context, sorted);
     }
 
     static void remove(Context context, HomeShortcut shortcut) {

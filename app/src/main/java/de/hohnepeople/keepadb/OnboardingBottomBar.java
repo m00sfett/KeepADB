@@ -12,7 +12,7 @@ import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 /**
  * The button bar of the setup assistant: side by side on a normal display; stacked, full width,
  * "Next" on top, when the display is narrower than 360dp or the font is scaled to 1.3 or more (UX
- * concept 7.3): three buttons in a row would cut their labels.
+ * concept 7.3): buttons in a row would cut their labels.
  */
 final class OnboardingBottomBar {
     private final Activity activity;
@@ -49,12 +49,6 @@ final class OnboardingBottomBar {
     void applyOrder() {
         LinearLayout bar = activity.findViewById(R.id.onboarding_bottom_bar);
         View spacer = activity.findViewById(R.id.onboarding_bar_spacer);
-        // The buttons may sit in the pair row of an earlier arrangement; free them first.
-        for (Button button : new Button[] {backButton, secondaryButton, nextButton}) {
-            if (button.getParent() instanceof ViewGroup) {
-                ((ViewGroup) button.getParent()).removeView(button);
-            }
-        }
         bar.removeAllViews();
         int barPadding = stackedBar ? dp(12) : dp(16);
         // In the page, its own padding already keeps the buttons off the other three edges.
@@ -63,26 +57,9 @@ final class OnboardingBottomBar {
         if (stackedBar) {
             bar.setOrientation(LinearLayout.VERTICAL);
             addStacked(bar, nextButton, false);
-            if (secondaryButton.getVisibility() == View.VISIBLE
-                    && backButton.getVisibility() == View.VISIBLE) {
-                // #791: "Skip" and "Back" share one row, so the bar takes two rows, not three
-                // (at 200 % on 320 dp three full-width buttons filled 40 % of the screen).
-                LinearLayout pair = new LinearLayout(activity);
-                pair.setOrientation(LinearLayout.HORIZONTAL);
-                pair.addView(backButton, new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-                LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                second.setMarginStart(dp(8));
-                pair.addView(secondaryButton, second);
-                LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                row.topMargin = dp(8);
-                bar.addView(pair, row);
-            } else {
-                addStacked(bar, secondaryButton, true);
-                addStacked(bar, backButton, true);
-            }
+            // "Later" and "Back" are never on the same page, so the bar has at most two rows (#791).
+            addStacked(bar, secondaryButton, true);
+            addStacked(bar, backButton, true);
         } else {
             bar.setOrientation(LinearLayout.HORIZONTAL);
             for (Button button : new Button[] {backButton, secondaryButton, nextButton}) {

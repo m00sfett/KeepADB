@@ -117,7 +117,7 @@ public class UpgradeNoticeTest {
         assertNotNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
         first.recreate();
         assertNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
-        first.get().findViewById(R.id.onboarding_next).performClick();
+        SetupWalk.take(first.get(), SetupGoal.PC);
         first.get().onBackPressed();
         assertNull(first.get().findViewById(R.id.onboarding_upgrade_notice));
         assertNull(handOver().findViewById(R.id.onboarding_upgrade_notice));

@@ -691,6 +691,7 @@ public class KeepADBSettingsCatalogTest {
     /** Bookkeeping, histories, migrations and one-off hints: nothing a user sets. */
     private static final Set<String> INTERNAL_KEYS = Set.of(
             "adb_wifi_enabled", "advice_banner_visible", "automation_last_rejected_at",
+            "setup_draft", "setup_shortcut_offer",
             "automation_rejected_count",
             "blocked_network_", "blocked_network_entries", "bssid_history_", "claim_boot",
             "claim_elapsed", "claim_run", "entries", "events", "fixed_port_active_port",

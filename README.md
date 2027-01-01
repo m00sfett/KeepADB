@@ -253,7 +253,7 @@ Android Developer options if you no longer need it.
   [docs/automation.md](docs/automation.md).
 - **Connect a computer:** tap the endpoint (for example “Port 5555 @ 192.168.0.5”) on the home screen to copy the
   `adb connect` command. The
-  link “Connect a computer…” below it, and the last page of the setup assistant, explain the one-time
+  link “Connect a computer…” below it, and the last page of the setup for a computer, explain the one-time
   pairing Android requires for each new computer and open Android's developer options.
 - **Reconnect without typing the port:** Android picks a new random Wifi-ADB port each time
   “Wireless debugging” starts. A computer that is already paired (and has connected within the
