@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.Switch;
 
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -31,6 +32,8 @@ import java.util.List;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w960dp-h540dp-television")
 public class TelevisionUiTest {
+    @Rule public final KeepADBNetworkResetRule reset = new KeepADBNetworkResetRule();
+
     @Test public void mainActivityIsInBothLaunchers() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
         for (String category : List.of(Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER)) {
@@ -137,6 +140,115 @@ public class TelevisionUiTest {
         assertFalse(activity.isFinishing());
         assertEquals("", activity.currentTopic());
         assertTrue(activity.topicRow("protection").isFocused());
+    }
+
+    @Test @Config(qualifiers = "w480dp-h320dp-television")
+    public void compactHomeNetworkBackOpensFocusedTopicList() {
+        MainActivity home = Robolectric.buildActivity(MainActivity.class).setup().get();
+        assertTrue(home.findViewById(R.id.home_network_row).performClick());
+        Intent link = shadowOf(home).getNextStartedActivity();
+        assertEquals(ProtectionActivity.class.getName(), link.getComponent().getClassName());
+        assertDirectProtectionBack(link, false);
+    }
+
+    @Test public void wideDirectProtectionHeaderBackOpensFocusedTopicList() {
+        SettingsActivity context = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        assertDirectProtectionBack(ProtectionActivity.levelIntent(context), true);
+    }
+
+    private static void assertDirectProtectionBack(Intent link, boolean header) {
+        ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class, link).setup().get();
+        if (header) {
+            assertTrue(protection.findViewById(R.id.btn_back).performClick());
+        } else {
+            protection.onBackPressed();
+        }
+        Intent overview = shadowOf(protection).getNextStartedActivity();
+        assertNotNull(overview);
+        assertEquals(SettingsActivity.class.getName(), overview.getComponent().getClassName());
+        assertTrue(protection.isFinishing());
+        assertNull(shadowOf(protection).getNextStartedActivity());
+        SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class, overview).setup().get();
+        ShadowLooper.idleMainLooper();
+        assertEquals("", settings.currentTopic());
+        assertTrue(settings.topicRow("protection").isFocused());
+        settings.onBackPressed();
+        assertTrue(settings.isFinishing());
+        assertNull(shadowOf(settings).getNextStartedActivity());
+    }
+
+    @Test public void protectionBackReusesItsSettingsOrigin() {
+        SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        for (boolean header : new boolean[]{true, false}) {
+            settings.topicRow("protection").performClick();
+            ShadowLooper.idleMainLooper();
+            ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class,
+                    shadowOf(settings).getNextStartedActivity()).setup().get();
+            if (header) {
+                assertTrue(protection.findViewById(R.id.btn_back).performClick());
+            } else {
+                protection.onBackPressed();
+            }
+            assertTrue(protection.isFinishing());
+            assertNull(shadowOf(protection).getNextStartedActivity());
+            assertTrue(settings.topicRow("protection").isFocused());
+        }
+    }
+
+    @Test public void returningFromWideProtectionSearchFocusesEachSelectedResult() {
+        SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        KeepADBPreferences.setAutomationEnabled(settings, false);
+        String[] resultIds = {"timer.default_duration", "automation.token", "automation.new_token"};
+        int[] queries = {R.string.settings_timer_default_title, R.string.settings_automation_token_label,
+                R.string.settings_automation_token_regenerate};
+        String[] destinations = {"timer.default_duration", "automation.access", "automation.access"};
+        for (int i = 0; i < resultIds.length; i++) {
+            settings.openTopic("protection");
+            ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class,
+                    shadowOf(settings).getNextStartedActivity()).setup().get();
+            String query = protection.getString(queries[i]);
+            ((EditText) protection.findViewById(R.id.settings_search_field)).setText(query);
+            String tag = "search:" + resultIds[i];
+            View result = protection.findViewById(R.id.settings_overview).findViewWithTag(tag);
+            assertNotNull(tag, result);
+            assertTrue(result.performClick());
+            Intent destination = shadowOf(protection).getNextStartedActivity();
+            assertEquals(destinations[i], SettingsNavigation.destination(destination));
+            assertTrue(protection.isFinishing());
+            assertEquals(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP,
+                    destination.getFlags());
+            settings.onNewIntent(destination);
+            ShadowLooper.idleMainLooper();
+            settings.onBackPressed();
+            ShadowLooper.idleMainLooper();
+            assertEquals("", settings.currentTopic());
+            assertEquals(query, ((EditText) settings.findViewById(R.id.settings_search_field)).getText().toString());
+            View restored = settings.findViewById(R.id.settings_overview).findViewWithTag(tag);
+            assertNotNull(tag, restored);
+            assertTrue(tag, restored.isFocused());
+            assertFalse(KeepADBPreferences.isAutomationEnabled(settings));
+        }
+    }
+
+    @Test public void directProtectionSearchReturnsToItsResultFromAnExternalPrerequisite() {
+        ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class).setup().get();
+        EditText search = protection.findViewById(R.id.settings_search_field);
+        search.setText(protection.getString(R.string.untrusted_shutdown_title));
+        String tag = "search:protection.untrusted_shutdown";
+        View result = protection.findViewById(R.id.settings_overview).findViewWithTag(tag);
+        assertNotNull(result);
+        assertTrue(result.performClick());
+        Intent settingsIntent = shadowOf(protection).getNextStartedActivity();
+        assertEquals(SettingsActivity.class.getName(), settingsIntent.getComponent().getClassName());
+        assertEquals("connection.grant", SettingsNavigation.destination(settingsIntent));
+        assertTrue(protection.isFinishing());
+
+        SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class, settingsIntent).setup().get();
+        ShadowLooper.idleMainLooper();
+        Intent permission = shadowOf(settings).getNextStartedActivity();
+        assertEquals(OnboardingActivity.class.getName(), permission.getComponent().getClassName());
+        assertEquals("", settings.currentTopic());
+        assertTrue(settings.findViewById(R.id.settings_overview).findViewWithTag(tag).isFocused());
     }
 
     @Test public void connectHelpDisplaysCommandsWithoutCopyControls() {

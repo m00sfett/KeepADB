@@ -26,6 +26,9 @@ final class SettingsNavigation {
     /** ID of a catalog topic or entry. Wins over the older focus extras of the same intent. */
     static final String EXTRA_DESTINATION = "settings_destination";
 
+    /** TV list row to focus when returning from the destination, or when opening the list itself. */
+    static final String EXTRA_SOURCE_ROW = "settings_source_row";
+
     /** The screen that draws the pages. */
     interface Host {
         /**
@@ -169,7 +172,13 @@ final class SettingsNavigation {
 
     private void follow(Intent intent) {
         String id = destination(intent);
-        if (id != null) open(id, null);
+        String row = television ? intent.getStringExtra(EXTRA_SOURCE_ROW) : null;
+        if (id != null) {
+            open(id, null, row);
+        } else if (row != null) {
+            returnToTopicList(null, row);
+            show();
+        }
         if (intent.hasExtra(SettingsActivity.EXTRA_SHOW_RESET)) host.showResetDialog();
     }
 
@@ -179,10 +188,17 @@ final class SettingsNavigation {
      * @param from the row that was used, focused again on Back; null if none was
      */
     void open(String id, View from) {
+        Object tag = from == null ? null : from.getTag();
+        String row = tag instanceof String && ((String) tag).startsWith("search:") ? (String) tag : null;
+        open(id, from, row);
+    }
+
+    private void open(String id, View from, String sourceRow) {
         Catalog.Entry entry = catalog.entry(id);
         String topicId = entry != null ? catalog.topicOf(entry).id : id;
         Catalog.Topic topic = topic(topicId);
         if (topic == null) return;
+        String returnRow = sourceRow == null ? "topic:" + topicId : sourceRow;
         // The entries of a topic with a screen of its own know that screen.
         Catalog.Entry onPage = entry == null && !host.hasPage(topicId) ? topic.entries.get(0) : entry;
         if (onPage != null) {
@@ -190,7 +206,7 @@ final class SettingsNavigation {
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
                 if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
                 if (television) {
-                    returnToTopicList(topicId, from);
+                    returnToTopicList(from, returnRow);
                     show();
                 }
                 leftFrom = from;
@@ -203,11 +219,12 @@ final class SettingsNavigation {
         }
         if (television) {
             if (topicId.equals(current().getString(TOPIC))) {
+                if (sourceRow != null) places.get(0).putString(SOURCE_ROW, sourceRow);
                 current().putString(TARGET, entry == null ? null : id);
                 show();
                 return;
             }
-            returnToTopicList(topicId, from);
+            returnToTopicList(from, returnRow);
         } else if (!places.isEmpty()) {
             capture(from);
             if (from != null && from.getTag() instanceof String) {
@@ -230,12 +247,9 @@ final class SettingsNavigation {
     }
 
     /** Keep one level of detail on TV, regardless of how it was opened. */
-    private void returnToTopicList(String topicId, View from) {
+    private void returnToTopicList(View from, String row) {
         if (places.size() == 1) capture(from);
         places.subList(1, places.size()).clear();
-        Object tag = from == null ? null : from.getTag();
-        String row = tag instanceof String && ((String) tag).startsWith("search:")
-                ? (String) tag : "topic:" + topicId;
         current().putString(SOURCE_ROW, row);
     }
 
