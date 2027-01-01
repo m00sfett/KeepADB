@@ -146,24 +146,15 @@ public class KeepADBAsyncSurfaceRefreshContractTest {
                 "postEndpointUnavailable(listenerGeneration);");
     }
 
+    /** #1443: the webhook facts are on their settings page only, which follows background reports. */
     @Test
-    public void activityRegistersWebhookListenerBeforeRefreshingNotification() throws IOException {
-        String activity = read("app/src/main/java/de/hohnepeople/keepadb/MainActivity.java");
-        String resumeBody = methodBody(activity, "protected void onResume() {");
-        String pauseBody = methodBody(activity, "protected void onPause() {");
-
-        int endpointListener = resumeBody.indexOf("KeepADBEndpointCoordinator.setEndpointListener(");
-        int registerListener = resumeBody.indexOf(
-                "RegisterStateNotifier.setListener(webhookStateListener);");
-        int notificationRefresh = resumeBody.indexOf("KeepADBEndpointCoordinator.refresh(this);");
-
-        assertTrue(endpointListener >= 0);
-        assertTrue(registerListener > endpointListener);
-        assertTrue(notificationRefresh > registerListener);
-        // #1036 review: the activity clears only its own listener (owner check).
-        assertTrue(pauseBody.contains(
-                "RegisterStateNotifier.clearListener(webhookStateListener);"));
-        assertTrue(activity.contains("webhookStateListener =\n            this::refreshWebhookStatus;"));
+    public void theWebhookPageFollowsBackgroundReportsWhileItIsShown() throws IOException {
+        String page = read("app/src/main/java/de/hohnepeople/keepadb/SettingsWebhookPage.java");
+        // #1036 review: it clears only its own listener (owner check).
+        assertTrue(page.contains("RegisterStateNotifier.setListener(stateListener);"));
+        assertTrue(page.contains("RegisterStateNotifier.clearListener(stateListener);"));
+        assertFalse(read("app/src/main/java/de/hohnepeople/keepadb/MainActivity.java")
+                .contains("RegisterStateNotifier"));
     }
 
     private static String read(String relativePath) throws IOException {

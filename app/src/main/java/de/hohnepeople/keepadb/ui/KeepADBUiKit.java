@@ -141,6 +141,14 @@ public final class KeepADBUiKit {
         return button;
     }
 
+    /** A tinted icon of the given size, ready for {@code setCompoundDrawables}. */
+    public static Drawable icon(Context context, int iconRes, int colorRes, int sizeDp) {
+        Drawable icon = context.getDrawable(iconRes).mutate();
+        icon.setTint(context.getColor(colorRes));
+        icon.setBounds(0, 0, dp(context, sizeDp), dp(context, sizeDp));
+        return icon;
+    }
+
     /**
      * #1464: a shortcut: icon above a short label that wraps. {@code spoken} is the full name of
      * the action for TalkBack, including its duration.
@@ -149,11 +157,7 @@ public final class KeepADBUiKit {
             View.OnClickListener listener) {
         Button tile = new Button(context, null, 0, R.style.Widget_KeepADB_Button_Secondary);
         int padding = dp(context, 8);
-        int iconSize = dp(context, 24);
-        Drawable icon = context.getDrawable(iconRes).mutate();
-        icon.setTint(context.getColor(R.color.ui_acc));
-        icon.setBounds(0, 0, iconSize, iconSize);
-        tile.setCompoundDrawables(null, icon, null, null);
+        tile.setCompoundDrawables(null, icon(context, iconRes, R.color.ui_acc, 24), null, null);
         tile.setCompoundDrawablePadding(dp(context, 4));
         tile.setBackgroundResource(R.drawable.ui_tile);
         tile.setPadding(padding, padding, padding, padding);

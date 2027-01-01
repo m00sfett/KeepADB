@@ -69,7 +69,8 @@ final class HomeShortcutsSection {
         connectHelp = null;
     }
 
-    private void showConnectHelp() {
+    /** #1443: the one connect help of the screen; the pairing row below opens it too. */
+    void showConnectHelp() {
         if (connectHelp != null && connectHelp.isShowing()) return;
         AlertDialog help = KeepADBConnectHelp.show(activity);
         connectHelp = help;

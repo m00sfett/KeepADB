@@ -15,13 +15,12 @@ package de.hohnepeople.keepadb;
 final class KeepADBHomeStatus {
     private KeepADBHomeStatus() {}
 
-    /** The one thing the user can do about the reason, as a button below it. */
+    /**
+     * The one thing the user can do about the reason, as a button below it. The trust decision is
+     * none of them: the warning about the current Wi-Fi has it (#1466).
+     */
     enum Action {
         NONE(0),
-        /** An undecided Wi-Fi: the trust decision, or the Networks list when nothing is askable. */
-        DECIDE(R.string.networks_recent_decide),
-        /** A blocked Wi-Fi: the Networks list, where the block can be lifted. */
-        NETWORKS(R.string.home_action_networks),
         /** Network not readable: where the "Keep-Alive paused" warning leads. */
         FIX(R.string.home_warning_action_fix),
         /** Dialog of Android not confirmed: the switch's own path. */
@@ -56,6 +55,21 @@ final class KeepADBHomeStatus {
         BLOCKED
     }
 
+    /** #1443: how the state line is colored; it only repeats what the text says. */
+    enum Tone {
+        NEUTRAL(R.color.ui_ink),
+        /** On, with a verified address. */
+        GOOD(R.color.ui_green),
+        /** On while the protection is paused or the Wi-Fi is not trusted. */
+        WARN(R.color.ui_warn);
+
+        final int colorRes;
+
+        Tone(int colorRes) {
+            this.colorRes = colorRes;
+        }
+    }
+
     /** What is shown. A resource of 0 means "nothing to show" for that part. */
     static final class Model {
         final int stateRes;
@@ -63,12 +77,18 @@ final class KeepADBHomeStatus {
         /** The long sentence behind the reason line, or 0 when the reason needs none. */
         final int explanationRes;
         final Action action;
+        final Tone tone;
 
         Model(int stateRes, int reasonRes, int explanationRes, Action action) {
+            this(stateRes, reasonRes, explanationRes, action, Tone.NEUTRAL);
+        }
+
+        Model(int stateRes, int reasonRes, int explanationRes, Action action, Tone tone) {
             this.stateRes = stateRes;
             this.reasonRes = reasonRes;
             this.explanationRes = explanationRes;
             this.action = action;
+            this.tone = tone;
         }
 
         boolean hasReason() {
@@ -125,6 +145,19 @@ final class KeepADBHomeStatus {
                     KeepAliveWaitingDetail waiting, Network network,
                     boolean wifiConnected, boolean systemRestartsWifiAdb,
                     KeepADBSessionEnd.Reason ended) {
+        return of(appState, togglePending, waiting, network, wifiConnected, systemRestartsWifiAdb,
+                ended, false, false);
+    }
+
+    /**
+     * @param force whether the Force mode is on (#1443)
+     * @param networkWarning whether the screen shows the warning about this Wi-Fi (#1466), which
+     *        also has the decision: the reason is not repeated while on
+     */
+    static Model of(KeepADB.State appState, boolean togglePending,
+                    KeepAliveWaitingDetail waiting, Network network,
+                    boolean wifiConnected, boolean systemRestartsWifiAdb,
+                    KeepADBSessionEnd.Reason ended, boolean force, boolean networkWarning) {
         if (appState == KeepADB.State.PERMISSION_MISSING) {
             return new Model(R.string.home_state_setup, R.string.home_reason_permission, 0,
                     Action.SETUP_ASSISTANT);
@@ -141,50 +174,53 @@ final class KeepADBHomeStatus {
         }
         // ON, with Wi-Fi or without.
         boolean connected = appState != KeepADB.State.ENABLED_DISCONNECTED;
-        if (network == Network.BLOCKED) {
-            return new Model(R.string.home_state_on, R.string.home_reason_stays_off_blocked,
-                    R.string.status_on_network_blocked, Action.NETWORKS);
+        int on = force ? R.string.home_state_on_force : R.string.home_state_on;
+        Tone tone = force || networkWarning || network != Network.NONE ? Tone.WARN
+                : connected ? Tone.GOOD : Tone.NEUTRAL;
+        if (network == Network.BLOCKED && !networkWarning) {
+            return new Model(on, R.string.home_reason_stays_off_blocked,
+                    R.string.status_on_network_blocked, Action.NONE, tone);
         }
-        if (network == Network.UNDECIDED) {
-            return new Model(R.string.home_state_on, R.string.home_reason_stays_off_untrusted,
-                    R.string.status_on_network_untrusted, Action.DECIDE);
+        if (network == Network.UNDECIDED && !networkWarning) {
+            return new Model(on, R.string.home_reason_stays_off_untrusted,
+                    R.string.status_on_network_untrusted, Action.NONE, tone);
         }
         if (!connected && wifiConnected) {
             // #1027: Wi-Fi is up but discovery found no endpoint. Saying "no Wi-Fi" was wrong;
             // the restart is the one thing that brings the announcement back.
-            return new Model(R.string.home_state_on, R.string.home_reason_no_endpoint,
+            return new Model(on, R.string.home_reason_no_endpoint,
                     systemRestartsWifiAdb ? R.string.status_on_no_endpoint_system
-                            : R.string.status_on_no_endpoint, Action.RESTART);
+                            : R.string.status_on_no_endpoint, Action.RESTART, tone);
         }
-        if (connected) return new Model(R.string.home_state_on, 0, 0, Action.NONE);
-        return new Model(R.string.home_state_on, R.string.home_reason_no_wifi,
-                systemRestartsWifiAdb ? R.string.status_on_no_wifi_system : 0, Action.NONE);
+        if (connected) return new Model(on, 0, 0, Action.NONE, tone);
+        return new Model(on, R.string.home_reason_no_wifi,
+                systemRestartsWifiAdb ? R.string.status_on_no_wifi_system : 0, Action.NONE, tone);
     }
 
     private static Model waitingModel(KeepAliveWaitingDetail waiting, Network network,
             boolean wifiConnected) {
         if (waiting == KeepAliveWaitingDetail.BLOCKED_UNTRUSTED_NETWORK) {
-            // #790: a network the user blocked is not "not trusted yet": say so, and lead to the
-            // list where the block can be lifted instead of to a question with no answer.
+            // #790: a network the user blocked is not "not trusted yet": say so.
             return network == Network.BLOCKED
-                    ? new Model(R.string.home_state_off, R.string.home_reason_blocked,
-                            R.string.status_off_keep_alive_blocked_by_user, Action.NETWORKS)
-                    : new Model(R.string.home_state_off, R.string.home_reason_untrusted,
-                            R.string.status_off_keep_alive_blocked_untrusted, Action.DECIDE);
+                    ? new Model(R.string.home_state_blocked, R.string.home_reason_blocked,
+                            R.string.status_off_keep_alive_blocked_by_user, Action.NONE)
+                    : new Model(R.string.home_state_blocked, R.string.home_reason_untrusted,
+                            R.string.status_off_keep_alive_blocked_untrusted, Action.NONE);
         }
         if (waiting == KeepAliveWaitingDetail.BLOCKED_OPEN_NETWORK) {
             // #997: neither trust nor a block can change this; only another Wi-Fi or Force mode.
-            return new Model(R.string.home_state_off, R.string.home_reason_open_network,
+            return new Model(R.string.home_state_blocked, R.string.home_reason_open_network,
                     R.string.status_off_keep_alive_blocked_open_network, Action.NONE);
         }
         if (waiting == KeepAliveWaitingDetail.BLOCKED_IDENTITY_UNAVAILABLE) {
-            return new Model(R.string.home_state_off, R.string.home_reason_identity,
+            return new Model(R.string.home_state_blocked, R.string.home_reason_identity,
                     R.string.status_off_keep_alive_blocked_identity_unavailable, Action.FIX);
         }
         if (waiting == KeepAliveWaitingDetail.BLOCKED_RECOVERY_BACKOFF) {
             // #496: an automatic enable's write was accepted but its readback never flipped on,
             // most commonly because Android's own dialog was never confirmed. Automatic retries
             // are paused; the switch itself is the sanctioned manual retry (KeepADB#setEnabled).
+            // #1443: that is a past failure, no current block, so the state stays "off".
             return new Model(R.string.home_state_off, R.string.home_reason_backoff,
                     R.string.status_off_keep_alive_blocked_recovery_backoff, Action.RETRY);
         }

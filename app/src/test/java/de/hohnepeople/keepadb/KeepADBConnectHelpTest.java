@@ -214,19 +214,17 @@ public class KeepADBConnectHelpTest {
     // ---- From the home screen ------------------------------------------------------------------------
 
     @Test
-    public void theLinkBelowTheEndpointOpensTheHelpWithThreeStepsAndMonospaceCommands() {
+    public void thePairingRowOpensTheHelpWithThreeStepsAndMonospaceCommands() {
         MainActivity activity = openHome();
         View link = activity.findViewById(R.id.connect_help);
         assertTrue("a button, not another card", link instanceof Button);
         assertTrue(link.getMinimumHeight() >= 48 * context.getResources().getDisplayMetrics().density - 1
                 || ((Button) link).getMinHeight() >= 48 * context.getResources().getDisplayMetrics().density - 1);
-        assertEquals(context.getString(R.string.connect_help_link), ((Button) link).getText().toString());
-        // Below the endpoint row; only the one-time pairing hint (#1119) may stand in between.
+        assertEquals(context.getString(R.string.home_shortcut_pair_pc), ((Button) link).getText().toString());
+        // The one-time hint that pairings expire (#1119) belongs to it.
         ViewGroup block = (ViewGroup) link.getParent();
-        assertEquals(block.indexOfChild(activity.findViewById(R.id.endpoint_row)) + 1,
+        assertEquals(block.indexOfChild(link) + 1,
                 block.indexOfChild(activity.findViewById(R.id.pairing_hint_row)));
-        assertEquals(block.indexOfChild(activity.findViewById(R.id.pairing_hint_row)) + 1,
-                block.indexOfChild(link));
 
         link.performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();

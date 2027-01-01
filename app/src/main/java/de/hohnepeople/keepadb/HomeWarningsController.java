@@ -225,6 +225,11 @@ final class HomeWarningsController {
         }
     }
 
+    /** #1443: whether the warning about the current Wi-Fi is shown, which has the trust decision. */
+    boolean showsNetwork() {
+        return rows.get(Row.NETWORK).getVisibility() == View.VISIBLE;
+    }
+
     /** #1466: the one card whose place depends on its reasons; TalkBack follows the view order. */
     private void placeLessSecure() {
         View card = rows.get(Row.LESS_SECURE);

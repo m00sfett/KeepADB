@@ -1,0 +1,529 @@
+package de.hohnepeople.keepadb;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.AlertDialog;
+import android.app.Application;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Rect;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.TextView;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+import de.hohnepeople.keepadb.selfpair.FixedPortResult;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowLooper;
+
+/** #1443: what Home shows, in which order, in which state, and how much room it takes. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w360dp-h800dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE) // real text widths, for the height budget
+public class MainActivityHomeTest {
+    private static final String HOST = "192.0.2.10";
+    private static final int PORT = 40123;
+    private static final String BSSID = "02:11:22:33:44:55";
+    private static final String SSID = "CafeWifi";
+
+    @Rule public final KeepADBNetworkResetRule reset = new KeepADBNetworkResetRule();
+
+    private final Application app = RuntimeEnvironment.getApplication();
+    private final KeepADBForceTestSupport.TestClock clock = new KeepADBForceTestSupport.TestClock();
+    private final List<ActivityController<MainActivity>> controllers = new ArrayList<>();
+    private KeepADBFakeSettingsGateway gateway;
+
+    @Before
+    public void setUp() {
+        KeepADBPreferences.prefs(app).edit().clear().commit();
+        KeepADB.resetForTesting(app);
+        KeepADBForceMode.resetForTesting();
+        KeepADBForceMode.setClockForTesting(clock);
+        KeepADBTimer.setClockForTesting(clock);
+        KeepADBPreferences.setAppLanguage(app, "en");
+        KeepADBPreferences.setAppPrivacyEnabled(app, false);
+        shadowOf(app).grantPermissions(android.Manifest.permission.WRITE_SECURE_SETTINGS,
+                android.Manifest.permission.POST_NOTIFICATIONS,
+                android.Manifest.permission.ACCESS_BACKGROUND_LOCATION,
+                android.Manifest.permission.ACCESS_FINE_LOCATION);
+        battery(true);
+        wifiAdb(false);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(worker -> { });
+    }
+
+    @After
+    public void tearDown() {
+        for (ActivityController<MainActivity> controller : controllers) {
+            if (!controller.get().isDestroyed()) controller.pause().stop().destroy();
+        }
+        KeepADBEndpointCoordinator.setWorkerStarterForTesting(null);
+        KeepADBEndpointCoordinator.seedEndpointForTesting(null, 0, 0);
+        KeepADBEndpointCoordinator.resetForTesting();
+        KeepADBTimer.resetForTesting();
+        KeepADBForceMode.resetForTesting();
+        KeepADB.resetForTesting(app);
+        KeepADBPreferences.prefs(app).edit().clear().commit();
+    }
+
+    // ---- Order (H-2 to H-6) ----
+
+    @Test
+    public void everythingFollowsTheSpecifiedOrderInOneColumn() {
+        connect(false);
+        onWithEndpoint();
+        MainActivity home = open();
+        int last = -1;
+        for (int id : new int[] {R.id.warning_network, R.id.toggle, R.id.status, R.id.endpoint_row,
+                R.id.home_network_row, R.id.keep_alive_toggle, R.id.keep_alive_subtext,
+                R.id.home_shortcuts, R.id.connect_help, R.id.home_diagnostics}) {
+            View view = home.findViewById(id);
+            assertNotNull(app.getResources().getResourceEntryName(id), view);
+            assertTrue(app.getResources().getResourceEntryName(id), view.isShown());
+            int top = bounds(home, view).top;
+            assertTrue(app.getResources().getResourceEntryName(id) + " at " + top + " after " + last,
+                    top > last);
+            last = top;
+        }
+        assertSame("the network belongs to the Wifi-ADB group",
+                home.findViewById(R.id.toggle).getParent(),
+                home.findViewById(R.id.home_network_row).getParent());
+    }
+
+    @Test
+    public void everyLayoutVariantHasTheWholeHomeScreenAndNoWebhook() {
+        for (String size : new String[] {"w360dp-h800dp", "sw600dp-w600dp-h800dp", "w700dp-h400dp",
+                "sw600dp-w900dp-h700dp", "w900dp-h400dp", "sw840dp-w1000dp-h900dp"}) {
+            RuntimeEnvironment.setQualifiers("+" + size);
+            MainActivity home = open();
+            for (int id : new int[] {R.id.home_network_row, R.id.home_shortcuts, R.id.connect_help,
+                    R.id.home_diagnostics}) {
+                assertTrue(size, home.findViewById(id).isShown());
+            }
+            assertNull(size, home.findViewById(R.id.webhook_status_panel));
+        }
+    }
+
+    // ---- Height (H-1) ----
+
+    @Test
+    public void upToFourWarningsTheGroupAndTheShortcutsFitWithoutScrolling() {
+        connect(false);
+        onWithEndpoint();
+        KeepADBTrustedNetwork.addBssid(app, BSSID, SSID);
+        assertBudget(0);
+
+        KeepADBFixedPort.record(app, FixedPortResult.active(5555), false);
+        assertBudget(1);
+
+        KeepADBPreferences.setKeepAliveEnabled(app, true);
+        battery(false);
+        assertBudget(2);
+
+        KeepADBTrustedNetwork.remove(app, KeepADBTrustedNetwork.getEntries(app).get(0).id);
+        KeepADBPreferences.setRegisterWebhookUrl(app, "http://localhost/register/test");
+        KeepADBPreferences.setRegisterWebhookEnabled(app, true);
+        assertBudget(4);
+    }
+
+    private void assertBudget(int warnings) {
+        MainActivity home = open();
+        int shown = 0;
+        for (int id : new int[] {R.id.warning_system, R.id.force_warning_panel, R.id.warning_less_secure,
+                R.id.warning_fixed_port, R.id.warning_fixed_port_active, R.id.warning_network,
+                R.id.warning_paused, R.id.warning_limited}) {
+            if (home.findViewById(id).getVisibility() == View.VISIBLE) shown++;
+        }
+        assertEquals("warnings", warnings, shown);
+        assertEquals("the address is there", View.VISIBLE,
+                home.findViewById(R.id.endpoint_copy_icon).getVisibility());
+        int bottom = bounds(home, home.findViewById(R.id.home_shortcuts)).bottom;
+        assertTrue(warnings + " warnings end at " + bottom + " dp", bottom <= 700);
+    }
+
+    // ---- The network row (H-2) ----
+
+    @Test
+    public void theNetworkRowNamesTheNetworkItsTrustAndOpensProtection() {
+        connect(true);
+        MainActivity home = open();
+        TextView row = home.findViewById(R.id.home_network_row);
+        assertEquals(SSID + " · Trusted", row.getText().toString());
+        assertEquals("Current network, " + SSID + " · Trusted", row.getContentDescription().toString());
+        assertTrue(row.getMinHeight() >= 48);
+
+        row.performClick();
+        Intent opened = shadowOf(home).getNextStartedActivity();
+        assertEquals(ProtectionActivity.class.getName(), opened.getComponent().getClassName());
+    }
+
+    @Test
+    public void theNetworkRowFollowsTrustBlockAndAMissingWifi() {
+        connect(false);
+        ActivityController<MainActivity> controller = start();
+        TextView row = controller.get().findViewById(R.id.home_network_row);
+        assertEquals(SSID + " · Unknown", row.getText().toString());
+        KeepADBNetworkBlocklist.blockBssid(app, BSSID);
+        controller.pause().resume();
+        assertEquals(SSID + " · Blocked", row.getText().toString());
+        shadowOf((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(null);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false);
+        controller.pause().resume();
+        assertEquals("No Wi-Fi connection", row.getText().toString());
+    }
+
+    // ---- The states (section 4) ----
+
+    @Test
+    public void onWithAVerifiedAddressIsGreenAndCopies() {
+        connect(true);
+        onWithEndpoint();
+        MainActivity home = open();
+        assertState(home, "Wifi-ADB is on", R.color.ui_green, null);
+        TextView endpoint = home.findViewById(R.id.endpoint);
+        assertEquals("Port 40123 @ " + HOST, endpoint.getText().toString());
+        assertEquals(View.TEXT_DIRECTION_LTR, endpoint.getTextDirection());
+        assertEquals(18f, endpoint.getTextSize(), 0f);
+        assertEquals("Copy adb connect command", clickLabel(home.findViewById(R.id.endpoint_row)));
+        home.findViewById(R.id.endpoint_row).performClick();
+        assertEquals("adb connect " + HOST + ":" + PORT, clip());
+    }
+
+    @Test
+    public void onWithoutAnAddressIsNeutralAndOffersNoCopy() {
+        connect(true);
+        wifiAdb(true);
+        MainActivity home = open();
+        assertState(home, "Wifi-ADB is on", R.color.ui_ink, "Address not found");
+        assertEquals("Searching for endpoint…", text(home, R.id.endpoint));
+        assertFalse(home.findViewById(R.id.endpoint_row).isClickable());
+        assertEquals(View.GONE, home.findViewById(R.id.endpoint_copy_icon).getVisibility());
+    }
+
+    @Test
+    public void onWithForceModeWarns() {
+        connect(false);
+        onWithEndpoint();
+        assertTrue(KeepADBForceMode.activate(app, KeepADBForceMode.Span.HOUR_1, false));
+        MainActivity home = open();
+        assertState(home, "On · protection paused", R.color.ui_warn, null);
+        assertEquals("Force mode", text(home, R.id.keep_alive_subtext));
+    }
+
+    /** With and without Keep-Alive: the warning row alone asks for the decision (W-5). */
+    @Test
+    public void onInAnUntrustedNetworkWarnsOnce() {
+        connect(false);
+        onWithEndpoint();
+        for (boolean keepAlive : new boolean[] {true, false}) {
+            KeepADBPreferences.setKeepAliveEnabled(app, keepAlive);
+            MainActivity home = open();
+            assertState(home, "Wifi-ADB is on", R.color.ui_warn, null);
+            assertEquals(View.VISIBLE, home.findViewById(R.id.warning_network).getVisibility());
+            assertEquals(View.GONE, home.findViewById(R.id.status_action).getVisibility());
+        }
+    }
+
+    @Test
+    public void offByTheUserIsNeutralWithoutAReason() {
+        KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.MANUAL);
+        assertState(open(), "Wifi-ADB is off", R.color.ui_ink, null);
+    }
+
+    @Test
+    public void offByTimerAutomationOrProtectionSaysSo() {
+        for (KeepADBSessionEnd.Reason reason : new KeepADBSessionEnd.Reason[] {
+                KeepADBSessionEnd.Reason.TIMER, KeepADBSessionEnd.Reason.AUTOMATION,
+                KeepADBSessionEnd.Reason.NETWORK_PROTECTION}) {
+            KeepADBSessionEnd.record(app, reason);
+            assertState(open(), "Wifi-ADB is off", R.color.ui_ink, app.getString(reason.textRes));
+        }
+    }
+
+    @Test
+    public void aCurrentBlockOfKeepAliveIsAStartBlockedWithItsReason() {
+        connect(false);
+        KeepADBPreferences.setKeepAliveEnabled(app, true);
+        MainActivity home = open();
+        assertState(home, "Start blocked", R.color.ui_ink, "Keep-Alive paused: Wi-Fi not trusted");
+        assertEquals("the network warning has the button", View.GONE,
+                home.findViewById(R.id.status_action).getVisibility());
+        assertTrue(text(home, R.id.keep_alive_subtext),
+                text(home, R.id.keep_alive_subtext).startsWith("On · "));
+    }
+
+    @Test
+    public void hiddenConnectionDetailsOfferShowDetailsInsteadOfCopy() {
+        connect(true);
+        onWithEndpoint();
+        KeepADBPreferences.setAppPrivacyEnabled(app, true);
+        MainActivity home = open();
+        View row = home.findViewById(R.id.endpoint_row);
+        assertFalse(text(home, R.id.endpoint).contains(HOST));
+        assertFalse(text(home, R.id.home_network_row).contains(SSID));
+        assertFalse(home.findViewById(R.id.home_network_row).getContentDescription().toString()
+                .contains(SSID));
+        assertEquals("Show details", clickLabel(row));
+
+        row.performClick();
+        assertEquals("the first tap only shows", "", clip());
+        assertEquals("Port 40123 @ " + HOST, text(home, R.id.endpoint));
+        assertTrue(text(home, R.id.home_network_row).contains(SSID));
+        assertEquals("Copy adb connect command", clickLabel(row));
+
+        row.performClick();
+        assertEquals("adb connect " + HOST + ":" + PORT, clip());
+    }
+
+    // ---- Timer and diagnostics in one place only (H-3, H-6) ----
+
+    @Test
+    public void aRunningTimerIsInTheGroupOnlyWhileItIsNoShortcut() {
+        connect(true);
+        onWithEndpoint();
+        ActivityController<MainActivity> controller = start();
+        View panel = controller.get().findViewById(R.id.timer_panel);
+        assertEquals("no timer", View.GONE, panel.getVisibility());
+
+        KeepADBTimer.start(app, KeepADBTimer.Duration.values()[0], KeepADB.SOURCE_APP);
+        controller.pause().resume();
+        assertEquals("the shortcut shows it", View.GONE, panel.getVisibility());
+
+        shortcuts("protection");
+        controller.pause().resume();
+        assertEquals(View.VISIBLE, panel.getVisibility());
+        assertEquals(View.VISIBLE, controller.get().findViewById(R.id.timer_status).getVisibility());
+
+        KeepADBTimer.removeLimit(app, KeepADB.SOURCE_APP);
+        controller.pause().resume();
+        assertEquals("no start button without a timer", View.GONE, panel.getVisibility());
+    }
+
+    @Test
+    public void diagnosticsIsARowOnlyWhileItIsNoShortcut() {
+        ActivityController<MainActivity> controller = start();
+        View row = controller.get().findViewById(R.id.home_diagnostics);
+        assertTrue(row.isShown());
+        row.performClick();
+        Intent opened = shadowOf(controller.get()).getNextStartedActivity();
+        assertEquals(SettingsActivity.class.getName(), opened.getComponent().getClassName());
+
+        shortcuts("diagnostics");
+        controller.pause().resume();
+        assertFalse(row.isShown());
+    }
+
+    @Test
+    public void pairingAPcClaimsNoConnectionAndOpensTheHelp() {
+        onWithEndpoint();
+        MainActivity home = open();
+        assertEquals("Pair a PC", text(home, R.id.connect_help));
+        home.findViewById(R.id.connect_help).performClick();
+        assertNotNull(ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    // ---- The webhook left Home (O-3, H-7) ----
+
+    @Test
+    public void aConfiguredWebhookIsReachedThroughSettingsOrItsShortcut() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/register/test");
+        KeepADBPreferences.setRegisterWebhookEnabled(app, true);
+        shortcuts("webhook");
+        MainActivity home = open();
+        assertNull(home.findViewById(R.id.webhook_status_panel));
+        List<View> tiles = new ArrayList<>();
+        buttons(home.findViewById(R.id.home_shortcuts), tiles);
+        tiles.get(0).performClick();
+        Intent opened = shadowOf(home).getNextStartedActivity();
+        SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class, opened).setup().get();
+        assertTrue(settings.findViewById(R.id.webhook_url_copy).isShown());
+        settings.finish();
+    }
+
+    // ---- The lifecycle of the shortcuts ----
+
+    @Test
+    public void theShortcutsFollowTheRunningTimerWithEveryTick() {
+        connect(true);
+        onWithEndpoint();
+        MainActivity home = open();
+        List<View> tiles = new ArrayList<>();
+        buttons(home.findViewById(R.id.home_shortcuts), tiles);
+        assertEquals(3, tiles.size());
+        KeepADBTimer.start(app, KeepADBTimer.Duration.HOUR_1, KeepADB.SOURCE_APP);
+        ShadowLooper.idleMainLooper();
+        String full = ((TextView) tiles.get(0)).getText().toString();
+        clock.advance(10 * 60_000L);
+        ShadowLooper.idleMainLooper(30, java.util.concurrent.TimeUnit.SECONDS);
+        String later = ((TextView) tiles.get(0)).getText().toString();
+        assertFalse(full + " / " + later, full.equals(later));
+        assertTrue(later, later.contains("50"));
+    }
+
+    /** One help for the row and the shortcut: it survives a rotation once, masked and closed. */
+    @Test
+    public void theConnectHelpIsOneDialogThatSurvivesARotationAndMasksAgain() {
+        connect(true);
+        onWithEndpoint();
+        ActivityController<MainActivity> controller = start();
+        controller.get().findViewById(R.id.connect_help).performClick();
+        AlertDialog first = ShadowAlertDialog.getLatestAlertDialog();
+        List<View> tiles = new ArrayList<>();
+        buttons(controller.get().findViewById(R.id.home_shortcuts), tiles);
+        tiles.get(2).performClick();
+        assertSame("no second help", first, ShadowAlertDialog.getLatestAlertDialog());
+        assertTrue(all(first.getWindow().getDecorView()).contains(HOST));
+
+        KeepADBPreferences.setAppPrivacyEnabled(app, true);
+        controller.pause().resume();
+        assertFalse("masked again", all(first.getWindow().getDecorView()).contains(HOST));
+
+        Bundle state = new Bundle();
+        controller.pause().saveInstanceState(state).stop().destroy();
+        assertFalse("closed with the screen", first.isShowing());
+        ShadowAlertDialog.reset();
+        ActivityController<MainActivity> rotated =
+                Robolectric.buildActivity(MainActivity.class).setup(state);
+        controllers.add(rotated);
+        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        int open = 0;
+        for (android.app.Dialog dialog : org.robolectric.shadows.ShadowDialog.getShownDialogs()) {
+            if (dialog.isShowing()) open++;
+        }
+        assertEquals(1, open);
+    }
+
+    // ---- Helpers ----
+
+    private ActivityController<MainActivity> start() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        controllers.add(controller);
+        ShadowLooper.idleMainLooper();
+        return controller;
+    }
+
+    private MainActivity open() {
+        return start().get();
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp")
+    public void aNarrowScreenAtTwoHundredPercentFontFits() {
+        RuntimeEnvironment.setFontScale(2.0f);
+        try {
+            OnboardingLayoutAssertions.assertFits(
+                    Robolectric.buildActivity(MainActivity.class).setup().get(), 320, "home 320dp/200%");
+        } finally {
+            RuntimeEnvironment.setFontScale(1.0f);
+        }
+    }
+
+    private void wifiAdb(boolean on) {
+        gateway = new KeepADBFakeSettingsGateway(on);
+        KeepADB.setGatewayForTesting(gateway);
+    }
+
+    private void onWithEndpoint() {
+        wifiAdb(true);
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        KeepADBEndpointCoordinator.seedEndpointForTesting(HOST, PORT, System.currentTimeMillis());
+    }
+
+    private void connect(boolean trusted) {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        shadowOf((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).setConnectionInfo(
+                new WifiInfo.Builder().setSsid(SSID.getBytes(StandardCharsets.UTF_8)).setBssid(BSSID)
+                        .setCurrentSecurityType(WifiInfo.SECURITY_TYPE_PSK).build());
+        if (trusted) KeepADBTrustedNetwork.addBssid(app, BSSID, SSID);
+    }
+
+    private void battery(boolean exempt) {
+        shadowOf((PowerManager) app.getSystemService(Context.POWER_SERVICE))
+                .setIgnoringBatteryOptimizations(app.getPackageName(), exempt);
+    }
+
+    private void shortcuts(String ids) {
+        KeepADBPreferences.prefs(app).edit().putString("home_shortcuts", ids).commit();
+    }
+
+    private void assertState(MainActivity home, String state, int color, String reason) {
+        TextView status = home.findViewById(R.id.status);
+        assertEquals(state, status.getText().toString());
+        assertEquals("color", Integer.toHexString(app.getColor(color)),
+                Integer.toHexString(status.getCurrentTextColor()));
+        View row = home.findViewById(R.id.status_reason_row);
+        assertEquals(reason != null, row.getVisibility() == View.VISIBLE);
+        if (reason != null) assertEquals(reason, text(home, R.id.status_reason));
+    }
+
+    private static String text(MainActivity home, int id) {
+        return ((TextView) home.findViewById(id)).getText().toString();
+    }
+
+    private String clip() {
+        ClipData clip = app.getSystemService(ClipboardManager.class).getPrimaryClip();
+        return clip == null ? "" : String.valueOf(clip.getItemAt(0).getText());
+    }
+
+    private static String clickLabel(View view) {
+        for (AccessibilityNodeInfo.AccessibilityAction action
+                : view.createAccessibilityNodeInfo().getActionList()) {
+            if (action.getId() == AccessibilityNodeInfo.ACTION_CLICK) return String.valueOf(action.getLabel());
+        }
+        return null;
+    }
+
+    /** Where {@code view} sits in the scrolled content, laid out at the full width of the screen. */
+    private static Rect bounds(MainActivity home, View view) {
+        ViewGroup content = (ViewGroup) ((ViewGroup) home.findViewById(R.id.content_scroll)).getChildAt(0);
+        content.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        content.layout(0, 0, content.getMeasuredWidth(), content.getMeasuredHeight());
+        Rect rect = new Rect(0, 0, view.getWidth(), view.getHeight());
+        content.offsetDescendantRectToMyCoords(view, rect);
+        return rect;
+    }
+
+    private static void buttons(View view, List<View> out) {
+        if (view instanceof android.widget.Button) out.add(view);
+        if (!(view instanceof ViewGroup)) return;
+        for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) buttons(((ViewGroup) view).getChildAt(i), out);
+    }
+
+    private static String all(View view) {
+        StringBuilder out = new StringBuilder();
+        if (view instanceof TextView) out.append(((TextView) view).getText()).append('\n');
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) out.append(all(((ViewGroup) view).getChildAt(i)));
+        }
+        return out.toString();
+    }
+}

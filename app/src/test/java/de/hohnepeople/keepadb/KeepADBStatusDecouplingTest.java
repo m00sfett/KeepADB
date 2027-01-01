@@ -178,11 +178,10 @@ public class KeepADBStatusDecouplingTest {
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
         TextView statusView = controller.get().findViewById(R.id.status_reason);
-        // #764: the status is also the way into the decision for this access point.
         assertEquals(context.getString(R.string.home_reason_untrusted), statusView.getText().toString());
-        assertEquals(context.getString(R.string.networks_recent_decide),
-                ((android.widget.Button) controller.get().findViewById(R.id.status_action))
-                        .getText().toString());
+        // #1443: the warning above has the way into the decision, so the status has none.
+        assertEquals(android.view.View.GONE,
+                controller.get().findViewById(R.id.status_action).getVisibility());
         controller.pause().close();
     }
 

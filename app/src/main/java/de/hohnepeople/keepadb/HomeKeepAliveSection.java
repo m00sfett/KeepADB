@@ -36,14 +36,14 @@ final class HomeKeepAliveSection {
 
     /**
      * #791 (UX concept 5.3): the Keep-Alive line names the protection level that decides where it
-     * switches on. While the force mode is on the force card already says "every network", and the
-     * stored level would be misleading, so the line stays as it was.
+     * switches on, below what Keep-Alive does right now (#1443). While the force mode is on the
+     * stored level would be misleading, so the line only says that.
      */
     private void renderSubtext() {
-        String base = activity.getString(R.string.keep_alive_subtext);
+        String value = KeepADBSettingsValues.keepAliveValue(activity);
         boolean force = KeepADBForceMode.isActive(activity);
-        String text = force ? base
-                : base + "\n" + activity.getString(R.string.networks_level, KeepADBForceNotice.levelLabel(activity));
+        String text = force ? value : value + "\n" + activity.getString(
+                R.string.networks_level, KeepADBForceNotice.levelLabel(activity));
         if (!android.text.TextUtils.equals(subtext.getText(), text)) subtext.setText(text);
         // #801: the line that names the level leads to where the level is shown (UX concept 5.3,
         // point 1). While the force mode is on the line names no level and is no tap target.

@@ -9,7 +9,7 @@ import android.widget.TextView;
 import java.text.DateFormat;
 
 /**
- * #1048: the webhook panel of the home screen, split out of {@link MainActivity}: a short hint
+ * #1048: the webhook facts of {@link SettingsWebhookPage} (#1443: no longer on Home): a short hint
  * with a way to the settings while synchronization is not set up or off (#981), otherwise one row
  * per fact with copy buttons for the URL and the last reported endpoint (#1036).
  */

@@ -100,13 +100,14 @@ final class KeepADBTimerSection {
     }
 
     /**
-     * @param configured whether the permission is there (without it the row is hidden)
+     * @param shown whether the row is shown at all: not without the permission, and on Home only
+     *        while a timer runs that is no shortcut (#1443)
      * @param on whether Wifi-ADB is on right now
      * @param waiting whether Keep-Alive is waiting to switch it on (off, intent on)
      */
-    void render(boolean configured, boolean on, boolean waiting) {
+    void render(boolean shown, boolean on, boolean waiting) {
         adbOn = on;
-        if (!configured) {
+        if (!shown) {
             panel.setVisibility(View.GONE);
             return;
         }

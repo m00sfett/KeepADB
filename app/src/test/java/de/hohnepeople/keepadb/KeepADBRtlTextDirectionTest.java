@@ -105,7 +105,7 @@ public class KeepADBRtlTextDirectionTest {
     public void proseViewsAcrossActivitiesUseLocaleTextDirection() {
         MainActivity main = start(MainActivity.class);
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.toggle));
-        assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.toggle_subtext));
+        assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.home_network_row));
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.endpoint));
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.keep_alive_toggle));
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, main.findViewById(R.id.keep_alive_subtext));
@@ -170,7 +170,7 @@ public class KeepADBRtlTextDirectionTest {
     @Config(sdk = 34, qualifiers = "fa")
     public void asciiPrefixedRtlStringsResolveToRtlInPersian() {
         MainActivity main = start(MainActivity.class);
-        TextView subtext = main.findViewById(R.id.toggle_subtext);
+        TextView subtext = main.findViewById(R.id.keep_alive_subtext);
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, subtext);
         assertResolvesToRtl(main, "Wifi-ADB را روشن کنید.");
     }
@@ -179,7 +179,7 @@ public class KeepADBRtlTextDirectionTest {
     @Config(sdk = 34, qualifiers = "ar")
     public void asciiPrefixedRtlStringsResolveToRtlInArabic() {
         MainActivity main = start(MainActivity.class);
-        TextView subtext = main.findViewById(R.id.toggle_subtext);
+        TextView subtext = main.findViewById(R.id.keep_alive_subtext);
         assertTextDirection(View.TEXT_DIRECTION_LOCALE, subtext);
         assertResolvesToRtl(main, "KeepADB يحافظ على تفعيل تصحيح الأخطاء اللاسلكي.");
     }

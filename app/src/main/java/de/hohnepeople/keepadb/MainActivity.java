@@ -12,8 +12,9 @@ import android.widget.Toast;
  * The home screen. #1048: lifecycle, the main switch and the coordination of the sections. The
  * Keep-Alive switch ({@link HomeKeepAliveSection}), the warning cards ({@link
  * HomeWarningsController}), the state block ({@link HomeStatusController}), the endpoint and
- * transports ({@link HomeEndpointSection}), the webhook panel ({@link HomeWebhookCard}) and the
- * timer row ({@link KeepADBTimerSection}) draw themselves.
+ * transports ({@link HomeEndpointSection}), the network ({@link HomeNetworkRow}), the running timer
+ * ({@link KeepADBTimerSection}), the shortcuts ({@link HomeShortcutsSection}) and the rows below
+ * them ({@link HomeMoreSection}) draw themselves.
  */
 public class MainActivity extends Activity {
     /** #1186: one instance each, so onPause() clears exactly what onResume() set. */
@@ -27,9 +28,6 @@ public class MainActivity extends Activity {
     /** #889: the feedback bar after closing a card goes away by itself, like a snackbar. */
     static final int WARNING_FEEDBACK_TIMEOUT_MS = HomeWarningsController.FEEDBACK_TIMEOUT_MS;
 
-    private static final String STATE_CONNECT_HELP = "main_connect_help_showing";
-    private AlertDialog activeConnectHelpDialog;
-
     private Switch toggle;
     /** #1000: the timer row below the state. */
     private KeepADBTimerSection timerSection;
@@ -37,7 +35,9 @@ public class MainActivity extends Activity {
     private HomeWarningsController warnings;
     private HomeEndpointSection endpointSection;
     private HomeKeepAliveSection keepAlive;
-    private HomeWebhookCard webhookCard;
+    private HomeNetworkRow networkRow;
+    private HomeShortcutsSection shortcuts;
+    private HomeMoreSection more;
     // #761: set when onCreate handed over to the setup assistant; nothing of the screen exists then.
     private boolean handedOverToAssistant;
     /**
@@ -54,8 +54,6 @@ public class MainActivity extends Activity {
     private boolean permissionWatchActive;
     private boolean lastSeenPermission;
     private long permissionCheckUntil;
-    private final RegisterStateNotifier.Listener webhookStateListener =
-            this::refreshWebhookStatus;
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
@@ -88,7 +86,6 @@ public class MainActivity extends Activity {
         toggle = findViewById(R.id.toggle);
         KeepADBTouchGuard.guard(toggle);
         keepAlive = new HomeKeepAliveSection(this, this::refresh);
-        findViewById(R.id.connect_help).setOnClickListener(v -> showConnectHelp());
         timerSection = new KeepADBTimerSection(this, () -> {
             // The existing timer tick also catches late changes without restarting the fast checks.
             if (!refreshIfPermissionChanged()) refresh();
@@ -110,7 +107,9 @@ public class MainActivity extends Activity {
             }
         });
         endpointSection = new HomeEndpointSection(this, this::refresh);
-        webhookCard = new HomeWebhookCard(this);
+        networkRow = new HomeNetworkRow(this);
+        shortcuts = new HomeShortcutsSection(this, findViewById(R.id.home_shortcuts), this::refresh);
+        more = new HomeMoreSection(this, shortcuts::showConnectHelp);
         warnings = new HomeWarningsController(this, this::refresh, endpointSection::isSurfaceActive);
         // #941: tap masks or shows this screen, long press opens the privacy switches.
         KeepADBPrivacyToggle.bind(this, this::refreshUiAndComponents);
@@ -125,20 +124,8 @@ public class MainActivity extends Activity {
         // OnClick fires only for user interaction, unlike OnCheckedChanged during refresh().
         toggle.setOnClickListener(v -> requestMainSwitchChange());
 
-        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_CONNECT_HELP, false)) {
-            showConnectHelp();
-        }
+        shortcuts.restore(savedInstanceState);
         SettingsNavigation.reveal(this, KeepADBSettingsCatalog.CATALOG, savedInstanceState);
-    }
-
-    /** #952: how to connect a new computer; the dialog survives a rotation. */
-    private void showConnectHelp() {
-        if (activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing()) return;
-        AlertDialog help = KeepADBConnectHelp.show(this);
-        activeConnectHelpDialog = help;
-        help.setOnDismissListener(d -> {
-            if (activeConnectHelpDialog == d) activeConnectHelpDialog = null;
-        });
     }
 
     /**
@@ -168,9 +155,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (warnings != null) warnings.save(outState);
+        if (shortcuts != null) shortcuts.save(outState);
         super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_CONNECT_HELP,
-                activeConnectHelpDialog != null && activeConnectHelpDialog.isShowing());
     }
 
     @Override
@@ -178,8 +164,7 @@ public class MainActivity extends Activity {
         if (warnings != null) warnings.destroy();
         if (timerSection != null) timerSection.dismissChoice(); // #1220
         if (statusController != null) statusController.destroy();
-        if (activeConnectHelpDialog != null) activeConnectHelpDialog.dismiss();
-        activeConnectHelpDialog = null;
+        if (shortcuts != null) shortcuts.destroy();
         super.onDestroy();
     }
 
@@ -190,18 +175,12 @@ public class MainActivity extends Activity {
 
     private android.database.ContentObserver adbContentObserver;
     /** #1069: one instance, so {@link KeepADBFixedPort#clearListener} removes only this one. */
-    private final Runnable fixedPortListener = () -> {
-        endpointSection.render();
-        refresh();
-        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
-    };
+    private final Runnable fixedPortListener = this::refresh;
 
     @Override
     protected void onResume() {
         super.onResume();
         if (handedOverToAssistant) return;
-        // #1066: the screen may hide addresses again; the open help must follow.
-        KeepADBConnectHelp.refresh(activeConnectHelpDialog);
         if (!KeepADBLocaleHelper.isSelectedLanguageApplied(this)) {
             KeepADBLocaleHelper.recreate(this);
             return;
@@ -238,9 +217,6 @@ public class MainActivity extends Activity {
             }
         };
         KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
-        // Register before refreshing the notification: a cached endpoint can trigger a webhook
-        // report during refresh(), and the completed background report must reach this screen.
-        RegisterStateNotifier.setListener(webhookStateListener);
         // #870: a webhook alert that could not be posted (no notification permission yet) is shown
         // once the app is back in front, e.g. after the permission was granted.
         KeepADBWebhookAlert.onAppResumed(this);
@@ -320,7 +296,6 @@ public class MainActivity extends Activity {
         // #538: the endpoint callbacks and an in-flight transport snapshot no longer draw.
         endpointSection.pause();
         KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);
-        RegisterStateNotifier.clearListener(webhookStateListener);
         if (adbContentObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(adbContentObserver);
@@ -352,27 +327,25 @@ public class MainActivity extends Activity {
             // earlier must not stay on the screen.
             endpointSection.forget();
         }
-        statusController.render(appState, configured);
-        timerSection.render(configured, on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
+        endpointSection.render();
+        statusController.render(appState, configured, warnings.showsNetwork());
+        networkRow.render();
+        // #1443 (H-3): a running timer is shown in one place, here or as a shortcut.
+        timerSection.render(configured && KeepADBTimer.isActive(this)
+                        && !HomeShortcuts.contains(this, HomeShortcut.TIMER.id),
+                on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
         keepAlive.render(configured);
-        refreshWebhookStatus();
+        shortcuts.refresh();
+        more.render(endpointSection.hasEndpoint());
         renderTransportOverview();
-    }
-
-    private void refreshWebhookStatus() {
-        webhookCard.render();
     }
 
     private void postEndpointAvailable(long listenerGeneration, String host, int port) {
         endpointSection.postAvailable(listenerGeneration, host, port);
-        KeepADBEndpointCoordinator.postToMain(
-                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     private void postEndpointUnavailable(long listenerGeneration) {
         endpointSection.postUnavailable(listenerGeneration);
-        KeepADBEndpointCoordinator.postToMain(
-                () -> KeepADBConnectHelp.refresh(activeConnectHelpDialog));
     }
 
     /** #538: the verified transports below the endpoint, computed off the main thread. */

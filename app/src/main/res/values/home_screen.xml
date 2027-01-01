@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #1443: the state line of the home screen. -->
+<resources>
+    <!-- The state line while Wifi-ADB is on in Force mode; short, below the switch "Wifi-ADB". -->
+    <string name="home_state_on_force">On · protection paused</string>
+    <!-- The state line while Keep-Alive may not switch Wifi-ADB on here; the reason follows below. -->
+    <string name="home_state_blocked">Start blocked</string>
+</resources>

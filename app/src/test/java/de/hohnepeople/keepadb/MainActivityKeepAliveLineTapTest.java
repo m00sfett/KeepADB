@@ -89,7 +89,7 @@ public class MainActivityKeepAliveLineTapTest {
         ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity activity = controller.get();
         TextView line = activity.findViewById(R.id.keep_alive_subtext);
-        assertEquals(context.getString(R.string.keep_alive_subtext), line.getText().toString());
+        assertEquals(context.getString(R.string.force_section_title), line.getText().toString());
         assertFalse(line.isClickable());
 
         line.performClick();
