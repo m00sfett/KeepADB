@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">बदलाव जाँचें</string>
     <string name="purpose_preview_body">अभी तक कुछ नहीं बदला है। जो नहीं चाहिए उसे बंद करें।</string>
     <string name="purpose_preview_none">आपकी सेटिंग्स पहले से इस उद्देश्य के अनुरूप हैं। कुछ नहीं बदलेगा।</string>
+    <string name="purpose_preview_shortcuts">इसके बाद होम स्क्रीन पर शॉर्टकट: %1$s।</string>
     <string name="purpose_apply">लागू करें</string>
     <string name="purpose_change_protection_strict">Keep-Alive केवल भरोसेमंद एक्सेस पॉइंट पर Wifi-ADB चालू कर सकता है।</string>
     <string name="purpose_change_protection_balanced">कम सख़्त: Keep-Alive किसी भी ऐसे एक्सेस पॉइंट पर भी Wifi-ADB चालू कर सकता है जिसका नाम किसी भरोसेमंद Wi-Fi जैसा हो। नाम की नकल करना आसान है।</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB अभी शुरू नहीं होता।</string>
     <string name="purpose_start_no_reason">Wifi-ADB अभी शुरू नहीं होता: %1$s।</string>
     <string name="purpose_start_later">Keep-Alive इसे किसी भरोसेमंद Wi-Fi में चालू करता है।</string>
+    <string name="purpose_start_waits">आपके Wifi-ADB चालू करने तक Keep-Alive प्रतीक्षा करता है।</string>
+    <string name="purpose_start_stops">लागू करने पर Wifi-ADB बंद हो जाता है: %1$s।</string>
     <string name="purpose_reason_blocked">यह Wi-Fi अवरुद्ध है</string>
     <string name="purpose_reason_permission">सिस्टम अनुमति नहीं है</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">अगर आप कुछ महीनों तक KeepADB नहीं खोलते, तो Android अनुमतियाँ हटा सकता है।</string>
 
     <string name="purpose_done_failed">लागू नहीं हुआ: %1$s</string>
+    <string name="purpose_done_no_start">शुरू नहीं हुआ: %1$s।</string>
+    <string name="purpose_done_start_failed">Android ने Wifi-ADB चालू नहीं किया।</string>
+    <string name="purpose_done_unreadable">KeepADB यह नहीं पढ़ सकता कि Wifi-ADB चालू है या नहीं।</string>
     <string name="purpose_next_paired">कंप्यूटर पर कनेक्ट कमांड चलाएँ। जब Wifi-ADB चालू हो, तो होम स्क्रीन यह कमांड दिखाती है।</string>
     <string name="purpose_next_pair">कंप्यूटर को एक बार पेयर करें, फिर उसे कनेक्ट करें।</string>
-    <string name="purpose_next_unsure">पहले कंप्यूटर पर कनेक्ट कमांड आज़माएँ। अगर कनेक्शन अस्वीकार हो, तो कंप्यूटर को पेयर करें।</string>
+    <string name="purpose_next_unsure">1. पहले कनेक्शन जाँचें: Wifi-ADB चालू है और दोनों डिवाइस एक ही Wi-Fi या VPN पर हैं।</string>
+    <string name="purpose_check_address">2. कंप्यूटर पर, होम स्क्रीन पर अभी दिख रहे पते और पोर्ट के साथ connect कमांड चलाएँ। Wifi-ADB रीस्टार्ट होने पर ये बदल सकते हैं।</string>
+    <string name="purpose_check_paired">3. केवल कनेक्शन विफल होना यह नहीं दर्शाता कि पेयरिंग नहीं है। Android डेवलपर ऑप्शंस में Wifi-ADB सेटिंग्स के तहत पेयर किए गए कंप्यूटर दिखाता है। कंप्यूटर को केवल तभी पेयर करें, जब वह वहाँ सूचीबद्ध न हो।</string>
     <string name="purpose_next_command_line">कमांड लाइन</string>
     <string name="purpose_next_studio">Android Studio में Device Manager खोलें और “Pair Devices Using Wi-Fi” चुनें। इस डिवाइस पर डेवलपर विकल्प में Wifi-ADB सेटिंग्स खोलें और QR कोड या पेयरिंग कोड से पेयर करें।</string>
+    <string name="purpose_next_studio_paired">Android Studio में इस डिवाइस को ढूँढ़ने के लिए Device Manager खोलें। ऐप चलाते या डीबग करते समय इसे लक्ष्य डिवाइस के रूप में चुनें।</string>
+    <string name="purpose_check_studio">2. Android Studio में Device Manager खोलें और देखें कि यह डिवाइस कनेक्ट है या नहीं।</string>
     <string name="purpose_next_reachable">Keep-Alive ऐसे डिवाइस तक नहीं पहुँच सकता जो बंद है या ऐसे Wi-Fi में है जिस पर आप भरोसा नहीं करते।</string>
     <string name="purpose_next_automate">दूसरी ओर की सेटअप प्रक्रिया खुद पूरी करें। KeepADB दूसरे ऐप्स या सर्वरों को नहीं बदलता।</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">“%1$s” के लिए आपके जवाब सहेजे गए हैं। कुछ भी लागू नहीं हुआ है।</string>
     <string name="purpose_resume_action">जारी रखें</string>
     <string name="purpose_resume_discard">छोड़ दें</string>
-    <string name="purpose_offer_title">क्या कंप्यूटर कनेक्ट हो गया?</string>
-    <string name="purpose_offer_body">तो ये शॉर्टकट होम स्क्रीन पर बेहतर रहेंगे: %1$s।</string>
+    <string name="purpose_offer_title">आपके उद्देश्य के शॉर्टकट</string>
+    <string name="purpose_offer_body">कंप्यूटर पेयर हो गया है। अब होम स्क्रीन यह दिखा सकती है: %1$s।</string>
     <string name="purpose_offer_accept">ये इस्तेमाल करें</string>
     <string name="purpose_offer_decline">मेरे वाले रखें</string>
+    <string name="purpose_offer_confirm">कंप्यूटर पेयर हो गया है</string>
+    <string name="purpose_offer_confirmed">अब होम स्क्रीन इस उद्देश्य के शॉर्टकट देती है।</string>
 </resources>

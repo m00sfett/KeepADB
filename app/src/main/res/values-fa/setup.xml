@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">تغییرات را بررسی کنید</string>
     <string name="purpose_preview_body">هنوز چیزی تغییر نکرده است. مواردی را که نمی‌خواهید خاموش کنید.</string>
     <string name="purpose_preview_none">تنظیمات شما از قبل با این هدف مطابقت دارند. چیزی تغییر نمی‌کند.</string>
+    <string name="purpose_preview_shortcuts">میان‌برهایی که پس از این در صفحهٔ اصلی نمایش داده می‌شوند: %1$s.</string>
     <string name="purpose_apply">اعمال</string>
     <string name="purpose_change_protection_strict">Keep-Alive فقط در نقطه‌های دسترسی مورد اعتماد می‌تواند Wifi-ADB را روشن کند.</string>
     <string name="purpose_change_protection_balanced">کمتر سخت‌گیرانه: Keep-Alive می‌تواند در هر نقطهٔ دسترسی‌ای که نامش با یک شبکهٔ Wi-Fi مورد اعتماد یکی است، Wifi-ADB را روشن کند. نام را به‌راحتی می‌توان جعل کرد.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB همین حالا شروع نمی‌شود.</string>
     <string name="purpose_start_no_reason">Wifi-ADB همین حالا شروع نمی‌شود: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive آن را در یک شبکهٔ Wi-Fi مورد اعتماد روشن می‌کند.</string>
+    <string name="purpose_start_waits">Keep-Alive منتظر می‌ماند تا Wifi-ADB را روشن کنید.</string>
+    <string name="purpose_start_stops">با اعمال تغییرات، Wifi-ADB خاموش می‌شود: %1$s.</string>
     <string name="purpose_reason_blocked">این شبکهٔ Wi-Fi مسدود است</string>
     <string name="purpose_reason_permission">مجوز سیستم وجود ندارد</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">اگر چند ماه KeepADB را باز نکنید، Android ممکن است مجوزها را حذف کند.</string>
 
     <string name="purpose_done_failed">اعمال نشد: %1$s</string>
+    <string name="purpose_done_no_start">شروع نشد: %1$s.</string>
+    <string name="purpose_done_start_failed">Android آن را روشن نکرد.</string>
+    <string name="purpose_done_unreadable">KeepADB نمی‌تواند بخواند که آیا Wifi-ADB روشن است.</string>
     <string name="purpose_next_paired">روی رایانه، دستور اتصال را اجرا کنید. تا زمانی که Wifi-ADB روشن است، صفحهٔ اصلی این دستور را نشان می‌دهد.</string>
     <string name="purpose_next_pair">یک بار رایانه را جفت کنید و سپس آن را متصل کنید.</string>
-    <string name="purpose_next_unsure">ابتدا دستور اتصال را روی رایانه امتحان کنید. اگر اتصال رد شد، رایانه را جفت کنید.</string>
+    <string name="purpose_next_unsure">1. ابتدا اتصال را بررسی کنید: Wifi-ADB روشن است و هر دو دستگاه در همان شبکهٔ Wi-Fi یا VPN هستند.</string>
+    <string name="purpose_check_address">2. در رایانه، فرمان اتصال را با نشانی و درگاهی که صفحهٔ اصلی اکنون نشان می‌دهد اجرا کنید. ممکن است با راه‌اندازی دوبارهٔ Wifi-ADB تغییر کنند.</string>
+    <string name="purpose_check_paired">3. شکست اتصال به‌تنهایی به این معنا نیست که جفت‌سازی انجام نشده است. Android رایانه‌های جفت‌شده را در تنظیمات Wifi-ADB در گزینه‌های برنامه‌نویس فهرست می‌کند. فقط اگر رایانه در آنجا فهرست نشده بود، آن را جفت کنید.</string>
     <string name="purpose_next_command_line">خط فرمان</string>
     <string name="purpose_next_studio">در Android Studio، Device Manager را باز کنید و «Pair Devices Using Wi-Fi» را انتخاب کنید. روی همین دستگاه، تنظیمات Wifi-ADB را در گزینه‌های برنامه‌نویس باز کنید و با کد QR یا کد جفت‌سازی جفت کنید.</string>
+    <string name="purpose_next_studio_paired">در Android Studio، برای پیدا کردن این دستگاه، Device Manager را باز کنید. هنگام اجرا یا اشکال‌زدایی برنامه، آن را به‌عنوان دستگاه مقصد انتخاب کنید.</string>
+    <string name="purpose_check_studio">2. در Android Studio، Device Manager را باز کنید و بررسی کنید که آیا این دستگاه متصل است.</string>
     <string name="purpose_next_reachable">Keep-Alive نمی‌تواند به دستگاهی برسد که خاموش است یا در شبکهٔ Wi-Fi‌ای است که به آن اعتماد ندارید.</string>
     <string name="purpose_next_automate">راه‌اندازی را در طرف دیگر خودتان کامل کنید. KeepADB برنامه‌ها یا سرورهای دیگر را تغییر نمی‌دهد.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">پاسخ‌های شما برای «%1$s» ذخیره شده‌اند. هیچ‌چیزی اعمال نشده است.</string>
     <string name="purpose_resume_action">ادامه</string>
     <string name="purpose_resume_discard">حذف</string>
-    <string name="purpose_offer_title">آیا رایانه متصل شد؟</string>
-    <string name="purpose_offer_body">در این صورت این میان‌برها بهتر در صفحهٔ اصلی قرار می‌گیرند: %1$s.</string>
+    <string name="purpose_offer_title">میان‌برهای مناسب هدف شما</string>
+    <string name="purpose_offer_body">رایانه جفت شده است. اکنون صفحهٔ اصلی می‌تواند این موارد را نشان دهد: %1$s.</string>
     <string name="purpose_offer_accept">استفاده از این‌ها</string>
     <string name="purpose_offer_decline">نگه داشتن موارد خودم</string>
+    <string name="purpose_offer_confirm">رایانه جفت شده است</string>
+    <string name="purpose_offer_confirmed">صفحهٔ اصلی اکنون میان‌برهای این هدف را ارائه می‌دهد.</string>
 </resources>

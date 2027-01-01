@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Ελέγξτε τις αλλαγές</string>
     <string name="purpose_preview_body">Δεν έχει αλλάξει ακόμη τίποτα. Απενεργοποιήστε ό,τι δεν θέλετε.</string>
     <string name="purpose_preview_none">Οι ρυθμίσεις σας ταιριάζουν ήδη με αυτόν τον σκοπό. Δεν θα αλλάξει τίποτα.</string>
+    <string name="purpose_preview_shortcuts">Συντομεύσεις που θα εμφανίζονται μετά στην αρχική οθόνη: %1$s.</string>
     <string name="purpose_apply">Εφαρμογή</string>
     <string name="purpose_change_protection_strict">Το Keep-Alive μπορεί να ενεργοποιεί το Wifi-ADB μόνο σε σημεία πρόσβασης που εμπιστεύεστε.</string>
     <string name="purpose_change_protection_balanced">Λιγότερο αυστηρό: Το Keep-Alive μπορεί να ενεργοποιεί το Wifi-ADB και σε οποιοδήποτε σημείο πρόσβασης έχει το όνομα αξιόπιστου δικτύου Wi-Fi. Το όνομα είναι εύκολο να μιμηθεί κανείς.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Το Wifi-ADB δεν ξεκινά τώρα.</string>
     <string name="purpose_start_no_reason">Το Wifi-ADB δεν ξεκινά τώρα: %1$s.</string>
     <string name="purpose_start_later">Το Keep-Alive το ενεργοποιεί σε ένα δίκτυο Wi-Fi που εμπιστεύεστε.</string>
+    <string name="purpose_start_waits">Το Keep-Alive περιμένει μέχρι να ενεργοποιήσετε το Wifi-ADB.</string>
+    <string name="purpose_start_stops">Η εφαρμογή των αλλαγών απενεργοποιεί το Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">αυτό το δίκτυο Wi-Fi είναι αποκλεισμένο</string>
     <string name="purpose_reason_permission">λείπει η άδεια του συστήματος</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Το Android μπορεί να αφαιρέσει τις άδειες, αν δεν ανοίγετε το KeepADB για μερικούς μήνες.</string>
 
     <string name="purpose_done_failed">Δεν εφαρμόστηκε: %1$s</string>
+    <string name="purpose_done_no_start">Δεν ξεκίνησε: %1$s.</string>
+    <string name="purpose_done_start_failed">Το Android δεν ενεργοποίησε το Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">Το KeepADB δεν μπορεί να διαβάσει αν το Wifi-ADB είναι ενεργό.</string>
     <string name="purpose_next_paired">Στον υπολογιστή, εκτελέστε την εντολή σύνδεσης. Η αρχική οθόνη την εμφανίζει όσο το Wifi-ADB είναι ενεργό.</string>
     <string name="purpose_next_pair">Συζεύξτε τον υπολογιστή μία φορά και έπειτα συνδέστε τον.</string>
-    <string name="purpose_next_unsure">Δοκιμάστε πρώτα την εντολή σύνδεσης στον υπολογιστή. Αν η σύνδεση απορριφθεί, συζεύξτε τον υπολογιστή.</string>
+    <string name="purpose_next_unsure">1. Ελέγξτε πρώτα τη σύνδεση: το Wifi-ADB είναι ενεργό και οι δύο συσκευές βρίσκονται στο ίδιο Wi-Fi ή VPN.</string>
+    <string name="purpose_check_address">2. Στον υπολογιστή, εκτελέστε την εντολή σύνδεσης με τη διεύθυνση και τη θύρα που εμφανίζει τώρα η αρχική οθόνη. Μπορεί να αλλάξουν όταν γίνει επανεκκίνηση του Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Μια αποτυχημένη σύνδεση από μόνη της δεν σημαίνει ότι λείπει η σύζευξη. Το Android εμφανίζει τους συζευγμένους υπολογιστές στις ρυθμίσεις Wifi-ADB στις Επιλογές προγραμματιστή. Συζεύξτε τον υπολογιστή μόνο αν δεν εμφανίζεται εκεί.</string>
     <string name="purpose_next_command_line">Γραμμή εντολών</string>
     <string name="purpose_next_studio">Στο Android Studio, ανοίξτε το Device Manager και επιλέξτε «Pair Devices Using Wi-Fi». Σε αυτή τη συσκευή, ανοίξτε τις ρυθμίσεις του Wifi-ADB στις επιλογές για προγραμματιστές και συζευχθείτε με τον κωδικό QR ή τον κωδικό σύζευξης.</string>
+    <string name="purpose_next_studio_paired">Στο Android Studio, ανοίξτε το Device Manager για να βρείτε αυτή τη συσκευή. Επιλέξτε τη ως συσκευή-στόχο όταν εκτελείτε ή αποσφαλματώνετε την εφαρμογή σας.</string>
+    <string name="purpose_check_studio">2. Στο Android Studio, ανοίξτε το Device Manager και ελέγξτε αν αυτή η συσκευή είναι συνδεδεμένη.</string>
     <string name="purpose_next_reachable">Το Keep-Alive δεν μπορεί να φτάσει σε συσκευή που είναι απενεργοποιημένη ή βρίσκεται σε δίκτυο Wi-Fi που δεν εμπιστεύεστε.</string>
     <string name="purpose_next_automate">Ολοκληρώστε μόνοι σας τη ρύθμιση από την άλλη πλευρά. Το KeepADB δεν αλλάζει άλλες εφαρμογές ή διακομιστές.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Οι απαντήσεις σας για το «%1$s» έχουν αποθηκευτεί. Δεν έχει εφαρμοστεί τίποτα.</string>
     <string name="purpose_resume_action">Συνέχεια</string>
     <string name="purpose_resume_discard">Απόρριψη</string>
-    <string name="purpose_offer_title">Συνδέθηκε ο υπολογιστής;</string>
-    <string name="purpose_offer_body">Σε αυτή την περίπτωση, αυτές οι συντομεύσεις ταιριάζουν καλύτερα στην αρχική οθόνη: %1$s.</string>
+    <string name="purpose_offer_title">Συντομεύσεις για τον σκοπό σας</string>
+    <string name="purpose_offer_body">Ο υπολογιστής έχει συζευχθεί. Η αρχική οθόνη μπορεί πλέον να εμφανίζει: %1$s.</string>
     <string name="purpose_offer_accept">Χρήση αυτών</string>
     <string name="purpose_offer_decline">Διατήρηση των δικών μου</string>
+    <string name="purpose_offer_confirm">Ο υπολογιστής έχει συζευχθεί</string>
+    <string name="purpose_offer_confirmed">Η αρχική οθόνη προσφέρει πλέον συντομεύσεις για αυτόν τον σκοπό.</string>
 </resources>

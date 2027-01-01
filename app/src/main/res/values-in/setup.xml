@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Periksa perubahan</string>
     <string name="purpose_preview_body">Belum ada yang berubah. Matikan yang tidak Anda inginkan.</string>
     <string name="purpose_preview_none">Pengaturan Anda sudah sesuai dengan tujuan ini. Tidak ada yang akan berubah.</string>
+    <string name="purpose_preview_shortcuts">Pintasan yang akan tersedia di layar utama setelahnya: %1$s.</string>
     <string name="purpose_apply">Terapkan</string>
     <string name="purpose_change_protection_strict">Keep-Alive hanya boleh mengaktifkan Wifi-ADB di titik akses yang Anda percayai.</string>
     <string name="purpose_change_protection_balanced">Kurang ketat: Keep-Alive juga boleh mengaktifkan Wifi-ADB di titik akses mana pun yang namanya sama dengan Wi-Fi tepercaya. Nama mudah ditiru.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB tidak dimulai sekarang.</string>
     <string name="purpose_start_no_reason">Wifi-ADB tidak dimulai sekarang: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive mengaktifkannya di Wi-Fi yang Anda percayai.</string>
+    <string name="purpose_start_waits">Keep-Alive menunggu sampai Anda menyalakan Wifi-ADB.</string>
+    <string name="purpose_start_stops">Menerapkan perubahan akan mematikan Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">Wi-Fi ini diblokir</string>
     <string name="purpose_reason_permission">izin sistem belum diberikan</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android dapat mencabut izin jika Anda tidak membuka KeepADB selama beberapa bulan.</string>
 
     <string name="purpose_done_failed">Tidak diterapkan: %1$s</string>
+    <string name="purpose_done_no_start">Tidak dimulai: %1$s.</string>
+    <string name="purpose_done_start_failed">Android tidak menyalakan Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB tidak dapat membaca apakah Wifi-ADB aktif.</string>
     <string name="purpose_next_paired">Di komputer, jalankan perintah penyambungan. Layar utama menampilkannya selama Wifi-ADB aktif.</string>
     <string name="purpose_next_pair">Pasangkan komputer sekali, lalu sambungkan.</string>
-    <string name="purpose_next_unsure">Coba dulu perintah penyambungan di komputer. Jika koneksi ditolak, pasangkan komputer.</string>
+    <string name="purpose_next_unsure">1. Periksa koneksi terlebih dahulu: Wifi-ADB aktif, dan kedua perangkat berada di Wi-Fi atau VPN yang sama.</string>
+    <string name="purpose_check_address">2. Di komputer, jalankan perintah connect dengan alamat dan port yang saat ini ditampilkan di layar utama. Keduanya dapat berubah saat Wifi-ADB dimulai ulang.</string>
+    <string name="purpose_check_paired">3. Koneksi yang gagal saja tidak berarti pemasangan belum dilakukan. Android mencantumkan komputer yang dipasangkan di setelan Wifi-ADB pada Opsi developer. Pasangkan komputer hanya jika tidak tercantum di sana.</string>
     <string name="purpose_next_command_line">Baris perintah</string>
     <string name="purpose_next_studio">Di Android Studio, buka Device Manager lalu pilih “Pair Devices Using Wi-Fi”. Di perangkat ini, buka pengaturan Wifi-ADB di Opsi developer lalu pasangkan dengan kode QR atau kode penyambungan.</string>
+    <string name="purpose_next_studio_paired">Di Android Studio, buka Device Manager untuk menemukan perangkat ini. Pilih perangkat ini sebagai target saat menjalankan atau men-debug aplikasi Anda.</string>
+    <string name="purpose_check_studio">2. Di Android Studio, buka Device Manager dan periksa apakah perangkat ini terhubung.</string>
     <string name="purpose_next_reachable">Keep-Alive tidak dapat menjangkau perangkat yang dimatikan atau yang berada di Wi-Fi yang tidak Anda percayai.</string>
     <string name="purpose_next_automate">Selesaikan pengaturan di sisi lain sendiri. KeepADB tidak mengubah aplikasi atau server lain.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Jawaban Anda untuk “%1$s” sudah disimpan. Belum ada yang diterapkan.</string>
     <string name="purpose_resume_action">Lanjutkan</string>
     <string name="purpose_resume_discard">Buang</string>
-    <string name="purpose_offer_title">Apakah komputer sudah tersambung?</string>
-    <string name="purpose_offer_body">Jika ya, pintasan ini lebih cocok di layar utama: %1$s.</string>
+    <string name="purpose_offer_title">Pintasan sesuai tujuan Anda</string>
+    <string name="purpose_offer_body">Komputer telah dipasangkan. Layar utama kini dapat menampilkan: %1$s.</string>
     <string name="purpose_offer_accept">Gunakan ini</string>
     <string name="purpose_offer_decline">Pertahankan milik saya</string>
+    <string name="purpose_offer_confirm">Komputer telah dipasangkan</string>
+    <string name="purpose_offer_confirmed">Layar utama kini menawarkan pintasan untuk tujuan ini.</string>
 </resources>

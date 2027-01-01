@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Vérifiez les modifications</string>
     <string name="purpose_preview_body">Rien n’a encore changé. Désactivez ce que vous ne voulez pas.</string>
     <string name="purpose_preview_none">Vos réglages correspondent déjà à cet objectif. Rien ne changera.</string>
+    <string name="purpose_preview_shortcuts">Raccourcis qui seront disponibles sur l’écran d’accueil : %1$s.</string>
     <string name="purpose_apply">Appliquer</string>
     <string name="purpose_change_protection_strict">Keep-Alive ne peut activer Wifi-ADB que sur les points d’accès de confiance.</string>
     <string name="purpose_change_protection_balanced">Moins strict : Keep-Alive peut aussi activer Wifi-ADB sur tout point d’accès portant le nom d’un réseau Wi-Fi de confiance. Un nom est facile à imiter.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB ne démarre pas maintenant.</string>
     <string name="purpose_start_no_reason">Wifi-ADB ne démarre pas maintenant : %1$s.</string>
     <string name="purpose_start_later">Keep-Alive l’active dans un réseau Wi-Fi de confiance.</string>
+    <string name="purpose_start_waits">Keep-Alive attend que vous activiez Wifi-ADB.</string>
+    <string name="purpose_start_stops">Lors de l’application des changements, Wifi-ADB est désactivé : %1$s.</string>
     <string name="purpose_reason_blocked">ce réseau Wi-Fi est bloqué</string>
     <string name="purpose_reason_permission">l’autorisation système manque</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android peut retirer les autorisations si vous n’ouvrez pas KeepADB pendant quelques mois.</string>
 
     <string name="purpose_done_failed">Non appliqué : %1$s</string>
+    <string name="purpose_done_no_start">Démarrage impossible : %1$s.</string>
+    <string name="purpose_done_start_failed">Android n’a pas activé Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB ne peut pas lire si Wifi-ADB est activé.</string>
     <string name="purpose_next_paired">Sur l’ordinateur, exécutez la commande de connexion. L’écran d’accueil l’affiche tant que Wifi-ADB est activé.</string>
     <string name="purpose_next_pair">Associez l’ordinateur une fois, puis connectez-le.</string>
-    <string name="purpose_next_unsure">Essayez d’abord la commande de connexion sur l’ordinateur. Si la connexion est refusée, associez l’ordinateur.</string>
+    <string name="purpose_next_unsure">1. Vérifiez d’abord la connexion : Wifi-ADB est activé et les deux appareils sont sur le même Wi-Fi ou le même VPN.</string>
+    <string name="purpose_check_address">2. Sur l’ordinateur, exécutez la commande de connexion avec l’adresse et le port affichés actuellement sur l’écran d’accueil. Ils peuvent changer au redémarrage de Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Un échec de connexion ne signifie pas à lui seul que l’association manque. Android répertorie les ordinateurs associés dans les paramètres Wifi-ADB des options pour les développeurs. N’associez l’ordinateur que s’il n’y figure pas.</string>
     <string name="purpose_next_command_line">Ligne de commande</string>
     <string name="purpose_next_studio">Dans Android Studio, ouvrez le Gestionnaire d’appareils et choisissez « Pair Devices Using Wi-Fi ». Sur cet appareil, ouvrez les réglages Wifi-ADB dans les options pour les développeurs et associez avec le code QR ou le code d’association.</string>
+    <string name="purpose_next_studio_paired">Dans Android Studio, ouvrez le Gestionnaire d’appareils pour trouver cet appareil. Sélectionnez-le comme cible lorsque vous exécutez ou déboguez votre application.</string>
+    <string name="purpose_check_studio">2. Dans Android Studio, ouvrez le Gestionnaire d’appareils et vérifiez si cet appareil est connecté.</string>
     <string name="purpose_next_reachable">Keep-Alive ne peut pas atteindre un appareil éteint ou connecté à un réseau Wi-Fi qui n’est pas de confiance.</string>
     <string name="purpose_next_automate">Terminez vous-même la configuration de l’autre côté. KeepADB ne modifie pas d’autres apps ni d’autres serveurs.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Vos réponses pour « %1$s » sont enregistrées. Rien n’a été appliqué.</string>
     <string name="purpose_resume_action">Continuer</string>
     <string name="purpose_resume_discard">Abandonner</string>
-    <string name="purpose_offer_title">L’ordinateur s’est-il connecté ?</string>
-    <string name="purpose_offer_body">Dans ce cas, ces raccourcis conviennent mieux sur l’écran d’accueil : %1$s.</string>
+    <string name="purpose_offer_title">Raccourcis pour votre usage</string>
+    <string name="purpose_offer_body">L’ordinateur est associé. L’écran d’accueil peut maintenant afficher : %1$s.</string>
     <string name="purpose_offer_accept">Utiliser ceux-ci</string>
     <string name="purpose_offer_decline">Garder les miens</string>
+    <string name="purpose_offer_confirm">Ordinateur associé</string>
+    <string name="purpose_offer_confirmed">L’écran d’accueil propose maintenant des raccourcis pour cet usage.</string>
 </resources>

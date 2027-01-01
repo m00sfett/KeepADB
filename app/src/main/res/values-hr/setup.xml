@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Provjerite promjene</string>
     <string name="purpose_preview_body">Još ništa nije promijenjeno. Isključite ono što ne želite.</string>
     <string name="purpose_preview_none">Vaše postavke već odgovaraju ovoj svrsi. Ništa se neće promijeniti.</string>
+    <string name="purpose_preview_shortcuts">Prečaci koji će se nakon toga prikazivati na početnom zaslonu: %1$s.</string>
     <string name="purpose_apply">Primijeni</string>
     <string name="purpose_change_protection_strict">Keep-Alive smije uključiti Wifi-ADB samo na pristupnim točkama kojima vjerujete.</string>
     <string name="purpose_change_protection_balanced">Manje strogo: Keep-Alive smije uključiti Wifi-ADB i na bilo kojoj pristupnoj točki s nazivom pouzdane Wi-Fi mreže. Naziv je lako oponašati.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB se sada ne pokreće.</string>
     <string name="purpose_start_no_reason">Wifi-ADB se sada ne pokreće: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive ga uključuje u Wi-Fi mreži kojoj vjerujete.</string>
+    <string name="purpose_start_waits">Keep-Alive čeka dok ne uključite Wifi-ADB.</string>
+    <string name="purpose_start_stops">Primjena isključuje Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">ova Wi-Fi mreža je blokirana</string>
     <string name="purpose_reason_permission">nedostaje sistemsko dopuštenje</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android može ukloniti dopuštenja ako KeepADB nekoliko mjeseci ne otvarate.</string>
 
     <string name="purpose_done_failed">Nije primijenjeno: %1$s</string>
+    <string name="purpose_done_no_start">Nije pokrenut: %1$s.</string>
+    <string name="purpose_done_start_failed">Android nije uključio Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB ne može pročitati je li Wifi-ADB uključen.</string>
     <string name="purpose_next_paired">Na računalu pokrenite naredbu za povezivanje. Početni zaslon je prikazuje dok je Wifi-ADB uključen.</string>
     <string name="purpose_next_pair">Jednom uparite računalo, zatim ga povežite.</string>
-    <string name="purpose_next_unsure">Prvo isprobajte naredbu za povezivanje na računalu. Ako veza bude odbijena, uparite računalo.</string>
+    <string name="purpose_next_unsure">1. Najprije provjerite vezu: Wifi-ADB je uključen, a oba su uređaja na istoj Wi-Fi mreži ili VPN-u.</string>
+    <string name="purpose_check_address">2. Na računalu pokrenite naredbu za povezivanje s adresom i priključkom koje početni zaslon trenutačno prikazuje. Mogu se promijeniti pri ponovnom pokretanju Wifi-ADB-a.</string>
+    <string name="purpose_check_paired">3. Sam neuspjeh povezivanja ne znači da uparivanje nedostaje. Android prikazuje uparena računala u postavkama Wifi-ADB-a u opcijama za razvojne programere. Uparite računalo samo ako nije navedeno ondje.</string>
     <string name="purpose_next_command_line">Naredbeni redak</string>
     <string name="purpose_next_studio">U programu Android Studio otvorite Device Manager i odaberite „Pair Devices Using Wi-Fi”. Na ovom uređaju otvorite postavke Wifi-ADB u opcijama za razvojne programere i upari ga pomoću QR koda ili koda za uparivanje.</string>
+    <string name="purpose_next_studio_paired">U Android Studiju otvorite Device Manager kako biste pronašli ovaj uređaj. Odaberite ga kao cilj pri pokretanju ili otklanjanju pogrešaka u aplikaciji.</string>
+    <string name="purpose_check_studio">2. U Android Studiju otvorite Device Manager i provjerite je li ovaj uređaj povezan.</string>
     <string name="purpose_next_reachable">Keep-Alive ne može doseći uređaj koji je isključen ili se nalazi u Wi-Fi mreži kojoj ne vjerujete.</string>
     <string name="purpose_next_automate">Sami dovršite postavljanje na drugoj strani. KeepADB ne mijenja druge aplikacije ni poslužitelje.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Vaši odgovori za „%1$s” su spremljeni. Ništa nije primijenjeno.</string>
     <string name="purpose_resume_action">Nastavi</string>
     <string name="purpose_resume_discard">Odbaci</string>
-    <string name="purpose_offer_title">Je li se računalo povezalo?</string>
-    <string name="purpose_offer_body">Tada ovi prečaci bolje odgovaraju početnom zaslonu: %1$s.</string>
+    <string name="purpose_offer_title">Prečaci za vašu svrhu</string>
+    <string name="purpose_offer_body">Računalo je upareno. Početni zaslon sada može prikazivati: %1$s.</string>
     <string name="purpose_offer_accept">Koristi ove</string>
     <string name="purpose_offer_decline">Zadrži moje</string>
+    <string name="purpose_offer_confirm">Računalo je upareno</string>
+    <string name="purpose_offer_confirmed">Početni zaslon sada nudi prečace za ovu svrhu.</string>
 </resources>

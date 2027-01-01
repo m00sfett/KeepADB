@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">راجع التغييرات</string>
     <string name="purpose_preview_body">لم يتغير شيء بعد. أوقف ما لا تريده.</string>
     <string name="purpose_preview_none">إعداداتك مناسبة لهذا الغرض بالفعل. لن يتغير شيء.</string>
+    <string name="purpose_preview_shortcuts">الاختصارات التي ستظهر لاحقًا على الشاشة الرئيسية: %1$s.</string>
     <string name="purpose_apply">تطبيق</string>
     <string name="purpose_change_protection_strict">يمكن لـ Keep-Alive تشغيل Wifi-ADB فقط في نقاط الوصول الموثوقة.</string>
     <string name="purpose_change_protection_balanced">أقل صرامة: يمكن لـ Keep-Alive أيضًا تشغيل Wifi-ADB في أي نقطة وصول تحمل اسم شبكة Wi-Fi موثوقة. الاسم سهل التقليد.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">لا يبدأ Wifi-ADB الآن.</string>
     <string name="purpose_start_no_reason">لا يبدأ Wifi-ADB الآن: %1$s.</string>
     <string name="purpose_start_later">يشغّله Keep-Alive في شبكة Wi-Fi موثوقة.</string>
+    <string name="purpose_start_waits">ينتظر Keep-Alive حتى تشغّل Wifi-ADB.</string>
+    <string name="purpose_start_stops">يؤدي تطبيق التغييرات إلى إيقاف Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">شبكة Wi-Fi هذه محظورة</string>
     <string name="purpose_reason_permission">إذن النظام مفقود</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">قد يزيل Android الأذونات إذا لم تفتح KeepADB لبضعة أشهر.</string>
 
     <string name="purpose_done_failed">لم يُطبَّق: %1$s</string>
+    <string name="purpose_done_no_start">لم يبدأ: %1$s.</string>
+    <string name="purpose_done_start_failed">لم يشغّل Android Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">لا يستطيع KeepADB قراءة ما إذا كان Wifi-ADB مفعّلًا.</string>
     <string name="purpose_next_paired">على الحاسوب، شغّل أمر الاتصال. تعرض الشاشة الرئيسية هذا الأمر طالما أن Wifi-ADB مفعّل.</string>
     <string name="purpose_next_pair">أقرن الحاسوب مرة واحدة، ثم صِله.</string>
-    <string name="purpose_next_unsure">جرّب أولًا أمر الاتصال على الحاسوب. إذا رُفض الاتصال، فأقرن الحاسوب.</string>
+    <string name="purpose_next_unsure">1. تحقّق أولًا من الاتصال: Wifi-ADB مفعّل، والجهازان على شبكة Wi-Fi نفسها أو عبر VPN.</string>
+    <string name="purpose_check_address">2. على الحاسوب، نفّذ أمر الاتصال باستخدام العنوان والمنفذ اللذين تعرضهما الشاشة الرئيسية الآن. قد يتغيران عند إعادة تشغيل Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. فشل الاتصال وحده لا يعني أن الاقتران مفقود. يعرض Android الحواسيب المقترنة في إعدادات Wifi-ADB ضمن خيارات المطور. أقرن الحاسوب فقط إذا لم يكن مدرجًا هناك.</string>
     <string name="purpose_next_command_line">سطر الأوامر</string>
     <string name="purpose_next_studio">في Android Studio، افتح Device Manager واختر «Pair Devices Using Wi-Fi». على هذا الجهاز، افتح إعدادات Wifi-ADB في خيارات المطور، ثم أقرن باستخدام رمز QR أو رمز الإقران.</string>
+    <string name="purpose_next_studio_paired">في Android Studio، افتح Device Manager للعثور على هذا الجهاز. حدّده كجهاز مستهدف عند تشغيل تطبيقك أو تصحيحه.</string>
+    <string name="purpose_check_studio">2. في Android Studio، افتح Device Manager وتحقق مما إذا كان هذا الجهاز متصلًا.</string>
     <string name="purpose_next_reachable">لا يستطيع Keep-Alive الوصول إلى جهاز مغلق أو موجود في شبكة Wi-Fi غير موثوقة.</string>
     <string name="purpose_next_automate">أكمل الإعداد على الطرف الآخر بنفسك. لا يغيّر KeepADB التطبيقات أو الخوادم الأخرى.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">إجاباتك لـ «%1$s» محفوظة. لم يُطبَّق أي شيء.</string>
     <string name="purpose_resume_action">متابعة</string>
     <string name="purpose_resume_discard">تجاهل</string>
-    <string name="purpose_offer_title">هل اتصل الحاسوب؟</string>
-    <string name="purpose_offer_body">في هذه الحالة تناسب هذه الاختصارات الشاشة الرئيسية بشكل أفضل: %1$s.</string>
+    <string name="purpose_offer_title">اختصارات لغرضك</string>
+    <string name="purpose_offer_body">تم إقران الحاسوب. يمكن للشاشة الرئيسية الآن عرض: %1$s.</string>
     <string name="purpose_offer_accept">استخدام هذه</string>
     <string name="purpose_offer_decline">الاحتفاظ بإعداداتي</string>
+    <string name="purpose_offer_confirm">تم إقران الحاسوب</string>
+    <string name="purpose_offer_confirmed">تعرض الشاشة الرئيسية الآن اختصارات لهذا الغرض.</string>
 </resources>

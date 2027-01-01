@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Revisa los cambios</string>
     <string name="purpose_preview_body">Todavía no se ha cambiado nada. Desactiva lo que no quieras.</string>
     <string name="purpose_preview_none">Tus ajustes ya encajan con este objetivo. No cambiará nada.</string>
+    <string name="purpose_preview_shortcuts">Accesos directos que estarán disponibles en la pantalla de inicio: %1$s.</string>
     <string name="purpose_apply">Aplicar</string>
     <string name="purpose_change_protection_strict">Keep-Alive solo puede activar Wifi-ADB en puntos de acceso de confianza.</string>
     <string name="purpose_change_protection_balanced">Menos estricto: Keep-Alive también puede activar Wifi-ADB en cualquier punto de acceso con el nombre de una red Wi-Fi de confianza. Un nombre es fácil de imitar.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB no se inicia ahora.</string>
     <string name="purpose_start_no_reason">Wifi-ADB no se inicia ahora: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive lo activa en una red Wi-Fi de confianza.</string>
+    <string name="purpose_start_waits">Keep-Alive espera hasta que actives Wifi-ADB.</string>
+    <string name="purpose_start_stops">Al aplicar los cambios, Wifi-ADB se desactiva: %1$s.</string>
     <string name="purpose_reason_blocked">esta red Wi-Fi está bloqueada</string>
     <string name="purpose_reason_permission">falta el permiso del sistema</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android puede quitar los permisos si no abres KeepADB durante unos meses.</string>
 
     <string name="purpose_done_failed">No se aplicó: %1$s</string>
+    <string name="purpose_done_no_start">No se inició: %1$s.</string>
+    <string name="purpose_done_start_failed">Android no lo activó.</string>
+    <string name="purpose_done_unreadable">KeepADB no puede leer si Wifi-ADB está activado.</string>
     <string name="purpose_next_paired">En el ordenador, ejecuta el comando de conexión. La pantalla de inicio lo muestra mientras Wifi-ADB esté activado.</string>
     <string name="purpose_next_pair">Empareja el ordenador una vez y luego conéctalo.</string>
-    <string name="purpose_next_unsure">Prueba primero el comando de conexión en el ordenador. Si la conexión se rechaza, empareja el ordenador.</string>
+    <string name="purpose_next_unsure">1. Comprueba primero la conexión: Wifi-ADB está activado y ambos dispositivos están en la misma red Wi-Fi o VPN.</string>
+    <string name="purpose_check_address">2. En el ordenador, ejecuta el comando de conexión con la dirección y el puerto que muestra ahora Inicio. Pueden cambiar cuando se reinicia Wifi-ADB.</string>
+    <string name="purpose_check_paired">3. Que falle una conexión no significa por sí solo que falte el emparejamiento. Android muestra los ordenadores emparejados en los ajustes de Wifi-ADB, en Opciones para desarrolladores. Empareja el ordenador solo si no aparece allí.</string>
     <string name="purpose_next_command_line">Línea de comandos</string>
     <string name="purpose_next_studio">En Android Studio, abre el Administrador de dispositivos y elige «Pair Devices Using Wi-Fi». En este dispositivo, abre los ajustes de Wifi-ADB en Opciones para desarrolladores y empareja con el código QR o con el código de emparejamiento.</string>
+    <string name="purpose_next_studio_paired">En Android Studio, abre el Administrador de dispositivos para encontrar este dispositivo. Selecciónalo como destino al ejecutar o depurar tu aplicación.</string>
+    <string name="purpose_check_studio">2. En Android Studio, abre el Administrador de dispositivos y comprueba si este dispositivo está conectado.</string>
     <string name="purpose_next_reachable">Keep-Alive no puede llegar a un dispositivo que esté apagado o en una red Wi-Fi que no es de confianza.</string>
     <string name="purpose_next_automate">Termina tú mismo la configuración del otro lado. KeepADB no cambia otras apps ni servidores.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Tus respuestas para «%1$s» están guardadas. No se ha aplicado nada.</string>
     <string name="purpose_resume_action">Continuar</string>
     <string name="purpose_resume_discard">Descartar</string>
-    <string name="purpose_offer_title">¿Se conectó el ordenador?</string>
-    <string name="purpose_offer_body">Entonces estos accesos rápidos encajan mejor en la pantalla de inicio: %1$s.</string>
+    <string name="purpose_offer_title">Accesos directos para tu propósito</string>
+    <string name="purpose_offer_body">El ordenador está emparejado. Inicio ya puede mostrar: %1$s.</string>
     <string name="purpose_offer_accept">Usar estos</string>
     <string name="purpose_offer_decline">Mantener los míos</string>
+    <string name="purpose_offer_confirm">Ordenador emparejado</string>
+    <string name="purpose_offer_confirmed">Inicio ya ofrece accesos directos para este propósito.</string>
 </resources>

@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Controlla le modifiche</string>
     <string name="purpose_preview_body">Non è ancora cambiato nulla. Disattiva ciò che non vuoi.</string>
     <string name="purpose_preview_none">Le tue impostazioni corrispondono già a questo scopo. Non cambierà nulla.</string>
+    <string name="purpose_preview_shortcuts">Scorciatoie che saranno disponibili sulla schermata Home: %1$s.</string>
     <string name="purpose_apply">Applica</string>
     <string name="purpose_change_protection_strict">Keep-Alive può attivare Wifi-ADB solo nei punti di accesso attendibili.</string>
     <string name="purpose_change_protection_balanced">Meno rigido: Keep-Alive può attivare Wifi-ADB anche in qualsiasi punto di accesso con il nome di una rete Wi-Fi attendibile. Un nome è facile da imitare.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB non si avvia ora.</string>
     <string name="purpose_start_no_reason">Wifi-ADB non si avvia ora: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive lo attiva in una rete Wi-Fi attendibile.</string>
+    <string name="purpose_start_waits">Keep-Alive attende finché non attivi Wifi-ADB.</string>
+    <string name="purpose_start_stops">L’applicazione delle modifiche disattiva Wifi-ADB: %1$s.</string>
     <string name="purpose_reason_blocked">questa rete Wi-Fi è bloccata</string>
     <string name="purpose_reason_permission">manca l’autorizzazione di sistema</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android può rimuovere le autorizzazioni se non apri KeepADB per alcuni mesi.</string>
 
     <string name="purpose_done_failed">Non applicato: %1$s</string>
+    <string name="purpose_done_no_start">Avvio non riuscito: %1$s.</string>
+    <string name="purpose_done_start_failed">Android non ha attivato Wifi-ADB.</string>
+    <string name="purpose_done_unreadable">KeepADB non riesce a leggere se Wifi-ADB è attivo.</string>
     <string name="purpose_next_paired">Sul computer esegui il comando di connessione. La schermata Home lo mostra mentre Wifi-ADB è attivo.</string>
     <string name="purpose_next_pair">Associa il computer una volta, poi connettilo.</string>
-    <string name="purpose_next_unsure">Prova prima il comando di connessione sul computer. Se la connessione viene rifiutata, associa il computer.</string>
+    <string name="purpose_next_unsure">1. Controlla prima la connessione: Wifi-ADB è attivo ed entrambi i dispositivi sono sulla stessa rete Wi-Fi o VPN.</string>
+    <string name="purpose_check_address">2. Sul computer, esegui il comando di connessione con l’indirizzo e la porta mostrati ora nella schermata Home. Possono cambiare quando Wifi-ADB si riavvia.</string>
+    <string name="purpose_check_paired">3. Un errore di connessione, da solo, non significa che l’associazione manchi. Android elenca i computer associati nelle impostazioni Wifi-ADB nelle Opzioni sviluppatore. Associa il computer solo se non è presente nell’elenco.</string>
     <string name="purpose_next_command_line">Riga di comando</string>
     <string name="purpose_next_studio">In Android Studio apri Device Manager e scegli «Pair Devices Using Wi-Fi». Su questo dispositivo apri le impostazioni di Wifi-ADB in Opzioni sviluppatore e associa con il codice QR o con il codice di accoppiamento.</string>
+    <string name="purpose_next_studio_paired">In Android Studio, apri Device Manager per trovare questo dispositivo. Selezionalo come destinazione quando esegui o fai il debug della tua app.</string>
+    <string name="purpose_check_studio">2. In Android Studio, apri Device Manager e verifica se questo dispositivo è connesso.</string>
     <string name="purpose_next_reachable">Keep-Alive non può raggiungere un dispositivo spento o che si trova in una rete Wi-Fi non attendibile.</string>
     <string name="purpose_next_automate">Completa tu stesso la configurazione dall’altra parte. KeepADB non modifica altre app o server.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Le tue risposte per «%1$s» sono salvate. Non è stato applicato nulla.</string>
     <string name="purpose_resume_action">Continua</string>
     <string name="purpose_resume_discard">Scarta</string>
-    <string name="purpose_offer_title">Il computer si è connesso?</string>
-    <string name="purpose_offer_body">In tal caso, queste scorciatoie si adattano meglio alla schermata Home: %1$s.</string>
+    <string name="purpose_offer_title">Scorciatoie per il tuo scopo</string>
+    <string name="purpose_offer_body">Il computer è associato. Ora Home può mostrare: %1$s.</string>
     <string name="purpose_offer_accept">Usale</string>
     <string name="purpose_offer_decline">Tieni le mie</string>
+    <string name="purpose_offer_confirm">Computer associato</string>
+    <string name="purpose_offer_confirmed">Home ora offre scorciatoie per questo scopo.</string>
 </resources>

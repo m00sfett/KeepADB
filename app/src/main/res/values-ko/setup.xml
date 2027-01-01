@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">변경 사항 확인</string>
     <string name="purpose_preview_body">아직 아무것도 바뀌지 않았습니다. 원하지 않는 항목은 끄세요.</string>
     <string name="purpose_preview_none">현재 설정이 이미 이 목적에 맞습니다. 아무것도 바뀌지 않습니다.</string>
+    <string name="purpose_preview_shortcuts">이후 홈 화면에서 사용할 수 있는 바로가기: %1$s.</string>
     <string name="purpose_apply">적용</string>
     <string name="purpose_change_protection_strict">Keep-Alive는 신뢰하는 액세스 포인트에서만 Wifi-ADB를 켤 수 있습니다.</string>
     <string name="purpose_change_protection_balanced">덜 엄격하게: Keep-Alive는 신뢰하는 Wi-Fi와 같은 이름의 액세스 포인트에서도 Wifi-ADB를 켤 수 있습니다. 이름은 쉽게 위조될 수 있습니다.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB는 지금 시작되지 않습니다.</string>
     <string name="purpose_start_no_reason">Wifi-ADB는 지금 시작되지 않습니다: %1$s.</string>
     <string name="purpose_start_later">신뢰하는 Wi-Fi에 있으면 Keep-Alive가 Wifi-ADB를 켭니다.</string>
+    <string name="purpose_start_waits">Keep-Alive는 Wifi-ADB를 켤 때까지 기다립니다.</string>
+    <string name="purpose_start_stops">적용하면 Wifi-ADB가 꺼집니다: %1$s.</string>
     <string name="purpose_reason_blocked">이 Wi-Fi는 차단되어 있습니다</string>
     <string name="purpose_reason_permission">시스템 권한이 없습니다</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">몇 달 동안 KeepADB를 열지 않으면 Android가 권한을 회수할 수 있습니다.</string>
 
     <string name="purpose_done_failed">적용되지 않음: %1$s</string>
+    <string name="purpose_done_no_start">시작되지 않았습니다: %1$s.</string>
+    <string name="purpose_done_start_failed">Android에서 Wifi-ADB가 켜지지 않았습니다.</string>
+    <string name="purpose_done_unreadable">KeepADB가 Wifi-ADB의 켜짐 여부를 읽을 수 없습니다.</string>
     <string name="purpose_next_paired">컴퓨터에서 연결 명령을 실행하세요. Wifi-ADB가 켜져 있는 동안 홈 화면에 이 명령이 표시됩니다.</string>
     <string name="purpose_next_pair">컴퓨터를 한 번 페어링한 다음 연결하세요.</string>
-    <string name="purpose_next_unsure">먼저 컴퓨터에서 연결 명령을 시도하세요. 연결이 거부되면 컴퓨터를 페어링하세요.</string>
+    <string name="purpose_next_unsure">1. 먼저 연결을 확인하세요. Wifi-ADB가 켜져 있고 두 기기가 같은 Wi-Fi 또는 VPN에 연결되어 있어야 합니다.</string>
+    <string name="purpose_check_address">2. 컴퓨터에서 홈 화면에 현재 표시된 주소와 포트를 사용해 연결 명령을 실행하세요. Wifi-ADB가 다시 시작되면 주소와 포트가 바뀔 수 있습니다.</string>
+    <string name="purpose_check_paired">3. 연결에 실패했다는 사실만으로 페어링이 누락된 것은 아닙니다. Android 개발자 옵션의 Wifi-ADB 설정에 페어링된 컴퓨터가 표시됩니다. 목록에 없는 경우에만 컴퓨터를 페어링하세요.</string>
     <string name="purpose_next_command_line">명령줄</string>
     <string name="purpose_next_studio">Android Studio에서 Device Manager를 열고 ‘Pair Devices Using Wi-Fi’를 선택합니다. 이 기기에서는 개발자 옵션의 Wifi-ADB 설정을 열고 QR 코드나 페어링 코드로 페어링하세요.</string>
+    <string name="purpose_next_studio_paired">Android Studio에서 Device Manager를 열어 이 기기를 찾으세요. 앱을 실행하거나 디버그할 때 대상 기기로 선택하세요.</string>
+    <string name="purpose_check_studio">2. Android Studio에서 Device Manager를 열고 이 기기가 연결되어 있는지 확인하세요.</string>
     <string name="purpose_next_reachable">Keep-Alive는 꺼져 있는 기기나 신뢰하지 않는 Wi-Fi에 있는 기기에는 연결할 수 없습니다.</string>
     <string name="purpose_next_automate">반대편의 설정은 직접 마치세요. KeepADB는 다른 앱이나 서버를 변경하지 않습니다.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">‘%1$s’에 대한 답변이 저장되었습니다. 아직 아무것도 적용되지 않았습니다.</string>
     <string name="purpose_resume_action">계속</string>
     <string name="purpose_resume_discard">삭제</string>
-    <string name="purpose_offer_title">컴퓨터가 연결되었습니까?</string>
-    <string name="purpose_offer_body">그렇다면 다음 바로 가기가 홈 화면에 더 잘 맞습니다: %1$s.</string>
+    <string name="purpose_offer_title">목적에 맞는 바로가기</string>
+    <string name="purpose_offer_body">컴퓨터가 페어링되었습니다. 이제 홈 화면에 다음 항목을 표시할 수 있습니다: %1$s.</string>
     <string name="purpose_offer_accept">이것 사용</string>
     <string name="purpose_offer_decline">내 설정 유지</string>
+    <string name="purpose_offer_confirm">컴퓨터가 페어링되었습니다</string>
+    <string name="purpose_offer_confirmed">이제 홈 화면에서 이 목적에 맞는 바로가기를 제공합니다.</string>
 </resources>

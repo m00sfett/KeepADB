@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">পরিবর্তনগুলো দেখুন</string>
     <string name="purpose_preview_body">এখনো কিছু বদলানো হয়নি। যা চান না তা বন্ধ করুন।</string>
     <string name="purpose_preview_none">আপনার সেটিংস ইতিমধ্যে এই উদ্দেশ্যের সঙ্গে মিলে যায়। কিছুই বদলাবে না।</string>
+    <string name="purpose_preview_shortcuts">এরপর হোম স্ক্রিনে শর্টকাট: %1$s।</string>
     <string name="purpose_apply">প্রয়োগ করুন</string>
     <string name="purpose_change_protection_strict">Keep-Alive শুধু বিশ্বস্ত অ্যাক্সেস পয়েন্টে Wifi-ADB চালু করতে পারে।</string>
     <string name="purpose_change_protection_balanced">কম কড়া: Keep-Alive বিশ্বস্ত Wi-Fi-এর নামের যেকোনো অ্যাক্সেস পয়েন্টেও Wifi-ADB চালু করতে পারে। নাম সহজে নকল করা যায়।</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB এখন শুরু হবে না।</string>
     <string name="purpose_start_no_reason">Wifi-ADB এখন শুরু হবে না: %1$s।</string>
     <string name="purpose_start_later">একটি বিশ্বস্ত Wi-Fi-তে Keep-Alive এটি চালু করে।</string>
+    <string name="purpose_start_waits">আপনি Wifi-ADB চালু না করা পর্যন্ত Keep-Alive অপেক্ষা করে।</string>
+    <string name="purpose_start_stops">পরিবর্তন প্রয়োগ করলে Wifi-ADB বন্ধ হয়ে যায়: %1$s।</string>
     <string name="purpose_reason_blocked">এই Wi-Fi ব্লক করা আছে</string>
     <string name="purpose_reason_permission">সিস্টেম অনুমতি নেই</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">কয়েক মাস KeepADB না খুললে Android অনুমতিগুলো সরিয়ে দিতে পারে।</string>
 
     <string name="purpose_done_failed">প্রয়োগ হয়নি: %1$s</string>
+    <string name="purpose_done_no_start">এটি চালু হয়নি: %1$s।</string>
+    <string name="purpose_done_start_failed">Android এটি চালু করেনি।</string>
+    <string name="purpose_done_unreadable">Wifi-ADB চালু আছে কি না KeepADB পড়তে পারে না।</string>
     <string name="purpose_next_paired">কম্পিউটারে সংযোগ কমান্ড চালান। Wifi-ADB চালু থাকা অবস্থায় হোম স্ক্রিন এটি দেখায়।</string>
     <string name="purpose_next_pair">কম্পিউটারটি একবার পেয়ার করুন, তারপর সংযুক্ত করুন।</string>
-    <string name="purpose_next_unsure">প্রথমে কম্পিউটারে সংযোগ কমান্ডটি চেষ্টা করুন। সংযোগ প্রত্যাখ্যাত হলে কম্পিউটার পেয়ার করুন।</string>
+    <string name="purpose_next_unsure">1. আগে সংযোগ পরীক্ষা করুন: Wifi-ADB চালু আছে এবং দুটি ডিভাইস একই Wi-Fi বা VPN-এ আছে।</string>
+    <string name="purpose_check_address">2. কম্পিউটারে, হোম স্ক্রিনে এখন দেখানো ঠিকানা ও পোর্ট দিয়ে connect কমান্ড চালান। Wifi-ADB পুনরায় চালু হলে এগুলো বদলাতে পারে।</string>
+    <string name="purpose_check_paired">3. শুধু সংযোগ ব্যর্থ হওয়া মানেই পেয়ারিং নেই, তা নয়। Android ডেভেলপার অপশনের Wifi-ADB সেটিংসে পেয়ার করা কম্পিউটারগুলোর তালিকা দেখায়। সেখানে না থাকলেই শুধু কম্পিউটারটি পেয়ার করুন।</string>
     <string name="purpose_next_command_line">কমান্ড লাইন</string>
     <string name="purpose_next_studio">Android Studio-তে Device Manager খুলে “Pair Devices Using Wi-Fi” বেছে নিন। এই ডিভাইসে ডেভেলপার অপশনে Wifi-ADB সেটিংস খুলে QR কোড বা পেয়ারিং কোড দিয়ে পেয়ার করুন।</string>
+    <string name="purpose_next_studio_paired">Android Studio-তে এই ডিভাইসটি খুঁজতে Device Manager খুলুন। আপনার অ্যাপ চালানো বা ডিবাগ করার সময় এটিকে লক্ষ্য ডিভাইস হিসেবে নির্বাচন করুন।</string>
+    <string name="purpose_check_studio">2. Android Studio-তে Device Manager খুলে এই ডিভাইসটি সংযুক্ত আছে কি না পরীক্ষা করুন।</string>
     <string name="purpose_next_reachable">Keep-Alive বন্ধ থাকা বা আপনি বিশ্বাস করেন না এমন Wi-Fi-তে থাকা ডিভাইসে পৌঁছাতে পারে না।</string>
     <string name="purpose_next_automate">অন্য পাশের সেটআপ নিজে শেষ করুন। KeepADB অন্য অ্যাপ বা সার্ভার বদলায় না।</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">“%1$s”-এর জন্য আপনার উত্তর সংরক্ষিত আছে। কিছুই প্রয়োগ করা হয়নি।</string>
     <string name="purpose_resume_action">চালিয়ে যান</string>
     <string name="purpose_resume_discard">বাতিল করুন</string>
-    <string name="purpose_offer_title">কম্পিউটার কি সংযুক্ত হয়েছে?</string>
-    <string name="purpose_offer_body">তাহলে এই শর্টকাটগুলো হোম স্ক্রিনে আরও ভালো মানাবে: %1$s।</string>
+    <string name="purpose_offer_title">এই উদ্দেশ্যের শর্টকাট</string>
+    <string name="purpose_offer_body">কম্পিউটারটি পেয়ার করা হয়েছে। এখন হোম স্ক্রিনে দেখা যেতে পারে: %1$s।</string>
     <string name="purpose_offer_accept">এগুলো ব্যবহার করুন</string>
     <string name="purpose_offer_decline">আমারগুলো রাখুন</string>
+    <string name="purpose_offer_confirm">কম্পিউটার পেয়ার করা হয়েছে</string>
+    <string name="purpose_offer_confirmed">এখন হোম স্ক্রিনে এই উদ্দেশ্যের শর্টকাট দেখা যাবে।</string>
 </resources>

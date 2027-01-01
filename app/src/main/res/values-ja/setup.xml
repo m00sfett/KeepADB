@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">変更を確認する</string>
     <string name="purpose_preview_body">まだ何も変更されていません。不要な項目はオフにしてください。</string>
     <string name="purpose_preview_none">現在の設定はすでにこの目的に合っています。何も変わりません。</string>
+    <string name="purpose_preview_shortcuts">この後、ホーム画面に表示されるショートカット: %1$s。</string>
     <string name="purpose_apply">適用</string>
     <string name="purpose_change_protection_strict">Keep-Alive は、信頼するアクセスポイントでのみ Wifi-ADB をオンにできます。</string>
     <string name="purpose_change_protection_balanced">緩和: Keep-Alive は、信頼できる Wi-Fi と同じ名前のアクセスポイントでも Wifi-ADB をオンにできます。名前は簡単に真似されるため注意してください。</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB は今は起動しません。</string>
     <string name="purpose_start_no_reason">Wifi-ADB は今は起動しません: %1$s。</string>
     <string name="purpose_start_later">信頼できる Wi-Fi に接続すると、Keep-Alive が Wifi-ADB をオンにします。</string>
+    <string name="purpose_start_waits">Keep-Alive は Wifi-ADB がオンになるまで待機します。</string>
+    <string name="purpose_start_stops">適用すると Wifi-ADB がオフになります: %1$s。</string>
     <string name="purpose_reason_blocked">この Wi-Fi はブロックされています</string>
     <string name="purpose_reason_permission">システムの許可がありません</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">KeepADB を数か月開かないと、Android が許可を取り消すことがあります。</string>
 
     <string name="purpose_done_failed">適用されませんでした: %1$s</string>
+    <string name="purpose_done_no_start">起動しませんでした: %1$s。</string>
+    <string name="purpose_done_start_failed">Android は Wifi-ADB をオンにしませんでした。</string>
+    <string name="purpose_done_unreadable">KeepADB は Wifi-ADB がオンかどうかを読み取れません。</string>
     <string name="purpose_next_paired">パソコンで接続コマンドを実行してください。Wifi-ADB がオンの間、ホーム画面にこのコマンドが表示されます。</string>
     <string name="purpose_next_pair">パソコンを一度ペア設定してから、接続してください。</string>
-    <string name="purpose_next_unsure">まずパソコンで接続コマンドを試してください。接続が拒否される場合は、パソコンをペア設定してください。</string>
+    <string name="purpose_next_unsure">1. まず接続を確認してください。Wifi-ADB がオンで、2 台のデバイスが同じ Wi-Fi または VPN に接続されていることを確認します。</string>
+    <string name="purpose_check_address">2. パソコンで、ホーム画面に現在表示されているアドレスとポートを使って接続コマンドを実行してください。Wifi-ADB の再起動後に変わることがあります。</string>
+    <string name="purpose_check_paired">3. 接続に失敗しただけで、ペア設定がないとは限りません。Android の開発者向けオプションにある Wifi-ADB 設定には、ペア設定済みのパソコンが表示されます。そこに表示されていない場合にのみ、パソコンをペア設定してください。</string>
     <string name="purpose_next_command_line">コマンドライン</string>
     <string name="purpose_next_studio">Android Studio で Device Manager を開き、「Pair Devices Using Wi-Fi」を選びます。この端末では、開発者向けオプションの Wifi-ADB 設定を開き、QR コードまたはペア設定コードでペア設定してください。</string>
+    <string name="purpose_next_studio_paired">Android Studio で Device Manager を開き、この端末を探します。アプリを実行またはデバッグするときに、対象デバイスとして選択してください。</string>
+    <string name="purpose_check_studio">2. Android Studio で Device Manager を開き、この端末が接続されているか確認してください。</string>
     <string name="purpose_next_reachable">Keep-Alive は、オフになっている端末や信頼していない Wi-Fi にある端末には接続できません。</string>
     <string name="purpose_next_automate">反対側の設定は、ご自身で完了してください。KeepADB は他のアプリやサーバーを変更しません。</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">「%1$s」の回答は保存されています。まだ何も適用されていません。</string>
     <string name="purpose_resume_action">続ける</string>
     <string name="purpose_resume_discard">破棄</string>
-    <string name="purpose_offer_title">パソコンは接続されましたか？</string>
-    <string name="purpose_offer_body">それなら、次のショートカットをホーム画面に置くのがおすすめです: %1$s。</string>
+    <string name="purpose_offer_title">目的に合ったショートカット</string>
+    <string name="purpose_offer_body">パソコンはペア設定済みです。ホーム画面に次の項目を表示できます: %1$s。</string>
     <string name="purpose_offer_accept">これを使う</string>
     <string name="purpose_offer_decline">自分の設定を残す</string>
+    <string name="purpose_offer_confirm">パソコンはペア設定済みです</string>
+    <string name="purpose_offer_confirmed">ホーム画面にこの目的に合ったショートカットを表示できるようになりました。</string>
 </resources>

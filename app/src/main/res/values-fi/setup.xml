@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Tarkista muutokset</string>
     <string name="purpose_preview_body">Mitään ei ole vielä muutettu. Poista käytöstä se, mitä et halua.</string>
     <string name="purpose_preview_none">Asetuksesi vastaavat jo tätä tarkoitusta. Mitään ei muuteta.</string>
+    <string name="purpose_preview_shortcuts">Pikavalinnat aloitusnäytössä tämän jälkeen: %1$s.</string>
     <string name="purpose_apply">Ota käyttöön</string>
     <string name="purpose_change_protection_strict">Keep-Alive saa kytkeä Wifi-ADB:n päälle vain tukiasemilla, joihin luotat.</string>
     <string name="purpose_change_protection_balanced">Vähemmän tiukka: Keep-Alive saa kytkeä Wifi-ADB:n päälle myös millä tahansa tukiasemalla, jonka nimi on luotetun Wi-Fi-verkon nimi. Nimi on helppo jäljitellä.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB ei käynnisty nyt.</string>
     <string name="purpose_start_no_reason">Wifi-ADB ei käynnisty nyt: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive kytkee sen päälle luotetussa Wi-Fi-verkossa.</string>
+    <string name="purpose_start_waits">Keep-Alive odottaa, kunnes otat Wifi-ADB:n käyttöön.</string>
+    <string name="purpose_start_stops">Muutosten käyttöönotto poistaa Wifi-ADB:n käytöstä: %1$s.</string>
     <string name="purpose_reason_blocked">tämä Wi-Fi-verkko on estetty</string>
     <string name="purpose_reason_permission">järjestelmän lupa puuttuu</string>
 
@@ -83,11 +86,18 @@
     <string name="purpose_missing_unused">Android voi poistaa luvat, jos et avaa KeepADB:tä muutamaan kuukauteen.</string>
 
     <string name="purpose_done_failed">Ei otettu käyttöön: %1$s</string>
+    <string name="purpose_done_no_start">Ei käynnistynyt: %1$s.</string>
+    <string name="purpose_done_start_failed">Android ei ottanut Wifi-ADB:tä käyttöön.</string>
+    <string name="purpose_done_unreadable">KeepADB ei pysty lukemaan, onko Wifi-ADB käytössä.</string>
     <string name="purpose_next_paired">Suorita tietokoneella yhdistämiskomento. Kotinäyttö näyttää sen, kun Wifi-ADB on päällä.</string>
     <string name="purpose_next_pair">Yhdistä tietokone kerran ja yhdistä sitten.</string>
-    <string name="purpose_next_unsure">Kokeile ensin yhdistämiskomentoa tietokoneella. Jos yhteys hylätään, yhdistä tietokone.</string>
+    <string name="purpose_next_unsure">1. Tarkista ensin yhteys: Wifi-ADB on käytössä ja molemmat laitteet ovat samassa Wi-Fi-verkossa tai VPN:ssä.</string>
+    <string name="purpose_check_address">2. Suorita tietokoneella yhdistämiskomento käyttäen osoitetta ja porttia, jotka aloitusnäyttö näyttää nyt. Ne voivat muuttua, kun Wifi-ADB käynnistyy uudelleen.</string>
+    <string name="purpose_check_paired">3. Pelkkä epäonnistunut yhteys ei tarkoita, että pariliitos puuttuu. Android näyttää pariliitetyt tietokoneet Kehittäjäasetusten Wifi-ADB-asetuksissa. Yhdistä tietokone pariksi vain, jos sitä ei näy siellä.</string>
     <string name="purpose_next_command_line">Komentorivi</string>
     <string name="purpose_next_studio">Avaa Android Studiossa Device Manager ja valitse ”Pair Devices Using Wi-Fi”. Avaa tällä laitteella Wifi-ADB-asetukset kehittäjäasetuksissa ja yhdistä QR-koodilla tai parituskoodilla.</string>
+    <string name="purpose_next_studio_paired">Avaa Android Studiossa Device Manager ja etsi tämä laite. Valitse se kohteeksi, kun suoritat tai debuggat sovellustasi.</string>
+    <string name="purpose_check_studio">2. Avaa Android Studiossa Device Manager ja tarkista, onko tämä laite yhdistetty.</string>
     <string name="purpose_next_reachable">Keep-Alive ei tavoita laitetta, joka on sammutettu tai joka on verkossa, johon et luota.</string>
     <string name="purpose_next_automate">Viimeistele asetukset toisella puolella itse. KeepADB ei muuta muita sovelluksia tai palvelimia.</string>
 
@@ -101,8 +111,10 @@
     <string name="purpose_resume_body">Vastauksesi kohteelle ”%1$s” on tallennettu. Mitään ei ole otettu käyttöön.</string>
     <string name="purpose_resume_action">Jatka</string>
     <string name="purpose_resume_discard">Hylkää</string>
-    <string name="purpose_offer_title">Yhdistyikö tietokone?</string>
-    <string name="purpose_offer_body">Silloin nämä pikavalinnat sopivat kotinäytölle paremmin: %1$s.</string>
+    <string name="purpose_offer_title">Pikavalinnat tarkoitukseesi</string>
+    <string name="purpose_offer_body">Tietokone on pariliitetty. Aloitusnäyttö voi nyt näyttää: %1$s.</string>
     <string name="purpose_offer_accept">Käytä näitä</string>
     <string name="purpose_offer_decline">Pidä omani</string>
+    <string name="purpose_offer_confirm">Tietokone on pariliitetty</string>
+    <string name="purpose_offer_confirmed">Aloitusnäyttö tarjoaa nyt tämän tarkoituksen pikavalintoja.</string>
 </resources>
