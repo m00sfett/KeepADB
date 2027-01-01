@@ -1018,4 +1018,11 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
         <item quantity="few">%1$d sata</item>
         <item quantity="other">%1$d sati</item>
     </plurals>
+    <string name="troubleshooting_title">Rješavanje problema</string>
+    <string name="troubleshooting_pairing">Pri uparivanju na ovom telefonu nije moguće pronaći prozor za uparivanje</string>
+    <string name="troubleshooting_reset">Pristup nije moguće povući pri resetiranju aplikacije</string>
+    <string name="troubleshooting_port">Fiksni port nije moguće zatvoriti</string>
+    <string name="report_context_self_pair">Uparivanje na ovom telefonu nije uspjelo.</string>
+    <string name="report_context_reset">Pristup nije bilo moguće povući pri resetiranju aplikacije ili je postupak otkazan.</string>
+    <string name="report_context_port">Fiksni port nije moguće zatvoriti.</string>
 </resources>

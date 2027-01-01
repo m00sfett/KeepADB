@@ -620,12 +620,36 @@ public class OnboardingActivityPermissionsTest {
     }
 
     @Test
+    public void pairingErrorsOfferOneReportForMissingAndGrantedPermission() {
+        for (boolean granted : new boolean[] {false, true}) {
+            if (granted) shadowOf((Application) context).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS);
+            for (KeepADBSelfPairService.Phase phase : new KeepADBSelfPairService.Phase[] {
+                    KeepADBSelfPairService.Phase.WAITING, KeepADBSelfPairService.Phase.NO_DIALOG,
+                    KeepADBSelfPairService.Phase.FAILED, KeepADBSelfPairService.Phase.DONE}) {
+                KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
+                        phase, null, KeepADBSelfPairService.Cleanup.LEFT_ON));
+                OnboardingActivity activity = open(permissionsStepIntent());
+                List<View> views = allViews(activity.findViewById(R.id.onboarding_page_content));
+                int count = 0;
+                for (View view : views) if ("context_report".equals(view.getTag())) count++;
+                assertEquals(granted + " " + phase, phase == KeepADBSelfPairService.Phase.NO_DIALOG
+                        || phase == KeepADBSelfPairService.Phase.FAILED ? 1 : 0, count);
+            }
+        }
+    }
+
+    @Test
     public void failedPhaseOpensComputerWay() {
         OnboardingActivity assistant = open(permissionsStepIntent());
         KeepADBSelfPairService.publishForTesting(new KeepADBSelfPairService.Status(
                 KeepADBSelfPairService.Phase.FAILED, null,
                 KeepADBSelfPairService.Cleanup.LEFT_ON));
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
+
+        button(assistant, context.getString(R.string.settings_issue_report_button)).performClick();
+        Intent report = shadowOf(assistant).getNextStartedActivity();
+        assertEquals(KeepADBContextReport.SELF_PAIR,
+                report.getStringExtra(KeepADBContextReport.EXTRA));
 
         assertTrue("FAILED phase opens browser fallback",
                 allText(assistant).contains(context.getString(R.string.onboarding_perm_browser_url)));

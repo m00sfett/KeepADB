@@ -1026,4 +1026,11 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <plurals name="pairing_timeout_hours">
         <item quantity="other">%1$d jam</item>
     </plurals>
+    <string name="troubleshooting_title">Pemecahan masalah</string>
+    <string name="troubleshooting_pairing">Jendela pemasangan tidak ditemukan saat memasangkan di ponsel ini</string>
+    <string name="troubleshooting_reset">Akses tidak dapat dicabut saat menyetel ulang aplikasi</string>
+    <string name="troubleshooting_port">Port tetap tidak dapat ditutup</string>
+    <string name="report_context_self_pair">Pemasangan di ponsel ini gagal.</string>
+    <string name="report_context_reset">Akses tidak dapat dicabut saat menyetel ulang aplikasi atau prosesnya dibatalkan.</string>
+    <string name="report_context_port">Port tetap tidak dapat ditutup.</string>
 </resources>

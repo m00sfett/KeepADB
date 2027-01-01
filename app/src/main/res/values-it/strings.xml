@@ -1034,4 +1034,11 @@ Puoi terminarla in qualsiasi momento dalla schermata iniziale o dalla notifica.<
         <item quantity="many">%1$d ore</item>
         <item quantity="other">%1$d ore</item>
     </plurals>
+    <string name="troubleshooting_title">Risoluzione dei problemi</string>
+    <string name="troubleshooting_pairing">Impossibile trovare la finestra di accoppiamento durante l’accoppiamento su questo telefono</string>
+    <string name="troubleshooting_reset">Non è stato possibile revocare l’accesso durante il ripristino dell’app</string>
+    <string name="troubleshooting_port">Impossibile chiudere la porta fissa</string>
+    <string name="report_context_self_pair">L’accoppiamento su questo telefono non è riuscito.</string>
+    <string name="report_context_reset">Non è stato possibile revocare l’autorizzazione di accesso durante il ripristino dell’app oppure l’operazione è stata annullata.</string>
+    <string name="report_context_port">Impossibile chiudere la porta fissa.</string>
 </resources>

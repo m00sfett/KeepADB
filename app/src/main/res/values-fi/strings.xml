@@ -1014,4 +1014,11 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
         <item quantity="one">%1$d tunti</item>
         <item quantity="other">%1$d tuntia</item>
     </plurals>
+    <string name="troubleshooting_title">Vianmääritys</string>
+    <string name="troubleshooting_pairing">Pariliitosikkunaa ei löydy tällä puhelimella yhdistettäessä</string>
+    <string name="troubleshooting_reset">Oikeuksien peruuttaminen sovelluksen nollauksen yhteydessä epäonnistui</string>
+    <string name="troubleshooting_port">Kiinteää porttia ei voitu sulkea</string>
+    <string name="report_context_self_pair">Pariliitos tällä puhelimella epäonnistui.</string>
+    <string name="report_context_reset">Käyttöoikeuden peruminen sovelluksen nollauksen yhteydessä epäonnistui tai toiminto peruttiin.</string>
+    <string name="report_context_port">Kiinteää porttia ei voitu sulkea.</string>
 </resources>

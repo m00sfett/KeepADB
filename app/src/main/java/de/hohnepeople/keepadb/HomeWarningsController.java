@@ -86,6 +86,8 @@ final class HomeWarningsController {
         rows.put(Row.NETWORK, activity.findViewById(R.id.warning_network));
         rows.put(Row.PAUSED, activity.findViewById(R.id.warning_paused));
         rows.put(Row.LIMITED, activity.findViewById(R.id.warning_limited));
+        ((LinearLayout) rows.get(Row.FIXED_PORT).findViewById(R.id.warning_details))
+                .addView(KeepADBContextReport.action(activity, KeepADBContextReport.PORT));
         forceWarningText = activity.findViewById(R.id.force_warning_text);
         KeepADBInfoControl.Page page = new KeepADBInfoControl.Page();
         for (Map.Entry<Row, View> card : rows.entrySet()) {

@@ -1046,4 +1046,11 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
         <item quantity="one">%1$d timme</item>
         <item quantity="other">%1$d timmar</item>
     </plurals>
+    <string name="troubleshooting_title">Felsökning</string>
+    <string name="troubleshooting_pairing">Parkopplingsfönstret hittas inte när parkoppling görs på den här telefonen</string>
+    <string name="troubleshooting_reset">Åtkomsten kunde inte dras tillbaka vid återställning av appen</string>
+    <string name="troubleshooting_port">Den fasta porten kunde inte stängas</string>
+    <string name="report_context_self_pair">Parkopplingen på den här telefonen misslyckades.</string>
+    <string name="report_context_reset">Åtkomsten kunde inte dras tillbaka vid återställning av appen eller så avbröts åtgärden.</string>
+    <string name="report_context_port">Den fasta porten kunde inte stängas.</string>
 </resources>

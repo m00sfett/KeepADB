@@ -1038,4 +1038,11 @@ Możesz zakończyć tryb w dowolnej chwili z ekranu głównego lub z powiadomien
         <item quantity="many">%1$d godzin</item>
         <item quantity="other">%1$d godziny</item>
     </plurals>
+    <string name="troubleshooting_title">Rozwiązywanie problemów</string>
+    <string name="troubleshooting_pairing">Nie można znaleźć okna parowania podczas parowania na tym telefonie</string>
+    <string name="troubleshooting_reset">Nie udało się cofnąć dostępu podczas resetowania aplikacji</string>
+    <string name="troubleshooting_port">Nie udało się zamknąć stałego portu</string>
+    <string name="report_context_self_pair">Parowanie na tym telefonie nie powiodło się.</string>
+    <string name="report_context_reset">Nie udało się cofnąć dostępu podczas resetowania aplikacji lub operacja została anulowana.</string>
+    <string name="report_context_port">Nie udało się zamknąć stałego portu.</string>
 </resources>

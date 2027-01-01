@@ -1010,4 +1010,11 @@
         <item quantity="one">%1$d گھنٹہ</item>
         <item quantity="other">%1$d گھنٹے</item>
     </plurals>
+    <string name="troubleshooting_title">مسئلے کا حل</string>
+    <string name="troubleshooting_pairing">اس فون پر پیئر کرتے وقت پیئرنگ ونڈو نہیں مل سکی</string>
+    <string name="troubleshooting_reset">ایپ ری سیٹ کرتے وقت رسائی واپس نہیں لی جا سکی</string>
+    <string name="troubleshooting_port">مقررہ پورٹ بند نہیں ہو سکی</string>
+    <string name="report_context_self_pair">اس فون پر پیئرنگ ناکام ہو گئی۔</string>
+    <string name="report_context_reset">ایپ ری سیٹ کرتے وقت رسائی کی اجازت واپس نہیں لی جا سکی یا عمل منسوخ ہو گیا۔</string>
+    <string name="report_context_port">مقررہ پورٹ بند نہیں ہو سکی۔</string>
 </resources>

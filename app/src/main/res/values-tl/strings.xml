@@ -1014,4 +1014,11 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
         <item quantity="one">%1$d oras</item>
         <item quantity="other">%1$d oras</item>
     </plurals>
+    <string name="troubleshooting_title">Paglutas ng problema</string>
+    <string name="troubleshooting_pairing">Hindi makita ang pairing window habang nagpa-pair sa teleponong ito</string>
+    <string name="troubleshooting_reset">Hindi mabawi ang access habang nire-reset ang app</string>
+    <string name="troubleshooting_port">Hindi maisara ang nakapirming port</string>
+    <string name="report_context_self_pair">Nabigo ang pag-pair sa teleponong ito.</string>
+    <string name="report_context_reset">Hindi mabawi ang pahintulot sa pag-access habang nire-reset ang app o kinansela ang proseso.</string>
+    <string name="report_context_port">Hindi maisara ang nakapirming port.</string>
 </resources>

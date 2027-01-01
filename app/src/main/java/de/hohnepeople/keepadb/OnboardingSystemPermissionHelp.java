@@ -269,6 +269,10 @@ final class OnboardingSystemPermissionHelp {
         state.setTextColor(host.getColor(R.color.text_yellow));
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         row.addView(state);
+        if (status.phase == KeepADBSelfPairService.Phase.FAILED
+                || status.phase == KeepADBSelfPairService.Phase.NO_DIALOG) {
+            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
+        }
         addRemovableNotes(row, status);
         row.addView(OnboardingActionSteps.button(host, host.getString(android.R.string.cancel), false,
                 v -> KeepADBSelfPairService.cancel(host)));

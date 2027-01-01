@@ -1030,4 +1030,11 @@ Je kunt het op elk moment beëindigen via het startscherm of de melding.</string
         <item quantity="one">%1$d uur</item>
         <item quantity="other">%1$d uur</item>
     </plurals>
+    <string name="troubleshooting_title">Problemen oplossen</string>
+    <string name="troubleshooting_pairing">Het koppelvenster wordt niet gevonden bij het koppelen op deze telefoon</string>
+    <string name="troubleshooting_reset">Toegang kan niet worden ingetrokken tijdens het resetten van de app</string>
+    <string name="troubleshooting_port">De vaste poort kan niet worden gesloten</string>
+    <string name="report_context_self_pair">Koppelen op deze telefoon is mislukt.</string>
+    <string name="report_context_reset">Toegang intrekken tijdens het resetten van de app is mislukt of geannuleerd.</string>
+    <string name="report_context_port">De vaste poort kon niet worden gesloten.</string>
 </resources>

@@ -1030,4 +1030,11 @@
         <item quantity="one">%1$d घंटे</item>
         <item quantity="other">%1$d घंटे</item>
     </plurals>
+    <string name="troubleshooting_title">समस्या निवारण</string>
+    <string name="troubleshooting_pairing">इस फ़ोन पर पेयर करते समय पेयरिंग विंडो नहीं मिल रही</string>
+    <string name="troubleshooting_reset">ऐप रीसेट करते समय एक्सेस वापस नहीं लिया जा सका</string>
+    <string name="troubleshooting_port">फ़िक्स्ड पोर्ट बंद नहीं हो सका</string>
+    <string name="report_context_self_pair">इस फ़ोन पर पेयरिंग विफल हुई।</string>
+    <string name="report_context_reset">ऐप रीसेट करते समय एक्सेस की अनुमति वापस नहीं ली जा सकी या प्रक्रिया रद्द कर दी गई।</string>
+    <string name="report_context_port">फ़िक्स्ड पोर्ट बंद नहीं हो सका।</string>
 </resources>

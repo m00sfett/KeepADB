@@ -452,6 +452,15 @@ final class KeepADBSettingsCatalog {
     private static Topic help() {
         return topic("help", R.string.settings_topic_help,
                 KeepADBSettingsValues::helpValue, SettingsHelpPage::new,
+                settings("help.troubleshoot_pairing", R.string.troubleshooting_pairing,
+                        R.id.troubleshooting_pairing)
+                        .describedBy(R.string.selfpair_step_2),
+                settings("help.troubleshoot_reset", R.string.troubleshooting_reset,
+                        R.id.troubleshooting_reset)
+                        .describedBy(R.string.reset_webusb_hint),
+                settings("help.troubleshoot_port", R.string.troubleshooting_port,
+                        R.id.troubleshooting_port)
+                        .describedBy(R.string.fixed_port_teardown_failed_text_hidden),
                 settings("help.report_problem", R.string.settings_issue_report_button,
                         R.id.settings_issue_report)
                         .describedBy(R.string.feedback_type_bug, R.string.feedback_type_translation,
