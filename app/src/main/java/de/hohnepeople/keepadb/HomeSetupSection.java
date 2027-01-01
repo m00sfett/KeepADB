@@ -59,7 +59,7 @@ final class HomeSetupSection {
         if (body.equals(shown)) return;
         shown = body;
         container.removeAllViews();
-        LinearLayout panel = KeepADBUiKit.panel(activity, R.drawable.bg_panel);
+        LinearLayout panel = OnboardingActionSteps.panel(activity);
         TextView title = KeepADBUiKit.condensed(activity, activity.getString(titleRes), 16, R.color.ui_ink);
         title.setAccessibilityHeading(true);
         panel.addView(title);

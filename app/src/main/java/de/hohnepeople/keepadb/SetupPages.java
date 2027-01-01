@@ -212,6 +212,7 @@ final class SetupPages {
                 host.answered();
             });
             row.setTag(change.id);
+            row.setPadding(0, 0, 0, 0); // the panel has its own
             row.setChecked(!draft.excluded.contains(change.id));
             LinearLayout panel = OnboardingActionSteps.panel(activity);
             panel.addView(row);
