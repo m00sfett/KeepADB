@@ -42,7 +42,7 @@ enum HomeShortcut {
 
         /** A tile that showed a running timer only ever opens the page, even if it just ended. */
         @Override
-        Runnable command(Activity activity) {
+        Runnable command(Activity activity, Runnable showConnectHelp) {
             Runnable open = () -> openSettings(activity, "timer");
             if (KeepADBTimer.isActive(activity)) return open;
             return () -> {
@@ -63,7 +63,7 @@ enum HomeShortcut {
     },
     PROTECTION("protection", R.string.protection_title, R.drawable.ic_shield) {
         @Override
-        Runnable command(Activity activity) {
+        Runnable command(Activity activity, Runnable showConnectHelp) {
             return () -> activity.startActivity(ProtectionActivity.intent(activity));
         }
     },
@@ -74,19 +74,19 @@ enum HomeShortcut {
         }
 
         @Override
-        Runnable command(Activity activity) {
-            return () -> KeepADBConnectHelp.show(activity);
+        Runnable command(Activity activity, Runnable showConnectHelp) {
+            return showConnectHelp;
         }
     },
     DIAGNOSTICS("diagnostics", R.string.home_shortcut_diagnostics, R.drawable.ic_pulse) {
         @Override
-        Runnable command(Activity activity) {
+        Runnable command(Activity activity, Runnable showConnectHelp) {
             return () -> openSettings(activity, "diagnostics");
         }
     },
     WEBHOOK("webhook", R.string.webhook_status_title, R.drawable.ic_widget_sync) {
         @Override
-        Runnable command(Activity activity) {
+        Runnable command(Activity activity, Runnable showConnectHelp) {
             return () -> openSettings(activity, "webhook");
         }
     },
@@ -109,7 +109,7 @@ enum HomeShortcut {
         }
 
         @Override
-        Runnable command(Activity activity) {
+        Runnable command(Activity activity, Runnable showConnectHelp) {
             return () -> {
                 if (explain(activity)) return;
                 KeepADBEndpointCoordinator.Snapshot endpoint = KeepADBEndpointCoordinator.snapshot();
@@ -147,9 +147,10 @@ enum HomeShortcut {
 
     /**
      * What a tap on the tile does, decided by the state the tile shows now. Checks again when it
-     * runs, and says why if the action is not possible then.
+     * runs, and says why if the action is not possible then. The connect help belongs to the
+     * section, which keeps it current and closes it with the screen.
      */
-    abstract Runnable command(Activity activity);
+    abstract Runnable command(Activity activity, Runnable showConnectHelp);
 
     /** Shows why the action is not possible; false if it is. */
     final boolean explain(Activity activity) {

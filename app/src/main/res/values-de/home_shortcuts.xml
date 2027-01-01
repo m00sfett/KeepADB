@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_shortcuts_title">Schnellzugriffe</string>
-    <string name="home_shortcuts_hint">Wähle bis zu drei Aktionen für den Startbildschirm.</string>
+    <string name="home_shortcuts_hint">Wähle bis zu drei Aktionen für die Startseite.</string>
     <string name="home_shortcuts_full">Drei Schnellzugriffe sind gewählt. Schalte einen aus, um einen anderen zu wählen.</string>
     <string name="home_shortcuts_restore">Standard-Schnellzugriffe wiederherstellen</string>
     <string name="home_shortcuts_numbered">%1$d. %2$s</string>
     <string name="home_shortcuts_move_up">%1$s nach oben verschieben</string>
     <string name="home_shortcuts_move_down">%1$s nach unten verschieben</string>
     <string name="home_shortcuts_none">Keine Schnellzugriffe</string>
-    <string name="home_shortcuts_empty">Auf dem Startbildschirm gibt es keine Schnellzugriffe.</string>
+    <string name="home_shortcuts_empty">Auf der Startseite gibt es keine Schnellzugriffe.</string>
     <string name="home_shortcuts_add">Aktion hinzufügen</string>
     <string name="home_shortcut_pair_pc">PC koppeln</string>
     <string name="home_shortcut_diagnostics">Diagnose</string>

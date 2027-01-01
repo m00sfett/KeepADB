@@ -51,10 +51,14 @@ final class HomeShortcuts {
         return selected(context).stream().anyMatch(shortcut -> shortcut.id.equals(id));
     }
 
-    /** Appends it; false, and nothing changed, if it is there already or {@link #MAX} are. */
+    /**
+     * Appends it; false, and nothing changed, if it is there already, {@link #MAX} are, or this
+     * device does not offer it.
+     */
     static boolean add(Context context, HomeShortcut shortcut) {
         List<HomeShortcut> selected = new ArrayList<>(selected(context));
-        if (selected.size() >= MAX || selected.contains(shortcut)) return false;
+        if (selected.size() >= MAX || selected.contains(shortcut)
+                || !offered(context).contains(shortcut)) return false;
         selected.add(shortcut);
         store(context, selected);
         return true;

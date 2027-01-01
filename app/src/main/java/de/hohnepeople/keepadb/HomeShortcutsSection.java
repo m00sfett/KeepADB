@@ -1,6 +1,8 @@
 package de.hohnepeople.keepadb;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.os.Bundle;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -25,6 +27,9 @@ final class HomeShortcutsSection {
     private final List<Button> tiles = new ArrayList<>();
     /** What {@link #container} shows; null before the first draw. */
     private List<HomeShortcut> shown;
+    private static final String STATE_CONNECT_HELP = "home_shortcuts_connect_help";
+    /** The open connect help, or null. */
+    private AlertDialog connectHelp;
 
     /**
      * @param container holds nothing but this section
@@ -44,6 +49,33 @@ final class HomeShortcutsSection {
             shown = selected;
         }
         for (int i = 0; i < tiles.size(); i++) bind(tiles.get(i), selected.get(i));
+        // #1066: the screen may hide addresses again; the open help must follow.
+        KeepADBConnectHelp.refresh(connectHelp);
+    }
+
+    /** The open help survives a rotation: call from onSaveInstanceState. */
+    void save(Bundle out) {
+        out.putBoolean(STATE_CONNECT_HELP, connectHelp != null && connectHelp.isShowing());
+    }
+
+    /** Call from onCreate. */
+    void restore(Bundle saved) {
+        if (saved != null && saved.getBoolean(STATE_CONNECT_HELP)) showConnectHelp();
+    }
+
+    /** Call from onDestroy, so the help does not leak its window. */
+    void destroy() {
+        if (connectHelp != null) connectHelp.dismiss();
+        connectHelp = null;
+    }
+
+    private void showConnectHelp() {
+        if (connectHelp != null && connectHelp.isShowing()) return;
+        AlertDialog help = KeepADBConnectHelp.show(activity);
+        connectHelp = help;
+        help.setOnDismissListener(d -> {
+            if (connectHelp == d) connectHelp = null;
+        });
     }
 
     private void build(List<HomeShortcut> selected) {
@@ -94,7 +126,7 @@ final class HomeShortcutsSection {
 
     private void bind(Button tile, HomeShortcut shortcut) {
         // Before the texts: should the timer end in between, the tap is the harmless one.
-        Runnable command = shortcut.command(activity);
+        Runnable command = shortcut.command(activity, this::showConnectHelp);
         tile.setOnClickListener(v -> {
             command.run();
             refresh();

@@ -17,6 +17,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -447,6 +448,67 @@ public class HomeShortcutsTest {
                 shadowOf(dialog).getTitle().toString());
     }
 
+    @Test
+    public void aDoubleTapOnPairAPcOpensOneDialog() {
+        Button tile = only("pair_pc");
+        int before = ShadowAlertDialog.getShownDialogs().size();
+        tile.performClick();
+        tile.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(before + 1, ShadowAlertDialog.getShownDialogs().size());
+    }
+
+    /** #1066: a "Show on this screen" ends on the return to the front; the open help follows. */
+    @Test
+    public void theOpenHelpIsMaskedAgainWhenTheScreenHidesAddresses() {
+        KeepADBPreferences.setAppPrivacyEnabled(app, true);
+        gateway = new KeepADBFakeSettingsGateway(true);
+        KeepADB.setGatewayForTesting(gateway);
+        seedEndpoint();
+        Button tile = only("pair_pc");
+        KeepADBPrivacy.setScreenMasked(activity, false);
+        tile.performClick();
+        ShadowLooper.idleMainLooper();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(texts(dialog).contains("adb connect " + HOST + ":40123"));
+
+        KeepADBPrivacy.concealAll(activity);
+        section.refresh();
+
+        assertTrue(texts(dialog).contains(KeepADBConnectHelp.COMMAND_CONNECT));
+        assertTrue(texts(dialog).stream().noneMatch(text -> text.contains(HOST)));
+    }
+
+    @Test
+    public void theOpenHelpClosesWithTheScreenAndComesBackAfterARotation() {
+        only("pair_pc").performClick();
+        ShadowLooper.idleMainLooper();
+        AlertDialog first = ShadowAlertDialog.getLatestAlertDialog();
+        Bundle state = new Bundle();
+        section.save(state);
+        section.destroy();
+        assertFalse(first.isShowing());
+
+        showSection();
+        section.restore(state);
+        ShadowLooper.idleMainLooper();
+        AlertDialog second = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(second != first && second.isShowing());
+
+        second.dismiss();
+        ShadowLooper.idleMainLooper();
+        Bundle closed = new Bundle();
+        section.save(closed);
+        section.restore(closed);
+        ShadowLooper.idleMainLooper();
+        assertSame("a closed help stays closed", second, ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    private static List<String> texts(AlertDialog dialog) {
+        return all(dialog.getWindow().getDecorView(), TextView.class).stream()
+                .map(view -> view.getText().toString()).collect(Collectors.toList());
+    }
+
     private CharSequence clip() {
         ClipboardManager clipboard = app.getSystemService(ClipboardManager.class);
         return clipboard.getPrimaryClip() == null ? null
@@ -612,6 +674,22 @@ public class HomeShortcutsTest {
         up.getLocationOnScreen(upAt);
         assertTrue("below", upAt[1] >= rowAt[1] + row.getHeight());
         assertTrue(up.getWidth() >= 48 && up.getHeight() >= 48);
+    }
+
+    /** The catalog focuses this container, so it needs a name for the screen reader. */
+    @Test
+    public void theSearchTargetHasASpokenName() {
+        View target = openEditor().findViewById(R.id.settings_home_shortcuts);
+        assertEquals(app.getString(R.string.home_shortcuts_title),
+                String.valueOf(target.getContentDescription()));
+    }
+
+    @Test
+    @Config(qualifiers = "television")
+    public void aTvDoesNotStoreAShortcutItDoesNotOffer() {
+        store("");
+        assertFalse(HomeShortcuts.add(app, HomeShortcut.COPY_COMMAND));
+        assertEquals("", prefs().getString("home_shortcuts", null));
     }
 
     @Test
