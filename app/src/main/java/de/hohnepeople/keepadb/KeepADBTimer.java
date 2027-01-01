@@ -507,14 +507,34 @@ final class KeepADBTimer {
      * is due but not yet processed, which would record an "off" intent and switch the fresh "on"
      * off again; it also leaves no outstanding off and no notice. Must not be called under the
      * {@link KeepADB} monitor (it refreshes surfaces).
+     *
+     * <p>#1457: an "on" the readback shows as off leaves the timer to {@link #retireAfterLateOn}.
      */
     static void retireAfterManualOn(Context context, String source) {
-        if (context == null) return;
+        if (context == null || KeepADB.isTimerLeftToConfirmation()) return;
+        retire(context.getApplicationContext(), source, null);
+    }
+
+    /** #1457: the "on" showed only after a while; ends the timer it found, never a newer one. */
+    static void retireAfterLateOn(Context context, String source, String expectedState) {
         Context app = context.getApplicationContext();
+        retire(app, source, expectedState);
+        // As in removeLimit(): no write follows that would stop a service only the timer needed.
+        KeepADBService.sync(app);
+    }
+
+    /** #1457: the stored timer as an opaque value to compare, or null. Pure. */
+    static String storedState(Context context) {
+        return prefs(context).getString(KEY_STATE, null);
+    }
+
+    /** @param expectedState retire only this stored timer; null for any */
+    private static void retire(Context app, String source, String expectedState) {
         boolean retired;
         synchronized (LOCK) {
             SharedPreferences preferences = prefs(app);
-            if (preferences.getString(KEY_STATE, null) == null) return;
+            String stored = preferences.getString(KEY_STATE, null);
+            if (stored == null || (expectedState != null && !expectedState.equals(stored))) return;
             retired = preferences.edit().remove(KEY_STATE).remove(KEY_SHUTDOWN_PENDING)
                     .remove(KEY_SHUTDOWN_RETRY_COUNT).remove(KEY_SHUTDOWN_OWNER)
                     .remove(KEY_NOTICE_PENDING).remove(KEY_NOTICE_REASON).commit();
@@ -532,11 +552,16 @@ final class KeepADBTimer {
      * clock set backward, like the force mode. Safe from every driver, any number of times: the
      * state is cleared in one atomic write, so exactly one caller performs the end.
      *
+     * <p>#1457: while a manual "on" given before the end still waits for its delayed readback, the
+     * end waits too; that check then retires the timer or calls this again. Keep-Alive stays
+     * suppressed meanwhile ({@link #isExpiryPending}).
+     *
      * @return true if this call performed the end.
      */
     static boolean finishIfExpired(Context context) {
         if (context == null) return false;
         Context app = context.getApplicationContext();
+        if (isExpiryPending(app) && KeepADB.isManualOnUnconfirmed()) return false;
         boolean transitioned = false;
         String reason = null;
         String reboundReason = null;

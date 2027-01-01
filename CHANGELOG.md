@@ -60,6 +60,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- An “on” without a timer that Android accepts but that leaves Wifi-ADB off no longer ends a running timer. An “on” that takes effect late still does (#1457).
 - The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wifi-ADB is still pending (#1461).
 - The overview widget says “turned off manually” only when KeepADB knows that the user did it, no longer after the timer, an automation or an off of unknown origin (#1446).
 - The widgets no longer show an address, or call the current endpoint reported, while Wifi-ADB is off (#1445).

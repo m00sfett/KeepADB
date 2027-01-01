@@ -112,6 +112,53 @@ final class KeepADB {
     // #1177: intent token of the recovery pulse currently in flight (0 when idle), guarded by
     // KeepADB.class so ContentObserver ignores the transient off-stage drop.
     private static long activePulseToken;
+    // #1457: the newest manual "on" that would end a running timer but read back as off; null once
+    // decided. Written under the class lock.
+    private static UnconfirmedOn unconfirmedOn;
+
+    /**
+     * #1457: an accepted manual "on" whose readback shows off. Some devices apply the write late, so
+     * the running timer is only ended once a second look after {@link
+     * KeepADBRecoveryBackoff#SUCCESS_CONFIRMATION_MS} does not show off any more.
+     */
+    private static final class UnconfirmedOn implements Runnable {
+        final Context appContext;
+        final String source;
+        /** {@link #explicitIntentGeneration} of this "on": a newer user decision voids it. */
+        final long generation;
+        /** The timer it would end; one started or extended meanwhile is a newer decision. */
+        final String timerState;
+
+        UnconfirmedOn(Context appContext, String source, String timerState) {
+            this.appContext = appContext;
+            this.source = source;
+            this.generation = explicitIntentGeneration;
+            this.timerState = timerState;
+        }
+
+        @Override
+        public void run() {
+            boolean tookEffect;
+            synchronized (KeepADB.class) {
+                if (unconfirmedOn != this) return;
+                boolean current = isManualOnUnconfirmed();
+                unconfirmedOn = null;
+                // An unreadable value is no confirmed off. A pulse only starts on a value seen on.
+                tookEffect = current && (isRecoveryPulseActive()
+                        || !Boolean.FALSE.equals(isEnabledOrNull(appContext, source)));
+                KeepADBDiagnostics.event(appContext, diagnosticEventName(source), source,
+                        tookEffect ? "success" : current ? "state_mismatch" : "superseded",
+                        "stage=manual_confirmation afterMs="
+                                + KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
+            }
+            // Outside the lock: both refresh surfaces.
+            if (tookEffect) {
+                KeepADBTimer.retireAfterLateOn(appContext, source, timerState);
+            } else {
+                KeepADBTimer.finishIfExpired(appContext); // A deadline that waited for this verdict.
+            }
+        }
+    }
 
     // #310: source strings whose caller is a direct, explicit user action. Everything else is
     // treated as automatic, so an unrecognized/new source keeps today's conservative behavior
@@ -549,6 +596,31 @@ final class KeepADB {
         return isManualIntentPending() && pendingToggle.on;
     }
 
+    /** #1457: a manual "on" read back as off, is not decided yet and is the user's newest decision. */
+    static synchronized boolean isManualOnUnconfirmed() {
+        return unconfirmedOn != null && unconfirmedOn.generation == explicitIntentGeneration;
+    }
+
+    /**
+     * #1457: a manual "on" left the running timer to its delayed check. Also true once a newer
+     * decision voided that "on": the timer is then the newer decision's business.
+     */
+    static synchronized boolean isTimerLeftToConfirmation() {
+        return unconfirmedOn != null;
+    }
+
+    /** #1457: called under the class lock after an applied manual "on" that ends a timer. */
+    private static void awaitConfirmationIfOff(Context appContext, String source,
+            boolean confirmedOff) {
+        if (unconfirmedOn != null) scheduler.removeCallbacks(unconfirmedOn);
+        String timerState = confirmedOff ? KeepADBTimer.storedState(appContext) : null;
+        unconfirmedOn = timerState == null ? null
+                : new UnconfirmedOn(appContext, source, timerState);
+        if (unconfirmedOn != null) {
+            scheduler.postDelayed(unconfirmedOn, KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
+        }
+    }
+
     /** #1461: any "on", manual or automatic, is still waiting for its write. */
     static synchronized boolean isEnablePending() {
         return pendingToggle != null && pendingToggle.on;
@@ -930,6 +1002,9 @@ final class KeepADB {
                 // it, so it neither records nor touches an exemption; its "off" still ends one.
                 if (!on || !SOURCE_AUTOMATION.equals(source)) {
                     KeepADBUntrustedShutdown.onManualToggleApplied(appContext, on && !confirmedOff);
+                }
+                if (on && KeepADBManualToggle.endsTimer(source)) {
+                    awaitConfirmationIfOff(appContext, source, confirmedOff);
                 }
             }
             // Before the timer settles its outstanding off below, which forgets whose off it was.
@@ -1364,6 +1439,10 @@ final class KeepADB {
         }
         explicitIntentGeneration = 0;
         activePulseToken = 0L;
+        if (unconfirmedOn != null) {
+            scheduler.removeCallbacks(unconfirmedOn);
+            unconfirmedOn = null;
+        }
         if (pendingBackoffConfirmationRunnable != null) {
             scheduler.removeCallbacks(pendingBackoffConfirmationRunnable);
             pendingBackoffConfirmationRunnable = null;
