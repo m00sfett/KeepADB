@@ -42,7 +42,7 @@ public class MainActivityWarningPositionTest {
 
         View toggle = activity.findViewById(R.id.toggle);
         assertNotNull("toggle switch must exist", toggle);
-        View switchesPanel = (View) toggle.getParent();
+        View switchesPanel = activity.findViewById(R.id.main_task_areas_panel);
         View warningLimited = activity.findViewById(R.id.warning_limited);
         View feedback = activity.findViewById(R.id.warning_feedback);
         assertNotNull("warning_limited must exist", warningLimited);

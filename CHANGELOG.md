@@ -59,6 +59,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Home, Settings and the first setup screen adapt to the available width and text size. On large text, setup actions scroll with the page (#1468, #1452).
+
 - Home starts with warnings and the current Wifi-ADB session: state, address, network and Keep-Alive, then the shortcuts, PC pairing and diagnostics. Force mode and a start blocked by the network have their own state. The webhook details are in Settings only. A tap on a hidden address shows it and copies nothing; the next tap copies (#1443).
 - Home warnings are compact rows. Their explanation and “Hide” open from an info button, one at a time (#1466).
 - Sharing an idea under Settings → Help & feedback now opens a lightweight single-field dialog without a Markdown template or device details, separate from the guided problem report (#1358).

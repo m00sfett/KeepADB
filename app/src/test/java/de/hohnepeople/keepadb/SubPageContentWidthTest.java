@@ -154,9 +154,9 @@ public class SubPageContentWidthTest {
         ScrollView settingsScroll = settings.findViewById(R.id.settings_scroll_view);
         View settingsColumn = settingsScroll.getChildAt(0);
         assertTrue(settingsColumn instanceof KeepADBContentColumnLayout);
-        assertEquals(maxPx, settingsColumn.getMeasuredWidth());
-        assertEquals(maxPx, settingsColumn.getWidth());
-        assertCentered(settingsScroll.getWidth(), settingsColumn);
+        // The settings overview and details share the available width on a tablet.
+        assertEquals(width1024Px, settingsColumn.getMeasuredWidth());
+        assertEquals(width1024Px, settingsColumn.getWidth());
 
         // 3. NetworkListActivity
         NetworkListActivity networkList = Robolectric.buildActivity(

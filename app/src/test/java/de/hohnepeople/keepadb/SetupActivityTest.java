@@ -105,6 +105,19 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void rotationKeepsFocusOnTheChosenStartRow() {
+        open();
+        View chosen = view(SetupGoal.AUTOMATE);
+        assertTrue(chosen.requestFocus());
+        android.os.Bundle state = new android.os.Bundle();
+        setup.onSaveInstanceState(state);
+        OnboardingActivity restored = Robolectric.buildActivity(OnboardingActivity.class,
+                OnboardingActivity.fullIntent(context)).setup(state).get();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertTrue(restored.findViewById(R.id.onboarding_page_content).findViewWithTag(SetupGoal.AUTOMATE).isFocused());
+    }
+
+    @Test
     public void helpNeedsAtMostTwoQuestionsAndBackLeadsOut() {
         open();
         tap(SetupPage.HELP);

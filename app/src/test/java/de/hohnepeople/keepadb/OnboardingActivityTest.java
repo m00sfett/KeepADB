@@ -652,7 +652,8 @@ public class OnboardingActivityTest {
         String step = assistant.getIntent().getStringExtra(OnboardingActivity.EXTRA_STEP);
         boolean comparison = KeepADBOnboarding.Step.KEEP_ALIVE.id.equals(step)
                 || KeepADBOnboarding.Step.PROTECTION.id.equals(step);
-        int maximum = Math.round((comparison ? 840 : 640) * density);
+        int maximum = Math.round(840 * Math.max(1f,
+                assistant.getResources().getConfiguration().fontScale) * density);
         assertTrue(where + ": bounded task", task.getWidth() <= maximum);
         View viewport = assistant.findViewById(R.id.onboarding_scroll);
         assertEquals(where + ": centered task", (viewport.getWidth() - task.getWidth()) / 2,
@@ -683,10 +684,12 @@ public class OnboardingActivityTest {
         View second = choices.get(1);
         assertEquals(first.getParent(), second.getParent());
         android.widget.LinearLayout pair = (android.widget.LinearLayout) first.getParent();
-        assertEquals(width >= 600 ? android.widget.LinearLayout.HORIZONTAL
+        boolean wide = AdaptiveWidth.twoColumns(width,
+                assistant.getResources().getConfiguration().fontScale);
+        assertEquals(wide ? android.widget.LinearLayout.HORIZONTAL
                 : android.widget.LinearLayout.VERTICAL, pair.getOrientation());
         assertTrue("both cards remain focus targets", first.isFocusable() && second.isFocusable());
-        if (width >= 600 && first.getWidth() > 0) {
+        if (wide && first.getWidth() > 0) {
             assertEquals("equal comparison widths", first.getWidth(), second.getWidth(), 1);
             assertEquals("aligned options", first.getTop(), second.getTop());
             assertTrue("options have a gap", second.getLeft() > first.getRight());

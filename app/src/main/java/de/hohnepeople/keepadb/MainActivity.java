@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
         // hand-over check above (it freezes the existing/new decision these keys would feed).
         KeepADBPreferencesMigrations.removeObsoleteHomeCardKeys(this);
         setContentView(R.layout.activity_main);
+        AdaptiveHome.configure(this, AdaptiveWidth.twoColumns(this));
         // #324: keep header and content clear of the system bars under forced edge-to-edge.
         KeepADBWindowInsets.apply(
                 getWindow(), findViewById(R.id.header_bar), findViewById(R.id.content_scroll));

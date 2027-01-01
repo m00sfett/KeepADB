@@ -121,11 +121,13 @@ public class OnboardingDisplayFindingsTest {
 
     @Test
     @Config(sdk = 34, qualifiers = "w533dp-h320dp-land-hdpi")
-    public void theButtonsStayPinnedAtNormalFontAndInPortrait() {
+    public void theButtonsStayPinnedAtNormalFontAndScrollAtLargeFontInPortrait() {
         assertPinned(open(OnboardingActivity.fullIntent(context)));
         RuntimeEnvironment.setQualifiers("w320dp-h533dp-port-hdpi");
         RuntimeEnvironment.setFontScale(2.0f);
-        assertPinned(open(OnboardingActivity.fullIntent(context)));
+        OnboardingActivity large = open(OnboardingActivity.fullIntent(context));
+        assertSame(large.findViewById(R.id.onboarding_page),
+                large.findViewById(R.id.onboarding_bottom_bar).getParent());
     }
 
     private static void assertPinned(OnboardingActivity assistant) {

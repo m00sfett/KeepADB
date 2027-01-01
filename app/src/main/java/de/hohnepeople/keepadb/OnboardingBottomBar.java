@@ -38,7 +38,7 @@ final class OnboardingBottomBar {
         Configuration config = activity.getResources().getConfiguration();
         stackedBar = config.screenWidthDp < 360 || config.fontScale >= 1.3f;
         // Below 480dp (compact height) the header and a pinned stacked bar leave no room to read.
-        barInPage = stackedBar && config.screenHeightDp < 480;
+        barInPage = config.fontScale >= 1.3f || (stackedBar && config.screenHeightDp < 480);
         if (barInPage) {
             View bar = activity.findViewById(R.id.onboarding_bottom_bar);
             ((ViewGroup) bar.getParent()).removeView(bar);

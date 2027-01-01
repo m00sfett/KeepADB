@@ -111,6 +111,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         title = findViewById(R.id.settings_title);
         overview = findViewById(R.id.settings_overview);
         permissionPanel = findViewById(R.id.settings_permission_panel);
+        configureColumns();
         buildOverviewAndPages();
 
         search = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG,
@@ -178,6 +179,20 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         }
     }
 
+    private void configureColumns() {
+        boolean wide = AdaptiveWidth.twoColumns(this);
+        KeepADBContentColumnLayout columns = findViewById(R.id.settings_columns);
+        columns.setUncapped(wide);
+        columns.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        if (wide) {
+            ViewGroup pages = findViewById(R.id.settings_pages);
+            overview.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout.LayoutParams detail = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            detail.setMarginStart(KeepADBUiKit.dp(this, 16));
+            pages.setLayoutParams(detail);
+        }
+    }
+
     /** Opens the page of a topic; the current page stays on the way back. */
     void openTopic(String topicId) {
         navigation.open(topicId, null);
@@ -228,7 +243,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     @Override
     public void showPage(String topicId, Catalog.Entry target) {
         currentTopic = topicId == null ? OVERVIEW : topicId;
-        overview.setVisibility(topicId == null ? View.VISIBLE : View.GONE);
+        overview.setVisibility(topicId == null || AdaptiveWidth.twoColumns(this) ? View.VISIBLE : View.GONE);
         title.setText(R.string.title_settings);
         for (Map.Entry<String, SettingsPage> entry : pages.entrySet()) {
             entry.getValue().setShown(entry.getKey().equals(topicId));

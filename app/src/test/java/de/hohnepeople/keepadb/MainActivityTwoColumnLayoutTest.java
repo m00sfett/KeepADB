@@ -86,17 +86,14 @@ public class MainActivityTwoColumnLayoutTest {
         assertNotNull(keepAliveSubtext);
         assertNotNull(shortcuts);
 
-        // In standard single column layout, main_task_areas_panel does not exist
-        assertNull("Standard single-column layout must not have main_task_areas_panel",
-                activity.findViewById(R.id.main_task_areas_panel));
-
-        // In standard single-column layout, toggle and keep_alive_toggle share the same parent panel
-        assertEquals("Toggle and Keep-Alive share same panel in single column",
-                toggle.getParent(), keepAliveToggle.getParent());
+        LinearLayout panel = activity.findViewById(R.id.main_task_areas_panel);
+        assertEquals(LinearLayout.VERTICAL, panel.getOrientation());
+        assertTrue(panel.indexOfChild(activity.findViewById(R.id.panel_adb_column))
+                < panel.indexOfChild(activity.findViewById(R.id.panel_keep_alive_column)));
     }
 
     @Test
-    @Config(qualifiers = "sw600dp")
+    @Config(qualifiers = "sw600dp-w600dp")
     public void sw600dpConfiguration_displaysTwoColumnsWithFullWidthBanners() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
 
@@ -283,8 +280,8 @@ public class MainActivityTwoColumnLayoutTest {
     @Config(qualifiers = "w599dp-h400dp")
     public void boundary599dp_staysSingleColumn() {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        assertNull("599dp must not use two-column layout",
-                activity.findViewById(R.id.main_task_areas_panel));
+        LinearLayout panel = activity.findViewById(R.id.main_task_areas_panel);
+        assertEquals("599dp must use one column", LinearLayout.VERTICAL, panel.getOrientation());
         assertNotNull(activity.findViewById(R.id.toggle));
         assertNotNull(activity.findViewById(R.id.keep_alive_toggle));
     }

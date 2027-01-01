@@ -79,14 +79,32 @@ final class SetupPages {
     // ---- Choosing the purpose -----------------------------------------------------------------------
 
     void addStart(ViewGroup content, Runnable startImport) {
-        View only = goal(content, SetupGoal.ONLY);
+        ViewGroup actions = content;
+        ViewGroup goals = content;
+        if (AdaptiveWidth.twoColumns(activity)) {
+            LinearLayout columns = new LinearLayout(activity);
+            columns.setOrientation(LinearLayout.HORIZONTAL);
+            columns.setBaselineAligned(false);
+            LinearLayout left = new LinearLayout(activity);
+            left.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout right = new LinearLayout(activity);
+            right.setOrientation(LinearLayout.VERTICAL);
+            columns.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            second.setMarginStart(KeepADBUiKit.dp(activity, 16));
+            columns.addView(right, second);
+            content.addView(columns);
+            actions = left;
+            goals = right;
+        }
+        View only = goal(actions, SetupGoal.ONLY);
         KeepADBTouchGuard.guard(only); // may switch Wifi-ADB on
-        row(content, SetupPage.HELP, R.string.purpose_help_title, R.string.purpose_help_body,
+        row(actions, SetupPage.HELP, R.string.purpose_help_title, R.string.purpose_help_body,
                 () -> host.open(SetupPage.HELP));
-        row(content, "restore", R.string.purpose_restore_title, R.string.onboarding_import_hint, startImport)
+        row(actions, "restore", R.string.purpose_restore_title, R.string.onboarding_import_hint, startImport)
                 .setId(R.id.onboarding_import_settings);
         for (SetupGoal goal : SetupGoal.values()) {
-            if (goal != SetupGoal.ONLY) goal(content, goal);
+            if (goal != SetupGoal.ONLY) goal(goals, goal);
         }
     }
 
