@@ -810,9 +810,6 @@ public class KeepADBResourceContractTest {
         result.put("purpose_done_failed", new Object[] {stringWitness});
         result.put("purpose_resume_body", new Object[] {stringWitness});
         result.put("purpose_offer_body", new Object[] {stringWitness});
-        result.put("onboarding_intro_title_new", new Object[] {integerWitness});
-        result.put("onboarding_keep_alive_notification_hint", new Object[] {integerWitness});
-        result.put("onboarding_permissions_summary_optional", new Object[] {integerWitness});
         result.put("onboarding_summary_system_missing", new Object[] {stringWitness});
         result.put("widget_config_move_up", new Object[] {stringWitness});
         result.put("widget_config_move_down", new Object[] {stringWitness});
