@@ -181,7 +181,7 @@ public class KeepADBDefaultsAuditTest {
             // #1464: an update stores "dark" instead; KeepADBThemeTest covers it.
             new Setting("app_theme", Kind.CONVENIENCE, "system", "light",
                     c -> KeepADBPreferences.getThemeMode(c).stored),
-            new Setting("home_shortcuts", Kind.CONVENIENCE, "timer,protection,pair_pc", "webhook",
+            new Setting("home_shortcuts", Kind.CONVENIENCE, "timer,protection,pair_pc", "diagnostics",
                     c -> HomeShortcuts.selected(c).stream().map(s -> s.id)
                             .collect(java.util.stream.Collectors.joining(","))),
             // Not a setting: the persisted last explicit on/off intent

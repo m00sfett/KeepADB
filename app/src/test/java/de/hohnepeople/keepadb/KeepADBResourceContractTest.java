@@ -759,6 +759,11 @@ public class KeepADBResourceContractTest {
         long longWitness = integerWitness;
         result.put("warnings_close", new Object[] {stringWitness});
         result.put("ui_info_details", new Object[] {stringWitness});
+        for (String name : new String[] {"privacy_preview_app", "privacy_preview_notifications",
+                "privacy_preview_lockscreen", "privacy_preview_widgets", "privacy_preview_app_hidden",
+                "privacy_preview_lock_visible"}) {
+            result.put(name, new Object[] {stringWitness});
+        }
         // #1465: the Home shortcuts.
         result.put("home_shortcuts_numbered", new Object[] {1, stringWitness});
         for (String name : new String[] {"home_shortcuts_move_up", "home_shortcuts_move_down",

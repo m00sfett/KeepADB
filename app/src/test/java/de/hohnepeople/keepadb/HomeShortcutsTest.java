@@ -210,6 +210,7 @@ public class HomeShortcutsTest {
         assertEquals("Diagnostics", tile(1).getText().toString());
         assertEquals(List.of("timer", "diagnostics"), selected());
         assertFalse(HomeShortcuts.offered(app).contains(HomeShortcut.WEBHOOK));
+        assertEquals("timer,webhook,diagnostics", KeepADBPreferences.getHomeShortcuts(app));
         editor.refresh();
         assertNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
         prefs().edit().putString("register_webhook_url", "invalid").commit();

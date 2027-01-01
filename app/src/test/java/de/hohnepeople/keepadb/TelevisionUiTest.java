@@ -233,8 +233,8 @@ public class TelevisionUiTest {
     @Test public void directProtectionSearchReturnsToItsResultFromAnExternalPrerequisite() {
         ProtectionActivity protection = Robolectric.buildActivity(ProtectionActivity.class).setup().get();
         EditText search = protection.findViewById(R.id.settings_search_field);
-        search.setText(protection.getString(R.string.untrusted_shutdown_title));
-        String tag = "search:protection.untrusted_shutdown";
+        search.setText(protection.getString(R.string.force_section_title));
+        String tag = "search:keep_alive.force";
         View result = protection.findViewById(R.id.settings_overview).findViewWithTag(tag);
         assertNotNull(result);
         assertTrue(result.performClick());

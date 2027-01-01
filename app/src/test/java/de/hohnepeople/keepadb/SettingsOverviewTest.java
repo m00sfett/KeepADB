@@ -459,20 +459,20 @@ public class SettingsOverviewTest {
     public void aResultWithAnUnmetPrerequisiteLeadsThereAndBackReturnsToTheResult() {
         SettingsActivity activity = openWithKeyboard();
         Map<String, ?> before = new HashMap<>(prefs().getAll());
-        String query = activity.getString(R.string.untrusted_shutdown_title);
+        String query = activity.getString(R.string.settings_automation_token_label);
         type(activity, query);
-        KeepADBValueRow row = result(activity, "protection.untrusted_shutdown");
+        KeepADBValueRow row = result(activity, "automation.token");
         assertTrue(row.getContentDescription().toString(), row.getContentDescription().toString()
-                .contains("Required first: " + activity.getString(R.string.keep_alive_toggle)));
+                .contains("Required first: " + activity.getString(R.string.settings_automation_toggle)));
         click(row);
-        assertEquals("keep_alive", activity.currentTopic());
-        Switch keepAlive = activity.findViewById(R.id.settings_keep_alive_switch);
-        assertTrue(keepAlive.isFocused());
-        assertFalse("nothing is switched on", keepAlive.isChecked());
+        assertEquals("automation", activity.currentTopic());
+        Switch automation = activity.findViewById(R.id.settings_automation_toggle);
+        assertTrue(automation.isFocused());
+        assertFalse("nothing is switched on", automation.isChecked());
 
         back(activity);
         assertEquals(query, searchField(activity).getText().toString());
-        assertTrue(result(activity, "protection.untrusted_shutdown").isFocused());
+        assertTrue(result(activity, "automation.token").isFocused());
         assertEquals(before, prefs().getAll());
         assertNull(shadowOf(activity).getNextStartedActivity());
     }
