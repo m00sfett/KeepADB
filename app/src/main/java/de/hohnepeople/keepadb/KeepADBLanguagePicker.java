@@ -3,7 +3,9 @@ package de.hohnepeople.keepadb;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,9 +24,20 @@ import java.util.List;
 
 /** The shared native language picker, hosted by the current page. */
 final class KeepADBLanguagePicker {
+    private static final String QUERY = "query";
+    private static final String SELECTION_START = "selection_start";
+    private static final String SELECTION_END = "selection_end";
+    private static final String FOCUS = "focus";
+    private static final String ANCHOR_TAG = "anchor_tag";
+    private static final String ANCHOR_OFFSET = "anchor_offset";
+
     private KeepADBLanguagePicker() { }
 
     static AlertDialog create(Activity activity) {
+        return create(activity, null);
+    }
+
+    static AlertDialog create(Activity activity, Bundle state) {
         LayoutInflater inflater = LayoutInflater.from(activity);
         View root = inflater.inflate(R.layout.dialog_language_picker, null);
 
@@ -51,7 +64,6 @@ final class KeepADBLanguagePicker {
         applySelectionAccessibility(systemDefaultRow, systemDefaultSelected);
 
         LanguageAdapter adapter = new LanguageAdapter(activity, inflater, safeCurrentTag, allLanguages);
-        listView.setAdapter(adapter);
 
         AlertDialog picker = new AlertDialog.Builder(activity)
                 .setTitle(R.string.settings_language_dialog_title)
@@ -93,6 +105,7 @@ final class KeepADBLanguagePicker {
             emptyView.setVisibility(!showSystemDefault && !hasLanguages ? View.VISIBLE : View.GONE);
         };
 
+        if (state != null) searchInput.setText(state.getString(QUERY, ""));
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -106,8 +119,67 @@ final class KeepADBLanguagePicker {
             }
         });
         applyFilter.run();
+        listView.setAdapter(adapter);
 
         return picker;
+    }
+
+    static Bundle saveState(AlertDialog dialog, Bundle restoredState) {
+        EditText search = dialog.findViewById(R.id.language_search_input);
+        ListView list = dialog.findViewById(R.id.language_list);
+        View focused = dialog.getCurrentFocus();
+        Bundle state = new Bundle();
+        String query = search.getText().toString();
+        state.putString(QUERY, query);
+        state.putInt(SELECTION_START, search.getSelectionStart());
+        state.putInt(SELECTION_END, search.getSelectionEnd());
+        state.putInt(FOCUS, focused == null ? View.NO_ID : focused.getId());
+
+        // A keyboard-focused result is the anchor. Otherwise keep the first visible result.
+        View selected = focused == list ? list.getSelectedView() : null;
+        View anchor = selected != null ? selected : list.getChildAt(0);
+        if (anchor != null && list.isShown()) {
+            RowHolder row = (RowHolder) anchor.getTag();
+            state.putString(ANCHOR_TAG, row.languageTag);
+            state.putInt(ANCHOR_OFFSET, anchor.getTop() - list.getListPaddingTop());
+        } else if (restoredState != null && query.equals(restoredState.getString(QUERY))) {
+            // A second configuration change may arrive before the list has laid out.
+            state.putString(ANCHOR_TAG, restoredState.getString(ANCHOR_TAG));
+            state.putInt(ANCHOR_OFFSET, restoredState.getInt(ANCHOR_OFFSET));
+        }
+        return state;
+    }
+
+    static void restorePosition(AlertDialog dialog, Bundle state) {
+        EditText search = dialog.findViewById(R.id.language_search_input);
+        ListView list = dialog.findViewById(R.id.language_list);
+        LanguageAdapter adapter = (LanguageAdapter) list.getAdapter();
+        int position = adapter.positionOf(state.getString(ANCHOR_TAG));
+        View focus = dialog.findViewById(state.getInt(FOCUS, View.NO_ID));
+        search.requestFocus();
+        int start = state.getInt(SELECTION_START, -1);
+        int end = state.getInt(SELECTION_END, -1);
+        if (start >= 0 && end >= 0) {
+            search.setSelection(Math.min(start, search.length()), Math.min(end, search.length()));
+        }
+        int offset = state.getInt(ANCHOR_OFFSET);
+        if (position >= 0 && focus != list) list.setSelectionFromTop(position, offset);
+        if (focus == null || focus == search || !focus.isShown() || (focus == list && position < 0)) {
+            return;
+        }
+        // The attached window knows its current touch mode. Before attachment a keyboard
+        // focus request can use the device's default mode and lose the selected result.
+        focus.post(() -> {
+            if (!dialog.isShowing() || !TextUtils.equals(search.getText(), state.getString(QUERY))) {
+                return;
+            }
+            focus.requestFocus();
+            if (focus == list) {
+                int viewport = list.getHeight() - list.getListPaddingTop() - list.getListPaddingBottom();
+                int restoredOffset = viewport > 0 && offset >= viewport ? 0 : offset;
+                list.setSelectionFromTop(position, restoredOffset);
+            }
+        });
     }
 
     private static void selectLanguage(Activity activity, AlertDialog dialog, String chosenTag) {
@@ -133,6 +205,7 @@ final class KeepADBLanguagePicker {
         final RadioButton radio;
         final TextView endonym;
         final TextView localized;
+        String languageTag;
 
         RowHolder(View row) {
             this.radio = row.findViewById(R.id.language_row_radio);
@@ -162,6 +235,13 @@ final class KeepADBLanguagePicker {
             items.clear();
             items.addAll(filtered);
             notifyDataSetChanged();
+        }
+
+        int positionOf(String tag) {
+            for (int position = 0; position < items.size(); position++) {
+                if (items.get(position).tag.equals(tag)) return position;
+            }
+            return ListView.INVALID_POSITION;
         }
 
         @Override
@@ -195,6 +275,7 @@ final class KeepADBLanguagePicker {
             }
 
             KeepADBLocaleHelper.LanguageItem item = items.get(position);
+            holder.languageTag = item.tag;
             boolean selected = !currentTag.isEmpty() && item.tag.equalsIgnoreCase(currentTag);
             holder.radio.setChecked(selected);
             holder.endonym.setText(item.endonym);

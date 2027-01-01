@@ -12,11 +12,14 @@ import de.hohnepeople.keepadb.ui.KeepADBValueRow;
 
 /** #1441: the Appearance topic: theme, language and the display while the app is open. */
 final class SettingsAppearancePage extends SettingsPage {
+    private static final String STATE_LANGUAGE_PICKER = "settings_language_picker";
+
     private final View languageButton;
     private final KeepADBValueRow languageRow;
     private final Switch keepDisplayOnToggle;
     /** #672: the language selection dialog, if showing. */
     private AlertDialog activeLanguageDialog;
+    private Bundle restoredLanguageState;
 
     SettingsAppearancePage(SettingsActivity activity, ViewGroup container) {
         super(activity, container, R.layout.page_settings_appearance);
@@ -45,14 +48,17 @@ final class SettingsAppearancePage extends SettingsPage {
 
     @Override
     void save(Bundle outState) {
-        outState.putBoolean(SettingsActivity.STATE_LANGUAGE_SELECTION_SHOWING,
-                activeLanguageDialog != null && activeLanguageDialog.isShowing());
+        if (activeLanguageDialog != null && activeLanguageDialog.isShowing()) {
+            outState.putBundle(STATE_LANGUAGE_PICKER,
+                    KeepADBLanguagePicker.saveState(activeLanguageDialog, restoredLanguageState));
+        }
     }
 
     @Override
     void restore(Bundle savedState) {
-        if (savedState.getBoolean(SettingsActivity.STATE_LANGUAGE_SELECTION_SHOWING, false)) {
-            showLanguageDialog();
+        Bundle state = savedState.getBundle(STATE_LANGUAGE_PICKER);
+        if (state != null || savedState.getBoolean(SettingsActivity.STATE_LANGUAGE_SELECTION_SHOWING)) {
+            showLanguageDialog(state);
         }
     }
 
@@ -61,6 +67,7 @@ final class SettingsAppearancePage extends SettingsPage {
     void onLeft() {
         if (activeLanguageDialog != null) activeLanguageDialog.dismiss();
         activeLanguageDialog = null;
+        restoredLanguageState = null;
     }
 
     @Override
@@ -69,13 +76,22 @@ final class SettingsAppearancePage extends SettingsPage {
     }
 
     private void showLanguageDialog() {
+        showLanguageDialog(null);
+    }
+
+    private void showLanguageDialog(Bundle state) {
         if (activeLanguageDialog != null && activeLanguageDialog.isShowing()) return;
-        AlertDialog picker = KeepADBLanguagePicker.create(activity);
+        AlertDialog picker = KeepADBLanguagePicker.create(activity, state);
         activeLanguageDialog = picker;
+        restoredLanguageState = state;
         picker.setOnDismissListener(d -> {
-            if (activeLanguageDialog == d) activeLanguageDialog = null;
+            if (activeLanguageDialog == d) {
+                activeLanguageDialog = null;
+                restoredLanguageState = null;
+            }
         });
         picker.show();
+        if (state != null) KeepADBLanguagePicker.restorePosition(picker, state);
     }
 
     /** #1464: the look of the app; a choice applies at once. */
