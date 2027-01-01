@@ -521,6 +521,22 @@ public class SetupActivityTest {
     }
 
     @Test
+    public void reapplyingTheSamePurposeWithoutChangesKeepsAConfirmedOfferReady() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.UNSURE);
+        SetupShortcutOffer.confirmPaired(context);
+        List<HomeShortcut> offer = SetupShortcutOffer.due(context);
+        assertFalse(offer.isEmpty());
+
+        open();
+        SetupWalk.take(setup, SetupGoal.PC, SetupDraft.Paired.UNSURE, SetupGoal.Session.MANUAL);
+        assertEquals(text(R.string.onboarding_next), next().getText().toString());
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertFalse(SetupShortcutOffer.awaitsPairing(context));
+        assertEquals(offer, SetupShortcutOffer.due(context));
+    }
+
+    @Test
     public void anOfferEndsWithAnotherPurpose() {
         finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
         SetupShortcutOffer.confirmPaired(context);

@@ -19,11 +19,16 @@ final class SetupShortcutOffer {
 
     /** A setup was applied; an offer that waits for another purpose is out of date. */
     static void onApplied(Context context, SetupDraft draft) {
-        if (draft.goal == SetupGoal.ONLY || DONE.equals(stored(context))) return;
-        boolean computer = draft.goal.asksPaired;
-        // With a paired computer the preview itself proposed the shortcuts of the purpose.
-        store(context, !computer ? null
-                : draft.paired == SetupDraft.Paired.YES ? DONE : draft.goal.name());
+        String offer = stored(context);
+        if (draft.goal == SetupGoal.ONLY || DONE.equals(offer)) return;
+        if (!draft.goal.asksPaired) {
+            store(context, null);
+        } else if (draft.paired == SetupDraft.Paired.YES) {
+            // The preview itself proposed the shortcuts of the purpose.
+            store(context, DONE);
+        } else if (!(draft.goal.name() + READY).equals(offer)) {
+            store(context, draft.goal.name());
+        }
     }
 
     /** Whether the user can still say that the computer is paired. */
