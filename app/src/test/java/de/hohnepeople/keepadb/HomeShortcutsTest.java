@@ -68,6 +68,7 @@ public class HomeShortcutsTest {
     @Before
     public void setUp() {
         app = RuntimeEnvironment.getApplication();
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
         gateway = new KeepADBFakeSettingsGateway(false);
         KeepADB.setGatewayForTesting(gateway);
         KeepADBTimer.setClockForTesting(clock);
@@ -192,6 +193,72 @@ public class HomeShortcutsTest {
         assertEquals(all.length, java.util.Arrays.stream(all).map(s -> s.iconRes).distinct().count());
         assertEquals(all.length, java.util.Arrays.stream(all).map(s -> app.getString(s.titleRes))
                 .distinct().count());
+    }
+
+    @Test
+    public void webhookRequiresAValidUrlAndDisappearsWhenItIsRemoved() {
+        store("timer,webhook,diagnostics");
+        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
+        showSection();
+        assertEquals("Webhook", tile(1).getText().toString());
+        SettingsActivity screen = openEditor();
+        HomeShortcutsEditor editor = new HomeShortcutsEditor(screen);
+        editor.refresh();
+        prefs().edit().remove("register_webhook_url").commit();
+        section.refresh();
+        assertEquals(2, all(container, Button.class).size());
+        assertEquals("Diagnostics", tile(1).getText().toString());
+        assertEquals(List.of("timer", "diagnostics"), selected());
+        assertFalse(HomeShortcuts.offered(app).contains(HomeShortcut.WEBHOOK));
+        assertEquals("timer,webhook,diagnostics", KeepADBPreferences.getHomeShortcuts(app));
+        editor.refresh();
+        assertNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
+        prefs().edit().putString("register_webhook_url", "invalid").commit();
+        assertFalse(HomeShortcuts.offered(app).contains(HomeShortcut.WEBHOOK));
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
+        editor.refresh();
+        assertNotNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
+    }
+
+    @Test
+    public void hiddenWebhookSurvivesEditsWhenThereIsRoom() {
+        store("timer,webhook,diagnostics");
+        prefs().edit().remove("register_webhook_url").commit();
+        HomeShortcuts.move(app, HomeShortcut.DIAGNOSTICS, -1);
+        assertEquals("diagnostics,webhook,timer", prefs().getString("home_shortcuts", null));
+        HomeShortcuts.remove(app, HomeShortcut.TIMER);
+        assertTrue(HomeShortcuts.add(app, HomeShortcut.PROTECTION));
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        assertEquals(List.of("diagnostics", "webhook", "protection"), selected());
+        assertFalse(HomeShortcuts.add(app, HomeShortcut.WEBHOOK));
+        assertFalse(HomeShortcuts.add(app, HomeShortcut.TIMER));
+    }
+
+    @Test
+    public void restoringTheUrlNeverDisplacesThreeExplicitlyChosenShortcuts() {
+        store("timer,webhook,diagnostics");
+        prefs().edit().remove("register_webhook_url").commit();
+        SettingsActivity screen = openEditor();
+        tap(screen, "shortcut:protection");
+        assertEquals(List.of("timer", "diagnostics", "protection"), selected());
+
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        screen.refresh();
+        assertEquals(List.of("timer", "diagnostics", "protection"), selected());
+        assertFalse(control(screen, "shortcut:webhook").isEnabled());
+        tap(screen, "shortcut:diagnostics");
+        tap(screen, "shortcut:webhook");
+        assertEquals(List.of("timer", "protection", "webhook"), selected());
+    }
+
+    @Test
+    public void setupStorePreservesHiddenWebhookWhenThereIsRoom() {
+        store("timer,webhook");
+        prefs().edit().remove("register_webhook_url").commit();
+        HomeShortcuts.store(app, List.of(HomeShortcut.TIMER, HomeShortcut.DIAGNOSTICS));
+        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
+        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
     }
 
     // The tiles on Home

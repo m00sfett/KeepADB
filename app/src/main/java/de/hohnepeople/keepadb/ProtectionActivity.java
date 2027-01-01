@@ -45,6 +45,7 @@ public class ProtectionActivity extends Activity {
     private final java.util.ArrayList<String> consumedFocus = new java.util.ArrayList<>();
 
     static final String EXTRA_FROM_SETTINGS = "protection_from_settings";
+    private static final String EXTRA_FROM_NETWORK_LIST = "protection_from_network_list";
     static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
     private static final String NETWORKS_ENTRY = "protection.networks";
     private static final String PROTECTION_ROW = "topic:protection";
@@ -74,6 +75,10 @@ public class ProtectionActivity extends Activity {
     /** Opens the page at the protection level section. */
     static Intent levelIntent(Context context) {
         return intent(context).putExtra(EXTRA_FOCUS_LEVEL, true);
+    }
+
+    static Intent levelIntentFromNetworkList(Context context) {
+        return levelIntent(context).putExtra(EXTRA_FROM_NETWORK_LIST, true);
     }
 
     /** Opens the force mode. */
@@ -134,12 +139,15 @@ public class ProtectionActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (TelevisionUi.isTelevision(this) && !fromSettings()) {
+        if (!TelevisionUi.isTelevision(this) || fromSettings()) {
+            super.onBackPressed();
+        } else if (fromNetworkList()) {
+            // The existing network list already has the route back to its own origin.
+            finish();
+        } else {
             replaceWithSettings(new Intent(this, SettingsActivity.class)
                     .putExtra(SettingsNavigation.EXTRA_SOURCE_ROW, PROTECTION_ROW)
                     .putExtra(EXTRA_LIST_QUERY, ""));
-        } else {
-            super.onBackPressed();
         }
     }
 
@@ -149,7 +157,12 @@ public class ProtectionActivity extends Activity {
             return;
         }
         if (isFinishing()) return;
-        if (fromSettings()) {
+        if (fromNetworkList()) {
+            if (bssid != null) {
+                setResult(RESULT_OK, new Intent().putExtra(NetworkListActivity.EXTRA_FOCUS_BSSID, bssid));
+            }
+            finish();
+        } else if (fromSettings()) {
             // Settings already holds the TV topic list and its focus underneath this page.
             startActivity(NetworkListActivity.intent(this, bssid));
             finish();
@@ -310,6 +323,10 @@ public class ProtectionActivity extends Activity {
     }
 
     private void openListEntry(Catalog.Entry entry, View row) {
+        if (NETWORKS_ENTRY.equals(entry.id) && fromNetworkList() && TelevisionUi.isTelevision(this)) {
+            openNetworks(null);
+            return;
+        }
         Intent destination = entry.page.intent(this);
         if (destination.getComponent() != null
                 && getClass().getName().equals(destination.getComponent().getClassName())) {
@@ -349,6 +366,10 @@ public class ProtectionActivity extends Activity {
 
     private boolean fromSettings() {
         return getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
+    }
+
+    private boolean fromNetworkList() {
+        return getIntent().getBooleanExtra(EXTRA_FROM_NETWORK_LIST, false);
     }
 
     private void replaceWithSettings(Intent destination) {

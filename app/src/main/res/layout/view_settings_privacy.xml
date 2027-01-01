@@ -17,5 +17,33 @@
         android:orientation="vertical">
 
         <include layout="@layout/view_privacy_switches" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/privacy_preview_title"
+            android:textColor="@color/text_yellow"
+            android:textSize="17sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/privacy_preview_hint"
+            android:textColor="@color/night_muted"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/privacy_preview_app"
+            style="@style/PrivacyPreviewRow" />
+        <TextView
+            android:id="@+id/privacy_preview_notifications"
+            style="@style/PrivacyPreviewRow" />
+        <TextView
+            android:id="@+id/privacy_preview_lockscreen"
+            style="@style/PrivacyPreviewRow" />
+        <TextView
+            android:id="@+id/privacy_preview_widgets"
+            style="@style/PrivacyPreviewRow" />
     </LinearLayout>
 </LinearLayout>

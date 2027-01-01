@@ -28,6 +28,7 @@ public class NetworkListActivity extends Activity {
      * without it, or without a matching row, the list opens as before.
      */
     static final String EXTRA_FOCUS_BSSID = "de.hohnepeople.keepadb.extra.FOCUS_BSSID";
+    static final int REQUEST_PROTECTION_LEVEL = 1;
 
     private NetworkListRenderer networks;
     private ScrollView scroll;
@@ -90,6 +91,15 @@ public class NetworkListActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PROTECTION_LEVEL && resultCode == RESULT_OK && data != null) {
+            // Apply the one-shot selection when onResume redraws the existing list.
+            networks.highlightOnNextRender(data.getStringExtra(EXTRA_FOCUS_BSSID));
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -105,6 +115,8 @@ public class NetworkListActivity extends Activity {
         View target = networks.highlightedView();
         if (target != null) {
             scroll.post(() -> {
+                if (isDestroyed() || target != networks.highlightedView()) return;
+                if (TelevisionUi.isTelevision(this)) target.requestFocusFromTouch();
                 scrollTo(target);
                 moveAccessibilityFocusTo(target);
             });

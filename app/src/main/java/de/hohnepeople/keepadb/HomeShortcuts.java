@@ -26,6 +26,9 @@ final class HomeShortcuts {
     static List<HomeShortcut> offered(Context context) {
         List<HomeShortcut> offered = new ArrayList<>(Arrays.asList(HomeShortcut.values()));
         if (TelevisionUi.isTelevision(context)) offered.remove(HomeShortcut.COPY_COMMAND);
+        if (!WebhookUrlCodec.isValid(KeepADBPreferences.getRegisterWebhookUrl(context))) {
+            offered.remove(HomeShortcut.WEBHOOK);
+        }
         return offered;
     }
 
@@ -118,7 +121,16 @@ final class HomeShortcuts {
     }
 
     static void store(Context context, List<HomeShortcut> selected) {
+        List<HomeShortcut> saved = new ArrayList<>(selected);
+        String stored = KeepADBPreferences.getHomeShortcuts(context);
+        if (stored != null && !offered(context).contains(HomeShortcut.WEBHOOK)
+                && !saved.contains(HomeShortcut.WEBHOOK) && saved.size() < MAX) {
+            List<String> previous = Arrays.stream(stored.split(","))
+                    .map(String::trim).collect(Collectors.toList());
+            int position = previous.indexOf(HomeShortcut.WEBHOOK.id);
+            if (position >= 0) saved.add(Math.min(position, saved.size()), HomeShortcut.WEBHOOK);
+        }
         KeepADBPreferences.setHomeShortcuts(context,
-                selected.stream().map(shortcut -> shortcut.id).collect(Collectors.joining(",")));
+                saved.stream().map(shortcut -> shortcut.id).collect(Collectors.joining(",")));
     }
 }

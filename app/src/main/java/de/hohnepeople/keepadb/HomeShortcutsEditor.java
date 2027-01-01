@@ -26,6 +26,7 @@ final class HomeShortcutsEditor {
     private final TextView hint;
     /** What {@link #list} shows; null before the first draw. */
     private List<HomeShortcut> shown;
+    private List<HomeShortcut> shownOffered;
 
     HomeShortcutsEditor(Activity activity) {
         this.activity = activity;
@@ -39,13 +40,15 @@ final class HomeShortcutsEditor {
 
     void refresh() {
         List<HomeShortcut> selected = HomeShortcuts.selected(activity);
-        if (selected.equals(shown)) return;
+        List<HomeShortcut> offered = HomeShortcuts.offered(activity);
+        if (selected.equals(shown) && offered.equals(shownOffered)) return;
         shown = selected;
+        shownOffered = offered;
         boolean full = selected.size() >= HomeShortcuts.MAX;
         hint.setText(full ? R.string.home_shortcuts_full : R.string.home_shortcuts_hint);
         list.removeAllViews();
         for (int i = 0; i < selected.size(); i++) addChosen(selected.get(i), i, selected.size());
-        List<HomeShortcut> others = new ArrayList<>(HomeShortcuts.offered(activity));
+        List<HomeShortcut> others = new ArrayList<>(offered);
         others.removeAll(selected);
         for (HomeShortcut shortcut : others) {
             KeepADBSwitchRow row = addSwitch(list, shortcut, activity.getString(shortcut.titleRes));

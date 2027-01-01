@@ -148,6 +148,10 @@ public class SetupPlanTest {
         draft.integration = SetupGoal.Integration.APP;
         assertEquals(List.of("shortcut:automation", "shortcut:diagnostics"), ids(draft));
         draft.integration = SetupGoal.Integration.SERVER;
+        assertFalse(ids(draft).contains("shortcut:webhook"));
+        assertEquals(List.of(HomeShortcut.DIAGNOSTICS, HomeShortcut.PROTECTION), draft.shortcuts(context));
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putString("register_webhook_url", "https://example.com/hook").commit();
         assertEquals(text(R.string.purpose_start_no), notice(draft));
         apply(draft);
         assertEquals(List.of("webhook", "diagnostics", "protection"), shortcuts());
@@ -200,6 +204,8 @@ public class SetupPlanTest {
 
     @Test
     public void shortcutsReplaceOnlyWhatThePurposeDoesNotNameAndKeepTheOwnOrder() {
+        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
+                .putString("register_webhook_url", "https://example.com/hook").commit();
         KeepADBPreferences.setHomeShortcuts(context, "webhook,protection,diagnostics");
         SetupDraft draft = pairedComputer(SetupGoal.Session.MANUAL);
         SetupPlan plan = new SetupPlan(context, draft);
