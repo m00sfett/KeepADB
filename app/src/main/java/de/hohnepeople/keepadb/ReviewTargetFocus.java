@@ -9,6 +9,36 @@ final class ReviewTargetFocus {
     private ReviewTargetFocus() {
     }
 
+    /** Only a TV remote needs to force directional navigation out of touch mode. */
+    static void restoreInput(View target) {
+        if (TelevisionUi.isTelevision(target.getContext())) {
+            target.requestFocusFromTouch();
+        } else if (!target.isInTouchMode()) {
+            target.requestFocus();
+        }
+    }
+
+    static void restoreAccessibility(View target) {
+        // A newly attached window clears earlier accessibility focus when it becomes active.
+        if (target.hasWindowFocus()) {
+            focusForScreenReader(target);
+            return;
+        }
+        target.getViewTreeObserver().addOnWindowFocusChangeListener(
+                new ViewTreeObserver.OnWindowFocusChangeListener() {
+                    @Override public void onWindowFocusChanged(boolean active) {
+                        if (!active) return;
+                        target.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                        target.post(() -> focusForScreenReader(target));
+                    }
+                });
+    }
+
+    private static void focusForScreenReader(View target) {
+        if (target.isShown()) target.performAccessibilityAction(
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+    }
+
     /** Runs synchronously; callers scroll and post first, in the order their page needs. */
     static void request(View target) {
         target.setFocusable(true);

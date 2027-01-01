@@ -9,7 +9,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
-import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -274,9 +273,8 @@ final class HomeWarningsController {
 
     private static void focus(View view) {
         view.setFocusable(true);
-        // Preserve normal first-tap activation after returning keyboard/accessibility focus.
-        view.requestFocusFromTouch();
-        view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        ReviewTargetFocus.restoreInput(view);
+        ReviewTargetFocus.restoreAccessibility(view);
     }
 
     private void renderFeedback() {

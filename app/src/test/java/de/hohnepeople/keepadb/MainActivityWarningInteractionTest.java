@@ -612,4 +612,30 @@ public class MainActivityWarningInteractionTest {
         }
         return count;
     }
+
+    @Test public void touchReturnFromWarningsKeepsOnlyScreenReaderFocus() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        ActivityController<MainActivity> controller = open();
+        MainActivity activity = controller.get();
+        org.robolectric.shadows.ShadowAccessibilityManager manager = shadowOf(
+                activity.getSystemService(android.view.accessibility.AccessibilityManager.class));
+        manager.setEnabled(true);
+        manager.setTouchExplorationEnabled(true);
+        View triangle = activity.findViewById(R.id.btn_security_warnings);
+        assertTrue(triangle.isInTouchMode());
+        triangle.performClick();
+        controller.windowFocusChanged(false).pause().stop().restart().start().resume();
+        // Robolectric leaves the calling window hidden after startActivity.
+        Object root = org.robolectric.util.ReflectionHelpers.callInstanceMethod(triangle, "getViewRootImpl");
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(root, "dispatchAppVisibility",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, true));
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(View.VISIBLE, triangle.getWindowVisibility());
+        controller.windowFocusChanged(true);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse("keyboard focus", triangle.hasFocus());
+        assertTrue("screen reader focus", triangle.isAccessibilityFocused());
+        assertTrue(triangle.isInTouchMode());
+    }
 }
