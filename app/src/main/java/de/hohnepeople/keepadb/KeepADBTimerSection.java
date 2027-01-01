@@ -167,7 +167,12 @@ final class KeepADBTimerSection {
     }
 
     private void startTimer(KeepADBTimer.Duration duration) {
-        boolean wasOn = adbOn;
+        start(activity, duration, adbOn);
+        onChanged.run();
+    }
+
+    /** Starts the timer and says what happened; also the timer shortcut on Home (#1465). */
+    static void start(Activity activity, KeepADBTimer.Duration duration, boolean wasOn) {
         KeepADB.ToggleResult result = KeepADBTimer.start(activity, duration, KeepADB.SOURCE_APP);
         if (result == null || !result.isSuccess()) {
             String message = result != null && result.isPermissionFailure()
@@ -178,6 +183,5 @@ final class KeepADBTimerSection {
             Toast.makeText(activity, activity.getString(R.string.timer_started_toast,
                     KeepADBTimerText.duration(activity, duration)), Toast.LENGTH_SHORT).show();
         }
-        onChanged.run();
     }
 }
