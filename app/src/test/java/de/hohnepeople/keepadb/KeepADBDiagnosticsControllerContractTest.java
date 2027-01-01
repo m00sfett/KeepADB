@@ -52,7 +52,7 @@ public class KeepADBDiagnosticsControllerContractTest {
         for (String name : new String[] {"activeIssueReportDialog", "activeIssueReportPreview",
                 "activeIssueReportDiagnostics", "STATE_ISSUE_REPORT_SHOWING",
                 "STATE_ISSUE_REPORT_DRAFT", "STATE_ISSUE_REPORT_DIAGNOSTICS",
-                "KeepADBIssueReporter.buildBody(activity, false, generalFeedback)",
+                "KeepADBIssueReporter.buildBody(activity, false)",
                 "KeepADBIssueReporter.buildDiagnosticsSection(activity)",
                 "KeepADBDiagnostics.event(activity, \"diagnostics_export\"",
                 "KeepADBDiagnostics.export(activity)", "R.id.settings_diagnostics_export",

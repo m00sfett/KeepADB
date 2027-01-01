@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">একটি নির্দেশিত প্রতিবেদন। চাইলে ডায়াগনস্টিক ডেটাও যোগ করা যায়।</string>
+    <string name="feedback_idea_summary">আপনার নিজের ভাষায় ধারণা, ইচ্ছা বা প্রশংসা।</string>
+    <string name="feedback_idea_title">একটি ধারণা শেয়ার করুন</string>
+    <string name="feedback_idea_message">কী হলে KeepADB আপনার জন্য আরও ভালো হতো? এক বা দুই বাক্যই যথেষ্ট।\n\n“মতামত পেজ খুলুন” আপনার লেখা কপি করে ওয়েবসাইট খোলে। সেখানে পেস্ট করে নিজেই পাঠান। KeepADB কোনো ডিভাইসের তথ্য যোগ করে না।</string>
+    <string name="feedback_idea_label">আপনার ধারণা বা বার্তা</string>
+    <string name="feedback_idea_share">লেখা শেয়ার করুন</string>
+</resources>

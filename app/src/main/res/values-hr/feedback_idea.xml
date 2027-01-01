@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">Vođeno izvješće. Ako želite, možete dodati dijagnostičke podatke.</string>
+    <string name="feedback_idea_summary">Ideje, želje ili pohvale vlastitim riječima.</string>
+    <string name="feedback_idea_title">Podijelite ideju</string>
+    <string name="feedback_idea_message">Što bi KeepADB učinilo boljim za vas? Jedna ili dvije rečenice su dovoljne.\n\n„Otvori stranicu za povratne informacije“ kopira vaš tekst i otvara web-mjesto. Zalijepite ga tamo i sami ga pošaljete. KeepADB ne dodaje podatke o uređaju.</string>
+    <string name="feedback_idea_label">Vaša ideja ili poruka</string>
+    <string name="feedback_idea_share">Podijelite tekst</string>
+</resources>

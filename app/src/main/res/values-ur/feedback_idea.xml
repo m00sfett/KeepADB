@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_problem_summary">ایک رہنمائی شدہ رپورٹ۔ اگر چاہیں تو تشخیصی ڈیٹا بھی شامل کر سکتے ہیں۔</string>
+    <string name="feedback_idea_summary">اپنے الفاظ میں خیالات، خواہشات یا تعریف۔</string>
+    <string name="feedback_idea_title">ایک خیال شیئر کریں</string>
+    <string name="feedback_idea_message">KeepADB آپ کے لیے کیسے بہتر ہو سکتا ہے؟ ایک یا دو جملے کافی ہیں۔\n\n“تاثرات کا صفحہ کھولیں” آپ کا متن کاپی کرتا ہے اور ویب سائٹ کھولتا ہے۔ اسے وہاں پیسٹ کریں اور خود فارم جمع کریں۔ KeepADB ڈیوائس کی تفصیلات شامل نہیں کرتا۔</string>
+    <string name="feedback_idea_label">آپ کا خیال یا پیغام</string>
+    <string name="feedback_idea_share">متن شیئر کریں</string>
+</resources>

@@ -51,6 +51,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Changed
 
+- Sharing an idea under Settings → Help & feedback now opens a lightweight single-field dialog without a Markdown template or device details, separate from the guided problem report (#1358).
 - Reset App resets only KeepADB's settings by default. Returning the system permission, the battery optimization exemption and switching Wifi-ADB off are separate choices, and the dialog names what stays, including computer pairings. Ticking a permission while Wifi-ADB is off also ticks switching it off again. A notification link to the open settings page closes dialogs covering its target (#1469).
 - The gear on Home opens Settings directly instead of a menu. Wi-Fi networks, the setup assistant and the language are reached from there (#1444).
 - The Quick Settings tile and the widgets say “Ready” instead of “Connected” and “No address” instead of “Disconnected”. KeepADB knows the phone's own ADB address there, not whether a computer is connected (#1445).
