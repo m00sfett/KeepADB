@@ -500,7 +500,7 @@ final class KeepADBResetDialog {
                 R.color.ui_acc, 4);
         view.setTypeface(Typeface.MONOSPACE);
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
-        view.setTextIsSelectable(true);
+        view.setTextIsSelectable(!TelevisionUi.isTelevision(activity));
         return view;
     }
 
