@@ -1218,7 +1218,7 @@ final class KeepADB {
      */
     /** #1052: what one locked stage of the recovery pulse did. */
     private static final class PulseStage {
-        static final PulseStage CANCELLED = new PulseStage(true, false, false, false);
+        static final PulseStage CANCELLED = new PulseStage(true, false, false, false, null);
 
         /** A newer user intent or a changed precondition stopped the stage before its write. */
         final boolean cancelled;
@@ -1228,13 +1228,16 @@ final class KeepADB {
         final boolean rejected;
         /** The value read back right after the write. */
         final boolean actual;
+        /** #1458: the notice of the network protection that kept the pulse off, or null. */
+        final Runnable notice;
 
         private PulseStage(boolean cancelled, boolean securityException, boolean rejected,
-                boolean actual) {
+                boolean actual, Runnable notice) {
             this.cancelled = cancelled;
             this.securityException = securityException;
             this.rejected = rejected;
             this.actual = actual;
+            this.notice = notice;
         }
     }
 
@@ -1276,6 +1279,14 @@ final class KeepADB {
                     if (on) surfaces.refreshAll(appContext);
                     return PulseStage.CANCELLED;
                 }
+                // #1458: never in a network that allows no automatic "on", not even until the
+                // shutdown gets to it. Keep-Alive switches on again in the next trusted network.
+                if (KeepADBUntrustedShutdown.forbidsPulseRestore(appContext)) {
+                    logPulseCancelled(appContext, pulseToken, stage, "network_not_allowed");
+                    Runnable notice = KeepADBUntrustedShutdown.onPulseKeptOff(appContext);
+                    surfaces.refreshAll(appContext);
+                    return new PulseStage(true, false, false, false, notice);
+                }
                 Log.i(TAG, "Recovery pulse: preconditions changed, restoring the pre-pulse state");
                 KeepADBDiagnostics.event(appContext, "recovery_attempt", "endpoint", "restore",
                         "intentId=" + pulseToken + " stage=enable reason=preconditions_changed");
@@ -1295,9 +1306,9 @@ final class KeepADB {
                 // which shows the permission-missing hint (STATE-03/#572), matching the "readback
                 // unknown" fallback without touching the write path.
                 boolean actual = isEnabled(appContext);
-                return new PulseStage(false, false, rejected, actual);
+                return new PulseStage(false, false, rejected, actual, null);
             } catch (SecurityException e) {
-                return new PulseStage(false, true, true, false);
+                return new PulseStage(false, true, true, false, null);
             }
         }
     }
@@ -1377,6 +1388,7 @@ final class KeepADB {
 
                     PulseStage enable = runPulseStage(appContext, pulseToken, guard, true);
                     if (enable.cancelled) {
+                        if (enable.notice != null) enable.notice.run(); // Outside the lock.
                         return;
                     }
                     boolean enableRejected = enable.rejected;
@@ -1396,8 +1408,8 @@ final class KeepADB {
                             "intentId=" + pulseToken + " stage=enable actual=" + enableActual
                                     + " writeAccepted=" + !enableRejected);
                     surfaces.refreshAll(appContext);
-                    // #1197: a shutdown evaluated during the pause saw "off" and skipped; judge the
-                    // restored "on" now, as it would have been without the pulse -- on the main
+                    // #1197: a shutdown evaluated during the pause saw "off" and skipped; the network
+                    // may have changed since the check before the write, so judge it again -- on the main
                     // looper, in order with the service's network callbacks that also evaluate.
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(
                             () -> KeepADBUntrustedShutdown.evaluate(appContext, "recovery_pulse"));

@@ -511,35 +511,142 @@ public class KeepADBUntrustedShutdownTest {
     }
 
     /**
-     * #1197: on Android 17 a recovery pulse interrupted by a roam to an untrusted network
-     * restores "on"; the shutdown that skipped while the pulse held "off" must still apply.
+     * #1458: on Android 17 a recovery pulse interrupted by a roam to an untrusted network used to
+     * put back "on" and left the shutdown to undo it. Its off stage must be the last write.
      */
     @Test
-    public void aPulseRestoredOnAndroid17AfterARoamIsStillShutDownOnTheUntrustedNetwork() {
+    public void aPulseOnAndroid17AfterARoamNeverSwitchesOnInTheUntrustedNetwork() {
+        pulseOnAndroid17(() -> roamTo("Cafe", CAFE));
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertFalse(gateway.isEnabled(context));
+        assertNotNull("the user still learns why Wifi-ADB is off", posted());
+        assertEquals(KeepADBSessionEnd.Reason.NETWORK_PROTECTION, KeepADBSessionEnd.get(context));
+        assertTrue("Keep-Alive must stay armed", KeepADBPreferences.getLastDesiredOn(context));
+        assertFalse(KeepADB.isRecoveryPulseActive());
+    }
+
+    /** #1458: the decision knows no exception, so the optional shutdown does not have to be on. */
+    @Test
+    public void aPulseOnAndroid17StaysOffInTheUntrustedNetworkWithoutTheShutdownSetting() {
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, false);
+
+        pulseOnAndroid17(() -> roamTo("Cafe", CAFE));
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNull("no shutdown rule is on, so none is named", posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458: the access point did not change, but the connection became an open one (#997). */
+    @Test
+    public void aPulseOnAndroid17StaysOffOnAnOpenNetwork() {
+        KeepADBPreferences.setUntrustedShutdownEnabled(context, false);
+        KeepADBPreferences.setOpenNetworkShutdownEnabled(context, true);
+
+        pulseOnAndroid17(() -> {
+            roamTo("Home", HOME);
+            setSecurityType(0); // open
+        });
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNotNull(posted());
+    }
+
+    /** #1458: an unreadable identity is no trusted one, but no reason to name the protection. */
+    @Test
+    public void aPulseOnAndroid17StaysOffWhileTheIdentityIsUnreadable() {
+        pulseOnAndroid17(() -> roamTo("", null));
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNull(posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458: an off stage that did not take effect must not be reported as "turned off". */
+    @Test
+    public void aProtectedPulseWhoseOffDidNotTakeEffectClaimsNothing() {
+        gateway.setWriteTakesEffect(false);
+
+        pulseOnAndroid17(() -> {
+            connectTo("Cafe", CAFE);
+            KeepADB.noteNetworkChanged();
+        });
+
+        assertEquals(Collections.singletonList(false), gateway.writes);
+        assertNull(posted());
+        assertNull(KeepADBSessionEnd.get(context));
+    }
+
+    /** #1458: after the protected pulse, a trusted network brings Wifi-ADB back as usual. */
+    @Test
+    public void keepAliveSwitchesBackOnInATrustedNetworkAfterAProtectedPulse() {
+        KeepADBFakeScheduler pulseScheduler = pulseOnAndroid17(() -> roamTo("Cafe", CAFE));
+        KeepADB.setEnabled(context, true, "keep_alive_check", KeepADBService::isAutoEnableStillPermitted);
+        pulseScheduler.advanceBy(KeepADB.TOGGLE_COOLDOWN_MS);
+        assertEquals("not in the untrusted network", Collections.singletonList(false), gateway.writes);
+
+        roamTo("Home", HOME);
+        KeepADB.setEnabled(context, true, "keep_alive_check", KeepADBService::isAutoEnableStillPermitted);
+        pulseScheduler.advanceBy(KeepADB.TOGGLE_COOLDOWN_MS);
+
+        assertEquals(Arrays.asList(false, true), gateway.writes);
+        assertNull("the new session drops the old reason", KeepADBSessionEnd.get(context));
+    }
+
+    /** #1197: a roam to a trusted network restores "on"; a later report of an untrusted one ends it. */
+    @Test
+    public void aPulseRestoredInATrustedNetworkIsShutDownByALaterUntrustedCallback() {
+        KeepADBTrustedNetwork.addBssid(context, CAFE_OTHER_AP, "Office");
+        pulseOnAndroid17(() -> roamTo("Office", CAFE_OTHER_AP));
+        assertEquals(Arrays.asList(false, true), gateway.writes);
+        assertNull(posted());
+
+        roamTo("Cafe", CAFE);
+
+        assertEquals(Arrays.asList(false, true, false), gateway.writes);
+        assertNotNull(posted());
+    }
+
+    /** Force mode suspends the network protection (#763), for an interrupted pulse too. */
+    @Test
+    public void forceModeStillRestoresAnInterruptedPulseOnAndroid17() {
+        assertTrue(KeepADBForceMode.activate(context, KeepADBForceMode.Span.HOUR_1, false));
+        gateway.writes.clear();
+
+        pulseOnAndroid17(() -> roamTo("Cafe", CAFE));
+
+        assertEquals(Arrays.asList(false, true), gateway.writes);
+    }
+
+    /** Runs a pulse that starts in the trusted network; {@code duringPause} runs between its stages. */
+    private KeepADBFakeScheduler pulseOnAndroid17(Runnable duringPause) {
+        connectTo("Home", HOME);
+        KeepADBFakeScheduler pulseScheduler = new KeepADBFakeScheduler() {
+            @Override
+            public void sleep(long delayMs) {
+                super.sleep(delayMs);
+                duringPause.run();
+            }
+        };
+        KeepADB.setSchedulerForTesting(pulseScheduler);
+        long generation = KeepADB.currentNetworkGeneration();
         KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
         try {
-            connectTo("Home", HOME);
-            KeepADBFakeScheduler pulseScheduler = new KeepADBFakeScheduler() {
-                @Override
-                public void sleep(long delayMs) {
-                    connectTo("Cafe", CAFE);
-                    KeepADB.noteNetworkChanged();
-                    KeepADBUntrustedShutdown.evaluate(context, "roam");
-                }
-            };
-            KeepADB.setSchedulerForTesting(pulseScheduler);
-            long generation = KeepADB.currentNetworkGeneration();
-
             KeepADB.performRecoveryPulse(context,
                     ctx -> KeepADB.currentNetworkGeneration() == generation);
             org.robolectric.shadows.ShadowLooper.idleMainLooper();
-
-            assertEquals(Arrays.asList(false, true, false), gateway.writes);
-            assertFalse(gateway.isEnabled(context));
-            assertNotNull(posted());
         } finally {
             KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
         }
+        return pulseScheduler;
+    }
+
+    /** What the Keep-Alive service does on a network callback. */
+    private void roamTo(String ssid, String bssid) {
+        connectTo(ssid, bssid);
+        KeepADB.noteNetworkChanged();
+        KeepADBUntrustedShutdown.evaluate(context, "roam");
     }
 
     private void connectTo(String ssid, String bssid) {

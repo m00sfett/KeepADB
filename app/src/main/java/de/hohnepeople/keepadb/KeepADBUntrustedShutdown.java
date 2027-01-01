@@ -167,6 +167,33 @@ final class KeepADBUntrustedShutdown {
         }
     }
 
+    /**
+     * #1458: whether an interrupted recovery pulse must stay off: the phone is on a Wi-Fi that
+     * allows no automatic "on". Independent of the shutdown switches, which are about a session that
+     * is on. Without Wi-Fi the restored "on" is judged on the next one (#1197).
+     */
+    static boolean forbidsPulseRestore(Context app) {
+        return KeepADBService.isWifiConnected(app)
+                && !KeepADBTrustedNetwork.isCurrentNetworkTrusted(app);
+    }
+
+    /**
+     * #1458: books the off stage of a pulse that must not switch on again like the off of {@link
+     * KeepADB#applyPolicyOff}. Called under {@link KeepADB}'s lock: preferences and queued work only.
+     *
+     * @return the notice to post outside that lock, or null if no switched-on rule is the cause or
+     *         the off is not confirmed; an unreadable identity may be a roam, so it names none
+     */
+    static Runnable onPulseKeptOff(Context app) {
+        KeepADBFixedPort.requestTeardown(app, SOURCE);
+        KeepADBProfiles.onWifiAdbOff(app);
+        KeepADBTrustedNetwork.Decision decision = KeepADBTrustedNetwork.evaluateCurrent(app);
+        if (!covers(app, decision) || decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE
+                || !Boolean.FALSE.equals(KeepADB.isEnabledOrNull(app, SOURCE))) return null;
+        KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.NETWORK_PROTECTION);
+        return () -> notifyOff(app, decision);
+    }
+
     /** The conditions every decision and the final write depend on, apart from the network. */
     private static boolean preconditionsHold(Context app) {
         return (KeepADBPreferences.isUntrustedShutdownEnabled(app)
@@ -311,8 +338,7 @@ final class KeepADBUntrustedShutdown {
                 "decision=" + decision.name().toLowerCase(Locale.ROOT));
         switch (result) {
             case APPLIED:
-                notify(app, R.string.untrusted_shutdown_off_title, decision.isOpenNetwork()
-                        ? R.string.open_network_off_text : R.string.untrusted_shutdown_off_text);
+                notifyOff(app, decision);
                 break;
             case PERMISSION_MISSING:
             case SECURITY_EXCEPTION:
@@ -336,6 +362,11 @@ final class KeepADBUntrustedShutdown {
                 // Superseded: the situation changed, the next trigger decides again.
                 break;
         }
+    }
+
+    private static void notifyOff(Context app, KeepADBTrustedNetwork.Decision decision) {
+        notify(app, R.string.untrusted_shutdown_off_title, decision.isOpenNetwork()
+                ? R.string.open_network_off_text : R.string.untrusted_shutdown_off_text);
     }
 
     private static void notify(Context app, int titleRes, int textRes) {

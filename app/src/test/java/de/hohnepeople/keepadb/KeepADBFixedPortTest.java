@@ -426,6 +426,28 @@ public class KeepADBFixedPortTest {
         assertEquals(Collections.singletonList("teardown:5555"), engine.calls);
     }
 
+    /** #1458: the pulse's own off becomes the protection's off, so it closes the port as well. */
+    @Test
+    public void aPulseKeptOffInAnUntrustedNetwork_tearsDown() {
+        activate();
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBPreferences.setLastDesiredOn(context, true);
+        KeepADB.setSchedulerForTesting(new KeepADBFakeScheduler() {
+            @Override
+            public void sleep(long delayMs) {
+                KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+            }
+        });
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            KeepADB.performRecoveryPulse(context, KeepADBTrustedNetwork::isCurrentNetworkTrusted);
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(Collections.singletonList("teardown:5555"), engine.calls);
+    }
+
     @Test
     public void leavingTheAllowedNetwork_tearsDown() {
         activate();

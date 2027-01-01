@@ -1917,4 +1917,36 @@ public class KeepADBTimerTest {
 
         assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
     }
+
+    /** #1458: a pulse kept off by the network rules is no user "off"; the timer runs on. */
+    @Test
+    public void aPulseKeptOffInAnUntrustedNetworkKeepsTheTimerAndItsDeadline() {
+        KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> true);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler() {
+            @Override
+            public void sleep(long delayMs) {
+                super.sleep(delayMs);
+                KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST);
+            }
+        };
+        scheduler.setClockMs(10_000L);
+        KeepADB.setSchedulerForTesting(scheduler);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.HOUR_1, "test");
+        String before = prefs().getString(KeepADBTimer.KEY_STATE, null);
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            KeepADB.performRecoveryPulse(context, KeepADBTrustedNetwork::isCurrentNetworkTrusted);
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
+
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+        assertTrue(KeepADBTimer.isActive(context));
+        clock.advance(HOUR);
+        assertTrue("It still ends at its own deadline", KeepADBTimer.finishIfExpired(context));
+        assertFalse(KeepADBTimer.isActive(context));
+        assertFalse(gateway.isEnabled(context));
+    }
 }

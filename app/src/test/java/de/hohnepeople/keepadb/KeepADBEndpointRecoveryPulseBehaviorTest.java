@@ -321,7 +321,7 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
     /**
      * #1197: on Android 17 the system restarts Wifi-ADB on the next Wi-Fi while the setting is
      * on, so a pulse interrupted after its off write restores on instead of leaving Wifi-ADB off
-     * until a manual toggle -- whatever changed during the pause.
+     * until a manual toggle, unless the phone is now in an untrusted network (#1458).
      */
     @Test
     public void onAndroid17ANetworkChangeDuringThePulseStillRestores() {
@@ -333,10 +333,16 @@ public class KeepADBEndpointRecoveryPulseBehaviorTest {
         assertRestoredOnAndroid17(() -> KeepADBNetwork.setWifiConnectivityOverrideForTesting(() -> false));
     }
 
+    /** #1458: the production guard fails for the trust itself; the restore must not skip it. */
     @Test
-    public void onAndroid17WithdrawnTrustDuringThePulseStillRestores() {
-        assertRestoredOnAndroid17(
-                () -> KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST));
+    public void onAndroid17WithdrawnTrustDuringThePulseStaysOff() {
+        KeepADB.systemRestartsWifiAdbOverrideForTesting = true;
+        try {
+            assertEquals(Collections.singletonList(false), interruptedPulseWrites(
+                    () -> KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALLOWLIST)));
+        } finally {
+            KeepADB.systemRestartsWifiAdbOverrideForTesting = null;
+        }
     }
 
     private void assertRestoredOnAndroid17(Runnable change) {
