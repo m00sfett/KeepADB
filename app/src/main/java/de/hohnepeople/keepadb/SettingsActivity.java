@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -74,6 +75,9 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     private KeepADBSettingsSearch search;
     private String currentTopic = OVERVIEW;
     private ScrollView scrollView;
+    private ScrollView detailScroll;
+    private static final String STATE_SEARCH_SELECTION = "settings_search_selection";
+    private int[] pendingSearchSelection;
     private TextView title;
     private View overview;
     private View permissionPanel;
@@ -95,13 +99,6 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
-        // #324: keep header and content clear of the system bars and the keyboard under forced
-        // edge-to-edge.
-        KeepADBWindowInsets.apply(
-                getWindow(),
-                findViewById(R.id.header_bar),
-                findViewById(R.id.settings_scroll_view));
-
         findViewById(R.id.btn_back).setOnClickListener(v -> {
             if (!goBack()) finish();
         });
@@ -112,6 +109,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         overview = findViewById(R.id.settings_overview);
         permissionPanel = findViewById(R.id.settings_permission_panel);
         configureColumns();
+        KeepADBWindowInsets.apply(getWindow(), findViewById(R.id.header_bar),
+                detailScroll == null ? scrollView : findViewById(R.id.settings_columns));
         buildOverviewAndPages();
 
         search = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG,
@@ -124,7 +123,11 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
             for (SettingsPage page : pages.values()) page.restore(savedInstanceState);
         }
         navigation = new SettingsNavigation(this, KeepADBSettingsCatalog.CATALOG, this);
+        if (savedInstanceState == null) applyListQuery(getIntent());
         navigation.start(savedInstanceState);
+        if (savedInstanceState != null) {
+            pendingSearchSelection = savedInstanceState.getIntArray(STATE_SEARCH_SELECTION);
+        }
         useUp(getIntent());
     }
 
@@ -135,6 +138,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         setIntent(intent);
         String before = currentTopic;
         boolean linked = SettingsNavigation.destination(intent) != null;
+        applyListQuery(intent);
         navigation.onNewIntent(intent);
         boolean samePage = before.equals(currentTopic);
         // The header offers the language on every page, so any page can be under its dialog.
@@ -170,10 +174,50 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         columns.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         if (wide) {
             ViewGroup pages = findViewById(R.id.settings_pages);
-            overview.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            LinearLayout.LayoutParams detail = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            ViewGroup parent = (ViewGroup) scrollView.getParent();
+            int index = parent.indexOfChild(scrollView);
+            ViewGroup.LayoutParams bounds = scrollView.getLayoutParams();
+            parent.removeView(scrollView);
+            scrollView.removeView(columns);
+            columns.removeView(overview);
+            columns.removeView(pages);
+            parent.addView(columns, index, bounds);
+            columns.setBaselineAligned(false);
+            scrollView.addView(overview);
+            detailScroll = new ScrollView(this);
+            detailScroll.setFillViewport(true);
+            detailScroll.addView(pages);
+            columns.addView(scrollView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+            LinearLayout.LayoutParams detail = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
             detail.setMarginStart(KeepADBUiKit.dp(this, 16));
-            pages.setLayoutParams(detail);
+            columns.addView(detailScroll, detail);
+        }
+    }
+
+    // Keep an active search across a compact detail where its editor is temporarily hidden.
+    @Override
+    public void restoreSearchSelection() {
+        if (pendingSearchSelection == null || !overview.isShown() || isDestroyed()) return;
+        EditText field = search.findViewById(R.id.settings_search_field);
+        int[] range = pendingSearchSelection;
+        pendingSearchSelection = null;
+        if (field.requestFocusFromTouch()) {
+            field.setSelection(Math.min(range[0], field.length()), Math.min(range[1], field.length()));
+        }
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        pendingSearchSelection = null;
+    }
+
+    private void applyListQuery(Intent intent) {
+        String query = intent.getStringExtra(ProtectionActivity.EXTRA_LIST_QUERY);
+        if (query != null) {
+            EditText field = search.findViewById(R.id.settings_search_field);
+            field.setText(query);
+            field.setSelection(field.length());
         }
     }
 
@@ -241,7 +285,8 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     public void prepareExternalIntent(Intent intent) {
         if (intent.getComponent() != null
                 && ProtectionActivity.class.getName().equals(intent.getComponent().getClassName())) {
-            android.widget.EditText field = search.findViewById(R.id.settings_search_field);
+            EditText field = search.findViewById(R.id.settings_search_field);
+            intent.putExtra(ProtectionActivity.EXTRA_FROM_SETTINGS, true);
             intent.putExtra(ProtectionActivity.EXTRA_LIST_QUERY, field.getText().toString());
         }
     }
@@ -253,7 +298,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
 
     @Override
     public ScrollView scroller() {
-        return scrollView;
+        return detailScroll != null && !currentTopic.equals(OVERVIEW) ? detailScroll : scrollView;
     }
 
     /**
@@ -305,6 +350,14 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         navigation.save(outState);
+        EditText field = search.findViewById(R.id.settings_search_field);
+        if (field.isShown() && field.isFocused() && field.getSelectionStart() >= 0
+                && field.getSelectionEnd() >= 0) {
+            outState.putIntArray(STATE_SEARCH_SELECTION,
+                    new int[]{field.getSelectionStart(), field.getSelectionEnd()});
+        } else if (!field.isShown() && pendingSearchSelection != null) {
+            outState.putIntArray(STATE_SEARCH_SELECTION, pendingSearchSelection);
+        }
         for (SettingsPage page : pages.values()) page.save(outState);
     }
 

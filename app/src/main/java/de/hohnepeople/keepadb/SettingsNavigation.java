@@ -50,6 +50,8 @@ final class SettingsNavigation {
             return entry.anchorId;
         }
 
+        default void restoreSearchSelection() {}
+
         /** Carries view state needed by another screen, without changing settings. */
         default void prepareExternalIntent(Intent intent) {}
 
@@ -180,7 +182,7 @@ final class SettingsNavigation {
             if (!activity.getClass().getName().equals(page.getComponent().getClassName())) {
                 if (entry != null) page.putExtra(EXTRA_DESTINATION, id);
                 leftFrom = from;
-                host.prepareExternalIntent(page);
+                if (!places.isEmpty()) host.prepareExternalIntent(page);
                 activity.startActivity(page);
                 // Back then returns to the origin, not to a Settings page nobody asked for (#959).
                 if (places.isEmpty()) activity.finish();
@@ -255,8 +257,13 @@ final class SettingsNavigation {
         scroller.post(() -> {
             if (settled || current() != place || activity.isDestroyed()) return;
             settled = true;
-            if (target == null) restore(scroller, place);
-            else reveal(scroller, place, target);
+            if (target == null) {
+                restore(scroller, place);
+                // Only after the compact detail has restored its own position and focus.
+                host.restoreSearchSelection();
+            } else {
+                reveal(scroller, place, target);
+            }
         });
     }
 

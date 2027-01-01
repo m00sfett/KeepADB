@@ -42,6 +42,8 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 
+- On wide screens, Settings shows the topic list beside the open page. Each side scrolls independently. Home and the first setup page also use two columns when the text fits. Larger text brings back one column and full-width Home shortcuts (#1468, #1452).
+
 - The idea dialog and the problem report under Settings → Help & feedback offer “Write an email” next to the website and sharing. It opens a filled draft to `feedback@roteson.de` in the user's email app and sends nothing itself. Diagnostics stay opt-in and redacted. Without an email app, a message names the address and the text stays (#1359).
 - Settings → Automation now shows step-by-step setup guides for Tasker, MacroDroid and Automate, linking to App access without enabling it and explaining that network protection still applies (#1470).
 - Choose Light, Dark or Same as Android under Settings → Display. New installations follow

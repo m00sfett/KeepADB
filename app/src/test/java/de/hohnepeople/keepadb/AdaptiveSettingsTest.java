@@ -24,9 +24,39 @@ public class AdaptiveSettingsTest {
         assertEquals(View.VISIBLE, activity.findViewById(R.id.settings_overview).getVisibility());
         View overview = activity.findViewById(R.id.settings_overview);
         View pages = activity.findViewById(R.id.settings_pages);
-        assertTrue(overview.getParent() == pages.getParent());
+        assertTrue(overview.getParent() instanceof android.widget.ScrollView);
+        assertTrue(pages.getParent() instanceof android.widget.ScrollView);
+        assertTrue(overview.getParent() != pages.getParent());
         assertEquals(android.widget.LinearLayout.HORIZONTAL,
-                ((android.widget.LinearLayout) overview.getParent()).getOrientation());
+                ((android.widget.LinearLayout) overview.getParent().getParent()).getOrientation());
+    }
+
+    @Test public void searchCursorSurvivesCompactDetail() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().openTopic("appearance");
+        ShadowLooper.idleMainLooper();
+        EditText field = controller.get().findViewById(R.id.settings_search_field);
+        field.setText("timer");
+        field.requestFocus();
+        field.setSelection(1, 3);
+        for (String size : new String[]{"w360dp-h800dp", "w1000dp-h800dp"}) {
+            Bundle state = new Bundle();
+            controller.pause().saveInstanceState(state).stop().destroy();
+            assertTrue("missing selection before " + size, state.containsKey("settings_search_selection"));
+            RuntimeEnvironment.setQualifiers(size);
+            controller = Robolectric.buildActivity(SettingsActivity.class).setup(state);
+            ShadowLooper.idleMainLooper();
+            assertEquals("appearance", controller.get().currentTopic());
+            if (size.startsWith("w360")) {
+                // A hidden editor cannot retain window focus on a compact device.
+                controller.get().findViewById(R.id.settings_search_field).clearFocus();
+            }
+        }
+        field = controller.get().findViewById(R.id.settings_search_field);
+        assertTrue("Actual focus " + field.getRootView().findFocus(), field.isFocused());
+        assertEquals("timer", field.getText().toString());
+        assertEquals(1, field.getSelectionStart());
+        assertEquals(3, field.getSelectionEnd());
     }
     @Test public void resizeToCompactKeepsPageDraftAndFocus() {
         ActivityController<SettingsActivity> first = Robolectric.buildActivity(SettingsActivity.class).setup();
@@ -44,7 +74,7 @@ public class AdaptiveSettingsTest {
         EditText field = restored.findViewById(R.id.settings_webhook_url);
         assertEquals("webhook", restored.currentTopic());
         assertEquals("https://draft.example/path", field.getText().toString());
-        assertTrue(field.isFocused());
+        assertTrue("Actual focus " + field.getRootView().findFocus(), field.isFocused());
         assertEquals(View.GONE, restored.findViewById(R.id.settings_overview).getVisibility());
     }
 }

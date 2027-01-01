@@ -44,7 +44,9 @@ public class ProtectionActivity extends Activity {
     private static final String STATE_CONSUMED_FOCUS = "protection_consumed_focus";
     private final java.util.ArrayList<String> consumedFocus = new java.util.ArrayList<>();
 
+    static final String EXTRA_FROM_SETTINGS = "protection_from_settings";
     static final String EXTRA_LIST_QUERY = "protection_initial_list_query";
+    private static final String STATE_LEVEL_FOCUS = "protection_level_focus";
     private static final String STATE_LIST_QUERY = "protection_list_query";
     private static final String STATE_LIST_SCROLL = "protection_list_scroll";
     private static final String STATE_LIST_FOCUS = "protection_list_focus";
@@ -175,11 +177,27 @@ public class ProtectionActivity extends Activity {
             listFocus = focus == field ? "field" : focus != null && focus.getTag() instanceof String
                     ? (String) focus.getTag() : null;
         }
+        View focused = scrollView.findFocus();
+        if (focused != null && focused.getParent() == findViewById(R.id.protection_level_options)) {
+            outState.putInt(STATE_LEVEL_FOCUS, focused.getId());
+        }
         outState.putString(STATE_LIST_QUERY, listQuery);
         outState.putInt(STATE_LIST_SCROLL, listScroll);
         outState.putString(STATE_LIST_FOCUS, listFocus);
         outState.putStringArrayList(STATE_CONSUMED_FOCUS, new java.util.ArrayList<>(consumedFocus));
         networkCard.saveState(outState);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle state) {
+        super.onRestoreInstanceState(state);
+        View focused = findViewById(state.getInt(STATE_LEVEL_FOCUS, View.NO_ID));
+        if (focused != null) {
+            // The window and the refreshed cards need to be attached before taking focus.
+            focused.post(() -> {
+                if (focused.isShown() && !isDestroyed()) focused.requestFocusFromTouch();
+            });
+        }
     }
 
     @Override
@@ -222,7 +240,7 @@ public class ProtectionActivity extends Activity {
         groups.setOrientation(LinearLayout.VERTICAL);
         SettingsTopicList.build(this, groups, topicRows, (topic, row) -> {
             if (!topic.id.equals("protection")) {
-                startActivity(SettingsActivity.entryIntent(this, topic.id));
+                openTopicDestination(SettingsActivity.entryIntent(this, topic.id));
             }
         });
         topicSearch = new KeepADBSettingsSearch(this, KeepADBSettingsCatalog.CATALOG, groups,
@@ -255,7 +273,22 @@ public class ProtectionActivity extends Activity {
             return;
         }
         destination.putExtra(SettingsNavigation.EXTRA_DESTINATION, entry.id);
+        openTopicDestination(destination);
+    }
+
+    private void openTopicDestination(Intent destination) {
+        boolean settings = destination.getComponent() != null
+                && SettingsActivity.class.getName().equals(destination.getComponent().getClassName());
+        if (settings) {
+            EditText field = topicSearch.findViewById(R.id.settings_search_field);
+            destination.putExtra(EXTRA_LIST_QUERY, field.getText().toString());
+        }
+        // Only replace this intermediary when Settings actually stayed underneath it.
+        boolean returning = settings && getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
+        if (returning) destination.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_PREVIOUS_IS_TOP);
         startActivity(destination);
+        if (returning) finish();
     }
 
     private boolean consumeFocus(String extra) {
