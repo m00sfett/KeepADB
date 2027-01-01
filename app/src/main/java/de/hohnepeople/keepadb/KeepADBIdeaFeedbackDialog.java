@@ -91,10 +91,10 @@ final class KeepADBIdeaFeedbackDialog {
         input.setSelection(draft.length());
         content.addView(input, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View mail = KeepADBMailFeedback.addTo(content, activity, () -> KeepADBMailFeedback.open(
-                activity, activity.getString(R.string.app_name) + ": "
+        View mail = KeepADBMailFeedback.addTo(content, activity,
+                activity.getString(R.string.app_name) + ": "
                         + activity.getString(R.string.feedback_idea_title),
-                input.getText().toString()));
+                () -> input.getText().toString());
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);

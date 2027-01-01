@@ -402,7 +402,8 @@ open an [issue](https://github.com/m00sfett/KeepADB/issues) for reproducible bug
 [translation feedback](https://github.com/m00sfett/KeepADB/discussions/1373), and polls, or open a
 [pull request](https://github.com/m00sfett/KeepADB/pulls) on GitHub. Without a GitHub account, you
 can send feedback through [keepadb.roteson.de/feedback](https://keepadb.roteson.de/feedback) or by
-email to [feedback@roteson.de](mailto:feedback@roteson.de). Build
+email to [feedback@roteson.de](mailto:feedback@roteson.de). The feedback dialogs in the app can open
+a filled draft to this address in your email app; KeepADB sends nothing itself. Build
 requirements, local verification, test dependencies, CI, and the separate release toolchain are
 documented in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities privately;
 [SECURITY.md](SECURITY.md) lists the reporting channels.

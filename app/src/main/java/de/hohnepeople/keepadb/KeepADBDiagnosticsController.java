@@ -7,7 +7,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.os.Bundle;
 import android.os.Build;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.Spanned;
 import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
@@ -53,6 +55,12 @@ final class KeepADBDiagnosticsController {
     static final String STATE_ISSUE_REPORT_TYPE = "settings_issue_report_type";
     private static final String[] ISSUE_TYPES = {"bug", "translation", "suggestion", "other"};
     static final String STATE_ISSUE_REPORT_DIAGNOSTICS = "settings_issue_report_diagnostics";
+    private static final String STATE_ISSUE_REPORT_SECTION_START =
+            "settings_issue_report_section_start";
+    private static final String STATE_ISSUE_REPORT_SECTION_END =
+            "settings_issue_report_section_end";
+    /** #1359: span over the inserted diagnostics, so an edited heading cannot hide them. */
+    private static final Object DIAGNOSTICS_MARK = new Object();
 
     private final Activity activity;
     private final Consumer<String> openWebLink;
@@ -89,6 +97,9 @@ final class KeepADBDiagnosticsController {
                 STATE_ISSUE_REPORT_DIAGNOSTICS, false);
         showIssueReportDialog(draftBody, includeDiagnostics,
                 savedInstanceState.getString(STATE_ISSUE_REPORT_TYPE, "bug"));
+        markDiagnostics(activeIssueReportPreview,
+                savedInstanceState.getInt(STATE_ISSUE_REPORT_SECTION_START, -1),
+                savedInstanceState.getInt(STATE_ISSUE_REPORT_SECTION_END, -1));
     }
 
     /** Call from {@code SettingsActivity#onSaveInstanceState}. */
@@ -98,6 +109,12 @@ final class KeepADBDiagnosticsController {
             outState.putString(STATE_ISSUE_REPORT_DRAFT,
                     activeIssueReportPreview != null && activeIssueReportPreview.getText() != null
                             ? activeIssueReportPreview.getText().toString() : "");
+            if (activeIssueReportPreview != null) {
+                Editable text = activeIssueReportPreview.getText();
+                outState.putInt(STATE_ISSUE_REPORT_SECTION_START,
+                        text.getSpanStart(DIAGNOSTICS_MARK));
+                outState.putInt(STATE_ISSUE_REPORT_SECTION_END, text.getSpanEnd(DIAGNOSTICS_MARK));
+            }
             outState.putString(STATE_ISSUE_REPORT_TYPE, selectedIssueType());
             outState.putBoolean(STATE_ISSUE_REPORT_DIAGNOSTICS,
                     activeIssueReportDiagnostics != null && activeIssueReportDiagnostics.isChecked());
@@ -163,6 +180,23 @@ final class KeepADBDiagnosticsController {
             Toast.makeText(activity, R.string.feedback_copy_failed, Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    private static void markDiagnostics(EditText preview, int start, int end) {
+        if (start < 0 || end <= start || end > preview.length()) return;
+        // Exclusive: what the user writes directly before or after the section is not part of it.
+        preview.getText().setSpan(DIAGNOSTICS_MARK, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    /** Removes the marked section, and one found by its heading when the whole text was replaced. */
+    private static void removeDiagnostics(EditText preview, String diagnosticsTitle) {
+        Editable text = preview.getText();
+        String current = text.toString();
+        int start = text.getSpanStart(DIAGNOSTICS_MARK);
+        String without = start < 0 ? current : current.substring(0, start)
+                + current.substring(text.getSpanEnd(DIAGNOSTICS_MARK));
+        without = KeepADBIssueReporter.removeDiagnosticsSection(without, diagnosticsTitle);
+        if (!without.equals(current)) preview.setText(without);
     }
 
     private void showIssueReportDialog() {
@@ -243,27 +277,26 @@ final class KeepADBDiagnosticsController {
         }
         diagnostics.setOnCheckedChangeListener((button, checked) -> {
             String current = preview.getText().toString();
-            if (checked && !KeepADBIssueReporter.containsDiagnosticsSection(current, diagnosticsTitle)) {
+            if (checked && preview.getText().getSpanStart(DIAGNOSTICS_MARK) < 0
+                    && !KeepADBIssueReporter.containsDiagnosticsSection(current, diagnosticsTitle)) {
                 if (diagnosticsSection[0] == null) {
                     diagnosticsSection[0] = KeepADBIssueReporter.buildDiagnosticsSection(activity);
                 }
-                preview.setText(KeepADBIssueReporter.addDiagnosticsSection(current,
-                        diagnosticsSection[0]));
+                String added = KeepADBIssueReporter.addDiagnosticsSection(current,
+                        diagnosticsSection[0]);
+                preview.setText(added);
+                int start = added.indexOf("\n\n" + diagnosticsSection[0]);
+                markDiagnostics(preview, start, start + added.length() - current.length());
             } else if (!checked) {
-                String withoutSection = KeepADBIssueReporter.removeDiagnosticsSection(
-                        current, diagnosticsTitle);
-                if (!withoutSection.equals(current)) preview.setText(withoutSection);
+                removeDiagnostics(preview, diagnosticsTitle);
             }
         });
 
-        KeepADBMailFeedback.addTo(content, activity, () -> {
-            String body = preview.getText().toString();
-            if (!diagnostics.isChecked()) {
-                body = KeepADBIssueReporter.removeDiagnosticsSection(body, diagnosticsTitle);
-                preview.setText(body);
-            }
-            KeepADBMailFeedback.open(activity, activity.getString(R.string.issue_report_title), body);
-        });
+        KeepADBMailFeedback.addTo(content, activity,
+                activity.getString(R.string.issue_report_title), () -> {
+                    if (!diagnostics.isChecked()) removeDiagnostics(preview, diagnosticsTitle);
+                    return preview.getText().toString();
+                });
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
 
@@ -288,10 +321,7 @@ final class KeepADBDiagnosticsController {
         });
         dialog.setOnShowListener(ignored -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                if (!diagnostics.isChecked()) {
-                    preview.setText(KeepADBIssueReporter.removeDiagnosticsSection(
-                            preview.getText().toString(), diagnosticsTitle));
-                }
+                if (!diagnostics.isChecked()) removeDiagnostics(preview, diagnosticsTitle);
                 if (!copyDraft(activity, activity.getString(R.string.issue_report_title),
                         preview.getText().toString())) {
                     return;
@@ -302,11 +332,8 @@ final class KeepADBDiagnosticsController {
                         selectedIssueType()));
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                if (!diagnostics.isChecked()) removeDiagnostics(preview, diagnosticsTitle);
                 String body = preview.getText().toString();
-                if (!diagnostics.isChecked()) {
-                    body = KeepADBIssueReporter.removeDiagnosticsSection(body, diagnosticsTitle);
-                    preview.setText(body);
-                }
                 Intent share = new Intent(Intent.ACTION_SEND)
                         .setType("text/plain")
                         .putExtra(Intent.EXTRA_SUBJECT, activity.getString(R.string.issue_report_title))

@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -312,14 +313,74 @@ public class SettingsIssueReportDialogTest {
     }
 
     @Test
+    public void withdrawingTheOptInRemovesASectionWhoseHeadingWasEdited() {
+        for (int rotations = 0; rotations < 3; rotations++) {
+            ActivityController<SettingsActivity> controller = start();
+            AlertDialog dialog = openIssueDialog(controller.get());
+            String body = KeepADBIssueReporter.buildBody(context, false);
+            checkBox(dialog).performClick();
+            editHeading(dialog);
+            for (int i = 0; i < rotations; i++) {
+                controller = rotate(controller);
+                dialog = controller.get().getActiveIssueReportDialog();
+            }
+            // Own words around the section are the user's and stay.
+            preview(dialog).getText().insert(0, HAND_TEXT);
+            preview(dialog).getText().append(HAND_TEXT);
+            assertTrue(preview(dialog).getText().toString().contains(CANARY));
+
+            checkBox(dialog).performClick();
+            String expected = HAND_TEXT + body + HAND_TEXT;
+            assertEquals(rotations + " rotations", expected, preview(dialog).getText().toString());
+
+            mail(dialog).performClick();
+            assertEquals(expected, mailBody(controller.get()));
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            assertEquals(expected, sendIntent(shadowOf(controller.get()).getNextStartedActivity())
+                    .getStringExtra(Intent.EXTRA_TEXT));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals(expected, clipboard(controller.get()).getPrimaryClip()
+                    .getItemAt(0).getText().toString());
+            assertEquals(Intent.ACTION_VIEW,
+                    shadowOf(controller.get()).getNextStartedActivity().getAction());
+            controller.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void aSectionWithAnEditedHeadingIsNotAddedTwiceAndFollowsTheOptInAgain() {
+        ActivityController<SettingsActivity> controller = start();
+        AlertDialog dialog = openIssueDialog(controller.get());
+        for (int i = 0; i < 2; i++) {
+            checkBox(dialog).performClick();
+            editHeading(dialog);
+            mail(dialog).performClick();
+            assertEquals("Opted in: the section stays", 1, count(mailBody(controller.get()), CANARY));
+            checkBox(dialog).performClick();
+            assertEquals(0, count(preview(dialog).getText().toString(), CANARY));
+        }
+        controller.pause().stop().destroy();
+    }
+
+    /** Edits in place, as the keyboard does, instead of replacing the whole text. */
+    private void editHeading(AlertDialog dialog) {
+        int start = preview(dialog).getText().toString().indexOf(sectionTitle());
+        assertTrue(start >= 0);
+        preview(dialog).getText().replace(start, start + sectionTitle().length(), "My data");
+    }
+
+    @Test
     public void aMissingMailAppNamesTheAddressAndKeepsTheReport() {
         ActivityController<SettingsActivity> controller = start();
         AlertDialog dialog = openIssueDialog(controller.get());
         preview(dialog).setText(HAND_TEXT);
         shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
         mail(dialog).performClick();
-        assertEquals(context.getString(R.string.feedback_mail_no_app, "feedback@roteson.de"),
-                ShadowToast.getTextOfLatestToast());
+        List<TextView> texts = new ArrayList<>();
+        collect(dialog.getWindow().getDecorView(), TextView.class, texts);
+        String message = context.getString(R.string.feedback_mail_no_app, "feedback@roteson.de");
+        assertTrue(texts.stream().anyMatch(v -> v.getVisibility() == View.VISIBLE
+                && message.contentEquals(v.getText())));
         assertTrue(dialog.isShowing());
         assertEquals(HAND_TEXT, preview(dialog).getText().toString());
         controller.pause().stop().destroy();
@@ -858,7 +919,7 @@ public class SettingsIssueReportDialogTest {
         assertTrue(mail.getDataString(), mail.getDataString().startsWith(start));
         assertNull(mail.getExtras());
         assertNull("One tap opens one draft", shadowOf(activity).getNextStartedActivity());
-        return Uri.decode(mail.getDataString().substring(start.length()));
+        return Uri.decode(mail.getDataString().substring(start.length())).replace("\r\n", "\n");
     }
 
     private static EditText preview(AlertDialog dialog) {
