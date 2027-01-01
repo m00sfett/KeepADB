@@ -1495,6 +1495,42 @@ public class KeepADBResetTest {
         assertEquals(0, cleared);
     }
 
+    @Test
+    public void dataOnlyFailureDoesNotOfferRevocationReport() {
+        storeKey();
+        AlertDialog dialog = openDialog(open(null));
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertEquals(Phase.FAILED, KeepADBResetService.status().phase);
+        assertTrue(KeepADBResetService.status().left.isEmpty());
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_data_kept)));
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+    }
+
+    @Test
+    public void twoReportTapsStartOnlyOneSettingsAndReturnAllowsAnother() {
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        KeepADBResetService.publishForTesting(new KeepADBResetService.Status(Phase.FAILED, false,
+                SelfPairSession.Failure.KEY_REFUSED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
+        idle();
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        report.performClick();
+        Intent launched = shadowOf(activity).getNextStartedActivity();
+        assertNotNull(launched);
+        assertEquals(0, launched.getFlags() & (Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));
+        assertNull(shadowOf(activity).getNextStartedActivity());
+        activities.get(0).pause().resume();
+        assertTrue(dialog.isShowing());
+        report.performClick();
+        assertNotNull(shadowOf(activity).getNextStartedActivity());
+    }
+
     /** #1294: a cancelled run left something behind, the user picks "App data only". */
     @Test
     public void aRefusedDeletionAfterACancelKeepsTheDialogOpen() {

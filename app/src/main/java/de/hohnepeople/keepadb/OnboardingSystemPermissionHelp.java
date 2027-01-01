@@ -158,9 +158,6 @@ final class OnboardingSystemPermissionHelp {
         } else {
             browserAutoOpenedForFailure = false;
         }
-        if (selfPair.phase == KeepADBSelfPairService.Phase.FAILED) {
-            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
-        }
         if (selfPair.isActive()) {
             addSelfPairProgress(row, selfPair);
         } else {
@@ -199,9 +196,6 @@ final class OnboardingSystemPermissionHelp {
             return;
         }
         addResult(row);
-        if (status.phase == KeepADBSelfPairService.Phase.FAILED) {
-            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
-        }
         addKeptKeyNotes(row);
         if (!offersLocation() && !offersBackground() && !offersBattery()) return;
         row.addView(foldToggle(host.getString(R.string.selfpair_restore_toggle), restoreOpen,
@@ -275,6 +269,10 @@ final class OnboardingSystemPermissionHelp {
         state.setTextColor(host.getColor(R.color.text_yellow));
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         row.addView(state);
+        if (status.phase == KeepADBSelfPairService.Phase.FAILED
+                || status.phase == KeepADBSelfPairService.Phase.NO_DIALOG) {
+            row.addView(KeepADBContextReport.action(host, KeepADBContextReport.SELF_PAIR));
+        }
         addRemovableNotes(row, status);
         row.addView(OnboardingActionSteps.button(host, host.getString(android.R.string.cancel), false,
                 v -> KeepADBSelfPairService.cancel(host)));

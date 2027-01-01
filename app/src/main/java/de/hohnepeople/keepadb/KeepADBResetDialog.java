@@ -229,7 +229,8 @@ final class KeepADBResetDialog {
         } else {
             body(R.string.settings_reset_app_dialog_message);
         }
-        if (failed || showComputerFallback) {
+        if ((failed && (!status.left.isEmpty() || status.port))
+                || (!failed && showComputerFallback)) {
             content.addView(KeepADBContextReport.action(activity, status.port
                     ? KeepADBContextReport.PORT : KeepADBContextReport.RESET));
         }
