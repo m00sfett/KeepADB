@@ -154,8 +154,10 @@ update and changes no settings. Since #1467 the full assistant asks for a purpos
 answers go into `setup_draft` only, so leaving keeps them; the settings change on “Apply” after the
 preview, and only the differences that stayed switched on there. “Only switch on Wifi-ADB” has no
 preview and writes no setting. `setup_shortcut_offer` holds the purpose whose shortcuts Home offers
-once after the first computer pairing was opened. Both keys are bookkeeping, absent by default and
-removed when they are done. A single step writes a value only if the user changes it; “Done”
+once after the user confirmed that the computer is paired; KeepADB cannot see a pairing. After the
+answer, or a setup with a computer that is paired already, it holds `done`, so no later setup repeats
+the offer. Both keys are bookkeeping and absent by default; the draft is removed when it is applied
+or discarded. A single step writes a value only if the user changes it; “Done”
 without input leaves every key unchanged, so a new installation keeps the same safe defaults. This also applies to the “Permissions” and “Trusted Wi-Fi” steps (#767): their actions
 (requesting a permission, trusting or blocking a network) take effect immediately and are explicit
 actions; “Next” and “Skip” write nothing. Like the buttons on the home screen and Wi-Fi networks list,

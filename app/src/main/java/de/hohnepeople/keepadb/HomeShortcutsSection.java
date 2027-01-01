@@ -75,7 +75,9 @@ final class HomeShortcutsSection {
         AlertDialog help = KeepADBConnectHelp.show(activity);
         connectHelp = help;
         help.setOnDismissListener(d -> {
-            if (connectHelp == d) connectHelp = null;
+            if (connectHelp != d) return;
+            connectHelp = null;
+            onChanged.run(); // #1467: a confirmed pairing brings the shortcut offer
         });
     }
 

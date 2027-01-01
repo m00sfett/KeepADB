@@ -45,7 +45,12 @@ The setup assistant (#1467) asks for a purpose and changes settings in one place
 leave out each one. If the device changed in the meantime, the new preview is shown first. Trusting
 the current access point is always a question without a preselected answer; an answer given for one
 access point never counts for another. A less strict protection level is named as such with its
-effect. “Only switch on Wifi-ADB” has no preview: it is one tap, needs the system permission, respects
+effect. A start the setup makes is checked against the live network protection once more at the moment
+of the write, after the other changes: if trusting the access point failed or the Wi-Fi changed,
+Wifi-ADB stays off. A start together with Keep-Alive is not an exemption from “Turn off on untrusted
+Wi-Fi”. Wifi-ADB the user switched off stays off unless a start is part of the applied changes, also
+when the setup switches Keep-Alive on. The preview says when applying would switch a running Wifi-ADB
+off. “Only switch on Wifi-ADB” has no preview: it is one tap, needs the system permission, respects
 a block by the network protection and never switches Keep-Alive on. Answers that were not applied are
 stored on the device until they are applied or discarded; they can include the name and access
 point of the Wi-Fi asked about. Continuing or discarding them never starts Wifi-ADB.

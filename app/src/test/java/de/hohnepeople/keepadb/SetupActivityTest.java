@@ -9,6 +9,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
@@ -23,6 +24,7 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -36,6 +38,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowWifiInfo;
 
 import de.hohnepeople.keepadb.ui.KeepADBSwitchRow;
@@ -124,7 +127,7 @@ public class SetupActivityTest {
         assertTitle(R.string.onboarding_summary_title);
         assertEquals(List.of(true), wifiAdb.writes);
         assertFalse(KeepADBPreferences.isKeepAliveEnabled(context));
-        assertShows(R.string.purpose_start_now);
+        assertShows(R.string.home_state_on);
     }
 
     @Test
@@ -139,7 +142,7 @@ public class SetupActivityTest {
 
         next().performClick();
         assertTitle(R.string.onboarding_summary_title_incomplete);
-        assertShows(R.string.purpose_start_no_reason, text(R.string.purpose_reason_permission));
+        assertShows(R.string.purpose_done_no_start, text(R.string.purpose_reason_permission));
         assertTrue(wifiAdb.writes.isEmpty());
 
         // #1331: the result names the blocker, leads to it and follows the grant.
@@ -245,7 +248,7 @@ public class SetupActivityTest {
                 KeepADBPreferences.getHomeShortcuts(context));
         recreate();
         assertTitle(R.string.onboarding_summary_title);
-        assertShows(R.string.purpose_start_now);
+        assertShows(R.string.home_state_on);
         assertEquals(List.of(true), wifiAdb.writes);
         assertNull(SetupDraft.load(context));
     }
@@ -271,6 +274,24 @@ public class SetupActivityTest {
         assertTitle(R.string.purpose_preview_title);
         assertEquals(SetupDraft.Paired.NO, SetupDraft.load(context).paired);
         assertTrue("continuing starts nothing", wifiAdb.writes.isEmpty());
+    }
+
+    /** The process died in the middle of the very first setup, which was never closed. */
+    @Test
+    public void aColdStartWithAnswersReachesHomeToContinueOrDiscard() {
+        KeepADBOnboarding.setAutoStartEnabledForTesting(true);
+        assertTrue("a first start hands over", home().isFinishing());
+        open();
+        tap(SetupGoal.REACHABLE);
+        controllers.clear(); // no pause, no close
+
+        MainActivity home = home();
+        assertFalse(home.isFinishing());
+        assertNotNull(button(home, R.string.purpose_resume_action));
+        button(home, R.string.purpose_resume_discard).performClick();
+        assertNull(SetupDraft.load(context));
+        assertFalse("discarded is answered", home().isFinishing());
+        assertTrue(wifiAdb.writes.isEmpty());
     }
 
     @Test
@@ -419,18 +440,20 @@ public class SetupActivityTest {
 
     // ---- Results, the offer on Home (E-1) and the instructions -------------------------------------------------------
 
+    /** KeepADB cannot see a pairing: only the user's word counts, and help says nothing about it. */
     @Test
-    public void afterTheFirstPairingHomeOffersTheShortcutsOnce() {
-        open();
-        tap(SetupGoal.PC);
-        answer(SetupDraft.Paired.NO);
-        answer(SetupGoal.Session.MANUAL);
-        next().performClick();
+    public void onlyAConfirmedPairingBringsTheOfferAndOnlyOnce() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
         assertShows(R.string.purpose_next_pair);
-        assertFalse("nothing to offer before pairing was tried",
-                allText(home()).contains(text(R.string.purpose_offer_title)));
-
         setup.findViewById(R.id.onboarding_connect_help).performClick();
+        AlertDialog help = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertEquals(text(R.string.purpose_offer_confirm),
+                help.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
+        help.dismiss();
+        assertFalse("opening the help is no pairing", homeOffers());
+
+        button(setup, R.string.purpose_offer_confirm).performClick();
+        assertShows(R.string.purpose_offer_confirmed);
         MainActivity home = home();
         assertTrue(allText(home).contains(text(R.string.purpose_offer_title)));
         assertEquals("only on acceptance", List.of(HomeShortcut.TIMER, HomeShortcut.PROTECTION,
@@ -438,18 +461,168 @@ public class SetupActivityTest {
         button(home, R.string.purpose_offer_accept).performClick();
         assertEquals(List.of(HomeShortcut.COPY_COMMAND, HomeShortcut.TIMER, HomeShortcut.PROTECTION),
                 HomeShortcuts.selected(context));
-        assertFalse(allText(home()).contains(text(R.string.purpose_offer_title)));
+        assertFalse(homeOffers());
     }
 
     @Test
-    public void decliningTheOfferKeepsTheOwnShortcuts() {
-        KeepADBPreferences.setHomeShortcuts(context, "webhook");
-        SetupShortcutOffer.arm(context, SetupGoal.DEVELOP);
-        SetupShortcutOffer.onConnectHelpShown(context);
+    public void theHelpOfHomeTakesTheConfirmationToo() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.UNSURE);
         MainActivity home = home();
+        button(home, HomeShortcut.PAIR_PC.titleRes).performClick();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue("without leaving Home", allText(home).contains(text(R.string.purpose_offer_title)));
+    }
+
+    @Test
+    public void aDeclinedOfferStaysDeclined() {
+        KeepADBPreferences.setHomeShortcuts(context, "webhook");
+        finishComputer(SetupGoal.DEVELOP, SetupDraft.Paired.NO);
+        SetupShortcutOffer.confirmPaired(context);
+        MainActivity home = home();
+        List<HomeShortcut> before = HomeShortcuts.selected(context);
         button(home, R.string.purpose_offer_decline).performClick();
-        assertEquals("webhook", KeepADBPreferences.getHomeShortcuts(context));
+        assertEquals(before, HomeShortcuts.selected(context));
         assertFalse(allText(home).contains(text(R.string.purpose_offer_title)));
+
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
+        assertHidden(R.string.purpose_offer_confirm);
+        SetupShortcutOffer.confirmPaired(context);
+        assertFalse(homeOffers());
+    }
+
+    @Test
+    public void anOfferEndsWithAnotherPurpose() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.NO);
+        SetupShortcutOffer.confirmPaired(context);
+        assertTrue(homeOffers());
+        open();
+        tap(SetupGoal.LOCAL_APP);
+        next().performClick();
+        next().performClick();
+        assertFalse(homeOffers());
+    }
+
+    /** Decision 37: unsure means checking the connection, and a refusal is no missing pairing. */
+    @Test
+    public void notSureLeadsThroughTheConnectionChecks() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.UNSURE);
+        assertShows(R.string.purpose_next_unsure);
+        assertShows(R.string.purpose_check_address);
+        assertShows(R.string.purpose_check_paired);
+        assertHidden(R.string.purpose_next_pair);
+    }
+
+    /** The state is read from Android; a setting that failed is a line of its own. */
+    @Test
+    public void theResultFollowsTheObservedState() {
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.YES);
+        assertEquals(text(R.string.home_state_on) + "\n", resultState());
+        wifiAdb.setEnabledByUser(false);
+        setup.onWindowFocusChanged(true);
+        assertEquals(text(R.string.home_state_off) + "\n", resultState());
+    }
+
+    @Test
+    public void aRefusedStartIsReportedAsTheStateAndNotAsASetting() {
+        wifiAdb.setWriteSuccess(false);
+        finishComputer(SetupGoal.PC, SetupDraft.Paired.YES);
+        assertEquals(text(R.string.home_state_off) + "\n" + text(R.string.purpose_done_start_failed) + "\n",
+                resultState());
+        assertHidden(R.string.purpose_change_start);
+    }
+
+    // ---- One primary action, and none without a change -----------------------------------------------------------------
+
+    @Test
+    public void withoutASelectedChangeThereIsNothingToApply() {
+        open();
+        SetupWalk.take(setup, SetupGoal.PC, SetupDraft.Paired.YES, SetupGoal.Session.MANUAL);
+        assertEquals(text(R.string.purpose_apply), next().getText().toString());
+        change("shortcut:copy_command").performClick();
+        change("start").performClick();
+        assertEquals(text(R.string.onboarding_next), next().getText().toString());
+        Map<String, ?> before = settings();
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+        assertEquals(before, settings());
+        assertTrue(wifiAdb.writes.isEmpty());
+    }
+
+    @Test
+    public void thePreviewNamesTheShortcutsInTheirNewOrder() {
+        open();
+        SetupWalk.take(setup, SetupGoal.PC, SetupDraft.Paired.YES, SetupGoal.Session.MANUAL);
+        TextView after = setup.findViewById(R.id.setup_shortcuts_after);
+        assertEquals(text(R.string.purpose_preview_shortcuts, text(HomeShortcut.COPY_COMMAND.titleRes)
+                + ", " + text(HomeShortcut.TIMER.titleRes) + ", " + text(HomeShortcut.PROTECTION.titleRes)),
+                after.getText().toString());
+        change("shortcut:copy_command").performClick();
+        assertEquals(text(R.string.purpose_preview_shortcuts, text(HomeShortcut.TIMER.titleRes)
+                + ", " + text(HomeShortcut.PROTECTION.titleRes) + ", " + text(HomeShortcut.PAIR_PC.titleRes)),
+                after.getText().toString());
+    }
+
+    @Test
+    public void noPageHasASecondPrimaryButton() {
+        shadowOf(context).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS,
+                Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACCESS_FINE_LOCATION);
+        connectTo("<unknown ssid>", "02:00:00:00:00:00"); // no access, so nothing to trust
+        int[] seen = {0};
+        for (Object[] route : SetupWalk.ROUTES) {
+            open();
+            SetupWalk.toResult(setup, () -> {
+                seen[0]++;
+                assertEquals(((TextView) setup.findViewById(R.id.onboarding_page_title)).getText().toString(),
+                        0, primaries(setup.findViewById(R.id.onboarding_page_content)));
+            }, route);
+        }
+        assertTrue(seen[0] > 20);
+    }
+
+    /** A filled button has dark text on yellow; every other one is outlined with yellow text. */
+    private int primaries(View view) {
+        if (view.getVisibility() != View.VISIBLE) return 0;
+        if (view instanceof Button) {
+            int drawn = shadowOf(view.getBackground()).getCreatedFromResId();
+            return drawn == R.drawable.bg_btn_primary ? 1 : 0;
+        }
+        int count = 0;
+        for (int i = 0; view instanceof ViewGroup && i < ((ViewGroup) view).getChildCount(); i++) {
+            count += primaries(((ViewGroup) view).getChildAt(i));
+        }
+        return count;
+    }
+
+    // ---- Accessibility of the first page (UI spec, section 2 and 3) -----------------------------------------------------
+
+    @Test
+    public void theRowsOfTheFirstPageAreButtonsAndNoTextIsSmallerThan14sp() {
+        open();
+        List<Object> rows = new ArrayList<>(Arrays.asList(SetupGoal.values()));
+        rows.add(SetupPage.HELP);
+        rows.add("restore");
+        for (Object row : rows) {
+            assertEquals(String.valueOf(row), Button.class.getName(),
+                    view(row).createAccessibilityNodeInfo().getClassName().toString());
+        }
+        assertEquals(14f, ((TextView) setup.findViewById(R.id.onboarding_advice_text)).getTextSize(), 0.01f);
+        connectTo("<unknown ssid>", "02:00:00:00:00:00");
+        SetupWalk.toResult(setup, () -> {
+            // The status badges there are the shared kit's, with its size.
+            if (!allText(setup).contains(text(R.string.onboarding_permissions_question))) {
+                assertReadable(setup.findViewById(R.id.onboarding_page));
+            }
+        }, SetupGoal.REACHABLE);
+    }
+
+    private static void assertReadable(View view) {
+        if (view instanceof TextView && ((TextView) view).length() > 0) { // mdpi: 1 sp is 1 px
+            assertTrue(((TextView) view).getText().toString(), ((TextView) view).getTextSize() >= 14f);
+        }
+        for (int i = 0; view instanceof ViewGroup && i < ((ViewGroup) view).getChildCount(); i++) {
+            assertReadable(((ViewGroup) view).getChildAt(i));
+        }
     }
 
     @Test
@@ -479,6 +652,26 @@ public class SetupActivityTest {
         assertShows(R.string.purpose_guide_pair);
         next().performClick();
         assertTrue(setup.isFinishing());
+    }
+
+    /** A computer purpose with its defaults up to the result. */
+    private void finishComputer(SetupGoal goal, SetupDraft.Paired paired) {
+        open();
+        tap(goal);
+        answer(paired);
+        answer(SetupGoal.Session.MANUAL);
+        next().performClick();
+        assertTitle(R.string.onboarding_summary_title);
+    }
+
+    private boolean homeOffers() {
+        return allText(home()).contains(text(R.string.purpose_offer_title));
+    }
+
+    private String resultState() {
+        StringBuilder all = new StringBuilder();
+        collect(setup.findViewById(R.id.setup_state), all);
+        return all.toString();
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------------------------

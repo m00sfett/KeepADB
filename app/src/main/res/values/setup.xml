@@ -52,6 +52,7 @@
     <string name="purpose_preview_title">Check the changes</string>
     <string name="purpose_preview_body">Nothing has changed yet. Switch off what you do not want.</string>
     <string name="purpose_preview_none">Your settings already fit this purpose. Nothing will change.</string>
+    <string name="purpose_preview_shortcuts">Shortcuts on Home afterwards: %1$s.</string>
     <string name="purpose_apply">Apply</string>
     <string name="purpose_change_protection_strict">Keep-Alive may switch Wifi-ADB on only at access points you trust.</string>
     <string name="purpose_change_protection_balanced">Less strict: Keep-Alive may also switch Wifi-ADB on at any access point with the name of a trusted Wi-Fi. A name is easy to imitate.</string>
@@ -71,6 +72,8 @@
     <string name="purpose_start_no">Wifi-ADB does not start now.</string>
     <string name="purpose_start_no_reason">Wifi-ADB does not start now: %1$s.</string>
     <string name="purpose_start_later">Keep-Alive switches it on in a Wi-Fi you trust.</string>
+    <string name="purpose_start_waits">Keep-Alive waits until you switch Wifi-ADB on.</string>
+    <string name="purpose_start_stops">Applying switches Wifi-ADB off: %1$s.</string>
     <string name="purpose_reason_blocked">this Wi-Fi is blocked</string>
     <string name="purpose_reason_permission">the system permission is missing</string>
 
@@ -83,9 +86,14 @@
     <string name="purpose_missing_unused">Android may remove the permissions if you do not open KeepADB for a few months.</string>
 
     <string name="purpose_done_failed">Not applied: %1$s</string>
+    <string name="purpose_done_no_start">It did not start: %1$s.</string>
+    <string name="purpose_done_start_failed">Android did not switch it on.</string>
+    <string name="purpose_done_unreadable">KeepADB cannot read whether Wifi-ADB is on.</string>
     <string name="purpose_next_paired">On the computer, run the connect command. Home shows it while Wifi-ADB is on.</string>
     <string name="purpose_next_pair">Pair the computer once, then connect it.</string>
-    <string name="purpose_next_unsure">First try the connect command on the computer. If the connection is refused, pair the computer.</string>
+    <string name="purpose_next_unsure">1. Check the connection first: Wifi-ADB is on, and both devices are in the same Wi-Fi or VPN.</string>
+    <string name="purpose_check_address">2. On the computer, run the connect command with the address and port that Home shows now. They can change when Wifi-ADB restarts.</string>
+    <string name="purpose_check_paired">3. A failed connection alone does not mean that the pairing is missing. Android lists paired computers in the Wifi-ADB settings in Developer options. Pair the computer only if it is not listed there.</string>
     <string name="purpose_next_command_line">Command line</string>
     <string name="purpose_next_studio">In Android Studio, open the Device Manager and choose “Pair Devices Using Wi-Fi”. On this device, open the Wifi-ADB settings in Developer options and pair with the QR code or the pairing code.</string>
     <string name="purpose_next_reachable">Keep-Alive cannot reach a device that is switched off or in a Wi-Fi you do not trust.</string>
@@ -101,8 +109,10 @@
     <string name="purpose_resume_body">Your answers for “%1$s” are saved. Nothing has been applied.</string>
     <string name="purpose_resume_action">Continue</string>
     <string name="purpose_resume_discard">Discard</string>
-    <string name="purpose_offer_title">Did the computer connect?</string>
-    <string name="purpose_offer_body">Then these shortcuts fit better on Home: %1$s.</string>
+    <string name="purpose_offer_title">Shortcuts for your purpose</string>
+    <string name="purpose_offer_body">The computer is paired. Home can now show: %1$s.</string>
     <string name="purpose_offer_accept">Use these</string>
     <string name="purpose_offer_decline">Keep mine</string>
+    <string name="purpose_offer_confirm">Computer is paired</string>
+    <string name="purpose_offer_confirmed">Home now offers shortcuts for this purpose.</string>
 </resources>

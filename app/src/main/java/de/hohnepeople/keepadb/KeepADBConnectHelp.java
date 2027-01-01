@@ -73,19 +73,23 @@ final class KeepADBConnectHelp {
 
     /**
      * Shows the help as a dialog: its three steps scroll, so the content also fits at a large font
-     * scale, and the two buttons are "Open developer options" and "Close".
+     * scale, and the buttons are "Open developer options" and "Close".
      */
     static AlertDialog show(Activity activity) {
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                 .setTitle(R.string.connect_help_title)
                 .setView(buildContent(activity))
                 .setPositiveButton(R.string.connect_help_open_settings,
                         (d, which) -> openDeveloperOptions(activity))
-                .setNegativeButton(R.string.onboarding_close, null)
-                .create();
+                .setNegativeButton(R.string.onboarding_close, null);
+        // #1467 (E-1): only the user knows; opening the help says nothing about a pairing.
+        if (SetupShortcutOffer.awaitsPairing(activity)) {
+            builder.setNeutralButton(R.string.purpose_offer_confirm,
+                    (d, which) -> SetupShortcutOffer.confirmPaired(activity));
+        }
+        AlertDialog dialog = builder.create();
         KeepADBPrivacy.followScreenProtection(activity, dialog);
         dialog.show();
-        SetupShortcutOffer.onConnectHelpShown(activity);
         return dialog;
     }
 

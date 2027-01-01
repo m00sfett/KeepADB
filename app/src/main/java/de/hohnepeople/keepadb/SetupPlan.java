@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 /**
  * #1467: what applying a {@link SetupDraft} changes on this device, and nothing else (E-3, E-7). A
@@ -43,6 +44,10 @@ final class SetupPlan {
     private final SetupDraft draft;
     private final Boolean on;
     private final KeepADBTrustedNetwork.Decision decision;
+    /** Set by {@link #apply}: whether Keep-Alive may act on its own once it is switched on. */
+    private boolean keepAliveMayStart = true;
+    /** Set by {@link #apply}: the start was included, but Android or the protection refused it. */
+    boolean startFailed;
 
     SetupPlan(Context context, SetupDraft draft) {
         this.context = context;
@@ -84,10 +89,8 @@ final class SetupPlan {
                 && !KeepADBPreferences.isUntrustedShutdownEnabled(context)) {
             add(SHUTDOWN, text(R.string.untrusted_shutdown_title),
                     text(R.string.untrusted_shutdown_hint_short) + " "
-                            + text(R.string.purpose_change_shutdown), () -> {
-                        KeepADBPreferences.setUntrustedShutdownEnabled(context, true);
-                        KeepADBUntrustedShutdown.evaluate(context, "settings_network");
-                    });
+                            + text(R.string.purpose_change_shutdown),
+                    () -> KeepADBPreferences.setUntrustedShutdownEnabled(context, true));
         }
     }
 
@@ -97,7 +100,15 @@ final class SetupPlan {
                         text(R.string.purpose_change_shortcut, text(shortcut.titleRes)),
                         replaced == null ? "" : text(
                                 R.string.purpose_change_shortcut_replaces, text(replaced.titleRes)),
-                        () -> HomeShortcuts.put(context, shortcut, replaced)));
+                        () -> { })); // written together, see apply()
+    }
+
+    /** The shortcuts on Home once the changes are written. */
+    List<HomeShortcut> shortcutsAfter(Set<String> excluded) {
+        List<HomeShortcut> wanted = draft.shortcuts(context);
+        return HomeShortcuts.after(context, wanted, wanted.stream().filter(shortcut ->
+                has(SHORTCUT + shortcut.id) && !excluded.contains(SHORTCUT + shortcut.id))
+                .collect(Collectors.toList()));
     }
 
     private void addKeepAlive() {
@@ -105,7 +116,7 @@ final class SetupPlan {
         if (isRecovery() && !keepAlive) {
             add(KEEP_ALIVE, text(R.string.purpose_change_keep_alive_on),
                     text(R.string.purpose_session_recovery_body),
-                    () -> KeepADBOnboarding.commitKeepAlive(context, true));
+                    () -> KeepADBOnboarding.commitKeepAlive(context, true, keepAliveMayStart));
         } else if (draft.session == SetupGoal.Session.MANUAL && keepAlive) {
             add(KEEP_ALIVE, text(R.string.purpose_change_keep_alive_off),
                     text(R.string.purpose_session_manual_body),
@@ -125,18 +136,37 @@ final class SetupPlan {
             }
             return;
         }
-        if (!KeepADBService.isWifiConnected(context) || isRefused()
-                || isRecovery() && !isAllowedAfter(Set.of())) return;
+        // Also where only the exclusion of a stricter level allows it; canStart() follows that.
+        if (!KeepADBService.isWifiConnected(context) || isRefused(decision)
+                || isRecovery() && !isAllowedAfter(Set.of()) && !isAllowedAfter(Set.of(LEVEL))) return;
         changes.add(new Change(START, timer ? text(R.string.purpose_change_start_timer, duration())
-                : text(R.string.purpose_change_start), "", timer ? this::startTimer
-                : () -> Boolean.TRUE.equals(KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_APP))
-                        || KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP).isSuccess()));
+                : text(R.string.purpose_change_start), "", timer ? this::startTimer : this::start));
+    }
+
+    private boolean start() {
+        if (isOn(context)) return true;
+        // Like a restart (#1177): a start the protection allowed is no exemption from it.
+        KeepADB.ToggleResult result = isRecovery()
+                ? KeepADB.setEnabled(context, true, KeepADB.SOURCE_AUTOMATION, this::mayStart)
+                : KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP, this::mayStart);
+        return result.isSuccess();
     }
 
     private boolean startTimer() {
-        KeepADB.ToggleResult result =
-                KeepADBTimer.start(context, draft.duration, KeepADB.SOURCE_APP);
+        KeepADB.ToggleResult result = KeepADBTimer.start(context, draft.duration, KeepADB.SOURCE_APP,
+                Boolean.TRUE.equals(on) ? SetupPlan::isOn : this::mayStart, null);
         return result != null && result.isSuccess(); // null: its state could not be stored
+    }
+
+    /** {@link #canStart} against the live Wi-Fi and lists; asked under the lock of the write. */
+    private boolean mayStart(Context app) {
+        KeepADBTrustedNetwork.Decision now = KeepADBTrustedNetwork.evaluateCurrent(app);
+        return KeepADBService.isWifiConnected(app)
+                && (isRecovery() ? now.allowsAutomaticEnable : !isRefused(now));
+    }
+
+    private static boolean isOn(Context context) {
+        return Boolean.TRUE.equals(KeepADB.isEnabledOrNull(context, KeepADB.SOURCE_APP));
     }
 
     // ---- Whether Wifi-ADB starts (E-3) --------------------------------------------------------------
@@ -150,27 +180,95 @@ final class SetupPlan {
         return canStart(excluded) && !excluded.contains(START);
     }
 
-    /** One or two sentences: whether Wifi-ADB starts now, and if not, why. */
+    /** Whether anything would be written. */
+    boolean writes(Set<String> excluded) {
+        return changes.stream().anyMatch(change -> !excluded.contains(change.id)
+                && (!change.id.equals(START) || canStart(excluded)));
+    }
+
+    /** One or two sentences: whether Wifi-ADB starts or stops now, and if not, why. */
     String startNotice(Set<String> excluded) {
-        if (Boolean.TRUE.equals(on)) return text(R.string.purpose_start_running);
-        if (starts(excluded)) return text(R.string.purpose_start_now);
-        if (draft.session == SetupGoal.Session.NONE || canStart(excluded)) {
-            return text(R.string.purpose_start_no);
+        if (Boolean.TRUE.equals(on)) {
+            return stops(excluded) ? text(R.string.purpose_start_stops, text(reasonOrUntrusted()))
+                    : text(R.string.purpose_start_running);
         }
-        int reason = !KeepADB.hasPermission(context) ? R.string.purpose_reason_permission
+        if (starts(excluded)) return text(R.string.purpose_start_now);
+        boolean unexplained = draft.session == SetupGoal.Session.NONE || canStart(excluded)
+                || on == null && KeepADB.hasPermission(context);
+        String notice = unexplained ? text(R.string.purpose_start_no)
+                : text(R.string.purpose_start_no_reason, text(reasonOrUntrusted()));
+        return keepAliveAfter(excluded) && KeepADB.hasPermission(context)
+                ? notice + " " + text(staysOff(excluded) ? R.string.purpose_start_waits
+                        : R.string.purpose_start_later) : notice;
+    }
+
+    /**
+     * P-4: Wifi-ADB as it is now, after {@link #apply}, and what is to be said about it. Nothing
+     * here is concluded from what was applied.
+     *
+     * @param startFailed the field of the plan that was applied
+     */
+    List<String> observed(boolean startFailed) {
+        if (Boolean.TRUE.equals(on)) return List.of(text(R.string.home_state_on));
+        if (isPending()) return List.of(text(R.string.status_pending));
+        if (on == null) return List.of(text(R.string.purpose_done_unreadable));
+        List<String> lines = new ArrayList<>(List.of(text(R.string.home_state_off)));
+        int reason = draft.session == SetupGoal.Session.NONE || draft.excluded.contains(START)
+                ? 0 : reason();
+        if (reason != 0) lines.add(text(R.string.purpose_done_no_start, text(reason)));
+        else if (startFailed) lines.add(text(R.string.purpose_done_start_failed));
+        if (KeepADBPreferences.isKeepAliveEnabled(context) && KeepADB.hasPermission(context)) {
+            lines.add(text(KeepADB.wasLastExplicitIntentOff(context) ? R.string.purpose_start_waits
+                    : R.string.purpose_start_later));
+        }
+        return lines;
+    }
+
+    /** Whether a switch-on was asked for and Android has not shown its result yet. */
+    static boolean isPending() {
+        return KeepADB.isManualEnablePending() || KeepADB.isManualOnUnconfirmed();
+    }
+
+    /** What keeps Wifi-ADB from starting right now, or 0. */
+    private int reason() {
+        return !KeepADB.hasPermission(context) ? R.string.purpose_reason_permission
                 : !KeepADBService.isWifiConnected(context) ? R.string.overview_reason_no_wifi
                 : decision.isBlocked() ? R.string.purpose_reason_blocked
                 : decision.isOpenNetwork() ? R.string.overview_reason_open_network
+                : !isRecovery() || decision.allowsAutomaticEnable ? 0
                 : decision == KeepADBTrustedNetwork.Decision.IDENTITY_UNAVAILABLE
                         ? R.string.overview_reason_identity : R.string.overview_reason_untrusted;
-        String notice = on == null && reason != R.string.purpose_reason_permission
-                ? text(R.string.purpose_start_no) : text(R.string.purpose_start_no_reason, text(reason));
-        return isRecovery() && keepAliveAfter(excluded) && KeepADB.hasPermission(context)
-                ? notice + " " + text(R.string.purpose_start_later) : notice;
+    }
+
+    /** For a Wi-Fi that is trusted now and not once the changes are written. */
+    private int reasonOrUntrusted() {
+        int reason = reason();
+        return reason == 0 ? R.string.overview_reason_untrusted : reason;
+    }
+
+    /**
+     * Whether the changes let the network protection switch a running Wifi-ADB off right here. A
+     * session switched on by hand is exempt while Keep-Alive already watches it; switching
+     * Keep-Alive on ends an older exemption ({@link KeepADBUntrustedShutdown#onObservationResumed}).
+     */
+    private boolean stops(Set<String> excluded) {
+        boolean covered = decision.isOpenNetwork()
+                || KeepADBPreferences.isUntrustedShutdownEnabled(context)
+                || has(SHUTDOWN) && !excluded.contains(SHUTDOWN);
+        return writes(excluded) && covered && keepAliveAfter(excluded)
+                && KeepADBService.isWifiConnected(context) && !isAllowedAfter(excluded)
+                && !(KeepADBPreferences.isKeepAliveEnabled(context)
+                        && KeepADBUntrustedShutdown.isManuallyExempt(context, decision));
+    }
+
+    /** Keep-Alive follows the last explicit on or off; leaving the offered start out is an "off". */
+    private boolean staysOff(Set<String> excluded) {
+        return KeepADB.wasLastExplicitIntentOff(context)
+                || writes(excluded) && has(START) && excluded.contains(START);
     }
 
     /** E-4: a block or the open-Wi-Fi rule says no; an unknown Wi-Fi does not stop a manual start. */
-    private boolean isRefused() {
+    private static boolean isRefused(KeepADBTrustedNetwork.Decision decision) {
         return decision.isBlocked() || decision.isOpenNetwork();
     }
 
@@ -208,28 +306,30 @@ final class SetupPlan {
     // ---- Applying -----------------------------------------------------------------------------------
 
     /**
-     * Writes every change that is not in {@code excluded}.
+     * Writes every change that is not in {@code excluded}. An "off" the user gave before holds
+     * unless a start is included and allowed when it is written.
      *
-     * @return the titles of the changes that failed; the others hold
+     * @return the titles of the settings that failed; the others hold. See {@link #startFailed}
      */
     List<String> apply(Set<String> excluded) {
-        boolean starts = starts(excluded);
-        // Keep-Alive follows the last explicit on or off. The answer about the start is recorded
-        // before the first write that lets it act, and again after: switching it on records "on".
-        boolean acts = Boolean.FALSE.equals(on) && keepAliveAfter(excluded);
-        boolean holdOff = acts && has(START) && excluded.contains(START);
-        if (holdOff) KeepADB.recordExplicitIntent(context, false);
-        else if (acts && isRecovery()) KeepADB.recordExplicitIntent(context, true);
-        boolean ownOrder = KeepADBPreferences.getHomeShortcuts(context) != null;
         List<String> failed = new ArrayList<>();
+        if (!writes(excluded)) return failed;
+        boolean starts = starts(excluded);
+        boolean stops = stops(excluded);
+        List<HomeShortcut> shortcuts = shortcutsAfter(excluded);
+        if (!Boolean.TRUE.equals(on) && keepAliveAfter(excluded) && staysOff(excluded)) {
+            keepAliveMayStart = false;
+            KeepADB.recordExplicitIntent(context, false); // before the first write that lets it act
+        }
         for (Change change : changes) {
             if (excluded.contains(change.id) || change.id.equals(START) && !starts) continue;
-            if (!change.write.getAsBoolean()) failed.add(change.title);
+            if (change.write.getAsBoolean()) continue;
+            if (change.id.equals(START)) startFailed = true;
+            else failed.add(change.title);
         }
-        if (holdOff) KeepADB.recordExplicitIntent(context, false);
-        if (!ownOrder && KeepADBPreferences.getHomeShortcuts(context) != null) {
-            HomeShortcuts.sort(context, draft.shortcuts(context));
-        }
+        if (!shortcuts.equals(HomeShortcuts.selected(context))) HomeShortcuts.store(context, shortcuts);
+        if (starts) KeepADBService.sync(context); // the start lifted an "off" Keep-Alive waited on
+        if (stops) KeepADBUntrustedShutdown.evaluate(context, "settings_network");
         return failed;
     }
 

@@ -269,6 +269,12 @@ final class KeepADBTimer {
      */
     static KeepADB.ToggleResult start(Context context, Duration duration, String origin,
             java.util.function.Consumer<KeepADB.ToggleResult> settled) {
+        return start(context, duration, origin, null, settled);
+    }
+
+    /** #1467: a start that also asks {@code guard} right before the write; null asks nothing. */
+    static KeepADB.ToggleResult start(Context context, Duration duration, String origin,
+            KeepADB.EnableGuard guard, java.util.function.Consumer<KeepADB.ToggleResult> settled) {
         if (context == null || duration == null) return null;
         Context app = context.getApplicationContext();
         KeepADBDeadline.Clock now = clock;
@@ -311,7 +317,8 @@ final class KeepADBTimer {
                 syncSettledResult[0] = finalResult;
                 return;
             }
-            if (finalResult == KeepADB.ToggleResult.SUPERSEDED) {
+            if (finalResult == KeepADB.ToggleResult.SUPERSEDED
+                    || finalResult == KeepADB.ToggleResult.GUARD_ABORTED) {
                 // #1157: a debounced timer start overtaken by a non-timer profile or trust prompt
                 // must undo its persisted state if no newer start or state change replaced it.
                 if (restoreAfterFailedStart(app, startId, state, previous, previousGeneration)) {
@@ -328,7 +335,7 @@ final class KeepADBTimer {
         KeepADB.ToggleResult result;
         IN_START_WRITE.set(Boolean.TRUE);
         try {
-            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, null, onToggleSettled);
+            result = KeepADB.setEnabled(app, true, KeepADB.SOURCE_TIMER, guard, onToggleSettled);
         } finally {
             IN_START_WRITE.remove();
         }

@@ -7,8 +7,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import de.hohnepeople.keepadb.ui.KeepADBSwitchRow;
 import de.hohnepeople.keepadb.ui.KeepADBTabs;
@@ -203,12 +205,20 @@ final class SetupPages {
         content.addView(noticePanel);
 
         KeepADBSwitchRow[] start = new KeepADBSwitchRow[1];
+        TextView shortcuts = OnboardingActionSteps.muted(activity, "");
+        shortcuts.setId(R.id.setup_shortcuts_after);
+        Runnable follow = () -> {
+            notice.setText(plan.startNotice(draft.excluded));
+            if (start[0] != null) start[0].setEnabled(plan.canStart(draft.excluded));
+            String names = plan.shortcutsAfter(draft.excluded).stream()
+                    .map(shortcut -> text(shortcut.titleRes)).collect(Collectors.joining(", "));
+            shortcuts.setText(activity.getString(R.string.purpose_preview_shortcuts, names));
+        };
         for (SetupPlan.Change change : plan.changes) {
             KeepADBSwitchRow row = new KeepADBSwitchRow(activity, change.title, (view, included) -> {
                 if (included) draft.excluded.remove(change.id);
                 else draft.excluded.add(change.id);
-                notice.setText(plan.startNotice(draft.excluded));
-                if (start[0] != null) start[0].setEnabled(plan.canStart(draft.excluded));
+                follow.run();
                 host.answered();
             });
             row.setTag(change.id);
@@ -224,8 +234,12 @@ final class SetupPages {
             }
             content.addView(panel);
             if (change.id.equals(SetupPlan.START)) start[0] = row;
+            if (change.id.startsWith(SetupPlan.SHORTCUT)) {
+                content.removeView(shortcuts); // stays below the last one
+                content.addView(shortcuts);
+            }
         }
-        if (start[0] != null) start[0].setEnabled(plan.canStart(draft.excluded));
+        follow.run();
         if (draft.session == SetupGoal.Session.RECOVERY && KeepADBForceMode.isActive(activity)) {
             content.addView(OnboardingActionSteps.muted(activity, text(R.string.networks_force_note)));
         }
@@ -256,21 +270,40 @@ final class SetupPages {
 
     // ---- Result -------------------------------------------------------------------------------------------
 
-    /** @param result what was applied: the notice about Wifi-ADB first, then the changes that failed */
-    void addDone(ViewGroup content, SetupDraft draft, List<String> result) {
+    /** What the result page shows of the device; a change draws it again. */
+    List<String> observed(SetupDraft draft, boolean startFailed) {
+        List<String> lines = new ArrayList<>(new SetupPlan(activity, draft).observed(startFailed));
+        lines.add(String.valueOf(OnboardingPermissions.isSystemPermissionGranted(activity)));
+        lines.add(String.valueOf(SetupShortcutOffer.awaitsPairing(activity)));
+        return lines;
+    }
+
+    /**
+     * Wifi-ADB as it is now, then what could not be set: two things, and neither stands for the
+     * other.
+     */
+    void addDone(ViewGroup content, SetupDraft draft, boolean startFailed, List<String> failures) {
         if (!OnboardingPermissions.isSystemPermissionGranted(activity)) {
             row(content, SetupPage.PERMISSIONS, R.string.onboarding_permissions_title,
                     R.string.onboarding_perm_system_title, () -> activity.startActivity(
                             OnboardingActivity.stepIntent(activity, KeepADBOnboarding.Step.PERMISSIONS)));
         }
-        content.addView(OnboardingActionSteps.body(activity, result.get(0)));
-        for (String failed : result.subList(1, result.size())) {
+        LinearLayout state = OnboardingActionSteps.panel(activity);
+        state.setId(R.id.setup_state);
+        List<String> observed = new SetupPlan(activity, draft).observed(startFailed);
+        state.addView(OnboardingActionSteps.text(activity, observed.get(0), 16, R.color.night_text, 0));
+        for (String line : observed.subList(1, observed.size())) {
+            state.addView(OnboardingActionSteps.muted(activity, line));
+        }
+        content.addView(state);
+        for (String failed : failures) {
             content.addView(OnboardingActionSteps.text(activity,
                     activity.getString(R.string.purpose_done_failed, failed), 14, R.color.text_yellow, 8));
         }
         switch (draft.goal) {
             case PC:
                 addConnect(content, draft);
+                addPairedConfirmation(content);
                 break;
             case DEVELOP:
                 // Neither way is asked about; both are one tap apart.
@@ -284,6 +317,7 @@ final class SetupPages {
                         }));
                 addStudio(way);
                 content.addView(way);
+                addPairedConfirmation(content);
                 break;
             case REACHABLE:
                 content.addView(OnboardingActionSteps.body(activity, text(R.string.purpose_next_reachable)));
@@ -294,7 +328,7 @@ final class SetupPages {
             case AUTOMATE:
                 HomeShortcut target = draft.shortcuts(activity).get(0);
                 content.addView(OnboardingActionSteps.body(activity, text(R.string.purpose_next_automate)));
-                content.addView(OnboardingActionSteps.button(activity, text(target.titleRes), true,
+                content.addView(OnboardingActionSteps.button(activity, text(target.titleRes), false,
                         v -> target.command(activity, host::showConnectHelp).run()));
                 break;
             default: // ONLY: the line about Wifi-ADB says it all
@@ -306,14 +340,31 @@ final class SetupPages {
     }
 
     private void addConnect(ViewGroup content, SetupDraft draft) {
-        content.addView(OnboardingActionSteps.body(activity, text(
-                draft.paired == SetupDraft.Paired.YES ? R.string.purpose_next_paired
-                        : draft.paired == SetupDraft.Paired.NO ? R.string.purpose_next_pair
-                        : R.string.purpose_next_unsure)));
+        // Decision 37: a refused connection is no sign of a missing pairing.
+        int[] lines = draft.paired == SetupDraft.Paired.YES ? new int[] {R.string.purpose_next_paired}
+                : draft.paired == SetupDraft.Paired.NO ? new int[] {R.string.purpose_next_pair}
+                : new int[] {R.string.purpose_next_unsure, R.string.purpose_check_address,
+                        R.string.purpose_check_paired};
+        for (int line : lines) content.addView(OnboardingActionSteps.body(activity, text(line)));
         Button help = OnboardingActionSteps.button(activity, text(R.string.connect_help_link), false,
                 v -> host.showConnectHelp());
         help.setId(R.id.onboarding_connect_help);
         content.addView(help);
+    }
+
+    /** E-1: KeepADB cannot see a pairing, so the shortcut offer waits for the user to say so. */
+    private void addPairedConfirmation(ViewGroup content) {
+        if (SetupShortcutOffer.awaitsPairing(activity)) {
+            content.addView(OnboardingActionSteps.button(activity, text(R.string.purpose_offer_confirm),
+                    false, v -> {
+                        SetupShortcutOffer.confirmPaired(activity);
+                        host.redraw();
+                    }));
+        } else if (!SetupShortcutOffer.due(activity).isEmpty()) {
+            TextView offered = OnboardingActionSteps.muted(activity, text(R.string.purpose_offer_confirmed));
+            offered.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            content.addView(offered);
+        }
     }
 
     /** How an app on this device is connected; also the page of the Home shortcut. */
@@ -332,7 +383,7 @@ final class SetupPages {
     private final class Choices<T> {
         private final ViewGroup content;
         private final OnboardingChoiceCard.Group group = new OnboardingChoiceCard.Group();
-        private final List<T> values = new java.util.ArrayList<>();
+        private final List<T> values = new ArrayList<>();
 
         Choices(ViewGroup content, Consumer<T> answer) {
             this.content = content;

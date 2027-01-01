@@ -5,6 +5,7 @@ import android.content.res.Configuration;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -83,25 +84,25 @@ final class HomeShortcuts {
         return additions;
     }
 
-    /** #1467: puts it in the place of {@code replaced}, or at the end without one. */
-    static void put(Context context, HomeShortcut shortcut, HomeShortcut replaced) {
-        List<HomeShortcut> selected = new ArrayList<>(selected(context));
-        int place = selected.indexOf(replaced);
-        if (place < 0) {
-            add(context, shortcut);
-            return;
-        }
-        selected.set(place, shortcut);
-        store(context, selected);
-    }
-
-    /** #1467: {@code first} in its order, the others behind it as they were. */
-    static void sort(Context context, List<HomeShortcut> first) {
-        List<HomeShortcut> selected = selected(context);
-        List<HomeShortcut> sorted = new ArrayList<>(first);
-        sorted.retainAll(selected);
-        for (HomeShortcut shortcut : selected) if (!sorted.contains(shortcut)) sorted.add(shortcut);
-        store(context, sorted);
+    /**
+     * #1467: Home once the {@code accepted} ones of {@link #additions} took their places. A
+     * selection the user never changed then follows the order of {@code wanted}; an own one stays.
+     */
+    static List<HomeShortcut> after(Context context, List<HomeShortcut> wanted,
+                                    Collection<HomeShortcut> accepted) {
+        List<HomeShortcut> after = new ArrayList<>(selected(context));
+        additions(context, wanted).forEach((shortcut, replaced) -> {
+            if (!accepted.contains(shortcut)) return;
+            int place = after.indexOf(replaced);
+            if (place < 0) after.add(shortcut);
+            else after.set(place, shortcut);
+        });
+        if (accepted.isEmpty() || KeepADBPreferences.getHomeShortcuts(context) != null) return after;
+        List<HomeShortcut> sorted = new ArrayList<>(wanted);
+        sorted.retainAll(after);
+        after.removeAll(sorted);
+        sorted.addAll(after);
+        return sorted;
     }
 
     static void remove(Context context, HomeShortcut shortcut) {
@@ -119,7 +120,7 @@ final class HomeShortcuts {
         store(context, selected);
     }
 
-    private static void store(Context context, List<HomeShortcut> selected) {
+    static void store(Context context, List<HomeShortcut> selected) {
         KeepADBPreferences.setHomeShortcuts(context,
                 selected.stream().map(shortcut -> shortcut.id).collect(Collectors.joining(",")));
     }

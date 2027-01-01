@@ -71,7 +71,12 @@ final class OnboardingPrivacyRow {
         LinearLayout section = new LinearLayout(activity);
         section.setOrientation(LinearLayout.VERTICAL);
 
-        LinearLayout row = new LinearLayout(activity);
+        LinearLayout row = new LinearLayout(activity) {
+            @Override
+            public CharSequence getAccessibilityClassName() {
+                return Button.class.getName();
+            }
+        };
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(activity, 48));

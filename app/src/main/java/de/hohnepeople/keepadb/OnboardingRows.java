@@ -16,7 +16,12 @@ final class OnboardingRows {
 
     /** A whole-row button: a title, a value or explanation below it and a chevron. */
     static View tapRow(Context context, String titleText, String valueText, Runnable onTap) {
-        LinearLayout row = new LinearLayout(context);
+        LinearLayout row = new LinearLayout(context) {
+            @Override
+            public CharSequence getAccessibilityClassName() {
+                return android.widget.Button.class.getName();
+            }
+        };
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundResource(R.drawable.bg_card_clickable);
@@ -90,7 +95,7 @@ final class OnboardingRows {
         TextView body = new TextView(context);
         body.setId(R.id.onboarding_advice_text);
         body.setText(R.string.advice_banner_text);
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         body.setTextColor(context.getColor(R.color.night_text));
         body.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         body.setLineSpacing(dp(context, 3), 1f);

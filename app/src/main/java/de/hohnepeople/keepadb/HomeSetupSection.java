@@ -40,14 +40,17 @@ final class HomeSetupSection {
                             activity.getString(draft.goal.titleRes)),
                     R.string.purpose_resume_action,
                     () -> activity.startActivity(OnboardingActivity.resumeIntent(activity)),
-                    R.string.purpose_resume_discard, () -> SetupDraft.discard(activity));
+                    R.string.purpose_resume_discard, () -> {
+                        SetupDraft.discard(activity);
+                        KeepADBOnboarding.markCompleted(activity); // or the next start asks again
+                    });
         } else if (!offer.isEmpty()) {
-            String names = offer.stream().map(shortcut -> activity.getString(shortcut.titleRes))
+            String names = SetupShortcutOffer.after(activity).stream().map(shortcut -> activity.getString(shortcut.titleRes))
                     .collect(Collectors.joining(", "));
             show(R.string.purpose_offer_title,
                     activity.getString(R.string.purpose_offer_body, names),
                     R.string.purpose_offer_accept, () -> SetupShortcutOffer.accept(activity),
-                    R.string.purpose_offer_decline, () -> SetupShortcutOffer.decline(activity));
+                    R.string.purpose_offer_decline, () -> SetupShortcutOffer.finish(activity));
         } else {
             shown = "";
             container.removeAllViews();

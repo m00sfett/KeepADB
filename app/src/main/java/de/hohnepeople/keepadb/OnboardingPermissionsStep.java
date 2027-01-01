@@ -149,7 +149,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                                 == OnboardingPermissions.Action.OPEN_SETTINGS
                                 ? R.string.notification_permission_settings_button
                                 : R.string.notification_permission_request_button),
-                        true, v -> OnboardingPermissions.requestNotifications(host)));
+                        false, v -> OnboardingPermissions.requestNotifications(host)));
             }
         }
 
@@ -164,7 +164,7 @@ final class OnboardingPermissionsStep extends OnboardingStep {
                             == OnboardingPermissions.Action.OPEN_SETTINGS
                             ? R.string.location_permission_settings_button
                             : R.string.location_permission_panel_grant_button),
-                    true, v -> OnboardingPermissions.requestLocation(host)));
+                    false, v -> OnboardingPermissions.requestLocation(host)));
         }
         // #1134: a location that was there before may have been removed by Android as unused.
         boolean unusedExempt = KeepADBUnusedAppExemption.isExempt(host);

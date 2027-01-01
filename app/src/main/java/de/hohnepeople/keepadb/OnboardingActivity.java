@@ -55,6 +55,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private static final String STATE_PAGE = "onboarding_page";
     private static final String STATE_DRAFT = "onboarding_draft";
     private static final String STATE_RESULT = "onboarding_result";
+    private static final String STATE_START_FAILED = "onboarding_start_failed";
     private static final String STATE_PRIVACY_EXPANDED = "onboarding_privacy_expanded";
     private static final String STATE_CONNECT_HELP = "onboarding_connect_help_showing";
 
@@ -68,9 +69,11 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     private final OnboardingPermissionsStep permissions = new OnboardingPermissionsStep();
     /** The {@link #deviceState} the page was drawn from. */
     private List<String> shown;
-    /** What {@link #apply} did, for the last page. */
-    private ArrayList<String> result;
+    /** The settings {@link #apply} could not write, and whether the start failed: for the last page. */
+    private ArrayList<String> failed;
+    private boolean startFailed;
     private final Runnable refresh = this::refreshPage;
+    private final SetupStateWatch stateWatch = new SetupStateWatch(this, refresh);
     /** #958: whether the privacy switches are open; survives a rotation. */
     private boolean privacyExpanded;
     private OnboardingPrivacyRow privacyRow;
@@ -198,7 +201,8 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         }
         permissions.restoreState(state);
         draft = SetupDraft.decode(state.getString(STATE_DRAFT));
-        result = state.getStringArrayList(STATE_RESULT);
+        failed = state.getStringArrayList(STATE_RESULT);
+        startFailed = state.getBoolean(STATE_START_FAILED);
         page = SetupPage.valueOf(state.getString(STATE_PAGE, SetupPage.START.name()));
     }
 
@@ -213,6 +217,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     @Override
     protected void onPause() {
         KeepADBSelfPairService.stopObserving(refresh);
+        stateWatch.stop();
         connectHelp.stopFollowing();
         super.onPause();
     }
@@ -230,6 +235,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         if (current != null) current.onResume(this);
         // A self-pairing run can finish behind the notification shade, without a pause.
         KeepADBSelfPairService.observe(refresh);
+        stateWatch.start();
         refreshPage();
     }
 
@@ -272,7 +278,8 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         backupController.saveState(outState);
         outState.putString(STATE_PAGE, page.name());
         if (draft != null) outState.putString(STATE_DRAFT, draft.encode());
-        outState.putStringArrayList(STATE_RESULT, result);
+        outState.putStringArrayList(STATE_RESULT, failed);
+        outState.putBoolean(STATE_START_FAILED, startFailed);
         outState.putBoolean(STATE_PRIVACY_EXPANDED, privacyExpanded);
         outState.putBoolean(STATE_CONNECT_HELP, connectHelp.isShowing());
         OnboardingStep current = currentStep();
@@ -365,17 +372,13 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
             drawPage(); // never apply something the user did not see
             return;
         }
-        String notice = plan.startNotice(draft.excluded);
-        result = new ArrayList<>();
-        result.addAll(plan.apply(draft.excluded));
-        result.add(0, result.isEmpty() || !plan.starts(draft.excluded) ? notice
-                : getString(R.string.purpose_start_no));
+        failed = new ArrayList<>(plan.apply(draft.excluded));
+        startFailed = plan.startFailed;
         SetupDraft.discard(this);
-        if (draft.goal.asksPaired && draft.paired != SetupDraft.Paired.YES) {
-            SetupShortcutOffer.arm(this, draft.goal);
-        }
+        SetupShortcutOffer.onApplied(this, draft);
         KeepADBOnboarding.markCompleted(this);
         showPage(SetupPage.DONE);
+        stateWatch.check();
     }
 
     /** Later, the close button, Back on the first page and Done: the assistant does not return by itself. */
@@ -487,7 +490,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
                 pages.addPreview(pageContent, draft, new SetupPlan(this, draft));
                 break;
             case DONE:
-                pages.addDone(pageContent, draft, result);
+                pages.addDone(pageContent, draft, startFailed, failed);
                 break;
             default: // KEEP_ALIVE_NOTE is its text
         }
@@ -549,9 +552,7 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
     /** What the page shows of the device itself and not of the answers. */
     private List<String> deviceState() {
         if (page == SetupPage.PREVIEW) return new SetupPlan(this, draft).lines();
-        if (page == SetupPage.DONE) {
-            return List.of(String.valueOf(OnboardingPermissions.isSystemPermissionGranted(this)));
-        }
+        if (page == SetupPage.DONE) return pages.observed(draft, startFailed);
         if (page != SetupPage.TRUST) return List.of();
         KeepADBNetworkIdentity identity = KeepADBNetworkIdentity.current(this);
         return identity.isKnown()
@@ -574,7 +575,9 @@ public class OnboardingActivity extends Activity implements SetupPages.Host {
         nextButton.setEnabled(page.isAnswered(this, draft));
         boolean starts = draft.goal == SetupGoal.ONLY
                 && page.next(this, draft) == SetupPage.DONE && KeepADB.hasPermission(this);
-        nextButton.setText(page == SetupPage.PREVIEW ? R.string.purpose_apply
+        // Without a selected change there is nothing to apply, only the last page to go to.
+        nextButton.setText(page == SetupPage.PREVIEW
+                && new SetupPlan(this, draft).writes(draft.excluded) ? R.string.purpose_apply
                 : starts ? R.string.purpose_change_start : R.string.onboarding_next);
     }
 

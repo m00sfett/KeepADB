@@ -166,7 +166,7 @@ final class OnboardingSystemPermissionHelp {
             addOptionalChecklist(row, true);
             addKeepKeyChoice(row);
             addStartBlockers(row);
-            row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), true,
+            row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_start_button), false,
                     v -> startSelfPair()));
         }
         row.addView(foldToggle(host.getString(R.string.onboarding_perm_browser_toggle),
@@ -209,7 +209,7 @@ final class OnboardingSystemPermissionHelp {
         addKeepKeyChoice(row);
         addStartBlockers(row);
         restoreButton = OnboardingActionSteps.button(host,
-                host.getString(R.string.selfpair_restore_button), true, v -> startSelfPair());
+                host.getString(R.string.selfpair_restore_button), false, v -> startSelfPair());
         updateRestoreButton();
         row.addView(restoreButton);
     }
@@ -260,7 +260,7 @@ final class OnboardingSystemPermissionHelp {
     /** What the user does in Android's settings, and where the run stands. */
     private void addSelfPairProgress(LinearLayout row, KeepADBSelfPairService.Status status) {
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_step_1)));
-        row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_open_developer_options), true,
+        row.addView(OnboardingActionSteps.button(host, host.getString(R.string.selfpair_open_developer_options), false,
                 v -> openDeveloperOptions()));
         row.addView(OnboardingActionSteps.muted(host, host.getString(R.string.selfpair_developer_options_hint)));
         row.addView(OnboardingActionSteps.body(host, host.getString(R.string.selfpair_step_2)));

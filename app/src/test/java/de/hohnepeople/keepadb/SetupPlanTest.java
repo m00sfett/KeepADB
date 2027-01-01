@@ -86,6 +86,11 @@ public class SetupPlanTest {
     @Test
     public void aNewShortcutSelectionFollowsTheOrderOfThePurpose() {
         SetupDraft draft = pairedComputer(SetupGoal.Session.MANUAL);
+        assertEquals("the preview names the new order", List.of(HomeShortcut.COPY_COMMAND,
+                        HomeShortcut.TIMER, HomeShortcut.PROTECTION),
+                new SetupPlan(context, draft).shortcutsAfter(Set.of()));
+        assertEquals(HomeShortcuts.selected(context),
+                new SetupPlan(context, draft).shortcutsAfter(Set.of("shortcut:copy_command")));
         apply(draft);
         assertEquals(List.of("copy_command", "timer", "protection"), shortcuts());
     }
@@ -269,7 +274,8 @@ public class SetupPlanTest {
     public void excludingTheStartHoldsAlthoughKeepAliveGoesOn() {
         SetupDraft draft = reachable(true);
         draft.excluded.add("start");
-        assertEquals(text(R.string.purpose_start_no), notice(draft));
+        assertEquals(text(R.string.purpose_start_no) + " " + text(R.string.purpose_start_waits),
+                notice(draft));
         apply(draft);
         assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
         assertEquals(List.of(KITCHEN), trusted());
@@ -308,7 +314,11 @@ public class SetupPlanTest {
     public void aFailedWriteIsReportedAndTheOthersHold() {
         wifiAdb.setWriteSuccess(false);
         SetupDraft draft = pairedComputer(SetupGoal.Session.MANUAL);
-        assertEquals(List.of(text(R.string.purpose_change_start)), apply(draft));
+        SetupPlan plan = new SetupPlan(context, draft);
+        assertEquals("a start is no setting", List.of(), plan.apply(Set.of()));
+        assertTrue(plan.startFailed);
+        assertEquals(List.of(text(R.string.home_state_off), text(R.string.purpose_done_start_failed)),
+                new SetupPlan(context, draft).observed(true));
         assertEquals(List.of("copy_command", "timer", "protection"), shortcuts());
     }
 
@@ -320,6 +330,129 @@ public class SetupPlanTest {
         assertTrue("limits what runs", ids(timer).contains("start"));
         KeepADBTimer.start(context, KeepADBTimer.Duration.HOUR_1, KeepADB.SOURCE_APP);
         assertFalse(ids(timer).contains("start"));
+    }
+
+    // ---- The protection at the moment of the start --------------------------------------------------------------
+
+    @Test
+    public void recoveryDoesNotStartWhenItsTrustWasRefused() {
+        SetupPlan plan = new SetupPlan(context, reachable(true));
+        KeepADBNetworkBlocklist.blockBssid(context, KITCHEN); // after the preview
+        assertEquals("the trust is what failed", 1, plan.apply(Set.of()).size());
+        assertTrue(trusted().isEmpty());
+        assertTrue(wifiAdb.writes.isEmpty());
+        assertNull(KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+    }
+
+    @Test
+    public void noStartOutlivesAChangeOfTheWifi() {
+        SetupPlan plan = new SetupPlan(context, reachable(true));
+        connectTo("Cafe", GARDEN);
+        plan.apply(Set.of());
+        assertEquals(List.of(KITCHEN), trusted());
+        assertTrue("nobody trusted this one", wifiAdb.writes.isEmpty());
+
+        KeepADBPreferences.prefs(context).edit().clear().commit();
+        for (SetupGoal.Session session : new SetupGoal.Session[] {
+                SetupGoal.Session.MANUAL, SetupGoal.Session.TIMER}) {
+            connectTo(HOME, KITCHEN);
+            plan = new SetupPlan(context, pairedComputer(session));
+            assertTrue(plan.starts(Set.of()));
+            KeepADBNetworkBlocklist.blockBssid(context, GARDEN);
+            connectTo("Cafe", GARDEN);
+            plan.apply(Set.of());
+            assertTrue(session + " in a blocked Wi-Fi", wifiAdb.writes.isEmpty());
+            assertFalse(KeepADBTimer.isActive(context));
+        }
+    }
+
+    @Test
+    public void aRecoveryStartIsNoManualExemptionFromTheProtection() {
+        apply(reachable(true));
+        assertEquals(List.of(true), wifiAdb.writes);
+        assertNull(KeepADBPreferences.getUntrustedShutdownManualBssid(context));
+    }
+
+    // ---- The last explicit "off" --------------------------------------------------------------------------------
+
+    /** Every Wi-Fi was trusted; the stricter level or its exclusion decides whether it may start. */
+    @Test
+    public void anOffHoldsUnlessAnAllowedStartIsIncluded() {
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADB.recordExplicitIntent(context, false);
+        SetupDraft draft = reachable(false);
+        draft.level = KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY;
+        assertEquals(text(R.string.purpose_start_no_reason, text(R.string.overview_reason_untrusted))
+                + " " + text(R.string.purpose_start_waits), notice(draft));
+        apply(draft);
+        assertHeldOff();
+
+        // The old level stays: now this Wi-Fi allows it, so the start is a change of its own.
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+        KeepADBTrustedNetwork.setMode(context, KeepADBTrustedNetwork.MODE_ALL_WIFI);
+        KeepADB.recordExplicitIntent(context, false);
+        draft.excluded.add("level");
+        draft.excluded.add("start");
+        assertEquals(text(R.string.purpose_start_no) + " " + text(R.string.purpose_start_waits),
+                notice(draft));
+        apply(draft);
+        assertHeldOff();
+
+        draft.excluded.remove("start");
+        assertEquals(text(R.string.purpose_start_now), notice(draft));
+        apply(draft);
+        assertEquals(List.of(true), wifiAdb.writes);
+        assertFalse(KeepADB.wasLastExplicitIntentOff(context));
+    }
+
+    @Test
+    public void excludingEverythingKeepsTheOffOfARunningKeepAlive() {
+        KeepADBTrustedNetwork.addBssid(context, KITCHEN, HOME);
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADB.recordExplicitIntent(context, false);
+        SetupDraft draft = SetupDraft.start(context, SetupGoal.REACHABLE);
+        new SetupPlan(context, draft).changes.forEach(change -> draft.excluded.add(change.id));
+        assertEquals(text(R.string.purpose_start_no) + " " + text(R.string.purpose_start_waits),
+                notice(draft));
+        apply(draft);
+        assertHeldOff();
+    }
+
+    /** The protection this purpose proposes can end the running session in this very Wi-Fi. */
+    @Test
+    public void thePreviewSaysWhenApplyingSwitchesWifiAdbOff() {
+        wifiAdb.setEnabledByUser(true);
+        SetupDraft draft = reachable(false);
+        assertEquals(text(R.string.purpose_start_stops, text(R.string.overview_reason_untrusted)),
+                notice(draft));
+        for (String needed : List.of("untrusted_shutdown", "keep_alive")) {
+            draft.excluded.add(needed);
+            assertEquals(needed, text(R.string.purpose_start_running), notice(draft));
+            draft.excluded.clear();
+        }
+        assertEquals(text(R.string.purpose_start_running), notice(reachable(true)));
+
+        KeepADBPreferences.setKeepAliveEnabled(context, true);
+        KeepADBUntrustedShutdown.onManualToggleApplied(context, true);
+        assertEquals("a session switched on by hand here is exempt",
+                text(R.string.purpose_start_running), notice(draft));
+        KeepADBUntrustedShutdown.onManualToggleApplied(context, false);
+        KeepADBPreferences.setKeepAliveEnabled(context, false);
+
+        apply(draft);
+        assertEquals(List.of(false), wifiAdb.writes);
+        assertEquals(List.of(text(R.string.home_state_off),
+                        text(R.string.purpose_done_no_start, text(R.string.overview_reason_untrusted)),
+                        text(R.string.purpose_start_later)),
+                new SetupPlan(context, draft).observed(false));
+    }
+
+    private void assertHeldOff() {
+        assertTrue(KeepADBPreferences.isKeepAliveEnabled(context));
+        assertTrue(KeepADB.wasLastExplicitIntentOff(context));
+        assertFalse("the service would switch it on", KeepADBService.shouldRun(context));
+        assertNull("nor was it asked to", shadowOf(context).getNextStartedService());
+        assertTrue(wifiAdb.writes.isEmpty());
     }
 
     // ---- Permissions (E-2) -----------------------------------------------------------------------------------
