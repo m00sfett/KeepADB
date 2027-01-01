@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Synchronisatie uit · laatst gemeld: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · registratie ingetrokken: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Webhook-configuratie verbergen op het startscherm</string>
+    <string name="home_webhook_show_setup">Webhook-configuratie tonen op het startscherm</string>
+</resources>

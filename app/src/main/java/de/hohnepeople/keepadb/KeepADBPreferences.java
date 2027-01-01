@@ -66,6 +66,19 @@ final class KeepADBPreferences {
         prefs(context).edit().remove(KEY_HOME_SHORTCUTS).apply();
     }
 
+    private static final String KEY_HOME_WEBHOOK_SETUP_DISMISSED = "home_webhook_setup_dismissed";
+
+    static boolean isHomeWebhookSetupDismissed(Context context) {
+        return prefs(context).getBoolean(KEY_HOME_WEBHOOK_SETUP_DISMISSED, false);
+    }
+
+    static void setHomeWebhookSetupDismissed(Context context, boolean dismissed) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (dismissed) editor.putBoolean(KEY_HOME_WEBHOOK_SETUP_DISMISSED, true);
+        else editor.remove(KEY_HOME_WEBHOOK_SETUP_DISMISSED);
+        editor.apply();
+    }
+
     /** #1467: the answers of a setup that was not applied yet ({@link SetupDraft}), or null. */
     static final String KEY_SETUP_DRAFT = "setup_draft";
     /** #1467: the purpose whose shortcuts Home offers once ({@link SetupShortcutOffer}), or null. */

@@ -104,7 +104,7 @@ public class MainActivityHomeTest {
         int last = -1;
         for (int id : new int[] {R.id.warning_network, R.id.toggle, R.id.status, R.id.endpoint_row,
                 R.id.home_network_row, R.id.keep_alive_toggle, R.id.keep_alive_subtext,
-                R.id.home_shortcuts, R.id.connect_help, R.id.home_diagnostics}) {
+                R.id.home_webhook, R.id.home_shortcuts, R.id.connect_help, R.id.home_diagnostics}) {
             View view = home.findViewById(id);
             assertNotNull(app.getResources().getResourceEntryName(id), view);
             assertTrue(app.getResources().getResourceEntryName(id), view.isShown());
@@ -119,12 +119,12 @@ public class MainActivityHomeTest {
     }
 
     @Test
-    public void everyLayoutVariantHasTheWholeHomeScreenAndNoWebhook() {
+    public void everyLayoutVariantHasTheWholeHomeScreenAndWebhookSetup() {
         for (String size : new String[] {"w360dp-h800dp", "sw600dp-w600dp-h800dp", "w700dp-h400dp",
                 "sw600dp-w900dp-h700dp", "w900dp-h400dp", "sw840dp-w1000dp-h900dp"}) {
             RuntimeEnvironment.setQualifiers("+" + size);
             MainActivity home = open();
-            for (int id : new int[] {R.id.home_network_row, R.id.home_shortcuts, R.id.connect_help,
+            for (int id : new int[] {R.id.home_network_row, R.id.home_webhook, R.id.home_shortcuts, R.id.connect_help,
                     R.id.home_diagnostics}) {
                 assertTrue(size, home.findViewById(id).isShown());
             }
@@ -223,7 +223,7 @@ public class MainActivityHomeTest {
         MainActivity home = open();
         assertState(home, "Wifi-ADB is on", R.color.ui_green, null);
         TextView endpoint = home.findViewById(R.id.endpoint);
-        assertEquals("Port 40123 @ " + HOST, endpoint.getText().toString());
+        assertEquals(HOST + ":" + PORT, endpoint.getText().toString());
         assertEquals(View.TEXT_DIRECTION_LTR, endpoint.getTextDirection());
         assertEquals(18f, endpoint.getTextSize(), 0f);
         assertEquals("Copy adb connect command", clickLabel(home.findViewById(R.id.endpoint_row)));
@@ -309,7 +309,7 @@ public class MainActivityHomeTest {
 
         row.performClick();
         assertEquals("the first tap only shows", "", clip());
-        assertEquals("Port 40123 @ " + HOST, text(home, R.id.endpoint));
+        assertEquals(HOST + ":" + PORT, text(home, R.id.endpoint));
         assertTrue(text(home, R.id.home_network_row).contains(SSID));
         assertEquals("Copy adb connect command", clickLabel(row));
 
@@ -364,10 +364,10 @@ public class MainActivityHomeTest {
         assertNotNull(ShadowAlertDialog.getLatestAlertDialog());
     }
 
-    // ---- The webhook left Home (O-3, H-7) ----
+    // ---- The webhook returns to Home as its own row ----
 
     @Test
-    public void aConfiguredWebhookIsReachedThroughSettingsOrItsShortcut() {
+    public void aConfiguredWebhookOpensSettingsFromItsOwnRow() {
         KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/register/test");
         KeepADBPreferences.setRegisterWebhookEnabled(app, true);
         shortcuts("webhook");
@@ -375,7 +375,11 @@ public class MainActivityHomeTest {
         assertNull(home.findViewById(R.id.webhook_status_panel));
         List<View> tiles = new ArrayList<>();
         buttons(home.findViewById(R.id.home_shortcuts), tiles);
-        tiles.get(0).performClick();
+        assertEquals(1, tiles.size());
+        assertEquals(app.getString(R.string.home_shortcuts_add),
+                ((TextView) tiles.get(0)).getText().toString());
+        assertTrue(home.findViewById(R.id.home_webhook).isShown());
+        home.findViewById(R.id.home_webhook_open).performClick();
         Intent opened = shadowOf(home).getNextStartedActivity();
         SettingsActivity settings = Robolectric.buildActivity(SettingsActivity.class, opened).setup().get();
         assertTrue(settings.findViewById(R.id.webhook_url_copy).isShown());

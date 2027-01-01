@@ -6,8 +6,7 @@ import java.text.DateFormat;
 import java.util.Date;
 
 /**
- * The words for the webhook's state, shared by the home status panel and the Settings section
- * header (#1034), so both say the same thing.
+ * The words for the webhook's state, shared by Home and Settings.
  */
 final class KeepADBWebhookStatusText {
     private KeepADBWebhookStatusText() {
@@ -47,7 +46,11 @@ final class KeepADBWebhookStatusText {
 
     /** When the endpoint was last reported: a date and time, "failed" or "never". */
     static String lastReported(Context context, int dateStyle, int timeStyle) {
-        String reportStatus = WebhookReportPrefs.getWebhookLastReportStatus(context);
+        return lastReported(context, WebhookReportPrefs.getWebhookLastReportStatus(context),
+                dateStyle, timeStyle);
+    }
+
+    private static String lastReported(Context context, String reportStatus, int dateStyle, int timeStyle) {
         if (WebhookReportPrefs.WEBHOOK_STATUS_FAILED.equals(reportStatus)) {
             return context.getString(R.string.webhook_status_failed);
         }
@@ -58,6 +61,18 @@ final class KeepADBWebhookStatusText {
         return DateFormat.getDateTimeInstance(dateStyle, timeStyle,
                 context.getResources().getConfiguration().getLocales().get(0))
                 .format(new Date(lastReportedAt));
+    }
+
+    /** Home exposes the sync state and the last outcome without delivery details. */
+    static String homeStatus(Context context, boolean enabled) {
+        String reportStatus = WebhookReportPrefs.getWebhookLastReportStatus(context);
+        String last = lastReported(context, reportStatus, DateFormat.SHORT, DateFormat.SHORT);
+        if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(reportStatus)) {
+            return context.getString(R.string.home_webhook_withdrawn, context.getString(
+                    enabled ? R.string.onboarding_value_on : R.string.onboarding_value_off), last);
+        }
+        return context.getString(enabled ? R.string.settings_webhook_header_status_on
+                : R.string.home_webhook_status_off, last);
     }
 
     /**

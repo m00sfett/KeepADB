@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Синхронізацію вимкнено · останнє повідомлення: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · реєстрацію скасовано: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Приховати налаштування Webhook на головному екрані</string>
+    <string name="home_webhook_show_setup">Показати налаштування Webhook на головному екрані</string>
+</resources>

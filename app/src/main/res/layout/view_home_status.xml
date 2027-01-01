@@ -14,9 +14,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="sans-serif"
+        android:drawableStart="@drawable/ic_wifi"
+        android:drawablePadding="8dp"
         android:text="@string/toggle_label"
-        android:textColor="@color/text_yellow"
+        android:textColor="@color/ui_ink"
         android:textDirection="locale"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -24,6 +26,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_home_inset"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
         android:orientation="vertical">
 
         <!-- One polite live region around state and reason: a change of either is announced as one
@@ -87,7 +92,7 @@
             tools:text="Decide…"
             tools:visibility="visible" />
 
-        <!-- The endpoint: "Port <port> @ <ip>", the row of the adb connect command (#951). -->
+        <!-- Compact address in the same order as the adb connect command (#951). -->
         <LinearLayout
             android:id="@+id/endpoint_row"
             android:layout_width="match_parent"

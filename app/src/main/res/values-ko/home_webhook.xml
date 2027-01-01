@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">동기화 꺼짐 · 마지막 보고: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · 등록 취소: %2$s</string>
+    <string name="home_webhook_dismiss_setup">홈 화면에서 Webhook 설정 숨기기</string>
+    <string name="home_webhook_show_setup">홈 화면에서 Webhook 설정 표시하기</string>
+</resources>

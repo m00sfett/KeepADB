@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">ہم وقت سازی آف · آخری اطلاع: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · رجسٹریشن منسوخ: %2$s</string>
+    <string name="home_webhook_dismiss_setup">ہوم اسکرین پر Webhook سیٹ اپ چھپائیں</string>
+    <string name="home_webhook_show_setup">ہوم اسکرین پر Webhook سیٹ اپ دکھائیں</string>
+</resources>

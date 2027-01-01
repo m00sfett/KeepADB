@@ -3,17 +3,22 @@
     <!-- #1464 design tokens, dark look. values-notnight holds the light one. The dark values are the
          default so a device that reports neither look keeps the one the app always had. Every text
          and icon pair is checked for 4.5:1 in both looks by KeepADBThemeContrastTest. -->
-    <color name="ui_base">#141210</color> <!-- screen background -->
-    <color name="ui_panel">#231F1C</color> <!-- groups, search field, dialogs -->
-    <color name="ui_soft">#332D27</color> <!-- expanded help, code, switch track when off -->
-    <color name="ui_line">#423C36</color> <!-- dividers, decorative only -->
-    <color name="ui_ink">#FCF8F2</color> <!-- text and focus rings -->
-    <color name="ui_mut">#C2B9AE</color> <!-- secondary text, neutral icons, outline when off -->
-    <color name="ui_acc">#FFD21F</color> <!-- tappable text, selection, outlines, action icons -->
-    <color name="ui_btn">#FFD21F</color> <!-- primary buttons and switches that are on -->
+    <color name="ui_base">#181A1F</color> <!-- screen background -->
+    <color name="ui_panel">#24272E</color> <!-- groups, search field, dialogs -->
+    <color name="ui_soft">#363941</color> <!-- expanded help, code, switch track when off -->
+    <color name="ui_well">#14161A</color>
+    <color name="ui_panel_top">#363941</color>
+    <color name="ui_panel_bottom">#24272E</color>
+    <color name="ui_inset_edge">#0A0C0F</color>
+    <color name="ui_thumb">#FFF8E5</color>
+    <color name="ui_line">#484C55</color> <!-- dividers, decorative only -->
+    <color name="ui_ink">#FAF9F5</color> <!-- text and focus rings -->
+    <color name="ui_mut">#BFC3CD</color> <!-- secondary text, neutral icons, outline when off -->
+    <color name="ui_acc">#FFCF55</color> <!-- tappable text, selection, outlines, action icons -->
+    <color name="ui_btn">#FFCF55</color> <!-- primary buttons and switches that are on -->
     <color name="ui_on">#302300</color> <!-- content on ui_btn -->
     <color name="ui_tint">#433822</color> <!-- selected row -->
-    <color name="ui_green">#99D69C</color> <!-- confirmed good state -->
+    <color name="ui_green">#8DE1B6</color> <!-- confirmed good state -->
     <color name="ui_warn">#FFD0C9</color> <!-- text of warnings and destructive actions -->
     <color name="ui_bad">#522420</color> <!-- surface of warnings -->
     <color name="ui_highlight">#33FFD21F</color> <!-- touch feedback -->

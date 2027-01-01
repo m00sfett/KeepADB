@@ -114,6 +114,14 @@ public class KeepADBUpgradeFrom118Test {
         assertEquals("inventoried keys without test data", Collections.emptySet(), unseen);
     }
 
+    @Test
+    public void updatingFrom118DefaultsToShowingTheWebhookSetupHint() {
+        device.install(FILLED, true);
+        device.startAfterUpdate();
+        assertFalse(KeepADBPreferences.isHomeWebhookSetupDismissed(app));
+        assertFalse(device.stored().containsKey("keepadb_prefs/home_webhook_setup_dismissed"));
+    }
+
     /** Negative control: the comparison names each key that is lost, changed or added. */
     @Test
     public void theComparisonNoticesEverySingleKey() {

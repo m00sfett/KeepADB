@@ -21,7 +21,7 @@ enum SetupGoal {
     LOCAL_APP(R.string.purpose_goal_local_title, R.string.purpose_goal_local_body,
             false, Session.MANUAL, true,
             HomeShortcut.APP_GUIDE, HomeShortcut.TIMER, HomeShortcut.PROTECTION),
-    /** Its first shortcut is the chosen integration, see {@link #shortcuts}. */
+    /** The app integration adds its own shortcut, see {@link #shortcuts}. */
     AUTOMATE(R.string.purpose_goal_automate_title, R.string.purpose_goal_automate_body,
             false, Session.NONE, false,
             HomeShortcut.DIAGNOSTICS, HomeShortcut.PROTECTION);
@@ -67,7 +67,8 @@ enum SetupGoal {
     /** The shortcuts of the purpose itself, without regard to a pending pairing (E-1). */
     List<HomeShortcut> shortcuts(Integration integration) {
         if (this != AUTOMATE) return shortcuts;
-        return List.of(integration == Integration.SERVER ? HomeShortcut.WEBHOOK
-                : HomeShortcut.AUTOMATION, shortcuts.get(0), shortcuts.get(1));
+        // For a server integration, the webhook already has its own Home row.
+        if (integration == Integration.SERVER) return shortcuts;
+        return List.of(HomeShortcut.AUTOMATION, shortcuts.get(0), shortcuts.get(1));
     }
 }

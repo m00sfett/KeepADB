@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private HomeEndpointSection endpointSection;
     private HomeKeepAliveSection keepAlive;
     private HomeNetworkRow networkRow;
+    private HomeWebhookSection webhook;
     private HomeShortcutsSection shortcuts;
     private HomeSetupSection setup;
     private HomeMoreSection more;
@@ -111,6 +112,7 @@ public class MainActivity extends Activity {
         });
         endpointSection = new HomeEndpointSection(this, this::refresh);
         networkRow = new HomeNetworkRow(this);
+        webhook = new HomeWebhookSection(this, this::refresh);
         shortcuts = new HomeShortcutsSection(this, findViewById(R.id.home_shortcuts), this::refresh);
         setup = new HomeSetupSection(this, findViewById(R.id.home_setup), this::refresh);
         more = new HomeMoreSection(this, shortcuts::showConnectHelp);
@@ -221,6 +223,7 @@ public class MainActivity extends Activity {
             }
         };
         KeepADBEndpointCoordinator.setEndpointListener(endpointListener);
+        webhook.resume();
         // #870: a webhook alert that could not be posted (no notification permission yet) is shown
         // once the app is back in front, e.g. after the permission was granted.
         KeepADBWebhookAlert.onAppResumed(this);
@@ -297,6 +300,7 @@ public class MainActivity extends Activity {
         KeepADBTimer.clearStateListener(refreshListener);
         KeepADBFixedPort.clearListener(fixedPortListener);
         timerSection.pause();
+        webhook.pause();
         // #538: the endpoint callbacks and an in-flight transport snapshot no longer draw.
         endpointSection.pause();
         KeepADBEndpointCoordinator.clearEndpointListener(endpointListener);

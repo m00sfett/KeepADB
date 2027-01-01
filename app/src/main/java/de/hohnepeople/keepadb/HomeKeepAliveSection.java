@@ -42,7 +42,7 @@ final class HomeKeepAliveSection {
     private void renderSubtext() {
         String value = KeepADBSettingsValues.keepAliveValue(activity);
         boolean force = KeepADBForceMode.isActive(activity);
-        String text = force ? value : value + "\n" + activity.getString(
+        String text = force ? value : value + " · " + activity.getString(
                 R.string.networks_level, KeepADBForceNotice.levelLabel(activity));
         if (!android.text.TextUtils.equals(subtext.getText(), text)) subtext.setText(text);
         // #801: the line that names the level leads to where the level is shown (UX concept 5.3,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Naka-off ang pag-sync · huling iniulat: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · binawi ang pagpaparehistro: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Itago ang pag-setup ng Webhook sa pangunahing screen</string>
+    <string name="home_webhook_show_setup">Ipakita ang pag-setup ng Webhook sa pangunahing screen</string>
+</resources>

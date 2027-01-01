@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Synchronisation désactivée · dernier signalement : %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · inscription annulée : %2$s</string>
+    <string name="home_webhook_dismiss_setup">Masquer la configuration du Webhook sur l’écran d’accueil</string>
+    <string name="home_webhook_show_setup">Afficher la configuration du Webhook sur l’écran d’accueil</string>
+</resources>

@@ -78,7 +78,7 @@ public class KeepADBSettingsCatalogTest {
         TOPICS.put("profiles", List.of("configure", "tile", "fixed_port"));
         TOPICS.put("automation", List.of("access", "token", "new_token", "guide"));
         TOPICS.put("webhook", List.of("switch", "url", "copy_url", "copy_endpoint", "periodic",
-                "history", "vpn_battery", "vpn_settings"));
+                "home_setup", "history", "vpn_battery", "vpn_settings"));
         TOPICS.put("home", List.of("shortcuts", "setup_assistant"));
         TOPICS.put("notifications", List.of("persistent", "permission"));
         TOPICS.put("privacy", List.of("app", "notifications", "lockscreen", "widgets"));
@@ -692,6 +692,7 @@ public class KeepADBSettingsCatalogTest {
         SETTING_KEYS.put("register_webhook_url", "webhook.url");
         SETTING_KEYS.put("register_webhook_periodic_enabled", "webhook.periodic");
         SETTING_KEYS.put("register_webhook_periodic_interval", "webhook.periodic");
+        SETTING_KEYS.put("home_webhook_setup_dismissed", "webhook.home_setup");
         SETTING_KEYS.put("hide_notification_enabled", "notifications.persistent");
         SETTING_KEYS.put("privacy_mode_enabled", "privacy.app");
         SETTING_KEYS.put("notification_privacy_enabled", "privacy.notifications");

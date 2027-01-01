@@ -45,6 +45,20 @@
             android:orientation="vertical">
             <include layout="@layout/view_webhook_form" />
 
+            <Switch
+                android:id="@+id/settings_webhook_show_home_setup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/ui_row"
+                android:minHeight="48dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:saveEnabled="false"
+                android:text="@string/home_webhook_show_setup"
+                android:textColor="@color/ui_ink"
+                android:textSize="16sp" />
+
             <!-- #892: the local report history; Settings only, not the assistant. -->
             <LinearLayout
                 android:id="@+id/settings_webhook_history"

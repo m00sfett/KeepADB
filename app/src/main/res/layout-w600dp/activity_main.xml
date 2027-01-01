@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/ui_base"
-        android:elevation="4dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -31,7 +31,7 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-condensed"
             android:text="@string/title_keepadb"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/ui_ink"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -94,6 +94,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_panel"
+                    android:elevation="2dp"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -135,6 +136,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <include layout="@layout/view_home_webhook" />
                 <include layout="@layout/view_home_more" />
             </LinearLayout>
         </LinearLayout>

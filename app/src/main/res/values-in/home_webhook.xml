@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Sinkronisasi nonaktif · terakhir dilaporkan: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · pendaftaran dibatalkan: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Sembunyikan penyiapan Webhook di layar beranda</string>
+    <string name="home_webhook_show_setup">Tampilkan penyiapan Webhook di layar beranda</string>
+</resources>

@@ -128,14 +128,14 @@ public class HomeShortcutsTest {
     @Test
     public void zeroToThreeAreKeptInOrderAndAFourthIsRejected() {
         store("");
-        assertTrue(HomeShortcuts.add(app, HomeShortcut.WEBHOOK));
-        assertEquals(List.of("webhook"), selected());
+        assertTrue(HomeShortcuts.add(app, HomeShortcut.AUTOMATION));
+        assertEquals(List.of("automation"), selected());
         assertTrue(HomeShortcuts.add(app, HomeShortcut.TIMER));
         assertFalse("already there", HomeShortcuts.add(app, HomeShortcut.TIMER));
         assertTrue(HomeShortcuts.add(app, HomeShortcut.DIAGNOSTICS));
         assertFalse("a fourth", HomeShortcuts.add(app, HomeShortcut.PROTECTION));
-        assertEquals(List.of("webhook", "timer", "diagnostics"), selected());
-        assertEquals("webhook,timer,diagnostics", prefs().getString("home_shortcuts", null));
+        assertEquals(List.of("automation", "timer", "diagnostics"), selected());
+        assertEquals("automation,timer,diagnostics", prefs().getString("home_shortcuts", null));
     }
 
     @Test
@@ -152,8 +152,8 @@ public class HomeShortcutsTest {
 
     @Test
     public void unknownAndRepeatedIdsAreSkippedAndTheRestIsCapped() {
-        store("gone,, timer,webhook,webhook,,TIMER,diagnostics,protection,pair_pc");
-        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
+        store("gone,, timer,webhook,webhook,,TIMER,diagnostics,diagnostics,protection,pair_pc");
+        assertEquals(List.of("timer", "diagnostics", "protection"), selected());
         store(",,;%00");
         assertEquals(List.of(), selected());
     }
@@ -186,7 +186,7 @@ public class HomeShortcutsTest {
 
     @Test
     public void everyShortcutHasItsOwnIdNameAndIcon() {
-        assertEquals(List.of("timer", "protection", "pair_pc", "diagnostics", "webhook",
+        assertEquals(List.of("timer", "protection", "pair_pc", "diagnostics",
                 "app_guide", "automation", "copy_command"), HomeShortcuts.offered(app).stream().map(s -> s.id)
                 .collect(Collectors.toList()));
         HomeShortcut[] all = HomeShortcut.values();
@@ -196,60 +196,30 @@ public class HomeShortcutsTest {
     }
 
     @Test
-    public void webhookRequiresAValidUrlAndDisappearsWhenItIsRemoved() {
+    public void theDedicatedWebhookRowKeepsTheLegacyShortcutOutOfTheEditorAndTiles() {
         store("timer,webhook,diagnostics");
-        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
         showSection();
-        assertEquals("Webhook", tile(1).getText().toString());
-        SettingsActivity screen = openEditor();
-        HomeShortcutsEditor editor = new HomeShortcutsEditor(screen);
-        editor.refresh();
-        prefs().edit().remove("register_webhook_url").commit();
-        section.refresh();
         assertEquals(2, all(container, Button.class).size());
         assertEquals("Diagnostics", tile(1).getText().toString());
-        assertEquals(List.of("timer", "diagnostics"), selected());
-        assertFalse(HomeShortcuts.offered(app).contains(HomeShortcut.WEBHOOK));
-        assertEquals("timer,webhook,diagnostics", KeepADBPreferences.getHomeShortcuts(app));
-        editor.refresh();
-        assertNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
-        prefs().edit().putString("register_webhook_url", "invalid").commit();
-        assertFalse(HomeShortcuts.offered(app).contains(HomeShortcut.WEBHOOK));
-        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
-        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
-        editor.refresh();
-        assertNotNull(screen.findViewById(R.id.settings_home_shortcuts).findViewWithTag("shortcut:webhook"));
-    }
-
-    @Test
-    public void hiddenWebhookSurvivesEditsWhenThereIsRoom() {
-        store("timer,webhook,diagnostics");
-        prefs().edit().remove("register_webhook_url").commit();
-        HomeShortcuts.move(app, HomeShortcut.DIAGNOSTICS, -1);
-        assertEquals("diagnostics,webhook,timer", prefs().getString("home_shortcuts", null));
-        HomeShortcuts.remove(app, HomeShortcut.TIMER);
-        assertTrue(HomeShortcuts.add(app, HomeShortcut.PROTECTION));
-        prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
-        assertEquals(List.of("diagnostics", "webhook", "protection"), selected());
-        assertFalse(HomeShortcuts.add(app, HomeShortcut.WEBHOOK));
-        assertFalse(HomeShortcuts.add(app, HomeShortcut.TIMER));
-    }
-
-    @Test
-    public void restoringTheUrlNeverDisplacesThreeExplicitlyChosenShortcuts() {
-        store("timer,webhook,diagnostics");
-        prefs().edit().remove("register_webhook_url").commit();
         SettingsActivity screen = openEditor();
+        View list = screen.findViewById(R.id.settings_home_shortcuts);
+        assertNull(list.findViewWithTag("shortcut:webhook"));
+
+        prefs().edit().remove("register_webhook_url").commit();
+        section.refresh();
+        screen.refresh();
+        assertEquals(List.of("timer", "diagnostics"), selected());
+        assertNull(list.findViewWithTag("shortcut:webhook"));
+        assertEquals("timer,webhook,diagnostics", KeepADBPreferences.getHomeShortcuts(app));
+
         tap(screen, "shortcut:protection");
         assertEquals(List.of("timer", "diagnostics", "protection"), selected());
+        assertEquals("timer,diagnostics,protection", KeepADBPreferences.getHomeShortcuts(app));
 
         prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
         screen.refresh();
         assertEquals(List.of("timer", "diagnostics", "protection"), selected());
-        assertFalse(control(screen, "shortcut:webhook").isEnabled());
-        tap(screen, "shortcut:diagnostics");
-        tap(screen, "shortcut:webhook");
-        assertEquals(List.of("timer", "protection", "webhook"), selected());
+        assertNull(list.findViewWithTag("shortcut:webhook"));
     }
 
     @Test
@@ -258,7 +228,8 @@ public class HomeShortcutsTest {
         prefs().edit().remove("register_webhook_url").commit();
         HomeShortcuts.store(app, List.of(HomeShortcut.TIMER, HomeShortcut.DIAGNOSTICS));
         prefs().edit().putString("register_webhook_url", "https://example.com/hook").commit();
-        assertEquals(List.of("timer", "webhook", "diagnostics"), selected());
+        assertEquals(List.of("timer", "diagnostics"), selected());
+        assertEquals("timer,webhook,diagnostics", KeepADBPreferences.getHomeShortcuts(app));
     }
 
     // The tiles on Home
@@ -371,8 +342,8 @@ public class HomeShortcutsTest {
         assertEquals("Add action", tile(0).getText().toString());
         store("webhook,timer");
         section.refresh();
-        assertEquals("Webhook", tile(0).getText().toString());
-        assertEquals(2, all(container, Button.class).size());
+        assertEquals("Timer · 15 min", tile(0).getText().toString());
+        assertEquals(1, all(container, Button.class).size());
     }
 
     // H-5: the timer
@@ -494,14 +465,12 @@ public class HomeShortcutsTest {
     // The other actions
 
     @Test
-    public void protectionDiagnosticsAndWebhookOpenTheirPages() {
+    public void protectionAndDiagnosticsOpenTheirPages() {
         only("protection").performClick();
         assertEquals(ProtectionActivity.class.getName(), shadowOf(activity).getNextStartedActivity()
                 .getComponent().getClassName());
         only("diagnostics").performClick();
         assertEquals("diagnostics", startedDestination());
-        only("webhook").performClick();
-        assertEquals("webhook", startedDestination());
     }
 
     @Test
@@ -671,16 +640,16 @@ public class HomeShortcutsTest {
     public void theEditorListsTheChosenOnesFirstAndBlocksAFourth() {
         SettingsActivity screen = openEditor();
         assertEquals(List.of("+1. Timer", "+2. Protection", "+3. Pair a PC", "-Diagnostics",
-                "-Webhook", "-App instructions", "-Automation", "-Copy command"), names(screen));
-        assertFalse(control(screen, "shortcut:webhook").isEnabled());
+                "-App instructions", "-Automation", "-Copy command"), names(screen));
+        assertFalse(control(screen, "shortcut:automation").isEnabled());
         TextView hint = screen.findViewById(R.id.settings_home_shortcuts_hint);
         assertEquals(app.getString(R.string.home_shortcuts_full), hint.getText().toString());
 
         tap(screen, "shortcut:protection");
         assertEquals(List.of("timer", "pair_pc"), selected());
         assertEquals(app.getString(R.string.home_shortcuts_hint), hint.getText().toString());
-        tap(screen, "shortcut:webhook");
-        assertEquals(List.of("timer", "pair_pc", "webhook"), selected());
+        tap(screen, "shortcut:automation");
+        assertEquals(List.of("timer", "pair_pc", "automation"), selected());
         assertFalse(control(screen, "shortcut:protection").isEnabled());
     }
 
@@ -720,7 +689,7 @@ public class HomeShortcutsTest {
         List<View> controls = new ArrayList<>(all(list, View.class));
         controls.removeIf(view -> !view.hasOnClickListeners());
         controls.add(screen.findViewById(R.id.settings_home_shortcuts_restore));
-        assertEquals("eight switches, three pairs of arrows and restore", 15, controls.size());
+        assertEquals("seven switches, three pairs of arrows and restore", 14, controls.size());
         for (View view : controls) {
             assertTrue(view.getTag() + " " + view.getHeight(), view.getHeight() >= 48);
             assertTrue(view.getTag() + " " + view.getWidth(), view.getWidth() >= 48);
@@ -734,7 +703,7 @@ public class HomeShortcutsTest {
         SettingsActivity screen = openEditor();
         View row = control(screen, "shortcut:protection");
         View up = control(screen, "shortcut:protection:up");
-        assertEquals("full width", control(screen, "shortcut:webhook").getWidth(), row.getWidth());
+        assertEquals("full width", control(screen, "shortcut:automation").getWidth(), row.getWidth());
         int[] rowAt = new int[2];
         int[] upAt = new int[2];
         row.getLocationOnScreen(rowAt);

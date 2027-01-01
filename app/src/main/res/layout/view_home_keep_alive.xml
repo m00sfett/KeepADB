@@ -7,9 +7,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="sans-serif"
         android:text="@string/keep_alive_toggle"
-        android:textColor="@color/text_yellow"
+        android:textColor="@color/ui_ink"
         android:textDirection="locale"
         android:textSize="18sp"
         android:textStyle="bold" />

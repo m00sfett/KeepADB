@@ -23,19 +23,34 @@ public class KeepADBThemeContrastTest {
 
     @Test
     public void tokensHaveTheSpecifiedValues() {
-        assertToken(R.color.ui_base, "#141210", "#f3f0ed");
-        assertToken(R.color.ui_panel, "#231f1c", "#ffffff");
-        assertToken(R.color.ui_soft, "#332d27", "#eae5df");
-        assertToken(R.color.ui_line, "#423c36", "#e4ddd6");
-        assertToken(R.color.ui_ink, "#fcf8f2", "#211b16");
-        assertToken(R.color.ui_mut, "#c2b9ae", "#635c54");
-        assertToken(R.color.ui_acc, "#ffd21f", "#765200");
-        assertToken(R.color.ui_btn, "#ffd21f", "#ffd21f");
+        assertToken(R.color.ui_base, "#181A1F", "#E1E5EB");
+        assertToken(R.color.ui_panel, "#24272E", "#FFFFFF");
+        assertToken(R.color.ui_soft, "#363941", "#E6EAF0");
+        assertToken(R.color.ui_line, "#484C55", "#C8CFD8");
+        assertToken(R.color.ui_ink, "#FAF9F5", "#202533");
+        assertToken(R.color.ui_mut, "#BFC3CD", "#505868");
+        assertToken(R.color.ui_acc, "#FFCF55", "#795000");
+        assertToken(R.color.ui_btn, "#FFCF55", "#FFCF55");
         assertToken(R.color.ui_on, "#302300", "#302300");
-        assertToken(R.color.ui_tint, "#433822", "#fff1bd");
-        assertToken(R.color.ui_green, "#99d69c", "#256338");
-        assertToken(R.color.ui_warn, "#ffd0c9", "#821c18");
-        assertToken(R.color.ui_bad, "#522420", "#ffe2dc");
+        assertToken(R.color.ui_tint, "#433822", "#FFF1BD");
+        assertToken(R.color.ui_green, "#8DE1B6", "#106542");
+        assertToken(R.color.ui_warn, "#FFD0C9", "#821C18");
+        assertToken(R.color.ui_bad, "#522420", "#FFE2DC");
+    }
+
+    @Test
+    public void softPanelsHaveNeutralGradientAndCompactCorners() {
+        for (Context look : new Context[]{dark, light}) {
+            android.graphics.drawable.GradientDrawable panel =
+                    (android.graphics.drawable.GradientDrawable) look.getDrawable(R.drawable.bg_panel);
+            float density = look.getResources().getDisplayMetrics().density;
+            assertEquals(11 * density, panel.getCornerRadius(), 0.51f);
+            int[] stops = panel.getColors();
+            assertTrue(stops != null && stops.length == 2);
+            assertTrue(Color.luminance(stops[0]) > Color.luminance(stops[1]));
+            assertEquals(look.getColor(R.color.ui_panel), stops[look == dark ? 1 : 0]);
+            assertEquals(look.getColor(R.color.ui_soft), stops[look == dark ? 0 : 1]);
+        }
     }
 
     private void assertToken(int color, String darkValue, String lightValue) {
@@ -48,7 +63,7 @@ public class KeepADBThemeContrastTest {
     public void textAndIconsReachFourPointFiveOnEverySurface() {
         for (Context look : new Context[]{dark, light}) {
             for (int surface : new int[]{R.color.ui_base, R.color.ui_panel, R.color.ui_soft,
-                    R.color.ui_tint, R.color.ui_bad}) {
+                    R.color.ui_tint, R.color.ui_bad, R.color.ui_well}) {
                 for (int text : new int[]{R.color.ui_ink, R.color.ui_mut, R.color.ui_acc,
                         R.color.ui_green, R.color.ui_warn}) {
                     assertContrast(look, text, surface, 4.5);

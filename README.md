@@ -251,7 +251,7 @@ Android Developer options if you no longer need it.
   needs the access token shown there and still respects the network protection. A Tasker/Locale
   plugin action sets this up without typing intents and returns the state as variables. See
   [docs/automation.md](docs/automation.md).
-- **Connect a computer:** tap the endpoint (for example “Port 5555 @ 192.168.0.5”) on the home screen to copy the
+- **Connect a computer:** tap the endpoint (for example “192.168.0.5:5555”) on the home screen to copy the
   `adb connect` command. The
   link “Connect a computer…” below it, and the last page of the setup for a computer, explain the one-time
   pairing Android requires for each new computer and open Android's developer options.
@@ -282,7 +282,7 @@ Wi-Fi names and addresses in the app, in notifications, and in widgets and the Q
 and keep KeepADB notifications off the lock screen; they do not change the endpoint sent
 by an enabled webhook. Notifications and widgets omit addresses entirely, port included. Inside
 the app the masks are partial: an IPv4 address keeps its first number and the port stays visible
-(for example “Port 41234 @ 192.*.*.*”), an IPv6 address keeps its first group (`fe80:***`), and a BSSID
+(for example “192.*.*.*:41234”), an IPv6 address keeps its first group (`fe80:***`), and a BSSID
 keeps its first and last pair (`AA:*:*:*:*:01`); Wi-Fi names are replaced by a placeholder, and
 every host name (DNS and Tailnet names, in endpoint rows, report history and the
 webhook address) is masked as `***`.
@@ -325,8 +325,11 @@ Webhook synchronization is off by default. After you configure it, KeepADB sends
 endpoint data to the URL you entered. The sender currently allows only Wifi-ADB events to be
 transmitted. `http://` is supported, but it is unencrypted. Use
 HTTP only for an endpoint you operate on a trusted LAN or VPN, and heed the warning in the app.
-The home screen shows the webhook status; while Webhook Sync is not set up or is off, it shows a
-short hint with a button that opens **Settings → Webhook & Endpoint Sync**.
+Below Keep-Alive, Home shows the webhook switch and the latest report status even when
+sync is off. Tap the text to open **Settings → Webhook**. The address stays off Home.
+If there is no valid address, you can start setup here or hide the prompt. Turn the prompt
+back on in **Settings → Webhook**. Saving an address always brings back the switch.
+The row replaces the Webhook shortcut, so all three shortcut slots are available for other actions.
 
 Under **Settings → Webhook & Endpoint Sync**, you can also turn on **Periodic refresh** (off by default, based on work by `@inaciopestana`): while Keep-Alive and Webhook Sync are active, KeepADB periodically re-sends the active endpoint (15 min, 30 min, 1 hour, 4 hours default on enable, 12 hours, or 24 hours) so external receivers with expiring entries stay updated. The hour-based intervals repeat one minute before the full hour (for example every 3 h 59 min for "4 hours"), so a refresh lands before an expiry window of the same length runs out.
 

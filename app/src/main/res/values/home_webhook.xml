@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Off · last reported: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · registration withdrawn: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Hide webhook setup on Home</string>
+    <string name="home_webhook_show_setup">Show webhook setup on Home</string>
+</resources>

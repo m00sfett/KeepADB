@@ -67,7 +67,9 @@ are retrospective issue-version records and were never published as separate rel
 
 - Home, Settings and the first setup screen adapt to the available width and text size. On large text, setup actions scroll with the page (#1468, #1452).
 
-- Home starts with warnings and the current Wifi-ADB session: state, address, network and Keep-Alive, then the shortcuts, PC pairing and diagnostics. Force mode and a start blocked by the network have their own state. The webhook details are in Settings only. A tap on a hidden address shows it and copies nothing; the next tap copies (#1443).
+- Light and dark themes use neutral surfaces with subtle shading and smaller corners. Home groups the session state and address in a recessed area. The primary address now follows the order of the copied connection command.
+- Below Keep-Alive, Home shows a webhook switch and the last report status even when sync is off. Tap the text for details. Hide the setup prompt until needed or restore it in Webhook settings. A configured webhook always appears.
+- Home starts with warnings and the current Wifi-ADB session: state, address, network and Keep-Alive, then the optional webhook row, shortcuts, PC pairing and diagnostics. Force mode and a start blocked by the network have their own state. The webhook details are in Settings only. A tap on a hidden address shows it and copies nothing; the next tap copies (#1443).
 - Home warnings are compact rows. Their explanation and “Hide” open from an info button, one at a time (#1466).
 - Sharing an idea under Settings → Help & feedback now opens a lightweight single-field dialog without a Markdown template or device details, separate from the guided problem report (#1358).
 - Reset App resets only KeepADB's settings by default. Returning the system permission, the battery optimization exemption and switching Wifi-ADB off are separate choices, and the dialog names what stays, including computer pairings. Ticking a permission while Wifi-ADB is off also ticks switching it off again. A notification link to the open settings page closes dialogs covering its target (#1469).
@@ -84,7 +86,7 @@ are retrospective issue-version records and were never published as separate rel
 - On Android TV, Back from the protection level returns through the Wi-Fi list to the original search results. Focused Wi-Fi groups keep their text and icons legible in both themes (#1492, #1493).
 - Settings search opens the shutdown rules for open and untrusted Wi-Fi without asking users to enable permanent Keep-Alive (#1494).
 - The language picker keeps its filter, text selection, scroll position and keyboard focus when the screen rotates or the window changes size (#1495).
-- Home and setup offer the webhook shortcut only when a valid URL is configured. Choosing a server during setup still leads to the webhook settings so users can enter the URL (#1496).
+- The webhook row replaces the shortcut. Its previous selection stays saved until three other actions occupy the slots. Choosing a server during setup still leads to the webhook settings so users can enter the URL (#1496).
 - On Android 17, Wifi-ADB stays off when the phone moves to an untrusted, blocked, unidentified or open (with its rule on) Wi-Fi while a recovery pulse is running, also in the moment of a handover in which Android has not reported the new Wi-Fi yet. Before, the pulse switched it back on there; the network protection turned it off again only afterwards, or not at all with “Turn off on untrusted Wi-Fi” off. Keep-Alive switches it on again on a trusted network (#1458).
 - An “on” without a timer that Android accepts but that leaves Wifi-ADB off no longer ends a running timer. An “on” that takes effect late still does (#1457).
 - The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wifi-ADB is still pending (#1461).

@@ -101,7 +101,7 @@ public class KeepADBEndpointCopyTest {
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         View row = activity.findViewById(R.id.endpoint_row);
-        assertEquals("Port 40123 @ 192.0.2.10",
+        assertEquals("192.0.2.10:40123",
                 ((TextView) activity.findViewById(R.id.endpoint)).getText().toString());
         assertTrue(row.isClickable());
         assertEquals(View.VISIBLE, activity.findViewById(R.id.endpoint_copy_icon).getVisibility());
@@ -123,10 +123,10 @@ public class KeepADBEndpointCopyTest {
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
         String shown = ((TextView) activity.findViewById(R.id.endpoint)).getText().toString();
-        assertEquals("Port 40123 @ 192.*.*.*", shown);
+        assertEquals("192.*.*.*:40123", shown);
         activity.findViewById(R.id.endpoint_row).performClick();
         assertNull("#1443: a hidden address is not copied", clipTextOrNull());
-        assertEquals("Port 40123 @ 192.0.2.10",
+        assertEquals("192.0.2.10:40123",
                 ((TextView) activity.findViewById(R.id.endpoint)).getText().toString());
         activity.findViewById(R.id.endpoint_row).performClick();
 
@@ -141,7 +141,7 @@ public class KeepADBEndpointCopyTest {
         endpointListener().onEndpoint("fe80::1", 40123);
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
 
-        assertEquals("Port 40123 @ [fe80::1]",
+        assertEquals("[fe80::1]:40123",
                 ((TextView) activity.findViewById(R.id.endpoint)).getText().toString());
         activity.findViewById(R.id.endpoint_row).performClick();
         assertEquals("adb connect [fe80::1]:40123", clip().getItemAt(0).getText().toString());

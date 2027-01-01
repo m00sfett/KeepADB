@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">同步已关闭 · 最后报告时间：%1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · 已取消注册：%2$s</string>
+    <string name="home_webhook_dismiss_setup">在主屏幕上隐藏 Webhook 设置</string>
+    <string name="home_webhook_show_setup">在主屏幕上显示 Webhook 设置</string>
+</resources>

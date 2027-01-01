@@ -2,8 +2,8 @@
 <resources>
     <dimen name="radius_small">4dp</dimen>
     <dimen name="radius_control">8dp</dimen>
-    <dimen name="radius_panel">16dp</dimen>
-    <dimen name="radius_large">16dp</dimen>
+    <dimen name="radius_panel">11dp</dimen>
+    <dimen name="radius_large">11dp</dimen>
     <!-- #1464: buttons with fully rounded ends, whatever their height. -->
     <dimen name="radius_pill">100dp</dimen>
     <!-- #838: max width for centered content on wide displays >= 840dp -->

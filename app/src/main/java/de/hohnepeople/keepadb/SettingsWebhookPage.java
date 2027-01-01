@@ -2,11 +2,13 @@ package de.hohnepeople.keepadb;
 
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.widget.Switch;
 import android.widget.TextView;
 
 /** #1441: the Webhook topic: the switch, the target, the periodic refresh and the history. */
 final class SettingsWebhookPage extends SettingsPage {
     private final KeepADBWebhookForm form;
+    private final Switch showHomeSetup;
     /** The saved URL and the last reported endpoint, each with its copy button. */
     private final HomeWebhookCard facts;
     /** #1034 review: a report finishing in the background updates what the page says about it. */
@@ -18,6 +20,9 @@ final class SettingsWebhookPage extends SettingsPage {
         form = new KeepADBWebhookForm(activity, activity::refresh,
                 activity.findViewById(R.id.settings_webhook_header_toggle), null);
         facts = new HomeWebhookCard(activity);
+        showHomeSetup = activity.findViewById(R.id.settings_webhook_show_home_setup);
+        showHomeSetup.setOnClickListener(v -> KeepADBPreferences.setHomeWebhookSetupDismissed(
+                activity, !showHomeSetup.isChecked()));
         activity.findViewById(R.id.settings_webhook_history).setOnClickListener(
                 v -> activity.startActivity(ReportHistoryActivity.intent(activity)));
     }
@@ -25,6 +30,7 @@ final class SettingsWebhookPage extends SettingsPage {
     @Override
     void refresh() {
         form.refreshVisual();
+        showHomeSetup.setChecked(!KeepADBPreferences.isHomeWebhookSetupDismissed(activity));
         refreshReport();
     }
 

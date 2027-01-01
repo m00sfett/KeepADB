@@ -12,14 +12,18 @@
         <selector>
             <item android:state_focused="true">
                 <shape>
-                    <solid android:color="@color/ui_soft" />
+                    <gradient android:angle="270"
+                        android:startColor="@color/ui_panel_top"
+                        android:endColor="@color/ui_panel_bottom" />
                     <stroke android:width="2dp" android:color="@color/ui_ink" />
                     <corners android:radius="@dimen/radius_control" />
                 </shape>
             </item>
             <item>
                 <shape>
-                    <solid android:color="@color/ui_soft" />
+                    <gradient android:angle="270"
+                        android:startColor="@color/ui_panel_top"
+                        android:endColor="@color/ui_panel_bottom" />
                     <corners android:radius="@dimen/radius_control" />
                 </shape>
             </item>
