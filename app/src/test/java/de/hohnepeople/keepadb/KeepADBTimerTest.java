@@ -1409,4 +1409,512 @@ public class KeepADBTimerTest {
         assertFalse(gateway.writes.contains(true));
         assertFalse(KeepADBPreferences.getLastDesiredOn(context));
     }
+
+    // ---- #1457: an accepted "on" that does not show ---------------------------------------------
+
+    /** A one-hour timer runs, Wifi-ADB reads off, and accepted writes change nothing for now. */
+    private String runningTimerWhoseNextOnDoesNotShow() {
+        KeepADBTimer.start(context, KeepADBTimer.Duration.HOUR_1, "test");
+        gateway.setEnabledByUser(false);
+        gateway.setWriteTakesEffect(false);
+        return prefs().getString(KeepADBTimer.KEY_STATE, null);
+    }
+
+    private static void passConfirmation() {
+        ShadowLooper.idleMainLooper(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    private void assertFailedOnKeepsTheTimer(String source) {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADB.setEnabled(context, true, source));
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+        passConfirmation();
+
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+        assertTrue(KeepADBTimer.isActive(context));
+        gateway.setWriteTakesEffect(true);
+        gateway.setEnabledByUser(true);
+        clock.advance(HOUR);
+        assertTrue("It still ends at its own deadline", KeepADBTimer.finishIfExpired(context));
+        drainToggles();
+        assertFalse(gateway.isEnabled(context));
+    }
+
+    @Test
+    public void aManualOnThatStaysOffKeepsTheTimer() {
+        assertFailedOnKeepsTheTimer(KeepADB.SOURCE_TILE);
+    }
+
+    @Test
+    public void anAutomationOnThatStaysOffKeepsTheTimer() {
+        assertFailedOnKeepsTheTimer(KeepADB.SOURCE_AUTOMATION);
+    }
+
+    /** The profile retires the timer in its own callback, not through the manual toggle. */
+    @Test
+    public void aProfileOnThatStaysOffKeepsTheTimer() {
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, "P1",
+                KeepADBProfiles.Choice.UNCHANGED, null, null, KeepADBProfiles.Choice.UNCHANGED));
+        String before = runningTimerWhoseNextOnDoesNotShow();
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+        passConfirmation();
+
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+    }
+
+    private void assertUnreadableOnEndsTheTimer(String source) {
+        runningTimerWhoseNextOnDoesNotShow();
+        gateway.setUnreadable(true);
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADB.setEnabled(context, true, source));
+
+        assertFalse("Unknown is no confirmed failure", prefs().contains(KeepADBTimer.KEY_STATE));
+    }
+
+    @Test
+    public void aManualOnWithAnUnreadableReadbackEndsTheTimer() {
+        assertUnreadableOnEndsTheTimer(KeepADB.SOURCE_WIDGET);
+    }
+
+    @Test
+    public void anAutomationOnWithAnUnreadableReadbackEndsTheTimer() {
+        assertUnreadableOnEndsTheTimer(KeepADB.SOURCE_AUTOMATION);
+    }
+
+    @Test
+    public void anOnThatTurnsUnreadableUntilItsConfirmationEndsTheTimer() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        assertTrue(KeepADBTimer.isActive(context));
+
+        gateway.setUnreadable(true);
+        passConfirmation();
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+    }
+
+    private void assertLateOnEndsTheTimer(String source) {
+        runningTimerWhoseNextOnDoesNotShow();
+
+        KeepADB.setEnabled(context, true, source);
+        assertTrue("Not decided yet", KeepADBTimer.isActive(context));
+        gateway.setEnabledByUser(true);
+        passConfirmation();
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        clock.advance(2 * HOUR);
+        KeepADBTimer.finishIfExpired(context);
+        drainToggles();
+        assertTrue("On without a limit", gateway.isEnabled(context));
+        assertTrue(notices.isEmpty());
+    }
+
+    @Test
+    public void aManualOnAppliedLateEndsTheTimer() {
+        assertLateOnEndsTheTimer(KeepADB.SOURCE_APP);
+    }
+
+    @Test
+    public void anAutomationOnAppliedLateEndsTheTimer() {
+        assertLateOnEndsTheTimer(KeepADB.SOURCE_AUTOMATION);
+    }
+
+    /** Keep-Alive's own attempt in between is no newer decision of the user. */
+    @Test
+    public void anAutomaticOnInBetweenDoesNotVoidTheLateOn() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        KeepADB.setEnabled(context, true, "keep_alive_check");
+        gateway.setEnabledByUser(true);
+        passConfirmation();
+
+        assertFalse(KeepADBTimer.isActive(context));
+    }
+
+    @Test
+    public void aTimerStartedWhileTheOnIsUnconfirmedSurvivesIt() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteTakesEffect(true);
+        KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test");
+        passConfirmation();
+
+        assertEquals(2 * HOUR, KeepADBTimer.status(context).remainingMs);
+    }
+
+    @Test
+    public void aTimerExtendedWhileTheOnIsUnconfirmedSurvivesIt() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        assertTrue(KeepADBTimer.extend(context, "test"));
+        gateway.setEnabledByUser(true);
+        passConfirmation();
+
+        assertEquals(2 * HOUR, KeepADBTimer.status(context).remainingMs);
+    }
+
+    @Test
+    public void aManualOffWhileTheOnIsUnconfirmedStaysOff() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteTakesEffect(true);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+        passConfirmation();
+
+        assertFalse(gateway.isEnabled(context));
+        assertFalse(KeepADBTimer.isActive(context));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** The second "on" shows at once: it ends the timer now, the first one's check changes nothing. */
+    @Test
+    public void aSecondOnThatShowsAtOnceEndsTheTimerWithoutWaiting() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteTakesEffect(true);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        assertFalse(KeepADBTimer.isActive(context));
+        KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test");
+        passConfirmation();
+        assertTrue(KeepADBTimer.isActive(context));
+    }
+
+    @Test
+    public void aDeadlineWhileTheOnIsUnconfirmedDoesNotSwitchTheLateOnOff() {
+        runningTimerWhoseNextOnDoesNotShow();
+        clock.advance(HOUR - 1_000L);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        clock.advance(2_000L);
+        assertFalse("Waits for the verdict", KeepADBTimer.finishIfExpired(context));
+        assertFalse("Meanwhile nothing is kept alive",
+                KeepADBPreferences.isKeepAliveEffective(context));
+        gateway.setWriteTakesEffect(true);
+        gateway.setEnabledByUser(true);
+        passConfirmation();
+        drainToggles();
+
+        assertTrue(gateway.isEnabled(context));
+        assertTrue(KeepADBPreferences.getLastDesiredOn(context));
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        assertTrue(notices.isEmpty());
+    }
+
+    @Test
+    public void aDeadlineWhileAFailedOnIsUnconfirmedIsPerformedAfterwards() {
+        runningTimerWhoseNextOnDoesNotShow();
+        clock.advance(HOUR - 1_000L);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        clock.advance(2_000L);
+        assertFalse(KeepADBTimer.finishIfExpired(context));
+        passConfirmation();
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+        assertEquals(1, notices.size());
+    }
+
+    // ---- #1457 review round 1 -------------------------------------------------------------------
+
+    private void assertLateOnStillEndsTheTimer() {
+        assertTrue("Not decided yet", prefs().contains(KeepADBTimer.KEY_STATE));
+        gateway.setEnabledByUser(true);
+        passConfirmation();
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        assertTrue(gateway.isEnabled(context));
+    }
+
+    private void assertARejectedOnDoesNotVoidTheLateOn(String source) {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteSuccess(false);
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED,
+                KeepADB.setEnabled(context, true, source));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    @Test
+    public void aRejectedManualOnDoesNotVoidTheLateOn() {
+        assertARejectedOnDoesNotVoidTheLateOn(KeepADB.SOURCE_TILE);
+    }
+
+    @Test
+    public void aRejectedAutomationOnDoesNotVoidTheLateOn() {
+        assertARejectedOnDoesNotVoidTheLateOn(KeepADB.SOURCE_AUTOMATION);
+    }
+
+    @Test
+    public void aRefusedOnDoesNotVoidTheLateOn() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteThrowsSecurityException(true);
+        assertEquals(KeepADB.ToggleResult.SECURITY_EXCEPTION,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    @Test
+    public void aGuardAbortedAutomationOnDoesNotVoidTheLateOn() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        assertEquals(KeepADB.ToggleResult.GUARD_ABORTED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_AUTOMATION, app -> false));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    /** #1000: "Allow" answers a question about the network, not about the limit. */
+    @Test
+    public void allowOnTheTrustPromptDoesNotVoidTheLateOn() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        assertEquals(KeepADB.ToggleResult.APPLIED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_NETWORK_TRUST_PROMPT));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    /** The failed start puts the old timer back, so the "on" still refers to it. */
+    @Test
+    public void aRejectedTimerStartDoesNotVoidTheLateOn() {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setWriteSuccess(false);
+        assertEquals(KeepADB.ToggleResult.WRITE_REJECTED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test"));
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    /** The same for a start that fails only after its debounce window. */
+    @Test
+    public void aDelayedRejectedTimerStartDoesNotVoidTheLateOn() {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        KeepADB.recordExplicitIntent(context, false);
+        gateway.setWriteSuccess(false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test"));
+        ShadowLooper.idleMainLooper(KeepADB.MANUAL_REENABLE_GAP_MS,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    @Test
+    public void aClockSetBackWhileTheOnIsUnconfirmedDoesNotSaveTheTimer() {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+        clock.advance(10 * MINUTE);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        clock.setWallClock(clock.wall - 5 * MINUTE);
+        assertFalse(KeepADBTimer.finishIfExpired(context));
+        assertFalse("The rebind rewrote the state",
+                before.equals(prefs().getString(KeepADBTimer.KEY_STATE, null)));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    @Test
+    public void anExtendedTimerThatEndsForSafetyWhileTheOnIsUnconfirmedIsFinished() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        assertTrue(KeepADBTimer.extend(context, "test"));
+
+        gateway.setWriteTakesEffect(true);
+        gateway.setEnabledByUser(true);
+        clock.bootCountReadable = false;
+        KeepADBTimer.finishIfExpired(context);
+        passConfirmation();
+        drainToggles();
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        assertFalse(gateway.isEnabled(context));
+        assertEquals(java.util.Collections.singletonList(KeepADBTimer.REASON_SAFETY), notices);
+    }
+
+    /** The check finds a newer timer, whose switch-on still waits, already ended. */
+    @Test
+    public void aLateOnThatMayNotRetireANewerTimerStillFinishesItsEnd() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(10_000L);
+        KeepADB.setSchedulerForTesting(scheduler);
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADBTimer.start(context, KeepADBTimer.Duration.HOURS_2, "test"));
+
+        gateway.setEnabledByUser(true);
+        clock.bootCountReadable = false;
+        // Runs the check before the start's write: both are due, in the order they were posted.
+        scheduler.advanceBy(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+    }
+
+    /** The check is over before the caller gets to its own timer handling. */
+    private void assertAVerdictBeforeTheSideEffectsKeepsTheTimer(Runnable switchOn) {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+        int[] confirmations = {0};
+        KeepADB.setSchedulerForTesting(new KeepADBFakeScheduler() {
+            @Override
+            public void postDelayed(Runnable runnable, long delayMs) {
+                if (delayMs == KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS) {
+                    confirmations[0]++;
+                    runnable.run();
+                } else {
+                    super.postDelayed(runnable, delayMs);
+                }
+            }
+        });
+
+        switchOn.run();
+
+        assertEquals(1, confirmations[0]);
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+    }
+
+    @Test
+    public void aManualOnDecidedBeforeItsSideEffectsKeepsTheTimer() {
+        assertAVerdictBeforeTheSideEffectsKeepsTheTimer(
+                () -> KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP));
+    }
+
+    @Test
+    public void aProfileOnDecidedBeforeItsSideEffectsKeepsTheTimer() {
+        saveProfileWithoutTimer();
+        assertAVerdictBeforeTheSideEffectsKeepsTheTimer(
+                () -> KeepADBProfiles.activate(context, 1));
+    }
+
+    @Test
+    public void aManualOffAfterTheDeadlineFinishesTheExpiryTheOnHeldBack() {
+        runningTimerWhoseNextOnDoesNotShow();
+        clock.advance(HOUR - 1_000L);
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        clock.advance(2_000L);
+        assertFalse(KeepADBTimer.finishIfExpired(context));
+
+        gateway.setWriteTakesEffect(true);
+        KeepADB.setEnabled(context, false, KeepADB.SOURCE_APP);
+
+        assertFalse(KeepADB.isManualOnUnconfirmed());
+        assertEquals("Ended by time, not by the off", 1, notices.size());
+        passConfirmation();
+        assertEquals(1, notices.size());
+        assertFalse(gateway.isEnabled(context));
+        assertFalse(KeepADBTimer.isShutdownPending(context));
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+        assertFalse(KeepADBPreferences.getLastDesiredOn(context));
+    }
+
+    /** "Timer off" decides about the limit itself; a later timer is none of the old check's business. */
+    @Test
+    public void removingTheLimitCancelsThePendingCheck() {
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+        assertTrue(KeepADB.isManualOnUnconfirmed());
+
+        assertTrue(KeepADBTimer.removeLimit(context, "test"));
+
+        assertFalse(KeepADB.isManualOnUnconfirmed());
+    }
+
+    private void saveProfileWithoutTimer() {
+        KeepADBProfiles.save(context, new KeepADBProfiles.Profile(1, "P1",
+                KeepADBProfiles.Choice.UNCHANGED, null, null, KeepADBProfiles.Choice.UNCHANGED));
+    }
+
+    @Test
+    public void aProfileOnAppliedLateEndsTheTimer() {
+        saveProfileWithoutTimer();
+        runningTimerWhoseNextOnDoesNotShow();
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    @Test
+    public void aProfileOnWithAnUnreadableReadbackEndsTheTimer() {
+        saveProfileWithoutTimer();
+        runningTimerWhoseNextOnDoesNotShow();
+        gateway.setUnreadable(true);
+
+        assertEquals(KeepADB.ToggleResult.APPLIED, KeepADBProfiles.activate(context, 1));
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+    }
+
+    /** An "on" inside the re-enable gap: written, and read back as off, only after the gap. */
+    private String debouncedOnThatDoesNotShow() {
+        String before = runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.recordExplicitIntent(context, false);
+        assertEquals(KeepADB.ToggleResult.SCHEDULED,
+                KeepADB.setEnabled(context, true, KeepADB.SOURCE_TILE));
+        int writes = gateway.writes.size();
+        ShadowLooper.idleMainLooper(KeepADB.MANUAL_REENABLE_GAP_MS,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(writes + 1, gateway.writes.size());
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+        return before;
+    }
+
+    @Test
+    public void aDebouncedOnThatStaysOffKeepsTheTimer() {
+        String before = debouncedOnThatDoesNotShow();
+
+        passConfirmation();
+
+        assertEquals(before, prefs().getString(KeepADBTimer.KEY_STATE, null));
+        assertFalse(KeepADB.isManualOnUnconfirmed());
+    }
+
+    @Test
+    public void aDebouncedOnAppliedLateEndsTheTimer() {
+        debouncedOnThatDoesNotShow();
+
+        assertLateOnStillEndsTheTimer();
+    }
+
+    /** A pulse only starts on a value seen on; its own off stage is no failed "on". */
+    @Test
+    public void aRecoveryPulseDuringTheCheckCountsAsOn() {
+        KeepADBFakeScheduler scheduler = new KeepADBFakeScheduler();
+        scheduler.setClockMs(10_000L);
+        KeepADB.setSchedulerForTesting(scheduler);
+        runningTimerWhoseNextOnDoesNotShow();
+        KeepADB.setEnabled(context, true, KeepADB.SOURCE_APP);
+
+        gateway.setEnabledByUser(true);
+        scheduler.setDeferAsync(true);
+        KeepADB.performRecoveryPulse(context);
+        assertTrue(KeepADB.isRecoveryPulseActive());
+        gateway.setEnabledByUser(false);
+        scheduler.advanceBy(KeepADBRecoveryBackoff.SUCCESS_CONFIRMATION_MS);
+
+        assertFalse(prefs().contains(KeepADBTimer.KEY_STATE));
+    }
 }

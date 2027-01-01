@@ -372,11 +372,8 @@ final class KeepADBProfiles {
     }
 
     private static void applyBundle(Context app, Profile profile, boolean deferServiceStop) {
-        if (profile.timer == null) {
-            // Held back until now (KeepADBManualToggle): "on" without a timer means no limit.
-            // Retired without its end: a due expiry must not switch this fresh "on" off again.
-            KeepADBTimer.retireAfterManualOn(app, KeepADB.SOURCE_PROFILE);
-        }
+        // "On" without a timer means no limit: KeepADBManualToggle#onManualOnApplied already retired
+        // a running one, or left it to the delayed check of an "on" that does not show yet (#1457).
         if (profile.keepAlive != Choice.UNCHANGED) {
             boolean on = profile.keepAlive == Choice.ON;
             if (KeepADBPreferences.isKeepAliveEnabled(app) != on) {

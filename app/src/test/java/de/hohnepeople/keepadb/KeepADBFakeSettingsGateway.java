@@ -14,6 +14,8 @@ final class KeepADBFakeSettingsGateway implements KeepADBSettingsGateway {
     private boolean enabled;
     private boolean writeSuccess = true;
     private boolean writeThrowsSecurityException;
+    private boolean writeTakesEffect = true;
+    private boolean unreadable;
     final List<Boolean> writes = new ArrayList<>();
 
     KeepADBFakeSettingsGateway(boolean initiallyEnabled) {
@@ -34,8 +36,19 @@ final class KeepADBFakeSettingsGateway implements KeepADBSettingsGateway {
         this.writeThrowsSecurityException = writeThrowsSecurityException;
     }
 
+    /** #1457: false accepts every write but leaves the value as it is. */
+    void setWriteTakesEffect(boolean writeTakesEffect) {
+        this.writeTakesEffect = writeTakesEffect;
+    }
+
+    /** Makes every read fail like an OEM read restriction (#580). */
+    void setUnreadable(boolean unreadable) {
+        this.unreadable = unreadable;
+    }
+
     @Override
     public boolean isEnabled(Context context) {
+        if (unreadable) throw new SecurityException("adb_wifi_enabled is not readable");
         return enabled;
     }
 
@@ -48,7 +61,7 @@ final class KeepADBFakeSettingsGateway implements KeepADBSettingsGateway {
         if (!writeSuccess) {
             return false;
         }
-        enabled = on;
+        if (writeTakesEffect) enabled = on;
         return true;
     }
 }

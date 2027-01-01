@@ -60,7 +60,7 @@ final class KeepADBManualToggle {
         // Review #1000 (maintainer decision): "Allow" on the trust prompt answers a question about
         // the network, not about the limit; a running timer keeps running.
         // #1068: a profile's "on" ends a running timer only once its write went through
-        // (KeepADBProfiles), so a rejected activation keeps the timer and its deadline.
+        // (onManualOnApplied), so a rejected activation keeps the timer and its deadline.
         if (!KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)
                 && !(on && KeepADB.SOURCE_PROFILE.equals(source))) {
             KeepADBTimer.onManualToggle(appContext, on, source);
@@ -73,21 +73,29 @@ final class KeepADBManualToggle {
     }
 
     /**
+     * Whether a manual "on" from {@code source} replaces a running timer. Review #1000 (maintainer
+     * decision): "Allow" on the trust prompt answers a question about the network, not about the
+     * limit; a running timer keeps running. {@link KeepADB#SOURCE_TIMER} is the timer's own start.
+     */
+    static boolean endsTimer(String source) {
+        return !KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)
+                && !KeepADB.SOURCE_TIMER.equals(source)
+                && !KeepADB.SOURCE_SELF_PAIRING.equals(source);
+    }
+
+    /**
      * #1176: side effects of a manual "on" once its write actually applied (outside {@link KeepADB}'s
      * monitor). Deferred until then so a failed permission/guard/write check never retires a
      * running timer or supersedes a self-pairing cleanup claim.
+     *
+     * @param timerDeferred #1457: the readback shows off, so the timer is left to {@link
+     *     KeepADBTimer#retireAfterLateOn}; decided with the write, never read again here
      */
-    static void onManualOnApplied(Context appContext, String source) {
+    static void onManualOnApplied(Context appContext, String source, boolean timerDeferred) {
         if (appContext == null || KeepADB.SOURCE_SELF_PAIRING.equals(source)) return;
         // #1027: any newer decision voids an owed restart "on", in every process.
         KeepADBRestart.onManualDecision(appContext);
-        // Review #1000 (maintainer decision): "Allow" on the trust prompt answers a question about
-        // the network, not about the limit; a running timer keeps running.
-        // #1068: a profile's "on" retires a running timer in KeepADBProfiles once its write went
-        // through, and SOURCE_TIMER is the timer's own start.
-        if (!KeepADB.SOURCE_NETWORK_TRUST_PROMPT.equals(source)
-                && !KeepADB.SOURCE_PROFILE.equals(source)
-                && !KeepADB.SOURCE_TIMER.equals(source)) {
+        if (endsTimer(source) && !timerDeferred) {
             KeepADBTimer.retireAfterManualOn(appContext, source);
         }
         // #1008: clear any pending shutdown/notice and cancel a posted expired notice.
