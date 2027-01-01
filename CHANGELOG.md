@@ -42,6 +42,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Added
 
+- Settings → Privacy uses fictional examples to show which details are visible in the app, in notifications, on the lock screen and in widgets and the Quick Settings tile (#1497).
 - KeepADB appears in the Android TV launcher. The remote can move focus through Home, setup and Settings, and Back returns from a Settings topic to the list. TV setup puts keeping the device available and automation first. Profile tiles, widget and lock screen options, and command copying are hidden on TV (#1451).
 - On wide screens, Settings shows the topic list beside the open page. Each side scrolls independently. Home and the first setup page also use two columns when the text fits. Larger text brings back one column and full-width Home shortcuts (#1468, #1452).
 - Help & feedback offers searchable troubleshooting examples for self-pairing, revoking access and closing a fixed port. Each can open an optional problem report with its context; diagnostics remain opt-in (#1360).
@@ -80,6 +81,9 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- On Android TV, Back from the protection level returns through the Wi-Fi list to the original search results. Focused Wi-Fi groups keep their text and icons legible in both themes (#1492, #1493).
+- Settings search opens the shutdown rules for open and untrusted Wi-Fi without asking users to enable permanent Keep-Alive (#1494).
+- Home and setup offer the webhook shortcut only when a valid URL is configured. Choosing a server during setup still leads to the webhook settings so users can enter the URL (#1496).
 - On Android 17, Wifi-ADB stays off when the phone moves to an untrusted, blocked, unidentified or open (with its rule on) Wi-Fi while a recovery pulse is running, also in the moment of a handover in which Android has not reported the new Wi-Fi yet. Before, the pulse switched it back on there; the network protection turned it off again only afterwards, or not at all with “Turn off on untrusted Wi-Fi” off. Keep-Alive switches it on again on a trusted network (#1458).
 - An “on” without a timer that Android accepts but that leaves Wifi-ADB off no longer ends a running timer. An “on” that takes effect late still does (#1457).
 - The widget refresh job no longer removes the waiting notification while a timer's switch-on of Wifi-ADB is still pending (#1461).
