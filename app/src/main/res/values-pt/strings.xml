@@ -1034,4 +1034,11 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
         <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d horas</item>
     </plurals>
+    <string name="troubleshooting_title">Resolução de problemas</string>
+    <string name="troubleshooting_pairing">Não foi possível encontrar a janela de emparelhamento ao emparelhar neste telefone</string>
+    <string name="troubleshooting_reset">Não foi possível revogar o acesso ao redefinir a aplicação</string>
+    <string name="troubleshooting_port">Não foi possível fechar a porta fixa</string>
+    <string name="report_context_self_pair">O emparelhamento neste telefone falhou.</string>
+    <string name="report_context_reset">Não foi possível revogar a permissão de acesso durante a redefinição da aplicação ou a operação foi cancelada.</string>
+    <string name="report_context_port">Não foi possível fechar a porta fixa.</string>
 </resources>

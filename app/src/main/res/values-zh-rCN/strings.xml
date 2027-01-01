@@ -1026,4 +1026,11 @@
     <plurals name="pairing_timeout_hours">
         <item quantity="other">%1$d 小时</item>
     </plurals>
+    <string name="troubleshooting_title">问题排查</string>
+    <string name="troubleshooting_pairing">在此手机上配对时找不到配对窗口</string>
+    <string name="troubleshooting_reset">重置应用时无法收回访问权限</string>
+    <string name="troubleshooting_port">无法关闭固定端口</string>
+    <string name="report_context_self_pair">在此手机上配对失败。</string>
+    <string name="report_context_reset">重置应用时无法收回访问权限，或操作已取消。</string>
+    <string name="report_context_port">无法关闭固定端口。</string>
 </resources>

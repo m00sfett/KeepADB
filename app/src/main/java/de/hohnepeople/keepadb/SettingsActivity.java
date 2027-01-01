@@ -134,6 +134,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
             pendingListScroll = savedInstanceState.getInt(STATE_LIST_SCROLL, -1);
             pendingSearchSelection = savedInstanceState.getIntArray(STATE_SEARCH_SELECTION);
         }
+        if (savedInstanceState == null) showContextReport(getIntent());
         useUp(getIntent());
     }
 
@@ -152,7 +153,13 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         // A link to the open page: its destination must not stay under a dialog of that page.
         SettingsPage open = pages.get(currentTopic);
         if (samePage && linked && open != null) open.uncover(intent);
+        showContextReport(intent);
         useUp(intent);
+    }
+
+    private void showContextReport(Intent intent) {
+        int hint = KeepADBContextReport.hint(intent.getStringExtra(KeepADBContextReport.EXTRA));
+        if (hint != 0) ((SettingsHelpPage) page("help")).showContextReport(hint);
     }
 
     /** A link is followed once. */

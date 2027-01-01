@@ -26,4 +26,7 @@
     <item name="protection_level_legacy_names" type="id" />
     <item name="protection_level_maximum" type="id" />
     <item name="protection_level_balanced" type="id" />
+    <item name="troubleshooting_pairing" type="id" />
+    <item name="troubleshooting_reset" type="id" />
+    <item name="troubleshooting_port" type="id" />
 </resources>

@@ -1014,4 +1014,11 @@
         <item quantity="one">%1$d ώρα</item>
         <item quantity="other">%1$d ώρες</item>
     </plurals>
+    <string name="troubleshooting_title">Αντιμετώπιση προβλημάτων</string>
+    <string name="troubleshooting_pairing">Δεν βρέθηκε παράθυρο σύζευξης κατά τη σύζευξη σε αυτό το τηλέφωνο</string>
+    <string name="troubleshooting_reset">Δεν ήταν δυνατή η ανάκληση της πρόσβασης κατά την επαναφορά της εφαρμογής</string>
+    <string name="troubleshooting_port">Δεν ήταν δυνατό το κλείσιμο της σταθερής θύρας</string>
+    <string name="report_context_self_pair">Η σύζευξη σε αυτό το τηλέφωνο απέτυχε.</string>
+    <string name="report_context_reset">Η ανάκληση της πρόσβασης κατά την επαναφορά της εφαρμογής απέτυχε ή ακυρώθηκε.</string>
+    <string name="report_context_port">Δεν ήταν δυνατό το κλείσιμο της σταθερής θύρας.</string>
 </resources>

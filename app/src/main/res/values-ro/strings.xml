@@ -1050,4 +1050,11 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
         <item quantity="few">%1$d ore</item>
         <item quantity="other">%1$d de ore</item>
     </plurals>
+    <string name="troubleshooting_title">Depanare</string>
+    <string name="troubleshooting_pairing">Fereastra de asociere nu este găsită la asocierea pe acest telefon</string>
+    <string name="troubleshooting_reset">Accesul nu a putut fi retras la resetarea aplicației</string>
+    <string name="troubleshooting_port">Portul fix nu a putut fi închis</string>
+    <string name="report_context_self_pair">Asocierea pe acest telefon a eșuat.</string>
+    <string name="report_context_reset">Accesul nu a putut fi retras la resetarea aplicației sau operația a fost anulată.</string>
+    <string name="report_context_port">Portul fix nu a putut fi închis.</string>
 </resources>

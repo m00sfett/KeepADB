@@ -1032,4 +1032,11 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
         <item quantity="one">%1$d heure</item>
         <item quantity="other">%1$d heures</item>
     </plurals>
+    <string name="troubleshooting_title">Dépannage</string>
+    <string name="troubleshooting_pairing">La fenêtre d’association est introuvable lors de l’association sur ce téléphone</string>
+    <string name="troubleshooting_reset">Impossible de retirer l’accès lors de la réinitialisation de l’application</string>
+    <string name="troubleshooting_port">Impossible de fermer le port fixe</string>
+    <string name="report_context_self_pair">L’association sur ce téléphone a échoué.</string>
+    <string name="report_context_reset">Le retrait de l’accès lors de la réinitialisation de l’application a échoué ou a été annulé.</string>
+    <string name="report_context_port">Impossible de fermer le port fixe.</string>
 </resources>

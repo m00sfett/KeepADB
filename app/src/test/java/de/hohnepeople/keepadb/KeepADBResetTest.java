@@ -1039,6 +1039,45 @@ public class KeepADBResetTest {
     }
 
     @Test
+    public void successfulPortOnlyResetWithRefusedDataDeletionDoesNotReportRevocation() {
+        openFixedPort(true);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        AlertDialog dialog = openDialog(open(null));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+        assertNull(asked);
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        Bundle saved = new Bundle();
+        activities.get(0).saveInstanceState(saved);
+        dialog = open(saved).getActiveResetAppDialog();
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+    }
+
+    @Test
+    public void rotatingDuringPortOnlyResetDoesNotReportRevocation() {
+        openFixedPort(true);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        AlertDialog dialog = openDialog(open(null));
+        click(dialog, AlertDialog.BUTTON_POSITIVE);
+        idle();
+        Bundle saved = new Bundle();
+        activities.get(0).saveInstanceState(saved);
+        activities.remove(0).pause().stop().destroy();
+        dialog = open(saved).getActiveResetAppDialog();
+        deliver(nextStart());
+        runWorker();
+        assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+        assertNull(asked);
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+    }
+
+    @Test
     public void theDefaultResetClosesTheFixedPortFirstWithoutAnyCommand() {
         openFixedPort(true);
         AlertDialog dialog = openDialog(open(null));
@@ -1066,7 +1105,8 @@ public class KeepADBResetTest {
     @Test
     public void aFixedPortThatCannotBeClosedLeavesTheDecisionToTheUser() {
         openFixedPort(false);
-        AlertDialog dialog = openDialog(open(null));
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
         click(dialog, AlertDialog.BUTTON_POSITIVE);
         deliver(nextStart());
         runWorker();
@@ -1074,6 +1114,13 @@ public class KeepADBResetTest {
         assertTrue(text(dialog).contains(
                 context.getString(R.string.fixed_port_teardown_failed_text, 5678)));
         assertTrue(text(dialog).contains(context.getString(R.string.reset_port_open)));
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        Intent reportIntent = shadowOf(activity)
+                .getNextStartedActivity();
+        assertEquals(KeepADBContextReport.PORT,
+                reportIntent.getStringExtra(KeepADBContextReport.EXTRA));
         assertEquals(context.getString(R.string.reset_action_app_only), positive(dialog));
 
         click(dialog, AlertDialog.BUTTON_POSITIVE);
@@ -1487,6 +1534,49 @@ public class KeepADBResetTest {
         assertEquals(0, cleared);
     }
 
+    @Test
+    public void dataOnlyFailureDoesNotOfferRevocationReport() {
+        storeKey();
+        AlertDialog dialog = openDialog(open(null));
+        script = takesBackEverything(null);
+        KeepADBReset.setClearForTesting(ctx -> false);
+        startService(EnumSet.of(RevokeItem.SYSTEM_PERMISSION), false);
+        runWorker();
+        assertEquals(Phase.FAILED, KeepADBResetService.status().phase);
+        assertTrue(KeepADBResetService.status().left.isEmpty());
+        assertTrue(text(dialog).contains(context.getString(R.string.reset_data_kept)));
+        assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        for (int retry = 0; retry < 2; retry++) {
+            click(dialog, AlertDialog.BUTTON_POSITIVE);
+            idle();
+            assertTrue(dialog.isShowing());
+            assertEquals(Phase.IDLE, KeepADBResetService.status().phase);
+            assertNull(dialog.getWindow().getDecorView().findViewWithTag("context_report"));
+        }
+    }
+
+    @Test
+    public void twoReportTapsStartOnlyOneSettingsAndReturnAllowsAnother() {
+        SettingsActivity activity = open(null);
+        AlertDialog dialog = openDialog(activity);
+        KeepADBResetService.publishForTesting(new KeepADBResetService.Status(Phase.FAILED, false,
+                SelfPairSession.Failure.KEY_REFUSED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
+        idle();
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        report.performClick();
+        Intent launched = shadowOf(activity).getNextStartedActivity();
+        assertNotNull(launched);
+        assertEquals(0, launched.getFlags() & (Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));
+        assertNull(shadowOf(activity).getNextStartedActivity());
+        activities.get(0).pause().resume();
+        assertTrue(dialog.isShowing());
+        report.performClick();
+        assertNotNull(shadowOf(activity).getNextStartedActivity());
+    }
+
     /** #1294: a cancelled run left something behind, the user picks "App data only". */
     @Test
     public void aRefusedDeletionAfterACancelKeepsTheDialogOpen() {
@@ -1621,6 +1711,7 @@ public class KeepADBResetTest {
                 SelfPairSession.Failure.PAIRING_FAILED, EnumSet.of(RevokeItem.SYSTEM_PERMISSION)));
         idle();
         String shown = text(dialog);
+        assertTrue(shown.contains(context.getString(R.string.settings_issue_report_button)));
         assertTrue(shown.contains(context.getString(R.string.reset_nothing_deleted)));
         assertTrue(shown.contains(context.getString(R.string.reset_computer_fallback)));
         assertTrue(shown.contains("adb shell pm revoke --user 0 " + context.getPackageName()
@@ -1646,6 +1737,7 @@ public class KeepADBResetTest {
 
         assertTrue(dialog.isShowing());
         String afterCancel = text(dialog);
+        assertTrue(afterCancel.contains(context.getString(R.string.settings_issue_report_button)));
         assertTrue(afterCancel.contains(context.getString(R.string.reset_computer_fallback)));
         assertTrue(afterCancel.contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));
@@ -1660,6 +1752,12 @@ public class KeepADBResetTest {
         assertTrue(afterRotate.contains("adb shell pm revoke --user 0 " + context.getPackageName()
                 + " android.permission.WRITE_SECURE_SETTINGS"));
         assertTrue(afterRotate.contains(context.getString(R.string.reset_webusb_hint)));
+        View report = dialog.getWindow().getDecorView().findViewWithTag("context_report");
+        assertNotNull(report);
+        report.performClick();
+        Intent intent = shadowOf(activities.get(1).get()).getNextStartedActivity();
+        assertEquals(KeepADBContextReport.RESET,
+                intent.getStringExtra(KeepADBContextReport.EXTRA));
     }
 
     /** #1325: a refused revocation is traceable, does not skip the others and never stops the clearing. */

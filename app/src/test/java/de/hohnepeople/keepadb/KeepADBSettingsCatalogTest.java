@@ -85,7 +85,8 @@ public class KeepADBSettingsCatalogTest {
         TOPICS.put("appearance", List.of("theme", "language", "keep_display_on"));
         TOPICS.put("diagnostics", List.of("export", "muted_warnings", "backup_export",
                 "backup_import", "reset"));
-        TOPICS.put("help", List.of("report_problem", "feedback", "about"));
+        TOPICS.put("help", List.of("troubleshoot_pairing", "troubleshoot_reset",
+                "troubleshoot_port", "report_problem", "feedback", "about"));
     }
 
     private Application app;

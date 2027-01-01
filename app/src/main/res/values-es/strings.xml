@@ -1034,4 +1034,11 @@ Puedes terminarlo en cualquier momento desde la pantalla de inicio o la notifica
         <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d horas</item>
     </plurals>
+    <string name="troubleshooting_title">Solución de problemas</string>
+    <string name="troubleshooting_pairing">No se encuentra la ventana de vinculación al vincular este teléfono</string>
+    <string name="troubleshooting_reset">No se pudo retirar el acceso al restablecer la aplicación</string>
+    <string name="troubleshooting_port">No se pudo cerrar el puerto fijo</string>
+    <string name="report_context_self_pair">No se pudo vincular este teléfono.</string>
+    <string name="report_context_reset">No se pudo retirar el acceso durante el restablecimiento de la aplicación o se canceló la operación.</string>
+    <string name="report_context_port">No se pudo cerrar el puerto fijo.</string>
 </resources>

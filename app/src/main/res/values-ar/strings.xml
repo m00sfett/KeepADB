@@ -1046,4 +1046,11 @@
         <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d ساعة</item>
     </plurals>
+    <string name="troubleshooting_title">استكشاف الأخطاء وإصلاحها</string>
+    <string name="troubleshooting_pairing">لم يتم العثور على نافذة الإقران عند الإقران على هذا الهاتف</string>
+    <string name="troubleshooting_reset">تعذّر سحب الوصول عند إعادة ضبط التطبيق</string>
+    <string name="troubleshooting_port">تعذّر إغلاق المنفذ الثابت</string>
+    <string name="report_context_self_pair">فشل الاقتران على هذا الهاتف.</string>
+    <string name="report_context_reset">تعذّر سحب الوصول أثناء إعادة ضبط التطبيق أو أُلغيت العملية.</string>
+    <string name="report_context_port">تعذّر إغلاق المنفذ الثابت.</string>
 </resources>

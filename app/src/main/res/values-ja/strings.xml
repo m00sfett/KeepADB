@@ -1026,4 +1026,11 @@
     <plurals name="pairing_timeout_hours">
         <item quantity="other">%1$d 時間</item>
     </plurals>
+    <string name="troubleshooting_title">トラブルシューティング</string>
+    <string name="troubleshooting_pairing">この端末上でペア設定するときにペア設定ウィンドウが見つからない</string>
+    <string name="troubleshooting_reset">アプリのリセット時にアクセス権を取り消せませんでした</string>
+    <string name="troubleshooting_port">固定ポートを閉じられませんでした</string>
+    <string name="report_context_self_pair">この端末上でのペア設定に失敗しました。</string>
+    <string name="report_context_reset">アプリのリセット時にアクセス権を取り消せなかったか、操作がキャンセルされました。</string>
+    <string name="report_context_port">固定ポートを閉じられませんでした。</string>
 </resources>

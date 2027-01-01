@@ -1010,4 +1010,11 @@
         <item quantity="one">%1$d ساعت</item>
         <item quantity="other">%1$d ساعت</item>
     </plurals>
+    <string name="troubleshooting_title">عیب‌یابی</string>
+    <string name="troubleshooting_pairing">هنگام جفت‌سازی روی این گوشی، پنجره جفت‌سازی پیدا نمی‌شود</string>
+    <string name="troubleshooting_reset">هنگام بازنشانی برنامه، دسترسی پس گرفته نشد</string>
+    <string name="troubleshooting_port">بستن پورت ثابت ممکن نشد</string>
+    <string name="report_context_self_pair">جفت‌سازی روی این گوشی ناموفق بود.</string>
+    <string name="report_context_reset">پس گرفتن دسترسی هنگام بازنشانی برنامه ناموفق بود یا عملیات لغو شد.</string>
+    <string name="report_context_port">بستن پورت ثابت ممکن نشد.</string>
 </resources>

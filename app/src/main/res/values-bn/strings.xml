@@ -1010,4 +1010,11 @@
         <item quantity="one">%1$d ঘণ্টা</item>
         <item quantity="other">%1$d ঘণ্টা</item>
     </plurals>
+    <string name="troubleshooting_title">সমস্যা সমাধান</string>
+    <string name="troubleshooting_pairing">এই ফোনে পেয়ার করার সময় পেয়ারিং উইন্ডো পাওয়া যায়নি</string>
+    <string name="troubleshooting_reset">অ্যাপ রিসেটের সময় অনুমতি ফিরিয়ে নেওয়া যায়নি</string>
+    <string name="troubleshooting_port">স্থির পোর্ট বন্ধ করা যায়নি</string>
+    <string name="report_context_self_pair">এই ফোনে পেয়ার করা ব্যর্থ হয়েছে।</string>
+    <string name="report_context_reset">অ্যাপ রিসেটের সময় অনুমতি ফিরিয়ে নেওয়া যায়নি বা প্রক্রিয়াটি বাতিল হয়েছে।</string>
+    <string name="report_context_port">স্থির পোর্ট বন্ধ করা যায়নি।</string>
 </resources>
