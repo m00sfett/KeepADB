@@ -24,7 +24,8 @@ import java.util.Set;
 
 /**
  * The "Reset App" dialog of the Settings page. #1268: besides the app's data it offers to take back
- * what Android keeps after a reset, as far as it is active. The user ticks what goes; the work is
+ * what Android keeps after a reset, as far as it is active. #1469: nothing of that is preselected,
+ * resetting the settings only is the default. The user ticks what goes; the work is
  * done by {@link KeepADBResetService}, whose state this dialog follows. Deleting only the app's
  * data stays possible in every state, and nothing is deleted without a tap that says so.
  */
@@ -76,13 +77,7 @@ final class KeepADBResetDialog {
 
     void show() {
         if (dialog != null) return;
-        if (ticked == null) {
-            ticked = KeepADBReset.revocable(activity);
-            // Off again if it was off before: a reset may have to switch it on for the commands.
-            if (Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
-                ticked.add(RevokeItem.WIFI_ADB_OFF);
-            }
-        }
+        if (ticked == null) ticked = EnumSet.noneOf(RevokeItem.class);
         int side = KeepADBUiKit.dp(activity, 24);
         content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -220,6 +215,7 @@ final class KeepADBResetDialog {
             content.addView(OnboardingActionSteps.body(activity, activity.getString(
                     R.string.fixed_port_teardown_failed_text, KeepADBFixedPort.activePort(activity))));
             body(R.string.reset_port_open);
+            stays(content, offered);
             buttons(R.string.reset_action_app_only, this::resetAppData, false);
             return;
         }
@@ -232,6 +228,7 @@ final class KeepADBResetDialog {
             body(R.string.settings_reset_app_dialog_message);
         }
         if (offered.isEmpty() && !on) {
+            stays(content, offered);
             buttons(R.string.settings_reset_app_confirm, this::plainReset, false);
             return;
         }
@@ -257,6 +254,9 @@ final class KeepADBResetDialog {
         boolean pending = offered.contains(RevokeItem.WIFI_ADB_OFF)
                 && KeepADBSelfPairCleanup.resetOffPending(activity);
         if (pending) chosen.add(RevokeItem.WIFI_ADB_OFF);
+        Set<RevokeItem> kept = EnumSet.copyOf(offered);
+        kept.removeAll(chosen);
+        stays(plan, kept);
         CheckBox off = content.findViewWithTag(RevokeItem.WIFI_ADB_OFF);
         // A pending cleanup is not a permanent selection for a later pairing attempt.
         off.setEnabled(false);
@@ -368,7 +368,7 @@ final class KeepADBResetDialog {
         });
         Button data = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
         data.setVisibility(appOnly ? View.VISIBLE : View.GONE);
-        data.setOnClickListener(v -> resetAppData());
+        data.setOnClickListener(appOnly ? v -> resetAppData() : null);
     }
 
     private void checkBox(RevokeItem item, Runnable onChanged) {
@@ -376,16 +376,30 @@ final class KeepADBResetDialog {
         box.setText(label(item));
         box.setTag(item);
         box.setSaveEnabled(false);
-        box.setTextColor(activity.getColor(R.color.night_text));
+        box.setTextColor(activity.getColor(R.color.ui_ink));
         box.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         box.setMinHeight(KeepADBUiKit.dp(activity, 48));
         box.setChecked(ticked.contains(item));
         box.setOnCheckedChangeListener((view, checked) -> {
             if (!view.isEnabled()) return; // Rendering mandatory cleanup.
+            boolean hadAccess = ticked.contains(RevokeItem.SYSTEM_PERMISSION)
+                    || ticked.contains(RevokeItem.BATTERY);
             if (checked) {
                 ticked.add(item);
             } else {
                 ticked.remove(item);
+            }
+            boolean hasAccess = ticked.contains(RevokeItem.SYSTEM_PERMISSION)
+                    || ticked.contains(RevokeItem.BATTERY);
+            // Off before: a run may need Wifi-ADB switched on, so it goes off again afterwards.
+            // Only the first and last access item move it: the user's own choice stays.
+            if (item != RevokeItem.WIFI_ADB_OFF
+                    && Boolean.FALSE.equals(KeepADB.isEnabledOrNull(activity, "reset"))) {
+                if (!hadAccess && hasAccess) {
+                    ticked.add(RevokeItem.WIFI_ADB_OFF);
+                } else if (hadAccess && !hasAccess) {
+                    ticked.remove(RevokeItem.WIFI_ADB_OFF);
+                }
             }
             onChanged.run();
         });
@@ -402,6 +416,18 @@ final class KeepADBResetDialog {
             default:
                 return R.string.reset_item_wifi_adb_off;
         }
+    }
+
+    /** #1469: what the reset leaves, named before the user confirms. */
+    private void stays(LinearLayout container, Set<RevokeItem> kept) {
+        StringBuilder text = new StringBuilder(activity.getString(R.string.reset_stays_title));
+        for (RevokeItem item : kept) {
+            if (item != RevokeItem.WIFI_ADB_OFF) {
+                text.append("\n• ").append(activity.getString(label(item)));
+            }
+        }
+        text.append("\n• ").append(activity.getString(R.string.reset_stays_pairings));
+        container.addView(OnboardingActionSteps.body(activity, text.toString()));
     }
 
     /** After a failure: nothing was deleted, and what is still active. */
@@ -463,7 +489,7 @@ final class KeepADBResetDialog {
             text.append("adb shell settings put global adb_wifi_enabled 0");
         }
         TextView view = OnboardingActionSteps.text(activity, text.toString(), 13,
-                R.color.text_yellow, 4);
+                R.color.ui_acc, 4);
         view.setTypeface(Typeface.MONOSPACE);
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
         view.setTextIsSelectable(true);
@@ -476,7 +502,7 @@ final class KeepADBResetDialog {
 
     private void statusLine(int textRes) {
         TextView state = OnboardingActionSteps.label(activity, activity.getString(textRes));
-        state.setTextColor(activity.getColor(R.color.text_yellow));
+        state.setTextColor(activity.getColor(R.color.ui_acc));
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         content.addView(state);
     }

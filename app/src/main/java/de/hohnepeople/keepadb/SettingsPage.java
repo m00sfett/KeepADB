@@ -1,5 +1,6 @@
 package de.hohnepeople.keepadb;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -66,6 +67,11 @@ abstract class SettingsPage {
      * hidden again, and no dialog of this page stays open over the next one.
      */
     void onLeft() {}
+
+    /** A link led to this page while it was open: closes what covers the linked control. */
+    void uncover(Intent link) {
+        onLeft();
+    }
 
     void onSettingsImported() {}
 

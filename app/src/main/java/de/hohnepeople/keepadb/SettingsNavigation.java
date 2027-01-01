@@ -238,6 +238,7 @@ final class SettingsNavigation {
 
     private void show() {
         Bundle place = current();
+        leftFrom = null;
         settled = false;
         String target = place.getString(TARGET);
         host.showPage(place.getString(TOPIC), target == null ? null : catalog.entry(target));

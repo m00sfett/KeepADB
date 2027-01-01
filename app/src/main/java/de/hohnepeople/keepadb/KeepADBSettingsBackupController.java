@@ -98,6 +98,7 @@ final class KeepADBSettingsBackupController {
         readGeneration++;
         pendingImport = null;
         if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+        activeDialog = null;
     }
 
     AlertDialog getActiveDialog() {
