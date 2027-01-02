@@ -418,6 +418,75 @@ public class MainActivityHomeTest {
         assertTrue(warnings + " warnings end at " + bottom + " dp", bottom <= 700);
     }
 
+    @Test
+    public void webhookChangesKeepShortcutPositionInEnglishAndRtl() {
+        for (String language : new String[] {"en", "ar"}) {
+            RuntimeEnvironment.setQualifiers(language.equals("ar") ? "+ar-rEG-ldrtl" : "+en-rUS-ldltr");
+            KeepADBPreferences.setAppLanguage(app, language);
+            KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/hook");
+            KeepADBPreferences.setRegisterWebhookEnabled(app, false);
+            KeepADBPreferences.prefs(app).edit().remove("register_webhook_last_status")
+                    .remove("register_webhook_last_endpoint").remove("register_webhook_last_success_at")
+                    .remove("register_webhook_last_url").commit();
+            MainActivity home = open();
+            if (language.equals("ar")) {
+                assertEquals(View.LAYOUT_DIRECTION_RTL,
+                        home.getResources().getConfiguration().getLayoutDirection());
+            }
+            View status = home.findViewById(R.id.home_webhook_status);
+            if (language.equals("ar")) ((TextView) status).setTextSize(28);
+            View below = home.findViewById(R.id.home_shortcuts);
+            int initial = bounds(home, below).top;
+            assertTrue(((TextView) status).getText().toString().contains(
+                    home.getString(R.string.webhook_status_never)));
+            KeepADBPreferences.setRegisterWebhookEnabled(app, true);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertEquals(home.getString(R.string.settings_webhook_header_status_on,
+                    home.getString(R.string.webhook_status_never)), ((TextView) status).getText().toString());
+            assertEquals(language, initial, bounds(home, below).top);
+            WebhookReportPrefs.setWebhookLastReportStatus(app, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertTrue(((TextView) status).getText().toString().contains(
+                    home.getString(R.string.webhook_status_failed)));
+            assertEquals(language, initial, bounds(home, below).top);
+            KeepADBPreferences.setRegisterWebhookEnabled(app, false);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertEquals(home.getString(R.string.home_webhook_status_off,
+                    home.getString(R.string.webhook_status_failed)), ((TextView) status).getText().toString());
+            assertEquals(language, initial, bounds(home, below).top);
+            for (long timestamp : new long[] {1735689660000L, 1798498680000L, 1804078740000L}) {
+                WebhookReportPrefs.setWebhookReportSnapshot(app, "https://example.com/hook",
+                        "192.0.2.2:1234", WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS, true);
+                KeepADBPreferences.prefs(app).edit().putLong("register_webhook_last_success_at", timestamp).commit();
+                RegisterStateNotifier.notifyChanged(app);
+                ShadowLooper.idleMainLooper();
+                TextView text = (TextView) status;
+                String expected = java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                        home.getResources().getConfiguration().getLocales().get(0))
+                        .format(new java.util.Date(timestamp));
+                assertTrue("actual status must show " + expected + ": " + text.getText(),
+                        text.getText().toString().contains(expected));
+                assertEquals(language, initial, bounds(home, below).top);
+                assertTrue(language, text.getLayout().getHeight() <= text.getHeight());
+            }
+            WebhookReportPrefs.recordWithdrawal(app, "https://example.com/hook");
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            String withdrawnAt = java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                    home.getResources().getConfiguration().getLocales().get(0))
+                    .format(new java.util.Date(WebhookReportPrefs.getWebhookLastReportedAt(app)));
+            assertEquals(home.getString(R.string.home_webhook_withdrawn,
+                    home.getString(R.string.onboarding_value_off), withdrawnAt),
+                    ((TextView) status).getText().toString());
+            assertEquals(language, initial, bounds(home, below).top);
+        }
+    }
+
     // ---- The network row (H-2) ----
 
     /** Some ROMs keep reporting the last SSID after Wi-Fi dropped. */
@@ -792,10 +861,12 @@ public class MainActivityHomeTest {
     }
 
     @Test
-    public void touchClosingPairingHelpLeavesNoKeyboardFrame() {
+    public void touchClosingFallbackPairingHelpLeavesNoKeyboardFrame() {
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
         onWithEndpoint();
+        HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
         View row = open().findViewById(R.id.connect_help);
+        assertTrue(row.isShown());
         assertTrue(row.isInTouchMode());
         row.performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
@@ -805,4 +876,61 @@ public class MainActivityHomeTest {
         assertTrue(row.isInTouchMode());
         assertFalse(row.hasFocus());
     }
+    @Test
+    public void touchClosingPairingShortcutHelpLeavesNoKeyboardFrame() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        onWithEndpoint();
+        MainActivity home = open();
+        View tile = home.findViewById(R.id.home_shortcuts).findViewWithTag(HomeShortcut.PAIR_PC);
+        assertNotNull(tile);
+        assertTrue(tile.isShown());
+        assertEquals(View.GONE, home.findViewById(R.id.connect_help).getVisibility());
+        tile.performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dialog.isShowing());
+        assertTrue(tile.isInTouchMode());
+        assertFalse(tile.hasFocus());
+    }
+
+    @Test
+    public void touchReturnFromKeepAliveProtectionLeavesNoKeyboardFrame() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        ActivityController<MainActivity> controller = start();
+        View target = controller.get().findViewById(R.id.keep_alive_subtext);
+        assertTrue(target.isShown());
+        target.performClick();
+        Intent intent = shadowOf(controller.get()).getNextStartedActivity();
+        assertNotNull(intent);
+        assertEquals(ProtectionActivity.class.getName(), intent.getComponent().getClassName());
+        assertTrue(intent.getBooleanExtra(ProtectionActivity.EXTRA_FOCUS_LEVEL, false));
+        controller.windowFocusChanged(false).pause().stop();
+        ActivityController<ProtectionActivity> protection = Robolectric.buildActivity(
+                ProtectionActivity.class, intent).setup();
+        protection.windowFocusChanged(false);
+        ShadowLooper.idleMainLooper();
+        protection.windowFocusChanged(true);
+        ShadowLooper.idleMainLooper();
+        ViewGroup options = protection.get().findViewById(R.id.protection_level_options);
+        KeepADBTrustedNetwork.ProtectionLevel stored = KeepADBTrustedNetwork.getProtectionLevel(protection.get());
+        int index = stored == KeepADBTrustedNetwork.ProtectionLevel.LEGACY_ALL_WIFI ? 0
+                : stored == KeepADBTrustedNetwork.ProtectionLevel.LEGACY_NAME_LIST ? 1
+                : stored == KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY ? 2 : 3;
+        assertTrue("posted review target receives focus", options.getChildAt(index).hasFocus());
+        protection.get().finish();
+        protection.pause().stop().destroy();
+        controller.restart().start().resume();
+        Object root = org.robolectric.util.ReflectionHelpers.callInstanceMethod(target, "getViewRootImpl");
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(root, "dispatchAppVisibility",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, true));
+        controller.windowFocusChanged(true);
+        ShadowLooper.idleMainLooper();
+        assertTrue(target.isInTouchMode());
+        assertFalse(target.hasFocus());
+        View focused = controller.get().getWindow().getDecorView().findFocus();
+        assertTrue("touch return must not focus another control", focused == null
+                || (focused instanceof ViewGroup && !focused.isClickable()));
+    }
+
 }

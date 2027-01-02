@@ -73,7 +73,11 @@ final class KeepADBWebhookStatusText {
         String last = WebhookReportPrefs.WEBHOOK_STATUS_FAILED.equals(report.status())
                 ? context.getString(R.string.webhook_status_failed)
                 : formatTime(context, report.time(), DateFormat.SHORT, DateFormat.SHORT);
-        if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(report.status())) {
+        return homeStatus(context, enabled, report.status(), last);
+    }
+
+    static String homeStatus(Context context, boolean enabled, String reportStatus, String last) {
+        if (WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED.equals(reportStatus)) {
             return context.getString(R.string.home_webhook_withdrawn, context.getString(
                     enabled ? R.string.onboarding_value_on : R.string.onboarding_value_off), last);
         }

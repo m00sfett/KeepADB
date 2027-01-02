@@ -26,13 +26,13 @@ final class HomeSpacing {
         vertical(well, roomy ? 16 : compact ? 4 : 14);
         margins(well, compact ? 0 : 6, compact ? 0 : 4);
         vertical(hook, roomy ? 10 : compact ? 4 : 6);
-        margins(hook, roomy ? 14 : compact ? 8 : 12, 0);
-        margins(shortcuts, roomy ? 16 : compact ? 8 : 14, 0);
+        margins(hook, roomy ? 14 : compact ? 4 : 12, 0);
+        margins(shortcuts, roomy ? 16 : compact ? 4 : 14, 0);
         if (shortcuts.getChildAt(0) instanceof LinearLayout line
                 && line.getOrientation() == LinearLayout.HORIZONTAL) {
             for (int i = 0; i < line.getChildCount(); i++) {
                 if (line.getChildAt(i) instanceof Button tile) {
-                    vertical(tile, roomy ? 18 : compact ? 8 : 14);
+                    vertical(tile, roomy ? 18 : compact ? 6 : 14);
                     int gap = KeepADBUiKit.dp(home, compact ? 4 : 8);
                     if (tile.getCompoundDrawablePadding() != gap) tile.setCompoundDrawablePadding(gap);
                 }

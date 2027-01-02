@@ -59,6 +59,45 @@ public class HomeWebhookTest {
     }
 
     @Test
+    public void configuredStatusReservesAtLeastTwoLines() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, URL);
+        open();
+        TextView status = (TextView) view(R.id.home_webhook_status);
+        status.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        assertTrue("configured status reserves at least two lines",
+                status.getMeasuredHeight() >= 2 * status.getLineHeight());
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void statusHeightStaysStableAcrossOutcomesAtDifferentWidthsAndTextSizes() {
+        KeepADBPreferences.setRegisterWebhookUrl(app, URL);
+        open();
+        TextView status = (TextView) view(R.id.home_webhook_status);
+        for (int width : new int[] {120, 200}) {
+            for (float size : new float[] {14, 28}) {
+                status.setTextSize(size);
+                int height = -1;
+                for (String text : new String[] {
+                        "Off · last reported: never", "On · last reported: failed",
+                        "On · last reported: 12/31/26, 11:59 PM",
+                        "Off · last reported: 1/1/27, 1:01 AM",
+                        KeepADBWebhookStatusText.homeStatus(home.get(), false,
+                                WebhookReportPrefs.WEBHOOK_STATUS_DEREGISTERED, "12/31/26, 11:59 PM")}) {
+                    status.setText(text);
+                    status.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    if (height < 0) height = status.getMeasuredHeight();
+                    assertEquals("width=" + width + " size=" + size + " text=" + text,
+                            height, status.getMeasuredHeight());
+                    assertTrue(status.getLayout().getHeight() <= status.getMeasuredHeight());
+                }
+            }
+        }
+    }
+
+    @Test
     public void configuredStatusShowsOffAndLastOutcomeWithoutAddresses() {
         KeepADBPreferences.setRegisterWebhookUrl(app, URL);
         KeepADBPreferences.setAppPrivacyEnabled(app, false);
