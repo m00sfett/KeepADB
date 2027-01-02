@@ -425,22 +425,48 @@ public class MainActivityHomeTest {
             KeepADBPreferences.setAppLanguage(app, language);
             KeepADBPreferences.setRegisterWebhookUrl(app, "https://example.com/hook");
             KeepADBPreferences.setRegisterWebhookEnabled(app, false);
+            KeepADBPreferences.prefs(app).edit().remove("register_webhook_last_status")
+                    .remove("register_webhook_last_endpoint").remove("register_webhook_last_success_at")
+                    .remove("register_webhook_last_url").commit();
             MainActivity home = open();
             if (language.equals("ar")) {
                 assertEquals(View.LAYOUT_DIRECTION_RTL,
                         home.getResources().getConfiguration().getLayoutDirection());
             }
             View status = home.findViewById(R.id.home_webhook_status);
+            if (language.equals("ar")) ((TextView) status).setTextSize(28);
             View below = home.findViewById(R.id.home_shortcuts);
             int initial = bounds(home, below).top;
+            assertTrue(((TextView) status).getText().toString().contains(
+                    home.getString(R.string.webhook_status_never)));
+            KeepADBPreferences.setRegisterWebhookEnabled(app, true);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertEquals(language, initial, bounds(home, below).top);
+            WebhookReportPrefs.setWebhookLastReportStatus(app, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertTrue(((TextView) status).getText().toString().contains(
+                    home.getString(R.string.webhook_status_failed)));
+            assertEquals(language, initial, bounds(home, below).top);
+            KeepADBPreferences.setRegisterWebhookEnabled(app, false);
+            RegisterStateNotifier.notifyChanged(app);
+            ShadowLooper.idleMainLooper();
+            assertEquals(language, initial, bounds(home, below).top);
             for (long timestamp : new long[] {1735689660000L, 1798498680000L, 1804078740000L}) {
                 WebhookReportPrefs.setWebhookReportSnapshot(app, "https://example.com/hook",
                         "192.0.2.2:1234", WebhookReportPrefs.WEBHOOK_STATUS_SUCCESS, true);
-                KeepADBPreferences.prefs(app).edit().putLong("register_webhook_last_reported", timestamp).commit();
+                KeepADBPreferences.prefs(app).edit().putLong("register_webhook_last_success_at", timestamp).commit();
                 RegisterStateNotifier.notifyChanged(app);
                 ShadowLooper.idleMainLooper();
-                assertEquals(language, initial, bounds(home, below).top);
                 TextView text = (TextView) status;
+                String expected = java.text.DateFormat.getDateTimeInstance(
+                        java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                        home.getResources().getConfiguration().getLocales().get(0))
+                        .format(new java.util.Date(timestamp));
+                assertTrue("actual status must show " + expected + ": " + text.getText(),
+                        text.getText().toString().contains(expected));
+                assertEquals(language, initial, bounds(home, below).top);
                 assertTrue(language, text.getLayout().getHeight() <= text.getHeight());
             }
             WebhookReportPrefs.recordWithdrawal(app, "https://example.com/hook");
@@ -872,6 +898,9 @@ public class MainActivityHomeTest {
         ShadowLooper.idleMainLooper();
         assertTrue(target.isInTouchMode());
         assertFalse(target.hasFocus());
+        View focused = controller.get().getWindow().getDecorView().findFocus();
+        assertTrue("touch return must not focus another control", focused == null
+                || focused instanceof ViewGroup);
     }
 
 }

@@ -1,6 +1,7 @@
 package de.hohnepeople.keepadb;
 
 import android.content.Context;
+import android.graphics.text.LineBreaker;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
@@ -20,7 +21,7 @@ public final class HomeWebhookStatusView extends TextView {
     public HomeWebhookStatusView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setMinLines(2);
-        setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
+        setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE);
         setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE);
     }
 
@@ -63,16 +64,13 @@ public final class HomeWebhookStatusView extends TextView {
                             .setTextDirection(getLayoutDirection() == LAYOUT_DIRECTION_RTL
                                     ? TextDirectionHeuristics.FIRSTSTRONG_RTL : TextDirectionHeuristics.FIRSTSTRONG_LTR)
                             .setIncludePad(getIncludeFontPadding())
+                            .setUseLineSpacingFromFallbacks(isFallbackLineSpacing())
                             .setLineSpacing(getLineSpacingExtra(), getLineSpacingMultiplier())
-                            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                            .setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
                             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE).build();
                     height = Math.max(height, layout.getHeight());
                 }
             }
-        }
-        // Allow for metric differences between RTL candidates and the displayed text.
-        if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
-            height += (int) Math.ceil(4 * getResources().getDisplayMetrics().density);
         }
         return height;
     }
