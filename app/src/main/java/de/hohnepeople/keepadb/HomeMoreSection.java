@@ -2,6 +2,7 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import de.hohnepeople.keepadb.ui.KeepADBUiKit;
@@ -26,10 +27,17 @@ final class HomeMoreSection {
         diagnostics = row(R.id.home_diagnostics, HomeShortcut.DIAGNOSTICS);
         pairing.setOnClickListener(v -> showConnectHelp.run());
         activity.findViewById(R.id.pairing_hint_dismiss).setOnClickListener(v -> {
+            // Hiding the row clears both kinds of focus. Restore only what the button owned.
+            boolean inputFocus = v.hasFocus();
+            boolean screenReaderFocus = v.isAccessibilityFocused();
             KeepADBPairingTimeout.dismissHint(activity);
             pairingHintRow.setVisibility(View.GONE);
             View tile = activity.findViewById(R.id.home_shortcuts).findViewWithTag(HomeShortcut.PAIR_PC);
-            (tile == null ? pairing : tile).requestFocus();
+            View target = tile == null ? pairing : tile;
+            if (inputFocus) target.requestFocus();
+            if (screenReaderFocus) {
+                target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+            }
         });
         diagnostics.setOnClickListener(v -> HomeShortcut.DIAGNOSTICS.command(activity, showConnectHelp).run());
     }

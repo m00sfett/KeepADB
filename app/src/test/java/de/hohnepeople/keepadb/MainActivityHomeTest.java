@@ -176,6 +176,47 @@ public class MainActivityHomeTest {
     }
 
     @Test
+    public void closingThePairingHintTransfersAccessibilityFocusToTheMovedTile() {
+        checkPairingHintFocus(true, true);
+    }
+
+    @Test
+    public void closingThePairingHintTransfersAccessibilityFocusToTheFallbackRow() {
+        checkPairingHintFocus(false, true);
+    }
+
+    @Test
+    public void tappingThePairingHintCloseButtonDoesNotStealFocus() {
+        checkPairingHintFocus(true, false);
+    }
+
+    private void checkPairingHintFocus(boolean shortcut, boolean focusDismiss) {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        connect(true);
+        onWithEndpoint();
+        if (shortcut) HomeShortcuts.move(app, HomeShortcut.PAIR_PC, -1);
+        else HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
+        MainActivity home = open();
+        View dismiss = home.findViewById(R.id.pairing_hint_dismiss);
+        View target = shortcut ? home.findViewById(R.id.home_shortcuts).findViewWithTag(HomeShortcut.PAIR_PC)
+                : home.findViewById(R.id.connect_help);
+        assertTrue(dismiss.isShown());
+        assertTrue(target.isShown());
+        var manager = shadowOf(home.getSystemService(android.view.accessibility.AccessibilityManager.class));
+        manager.setEnabled(true);
+        manager.setTouchExplorationEnabled(true);
+        View initial = focusDismiss ? dismiss : home.findViewById(R.id.toggle);
+        initial.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+                null);
+        assertTrue(initial.isAccessibilityFocused());
+        dismiss.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dismiss.isShown());
+        assertTrue((focusDismiss ? target : initial).isAccessibilityFocused());
+        assertFalse(target.hasFocus());
+    }
+
+    @Test
     public void quietHomeMatchesTheInlaySpacingAndSwitchProportions() {
         MainActivity home = open();
         View hook = home.findViewById(R.id.home_webhook);
