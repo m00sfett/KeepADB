@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:width="@dimen/home_thumb_box" android:height="@dimen/home_switch_height" android:drawable="@android:color/transparent" />
-    <item android:width="@dimen/home_thumb_shadow" android:height="@dimen/home_thumb_shadow" android:gravity="center" android:top="3dp">
+    <item android:left="-2dp" android:right="-2dp" android:top="2dp" android:bottom="-2dp">
         <shape android:shape="oval">
-            <solid android:color="#40000000" />
+            <gradient android:type="radial" android:gradientRadius="50%"
+                android:startColor="#66000000" android:centerColor="#66000000"
+                android:endColor="#00000000" />
         </shape>
     </item>
     <item android:width="@dimen/home_thumb" android:height="@dimen/home_thumb" android:gravity="center">

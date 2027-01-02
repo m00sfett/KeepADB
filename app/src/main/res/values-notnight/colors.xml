@@ -8,6 +8,8 @@
     <color name="ui_well">#E4E9EF</color>
     <color name="ui_panel_top">#FFFFFF</color>
     <color name="ui_panel_bottom">#E6EAF0</color>
+    <color name="home_glint">#FFFFFF</color>
+    <color name="home_shadow">#2B26374F</color>
     <color name="ui_inset_edge">#C5CDD7</color>
     <color name="ui_thumb">#302817</color>
     <color name="ui_line">#C8CFD8</color>

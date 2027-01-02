@@ -74,7 +74,7 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <LinearLayout
+            <de.hohnepeople.keepadb.HomeSurfaceLayout
                 android:id="@+id/main_content_container"
                 style="@style/MainContentContainer"
                 android:layout_width="@dimen/main_content_max_width"
@@ -93,8 +93,6 @@
                     android:id="@+id/main_task_areas_panel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_panel"
-                    android:elevation="2dp"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -138,7 +136,7 @@
 
                 <include layout="@layout/view_home_webhook" />
                 <include layout="@layout/view_home_more" />
-            </LinearLayout>
+            </de.hohnepeople.keepadb.HomeSurfaceLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

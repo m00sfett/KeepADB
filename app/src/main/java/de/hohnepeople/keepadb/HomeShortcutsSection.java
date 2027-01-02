@@ -96,7 +96,6 @@ final class HomeShortcutsSection {
         LinearLayout line = new LinearLayout(activity);
         line.setOrientation(rows ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         line.setBaselineAligned(false);
-        line.setClipChildren(false);
         int gap = KeepADBUiKit.dp(activity, 8);
         for (HomeShortcut shortcut : selected) {
             Button tile = KeepADBUiKit.shortcutTile(activity, shortcut.iconRes, "", "", null);

@@ -67,7 +67,7 @@ are retrospective issue-version records and were never published as separate rel
 
 - Home, Settings and the first setup screen adapt to the available width and text size. On large text, setup actions scroll with the page (#1468, #1452).
 
-- Light and dark themes use neutral surfaces with subtle shading and smaller corners. Home groups the session state and address in a recessed area. The primary address now follows the order of the copied connection command.
+- Light and dark themes use neutral surfaces with subtle shading and smaller corners. On Home, a fine upper highlight and soft shadow separate the main controls, webhook and shortcuts from the background. The session state and address sit in a recessed area. The primary address now follows the order of the copied connection command.
 - Below Keep-Alive, Home shows a webhook switch and the last report status even when sync is off. Tap the text for details. Hide the setup prompt until needed or restore it in Webhook settings. A configured webhook always appears.
 - Home starts with warnings and the current Wifi-ADB session: state, address, network and Keep-Alive, then the optional webhook row and shortcuts. PC pairing and diagnostics only appear below the shortcuts when they have no tile. Force mode and a start blocked by the network have their own state. The webhook details are in Settings only. A tap on a hidden address shows it and copies nothing; the next tap copies (#1443).
 - Home warnings are compact rows. Their explanation and “Hide” open from an info button, one at a time (#1466).

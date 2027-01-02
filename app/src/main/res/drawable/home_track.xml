@@ -12,7 +12,9 @@
     <item android:state_focused="true" android:state_checked="true">
         <shape>
             <size android:width="@dimen/home_switch_width" android:height="@dimen/home_switch_height" />
-            <solid android:color="@color/ui_btn" />
+            <gradient android:angle="270" android:startColor="#A26A12"
+                android:centerY="0.18" android:centerColor="@color/ui_btn"
+                android:endColor="@color/ui_btn" />
             <stroke android:width="2dp" android:color="@color/ui_ink" />
             <corners android:radius="20dp" />
         </shape>
@@ -28,7 +30,9 @@
     <item android:state_checked="true">
         <shape>
             <size android:width="@dimen/home_switch_width" android:height="@dimen/home_switch_height" />
-            <solid android:color="@color/ui_btn" />
+            <gradient android:angle="270" android:startColor="#A26A12"
+                android:centerY="0.18" android:centerColor="@color/ui_btn"
+                android:endColor="@color/ui_btn" />
             <stroke android:width="2dp" android:color="@color/ui_acc" />
             <corners android:radius="20dp" />
         </shape>
@@ -36,8 +40,8 @@
     <item>
         <shape>
             <size android:width="@dimen/home_switch_width" android:height="@dimen/home_switch_height" />
-            <gradient android:angle="270" android:startColor="#50535A"
-                android:centerColor="#71747B" android:endColor="#777A81" />
+            <gradient android:angle="270" android:startColor="#464A52" android:centerY="0.21"
+                android:centerColor="#71747B" android:endColor="#71747B" />
             <corners android:radius="20dp" />
         </shape>
     </item>

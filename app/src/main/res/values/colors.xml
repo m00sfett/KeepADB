@@ -9,6 +9,8 @@
     <color name="ui_well">#14161A</color>
     <color name="ui_panel_top">#363941</color>
     <color name="ui_panel_bottom">#24272E</color>
+    <color name="home_glint">#27FFFFFF</color>
+    <color name="home_shadow">#99000000</color>
     <color name="ui_inset_edge">#0A0C0F</color>
     <color name="ui_thumb">#FFF8E5</color>
     <color name="ui_line">#484C55</color> <!-- dividers, decorative only -->

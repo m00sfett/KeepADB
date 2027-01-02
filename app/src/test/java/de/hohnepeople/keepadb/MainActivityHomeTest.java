@@ -14,7 +14,11 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
@@ -29,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hohnepeople.keepadb.selfpair.FixedPortResult;
+import de.hohnepeople.keepadb.ui.KeepADBThemeMode;
 
 import org.junit.After;
 import org.junit.Before;
@@ -214,6 +219,114 @@ public class MainActivityHomeTest {
         assertFalse(dismiss.isShown());
         assertTrue((focusDismiss ? target : initial).isAccessibilityFocused());
         assertFalse(target.hasFocus());
+    }
+
+    @Test
+    public void lightHomeHasContinuousShadowsAndAnInsetStatus() {
+        checkLighting(KeepADBThemeMode.LIGHT);
+    }
+
+    @Test
+    public void darkHomeHasContinuousShadowsAndAnInsetStatus() {
+        checkLighting(KeepADBThemeMode.DARK);
+    }
+
+    private void checkLighting(KeepADBThemeMode mode) {
+        KeepADBPreferences.setThemeMode(app, mode);
+        MainActivity home = open();
+        ViewGroup content = (ViewGroup) ((ViewGroup) home.findViewById(R.id.content_scroll)).getChildAt(0);
+        List<View> faces = new ArrayList<>();
+        buttons(home.findViewById(R.id.home_shortcuts), faces);
+        assertEquals(3, faces.size());
+        faces.add(home.findViewById(R.id.main_task_areas_panel));
+        faces.add(home.findViewById(R.id.home_webhook));
+        Rect well = bounds(home, (View) home.findViewById(R.id.status_summary).getParent());
+        Bitmap pixels = Bitmap.createBitmap(content.getWidth(), content.getHeight(), Bitmap.Config.ARGB_8888);
+        int base = home.getColor(R.color.ui_base);
+        pixels.eraseColor(base);
+        content.draw(new Canvas(pixels));
+        for (View face : faces) {
+            Rect r = bounds(home, face);
+            int x = r.centerX();
+            int y = r.centerY();
+            String where = mode + " " + r;
+            // Relative channel levels survive small differences in Skia's blur kernel.
+            assertTrue(where + " shadow fades below the face",
+                    red(pixels, x, r.bottom) < red(pixels, x, r.bottom + 3));
+            assertTrue(where + " left edge", red(pixels, r.left - 1, y) < Color.red(base));
+            assertTrue(where + " right edge", red(pixels, r.right, y) < Color.red(base));
+            assertTrue(where + " diagonal wash", red(pixels, r.left + 12, r.top + 4)
+                    > red(pixels, r.right - 12, r.top + 4));
+            assertTrue(where + " soft top lip", red(pixels, r.right - 16, r.top)
+                    > red(pixels, r.right - 16, r.top + 1));
+        }
+        assertTrue("well casts inward", red(pixels, well.centerX(), well.top)
+                < red(pixels, well.centerX(), well.top + 7));
+        assertTrue("well catches light along its lower lip", red(pixels, well.centerX(), well.bottom - 1)
+                > red(pixels, well.centerX(), well.bottom - 3));
+    }
+
+    private static int red(Bitmap image, int x, int y) {
+        return Color.red(image.getPixel(x, y));
+    }
+
+    @Test
+    public void homeShadowsFollowLargeTextAndTheRemainingShortcutAfterHidingSetup() {
+        RuntimeEnvironment.setFontScale(2f);
+        try {
+            ActivityController<MainActivity> controller = start();
+            MainActivity home = controller.get();
+            ViewGroup content = (ViewGroup) ((ViewGroup) home.findViewById(R.id.content_scroll)).getChildAt(0);
+            View shortcuts = home.findViewById(R.id.home_shortcuts);
+            Rect first = bounds(home, shortcuts.findViewWithTag(HomeShortcut.TIMER));
+            Rect second = bounds(home, shortcuts.findViewWithTag(HomeShortcut.PROTECTION));
+            assertTrue(first.bottom < second.top);
+            KeepADBPreferences.setHomeWebhookSetupDismissed(app, true);
+            shortcuts("protection");
+            controller.pause().resume();
+            Rect tile = bounds(home, shortcuts.findViewWithTag(HomeShortcut.PROTECTION));
+            assertTrue(tile.top < first.top);
+            Bitmap pixels = Bitmap.createBitmap(content.getWidth(), content.getHeight(), Bitmap.Config.ARGB_8888);
+            int base = home.getColor(R.color.ui_base);
+            pixels.eraseColor(base);
+            content.draw(new Canvas(pixels));
+            assertTrue(red(pixels, tile.centerX(), tile.bottom) < Color.red(base));
+            assertEquals("no leftover card below the new shadow", base,
+                    pixels.getPixel(tile.centerX(), tile.bottom + 10));
+        } finally {
+            RuntimeEnvironment.setFontScale(1f);
+        }
+    }
+
+    @Test
+    public void focusedTileShowsItsOutlineWithoutObscuringTheFace() {
+        MainActivity home = open();
+        View tile = home.findViewById(R.id.home_shortcuts).findViewWithTag(HomeShortcut.TIMER);
+        Drawable background = tile.getBackground();
+        background.setBounds(0, 0, 100, 72);
+        background.setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_focused});
+        background.jumpToCurrentState();
+        Bitmap image = Bitmap.createBitmap(100, 72, Bitmap.Config.ARGB_8888);
+        background.draw(new Canvas(image));
+        assertEquals(255, Color.alpha(image.getPixel(1, 36)));
+        assertTrue("the ripple may tint the face", Color.alpha(image.getPixel(50, 36)) < 100);
+    }
+
+    @Test
+    public void homeSwitchHasASoftThumbShadowAndARecessedOnTrack() {
+        android.widget.Switch control = open().findViewById(R.id.toggle);
+        Drawable track = control.getTrackDrawable();
+        track.setState(new int[] {android.R.attr.state_enabled, android.R.attr.state_checked});
+        Bitmap pixels = Bitmap.createBitmap(56, 32, Bitmap.Config.ARGB_8888);
+        track.setBounds(0, 0, 56, 32);
+        track.draw(new Canvas(pixels));
+        assertTrue("inside the rim", red(pixels, 28, 3) < red(pixels, 28, 15));
+        pixels.eraseColor(Color.TRANSPARENT);
+        Drawable thumb = control.getThumbDrawable();
+        thumb.setBounds(0, 0, 28, 32);
+        thumb.draw(new Canvas(pixels));
+        assertTrue("shadow fades out below the thumb", Color.alpha(pixels.getPixel(14, 28))
+                > Color.alpha(pixels.getPixel(14, 30)));
     }
 
     @Test

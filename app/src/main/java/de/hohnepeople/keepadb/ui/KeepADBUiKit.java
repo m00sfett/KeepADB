@@ -160,7 +160,8 @@ public final class KeepADBUiKit {
         tile.setCompoundDrawables(null, icon(context, iconRes, R.color.ui_acc, 24), null, null);
         tile.setCompoundDrawablePadding(dp(context, 4));
         tile.setBackgroundResource(R.drawable.ui_tile);
-        tile.setElevation(dp(context, 2));
+        tile.setStateListAnimator(null);
+        tile.setElevation(0);
         tile.setPadding(padding, padding, padding, padding);
         tile.setTextColor(context.getColor(R.color.ui_ink));
         tile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);

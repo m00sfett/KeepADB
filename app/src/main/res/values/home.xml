@@ -5,7 +5,6 @@
     <dimen name="home_switch_height">32dp</dimen>
     <dimen name="home_thumb_box">28dp</dimen>
     <dimen name="home_thumb">24dp</dimen>
-    <dimen name="home_thumb_shadow">26dp</dimen>
     <dimen name="home_switch_text">18sp</dimen>
     <dimen name="home_state">14sp</dimen>
     <dimen name="home_webhook_title">15sp</dimen>
