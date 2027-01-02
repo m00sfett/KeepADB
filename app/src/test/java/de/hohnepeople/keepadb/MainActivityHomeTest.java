@@ -442,6 +442,8 @@ public class MainActivityHomeTest {
             KeepADBPreferences.setRegisterWebhookEnabled(app, true);
             RegisterStateNotifier.notifyChanged(app);
             ShadowLooper.idleMainLooper();
+            assertEquals(home.getString(R.string.settings_webhook_header_status_on,
+                    home.getString(R.string.webhook_status_never)), ((TextView) status).getText().toString());
             assertEquals(language, initial, bounds(home, below).top);
             WebhookReportPrefs.setWebhookLastReportStatus(app, WebhookReportPrefs.WEBHOOK_STATUS_FAILED);
             RegisterStateNotifier.notifyChanged(app);
@@ -452,6 +454,8 @@ public class MainActivityHomeTest {
             KeepADBPreferences.setRegisterWebhookEnabled(app, false);
             RegisterStateNotifier.notifyChanged(app);
             ShadowLooper.idleMainLooper();
+            assertEquals(home.getString(R.string.home_webhook_status_off,
+                    home.getString(R.string.webhook_status_failed)), ((TextView) status).getText().toString());
             assertEquals(language, initial, bounds(home, below).top);
             for (long timestamp : new long[] {1735689660000L, 1798498680000L, 1804078740000L}) {
                 WebhookReportPrefs.setWebhookReportSnapshot(app, "https://example.com/hook",
@@ -472,6 +476,13 @@ public class MainActivityHomeTest {
             WebhookReportPrefs.recordWithdrawal(app, "https://example.com/hook");
             RegisterStateNotifier.notifyChanged(app);
             ShadowLooper.idleMainLooper();
+            String withdrawnAt = java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                    home.getResources().getConfiguration().getLocales().get(0))
+                    .format(new java.util.Date(WebhookReportPrefs.getWebhookLastReportedAt(app)));
+            assertEquals(home.getString(R.string.home_webhook_withdrawn,
+                    home.getString(R.string.onboarding_value_off), withdrawnAt),
+                    ((TextView) status).getText().toString());
             assertEquals(language, initial, bounds(home, below).top);
         }
     }
@@ -890,7 +901,26 @@ public class MainActivityHomeTest {
         View target = controller.get().findViewById(R.id.keep_alive_subtext);
         assertTrue(target.isShown());
         target.performClick();
-        controller.windowFocusChanged(false).pause().stop().restart().start().resume();
+        Intent intent = shadowOf(controller.get()).getNextStartedActivity();
+        assertNotNull(intent);
+        assertEquals(ProtectionActivity.class.getName(), intent.getComponent().getClassName());
+        assertTrue(intent.getBooleanExtra(ProtectionActivity.EXTRA_FOCUS_LEVEL, false));
+        controller.windowFocusChanged(false).pause().stop();
+        ActivityController<ProtectionActivity> protection = Robolectric.buildActivity(
+                ProtectionActivity.class, intent).setup();
+        protection.windowFocusChanged(false);
+        ShadowLooper.idleMainLooper();
+        protection.windowFocusChanged(true);
+        ShadowLooper.idleMainLooper();
+        ViewGroup options = protection.get().findViewById(R.id.protection_level_options);
+        KeepADBTrustedNetwork.ProtectionLevel stored = KeepADBTrustedNetwork.getProtectionLevel(protection.get());
+        int index = stored == KeepADBTrustedNetwork.ProtectionLevel.LEGACY_ALL_WIFI ? 0
+                : stored == KeepADBTrustedNetwork.ProtectionLevel.LEGACY_NAME_LIST ? 1
+                : stored == KeepADBTrustedNetwork.ProtectionLevel.MAXIMUM_SECURITY ? 2 : 3;
+        assertTrue("posted review target receives focus", options.getChildAt(index).hasFocus());
+        protection.get().finish();
+        protection.pause().stop().destroy();
+        controller.restart().start().resume();
         Object root = org.robolectric.util.ReflectionHelpers.callInstanceMethod(target, "getViewRootImpl");
         org.robolectric.util.ReflectionHelpers.callInstanceMethod(root, "dispatchAppVisibility",
                 org.robolectric.util.ReflectionHelpers.ClassParameter.from(boolean.class, true));
@@ -900,7 +930,7 @@ public class MainActivityHomeTest {
         assertFalse(target.hasFocus());
         View focused = controller.get().getWindow().getDecorView().findFocus();
         assertTrue("touch return must not focus another control", focused == null
-                || focused instanceof ViewGroup);
+                || (focused instanceof ViewGroup && !focused.isClickable()));
     }
 
 }
