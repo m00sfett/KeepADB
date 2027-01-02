@@ -1004,7 +1004,6 @@
     <string name="pairing_timeout_confirm_revoke">می‌دانم از کجا آن را لغو کنم: گزینه‌های برنامه‌نویس ← «لغو مجوزهای اشکال‌زدایی USB».</string>
     <string name="pairing_timeout_write_failed">Android این تغییر را نپذیرفت.</string>
     <string name="pairing_timeout_warning_label">جفت‌سازی رایانه‌ها هرگز منقضی نمی‌شود</string>
-    <string name="pairing_hint">رایانه متصل نمی‌شود؟ Android جفت‌سازی را پس از %1$s بدون اتصال فراموش می‌کند. برای جفت‌سازی مجدد ضربه بزنید.</string>
     <string name="pairing_hint_dismiss">پنهان کردن راهنما</string>
     <string name="connect_help_expiry">Android رایانه جفت‌شده را پس از %1$s بدون اتصال فراموش می‌کند. اگر نقطه پایانی نمایش‌داده‌شده پیام «failed to connect» داد، با مراحل ۱ و ۲ دوباره جفت کنید.</string>
     <string name="connect_help_expiry_never">محدودیت زمانی جفت‌سازی خاموش است (تنظیمات ← جفت‌سازی‌های رایانه): رایانه‌های جفت‌شده تا وقتی لغو نشوند مجاز می‌مانند.</string>

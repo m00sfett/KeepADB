@@ -1029,7 +1029,6 @@ Pode terminá-lo a qualquer momento no ecrã inicial ou na notificação.</strin
     <string name="pairing_timeout_confirm_revoke">Sei onde revogar: Opções do desenvolvedor → “Revogar autorizações de depuração USB”.</string>
     <string name="pairing_timeout_write_failed">O Android não aceitou a alteração.</string>
     <string name="pairing_timeout_warning_label">Computadores pareados nunca expiram</string>
-    <string name="pairing_hint">O computador não conecta? O Android esquece um pareamento após %1$s sem conexão. Toque para parear de novo.</string>
     <string name="pairing_hint_dismiss">Ocultar dica</string>
     <string name="connect_help_expiry">O Android esquece um computador pareado após %1$s sem conexão. Se um endpoint mostrado então der “failed to connect”, pareie de novo com os passos 1 e 2.</string>
     <string name="connect_help_expiry_never">O limite de tempo de pareamento está desativado (Configurações → Pareamentos de computadores): computadores pareados continuam permitidos até você revogá-los.</string>

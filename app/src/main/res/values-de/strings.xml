@@ -1028,7 +1028,6 @@ Beenden kannst du jederzeit über die Startseite oder die Benachrichtigung.</str
     <string name="pairing_timeout_confirm_revoke">Ich weiß, wo ich widerrufe: Entwickleroptionen → „USB-Debugging-Autorisierungen widerrufen“.</string>
     <string name="pairing_timeout_write_failed">Android hat die Änderung nicht angenommen.</string>
     <string name="pairing_timeout_warning_label">Gekoppelte Computer laufen nie ab</string>
-    <string name="pairing_hint">Computer verbindet sich nicht? Android vergisst eine Kopplung nach %1$s ohne Verbindung. Antippen, um neu zu koppeln.</string>
     <string name="pairing_hint_dismiss">Hinweis ausblenden</string>
     <string name="connect_help_expiry">Android vergisst einen gekoppelten Computer nach %1$s ohne Verbindung. Meldet ein angezeigter Endpunkt dann „failed to connect“, mit Schritt 1 und 2 neu koppeln.</string>
     <string name="connect_help_expiry_never">Das Kopplungs-Zeitlimit ist aus (Einstellungen → Computer-Kopplungen): Gekoppelte Computer bleiben zugelassen, bis du sie widerrufst.</string>

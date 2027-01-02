@@ -1027,7 +1027,6 @@
     <string name="pairing_timeout_confirm_revoke">我知道在哪裡撤銷：開發人員選項 →「撤銷 USB 偵錯授權」。</string>
     <string name="pairing_timeout_write_failed">Android 未接受此變更。</string>
     <string name="pairing_timeout_warning_label">已配對的電腦永不過期</string>
-    <string name="pairing_hint">電腦無法連線？電腦 %1$s未連線時，Android 會忘記配對。輕觸即可重新配對。</string>
     <string name="pairing_hint_dismiss">隱藏提示</string>
     <string name="connect_help_expiry">已配對的電腦若 %1$s未連線，Android 就會忘記它。如果此時顯示的位址傳回「failed to connect」，請依步驟 1 和 2 重新配對。</string>
     <string name="connect_help_expiry_never">配對時間限制已關閉（設定 → 已配對的電腦）：已配對的電腦會一直獲得允許，直到你撤銷。</string>

@@ -1012,7 +1012,6 @@ Voit lopettaa tilan milloin tahansa aloitusnäytöltä tai ilmoituksesta.</strin
     <string name="pairing_timeout_confirm_revoke">Tiedän, missä se kumotaan: Kehittäjäasetukset → ”Kumoa USB-virheenkorjauksen valtuutukset”.</string>
     <string name="pairing_timeout_write_failed">Android ei hyväksynyt muutosta.</string>
     <string name="pairing_timeout_warning_label">Paritetut tietokoneet eivät koskaan vanhene</string>
-    <string name="pairing_hint">Eikö tietokone saa yhteyttä? Android unohtaa pariliitoksen ilman yhteyttä (aikaraja: %1$s). Muodosta pariliitos uudelleen napauttamalla.</string>
     <string name="pairing_hint_dismiss">Piilota vihje</string>
     <string name="connect_help_expiry">Android unohtaa laitepariksi liitetyn tietokoneen ilman yhteyttä (aikaraja: %1$s). Jos näkyvä osoite antaa silloin virheen ”failed to connect”, muodosta pariliitos uudelleen vaiheilla 1 ja 2.</string>
     <string name="connect_help_expiry_never">Pariliitoksen aikaraja on pois päältä (Asetukset → Tietokonepariliitokset): paritetut tietokoneet pysyvät sallittuina, kunnes kumoat ne.</string>

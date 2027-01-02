@@ -781,7 +781,6 @@ public class KeepADBResourceContractTest {
         result.put("reset_key_stored", new Object[] {"AA:BB:CC"});
         result.put("reset_key_expires", new Object[] {"7 days"});
         result.put("pairing_timeout_status_after", new Object[] {"7 days"});
-        result.put("pairing_hint", new Object[] {"7 days"});
         result.put("connect_help_expiry", new Object[] {"7 days"});
         result.put("fixed_port_status_not_active", new Object[] {stringWitness});
         result.put("fixed_port_status_not_active_short", new Object[] {stringWitness});

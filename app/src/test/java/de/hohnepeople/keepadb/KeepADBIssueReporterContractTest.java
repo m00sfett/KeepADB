@@ -193,7 +193,8 @@ public class KeepADBIssueReporterContractTest {
         try (Stream<Path> paths = Files.list(valuesRoot)) {
             long[] localeCount = {0};
             paths.filter(path -> path.getFileName().toString().startsWith("values")
-                            && !path.endsWith("values-notnight")) // the light look, not a language
+                            && !path.endsWith("values-notnight")
+                            && !path.getFileName().toString().matches("values-w[0-9]+dp"))
                     .forEach(path -> {
                         try {
                             localeCount[0]++;

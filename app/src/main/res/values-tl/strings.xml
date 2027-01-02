@@ -1012,7 +1012,6 @@ Puwede mo itong tapusin anumang oras mula sa home screen o sa notification.</str
     <string name="pairing_timeout_confirm_revoke">Alam ko kung saan ito babawiin: Mga opsiyon ng developer → “I-revoke ang mga pahintulot sa pag-debug ng USB”.</string>
     <string name="pairing_timeout_write_failed">Hindi tinanggap ng Android ang pagbabago.</string>
     <string name="pairing_timeout_warning_label">Hindi kailanman nag-e-expire ang mga naka-pair na computer</string>
-    <string name="pairing_hint">Hindi makakonekta ang computer? Kinakalimutan ng Android ang pag-pair pagkalipas ng %1$s nang walang koneksiyon. I-tap para mag-pair ulit.</string>
     <string name="pairing_hint_dismiss">Itago ang pahiwatig</string>
     <string name="connect_help_expiry">Kinakalimutan ng Android ang naka-pair na computer pagkalipas ng %1$s nang walang koneksiyon. Kung magbigay ng “failed to connect” ang ipinapakitang endpoint, mag-pair ulit gamit ang hakbang 1 at 2.</string>
     <string name="connect_help_expiry_never">Naka-off ang limitasyon sa oras ng pag-pair (Mga Setting → Mga pag-pair ng computer): mananatiling pinapayagan ang mga naka-pair na computer hanggang bawiin mo sila.</string>

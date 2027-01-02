@@ -1008,7 +1008,6 @@
     <string name="pairing_timeout_confirm_revoke">আমি জানি কোথায় এটি বাতিল করতে হয়: ডেভেলপার অপশন → “USB ডিবাগিং অনুমোদন বাতিল করুন”।</string>
     <string name="pairing_timeout_write_failed">Android পরিবর্তনটি গ্রহণ করেনি।</string>
     <string name="pairing_timeout_warning_label">পেয়ার করা কম্পিউটারগুলোর মেয়াদ কখনো শেষ হয় না</string>
-    <string name="pairing_hint">কম্পিউটার যুক্ত হতে পারছে না? সংযোগ ছাড়া %1$s পর Android পেয়ারিং ভুলে যায়। আবার পেয়ার করতে ট্যাপ করুন।</string>
     <string name="pairing_hint_dismiss">ইঙ্গিত লুকান</string>
     <string name="connect_help_expiry">সংযোগ ছাড়া %1$s পর Android পেয়ার করা কম্পিউটার ভুলে যায়। দেখানো এন্ডপয়েন্ট তখন “failed to connect” দেখালে ধাপ ১ ও ২ দিয়ে আবার পেয়ার করুন।</string>
     <string name="connect_help_expiry_never">পেয়ারিং সময়সীমা বন্ধ আছে (সেটিংস → কম্পিউটার পেয়ারিং): আপনি বাতিল না করা পর্যন্ত পেয়ার করা কম্পিউটারগুলো অনুমোদিত থাকে।</string>

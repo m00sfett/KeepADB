@@ -1027,7 +1027,6 @@ Anda dapat mengakhirinya kapan saja dari layar utama atau notifikasi.</string>
     <string name="pairing_timeout_confirm_revoke">Saya tahu tempat mencabutnya: Opsi developer → “Cabut otorisasi debug USB”.</string>
     <string name="pairing_timeout_write_failed">Android tidak menerima perubahan.</string>
     <string name="pairing_timeout_warning_label">Komputer yang dipasangkan tidak pernah kedaluwarsa</string>
-    <string name="pairing_hint">Komputer tidak bisa tersambung? Android melupakan pemasangan setelah %1$s tanpa koneksi. Ketuk untuk memasangkan ulang.</string>
     <string name="pairing_hint_dismiss">Sembunyikan petunjuk</string>
     <string name="connect_help_expiry">Android melupakan komputer yang dipasangkan setelah %1$s tanpa koneksi. Jika alamat yang ditampilkan lalu memberi “failed to connect”, pasangkan ulang dengan langkah 1 dan 2.</string>
     <string name="connect_help_expiry_never">Batas waktu pemasangan nonaktif (Setelan → Pemasangan komputer): komputer yang dipasangkan tetap diizinkan sampai Anda mencabutnya.</string>

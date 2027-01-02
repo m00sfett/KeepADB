@@ -1011,7 +1011,6 @@ Anda boleh menamatkannya pada bila-bila masa dari skrin utama atau pemberitahuan
     <string name="pairing_timeout_confirm_revoke">Saya tahu tempat untuk membatalkannya: Pilihan pembangun → “Batalkan kebenaran penyahpepijatan USB”.</string>
     <string name="pairing_timeout_write_failed">Android tidak menerima perubahan tersebut.</string>
     <string name="pairing_timeout_warning_label">Komputer yang digandingkan tidak pernah tamat tempoh</string>
-    <string name="pairing_hint">Komputer tidak dapat bersambung? Android melupakan gandingan selepas %1$s tanpa sambungan. Ketik untuk berganding semula.</string>
     <string name="pairing_hint_dismiss">Sembunyikan petunjuk</string>
     <string name="connect_help_expiry">Android melupakan komputer yang digandingkan selepas %1$s tanpa sambungan. Jika titik hujung yang dipaparkan kemudian memberi “failed to connect”, ganding semula dengan langkah 1 dan 2.</string>
     <string name="connect_help_expiry_never">Had masa gandingan dimatikan (Tetapan → Gandingan komputer): komputer yang digandingkan kekal dibenarkan sehingga anda membatalkannya.</string>

@@ -1044,7 +1044,6 @@ Du kan avsluta det när som helst från startskärmen eller aviseringen.</string
     <string name="pairing_timeout_confirm_revoke">Jag vet var jag återkallar den: Utvecklaralternativ → ”Återkalla auktoriseringar för USB-felsökning”.</string>
     <string name="pairing_timeout_write_failed">Android godkände inte ändringen.</string>
     <string name="pairing_timeout_warning_label">Parkopplade datorer går aldrig ut</string>
-    <string name="pairing_hint">Datorn kan inte ansluta? Android glömmer en parkoppling efter %1$s utan anslutning. Tryck för att parkoppla igen.</string>
     <string name="pairing_hint_dismiss">Dölj tips</string>
     <string name="connect_help_expiry">Android glömmer en parkopplad dator efter %1$s utan anslutning. Om en visad slutpunkt då ger ”failed to connect”, parkoppla igen med steg 1 och 2.</string>
     <string name="connect_help_expiry_never">Tidsgränsen för parkoppling är av (Inställningar → Datorparkopplingar): parkopplade datorer förblir tillåtna tills du återkallar dem.</string>

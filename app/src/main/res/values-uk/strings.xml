@@ -1030,7 +1030,6 @@
     <string name="pairing_timeout_confirm_revoke">Я знаю, де його відкликати: «Для розробників» → «Відкликати доступ до налагодження USB».</string>
     <string name="pairing_timeout_write_failed">Android не прийняв зміну.</string>
     <string name="pairing_timeout_warning_label">Пов’язані комп’ютери не спливають</string>
-    <string name="pairing_hint">Комп’ютер не підключається? Android забуває пов’язання, якщо комп’ютер не підключався %1$s. Торкніться, щоб пов’язати знову.</string>
     <string name="pairing_hint_dismiss">Сховати підказку</string>
     <string name="connect_help_expiry">Android забуває пов’язаний комп’ютер, якщо той не підключався %1$s. Якщо показана адреса тоді видає «failed to connect», пов’яжіть знову у кроках 1 і 2.</string>
     <string name="connect_help_expiry_never">Обмеження часу пов’язання вимкнено (Налаштування → Пов’язані комп’ютери): пов’язані комп’ютери лишаються дозволеними, доки ви їх не відкличете.</string>

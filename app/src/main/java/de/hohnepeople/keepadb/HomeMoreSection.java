@@ -9,7 +9,7 @@ import de.hohnepeople.keepadb.ui.KeepADBUiKit;
 /**
  * #1443 (H-6): the rows below the shortcuts. "Pair a PC" opens the connect help and never says that
  * a computer is connected; the one-time hint that pairings expire (#1119) belongs to it.
- * "Diagnostics" is only here while it is no shortcut.
+ * Only show each row while its action has no shortcut.
  */
 final class HomeMoreSection {
     private final Activity activity;
@@ -25,11 +25,11 @@ final class HomeMoreSection {
         pairingHint = activity.findViewById(R.id.pairing_hint);
         diagnostics = row(R.id.home_diagnostics, HomeShortcut.DIAGNOSTICS);
         pairing.setOnClickListener(v -> showConnectHelp.run());
-        pairingHint.setOnClickListener(v -> showConnectHelp.run());
         activity.findViewById(R.id.pairing_hint_dismiss).setOnClickListener(v -> {
             KeepADBPairingTimeout.dismissHint(activity);
             pairingHintRow.setVisibility(View.GONE);
-            pairing.requestFocus();
+            View tile = activity.findViewById(R.id.home_shortcuts).findViewWithTag(HomeShortcut.PAIR_PC);
+            (tile == null ? pairing : tile).requestFocus();
         });
         diagnostics.setOnClickListener(v -> HomeShortcut.DIAGNOSTICS.command(activity, showConnectHelp).run());
     }
@@ -44,6 +44,8 @@ final class HomeMoreSection {
 
     /** @param endpointShown whether an address is on the screen; the pairing hint comes with it */
     void render(boolean endpointShown) {
+        pairing.setVisibility(HomeShortcuts.contains(activity, HomeShortcut.PAIR_PC.id)
+                ? View.GONE : View.VISIBLE);
         diagnostics.setVisibility(HomeShortcuts.contains(activity, HomeShortcut.DIAGNOSTICS.id)
                 ? View.GONE : View.VISIBLE);
         // #1119: with an endpoint, while the timeout is on and the hint was never closed.
@@ -52,7 +54,7 @@ final class HomeMoreSection {
                 && !KeepADBPairingTimeout.isHintDismissed(activity);
         pairingHintRow.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) {
-            pairingHint.setText(activity.getString(R.string.pairing_hint,
+            pairingHint.setText(activity.getString(R.string.pairing_timeout_status_after,
                     KeepADBPairingTimeout.duration(activity.getResources(), timeout)));
         }
     }

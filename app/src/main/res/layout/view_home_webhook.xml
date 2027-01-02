@@ -3,7 +3,7 @@
     android:id="@+id/home_webhook"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="12dp"
     android:background="@drawable/bg_panel"
     android:elevation="2dp"
     android:gravity="center_vertical"
@@ -15,11 +15,11 @@
     android:visibility="gone">
 
     <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:layout_marginEnd="8dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_widget_sync"
+        android:src="@drawable/ic_home_webhook"
         android:tint="@color/ui_acc" />
 
     <LinearLayout
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:text="@string/webhook_status_title"
             android:textColor="@color/ui_ink"
-            android:textSize="16sp"
+            android:textSize="@dimen/home_webhook_title"
             android:textStyle="bold" />
 
         <TextView
@@ -55,6 +55,7 @@
     </LinearLayout>
 
     <Switch
+        style="@style/HomeSwitch"
         android:id="@+id/home_webhook_toggle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -74,10 +75,12 @@
         android:background="@drawable/ui_row"
         android:contentDescription="@string/home_webhook_dismiss_setup"
         android:maxWidth="120dp"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
         android:singleLine="false"
         android:text="@string/home_warning_hide"
         android:textAllCaps="false"
-        android:textColor="@color/ui_mut" />
+        android:textColor="@color/ui_acc"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium" />
 </LinearLayout>

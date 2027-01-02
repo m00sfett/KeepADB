@@ -19,20 +19,20 @@
         android:paddingBottom="4dp">
 
         <ImageView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:layout_marginEnd="6dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_keepadb" />
+            android:src="@mipmap/ic_launcher_round" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="sans-serif"
             android:text="@string/title_keepadb"
             android:textColor="@color/ui_ink"
-            android:textSize="22sp"
+            android:textSize="@dimen/home_title"
             android:textStyle="bold" />
 
 
@@ -78,9 +78,9 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
+                android:paddingStart="12dp"
                 android:paddingTop="4dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="12dp"
                 android:paddingBottom="16dp">
 
                 <include layout="@layout/view_home_warnings" />
@@ -91,9 +91,9 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_panel"
                     android:elevation="2dp"
-                    android:paddingStart="14dp"
+                    android:paddingStart="15dp"
                     android:paddingTop="4dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="15dp"
                     android:paddingBottom="4dp"
                     android:orientation="vertical">
 
@@ -111,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="2dp"
-                        android:layout_marginBottom="2dp"
+                        android:layout_marginBottom="7dp"
                         android:background="@color/ui_line" />
 
                     <LinearLayout

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="@dimen/home_thumb_box" android:height="@dimen/home_switch_height" android:drawable="@android:color/transparent" />
+    <item android:width="@dimen/home_thumb_shadow" android:height="@dimen/home_thumb_shadow" android:gravity="center" android:top="3dp">
+        <shape android:shape="oval">
+            <solid android:color="#40000000" />
+        </shape>
+    </item>
+    <item android:width="@dimen/home_thumb" android:height="@dimen/home_thumb" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/home_thumb" />
+        </shape>
+    </item>
+</layer-list>

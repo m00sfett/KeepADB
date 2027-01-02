@@ -344,6 +344,7 @@ public class MainActivity extends Activity {
                 on, appState == KeepADB.State.OFF_KEEP_ALIVE_WAITING);
         keepAlive.render(configured);
         shortcuts.refresh();
+        HomeSpacing.apply(this, warnings.needsCompactSpacing());
         setup.refresh();
         more.render(endpointSection.hasEndpoint());
         renderTransportOverview();

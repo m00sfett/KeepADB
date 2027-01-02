@@ -98,6 +98,7 @@ public class MainActivityHomeTest {
 
     @Test
     public void everythingFollowsTheSpecifiedOrderInOneColumn() {
+        HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
         connect(false);
         onWithEndpoint();
         MainActivity home = open();
@@ -120,6 +121,7 @@ public class MainActivityHomeTest {
 
     @Test
     public void everyLayoutVariantHasTheWholeHomeScreenAndWebhookSetup() {
+        HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
         for (String size : new String[] {"w360dp-h800dp", "sw600dp-w600dp-h800dp", "w700dp-h400dp",
                 "sw600dp-w900dp-h700dp", "w900dp-h400dp", "sw840dp-w1000dp-h900dp"}) {
             RuntimeEnvironment.setQualifiers("+" + size);
@@ -129,7 +131,95 @@ public class MainActivityHomeTest {
                 assertTrue(size, home.findViewById(id).isShown());
             }
             assertNull(size, home.findViewById(R.id.webhook_status_panel));
+            android.view.ViewGroup header = home.findViewById(R.id.header_bar);
+            assertEquals(size, 34, header.getChildAt(0).getLayoutParams().width);
         }
+    }
+
+    @Test
+    public void pairingAppearsExactlyOnceAsShortcutsChange() {
+        ActivityController<MainActivity> controller = start();
+        MainActivity home = controller.get();
+        View row = home.findViewById(R.id.connect_help);
+        assertEquals(View.GONE, row.getVisibility());
+        HomeShortcuts.move(app, HomeShortcut.PAIR_PC, -1);
+        controller.pause().resume();
+        assertEquals(View.GONE, row.getVisibility());
+        HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
+        controller.pause().resume();
+        assertEquals(View.VISIBLE, row.getVisibility());
+        HomeShortcuts.add(app, HomeShortcut.PAIR_PC);
+        controller.pause().resume();
+        assertEquals(View.GONE, row.getVisibility());
+    }
+
+    @Test
+    public void closingThePairingHintReturnsFocusToTheMovedPairingTile() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
+        connect(true);
+        onWithEndpoint();
+        HomeShortcuts.move(app, HomeShortcut.PAIR_PC, -1);
+        MainActivity home = open();
+        List<View> tiles = new ArrayList<>();
+        buttons(home.findViewById(R.id.home_shortcuts), tiles);
+        View dismiss = home.findViewById(R.id.pairing_hint_dismiss);
+        assertTrue(dismiss.isShown());
+        View hint = home.findViewById(R.id.pairing_hint);
+        assertFalse(hint.isClickable());
+        assertFalse(hint.isFocusable());
+        assertEquals(app.getString(R.string.pairing_timeout_status_after,
+                KeepADBPairingTimeout.duration(home.getResources(), KeepADBPairingTimeout.read(home))),
+                ((TextView) hint).getText().toString());
+        assertTrue(dismiss.requestFocus());
+        dismiss.performClick();
+        assertTrue(tiles.get(1).hasFocus());
+    }
+
+    @Test
+    public void quietHomeMatchesTheInlaySpacingAndSwitchProportions() {
+        MainActivity home = open();
+        View hook = home.findViewById(R.id.home_webhook);
+        View shortcuts = home.findViewById(R.id.home_shortcuts);
+        assertEquals(12, ((android.view.ViewGroup.MarginLayoutParams) hook.getLayoutParams()).topMargin);
+        assertEquals(14, ((android.view.ViewGroup.MarginLayoutParams) shortcuts.getLayoutParams()).topMargin);
+        assertTrue(bounds(home, shortcuts).height() >= 76);
+        assertEquals(View.GONE, home.findViewById(R.id.endpoint_row).getVisibility());
+        for (int id : new int[] {R.id.toggle, R.id.keep_alive_toggle, R.id.home_webhook_toggle}) {
+            android.widget.Switch control = home.findViewById(id);
+            assertEquals(56, control.getSwitchMinWidth());
+            assertEquals(32, control.getTrackDrawable().getIntrinsicHeight());
+        }
+    }
+
+    @Test
+    public void hidingAndRestoringTheThirdWarningImmediatelyAdjustsSpacing() {
+        connect(false);
+        onWithEndpoint();
+        KeepADBFixedPort.record(app, FixedPortResult.active(5555), false);
+        KeepADBPreferences.setKeepAliveEnabled(app, true);
+        battery(false);
+        MainActivity home = open();
+        View hook = home.findViewById(R.id.home_webhook);
+        View warning = home.findViewById(R.id.warning_limited);
+        assertTrue(warning.isShown());
+        assertEquals(4, hook.getPaddingTop());
+        warning.findViewById(R.id.warning_row).performClick();
+        warning.findViewById(R.id.home_warning_dismiss).performClick();
+        assertFalse(warning.isShown());
+        assertEquals(6, hook.getPaddingTop());
+        home.findViewById(R.id.warning_undo).performClick();
+        assertTrue(warning.isShown());
+        assertEquals(4, hook.getPaddingTop());
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h890dp-mdpi")
+    public void widerPhoneKeepsTheDemoProportions() {
+        MainActivity home = open();
+        android.widget.Switch toggle = home.findViewById(R.id.toggle);
+        assertEquals(64, toggle.getSwitchMinWidth());
+        assertEquals(36, toggle.getTrackDrawable().getIntrinsicHeight());
+        assertTrue(bounds(home, home.findViewById(R.id.home_shortcuts)).height() >= 86);
     }
 
     // ---- Height (H-1) ----
@@ -269,7 +359,7 @@ public class MainActivityHomeTest {
     @Test
     public void offByTheUserIsNeutralWithoutAReason() {
         KeepADBSessionEnd.record(app, KeepADBSessionEnd.Reason.MANUAL);
-        assertState(open(), "Wifi-ADB is off", R.color.ui_ink, null);
+        assertState(open(), "Wifi-ADB is off", R.color.ui_mut, null);
     }
 
     @Test
@@ -278,7 +368,7 @@ public class MainActivityHomeTest {
                 KeepADBSessionEnd.Reason.TIMER, KeepADBSessionEnd.Reason.AUTOMATION,
                 KeepADBSessionEnd.Reason.NETWORK_PROTECTION}) {
             KeepADBSessionEnd.record(app, reason);
-            assertState(open(), "Wifi-ADB is off", R.color.ui_ink, app.getString(reason.textRes));
+            assertState(open(), "Wifi-ADB is off", R.color.ui_mut, app.getString(reason.textRes));
         }
     }
 
@@ -357,6 +447,7 @@ public class MainActivityHomeTest {
 
     @Test
     public void pairingAPcClaimsNoConnectionAndOpensTheHelp() {
+        HomeShortcuts.remove(app, HomeShortcut.PAIR_PC);
         onWithEndpoint();
         MainActivity home = open();
         assertEquals("Pair a PC", text(home, R.id.connect_help));
@@ -406,16 +497,17 @@ public class MainActivityHomeTest {
         assertTrue(later, later.contains("50"));
     }
 
-    /** One help for the row and the shortcut: it survives a rotation once, masked and closed. */
+    /** The shortcut opens only one dialog: it survives a rotation once, masked and closed. */
     @Test
     public void theConnectHelpIsOneDialogThatSurvivesARotationAndMasksAgain() {
         connect(true);
         onWithEndpoint();
         ActivityController<MainActivity> controller = start();
-        controller.get().findViewById(R.id.connect_help).performClick();
-        AlertDialog first = ShadowAlertDialog.getLatestAlertDialog();
+        assertFalse(controller.get().findViewById(R.id.connect_help).isShown());
         List<View> tiles = new ArrayList<>();
         buttons(controller.get().findViewById(R.id.home_shortcuts), tiles);
+        tiles.get(2).performClick();
+        AlertDialog first = ShadowAlertDialog.getLatestAlertDialog();
         tiles.get(2).performClick();
         assertSame("no second help", first, ShadowAlertDialog.getLatestAlertDialog());
         assertTrue(all(first.getWindow().getDecorView()).contains(HOST));
