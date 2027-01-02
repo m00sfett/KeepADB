@@ -7,6 +7,7 @@
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPLv3%20or%20later-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-green.svg)](https://developer.android.com/about/versions/11)
 ![Runtime dependencies: none](https://img.shields.io/badge/Runtime--dependencies-0-orange.svg)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/moosfett)
 
 KeepADB switches **Wifi-ADB**, Android's “Wireless debugging” setting, from the app, a home-screen
 widget, or a Quick Settings tile. The optional Keep-Alive service can turn it back on after a
