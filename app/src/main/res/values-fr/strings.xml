@@ -1029,7 +1029,6 @@ Vous pouvez l\'arrêter à tout moment depuis l\'écran d\'accueil ou la notific
     <string name="pairing_timeout_confirm_revoke">Je sais où le révoquer : Options pour les développeurs → « Révoquer les autorisations de débogage USB ».</string>
     <string name="pairing_timeout_write_failed">Android n’a pas accepté la modification.</string>
     <string name="pairing_timeout_warning_label">Les ordinateurs associés n’expirent jamais</string>
-    <string name="pairing_hint">L’ordinateur ne se connecte pas ? Android oublie une association après %1$s sans connexion. Touchez pour l’associer à nouveau.</string>
     <string name="pairing_hint_dismiss">Masquer l’astuce</string>
     <string name="connect_help_expiry">Android oublie un ordinateur associé après %1$s sans connexion. Si un point de terminaison affiché renvoie alors « failed to connect », associez-le à nouveau avec les étapes 1 et 2.</string>
     <string name="connect_help_expiry_never">La limite de temps des associations est désactivée (Paramètres → Associations d’ordinateurs) : les ordinateurs associés restent autorisés jusqu’à leur révocation.</string>

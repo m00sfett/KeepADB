@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">同期オフ · 最終報告: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · 登録解除: %2$s</string>
+    <string name="home_webhook_dismiss_setup">ホーム画面でWebhookの設定を非表示</string>
+    <string name="home_webhook_show_setup">ホーム画面でWebhookの設定を表示</string>
+</resources>

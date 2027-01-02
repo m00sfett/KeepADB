@@ -237,6 +237,19 @@ public class KeepADBResetTest {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
+    @Test
+    public void settingsResetRestoresTheHomeWebhookSetupHint() {
+        KeepADBPreferences.setHomeWebhookSetupDismissed(context, true);
+        KeepADBReset.setClearForTesting(ctx -> {
+            assertTrue(KeepADBPreferences.isHomeWebhookSetupDismissed(ctx));
+            return KeepADBPreferences.prefs(ctx).edit().clear().commit();
+        });
+
+        AlertDialog dialog = openDialog(open(null));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertFalse(KeepADBPreferences.isHomeWebhookSetupDismissed(context));
+    }
+
     /** #1469/S-8: without a choice of the user only the app's data goes. */
     @Test
     public void settingsOnlyIsPreselectedAndLeavesTheAccessAlone() {

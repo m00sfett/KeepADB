@@ -1012,7 +1012,6 @@
     <string name="pairing_timeout_confirm_revoke">Γνωρίζω πού να την ανακαλέσω: Επιλογές για προγραμματιστές → «Ανάκληση εξουσιοδοτήσεων εντοπισμού σφαλμάτων USB».</string>
     <string name="pairing_timeout_write_failed">Το Android δεν αποδέχθηκε την αλλαγή.</string>
     <string name="pairing_timeout_warning_label">Οι συζευγμένοι υπολογιστές δεν λήγουν ποτέ</string>
-    <string name="pairing_hint">Ο υπολογιστής δεν μπορεί να συνδεθεί; Το Android ξεχνά μια σύζευξη μετά από %1$s χωρίς σύνδεση. Πατήστε για νέα σύζευξη.</string>
     <string name="pairing_hint_dismiss">Απόκρυψη υπόδειξης</string>
     <string name="connect_help_expiry">Το Android ξεχνά έναν συζευγμένο υπολογιστή μετά από %1$s χωρίς σύνδεση. Αν ένα εμφανιζόμενο τελικό σημείο δώσει «failed to connect», συζεύξτε ξανά με τα βήματα 1 και 2.</string>
     <string name="connect_help_expiry_never">Το χρονικό όριο σύζευξης είναι ανενεργό (Ρυθμίσεις → Συζεύξεις υπολογιστών): οι συζευγμένοι υπολογιστές παραμένουν επιτρεπόμενοι μέχρι να τους ανακαλέσετε.</string>

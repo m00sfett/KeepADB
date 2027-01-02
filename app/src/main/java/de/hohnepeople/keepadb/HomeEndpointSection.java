@@ -131,13 +131,15 @@ final class HomeEndpointSection {
             endpoint.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             endpoint.setTextColor(activity.getColor(R.color.ui_mut));
             endpoint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            endpointRow.setVisibility(Boolean.FALSE.equals(adbEnabledOrNull) ? View.GONE : View.VISIBLE);
             clearTap();
             describeEndpoint();
             return;
         }
+        endpointRow.setVisibility(View.VISIBLE);
         // #1069: while the fixed port is active it is the endpoint shown, with its status label.
         KeepADBFixedPortSurfaces.Snapshot fixedPort = KeepADBFixedPortSurfaces.snapshot(activity);
-        setText(fixedPort.label(activity, KeepADBEndpointText.display(activity,
+        setText(fixedPort.label(activity, KeepADBEndpoint.formatEndpoint(
                 KeepADBPrivacy.maskHostForDisplay(activity, lastHost), fixedPort.port(lastPort))));
         // #957: the address is what people came for: primary color and larger.
         endpoint.setTextDirection(View.TEXT_DIRECTION_LTR);

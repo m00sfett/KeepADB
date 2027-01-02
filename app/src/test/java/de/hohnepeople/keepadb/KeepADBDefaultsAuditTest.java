@@ -181,6 +181,8 @@ public class KeepADBDefaultsAuditTest {
             // #1464: an update stores "dark" instead; KeepADBThemeTest covers it.
             new Setting("app_theme", Kind.CONVENIENCE, "system", "light",
                     c -> KeepADBPreferences.getThemeMode(c).stored),
+            new Setting("home_webhook_setup_dismissed", Kind.CONVENIENCE, false, true,
+                    KeepADBPreferences::isHomeWebhookSetupDismissed),
             new Setting("home_shortcuts", Kind.CONVENIENCE, "timer,protection,pair_pc", "diagnostics",
                     c -> HomeShortcuts.selected(c).stream().map(s -> s.id)
                             .collect(java.util.stream.Collectors.joining(","))),
@@ -195,7 +197,7 @@ public class KeepADBDefaultsAuditTest {
     private static final Set<String> RECORD_KEYS = Collections.unmodifiableSet(new TreeSet<>(Arrays.asList(
             "setup_draft", "setup_shortcut_offer",
             "register_webhook_last_reported", "register_webhook_last_endpoint",
-            "register_webhook_last_url", "register_webhook_last_status",
+            "register_webhook_last_url", "register_webhook_last_status", "register_webhook_last_status_target",
             "register_webhook_last_success_at", "register_webhook_last_success_url",
             "register_webhook_pending_cleanup", "register_webhook_dispatched_url",
             "register_webhook_dispatched_endpoint", "register_webhook_dispatch_failed",

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Đồng bộ tắt · báo cáo gần nhất: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · đã hủy đăng ký: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Ẩn thiết lập Webhook trên màn hình chính</string>
+    <string name="home_webhook_show_setup">Hiện thiết lập Webhook trên màn hình chính</string>
+</resources>

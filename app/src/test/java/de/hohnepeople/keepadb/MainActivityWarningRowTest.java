@@ -283,7 +283,7 @@ public class MainActivityWarningRowTest {
                     .append(row(activity, id).isActionStacked() ? " stacked, " : ", ");
             compact &= card.isShown() && height <= 56;
             compact &= ((android.view.ViewGroup.MarginLayoutParams) card.getLayoutParams()).bottomMargin
-                    == Math.round(8 * density);
+                    == Math.round(4 * density);
         }
         assertTrue(heights.toString(), compact);
     }
@@ -388,6 +388,13 @@ public class MainActivityWarningRowTest {
         assertEquals(View.VISIBLE, panel.getVisibility());
         assertFalse(row.isExpanded());
         String title = ((TextView) panel.findViewById(R.id.force_warning_title)).getText().toString();
+        TextView label = panel.findViewById(R.id.force_warning_title);
+        android.text.Spanned styled = (android.text.Spanned) label.getText();
+        for (android.text.style.RelativeSizeSpan span : styled.getSpans(
+                0, styled.length(), android.text.style.RelativeSizeSpan.class)) {
+            assertTrue("the duration is at least 14 sp", label.getTextSize() * span.getSizeChange()
+                    >= 14 * context.getResources().getDisplayMetrics().scaledDensity);
+        }
         assertTrue(title, title.startsWith(context.getString(R.string.force_card_title)));
         assertTrue("the end time is state and stays in the row: " + title, title.contains("Active until "));
         assertEquals(View.GONE, panel.findViewById(R.id.warning_details).getVisibility());

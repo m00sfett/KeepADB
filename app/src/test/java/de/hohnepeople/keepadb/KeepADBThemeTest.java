@@ -43,8 +43,8 @@ import java.util.stream.Stream;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class KeepADBThemeTest {
-    private static final int DARK_BASE = 0xFF141210;
-    private static final int LIGHT_BASE = 0xFFF3F0ED;
+    private static final int DARK_BASE = 0xFF181A1F;
+    private static final int LIGHT_BASE = 0xFFE1E5EB;
 
     @Rule
     public final KeepADBNetworkResetRule keepADBNetworkResetRule = new KeepADBNetworkResetRule();

@@ -3,15 +3,16 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <Switch
+        style="@style/HomeSwitch"
         android:id="@+id/keep_alive_toggle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:fontFamily="sans-serif-condensed"
+        android:fontFamily="sans-serif"
         android:text="@string/keep_alive_toggle"
-        android:textColor="@color/text_yellow"
+        android:textColor="@color/ui_ink"
         android:textDirection="locale"
-        android:textSize="18sp"
+        android:textSize="@dimen/home_switch_text"
         android:textStyle="bold" />
 
     <TextView
@@ -20,5 +21,5 @@
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif"
         android:textColor="@color/ui_mut"
-        android:textSize="14sp" />
+        android:textSize="@dimen/home_state" />
 </merge>

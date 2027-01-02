@@ -152,9 +152,10 @@ public class SetupPlanTest {
         assertEquals(List.of(HomeShortcut.DIAGNOSTICS, HomeShortcut.PROTECTION), draft.shortcuts(context));
         context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
                 .putString("register_webhook_url", "https://example.com/hook").commit();
+        assertFalse(ids(draft).contains("shortcut:webhook"));
         assertEquals(text(R.string.purpose_start_no), notice(draft));
         apply(draft);
-        assertEquals(List.of("webhook", "diagnostics", "protection"), shortcuts());
+        assertEquals(List.of("diagnostics", "protection", "timer"), shortcuts());
         assertTrue(wifiAdb.writes.isEmpty());
         assertFalse(KeepADBPreferences.isRegisterWebhookEnabled(context));
     }
@@ -204,9 +205,7 @@ public class SetupPlanTest {
 
     @Test
     public void shortcutsReplaceOnlyWhatThePurposeDoesNotNameAndKeepTheOwnOrder() {
-        context.getSharedPreferences("keepadb_prefs", Context.MODE_PRIVATE).edit()
-                .putString("register_webhook_url", "https://example.com/hook").commit();
-        KeepADBPreferences.setHomeShortcuts(context, "webhook,protection,diagnostics");
+        KeepADBPreferences.setHomeShortcuts(context, "automation,protection,diagnostics");
         SetupDraft draft = pairedComputer(SetupGoal.Session.MANUAL);
         SetupPlan plan = new SetupPlan(context, draft);
         assertEquals(List.of("shortcut:copy_command", "shortcut:timer", "start"), ids(draft));

@@ -1013,7 +1013,6 @@ Možete ga završiti u bilo kojem trenutku s početnog zaslona ili iz obavijesti
     <string name="pairing_timeout_confirm_revoke">Znam gdje ga opozvati: Opcije za razvojne programere → „Opozovi ovlaštenja za USB otklanjanje pogrešaka”.</string>
     <string name="pairing_timeout_write_failed">Android nije prihvatio promjenu.</string>
     <string name="pairing_timeout_warning_label">Uparena računala nikada ne istječu</string>
-    <string name="pairing_hint">Računalo se ne može povezati? Android zaboravlja uparivanje nakon %1$s bez veze. Dodirnite za ponovno uparivanje.</string>
     <string name="pairing_hint_dismiss">Sakrij savjet</string>
     <string name="connect_help_expiry">Android zaboravlja upareno računalo nakon %1$s bez veze. Ako prikazana krajnja točka tada vrati „failed to connect”, ponovno se uparite koracima 1 i 2.</string>
     <string name="connect_help_expiry_never">Vremensko ograničenje uparivanja je isključeno (Postavke → Uparivanja računala): uparena računala ostaju dopuštena dok ih ne opozovete.</string>

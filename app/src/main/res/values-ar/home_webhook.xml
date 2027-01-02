@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">المزامنة متوقفة · آخر إبلاغ: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · تم إلغاء التسجيل: %2$s</string>
+    <string name="home_webhook_dismiss_setup">إخفاء إعداد Webhook من الشاشة الرئيسية</string>
+    <string name="home_webhook_show_setup">إظهار إعداد Webhook على الشاشة الرئيسية</string>
+</resources>

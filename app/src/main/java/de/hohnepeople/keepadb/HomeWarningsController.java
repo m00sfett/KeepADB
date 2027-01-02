@@ -122,7 +122,7 @@ final class HomeWarningsController {
             if (dismissedCard != null && KeepADBWarningState.undo(activity, dismissedCard, dismissedSnapshot)) {
                 KeepADBWarningState.Card restored = dismissedCard;
                 dismissedCard = null;
-                render();
+                refresh.run();
                 View card = rows.get(HomeWarningSelection.row(restored));
                 if (card.getVisibility() == View.VISIBLE) focus(card);
                 else focus(activity.findViewById(R.id.btn_open_settings));
@@ -192,7 +192,7 @@ final class HomeWarningsController {
         android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder(title)
                 .append('\n').append(status);
         int from = title.length() + 1;
-        line.setSpan(new android.text.style.RelativeSizeSpan(0.8f), from, line.length(),
+        line.setSpan(new android.text.style.RelativeSizeSpan(14f / 16f), from, line.length(),
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         line.setSpan(new android.text.style.ForegroundColorSpan(activity.getColor(R.color.night_muted)),
                 from, line.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -226,6 +226,14 @@ final class HomeWarningsController {
         }
     }
 
+    boolean needsCompactSpacing() {
+        int visible = 0;
+        for (View row : rows.values()) {
+            if (row.getVisibility() == View.VISIBLE && ++visible >= 3) return true;
+        }
+        return false;
+    }
+
     /** #1443: whether the warning about the current Wi-Fi is shown, which has the trust decision. */
     boolean showsNetwork() {
         return rows.get(Row.NETWORK).getVisibility() == View.VISIBLE;
@@ -252,7 +260,7 @@ final class HomeWarningsController {
             feedbackBar.resetSwipe();
             dismissedCard = kind;
             dismissedSnapshot = shown;
-            render();
+            refresh.run();
             focus(feedbackText);
             armFeedbackTimeout();
         });
@@ -307,7 +315,7 @@ final class HomeWarningsController {
         if (reasons.isEmpty()) return;
         if (reasons.size() == 1) {
             muteClosed(reasons.get(0));
-            render();
+            refresh.run();
             return;
         }
         // A scrolling native list, with no default selections, can grow with the font size.
@@ -348,7 +356,7 @@ final class HomeWarningsController {
         apply.setOnClickListener(v -> {
             for (int i = 0; i < reasons.size(); i++) if (choices.get(i).isChecked()) muteClosed(reasons.get(i));
             dialog.dismiss();
-            render();
+            refresh.run();
             focus(feedbackText);
         });
         if (activeMuteDialog != null) activeMuteDialog.dismiss();

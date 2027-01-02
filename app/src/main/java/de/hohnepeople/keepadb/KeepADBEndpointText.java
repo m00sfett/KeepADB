@@ -3,8 +3,9 @@ package de.hohnepeople.keepadb;
 import android.content.Context;
 
 /**
- * #957/#951: how an endpoint is written for people. One format string for the home screen, the
- * notification and the transport rows: "Port 5555 @ 192.168.0.5" ({@code endpoint_port_at_ip}).
+ * #957/#951: how an endpoint is written for people. One format string for the
+ * notification and additional transport rows: "Port 5555 @ 192.168.0.5". Home shows the
+ * primary address in command order, after applying the privacy mask.
  */
 final class KeepADBEndpointText {
     private KeepADBEndpointText() {}

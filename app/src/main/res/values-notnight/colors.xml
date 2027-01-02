@@ -2,15 +2,22 @@
 <!-- #1464: the light look. The meaning of each token is in values/colors.xml. Widgets keep their
      own palette and must not appear here. -->
 <resources>
-    <color name="ui_base">#F3F0ED</color>
+    <color name="ui_base">#E1E5EB</color>
     <color name="ui_panel">#FFFFFF</color>
-    <color name="ui_soft">#EAE5DF</color>
-    <color name="ui_line">#E4DDD6</color>
-    <color name="ui_ink">#211B16</color>
-    <color name="ui_mut">#635C54</color>
-    <color name="ui_acc">#765200</color>
+    <color name="ui_soft">#E6EAF0</color>
+    <color name="ui_well">#E4E9EF</color>
+    <color name="ui_panel_top">#FFFFFF</color>
+    <color name="ui_panel_bottom">#E6EAF0</color>
+    <color name="home_glint">#FFFFFF</color>
+    <color name="home_shadow">#2B26374F</color>
+    <color name="ui_inset_edge">#C5CDD7</color>
+    <color name="ui_thumb">#302817</color>
+    <color name="ui_line">#C8CFD8</color>
+    <color name="ui_ink">#202533</color>
+    <color name="ui_mut">#505868</color>
+    <color name="ui_acc">#795000</color>
     <color name="ui_tint">#FFF1BD</color>
-    <color name="ui_green">#256338</color>
+    <color name="ui_green">#106542</color>
     <color name="ui_warn">#821C18</color>
     <color name="ui_bad">#FFE2DC</color>
     <color name="ui_highlight">#33765200</color>

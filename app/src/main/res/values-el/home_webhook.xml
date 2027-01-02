@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">Συγχρονισμός ανενεργός · τελευταία αναφορά: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · καταργήθηκε η εγγραφή: %2$s</string>
+    <string name="home_webhook_dismiss_setup">Απόκρυψη ρύθμισης Webhook στην αρχική οθόνη</string>
+    <string name="home_webhook_show_setup">Εμφάνιση ρύθμισης Webhook στην αρχική οθόνη</string>
+</resources>

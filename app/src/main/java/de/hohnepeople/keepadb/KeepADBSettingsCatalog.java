@@ -358,6 +358,9 @@ final class KeepADBSettingsCatalog {
                                 R.string.settings_webhook_periodic_interval_12h,
                                 R.string.settings_webhook_periodic_interval_24h)
                         .requires(WEBHOOK),
+                settings("webhook.home_setup", R.string.home_webhook_show_setup,
+                        R.id.settings_webhook_show_home_setup)
+                        .describedBy(R.string.home_webhook_dismiss_setup),
                 new Entry("webhook.history", R.string.settings_webhook_history_button,
                         ReportHistoryActivity::intent, R.id.report_history_scroll)
                         .describedBy(R.string.settings_webhook_history_subtext,

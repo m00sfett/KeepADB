@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/ui_base"
-        android:elevation="4dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -19,19 +19,19 @@
         android:paddingBottom="6dp">
 
         <ImageView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:layout_marginEnd="10dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_keepadb" />
+            android:src="@mipmap/ic_launcher_round" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed"
+            android:fontFamily="sans-serif"
             android:text="@string/title_keepadb"
-            android:textColor="@color/title_yellow"
+            android:textColor="@color/ui_ink"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -74,7 +74,7 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <LinearLayout
+            <de.hohnepeople.keepadb.HomeSurfaceLayout
                 android:id="@+id/main_content_container"
                 style="@style/MainContentContainer"
                 android:layout_width="match_parent"
@@ -93,7 +93,6 @@
                     android:id="@+id/main_task_areas_panel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_panel"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -135,8 +134,9 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <include layout="@layout/view_home_webhook" />
                 <include layout="@layout/view_home_more" />
-            </LinearLayout>
+            </de.hohnepeople.keepadb.HomeSurfaceLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

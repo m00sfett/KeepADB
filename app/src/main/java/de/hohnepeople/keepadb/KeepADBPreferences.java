@@ -11,7 +11,7 @@ import de.hohnepeople.keepadb.selfpair.FixedPortEngine;
 final class KeepADBPreferences {
     private static final String PREFS_NAME = "keepadb_prefs";
     private static final String KEY_KEEP_ALIVE = "keep_alive_enabled";
-    private static final String KEY_REGISTER_URL = "register_webhook_url";
+    static final String KEY_REGISTER_URL = "register_webhook_url";
     private static final String KEY_WEBHOOK_ENABLED = "register_webhook_enabled";
     /** #976: opt-in periodic webhook refresh while Keep-Alive and Webhook Sync are active. */
     private static final String KEY_WEBHOOK_PERIODIC_ENABLED = "register_webhook_periodic_enabled";
@@ -64,6 +64,19 @@ final class KeepADBPreferences {
 
     static void restoreDefaultHomeShortcuts(Context context) {
         prefs(context).edit().remove(KEY_HOME_SHORTCUTS).apply();
+    }
+
+    private static final String KEY_HOME_WEBHOOK_SETUP_DISMISSED = "home_webhook_setup_dismissed";
+
+    static boolean isHomeWebhookSetupDismissed(Context context) {
+        return prefs(context).getBoolean(KEY_HOME_WEBHOOK_SETUP_DISMISSED, false);
+    }
+
+    static void setHomeWebhookSetupDismissed(Context context, boolean dismissed) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (dismissed) editor.putBoolean(KEY_HOME_WEBHOOK_SETUP_DISMISSED, true);
+        else editor.remove(KEY_HOME_WEBHOOK_SETUP_DISMISSED);
+        editor.apply();
     }
 
     /** #1467: the answers of a setup that was not applied yet ({@link SetupDraft}), or null. */

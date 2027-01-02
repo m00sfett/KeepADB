@@ -7,7 +7,7 @@
         android:id="@+id/home_shortcuts"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="14dp" />
 
     <!-- HomeSetupSection fills it: an unfinished setup, or its one shortcut offer. -->
     <FrameLayout
@@ -19,8 +19,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_panel"
+        android:layout_marginTop="14dp"
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingTop="4dp"
@@ -33,7 +32,7 @@
             style="@style/HomeRow" />
 
         <!-- #1119: a quiet one-time hint with a shown endpoint while Android's pairing timeout is
-             on. The text opens the connect help; the close button hides it for good. -->
+             on. Only the close button is interactive. -->
         <LinearLayout
             android:id="@+id/pairing_hint_row"
             android:layout_width="match_parent"
@@ -47,7 +46,6 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="?android:attr/selectableItemBackground"
                 android:fontFamily="sans-serif"
                 android:gravity="center_vertical|start"
                 android:lineSpacingExtra="2dp"

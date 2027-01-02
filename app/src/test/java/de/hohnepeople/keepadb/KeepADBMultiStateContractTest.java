@@ -164,7 +164,7 @@ public class KeepADBMultiStateContractTest {
         assertEquals(context.getString(R.string.home_state_on),
                 ((TextView) activity.get().findViewById(R.id.status)).getText().toString());
         assertEquals(View.GONE, activity.get().findViewById(R.id.status_reason_row).getVisibility());
-        assertEquals(context.getString(R.string.endpoint_port_at_ip, endpointPort, "127.0.0.1"),
+        assertEquals("127.0.0.1:" + endpointPort,
                 ((TextView) activity.get().findViewById(R.id.endpoint)).getText().toString());
         activity.pause().close();
 

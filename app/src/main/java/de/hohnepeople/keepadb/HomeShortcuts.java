@@ -26,9 +26,8 @@ final class HomeShortcuts {
     static List<HomeShortcut> offered(Context context) {
         List<HomeShortcut> offered = new ArrayList<>(Arrays.asList(HomeShortcut.values()));
         if (TelevisionUi.isTelevision(context)) offered.remove(HomeShortcut.COPY_COMMAND);
-        if (!WebhookUrlCodec.isValid(KeepADBPreferences.getRegisterWebhookUrl(context))) {
-            offered.remove(HomeShortcut.WEBHOOK);
-        }
+        // Home now has a dedicated webhook row. Keep the legacy ID in stored choices.
+        offered.remove(HomeShortcut.WEBHOOK);
         return offered;
     }
 
@@ -123,8 +122,8 @@ final class HomeShortcuts {
     static void store(Context context, List<HomeShortcut> selected) {
         List<HomeShortcut> saved = new ArrayList<>(selected);
         String stored = KeepADBPreferences.getHomeShortcuts(context);
-        if (stored != null && !offered(context).contains(HomeShortcut.WEBHOOK)
-                && !saved.contains(HomeShortcut.WEBHOOK) && saved.size() < MAX) {
+        saved.remove(HomeShortcut.WEBHOOK);
+        if (stored != null && saved.size() < MAX) {
             List<String> previous = Arrays.stream(stored.split(","))
                     .map(String::trim).collect(Collectors.toList());
             int position = previous.indexOf(HomeShortcut.WEBHOOK.id);

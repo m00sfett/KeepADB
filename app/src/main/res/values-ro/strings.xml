@@ -1045,7 +1045,6 @@ Blocările și rețelele tale de încredere nu se aplică în acest interval.
     <string name="pairing_timeout_confirm_revoke">Știu unde să îl revoc: Opțiuni pentru dezvoltatori → „Revocă autorizările pentru remedierea erorilor USB”.</string>
     <string name="pairing_timeout_write_failed">Android nu a acceptat schimbarea.</string>
     <string name="pairing_timeout_warning_label">Computerele asociate nu expiră niciodată</string>
-    <string name="pairing_hint">Computerul nu se poate conecta? Android uită o asociere după %1$s fără conexiune. Atinge pentru a asocia din nou.</string>
     <string name="pairing_hint_dismiss">Ascunde sfatul</string>
     <string name="connect_help_expiry">Android uită un computer asociat după %1$s fără conexiune. Dacă un punct terminal afișat dă apoi „failed to connect”, asociază din nou urmând pașii 1 și 2.</string>
     <string name="connect_help_expiry_never">Limita de timp pentru asociere este oprită (Setări → Asocieri computer): computerele asociate rămân permise până le revoci.</string>

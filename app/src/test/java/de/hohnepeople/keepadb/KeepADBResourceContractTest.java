@@ -781,7 +781,6 @@ public class KeepADBResourceContractTest {
         result.put("reset_key_stored", new Object[] {"AA:BB:CC"});
         result.put("reset_key_expires", new Object[] {"7 days"});
         result.put("pairing_timeout_status_after", new Object[] {"7 days"});
-        result.put("pairing_hint", new Object[] {"7 days"});
         result.put("connect_help_expiry", new Object[] {"7 days"});
         result.put("fixed_port_status_not_active", new Object[] {stringWitness});
         result.put("fixed_port_status_not_active_short", new Object[] {stringWitness});
@@ -888,6 +887,8 @@ public class KeepADBResourceContractTest {
         }
         result.put("network_bssid_with_band", new Object[] {stringWitness, stringWitness});
         result.put("wifi_aps_show_more_button", new Object[] {integerWitness});
+        result.put("home_webhook_status_off", new Object[] {stringWitness});
+        result.put("home_webhook_withdrawn", new Object[] {stringWitness, stringWitness});
         result.put("webhook_status_url", new Object[] {stringWitness});
         result.put("webhook_status_endpoint", new Object[] {stringWitness});
         result.put("webhook_status_last", new Object[] {stringWitness});

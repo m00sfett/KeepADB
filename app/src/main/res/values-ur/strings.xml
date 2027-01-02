@@ -1008,7 +1008,6 @@
     <string name="pairing_timeout_confirm_revoke">میں جانتا ہوں کہ اسے کہاں منسوخ کرنا ہے: ڈیویلپر کے اختیارات ← “USB ڈیبگنگ کی اجازتیں منسوخ کریں”۔</string>
     <string name="pairing_timeout_write_failed">Android نے تبدیلی قبول نہیں کی۔</string>
     <string name="pairing_timeout_warning_label">پیئر کیے گئے کمپیوٹرز کبھی ختم نہیں ہوتے</string>
-    <string name="pairing_hint">کمپیوٹر منسلک نہیں ہو پا رہا؟ کنکشن کے بغیر %1$s بعد Android پیئرنگ بھول جاتا ہے۔ دوبارہ پیئر کرنے کے لیے ٹیپ کریں۔</string>
     <string name="pairing_hint_dismiss">اشارہ چھپائیں</string>
     <string name="connect_help_expiry">کنکشن کے بغیر %1$s بعد Android پیئر کیا ہوا کمپیوٹر بھول جاتا ہے۔ اگر دکھایا گیا اینڈ پوائنٹ “failed to connect” دے تو مرحلہ 1 اور 2 سے دوبارہ پیئر کریں۔</string>
     <string name="connect_help_expiry_never">پیئرنگ کی وقت کی حد آف ہے (ترتیبات ← کمپیوٹر پیئرنگز): آپ کے منسوخ کرنے تک پیئر کیے گئے کمپیوٹرز کو اجازت برقرار رہتی ہے۔</string>

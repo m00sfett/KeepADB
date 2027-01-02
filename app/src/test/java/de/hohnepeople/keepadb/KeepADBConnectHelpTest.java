@@ -373,6 +373,7 @@ public class KeepADBConnectHelpTest {
     // ---- Helpers -------------------------------------------------------------------------------------
 
     private MainActivity openHome() {
+        HomeShortcuts.remove(context, HomeShortcut.PAIR_PC);
         ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
         controllers.add(controller);
         return controller.get();

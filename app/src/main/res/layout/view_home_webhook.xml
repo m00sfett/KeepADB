@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_webhook"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="4dp"
+    android:visibility="gone">
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_home_webhook"
+        android:tint="@color/ui_acc" />
+
+    <LinearLayout
+        android:id="@+id/home_webhook_open"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="@drawable/ui_row"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:screenReaderFocusable="true">
+
+        <TextView
+            android:id="@+id/home_webhook_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/webhook_status_title"
+            android:textColor="@color/ui_ink"
+            android:textSize="@dimen/home_webhook_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/home_webhook_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/ui_mut"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <Switch
+        style="@style/HomeSwitch"
+        android:id="@+id/home_webhook_toggle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/ui_row"
+        android:contentDescription="@string/settings_webhook_toggle"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:saveEnabled="false" />
+
+    <Button
+        android:id="@+id/home_webhook_dismiss"
+        style="@style/Widget.KeepADB.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/ui_row"
+        android:contentDescription="@string/home_webhook_dismiss_setup"
+        android:maxWidth="120dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:singleLine="false"
+        android:text="@string/home_warning_hide"
+        android:textAllCaps="false"
+        android:textColor="@color/ui_acc"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium" />
+</LinearLayout>

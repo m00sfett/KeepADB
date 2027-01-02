@@ -53,7 +53,8 @@ public class KeepADBVersionContractTest {
         Path valuesRoot = projectPath("app/src/main/res");
         try (Stream<Path> paths = Files.list(valuesRoot)) {
             paths.filter(path -> path.getFileName().toString().startsWith("values")
-                            && !path.endsWith("values-notnight")) // the light look, not a language
+                            && !path.endsWith("values-notnight")
+                            && !path.getFileName().toString().matches("values-w[0-9]+dp"))
                     .forEach(path -> {
                         try {
                             String localeStrings = new String(Files.readAllBytes(path.resolve("strings.xml")),

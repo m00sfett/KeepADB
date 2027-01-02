@@ -17,7 +17,7 @@ enum HomeShortcut {
      * H-5: starts the stored duration and names it. While a timer runs it shows the time left and
      * opens the timer page; the deadline stays as it is.
      */
-    TIMER("timer", R.string.timer_action_open, R.drawable.ic_timer) {
+    TIMER("timer", R.string.timer_action_open, R.drawable.ic_home_timer) {
         @Override
         String label(Context context) {
             KeepADBTimer.Status timer = KeepADBTimer.status(context);

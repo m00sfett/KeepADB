@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_webhook_status_off">सिंक बंद · अंतिम रिपोर्ट: %1$s</string>
+    <string name="home_webhook_withdrawn">%1$s · पंजीकरण रद्द: %2$s</string>
+    <string name="home_webhook_dismiss_setup">होम स्क्रीन पर वेबहुक सेटअप छिपाएँ</string>
+    <string name="home_webhook_show_setup">होम स्क्रीन पर वेबहुक सेटअप दिखाएँ</string>
+</resources>

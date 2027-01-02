@@ -3,6 +3,7 @@ package de.hohnepeople.keepadb;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -31,6 +32,7 @@ final class HomeStatusController {
     private final Activity activity;
     private final Actions actions;
     private final TextView status;
+    private final GradientDrawable dot = new GradientDrawable();
     private final View reasonRow;
     private final TextView reason;
     private final View reasonInfo;
@@ -44,6 +46,11 @@ final class HomeStatusController {
         this.activity = activity;
         this.actions = actions;
         status = activity.findViewById(R.id.status);
+        dot.setShape(GradientDrawable.OVAL);
+        int size = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+        dot.setBounds(0, 0, size, size);
+        status.setCompoundDrawablesRelative(dot, null, null, null);
+        status.setCompoundDrawablePadding(size);
         reasonRow = activity.findViewById(R.id.status_reason_row);
         reason = activity.findViewById(R.id.status_reason);
         reasonInfo = activity.findViewById(R.id.status_reason_info);
@@ -129,7 +136,12 @@ final class HomeStatusController {
      */
     private void render(KeepADBHomeStatus.Model model) {
         setTextIfChanged(status, activity.getString(model.stateRes));
-        status.setTextColor(activity.getColor(model.tone.colorRes));
+        int color = activity.getColor(model.stateRes == R.string.home_state_off
+                && model.tone == KeepADBHomeStatus.Tone.NEUTRAL ? R.color.ui_mut : model.tone.colorRes);
+        if (status.getCurrentTextColor() != color || dot.getColor() == null) {
+            status.setTextColor(color);
+            dot.setColor(color);
+        }
         if (!model.hasReason()) {
             reasonRow.setVisibility(View.GONE);
             clearReasonDetails();

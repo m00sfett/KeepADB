@@ -99,13 +99,20 @@ final class HomeShortcutsSection {
         int gap = KeepADBUiKit.dp(activity, 8);
         for (HomeShortcut shortcut : selected) {
             Button tile = KeepADBUiKit.shortcutTile(activity, shortcut.iconRes, "", "", null);
+            tile.setTag(shortcut);
             LinearLayout.LayoutParams params = rows
                     ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT)
                     : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
             // In a line, the first lines of text stay level when one label wraps.
             if (rows) iconAtStart(tile);
-            else tile.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            else {
+                tile.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                tile.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                tile.setLetterSpacing(0);
+                int side = KeepADBUiKit.dp(activity, 4);
+                tile.setPadding(side, tile.getPaddingTop(), side, tile.getPaddingBottom());
+            }
             if (!tiles.isEmpty()) {
                 if (rows) params.topMargin = gap;
                 else params.setMarginStart(gap);
