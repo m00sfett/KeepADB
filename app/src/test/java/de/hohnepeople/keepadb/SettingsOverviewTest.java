@@ -867,4 +867,19 @@ public class SettingsOverviewTest {
         assertEquals(KeepADBPairingTimeout.status(app), ((TextView) activity.findViewById(
                 R.id.settings_pairing_status)).getText().toString());
     }
+
+    @Test
+    public void touchBackFromKeepAliveLeavesNoKeyboardFrame() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        SettingsActivity activity = open();
+        for (int attempt = 0; attempt < 2; attempt++) {
+            View row = activity.topicRow("keep_alive");
+            assertTrue(row.isInTouchMode());
+            click(row);
+            back(activity);
+            assertTrue(row.isShown());
+            assertFalse(row.hasFocus());
+            assertTrue(row.isInTouchMode());
+        }
+    }
 }

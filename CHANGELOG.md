@@ -83,6 +83,7 @@ are retrospective issue-version records and were never published as separate rel
 
 ### Fixed
 
+- Returning from a settings topic or the warnings list by touch no longer leaves a keyboard outline on the previous control. Keyboard and TV users can still see where navigation resumes.
 - On Android TV, Back from the protection level returns through the Wi-Fi list to the original search results. Focused Wi-Fi groups keep their text and icons legible in both themes (#1492, #1493).
 - Settings search opens the shutdown rules for open and untrusted Wi-Fi without asking users to enable permanent Keep-Alive (#1494).
 - The language picker keeps its filter, text selection, scroll position and keyboard focus when the screen rotates or the window changes size (#1495).

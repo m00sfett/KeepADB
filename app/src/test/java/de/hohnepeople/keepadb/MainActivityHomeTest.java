@@ -790,4 +790,19 @@ public class MainActivityHomeTest {
         }
         return out.toString();
     }
+
+    @Test
+    public void touchClosingPairingHelpLeavesNoKeyboardFrame() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true);
+        onWithEndpoint();
+        View row = open().findViewById(R.id.connect_help);
+        assertTrue(row.isInTouchMode());
+        row.performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(dialog.isShowing());
+        assertTrue(row.isInTouchMode());
+        assertFalse(row.hasFocus());
+    }
 }
