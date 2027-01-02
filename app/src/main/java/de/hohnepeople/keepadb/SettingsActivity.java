@@ -225,7 +225,7 @@ public class SettingsActivity extends Activity implements SettingsNavigation.Hos
         pendingListRow = null;
         if (row != null && pendingSearchSelection == null) {
             View target = overview.findViewWithTag(row);
-            if (target != null && target.isShown()) target.requestFocusFromTouch();
+            if (target != null && target.isShown()) ReviewTargetFocus.restoreInput(target);
         }
         SettingsTopicList.restoreAccessibility(overview, listAccessibility);
         listAccessibility = null;

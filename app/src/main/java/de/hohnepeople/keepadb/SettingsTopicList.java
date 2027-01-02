@@ -2,7 +2,6 @@ package de.hohnepeople.keepadb;
 
 import android.app.Activity;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -56,23 +55,6 @@ final class SettingsTopicList {
         View target = "field".equals(tag) ? list.findViewById(R.id.settings_search_field)
                 : list.findViewWithTag(tag);
         if (target == null) return;
-        // A newly attached window clears earlier accessibility focus when it becomes active.
-        if (target.hasWindowFocus()) {
-            focusForScreenReader(target);
-            return;
-        }
-        target.getViewTreeObserver().addOnWindowFocusChangeListener(
-                new ViewTreeObserver.OnWindowFocusChangeListener() {
-                    @Override public void onWindowFocusChanged(boolean active) {
-                        if (!active) return;
-                        target.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
-                        target.post(() -> focusForScreenReader(target));
-                    }
-                });
-    }
-
-    private static void focusForScreenReader(View target) {
-        if (target.isShown()) target.performAccessibilityAction(
-                android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        ReviewTargetFocus.restoreAccessibility(target);
     }
 }

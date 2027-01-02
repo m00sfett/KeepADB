@@ -82,8 +82,8 @@ public final class WarningsActivity extends Activity {
     }
     private void focus(View view) {
         view.setFocusable(true);
-        view.requestFocusFromTouch();
-        view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        ReviewTargetFocus.restoreInput(view);
+        ReviewTargetFocus.restoreAccessibility(view);
     }
     private void render() {
         content.removeAllViews();
